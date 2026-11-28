@@ -23,6 +23,15 @@ function claudiaHandler(app: string | null, docsStatus = 200): Handler {
   }
 }
 
+/** A server that hosts several apps (D430): `/api/docs` says `"app": null` and names them in `apps`. */
+function suiteHandler(apps: unknown): Handler {
+  return (url) => {
+    if (url === '/api/health') return { status: 200, body: JSON.stringify({ ok: true }) }
+    if (url === '/api/docs') return { status: 200, body: JSON.stringify({ app: null, apps, documents: [] }) }
+    return { status: 404, body: '' }
+  }
+}
+
 const listening = (server: HttpServer | TcpServer): Promise<number> =>
   new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve((server.address() as { port: number }).port)))
 const closing = (server: HttpServer | TcpServer): Promise<void> =>
@@ -71,6 +80,39 @@ describe('check against a plain http server on this computer', () => {
       expect(outcome.message).toContain('Claudia Creates')
     }
     await server.close()
+  })
+
+  // CODE-108: "Shared on this computer" (the service) and "Private on this computer" both host all three apps.
+  it.each(['composes', 'computes', 'creates'])('[must not break: E3.12] reaches a server of all three apps from a %s window', async (app) => {
+    const server = await http(suiteHandler(['composes', 'computes', 'creates']))
+    expect(await check(server.address, app)).toEqual({ kind: 'reached', origin: server.address.origin, app })
+    await server.close()
+  })
+
+  it('refuses a server of several apps that does not host this window\'s app, naming what it does', async () => {
+    const server = await http(suiteHandler(['composes', 'computes']))
+    const outcome = await check(server.address, 'creates')
+    expect(outcome).toMatchObject({ kind: 'refused', code: 'wrong_app' })
+    if (outcome.kind === 'refused') {
+      expect(outcome.message).toContain('Claudia Composes')
+      expect(outcome.message).toContain('Claudia Computes')
+      expect(outcome.message).toContain('Claudia Creates')
+    }
+    await server.close()
+  })
+
+  it('ignores an app of a newer suite that this client does not know, if the window\'s app is among them', async () => {
+    const server = await http(suiteHandler(['composes', 'writes']))
+    expect(await check(server.address, 'composes')).toMatchObject({ kind: 'reached', app: 'composes' })
+    await server.close()
+  })
+
+  it('does not take a list of apps it cannot read for a Claudia server', async () => {
+    for (const apps of [undefined, 'composes', [], [1, 2], ['writes']]) {
+      const server = await http(suiteHandler(apps))
+      expect(await check(server.address, 'composes')).toMatchObject({ kind: 'refused', code: 'not_claudia' })
+      await server.close()
+    }
   })
 
   it('reaches a server that keeps its app to itself (a secret is asked first): the page\'s hello decides', async () => {

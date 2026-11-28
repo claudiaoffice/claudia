@@ -28,6 +28,34 @@ Feature: The people of a computer share documents through its claudia service
     Then it is in "Private on this computer"
     And it is not in "Shared on this computer"
 
+  # CODE-108: the service and a person's own server host all three apps, so a window must open a server that says
+  # "I run composes, computes and creates", not only one that runs the window's app alone.
+  @core @must-not-break:E3.12 @unit:clients/neutralino/tests/connection.test.ts @unit:clients/linux/tests/test_connection.py
+  Scenario Outline: I open the shared place from any of the three apps
+    Given the claudia service is installed on this computer
+    When I choose "Shared on this computer" in claudia <app>
+    Then claudia <app> shows the documents of "Shared on this computer"
+
+    Examples:
+      | app      |
+      | composes |
+      | computes |
+      | creates  |
+
+  @core @unit:clients/neutralino/tests/connection.test.ts @unit:clients/linux/tests/test_connection.py
+  Scenario: I move between my private and the shared place
+    Given the claudia service is installed on this computer
+    And I am in "Private on this computer" in claudia computes
+    When I choose "Shared on this computer"
+    And I choose "Private on this computer"
+    Then each time the window shows the documents of the place I chose
+
+  @extended @unit:clients/neutralino/tests/connection.test.ts @unit:clients/linux/tests/test_connection.py
+  Scenario: A server that does not run this window's app says so
+    Given a claudia server that runs claudia composes and claudia computes only
+    When I choose it in claudia creates
+    Then I read that it runs Claudia Composes, Claudia Computes and that this window is Claudia Creates
+
   @core @two-users
   Scenario: Two people of the computer work on one shared document
     Given the claudia service is installed on this computer

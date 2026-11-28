@@ -8,7 +8,8 @@
 //    any desktop client yet, so it is refused with `certificate_invalid`, the same thing the Linux client does when
 //    it has no dialog (`Connector.ask_trust` unset). An expired or not yet valid certificate is refused with its
 //    own code;
-//  - **same app** -- `/api/docs` names the app the server runs, and it must be the app of this window. A server
+//  - **same app** -- `/api/docs` names the app the server runs (a server of several apps lists them in `apps`), and
+//    it must be the app of this window or among them (CODE-108). A server
 //    that keeps its document list behind a secret does not say; the page's own `hello`, which names the app, is
 //    checked again when the page loads (shell-page.ts).
 //
@@ -193,7 +194,18 @@ function json(response: Response): unknown {
   }
 }
 
-/** Is this a Claudia server of `expectedApp`? A refusal, or the app it named (`null` if it did not say). */
+/** The apps a server of several apps names in `/api/docs` (D430), the ones this client knows; `null` when it names none
+ * (a missing or unreadable list, or only apps of a newer suite). */
+function hostedApps(listing: unknown): string[] | null {
+  const apps = typeof listing === 'object' && listing !== null ? (listing as Record<string, unknown>).apps : undefined
+  if (!Array.isArray(apps)) return null
+  const known = apps.filter(isApp)
+  return known.length > 0 ? known : null
+}
+
+/** Is this a Claudia server of `expectedApp`? A refusal, or the app it named (`null` if it did not say). A server of
+ * several apps ("Private on this computer", "Shared on this computer", CODE-108) says `"app": null` and lists them in
+ * `apps`: it is the window's server when the window's app is among them. */
 function interpret(fetched: Fetched, expectedApp: string): Refused | { app: string | null } {
   const health = fetched[HEALTH_PATH]
   const body = health !== undefined && health.status === 200 ? json(health) : null
@@ -202,14 +214,13 @@ function interpret(fetched: Fetched, expectedApp: string): Refused | { app: stri
   if (docs === undefined || [401, 403, 404].includes(docs.status)) return { app: null }
   const listing = docs.status === 200 ? json(docs) : null
   const app = typeof listing === 'object' && listing !== null ? (listing as Record<string, unknown>).app : undefined
-  if (typeof app !== 'string' || !isApp(app)) return notClaudia()
-  if (app !== expectedApp) {
-    return refused(
-      'wrong_app',
-      `That server runs ${getIdentity(app).title}. This window is ${getIdentity(expectedApp).title} — open it there.`,
-    )
+  const runs = typeof app === 'string' ? (isApp(app) ? [app] : null) : app === null ? hostedApps(listing) : null
+  if (runs === null) return notClaudia()
+  if (!runs.includes(expectedApp)) {
+    const titles = runs.map((name) => getIdentity(name).title).join(', ')
+    return refused('wrong_app', `That server runs ${titles}. This window is ${getIdentity(expectedApp).title} — open it there.`)
   }
-  return { app }
+  return { app: expectedApp }
 }
 
 function certificateRefusal(reason: string, host: string): Refused {
