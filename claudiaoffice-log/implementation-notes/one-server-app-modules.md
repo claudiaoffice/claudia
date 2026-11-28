@@ -79,11 +79,12 @@ journal keeps every edit).
 
 E3.12 is closed as "one server"; module workers and offloading are [[e3.15-module-workers-and-offloading|E3.15]], a Linux service is [[e8.6-linux-service|E8.6]].
 
-* **CODE-108.** The connect check of a desktop window (`connection.ts` `interpret`, `connection.py` `_interpret`) read
+* **CODE-108** (failing test first: five TypeScript tests and the three-app case of the Python twin failed before the fix, and passed after it). The connect check of a desktop window (`connection.ts` `interpret`, `connection.py` `_interpret`) read
   `/api/docs` `app` only, which is `null` on a server of several apps. It now takes the app from `app`, or, when that is
   `null`, from `apps`: the window's app among them is reached (answered as that app), not among them is `wrong_app`,
   naming what the server runs, and a list that cannot be read, or names no app this client knows, is `not_claudia`. Apps
-  of a newer suite that this client does not know are ignored. A server that keeps its list behind a secret (401, 403,
+  of a newer suite that this client does not know are ignored. Moving from the private to the shared place and back is
+  tested at the connector in both twins with real servers of all three apps (`connector.test.ts`, `test_connector.py`). A server that keeps its list behind a secret (401, 403,
   404) is still left to the page's hello. Both twins and their tests are the same, as before.
 * **The browser scripts and CI use the one server.** `scripts/run_e2e.py` starts one server of all three apps on 8765
   (`SERVER_PORT`, `app_url(app)`) and gives each shared script `URL=http://127.0.0.1:8765/?app=<app>`; the defaults of the

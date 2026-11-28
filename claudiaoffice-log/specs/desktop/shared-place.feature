@@ -30,6 +30,8 @@ Feature: The people of a computer share documents through its claudia service
 
   # CODE-108: the service and a person's own server host all three apps, so a window must open a server that says
   # "I run composes, computes and creates", not only one that runs the window's app alone.
+  # Checked at the shell's seam: the window's check of the server and the switch to it, with real servers of all three
+  # apps on this computer; the page's list of places is checked by the scenarios above.
   @core @must-not-break:E3.12 @unit:clients/neutralino/tests/connection.test.ts @unit:clients/linux/tests/test_connection.py
   Scenario Outline: I open the shared place from any of the three apps
     Given the claudia service is installed on this computer
@@ -42,7 +44,7 @@ Feature: The people of a computer share documents through its claudia service
       | computes |
       | creates  |
 
-  @core @unit:clients/neutralino/tests/connection.test.ts @unit:clients/linux/tests/test_connection.py
+  @core @must-not-break:E3.12 @unit:clients/neutralino/tests/connector.test.ts @unit:clients/linux/tests/test_connector.py
   Scenario: I move between my private and the shared place
     Given the claudia service is installed on this computer
     And I am in "Private on this computer" in claudia computes
@@ -54,7 +56,7 @@ Feature: The people of a computer share documents through its claudia service
   Scenario: A server that does not run this window's app says so
     Given a claudia server that runs claudia composes and claudia computes only
     When I choose it in claudia creates
-    Then I read that it runs Claudia Composes, Claudia Computes and that this window is Claudia Creates
+    Then I am told which apps it runs and which app this window is
 
   @core @two-users
   Scenario: Two people of the computer work on one shared document

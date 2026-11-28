@@ -203,6 +203,14 @@ function hostedApps(listing: unknown): string[] | null {
   return known.length > 0 ? known : null
 }
 
+/** The apps the server of this `/api/docs` listing runs, or `null` if it does not say in a way we can read. One app says
+ * `"app": "<name>"`; a server of several says `"app": null` and lists them in `apps`. */
+function appsRun(listing: unknown): string[] | null {
+  const app = typeof listing === 'object' && listing !== null ? (listing as Record<string, unknown>).app : undefined
+  if (typeof app === 'string') return isApp(app) ? [app] : null
+  return app === null ? hostedApps(listing) : null
+}
+
 /** Is this a Claudia server of `expectedApp`? A refusal, or the app it named (`null` if it did not say). A server of
  * several apps ("Private on this computer", "Shared on this computer", CODE-108) says `"app": null` and lists them in
  * `apps`: it is the window's server when the window's app is among them. */
@@ -213,8 +221,7 @@ function interpret(fetched: Fetched, expectedApp: string): Refused | { app: stri
   const docs = fetched[DOCS_PATH]
   if (docs === undefined || [401, 403, 404].includes(docs.status)) return { app: null }
   const listing = docs.status === 200 ? json(docs) : null
-  const app = typeof listing === 'object' && listing !== null ? (listing as Record<string, unknown>).app : undefined
-  const runs = typeof app === 'string' ? (isApp(app) ? [app] : null) : app === null ? hostedApps(listing) : null
+  const runs = appsRun(listing)
   if (runs === null) return notClaudia()
   if (!runs.includes(expectedApp)) {
     const titles = runs.map((name) => getIdentity(name).title).join(', ')

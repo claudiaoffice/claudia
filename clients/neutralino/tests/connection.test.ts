@@ -82,7 +82,8 @@ describe('check against a plain http server on this computer', () => {
     await server.close()
   })
 
-  // CODE-108: "Shared on this computer" (the service) and "Private on this computer" both host all three apps.
+  // The key risk of E3.12 on the desktop (CODE-108): "Private on this computer" and "Shared on this computer" host all
+  // three apps and answer `"app": null`; a window must still open them.
   it.each(['composes', 'computes', 'creates'])('[must not break: E3.12] reaches a server of all three apps from a %s window', async (app) => {
     const server = await http(suiteHandler(['composes', 'computes', 'creates']))
     expect(await check(server.address, app)).toEqual({ kind: 'reached', origin: server.address.origin, app })
