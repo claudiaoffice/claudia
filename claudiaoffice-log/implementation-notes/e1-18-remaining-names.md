@@ -63,3 +63,12 @@ and the web frontend must be built first: `cd web && npm run build`).
 that runs on your own computer" (the lowercase spelling of D1436 applied to the marketing text as well); an exception
 message's English wording may change freely (as in D1434); the German of the desktop entries is not translated and is
 unchanged.
+
+**Review of the ai slice** (`/code-review`, both axes, 2026-11-28) found and fixed: the chat template's `|assistant:`
+marker, which the first sweep and the narrow guard had pushed into `|ai:`; holes in the guard (the live Gherkin specs
+were skipped as history, "KI-Benutzer" was not caught, the allowed uses were fitted to single lines); the model's identity
+line ("an ai working…"); "the AI" for the user in comments, docs and one UI string (`When I ask the ai, …`); two German
+pronouns that read as the polite "Sie"; two trailing comments the formatter had moved; and a test local `ai` that was an
+`Account`. **Not changed, for the owner:** `Account.ai` against `is_ai` (D1430 says `ai`); `ai_for` returns a map by app
+(`ai_by_app_for` would say so); six different things are now called `ai` in the server (`Account.ai`, `HostedDocument.ai`,
+`Hub.ai`, `AdminContext.ai`, `settings.ai`, `args.ai`, the last one the model folder of `--ai`).

@@ -1,4 +1,4 @@
-"""What the AI sees of a workbook and how it learns what its changes did (E7.5 a, D261).
+"""What the ai sees of a workbook and how it learns what its changes did (E7.5 a, D261).
 
 The lens is the app's side of the loop: the orientation the model starts with, how the answers of the read requests are
 written for a model (``A1: 5`` rather than row/column pairs and JSON), and the effect report after a write, which

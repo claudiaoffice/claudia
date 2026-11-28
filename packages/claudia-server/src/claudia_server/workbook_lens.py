@@ -1,4 +1,4 @@
-"""The AI's lens on a workbook (E7.5 a): cells are named like people name them (``B7``) and every change is reported
+"""The ai's lens on a workbook (E7.5 a): cells are named like people name them (``B7``) and every change is reported
 with the cells that were recalculated because of it, errors first."""
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ ORIENTATION = (
 EXAMPLE = (
     ' A request looks like {"method": "set_cells", "params": {"sheet": "s1", "cells": '
     '[{"row": 0, "col": 0, "input": "42"}]}}.'
-)  # left out when the asker's mode or role lets the AI change nothing: it would only invite a refused request
+)  # left out when the asker's mode or role lets the ai change nothing: it would only invite a refused request
 
 
 def address(row: int, col: int) -> str:

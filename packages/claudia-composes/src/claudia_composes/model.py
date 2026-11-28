@@ -1,4 +1,4 @@
-"""The text model: named paragraphs, who wrote each stretch, and the AI's open suggestions (E9.1, D62, D63).
+"""The text model: named paragraphs, who wrote each stretch, and the ai's open suggestions (E9.1, D62, D63).
 
 A document is a list of paragraphs. Each has an id that is never reused, a style (by name: you mark text by what it is
 for, D62), its text and the runs that say who wrote what. Suggestions are proposals anchored to a stretch of text; they

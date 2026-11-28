@@ -148,7 +148,7 @@ class LimitSpec:
 
 @dataclass(frozen=True)
 class EditorHints:
-    """What an editor and the AI are told about the text: its syntax name, an example and a short guide."""
+    """What an editor and the ai are told about the text: its syntax name, an example and a short guide."""
 
     syntax: str = ""
     example: str = ""
@@ -201,7 +201,7 @@ class Manifest:
         return {name: spec.check(given[name]) if name in given else spec.default for name, spec in known.items()}
 
     def to_data(self) -> dict:
-        """What a client and the AI are told: identity, settings and hints. Never how the tool is run."""
+        """What a client and the ai are told: identity, settings and hints. Never how the tool is run."""
         return {
             "api": self.api,
             "type": self.type,

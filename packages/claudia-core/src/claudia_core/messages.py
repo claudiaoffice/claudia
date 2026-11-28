@@ -28,7 +28,7 @@ EVERYBODY = ""  # the recipient of a message that is for everybody
 
 @dataclass(frozen=True)
 class Via:
-    """Who answered a message of the AI (E7.11): the provider's name, how the chat shows it (``label``), whether what
+    """Who answered a message of the ai (E7.11): the provider's name, how the chat shows it (``label``), whether what
     was asked left this computer (``remote``) and a sentence that goes with it (why a local model answered, say).
 
     It says who answered, never what was sent, so it can stay with the message for as long as the message does."""
@@ -57,7 +57,7 @@ class ChatRecord:
     time: str
     at: Revision | None  # the document revision when it was written, to place it in the history
     redacted: bool = False  # its words were taken away (D724); who, to whom, when and where stay
-    via: Via | None = None  # who answered, for a message of the AI (E7.11); absent for everybody else and for old chats
+    via: Via | None = None  # who answered, for a message of the ai (E7.11); absent for everybody else and for old chats
 
     def to_data(self) -> dict:
         """The plain-data form of the record."""

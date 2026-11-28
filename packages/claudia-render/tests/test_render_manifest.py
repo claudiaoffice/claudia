@@ -171,7 +171,7 @@ def test_a_manifest_without_a_way_to_render_needs_a_built_in_adapter():
         parse_manifest(data(adapter="latex"))
 
 
-# -- the rest: limits, the SVG it draws, hints for the editor and the AI ----------------------------------------------
+# -- the rest: limits, the SVG it draws, hints for the editor and the ai ----------------------------------------------
 def test_the_limits_and_the_extra_svg_elements_have_safe_defaults():
     manifest = parse_manifest(data())
     assert manifest.svg_elements == frozenset()

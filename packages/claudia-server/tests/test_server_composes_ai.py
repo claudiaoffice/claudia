@@ -1,4 +1,4 @@
-"""The AI participant of composes (E7.10, D680): model-driven like computes and creates, through the document lens.
+"""The ai participant of composes (E7.10, D680): model-driven like computes and creates, through the document lens.
 
 In *act* it changes the words of the text, adds paragraphs and gives them styles; in *suggest* it proposes, which is
 composes' suggest mode as built (D262). It names paragraphs by id and words by quoting them, never by offsets. A
@@ -37,7 +37,7 @@ def script(*answers):
 
 
 def scenario(test, model=None, ai=None):
-    """Run ``test(hosted, model)`` with a text that has the AI attached (the model-driven one by default)."""
+    """Run ``test(hosted, model)`` with a text that has the ai attached (the model-driven one by default)."""
     model = model or FakeModel()
     runner = ModelRunner(model, timeout=5)
 

@@ -1,4 +1,4 @@
-"""The AI as one more participant of a document: it joins, hears its name in chat, answers and edits as ``ai``."""
+"""The ai as one more participant of a document: it joins, hears its name in chat, answers and edits as ``ai``."""
 
 import asyncio
 import json
@@ -24,7 +24,7 @@ class Person:
     """A connected person; everything the server sent is in ``frames``.
 
     ``ai_mode`` is what her client sends with a chat message that names none (D262): the tests of the machinery behind
-    the AI let it act; ``None`` sends nothing, as a client without the switch would."""
+    the ai let it act; ``None`` sends nothing, as a client without the switch would."""
 
     def __init__(self, hosted, account, ai_mode="act"):
         self.ai_mode = ai_mode

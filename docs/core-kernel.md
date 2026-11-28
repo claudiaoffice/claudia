@@ -61,7 +61,7 @@ Built after the kernel as separate packages (the backlog first said "in claudia-
 
 ## Not done, on purpose
 
-The document file, key slots, encryption (E2); persistence of hosted documents (E2); the AI participant (E3.6/E7); formulas, recalculation, names, SQL, layout, drawing (E6.1); font and function services. Free-form what-if branches have no API yet (only the restore fork). Opening replays the whole log (snapshots shorten it, E4).
+The document file, key slots, encryption (E2); persistence of hosted documents (E2); the ai participant (E3.6/E7); formulas, recalculation, names, SQL, layout, drawing (E6.1); font and function services. Free-form what-if branches have no API yet (only the restore fork). Opening replays the whole log (snapshots shorten it, E4).
 
 ## Decision-log text
 

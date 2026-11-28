@@ -44,7 +44,7 @@ STAND_IN = "stand-in"
 LOCAL = "local"
 CLAUDE = "claude"
 PROVIDERS = (STAND_IN, LOCAL, CLAUDE)
-"""The providers of the AI the administrator may choose; the one name of each, used by every module."""
+"""The providers of the ai the administrator may choose; the one name of each, used by every module."""
 DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5"
 
 

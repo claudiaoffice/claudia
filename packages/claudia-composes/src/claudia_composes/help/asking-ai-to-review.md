@@ -1,6 +1,6 @@
 ---
 id: composes.asking-ai-to-review
-title: How do I ask the AI to review my text?
+title: How do I ask the ai to review my text?
 apps: composes
 language: en
 tags: ai, review, suggestions, chat
@@ -50,6 +50,6 @@ is your choice, the same in the text, the sheet and the slides.
 
 ## Where your question goes
 
-By default the AI runs on the server's own machine and nothing leaves it. If the administrator has connected Claude and
+By default the ai runs on the server's own machine and nothing leaves it. If the administrator has connected Claude and
 the owners of this document have allowed it (in *Preferences ▸ AI…*, off until they do), a question to `@ai` sends the
 document content it needs to Anthropic. Each answer says who gave it: "Local model" or "Claude · remote".

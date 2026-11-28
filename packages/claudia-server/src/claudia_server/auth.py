@@ -102,7 +102,7 @@ class Account:
     def acting_for(self, asker_role: str, writes: Iterable[str] | None) -> Account:
         """The account this one works under for one request (D261): never stronger than the person who asked.
 
-        The role is the weaker of this account's and the asker's (so the AI is never an owner, and never an editor
+        The role is the weaker of this account's and the asker's (so the ai is never an owner, and never an editor
         for a viewer), and the methods it may write through are the ones of its own allow-list that ``writes`` also
         names (``writes=None`` adds no limit). An account with no allow-list of its own (``None``) takes ``writes``
         as it is."""

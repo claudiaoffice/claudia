@@ -680,10 +680,10 @@ Feature: Tables in a composes text (E9.32)
       Then Cleo sees "Kale"
       And Cleo cannot type in the box, nor open the options to change them, nor remove the table
 
-  # ================================================================ the assistant
+  # ================================================================ the ai
 
   @extended @needs-decision
-  Rule: The assistant (the stand-in, not a real model) and tables (Q16)
+  Rule: The ai (the stand-in, not a real model) and tables (Q16)
 
     Scenario: It fills in words when I ask, in "act" mode
       Given I have inserted a table of 2 columns and 3 rows with a header "Crop", "Kilos"
@@ -696,7 +696,7 @@ Feature: Tables in a composes text (E9.32)
 
     Scenario: It does not change the shape
       When I write "@ai add a column" in the chat
-      Then no column is added and the assistant says it can only change the words
+      Then no column is added and the ai says it can only change the words
 
   # ================================================================ search
 

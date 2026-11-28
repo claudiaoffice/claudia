@@ -65,7 +65,7 @@ ANSWER_NOW = "You have used all the requests you may make for this question. Giv
 
 
 class ConversationMemory:
-    """The last conversation of each person with the AI of one document, for as long as the document stays loaded.
+    """The last conversation of each person with the ai of one document, for as long as the document stays loaded.
 
     It belongs to the document, not to a model: whichever model gave the earlier answers, the next one is sent them."""
 
@@ -74,7 +74,7 @@ class ConversationMemory:
         self._by_person: dict[str, deque[Message]] = {}
 
     def recall(self, person: str) -> tuple[Message, ...]:
-        """What was said between ``person`` and the AI, oldest first."""
+        """What was said between ``person`` and the ai, oldest first."""
         return tuple(self._by_person.get(person.casefold(), ()))
 
     def remember(self, person: str, question: str, answer: str) -> None:

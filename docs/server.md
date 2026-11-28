@@ -197,7 +197,7 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   says which apps it is for in its own front matter, and a topic naming none is shown everywhere. `help_topic` is not
   re-scoped: an id already names one exact topic. Workbooks add `functions` (the same kind of search, over every cell
   function, library and core alike) and `function_help` (one function's signature, tooltip and full help text, by name).
-* The AI is a participant called `ai`, one per document: it shows up in `users` and `people` (in the colour Iris), hears
+* The ai is a participant called `ai`, one per document: it shows up in `users` and `people` (in the colour Iris), hears
   messages that start with `@ai`, and answers the asker only. It edits through the same methods as everybody, so locks
   and roles apply and its work is in the history under its name. The model behind it is a plug-in (`Engine`, or
   `AsyncEngine` for one that has to wait); the scripted stand-in understands a handful of phrases (`@ai help`) and

@@ -1,4 +1,4 @@
-"""The AI looks, acts, checks and corrects: the loop behind ``@ai`` (E7.5 b, D261).
+"""The ai looks, acts, checks and corrects: the loop behind ``@ai`` (E7.5 b, D261).
 
 A question takes several rounds on the model: it asks to look at cells or to change some; the server makes the
 requests as the asker's AI and sends back what came of them (what it saw, the effect report of a change); the model

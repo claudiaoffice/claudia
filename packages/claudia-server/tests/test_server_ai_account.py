@@ -1,6 +1,6 @@
-"""The AI works under the account of the person who asked, and in the mode she chose (D261, D262; E7.4, E7.7).
+"""The ai works under the account of the person who asked, and in the mode she chose (D261, D262; E7.4, E7.7).
 
-Each question has its own effective account: the AI's allow-list narrowed by what the asker may do and by the asker's
+Each question has its own effective account: the ai's allow-list narrowed by what the asker may do and by the asker's
 mode, checked at dispatch. The mode travels with each ``@ai`` request (``chat``'s ``ai_mode``); a client that sends
 none is an older one and gets what it always got (*act*). The server stores nothing about it.
 """
@@ -32,7 +32,7 @@ def cell(person, row=0, col=0):
 # -- the mode itself
 def test_a_client_starts_with_suggest_and_a_request_that_names_no_mode_gets_act():
     assert DEFAULT_MODE == SUGGEST, "D262: what a person gets who never touches the switch"
-    assert UNSAID_MODE == ACT, "E7.7: a client without the switch gets the AI that acts, as before modes existed"
+    assert UNSAID_MODE == ACT, "E7.7: a client without the switch gets the ai that acts, as before modes existed"
     assert parse_mode(None) == ACT
     assert parse_mode("act") == ACT and parse_mode("suggest") == SUGGEST
 
@@ -116,7 +116,7 @@ def test_a_message_that_is_not_for_the_ai_leaves_no_mode_behind():
         ann.request("chat", {"text": "hello again", "ai_mode": "suggest"})
         ann.request("chat", {"text": "@ai fill B1 with 2"})  # no mode of its own: act (UNSAID_MODE)
         await ai.idle()
-        assert cell(ann, 0, 1) == 2, "the earlier message was not for the AI; its mode must not govern the next one"
+        assert cell(ann, 0, 1) == 2, "the earlier message was not for the ai; its mode must not govern the next one"
 
     scenario(test)
 
@@ -162,12 +162,12 @@ def test_in_a_text_the_ai_writes_through_its_allow_list_like_in_the_other_apps()
 
 # -- the effective account
 def test_the_effective_account_is_never_stronger_than_the_asker_nor_than_the_ai():
-    ai = Account.for_ai(("set_cells", "add_sheet"))
-    owner = ai.acting_for("owner", ("set_cells",))
-    assert owner.role == "editor", "the AI never becomes an owner, whoever asks"
-    viewer = ai.acting_for("viewer", ("set_cells",))
+    ai_account = Account.for_ai(("set_cells", "add_sheet"))
+    owner = ai_account.acting_for("owner", ("set_cells",))
+    assert owner.role == "editor", "the ai never becomes an owner, whoever asks"
+    viewer = ai_account.acting_for("viewer", ("set_cells",))
     assert viewer.role == "viewer" and not viewer.can_write
-    assert owner.ai and owner.user == ai.user
+    assert owner.ai and owner.user == ai_account.user
 
 
 def test_the_effective_allow_list_is_the_intersection():

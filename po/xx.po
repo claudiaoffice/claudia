@@ -8314,8 +8314,8 @@ msgid "What “{name}” sets itself. The rest comes from its parent."
 msgstr "[Whàt “{name}” séts îtsélf. Thé rést cômés frôm îts pàrént.~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
-msgid "When I ask the AI, in this document:"
-msgstr "[Whén Î àsk thé ÀÎ, în thîs dôcûmént:~~~~~~~~~~~~~~]"
+msgid "When I ask the ai, in this document:"
+msgstr "[Whén Î àsk thé àî, în thîs dôcûmént:~~~~~~~~~~~~~~]"
 
 #: web/app/components/StyleSpec.vue
 msgid "Where a change goes"

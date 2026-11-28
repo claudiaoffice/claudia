@@ -68,7 +68,7 @@ class GatedRunner:
 @dataclass(frozen=True)
 class ModelParts:
     """What a language model needs to work in one app: the lens through which it sees a document, the requests it may
-    make, what one question may cost, and what the app teaches the AI about working in it (E7.2)."""
+    make, what one question may cost, and what the app teaches the ai about working in it (E7.2)."""
 
     lens: Lens
     tools: tuple[ToolSpec, ...]

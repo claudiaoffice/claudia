@@ -1,4 +1,4 @@
-"""The AI's lens on a text (E7.10, D680): paragraphs by id and words by quoting them, and every change reported as a
+"""The ai's lens on a text (E7.10, D680): paragraphs by id and words by quoting them, and every change reported as a
 re-read of the paragraphs it touched.
 
 A model cannot count characters, so it is never asked to: it names a paragraph by its id (``b3``) and the words in it
@@ -66,7 +66,7 @@ ACT_EXAMPLE = (
 SUGGEST_EXAMPLE = (
     ' You may only propose changes, which people accept or reject. A request looks like {"method": "suggest_words", '
     '"params": {"paragraph": "b3", "find": "in order to", "replacement": "to", "reason": "shorter"}}.'
-)  # neither when the asker's mode or role lets the AI change nothing: it would only invite a refused request
+)  # neither when the asker's mode or role lets the ai change nothing: it would only invite a refused request
 
 
 def _flat(text: str, limit: int) -> str:

@@ -1,4 +1,4 @@
-"""Tables over the wire (E9.32, D1201–D1212): what a client or the AI asks of a table, by ids.
+"""Tables over the wire (E9.32, D1201–D1212): what a client or the ai asks of a table, by ids.
 
 The kernel's commands carry the exact inverse and the locks; these tests are about what the wire adds: the words a
 request is made of, ids that nobody gave twice, the totals in the language of the text, and that every refusal says what

@@ -317,7 +317,7 @@ class Context:
         default_factory=lambda: RestoreCoordinator(lambda record: None, clock=lambda: 0.0)
     )
     broadcast: Callable[[dict], None] = field(default=lambda message: None)  # tell every window of this document
-    # Tell the AI of this document how the next request of a person is to be treated (D262); nothing if there is none.
+    # Tell the ai of this document how the next request of a person is to be treated (D262); nothing if there is none.
     note_ai_mode: Callable[[str, str | None], None] = field(default=lambda user, mode: None)
     set_locale: Callable[[str], None] = field(default=lambda locale: None)  # change this window's language (D323)
     renderings: RenderDesk | None = None  # what makes containers (D395); ``None``: this server makes none
@@ -1338,7 +1338,7 @@ def _export_claudia(ctx, include_history):
     the chat as `history.jsonl` and `chat.jsonl`: the chat she may read, not the private messages between other people
     (SEC-24, D2008). No keys, no password hashes, no people. It is recorded in the
     document (D1271) as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data
-    (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The AI may not export."""
+    (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
     if ctx.account.ai:
         raise RequestError("forbidden", msg("the ai does not export the document"))
     if include_history and ctx.account.role != "owner":
@@ -1489,14 +1489,14 @@ def _download_claudia(ctx, password):
 def _chat(ctx, text, ai_mode):
     """`@username message` for one person who is connected (names may contain spaces; case does not matter), a message
     without a leading @ (or `@all message`) for everybody. Chat is kept apart from the document's changes. Returns the
-    record. `ai_mode` (`act` or `suggest`) is how the sender wants the AI to treat this request if it is for the AI: it
+    record. `ai_mode` (`act` or `suggest`) is how the sender wants the ai to treat this request if it is for the ai: it
     is not stored, and a client that sends none gets `act`."""
     try:
         mode = parse_mode(ai_mode)
     except ValueError as exc:
         raise RequestError("bad_request", msg("chat: {reason}", reason=message_of(exc))) from None
-    ctx.note_ai_mode(ctx.user, mode)  # before the message: the AI hears it as it is posted
+    ctx.note_ai_mode(ctx.user, mode)  # before the message: the ai hears it as it is posted
     try:
         return ctx.document.post_chat(ctx.user, text, users=ctx.users()).to_data()
     finally:
-        ctx.note_ai_mode(ctx.user, None)  # whether or not the AI took it
+        ctx.note_ai_mode(ctx.user, None)  # whether or not the ai took it

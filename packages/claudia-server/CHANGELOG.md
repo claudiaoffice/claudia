@@ -12,7 +12,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `model_assistant_for`, `stand_in_assistant_for` and `routed_assistant_for` are `model_ai_for`, `stand_in_ai_for`
   and `routed_ai_for`; `admin_api.assistants_for` is `ai_for`; the command-line flag `--no-assistant` is `--no-ai`.
   Messages and help say "the ai" (German: "die KI"), never "assistant" or "AI user". Names only, no change of
-  behaviour. The chat format's own role name `assistant`, in the messages sent to a language model, stays.
+  behaviour, except that the identity line of the prompt no longer calls the model "an assistant". The chat format's own
+  role name `assistant`, in the messages sent to a language model, stays.
 
 ## [0.46.0] - 2026-11-25
 

@@ -194,7 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="the folder of hyphenation patterns to hand to clients (/api/hyphenation). Default: "
         "STATE_DIR/hyphenation. Fill it with python -m claudia_server.hyphenation fetch DIR",
     )
-    parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the AI")
+    parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
     ai_group = parser.add_argument_group("ai")
     ai_group.add_argument(
         "--ai",
@@ -207,9 +207,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="the file that holds the key for Claude (without it the environment variable ANTHROPIC_API_KEY is used if "
         "it is set); it wins over a key saved in the server settings",
     )
-    ai_group.add_argument(
-        "--anthropic-base-url", default=None, help=argparse.SUPPRESS
-    )  # for tests: never a field of a page
+    # for tests: never a field of a page
+    ai_group.add_argument("--anthropic-base-url", default=None, help=argparse.SUPPRESS)
     ai_group.add_argument(
         "--ai-device", default=DEFAULT_DEVICE, metavar="DEVICE", help="where the model runs: CPU, GPU, NPU or AUTO"
     )
@@ -584,9 +583,8 @@ def _start_saved_provider(runtime: AiRuntime, saved: AiSettings) -> None:
             print(f"warning: the AI model saved in the server settings could not be loaded: {exc}", file=sys.stderr)
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)
         else:
-            if not any_lens(
-                runtime.models
-            ):  # the saved model_dir does not match this server's document models any more
+            # the saved model_dir does not match this server's document models any more
+            if not any_lens(runtime.models):
                 local.close()
                 local = None
     claude = None

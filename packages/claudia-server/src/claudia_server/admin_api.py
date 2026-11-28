@@ -148,7 +148,7 @@ class AiRuntime:
         The local model is loaded whenever a model folder is set and the provider is not the stand-in: with Claude
         chosen it is what answers in documents whose owners did not allow Claude.
 
-        ``ValueError`` if the AI is disabled for this server, the model cannot be loaded, Anthropic does not accept the
+        ``ValueError`` if the ai is disabled for this server, the model cannot be loaded, Anthropic does not accept the
         key, or none of this server's apps has an ai for the model."""
         if not self.enabled:
             raise ValueError(msg("the ai is disabled for this server (it was started with --no-ai)"))

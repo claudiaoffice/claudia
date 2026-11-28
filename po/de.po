@@ -4239,7 +4239,7 @@ msgstr "Öffnen Sie eine Tabelle oder beginnen Sie eine neue. Alle, die Sie einl
 
 #: web/app/components/OpenDialog.vue
 msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
-msgstr "Öffnen Sie einen Text oder beginnen Sie einen neuen. Alle, die Sie einladen, schreiben im selben Text, ebenso die KI: Sie schlägt vor, Sie entscheiden."
+msgstr "Öffnen Sie einen Text oder beginnen Sie einen neuen. Alle, die Sie einladen, schreiben im selben Text, ebenso die KI: Diese schlägt vor, Sie entscheiden."
 
 #: web/app/lib/export-losses.ts
 msgid "Open suggestions are not in the file"
@@ -8314,7 +8314,7 @@ msgid "What “{name}” sets itself. The rest comes from its parent."
 msgstr "Was „{name}“ selbst festlegt. Der Rest stammt vom übergeordneten Format."
 
 #: web/app/components/SidePanel.vue
-msgid "When I ask the AI, in this document:"
+msgid "When I ask the ai, in this document:"
 msgstr "Wenn ich die KI bitte, in diesem Dokument:"
 
 #: web/app/components/StyleSpec.vue

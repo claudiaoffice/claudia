@@ -403,7 +403,7 @@ def test_ai_settings_are_refused_when_the_ai_is_disabled(tmp_path):
 
 
 def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
-    """``ListModel`` has no stand-in or model-driven ai of its own, so turning the AI "off" (``model_dir``
+    """``ListModel`` has no stand-in or model-driven ai of its own, so turning the ai "off" (``model_dir``
     ``None``) is the one AI change this test can make without a real OpenVINO model to load."""
     app, hub, admin = serve(state_dir=tmp_path, ai_enabled=True)
     with TestClient(app) as client:

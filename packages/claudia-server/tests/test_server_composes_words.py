@@ -145,7 +145,7 @@ def test_the_ai_writes_words_for_a_person_who_chose_act(paper):
     call(paper, "add_paragraphs", {"after": "b1", "text": "More."}, acting())
     assert texts(paper) == ["We use it.", "More."] and paper.model.paragraph("b1").style == "quote"
     runs = paper.model.paragraph("b1").to_data()["runs"]
-    assert any(run[1] == "ai" for run in runs), "what the AI wrote is the AI's"
+    assert any(run[1] == "ai" for run in runs), "what the ai wrote is the ai's"
 
 
 def test_for_a_person_who_chose_suggest_the_ai_can_only_propose(paper):

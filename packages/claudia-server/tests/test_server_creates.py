@@ -465,7 +465,7 @@ def test_an_object_is_marked_as_decoration_in_one_step(deck):
 
 
 def test_a_picture_cannot_be_left_with_neither_a_description_nor_the_decorative_mark(deck):
-    """The model allows an object not described yet; the way in for a person or the AI does not for a picture."""
+    """The model allows an object not described yet; the way in for a person or the ai does not for a picture."""
     picture = add_image(deck)
     with pytest.raises(RequestError, match="decorative") as caught:
         call(deck, "describe_object", {"id": picture, "description": ""})

@@ -21,8 +21,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-#: Where the history lives (it keeps the words it was written with), and what is not text.
+#: Where the history lives (it keeps the words it was written with), and what is not text. The Gherkin specs in the
+#: log are live (the tests are written against them), so they are not history.
 HISTORY = ("claudiaoffice-log/",)
+LIVE_IN_THE_LOG = ("claudiaoffice-log/specs/",)
+LIVE_SUFFIXES = (".feature",)
 HISTORY_FILES = ("CHANGELOG.md", "uv.lock", "package-lock.json")
 BINARY = (".mo", ".png", ".jpg", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".docx", ".odt", ".xlsx", ".pptx")
 #: This file names the guarded words; it is the one place that has to.
@@ -47,13 +50,15 @@ class Guarded:
 GUARDED = (
     Guarded(
         # German too: "Assistent" (de.po, the web catalogue); "AI user" is the glossary's other avoid-word
-        re.compile(r"assistan[tc]|assistent|\bAI[ -]users?\b", re.IGNORECASE),
+        re.compile(r"assistant|assistent|\bAI[ -]users?\b|KI-Benutzer", re.IGNORECASE),
         "ai: the one non-human user of a document (glossary: avoid assistant, bot, agent, AI user)",
         allowed=(
             # the role the chat format of language models gives its own side
             re.compile(r"""["']role["']\s*[:=]\s*["']assistant["']|role\s*==\s*["']assistant["']"""),
             # the roles named side by side, as a list of roles or a type of roles, or as a (role, text) pair
             re.compile(r"""["']user["']\s*[,|]\s*["']assistant["']|\(["']assistant["'],\s*["']reply"""),
+            # the marker a chat template puts where the model's own turn begins
+            re.compile(r"\|assistant:"),
         ),
     ),
 )
@@ -69,7 +74,7 @@ def tracked_texts() -> list[Path]:
         for name in listed
         if name
         and name != SELF
-        and not name.startswith(HISTORY)
+        and (not name.startswith(HISTORY) or (name.startswith(LIVE_IN_THE_LOG) and name.endswith(LIVE_SUFFIXES)))
         and not name.endswith(HISTORY_FILES)
         and not name.endswith(BINARY)
         and (ROOT / name).is_file()
@@ -101,8 +106,22 @@ def test_no_guarded_word_names_its_notion() -> None:
 
 
 def test_the_guard_knows_its_allowed_use() -> None:
-    """The chat format's ``assistant`` role is not a use of the word for the ai; the word for the ai is."""
+    """The chat format's own names for its side are not uses of the word for the ai; the word for the ai is."""
     guarded = GUARDED[0]
-    assert not guarded.found_in('messages.append({"role": "assistant", "content": answer})')
-    assert guarded.found_in("the assistant does not print")
-    assert guarded.found_in("ob der Assistent druckt")
+    allowed = (
+        'messages.append({"role": "assistant", "content": answer})',
+        'assert roles == ["system", "user", "assistant", "user"]',
+        '{"role": "system" | "user" | "assistant", "content": text}',
+        'assert roles == [("user", "hi"), ("assistant", "reply 0")]',
+        'return "|".join(parts) + "|assistant:"',
+    )
+    for line in allowed:
+        assert not guarded.found_in(line), line
+    for line in (
+        "the assistant does not print",
+        "ob der Assistent druckt",
+        "the AI user does not answer",
+        "ein KI-Benutzer im Chat",
+        "the assistants of the documents",
+    ):
+        assert guarded.found_in(line), line

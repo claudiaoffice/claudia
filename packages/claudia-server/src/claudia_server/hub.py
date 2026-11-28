@@ -427,12 +427,12 @@ class HostedDocument:
         self.consent = ConsentBook(directory, doc_id)  # what the owners allowed a remote AI provider (E7.11)
         self._clock = clock
         self.connections: set[Connection] = set()
-        self.ai: Ai | None = None  # the AI participant, if the hub gives documents one
+        self.ai: Ai | None = None  # the ai participant, if the hub gives documents one
         self.last_active = clock()
         self._connection_ids = 0
         self._locked: set[str] = set()  # who held a lock at the last look, to tell the others when one lapses
         self.restore = RestoreCoordinator(self._apply_proposal, clock=clock)
-        self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the AI (D262), until it is heard
+        self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the ai (D262), until it is heard
         # Only a workbook has heavy formula calls to dispatch (D37, D1314); any other app's document gets none.
         self.heavy_dispatch = (
             HeavyDispatcher(document, workers)
@@ -441,10 +441,10 @@ class HostedDocument:
         )
         document.subscribe(self._on_event)
 
-    # -- how a person wants the AI to treat her request (D262) --------------------------------
+    # -- how a person wants the ai to treat her request (D262) --------------------------------
     def note_ai_mode(self, user: str, mode: str | None) -> None:
-        """Remember the mode a person sent with the message she is about to post, for the moment the AI hears it;
-        ``None`` forgets it again (the ``chat`` method does, right after posting, so a message that was not for the AI
+        """Remember the mode a person sent with the message she is about to post, for the moment the ai hears it;
+        ``None`` forgets it again (the ``chat`` method does, right after posting, so a message that was not for the ai
         leaves nothing behind)."""
         if mode is None:
             self._ai_modes.pop(user, None)

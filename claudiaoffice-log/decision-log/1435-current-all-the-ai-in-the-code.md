@@ -23,7 +23,7 @@ agreed on 2026-11-28 (the two groups marked "owner's choice" were asked).
 | `HostedDocument.assistant`, `Hub(assistant=)` | `.ai`, `ai=` |
 | `model_assistant_for`, `stand_in_assistant_for`, `routed_assistant_for` | `model_ai_for`, `stand_in_ai_for`, `routed_ai_for` |
 | `admin_api.assistants_for` (a map from app to the maker of its ai) | `ai_for`; in `cli.py` the map is `ai_by_app` |
-| `--no-assistant`, action id `assistant.ask` | `--no-ai`, `ai.ask` |
+| `--no-assistant`; the example action id `assistant.ask` in `clients/contract/README.md` (the real id is `tools.ask`) | `--no-ai`; `ai.ask` |
 | the `AiRuntime` that `cli.py` held in a local called `ai` | `runtime` (`AdminContext.ai` keeps its name: it is the ai's runtime) |
 | tests: `test_server_assistant.py`, `…_the_assistant_…` | `test_server_ai.py`, `…_the_ai_…` |
 | "AI user", "the AI assistant", "assistant" in docstrings, comments, help, docs, the desktop entries and the metainfo | "ai" |
@@ -34,8 +34,8 @@ agreed on 2026-11-28 (the two groups marked "owner's choice" were asked).
   `EngineUnavailable`, `model_engine.py`) is a word of the code and stays out of the glossary (owner's choice,
   2026-11-28): an engine turns one question into steps, and `AiRouter` is an engine that chooses among AI providers, so
   an engine is not a provider. The glossary's "avoid: engine" is for what people say about the provider.
-- `"role": "assistant"` in the messages sent to a language model: that is the chat format's own name for its side, not
-  ours. `tests/test_glossary_words.py` allows exactly these uses.
+- `"role": "assistant"` in the messages sent to a language model, and the `|assistant:` that a chat template puts where
+  the model's turn begins: that is the chat format's own name for its side, not ours. `tests/test_glossary_words.py` allows exactly these uses.
 - `claudia_ai`, the package of the language model's side, and the changelogs, decisions, notes and stories (history).
 
 **Guarded.** `tests/test_glossary_words.py` fails for any use of `assistant`, `Assistent` or `AI user` outside the
@@ -45,6 +45,10 @@ guard.
 **Open, not changed here:** the module `claudia_ai.agent` (the prompt and the loop that lets the model act while it
 thinks) uses "agent", which the glossary also lists as a word to avoid for the ai. It names a technical part, not the
 user; the owner is asked whether it should be renamed.
+
+**One line the model reads changed.** The identity line of the prompt said `You are "ai", an assistant working inside a
+shared document…`; it says `You are "ai", working inside a shared document…`. That is the only change a model can
+see; no document, wire message or setting changes.
 
 **Stored names.** Nothing in a document file or on the wire carried `assistant`; the change is names in code, messages
 and the command line only. Claudia is pre-release: the server's public API changes without a shim (0.47.0, **Breaking**

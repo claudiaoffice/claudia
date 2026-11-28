@@ -3,7 +3,7 @@ id: composes.asking-ai-to-review
 title: Wie bitte ich die KI, meinen Text zu prüfen?
 apps: composes
 language: de
-source-hash: 44e2d3ad2d51
+source-hash: 27ba912f9633
 tags: KI, Prüfen, Vorschläge, Chat
 explains: "@ai, Vorschläge"
 ---
@@ -18,7 +18,7 @@ für sich selbst setzen. Im Modus *Vorschlagen* schlägt sie nur vor: Jeder Vors
 ## Mit einem Sprachmodell
 
 Hat der Server ein Sprachmodell, bitten Sie in Ihren eigenen Worten: `@ai straffe den zweiten Absatz`, `@ai füge eine
-Überschrift für die Ergebnisse hinzu`, `@ai prüfe die Rechtschreibung dieses Absatzes`. Sie sieht den Absatz, in dem Ihr
+Überschrift für die Ergebnisse hinzu`, `@ai prüfe die Rechtschreibung dieses Absatzes`. Die KI sieht den Absatz, in dem Ihr
 Cursor steht. Im Modus *Handeln* formuliert sie Wörter um, fügt Absätze hinzu und gibt Absätzen eine Formatvorlage,
 liest dann, was sie geändert hat, und korrigiert sich; im Modus *Vorschlagen* bietet sie dieselben Änderungen als
 Vorschläge an.

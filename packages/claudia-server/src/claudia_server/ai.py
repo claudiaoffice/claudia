@@ -1,4 +1,4 @@
-"""The AI as one more participant of a document (E3.6).
+"""The ai as one more participant of a document (E3.6).
 
 The ai is a connection named ``ai`` that is attached to a hosted document. It hears the chat messages that are
 addressed to it (``@ai ...``), asks an *engine* what to do, and then does it the way everybody does: it chats back to
@@ -50,8 +50,8 @@ class Task:
     text: str
     document: Document
     mode: AiMode = DEFAULT_MODE  # how the asker wants it treated (D262)
-    writes: frozenset[str] | None = None  # the methods the AI may write through for this asker; ``None``: no limit
-    # Makes a request of the document as the AI under this question's account (reads and writes alike) and returns
+    writes: frozenset[str] | None = None  # the methods the ai may write through for this asker; ``None``: no limit
+    # Makes a request of the document as the ai under this question's account (reads and writes alike) and returns
     # its result; ``RequestError`` if it is refused or fails. An engine that acts while it thinks (the model's loop)
     # uses it.
     call: Callable[[str, dict], Any] | None = None
@@ -112,7 +112,7 @@ class Answering(Protocol):
 
 
 class Ai:
-    """The AI participant of one document.
+    """The ai participant of one document.
 
     ``max_waiting`` is how many questions may wait behind the one being answered; further ones are refused at once
     with a message (``None``: no limit). ``allowed_methods`` are the write methods its account may call (SEC-10):
@@ -202,7 +202,7 @@ class Ai:
             self._worker = None
 
     def account_for(self, asker: str, mode: AiMode) -> Account:
-        """The account one question is answered under (D261, D262): the AI's own, narrowed to what the asker may do
+        """The account one question is answered under (D261, D262): the ai's own, narrowed to what the asker may do
         (her role; nothing at all if she has left) and to what her mode allows (*suggest*: only what it may write as a
         proposal)."""
         assert self.connection is not None and self.hosted is not None
@@ -244,7 +244,7 @@ class Ai:
         return self.engine.plan(task)
 
     def _run(self, step: AiTurn, asker: str, account: Account | None = None, mode: AiMode = DEFAULT_MODE) -> bool:
-        """Do one step as ``account`` (the AI's own when none is given); ``False`` if the rest of the plan should be
+        """Do one step as ``account`` (the ai's own when none is given); ``False`` if the rest of the plan should be
         dropped."""
         if isinstance(step, Say):
             self._say(asker, step.text, step.via)

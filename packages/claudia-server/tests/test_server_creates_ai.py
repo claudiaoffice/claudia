@@ -1,4 +1,4 @@
-"""The AI participant of creates (E7.9, D265): model-driven like computes, writing slides and the objects that need no
+"""The ai participant of creates (E7.9, D265): model-driven like computes, writing slides and the objects that need no
 binary data; without a model it says so. A ``FakeModel`` plays the language model."""
 
 import asyncio
@@ -25,7 +25,7 @@ def script(*answers):
 
 
 def scenario(test, model=None, ai=None):
-    """Run ``test(hosted, model)`` with a presentation that has the AI attached (the model-driven one by default)."""
+    """Run ``test(hosted, model)`` with a presentation that has the ai attached (the model-driven one by default)."""
     model = model or FakeModel()
     runner = ModelRunner(model, timeout=5)
 

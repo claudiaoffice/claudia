@@ -23,5 +23,6 @@ The glossary spells the user **ai** and two of its terms **AI mode** and **AI pr
   each string, help text and translation is changed once for both words, so that no msgid is reworded and translated
   twice. The proposal and keyword wording is shown to the owner before it is applied.
 
+The spelling holds for comments, docstrings and docs as well, so that one file does not say "the AI" and "the ai".
 Messages are reworded by hand and not by a rule: a sentence that began "The assistant" now begins "The ai", and the
 German gender follows (die KI … sie).

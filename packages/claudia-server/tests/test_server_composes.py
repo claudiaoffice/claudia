@@ -303,7 +303,7 @@ def test_only_the_ai_suggests_and_in_act_mode_it_writes_the_text_too(paper):
         assert caught.value.code == "forbidden"
     type_(paper, "a ", account=AI_AS_DEPLOYED)
     call(paper, "set_style", {"paragraph": "b1", "style": "title"}, AI_AS_DEPLOYED)
-    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the AI writes as in the other apps"
+    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the ai writes as in the other apps"
 
 
 def test_a_suggestion_is_listed_and_changes_no_text(paper):
