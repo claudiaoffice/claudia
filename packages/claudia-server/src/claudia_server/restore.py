@@ -177,7 +177,7 @@ class RestoreCoordinator:
     # ------------------------------------------------------------------ the people around it
     def joined(self, user: str, can_write: bool) -> None:
         """A window of ``user`` connected. If they may write and a suggestion is open, they join its group (and so
-        are asked for their answer); a viewer, or the assistant (which never calls this), does not."""
+        are asked for their answer); a viewer, or the ai (which never calls this), does not."""
         if can_write and self._proposal is not None:
             self._proposal.group.add(user)
 

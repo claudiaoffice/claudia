@@ -108,19 +108,19 @@ Help
 .. autofunction:: claudia_server.default_library
 .. autoclass:: claudia_server.HelpContentError
 
-Assistant
+Ai
 ---------
 
-.. autoclass:: claudia_server.Assistant
+.. autoclass:: claudia_server.Ai
 .. autoclass:: claudia_server.Engine
 .. autoclass:: claudia_server.Task
 .. autoclass:: claudia_server.Say
 .. autoclass:: claudia_server.Call
 .. autoclass:: claudia_server.AsyncEngine
 .. autoclass:: claudia_server.ScriptedEngine
-.. autofunction:: claudia_server.stand_in_assistant_for
+.. autofunction:: claudia_server.stand_in_ai_for
 .. autoclass:: claudia_server.ModelEngine
-.. autofunction:: claudia_server.model_assistant_for
+.. autofunction:: claudia_server.model_ai_for
 
 What ``ModelEngine`` is given (not in ``__all__``; documented so its signature resolves): one question's limits, the
 app's view of its documents for the model, and what the app teaches the AI about working in it (E7.2).

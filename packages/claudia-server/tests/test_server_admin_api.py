@@ -390,7 +390,7 @@ def test_typeset_settings_are_saved_and_diagnosed(tmp_path):
         assert client.get("/api/admin/settings", headers=headers).json()["typeset"]["xelatex"] is None
 
 
-def test_ai_settings_are_refused_when_the_assistant_is_disabled(tmp_path):
+def test_ai_settings_are_refused_when_the_ai_is_disabled(tmp_path):
     app, _, _ = serve(state_dir=tmp_path, ai_enabled=False)
     with TestClient(app) as client:
         token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
@@ -403,7 +403,7 @@ def test_ai_settings_are_refused_when_the_assistant_is_disabled(tmp_path):
 
 
 def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
-    """``ListModel`` has no stand-in or model-driven assistant of its own, so turning the AI "off" (``model_dir``
+    """``ListModel`` has no stand-in or model-driven ai of its own, so turning the AI "off" (``model_dir``
     ``None``) is the one AI change this test can make without a real OpenVINO model to load."""
     app, hub, admin = serve(state_dir=tmp_path, ai_enabled=True)
     with TestClient(app) as client:
@@ -414,7 +414,7 @@ def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
         response = client.put("/api/admin/settings/ai", headers=headers, json={"model_dir": None})
         assert response.status_code == 200
         assert response.json()["ai"]["model_dir"] is None
-    assert hub.assistant is None  # ListModel has no stand-in: apply() correctly set it to None
+    assert hub.ai is None  # ListModel has no stand-in: apply() correctly set it to None
     assert admin.ai.runner is None
 
 

@@ -70,7 +70,7 @@ class AiSettings:
     answer of the local model (Claude's is ``claude.max_tokens``) and ``timeout`` the longest an answer may take. The
     settings of a provider that is not chosen are kept, so choosing it again needs no typing. Settings saved before
     there were providers (no ``provider``) mean the local model when there is a ``model_dir``, else the stand-in; the
-    document gets no assistant at all only with ``--no-assistant``."""
+    document gets no ai at all only with ``--no-ai``."""
 
     provider: str = STAND_IN
     model_dir: str | None = None

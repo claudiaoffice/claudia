@@ -1182,7 +1182,7 @@ def test_replace_takes_the_base_revision_like_every_write(book):
     assert done["replaced"] == 2
 
 
-def test_the_assistant_may_replace_too():
+def test_the_ai_may_replace_too():
     from claudia_server.apps import MODEL_METHODS
 
     assert "search_replace" in MODEL_METHODS["computes"]
@@ -1413,7 +1413,7 @@ def test_a_print_setup_that_cannot_be_used_is_refused(printed, sheet, setup):
     assert call(printed, "print_setup")["sheets"]["s1"]["orientation"] == "portrait"
 
 
-def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_language(printed):
+def test_viewers_and_the_ai_do_not_change_how_a_workbook_prints_or_its_language(printed):
     setup = call(printed, "print_setup")
     for attempt in (
         lambda who: call(printed, "set_sheet_print", {"sheet": "s1", "setup": setup["sheets"]["s1"]}, who),
@@ -1424,7 +1424,7 @@ def test_viewers_and_the_assistant_do_not_change_how_a_workbook_prints_or_its_la
             attempt(VERA)
         assert caught.value.code == "forbidden"
         with pytest.raises(RequestError) as caught:
-            attempt(Account("assistant", "editor", system=True))
+            attempt(Account("ai", "editor", ai=True))
         assert caught.value.code == "forbidden"
 
 
@@ -1455,7 +1455,7 @@ def test_a_chart_does_not_turn(book):
 
 def test_an_editor_cannot_land_a_result_only_the_server_works_out(book):
     """SEC-25 (D2007): a heavy formula's result comes from the server's own worker (``ApplyCalculated``, written as the
-    assistant's); sent raw by a person it would put any value on the waiting cell under that name. It is refused."""
+    ai's); sent raw by a person it would put any value on the waiting cell under that name. It is refused."""
     from claudia_computes import ApplyCalculated
     from claudia_core.commands import encode
 

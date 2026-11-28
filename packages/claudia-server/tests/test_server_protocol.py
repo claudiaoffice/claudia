@@ -249,10 +249,10 @@ def test_an_ordinary_account_has_no_allow_list_and_is_limited_only_by_its_role(d
     assert doc.model.items == []
 
 
-def test_the_assistant_cannot_apply_a_raw_command_even_if_apply_were_in_its_allow_list(doc):
-    """SEC-10 item 3: `apply` refuses `account.system` unconditionally, so it cannot be used as a tunnel around an
+def test_the_ai_cannot_apply_a_raw_command_even_if_apply_were_in_its_allow_list(doc):
+    """SEC-10 item 3: `apply` refuses `account.ai` unconditionally, so it cannot be used as a tunnel around an
     app's own wrapper checks (`composes._people_only` and the like), whatever the allow-list happens to say."""
-    ai = Account.assistant(("apply",))
+    ai = Account.for_ai(("apply",))
     with pytest.raises(RequestError) as caught:
         call(doc, ai, "apply", {"command": INSERT})
     assert caught.value.code == "forbidden"

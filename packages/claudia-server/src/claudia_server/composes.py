@@ -26,12 +26,12 @@
 * ``look`` and ``hold``: where my cursor is. ``hold`` also locks the ± n words around it for everybody else (D11);
 * ``move_object``, ``resize_object``, ``rotate_object`` and ``remove_object``: the floating objects. An object hangs
   from a character, floats at an offset from it and turns about its centre (rotation-ui);
-* ``suggest`` (the assistant only), ``accept_suggestion`` and ``reject_suggestion``: composes' suggest mode (D262);
+* ``suggest`` (the ai only), ``accept_suggestion`` and ``reject_suggestion``: composes' suggest mode (D262);
 * ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``suggest_words``: the text by what it
   says rather than by offsets, which is how a language model can work in it (:mod:`claudia_server.composes_words`,
   D681).
 
-The assistant writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
+The ai writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
 (``apps.MODEL_METHODS``, SEC-10), in *suggest* only through ``suggest`` or ``suggest_words``, and people accept. How
 the page is set up is people's, as in the other apps (:func:`claudia_server.printing.people_only`).
 """
@@ -558,10 +558,10 @@ def _hold(ctx, *, paragraph, offset, words):
     "suggest", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
 )
 def _suggest(ctx, *, paragraph, start, end, reason, replacement, base):
-    """The assistant only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
+    """The ai only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
     (empty text proposes a deletion), or, with no `replacement`, remark on it. Changes no text. Returns the id."""
-    if not ctx.account.system:
-        raise RequestError("forbidden", msg("only the assistant makes suggestions"))
+    if not ctx.account.ai:
+        raise RequestError("forbidden", msg("only the ai makes suggestions"))
     model = _text(ctx)
     original = model.paragraph(paragraph).text[start:end]
     command = ProposeSuggestion(model.fresh_suggestion_id(), paragraph, start, end, original, replacement, reason)

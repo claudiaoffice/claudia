@@ -111,7 +111,7 @@ def test_a_workbook_server_offers_the_spreadsheet_methods_and_others_do_not(tmp_
     assert "cells" not in methods("--model", "claudia_core.testing:ListModel")
 
 
-def test_a_text_server_offers_the_text_methods_and_the_text_assistant(tmp_path):
+def test_a_text_server_offers_the_text_methods_and_the_text_ai(tmp_path):
     import asyncio
 
     from starlette.testclient import TestClient
@@ -126,7 +126,7 @@ def test_a_text_server_offers_the_text_methods_and_the_text_assistant(tmp_path):
     assert asyncio.run(users()) == ["ai"]
 
 
-def test_workbooks_get_the_stand_in_assistant_unless_switched_off(tmp_path):
+def test_workbooks_get_the_stand_in_ai_unless_switched_off(tmp_path):
     import asyncio
 
     async def users(*extra):
@@ -134,10 +134,10 @@ def test_workbooks_get_the_stand_in_assistant_unless_switched_off(tmp_path):
         return hosted.users()
 
     assert asyncio.run(users()) == ["ai"]
-    assert asyncio.run(users("--no-assistant")) == []
+    assert asyncio.run(users("--no-ai")) == []
 
 
-# ---------------------------------------------------------------- the AI assistant with a language model (E7.1)
+# ---------------------------------------------------------------- the ai with a language model (E7.1)
 @pytest.fixture
 def model_folder(tmp_path):
     folder = tmp_path / "qwen-ov"
@@ -186,12 +186,12 @@ def test_the_limits_must_be_positive(tmp_path, model_folder, fake_model, option)
         plan("--no-tls", "--ai", str(model_folder), option, "0", tmp_path=tmp_path)
 
 
-def test_a_model_and_no_assistant_contradict_each_other(tmp_path, model_folder, fake_model):
+def test_a_model_and_no_ai_contradict_each_other(tmp_path, model_folder, fake_model):
     with pytest.raises(UsageError, match="contradict"):
-        plan("--no-tls", "--ai", str(model_folder), "--no-assistant", tmp_path=tmp_path)
+        plan("--no-tls", "--ai", str(model_folder), "--no-ai", tmp_path=tmp_path)
 
 
-def test_a_model_for_documents_the_assistant_does_not_know_is_refused(tmp_path, model_folder, fake_model):
+def test_a_model_for_documents_the_ai_does_not_know_is_refused(tmp_path, model_folder, fake_model):
     with pytest.raises(UsageError, match="does not know documents of this kind"):
         plan("--no-tls", "--ai", str(model_folder), "--model", "claudia_core.testing:ListModel", tmp_path=tmp_path)
 
@@ -663,10 +663,10 @@ def test_one_language_model_answers_in_every_app_that_has_a_lens(tmp_path, model
         found = {}
         for module in suite:
             hosted = await module.hub.open("x", create=True)
-            found[module.app] = type(hosted.assistant.engine).__name__
+            found[module.app] = type(hosted.ai.engine).__name__
         return found
 
-    # every app's assistant asks the one desk who answers (E7.11); the model behind it was loaded once, above
+    # every app's ai asks the one desk who answers (E7.11); the model behind it was loaded once, above
     assert asyncio.run(engines()) == {"computes": "AiRouter", "composes": "AiRouter", "creates": "AiRouter"}
     result.close()
 

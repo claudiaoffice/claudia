@@ -16,8 +16,8 @@ from .protocol import Context, MethodTable, RequestError
 def people_only(ctx: Context) -> None:
     """How a document is set up (its page, its print setup, its language) is for people to decide, in every app
     (D640)."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("people set a document up, not the assistant"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("people set a document up, not the ai"))
 
 
 def add_language_methods(table: MethodTable) -> None:

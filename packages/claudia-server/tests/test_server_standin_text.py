@@ -5,8 +5,8 @@ import pytest
 
 from claudia_composes import InsertText, SetStyle, TextModel, TextRange
 from claudia_core import Document, MemoryStore
+from claudia_server.ai import Call, Say, Task
 from claudia_server.ai_mode import ACT
-from claudia_server.assistant import Call, Say, Task
 from claudia_server.standin_text import LONG_SENTENCE_WORDS, MAX_SUGGESTIONS, TextEngine
 
 
@@ -143,20 +143,20 @@ def test_help_and_the_unknown_are_answered_honestly(paper):
     assert isinstance(lost, Say) and "did not understand" in lost.text
 
 
-# ----------------------------------------------------------------------------- with a real hub and assistant
+# ----------------------------------------------------------------------------- with a real hub and ai
 def test_a_review_in_the_chat_ends_in_suggestions_people_can_accept():
     import asyncio
     import json
 
-    from claudia_server.assistant import Assistant
+    from claudia_server.ai import Ai
     from claudia_server.auth import Account
     from claudia_server.composes import composes_methods
     from claudia_server.hub import Hub, MemoryProvider
 
     async def run():
         hosted = await Hub(MemoryProvider(TextModel), methods=composes_methods).open("essay", create=True)
-        assistant = Assistant(TextEngine(), pause=0, allowed_methods=("suggest",), suggest_methods=("suggest",))
-        assistant.attach(hosted)
+        ai = Ai(TextEngine(), pause=0, allowed_methods=("suggest",), suggest_methods=("suggest",))
+        ai.attach(hosted)
         frames: list[dict] = []
         ann = hosted.connect(Account("ann", "owner"), lambda text: frames.append(json.loads(text)))
 
@@ -168,7 +168,7 @@ def test_a_review_in_the_chat_ends_in_suggestions_people_can_accept():
             "replace_text", {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "We recieve mail."}
         )
         request("chat", {"text": "@ai please proofread", "ai_mode": "suggest"})
-        await assistant.idle()
+        await ai.idle()
         (item,) = request("suggestions")["result"]
         assert (item["author"], item["original"], item["replacement"]) == ("ai", "recieve", "receive")
         assert request("paragraphs")["result"]["paragraphs"][0]["text"] == "We recieve mail.", "nothing written yet"

@@ -4234,12 +4234,12 @@ msgid "Open a presentation, or start a new one. Everybody you invite works on th
 msgstr "[Ôpén à préséntàtîôn, ôr stàrt à néw ôné. Évérybôdy yôû învîté wôrks ôn thé sàmé slîdés àt thé sàmé tîmé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the assistant."
-msgstr "[Ôpén à tàblé, ôr stàrt à néw ôné. Évérybôdy yôû învîté wôrks în thé sàmé tàblé, ànd sô dôés thé àssîstànt.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the ai."
+msgstr "[Ôpén à tàblé, ôr stàrt à néw ôné. Évérybôdy yôû învîté wôrks în thé sàmé tàblé, ànd sô dôés thé àî.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the assistant: it suggests, you decide."
-msgstr "[Ôpén à téxt, ôr stàrt à néw ôné. Évérybôdy yôû învîté wrîtés în thé sàmé téxt, ànd sô dôés thé àssîstànt: ît sûggésts, yôû décîdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
+msgstr "[Ôpén à téxt, ôr stàrt à néw ôné. Évérybôdy yôû învîté wrîtés în thé sàmé téxt, ànd sô dôés thé àî: ît sûggésts, yôû décîdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "Open suggestions are not in the file"
@@ -6846,8 +6846,8 @@ msgid "The name or password is not right."
 msgstr "[Thé nàmé ôr pàsswôrd îs nôt rîght.~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/auth.py packages/claudia-server/src/claudia_server/sealed.py
-msgid "The name “{name}” belongs to the AI assistant. Choose another name."
-msgstr "[Thé nàmé “{name}” bélôngs tô thé ÀÎ àssîstànt. Chôôsé ànôthér nàmé.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "The name “{name}” belongs to the ai. Choose another name."
+msgstr "[Thé nàmé “{name}” bélôngs tô thé àî. Chôôsé ànôthér nàmé.~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "The named ranges and tables of this workbook"
@@ -8526,8 +8526,8 @@ msgid "Write the pattern yourself…"
 msgstr "[Wrîté thé pàttérn yôûrsélf…~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
-msgid "Write to everybody, or {ask} to ask the assistant. Say {help} to see what it can do."
-msgstr "[Wrîté tô évérybôdy, ôr {ask} tô àsk thé àssîstànt. Sày {help} tô séé whàt ît càn dô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Write to everybody, or {ask} to ask the ai. Say {help} to see what it can do."
+msgstr "[Wrîté tô évérybôdy, ôr {ask} tô àsk thé àî. Sày {help} tô séé whàt ît càn dô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Write together."
@@ -10218,8 +10218,8 @@ msgid "only something that is drawn can be marked as decoration"
 msgstr "[ônly sôméthîng thàt îs dràwn càn bé màrkéd às décôràtîôn~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
-msgid "only the assistant makes suggestions"
-msgstr "[ônly thé àssîstànt màkés sûggéstîôns~~~~~~~~~~~~~~]"
+msgid "only the ai makes suggestions"
+msgstr "[ônly thé àî màkés sûggéstîôns~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "only the branch taken is evaluated, so IF(B1=0, 0, A1/B1) never divides by zero."
@@ -10342,8 +10342,8 @@ msgid "people in this document"
 msgstr "[péôplé în thîs dôcûmént~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/printing.py
-msgid "people set a document up, not the assistant"
-msgstr "[péôplé sét à dôcûmént ûp, nôt thé àssîstànt~~~~~~~~~~~~~~~~~]"
+msgid "people set a document up, not the ai"
+msgstr "[péôplé sét à dôcûmént ûp, nôt thé àî~~~~~~~~~~~~~~]"
 
 #: web/app/lib/noun-phrases.ts
 msgid "picture"
@@ -10741,53 +10741,53 @@ msgstr "[thàt îs nôt yôûr cûrrént pàsswôrd~~~~~~~~~~~~~]"
 msgid "that would make too many paragraphs"
 msgstr "[thàt wôûld màké tôô màny pàràgràphs~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "the AI assistant is disabled for this server (it was started with --no-assistant)"
-msgstr "[thé ÀÎ àssîstànt îs dîsàbléd fôr thîs sérvér (ît wàs stàrtéd wîth --nô-àssîstànt)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the access secret needs at least {count} characters"
 msgstr "[thé àccéss sécrét nééds àt léàst {count} chàràctérs~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai cannot apply a raw command; use the app's own methods"
+msgstr "[thé àî cànnôt àpply à ràw cômmànd; ûsé thé àpp's ôwn méthôds~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not export the document"
+msgstr "[thé àî dôés nôt éxpôrt thé dôcûmént~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not print"
+msgstr "[thé àî dôés nôt prînt~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a checkpoint"
+msgstr "[thé àî dôés nôt sûggést réstôrîng à chéckpôînt~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a step"
+msgstr "[thé àî dôés nôt sûggést réstôrîng à stép~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest switching branches"
+msgstr "[thé àî dôés nôt sûggést swîtchîng brànchés~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not vote"
+msgstr "[thé àî dôés nôt vôté~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not withdraw suggestions"
+msgstr "[thé àî dôés nôt wîthdràw sûggéstîôns~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the ai is disabled for this server (it was started with --no-ai)"
+msgstr "[thé àî îs dîsàbléd fôr thîs sérvér (ît wàs stàrtéd wîth --nô-àî)~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "the ai suggests changes; you accept or reject each"
+msgstr "[thé àî sûggésts chàngés; yôû àccépt ôr réjéct éàch~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the answer length must be at least 1"
 msgstr "[thé ànswér léngth mûst bé àt léàst 1~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant cannot apply a raw command; use the app's own methods"
-msgstr "[thé àssîstànt cànnôt àpply à ràw cômmànd; ûsé thé àpp's ôwn méthôds~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not export the document"
-msgstr "[thé àssîstànt dôés nôt éxpôrt thé dôcûmént~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not print"
-msgstr "[thé àssîstànt dôés nôt prînt~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a checkpoint"
-msgstr "[thé àssîstànt dôés nôt sûggést réstôrîng à chéckpôînt~~~~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a step"
-msgstr "[thé àssîstànt dôés nôt sûggést réstôrîng à stép~~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest switching branches"
-msgstr "[thé àssîstànt dôés nôt sûggést swîtchîng brànchés~~~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not vote"
-msgstr "[thé àssîstànt dôés nôt vôté~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not withdraw suggestions"
-msgstr "[thé àssîstànt dôés nôt wîthdràw sûggéstîôns~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/TextWorkspace.vue
-msgid "the assistant suggests changes; you accept or reject each"
-msgstr "[thé àssîstànt sûggésts chàngés; yôû àccépt ôr réjéct éàch~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/tables.py
 msgid "the boxes a merge covers must be empty: move their words first"
@@ -11354,8 +11354,8 @@ msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "[thîs sérvér kééps îts dôcûménts în mémôry ànd cànnôt tàké în à fîlé~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "this server's document model has no AI assistant yet"
-msgstr "[thîs sérvér's dôcûmént môdél hàs nô ÀÎ àssîstànt yét~~~~~~~~~~~~~~~~~~~~~]"
+msgid "this server's document model has no ai yet"
+msgstr "[thîs sérvér's dôcûmént môdél hàs nô àî yét~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py
 msgid "this suggestion is not open any more"

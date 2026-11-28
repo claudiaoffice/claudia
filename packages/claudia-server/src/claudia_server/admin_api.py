@@ -34,9 +34,9 @@ from .admin import AdminAccount, AdminDirectory, needs_administrator
 from .admin_fonts import font_admin_routes
 from .admin_sessions import AdminSessions
 from .admin_start import ResetNote, dismiss_reset_note
+from .ai import Ai
 from .ai_desk import ProviderDesk
-from .apps import has_lens, routed_assistant_for
-from .assistant import Assistant
+from .apps import has_lens, routed_ai_for
 from .fonts import FontService
 from .http_refusal import Refused
 from .i18n import message_of, msg
@@ -63,12 +63,10 @@ log = logging.getLogger("claudia_server")
 JsonBody = Annotated[dict, Body()]
 
 
-def assistants_for(
-    models: Iterable[type[DocumentModel]], desk: ProviderDesk
-) -> dict[str, Callable[[], Assistant] | None]:
+def ai_for(models: Iterable[type[DocumentModel]], desk: ProviderDesk) -> dict[str, Callable[[], Ai] | None]:
     """Who answers ``@ai`` in each app, by app: whoever ``desk`` says for each question (the scripted stand-in, the
     local model or Claude, E7.11). ``None`` for an app that has neither a stand-in nor a language-model lens."""
-    return {model.app: routed_assistant_for(model, desk) for model in models}
+    return {model.app: routed_ai_for(model, desk) for model in models}
 
 
 def any_lens(models: Iterable[type[DocumentModel]]) -> bool:
@@ -90,11 +88,11 @@ TEST_QUESTION = [{"role": "user", "content": "Answer with the single word: ok."}
 
 @dataclass
 class AiRuntime:
-    """Where the admin API finds, and changes, the AI user's language model while the server runs.
+    """Where the admin API finds, and changes, the ai's language model while the server runs.
 
-    ``enabled`` is ``False`` for a server started with ``--no-assistant``: an operator's own decision that the
+    ``enabled`` is ``False`` for a server started with ``--no-ai``: an operator's own decision that the
     settings pages must not be able to undo. ``models`` are the document models of the server's apps — the
-    model-driven assistant is described to the language model in their terms (``apps.model_assistant_for``); one
+    model-driven ai is described to the language model in their terms (``apps.model_ai_for``); one
     model serves all of them (D432)."""
 
     models: tuple[type[DocumentModel], ...]
@@ -143,7 +141,7 @@ class AiRuntime:
         )
 
     async def apply(self, suite: Suite, settings: AiSettings) -> None:
-        """Make ``settings`` the AI user's configuration in every app of ``suite``, from now on: for every question
+        """Make ``settings`` the ai's configuration in every app of ``suite``, from now on: for every question
         asked after this, in documents opened before as well as after (each document's router asks the desk, E7.11).
         A question that is running on a model this replaces is stopped. Closes what it replaces.
 
@@ -151,9 +149,9 @@ class AiRuntime:
         chosen it is what answers in documents whose owners did not allow Claude.
 
         ``ValueError`` if the AI is disabled for this server, the model cannot be loaded, Anthropic does not accept the
-        key, or none of this server's apps has an assistant for the model."""
+        key, or none of this server's apps has an ai for the model."""
         if not self.enabled:
-            raise ValueError(msg("the AI assistant is disabled for this server (it was started with --no-assistant)"))
+            raise ValueError(msg("the ai is disabled for this server (it was started with --no-ai)"))
         if settings.provider == CLAUDE:
             await self._test_claude(settings)
         local = None
@@ -163,10 +161,10 @@ class AiRuntime:
         replaced = self.desk.install(
             provider=settings.provider, local=local, claude=claude, approved=settings.claude.confirmed is not None
         )
-        for app, factory in assistants_for(self.models, self.desk).items():
+        for app, factory in ai_for(self.models, self.desk).items():
             module = suite.module(app)
             if module is not None:
-                module.hub.assistant = factory
+                module.hub.ai = factory
         for module in suite:
             # who answers `@ai` changed: an open window asks again, as when the owners' consent changes (UX-75)
             module.hub.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
@@ -191,7 +189,7 @@ class AiRuntime:
             raise ValueError(str(exc)) from exc
         if required and not any_lens(self.models):
             runner.close()
-            raise ValueError(msg("this server's document model has no AI assistant yet"))
+            raise ValueError(msg("this server's document model has no ai yet"))
         return runner
 
 

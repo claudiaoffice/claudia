@@ -59,7 +59,7 @@ from .thing_names import default_name
 from .wire import done, fresh_id
 
 COLUMN_SETTINGS = ("kind", "total", "width")
-#: The methods that change a table. The assistant may call them (``apps.MODEL_METHODS``): a table is read by ids, not
+#: The methods that change a table. The ai may call them (``apps.MODEL_METHODS``): a table is read by ids, not
 #: by counting, so a model can work in it; they are changes, so in *suggest* mode it makes none of them.
 TABLE_METHODS = (
     "add_table",

@@ -1,5 +1,5 @@
 {
- "version": "0.46.0",
+ "version": "0.47.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -10,10 +10,10 @@
   "class": [
    "object"
   ],
-  "init": "(user: 'str', role: 'str' = 'editor', system: 'bool' = False, allowed_methods: 'frozenset[str] | None' = None) -> None",
+  "init": "(user: 'str', role: 'str' = 'editor', ai: 'bool' = False, allowed_methods: 'frozenset[str] | None' = None) -> None",
   "methods": {
    "acting_for": "(self, asker_role: 'str', writes: 'Iterable[str] | None') -> 'Account'",
-   "assistant": "(allowed_methods: 'Iterable[str] | None' = None) -> 'Account'"
+   "for_ai": "(allowed_methods: 'Iterable[str] | None' = None) -> 'Account'"
   },
   "properties": [
    "can_write"
@@ -74,6 +74,20 @@
   },
   "properties": []
  },
+ "Ai": {
+  "class": [
+   "object"
+  ],
+  "init": "(engine: 'Engine | AsyncEngine', *, pause: 'float' = 0.5, sleep: 'Callable[[float], Awaitable[None]]' = <function sleep>, max_waiting: 'int | None' = None, allowed_methods: 'Iterable[str]' = (), suggest_methods: 'Iterable[str]' = ())",
+  "methods": {
+   "account_for": "(self, asker: 'str', mode: 'AiMode') -> 'Account'",
+   "answering": "(self, consent: 'AiConsent') -> 'Via | None'",
+   "attach": "(self, hosted: 'HostedDocument') -> 'Connection'",
+   "idle": "(self) -> 'None'",
+   "offers_claude": "(self) -> 'bool'"
+  },
+  "properties": []
+ },
  "AiRuntime": {
   "class": [
    "object"
@@ -102,20 +116,6 @@
  },
  "AiTurn": {
   "value": "<Union>"
- },
- "Assistant": {
-  "class": [
-   "object"
-  ],
-  "init": "(engine: 'Engine | AsyncEngine', *, pause: 'float' = 0.5, sleep: 'Callable[[float], Awaitable[None]]' = <function sleep>, max_waiting: 'int | None' = None, allowed_methods: 'Iterable[str]' = (), suggest_methods: 'Iterable[str]' = ())",
-  "methods": {
-   "account_for": "(self, asker: 'str', mode: 'AiMode') -> 'Account'",
-   "answering": "(self, consent: 'AiConsent') -> 'Via | None'",
-   "attach": "(self, hosted: 'HostedDocument') -> 'Connection'",
-   "idle": "(self) -> 'None'",
-   "offers_claude": "(self) -> 'bool'"
-  },
-  "properties": []
  },
  "AsyncEngine": {
   "class": [
@@ -360,7 +360,7 @@
   "class": [
    "object"
   ],
-  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, assistant: 'Callable[[], Assistant] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, max_workers: 'int' = 4, renderings: 'RenderDesk | None' = None, max_waiting: 'int | None' = 8, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>)",
+  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, ai: 'Callable[[], Ai] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, max_workers: 'int' = 4, renderings: 'RenderDesk | None' = None, max_waiting: 'int | None' = 8, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>)",
   "methods": {
    "check_id": "(doc_id: 'object') -> 'str'",
    "count_known": "(self) -> 'int'",
@@ -839,8 +839,8 @@
  "methods_for": {
   "function": "(model_cls: 'type[DocumentModel]', *, shapes: 'ShapeLibrary | None' = None) -> 'MethodTable'"
  },
- "model_assistant_for": {
-  "function": "(model_cls: 'type[DocumentModel]', runner: 'ModelRunner', *, max_waiting: 'int' = 4, budget: 'Budget | None' = None) -> 'Callable[[], Assistant] | None'"
+ "model_ai_for": {
+  "function": "(model_cls: 'type[DocumentModel]', runner: 'ModelRunner', *, max_waiting: 'int' = 4, budget: 'Budget | None' = None) -> 'Callable[[], Ai] | None'"
  },
  "needs_administrator": {
   "function": "(exposed: 'bool', admin_count: 'int') -> 'bool'"
@@ -857,7 +857,7 @@
  "save_settings": {
   "function": "(state_dir: 'Path', settings: 'ServerSettings') -> 'None'"
  },
- "stand_in_assistant_for": {
-  "function": "(model_cls: 'type[DocumentModel]') -> 'Callable[[], Assistant] | None'"
+ "stand_in_ai_for": {
+  "function": "(model_cls: 'type[DocumentModel]') -> 'Callable[[], Ai] | None'"
  }
 }

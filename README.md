@@ -10,8 +10,8 @@ packages/
   claudia-computes/   mini-port of the computes demo: sheets, cells, structure edits (proves the kernel)
   claudia-composes/   text: paragraphs, styles, authorship, the ± n words region, AI suggestions
   claudia-creates/    presentations: slides, text boxes and shapes, the object-set region, a shape library
-  claudia-server/     the server: documents, people, live sharing, the AI user, the web app
-  claudia-ai/         the language model behind the AI user: OpenVINO model, prompt, answer reading, runner (E7.1)
+  claudia-server/     the server: documents, people, live sharing, the ai, the web app
+  claudia-ai/         the language model behind the ai: OpenVINO model, prompt, answer reading, runner (E7.1)
 docs/core-kernel.md   what was built, design points to review, what is left out
 ```
 
@@ -39,7 +39,7 @@ documents are kept in `.claudia/documents/<app>` and the server's certificate an
 (`--dir DIR` puts both under `DIR/` instead); `./start.sh --help` lists all options. The first start builds the web
 app (needs Node.js 22 or newer).
 
-**With the AI model.** `./start.sh --ai` lets the AI user of computes and creates answer with the language model in
+**With the AI model.** `./start.sh --ai` lets the ai of computes and creates answer with the language model in
 `ai-models/` (one folder, converted for OpenVINO; `--ai MODEL_DIR` names another, `--ai-device CPU` runs it without a
 GPU). The first time, OpenVINO GenAI is added to the environment. The server loads the model once for both apps.
 composes keeps the scripted stand-in until it has a lens for the model (E7.5). Without a model, `@ai` in creates says

@@ -89,7 +89,7 @@ def test_hub_listing_counts_each_person_once():
 
         hosted.connect(Account("ann", "owner"), lambda text: None)
         hosted.connect(Account("ann", "owner"), lambda text: None)
-        hosted.connect(Account.assistant(), lambda text: None)
+        hosted.connect(Account.for_ai(), lambda text: None)
         return hub.listing()
 
     (info,) = asyncio.run(scenario())

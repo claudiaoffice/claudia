@@ -16,7 +16,7 @@ breaks the ``ProcessPoolExecutor`` underneath, not just the one task. :meth:`Wor
 executor transparently on the next call, so the failure is isolated to the task that caused it — the caller sees an
 ordinary exception, and every other document's work on this server, before and after it, is unaffected.
 
-``max_waiting`` bounds how many submissions may be in flight at once, the same way ``Assistant.max_waiting`` bounds
+``max_waiting`` bounds how many submissions may be in flight at once, the same way ``Ai.max_waiting`` bounds
 its own queue: every document this server holds shares the one pool, so without a bound a server under load would
 pile up an ever-growing, invisible queue of pending work behind it rather than failing anything fast. Past the bound,
 :meth:`WorkerPool.submit` raises :class:`PoolBusy` immediately, before it ever reaches the executor — never queued,

@@ -15,7 +15,7 @@ from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
-AI = Account.assistant(MODEL_METHODS["composes"])
+AI = Account.for_ai(MODEL_METHODS["composes"])
 
 HARVEST = [["Site", "Beds", "Harvest"], ["Courtyard", "12", "212,5"], ["Roof", "8", "96"], ["Allotment", "26", "320,5"]]
 

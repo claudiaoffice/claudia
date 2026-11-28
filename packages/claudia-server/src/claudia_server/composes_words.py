@@ -8,10 +8,10 @@ the text app, open to people and scripts as well:
 * ``read_paragraphs`` and ``outline``: read the text in windows, and its headings;
 * ``replace_words``: change the quoted words (a line break in the new text starts a new paragraph);
 * ``add_paragraphs``: put new paragraphs after one, or at the start;
-* ``suggest_words``: the assistant only, propose a change of the quoted words or remark on them, as ``suggest`` does
+* ``suggest_words``: the ai only, propose a change of the quoted words or remark on them, as ``suggest`` does
   (D262: the suggest mode of composes).
 
-Which of them the assistant may call for whom is ``apps.MODEL_METHODS`` and the asker's mode and role (D261, D262),
+Which of them the ai may call for whom is ``apps.MODEL_METHODS`` and the asker's mode and role (D261, D262),
 checked at dispatch like every other write.
 """
 
@@ -194,12 +194,12 @@ def _add_paragraphs(ctx, *, edit, text, after, style, base):
 
 
 def _suggest_words(ctx, *, paragraph, find, reason, replacement, occurrence, base):
-    """The assistant only: propose that the words `find` of the paragraph `paragraph` (quoted exactly; `occurrence`
+    """The ai only: propose that the words `find` of the paragraph `paragraph` (quoted exactly; `occurrence`
     as in `replace_words`; empty for the whole paragraph) be replaced by `replacement`, giving the `reason`; an
     empty `replacement` proposes a deletion, none at all makes it a remark. A suggestion stays inside its
     paragraph. Changes no text: people accept or reject it. Returns `{suggestion, revision}`."""
-    if not ctx.account.system:
-        raise RequestError("forbidden", msg("only the assistant makes suggestions"))
+    if not ctx.account.ai:
+        raise RequestError("forbidden", msg("only the ai makes suggestions"))
     if replacement is not None and "\n" in replacement:
         raise RequestError(
             "command_error", msg("a suggestion stays inside its paragraph; remark on new paragraphs instead")

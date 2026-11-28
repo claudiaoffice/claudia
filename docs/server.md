@@ -2,7 +2,7 @@
 
 `python3 -m claudia_server` runs the process that holds documents. One server hosts all three apps — computes,
 composes and creates — as modules (D430); `--apps` names fewer. Everything a client does goes through one WebSocket
-per person and document; the same protocol serves the desktop clients, the web app and the AI assistant.
+per person and document; the same protocol serves the desktop clients, the web app and the ai.
 
 ```text
 python3 -m claudia_server                          # https://127.0.0.1:8765, all three apps, certificate made on first start
@@ -60,7 +60,7 @@ The answer carries user, role, document, line, revision, people, limits and loca
 document that does not exist, the document is made and the person becomes its owner. What a new document starts with (a
 workbook's first sheet, a text's or presentation's language, from `locale` below) the server makes then, as one
 `core.Setup` entry by its maker that is nobody's undo step (UX-33, D362). A wrong password, an unknown
-name and a document that does not exist give the same answer. The name `ai` belongs to the assistant and cannot be
+name and a document that does not exist give the same answer. The name `ai` belongs to the ai and cannot be
 used.
 
 `"locale"` is optional and always the client's own setting (E5.7, D31/D148 groundwork): there is no account profile
@@ -183,8 +183,8 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `replace_text` (a range replaced by text; line breaks start paragraphs; one request is one history step),
   `set_style`, the style methods `styles`, `change_style`, `deviate_style`, `rename_style`, `set_heading_level` and
   `check_css` (a style is CSS from the kernel's allow-list; a change either alters the style for all its uses or deviates
-  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `suggest` (assistant only)
-  and `accept_suggestion` / `reject_suggestion`. The assistant writes a text as it writes a sheet or a slide (D640):
+  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `suggest` (ai only)
+  and `accept_suggestion` / `reject_suggestion`. The ai writes a text as it writes a sheet or a slide (D640):
   for a person in *act* mode through `replace_text` and `set_style`, in *suggest* mode through `suggest`, and people
   accept (D262).
 * **Objects (D177, CODE-27).** The three apps answer the same methods for the objects on a sheet, a slide or in a
@@ -201,7 +201,7 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   messages that start with `@ai`, and answers the asker only. It edits through the same methods as everybody, so locks
   and roles apply and its work is in the history under its name. The model behind it is a plug-in (`Engine`, or
   `AsyncEngine` for one that has to wait); the scripted stand-in understands a handful of phrases (`@ai help`) and
-  `--no-assistant` switches it off.
+  `--no-ai` switches it off.
 * **Claude as the model (E7.11, D1490–D1499).** The administrator chooses the provider of the `@ai` on the *AI* page of
   the server settings (`PUT /api/admin/settings/ai`: `stand-in`, `local` or `claude`), names the Claude model, gives the key
   (write-only: the page shows only that one is set and its last four characters) and approves the sentence "Document
@@ -213,7 +213,7 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   the moment. The administrator can see why." and the page of the administrator says why in words (key refused, quota, no
   answer in time, unreachable); there is no silent fallback. Switching Claude off, in the settings or for the document,
   ends a running question before its next step. The health is kept in memory only.
-* **A real model (`--ai`).** `python3 -m claudia_server --ai MODEL_DIR --ai-device GPU` makes the AI user answer with a
+* **A real model (`--ai`).** `python3 -m claudia_server --ai MODEL_DIR --ai-device GPU` makes the ai answer with a
   language model that runs on the server's own machine with OpenVINO GenAI (`pip install claudia-server[openvino]`;
   a model converted with `optimum-cli export openvino --model Qwen/Qwen2.5-7B-Instruct --weight-format int4 qwen-ov`, or
   one of huggingface.co/OpenVINO). The device is `GPU` (default, decision D13), `CPU`, `NPU` or `AUTO`;

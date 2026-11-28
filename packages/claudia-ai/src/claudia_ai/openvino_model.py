@@ -57,7 +57,7 @@ class OpenVinoModel:
             raise ModelError(f"openvino-genai is not installed: {INSTALL_HINT}") from exc
 
     def generate(self, messages: list[Message], *, max_new_tokens: int, stop: Callable[[], bool]) -> str:
-        """The next message of the assistant; stops early (with what it has) when ``stop()`` turns true."""
+        """The next message of the ai; stops early (with what it has) when ``stop()`` turns true."""
         genai = self._genai
         try:
             prompt = self._tokenizer.apply_chat_template(messages, add_generation_prompt=True)

@@ -1,6 +1,6 @@
 """One document's AI: who answers each question, and what the chat says about it (E7.11).
 
-``AiRouter`` is the engine of a document's assistant (an ``AsyncEngine``). For every question it asks the server's
+``AiRouter`` is the engine of a document's ai (an ``AsyncEngine``). For every question it asks the server's
 ``ProviderDesk`` who answers *this* document now, hands the question to that provider's engine and puts who answered
 on what it says. It never falls back: when Claude is the provider and fails, the person is told so in one sentence and
 nobody else answers instead (decided 2026-11-22).
@@ -25,10 +25,10 @@ from claudia_ai import (
 )
 from claudia_core import Via
 
+from .ai import AiTurn, Engine, Say, Task
 from .ai_consent import AiConsent
 from .ai_desk import CLAUDE_VIA, Failure, ProviderDesk
 from .ai_guidance import Guidance
-from .assistant import AiTurn, Engine, Say, Task
 from .lens import Lens
 from .model_engine import Budget, ConversationMemory, ModelEngine
 from .server_settings import CLAUDE
@@ -77,7 +77,7 @@ class ModelParts:
 
 
 class AiRouter:
-    """The engine of one document's assistant: decides per question, remembers the conversation across providers."""
+    """The engine of one document's ai: decides per question, remembers the conversation across providers."""
 
     def __init__(self, desk: ProviderDesk, stand_in: Engine | None, parts: ModelParts | None):
         self._desk = desk
@@ -107,7 +107,7 @@ class AiRouter:
 
     def _plan_stand_in(self, task: Task) -> list[AiTurn]:
         if self._stand_in is None:
-            raise ModelError("there is no assistant for this kind of document without a language model")
+            raise ModelError("there is no ai for this kind of document without a language model")
         return self._stand_in.plan(task)
 
     def _engine(self, runner: Answerer) -> ModelEngine:

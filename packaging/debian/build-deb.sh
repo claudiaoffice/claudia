@@ -95,7 +95,7 @@ Breaks: claudia-composes
 Provides: claudia-composes
 Maintainer: Claudia <noreply@claudiaoffice.de>
 Homepage: https://github.com/claudiaoffice/claudia
-Description: Claudia office suite with an assistant on your own computer
+Description: Claudia office suite with an ai on your own computer
  Three applications, each with its own start button: Claudia Composes (text),
  Claudia Computes (spreadsheets) and Claudia Creates (presentations).
  Documents are shared live, with an AI that runs where you decide.

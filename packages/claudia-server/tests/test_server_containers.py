@@ -190,14 +190,14 @@ def test_a_container_is_not_moved_out_of_the_text(text, desk):
         call(text, composes_methods, "move_object", {"id": object_id, "paragraph": "nope", "offset": 0})
 
 
-def test_in_the_text_the_assistant_as_deployed_does_not_place_containers(text, desk):
+def test_in_the_text_the_ai_as_deployed_does_not_place_containers(text, desk):
     with pytest.raises(RequestError) as refused:
         call(
             text,
             composes_methods,
             "add_container",
             {"paragraph": "b1", "offset": 0, "w": 9, "h": 9, "type": "boxer", "source": "x"},
-            account=Account.assistant(MODEL_METHODS["composes"]),
+            account=Account.for_ai(MODEL_METHODS["composes"]),
             desk=desk,
         )
     assert refused.value.code == "forbidden"

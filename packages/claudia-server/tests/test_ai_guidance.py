@@ -11,7 +11,7 @@ import json
 from importlib import resources
 
 import pytest
-from test_server_assistant import ANN, Person
+from test_server_ai import ANN, Person
 
 from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
@@ -164,7 +164,7 @@ def test_the_examples_of_a_skill_give_the_parameters_the_request_takes_and_all_i
                 assert needed <= given, f"{app}: {skill.title} leaves out {sorted(needed - given)}"
 
 
-# -- the examples really work: each is made as the assistant, on a document that holds what it names
+# -- the examples really work: each is made as the ai, on a document that holds what it names
 def _workbook(ai):
     ai.request("set_cells", {"sheet": "s1", "cells": [{"row": 0, "col": 0, "input": "EUR"}]})
     return {}
@@ -190,7 +190,7 @@ def test_every_example_of_a_skill_is_accepted_by_the_server_as_it_stands(app, pr
         hosted = await hub.open("plan", create=True)
         if app == "computes":
             Person(hosted, ANN).request("add_sheet", {"name": "First"})
-        ai = Person(hosted, Account("ai", "editor", system=True))
+        ai = Person(hosted, Account("ai", "editor", ai=True))
         ids = prepare(ai)
         refused = []
         for skill in load_guidance(model_cls).skills:

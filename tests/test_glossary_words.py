@@ -46,12 +46,14 @@ class Guarded:
 
 GUARDED = (
     Guarded(
-        # German too: "Assistent" (de.po, the web catalogue)
-        re.compile(r"assistan[tc]|assistent", re.IGNORECASE),
-        "ai: the one non-human user of a document (glossary: avoid assistant)",
+        # German too: "Assistent" (de.po, the web catalogue); "AI user" is the glossary's other avoid-word
+        re.compile(r"assistan[tc]|assistent|\bAI[ -]users?\b", re.IGNORECASE),
+        "ai: the one non-human user of a document (glossary: avoid assistant, bot, agent, AI user)",
         allowed=(
             # the role the chat format of language models gives its own side
             re.compile(r"""["']role["']\s*[:=]\s*["']assistant["']|role\s*==\s*["']assistant["']"""),
+            # the roles named side by side, as a list of roles or a type of roles, or as a (role, text) pair
+            re.compile(r"""["']user["']\s*[,|]\s*["']assistant["']|\(["']assistant["'],\s*["']reply"""),
         ),
     ),
 )
@@ -92,7 +94,9 @@ def uses(guarded: Guarded) -> list[str]:
 def test_no_guarded_word_names_its_notion() -> None:
     """Every guarded word is gone from names, messages, help, docs, tests and translations."""
     left = {guarded.notion: uses(guarded) for guarded in GUARDED}
-    report = "\n".join(f"{notion}: {len(places)} left, e.g.\n  " + "\n  ".join(places[:8]) for notion, places in left.items() if places)
+    report = "\n".join(
+        f"{notion}: {len(places)} left, e.g.\n  " + "\n  ".join(places[:8]) for notion, places in left.items() if places
+    )
     assert not report, report
 
 

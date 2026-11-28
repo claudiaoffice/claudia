@@ -75,7 +75,7 @@ def test_commit_carries_it_out_as_one_step_by_the_person_and_it_is_undone_in_one
     assert text_of(paper) == "Hello world"
 
 
-def test_a_proposal_that_is_accepted_for_the_assistant_is_tagged(paper):
+def test_a_proposal_that_is_accepted_for_the_ai_is_tagged(paper):
     token = start(paper, AI)
     replace(paper, token, "Howdy", AI)
     answer = call(paper, "what_if_commit", {"token": token, "via": "ai"}, AI)

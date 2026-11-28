@@ -7,7 +7,7 @@
     ./start.sh --dir ~/claudia-data --port 9000 --no-browser
     ./start.sh --rebuild        # build the web app again first
     ./start.sh --tls            # encrypt (the browser warns once about the own certificate)
-    ./start.sh --ai             # the AI user answers with the language model in ai-models/ (computes, creates)
+    ./start.sh --ai             # the ai answers with the language model in ai-models/ (computes, creates)
     ./start.sh --ai ~/models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
 
 ``./start.sh`` is ``start.cmd`` on Windows. ``--app composes`` is the same as the word ``composes``.
@@ -110,7 +110,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         const="",
         metavar="MODEL_DIR",
-        help="the AI user answers with the language model in MODEL_DIR (converted for OpenVINO); without "
+        help="the ai answers with the language model in MODEL_DIR (converted for OpenVINO); without "
         "MODEL_DIR, the one model folder in ai-models/. OpenVINO GenAI is installed the first time",
     )
     ai.add_argument(
@@ -299,7 +299,7 @@ def guide(args: argparse.Namespace, command: str = "./start.sh") -> str:
     lines += [f"  {app:<9} {server_url(args)}?app={app}   {WHAT_TO_DO[app]}" for app in APPS]
     lines += ["", f"Documents are kept in {args.documents}, one folder per app."]
     if args.ai:
-        lines.append(f"The AI user answers with the language model {Path(args.ai).name} (computes, creates).")
+        lines.append(f"The ai answers with the language model {Path(args.ai).name} (computes, creates).")
     lines += [
         "",
         "In the browser:",
@@ -307,7 +307,7 @@ def guide(args: argparse.Namespace, command: str = "./start.sh") -> str:
         "  2. Type your name and a password (8 characters or more, with a capital letter, a small letter and a digit).",
         "  3. 'Create document' makes a new one (you become its owner), 'Open' opens an existing one.",
         "  4. Share it: others open the same address, choose the document and log in with their own name.",
-        "  5. The panel next to the document has the history of every step, the chat and the AI user:",
+        "  5. The panel next to the document has the history of every step, the chat and the ai:",
         "     write @ai and your wish in the chat.",
     ]
     old = old_folders(args.root)

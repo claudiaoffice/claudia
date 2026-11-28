@@ -142,7 +142,7 @@ def test_a_wrong_password_an_unknown_name_and_a_missing_document_are_the_same_an
 def test_the_name_ai_cannot_log_in_and_other_rubbish_is_refused(tmp_path):
     store = store_in(tmp_path)
     start(store)
-    with pytest.raises(AuthRefused, match="AI assistant"):
+    with pytest.raises(AuthRefused, match="ai"):
         sign_in(store, "AI", ANN_PW)
     assert store.verify("plan", Credentials(None, None)) is None
     assert store.verify("plan", Credentials("Annabelle", None)) is None

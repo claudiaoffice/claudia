@@ -3,6 +3,17 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.47.0] - 2026-11-28
+
+### Changed
+- **Breaking.** The glossary's word for the one non-human user is **ai** (E1.18, D1435): `claudia_server.assistant`
+  is `claudia_server.ai` and its class `Assistant` is `Ai`; `Account.assistant()` is `Account.for_ai()` and the flag
+  `Account.system` is `Account.ai`; `HostedDocument.assistant` and `Hub(assistant=)` are `.ai` and `ai=`;
+  `model_assistant_for`, `stand_in_assistant_for` and `routed_assistant_for` are `model_ai_for`, `stand_in_ai_for`
+  and `routed_ai_for`; `admin_api.assistants_for` is `ai_for`; the command-line flag `--no-assistant` is `--no-ai`.
+  Messages and help say "the ai" (German: "die KI"), never "assistant" or "AI user". Names only, no change of
+  behaviour. The chat format's own role name `assistant`, in the messages sent to a language model, stays.
+
 ## [0.46.0] - 2026-11-25
 
 ### Added

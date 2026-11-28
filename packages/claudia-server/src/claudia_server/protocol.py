@@ -503,7 +503,7 @@ class MethodTable:
             )
         allowed = ctx.account.allowed_methods
         if entry.write and allowed is not None and name not in allowed:
-            # SEC-10: the one place every path goes through (the wire, the assistant, a future remote engine).
+            # SEC-10: the one place every path goes through (the wire, the ai, a future remote engine).
             raise RequestError("forbidden", msg("{name} is not one of the methods this account may call", name=name))
         args = self.bind(entry, params, ctx.limits)
         try:
@@ -713,8 +713,8 @@ def _propose_restore(ctx, checkpoint):
     it happens — unless you are the only one, in which case it happens at once, same as `branch` always does.
     `command_error` for an unknown checkpoint number, or if a suggestion is already open (`restore_proposed`'s
     `proposal`, or `null`, says); withdraw or answer that one first."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest restoring a checkpoint"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not suggest restoring a checkpoint"))
     info = next((c for c in ctx.document.checkpoints if c.number == checkpoint), None)
     if info is None:
         raise RequestError("command_error", msg("no checkpoint number {checkpoint}", checkpoint=checkpoint))
@@ -740,8 +740,8 @@ def _propose_restore_step(ctx, revision):
     a checkpoint, with the same agreement: everybody connected now as an owner or editor, or at once if you are the
     only one. What came after stays on a side line. `command_error` for a step that is not on the line the document
     is on, or if a suggestion is already open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest restoring a step"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not suggest restoring a step"))
     if revision not in ctx.document.history_revisions():
         raise RequestError("command_error", msg("there is no step {revision} on this line", revision=str(revision)))
     label = ctx.document.log.get(revision).command.label
@@ -767,8 +767,8 @@ def _propose_switch(ctx, branch):
     """Suggest making another branch active again, such as the way back after a restore (E3.7). Same consent as
     `propose_restore`. `command_error` for a name that is not a branch of this document, or if a suggestion is
     already open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest switching branches"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not suggest switching branches"))
     if branch not in {x.name for x in ctx.document.branches()}:
         raise RequestError("command_error", msg("there is no branch called {branch!r}", branch=branch))
     try:
@@ -786,8 +786,8 @@ def _propose_switch(ctx, branch):
 def _answer_restore(ctx, agree):
     """Agree or decline the open suggestion (E3.7). Resolves it at once if that was the last answer needed, or the
     moment anybody declines. `command_error` if nothing is open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not vote"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not vote"))
     try:
         outcome = ctx.restore.answer(user=ctx.user, agree=agree)
     except RestoreError as exc:
@@ -818,9 +818,9 @@ _REDACTION_PARAMS = "revisions:list? chat:list? parts:dict?"
 def _redaction_request(ctx, revisions, chat, parts) -> dict:
     """The keyword arguments of ``plan_redaction`` from wire parameters, for someone who may redact what they name
     (D727): an owner anything she can read, an editor only her own changes and chat messages. ``forbidden`` for a
-    viewer and the assistant, ``bad_request`` for parameters of the wrong shape, ``command_error`` for somebody
+    viewer and the ai, ``bad_request`` for parameters of the wrong shape, ``command_error`` for somebody
     else's work or a message she cannot read."""
-    if ctx.account.system or ctx.account.role not in WRITE_ROLES:
+    if ctx.account.ai or ctx.account.role not in WRITE_ROLES:
         raise RequestError("forbidden", msg("only owners, and editors on their own work, redact"))
     try:
         steps = [Revision.parse(text) for text in revisions or ()]
@@ -924,8 +924,8 @@ def _redact(ctx, revisions, chat, parts, dependents):
 @core_methods.method("withdraw_restore", write=True)
 def _withdraw_restore(ctx):
     """Take back the open suggestion: whoever made it, or an owner. `command_error` if nothing is open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not withdraw suggestions"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not withdraw suggestions"))
     try:
         ctx.restore.withdraw(user=ctx.user, is_owner=ctx.account.role == "owner")
     except RestoreError as exc:
@@ -1035,13 +1035,13 @@ def _apply(ctx, command, base):
     """Execute a command in its stored form `{k, s, d}` as this account. `base` is the revision the client's view was
     at: if the document moved to another line meanwhile the edit is refused with `stale`. Refused with `locked` if a
     colleague holds the part it touches; `command_error` if the command itself is rejected. Nothing changes on any
-    error. Refused with `forbidden` for the assistant (SEC-10): a raw command would walk around the checks an app's
+    error. Refused with `forbidden` for the ai (SEC-10): a raw command would walk around the checks an app's
     own methods make against it (a place that is not there, a picture without words, the page set up by people),
     whatever `apply` itself is allowed to call. Refused with `forbidden` for anybody, also inside a batch, for a change
     only the server makes through its own methods and their checks (SEC-25, D2007): an import, a document's setup, a
     checkpoint, a redaction, a restore, a switch of line."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant cannot apply a raw command; use the app's own methods"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai cannot apply a raw command; use the app's own methods"))
     try:
         parsed = ctx.document.model.registry.for_persons().decode(command)
     except ServerOnly as exc:
@@ -1339,8 +1339,8 @@ def _export_claudia(ctx, include_history):
     (SEC-24, D2008). No keys, no password hashes, no people. It is recorded in the
     document (D1271) as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data
     (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The AI may not export."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not export the document"))
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not export the document"))
     if include_history and ctx.account.role != "owner":
         raise RequestError("forbidden", msg("only an owner may export the history and the chat"))
     model = ctx.document.model
@@ -1383,9 +1383,9 @@ def _report_output(ctx, kind, format, pages):
     as (`print`, `pdf`), `pages` how many pages the document has. The server records who did it: you, from your
     connection. This is the client's report of what Claudia's own screens did, not a guarantee, and it is made when the
     file is saved or the page sent to the printer, not when the preview opens. At most 20 a minute for each person;
-    `too_many` after that. Any role may report, a viewer too, and the assistant may not."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not print"))
+    `too_many` after that. Any role may report, a viewer too, and the ai may not."""
+    if ctx.account.ai:
+        raise RequestError("forbidden", msg("the ai does not print"))
     if kind not in ("print", "pdf"):
         raise RequestError("bad_request", msg("report_output: kind must be print or pdf"))
     if not 0 <= pages <= MAX_REPORTED_PAGES or not 0 < len(format) <= 40:
@@ -1426,7 +1426,7 @@ def _set_ai_consent(ctx, allowed):
     undone like one. Switching it off stops a question that is running before its next step. Returns what
     `ai_consent` returns. `forbidden` for anybody who is not an owner; `unavailable` on a server that keeps no
     document files, where it is always off."""
-    if ctx.account.role != "owner" or ctx.account.system:
+    if ctx.account.role != "owner" or ctx.account.ai:
         raise RequestError("forbidden", msg("only the owner of a document decides whether Claude may be asked here"))
     if ctx.consent is None:
         raise RequestError("unavailable", msg("this server cannot keep the owner's consent, so Claude is not allowed"))

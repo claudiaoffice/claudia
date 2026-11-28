@@ -3,7 +3,7 @@ fakes the packages ship for them (``testing.py``).
 
 A nap that stands in for "it has happened by now" fails whenever the machine is slower than the nap: on CI's runners
 that was a ping that took 50 ms, a model that had not started after 20 ms, a log not written after 600 ms. A test waits
-for the thing itself instead: an event (``Hold.begun``, ``HostedDocument.rendered``, ``Assistant.idle``), or a poll
+for the thing itself instead: an event (``Hold.begun``, ``HostedDocument.rendered``, ``Ai.idle``), or a poll
 that asks again and again until a generous deadline. So a sleep in test code is allowed in three places only:
 
 * ``sleep(0)``: a yield to the event loop, not a wait;

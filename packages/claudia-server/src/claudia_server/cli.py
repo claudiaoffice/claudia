@@ -29,7 +29,7 @@ Nuxt dev server on :3000, say) must be named with ``--allow-origin``. Documents 
 a folder: there every document is a sealed (encrypted) file that only its people can open. ``--plain-dir`` keeps the
 old unencrypted store of the early demos; it has to be asked for by name.
 
-The AI user answers with a language model that runs on this machine, with OpenVINO (``pip install openvino-genai``).
+The ai answers with a language model that runs on this machine, with OpenVINO (``pip install openvino-genai``).
 Give it the folder of a model converted for OpenVINO; it is loaded before the server starts listening, so a wrong
 folder, a missing library or a device that is not there stops the server with a message that says what to do:
 
@@ -69,13 +69,13 @@ from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
 from .admin import AdminDirectory
-from .admin_api import AdminContext, AiRuntime, any_lens, assistants_for
+from .admin_api import AdminContext, AiRuntime, ai_for, any_lens
 from .admin_sessions import AdminSessions
 from .admin_start import AdminOptions, AdminStart, prepare_administrators
+from .ai import Ai
 from .ai_desk import ProviderDesk
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
 from .apps import methods_for
-from .assistant import Assistant
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
 from .containers import RenderDesk
@@ -194,27 +194,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="the folder of hyphenation patterns to hand to clients (/api/hyphenation). Default: "
         "STATE_DIR/hyphenation. Fill it with python -m claudia_server.hyphenation fetch DIR",
     )
-    parser.add_argument(
-        "--no-assistant", action="store_true", help="do not give workbooks the scripted stand-in for the AI"
-    )
-    ai = parser.add_argument_group("AI assistant")
-    ai.add_argument(
+    parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the AI")
+    ai_group = parser.add_argument_group("ai")
+    ai_group.add_argument(
         "--ai",
         metavar="MODEL_DIR",
-        help="the AI user answers with the language model in MODEL_DIR (converted for OpenVINO), not the stand-in",
+        help="the ai answers with the language model in MODEL_DIR (converted for OpenVINO), not the stand-in",
     )
-    ai.add_argument(
+    ai_group.add_argument(
         "--anthropic-key-file",
         metavar="FILE",
         help="the file that holds the key for Claude (without it the environment variable ANTHROPIC_API_KEY is used if "
         "it is set); it wins over a key saved in the server settings",
     )
-    ai.add_argument("--anthropic-base-url", default=None, help=argparse.SUPPRESS)  # for tests: never a field of a page
-    ai.add_argument(
+    ai_group.add_argument(
+        "--anthropic-base-url", default=None, help=argparse.SUPPRESS
+    )  # for tests: never a field of a page
+    ai_group.add_argument(
         "--ai-device", default=DEFAULT_DEVICE, metavar="DEVICE", help="where the model runs: CPU, GPU, NPU or AUTO"
     )
-    ai.add_argument("--ai-max-tokens", type=int, default=512, metavar="N", help="longest answer, in tokens")
-    ai.add_argument(
+    ai_group.add_argument("--ai-max-tokens", type=int, default=512, metavar="N", help="longest answer, in tokens")
+    ai_group.add_argument(
         "--ai-timeout", type=float, default=180.0, metavar="SECONDS", help="longest time one answer may take"
     )
     parser.add_argument("--allow-origin", action="append", default=[], metavar="ORIGIN")
@@ -504,9 +504,9 @@ def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[st
         lines.append("shapes: " + ", ".join(shape.id for shape in library))
         lines += [f"  not used, {name}: {message}" for name, message in library.problems]
     if desk.local is not None:
-        lines.append(f'AI assistant: user "ai", model {desk.local.name}')
+        lines.append(f'ai: user "ai", model {desk.local.name}')
     if desk.claude is not None:
-        lines.append(f'AI assistant: user "ai", {desk.claude.name} where the document owners allow it')
+        lines.append(f'ai: user "ai", {desk.claude.name} where the document owners allow it')
     return lines
 
 
@@ -537,41 +537,41 @@ def _operator_anthropic_key(args: argparse.Namespace) -> str | None:
     return key
 
 
-def _build_assistant(
+def _build_ai(
     args: argparse.Namespace, models: list[type[DocumentModel]], settings: ServerSettings
-) -> tuple[dict[str, Callable[[], Assistant] | None], AiRuntime]:
-    """The assistant factory of each app to start with, by app, and the ``AiRuntime`` the admin API changes them
-    through afterwards. Every document's assistant asks the runtime's ``ProviderDesk`` for each question who answers:
+) -> tuple[dict[str, Callable[[], Ai] | None], AiRuntime]:
+    """The ai factory of each app to start with, by app, and the ``AiRuntime`` the admin API changes them
+    through afterwards. Every document's ai asks the runtime's ``ProviderDesk`` for each question who answers:
     the scripted stand-in, the one language model of the server (D432) or Claude (E7.11).
 
     ``--ai`` is an operator override (see the module docstring on precedence): given, it is used exactly as before
     this existed, and the saved AI settings are not even consulted. Without it, the settings last saved through the
     settings pages are used instead (if any), so that a provider chosen there survives a restart; with neither, a
-    document gets the scripted stand-in, unless ``--no-assistant`` says it gets nothing — an operator's own
+    document gets the scripted stand-in, unless ``--no-ai`` says it gets nothing — an operator's own
     decision that the settings pages must not be able to undo (``AiRuntime.enabled``)."""
-    enabled = not args.no_assistant
-    ai = AiRuntime(
+    enabled = not args.no_ai
+    runtime = AiRuntime(
         models=tuple(models),
         enabled=enabled,
         anthropic_key=_operator_anthropic_key(args),
         anthropic_url=args.anthropic_base_url,
     )
     if args.ai:
-        if args.no_assistant:
-            raise UsageError("--ai and --no-assistant contradict each other")
+        if args.no_ai:
+            raise UsageError("--ai and --no-ai contradict each other")
         if args.ai_max_tokens < 1 or args.ai_timeout <= 0:
             raise UsageError("--ai-max-tokens and --ai-timeout must be positive")
         runner = _load_runner(args.ai, args.ai_device, args.ai_max_tokens, args.ai_timeout)
         if not any_lens(models):
             runner.close()
-            raise UsageError("--ai: the AI assistant does not know documents of this kind yet")
-        ai.desk.install(provider=LOCAL, local=runner)
+            raise UsageError("--ai: the ai does not know documents of this kind yet")
+        runtime.desk.install(provider=LOCAL, local=runner)
     elif enabled:
-        _start_saved_provider(ai, settings.ai)
-    return assistants_for(models, ai.desk) if enabled else dict.fromkeys((m.app for m in models), None), ai
+        _start_saved_provider(runtime, settings.ai)
+    return ai_for(models, runtime.desk) if enabled else dict.fromkeys((m.app for m in models), None), runtime
 
 
-def _start_saved_provider(ai: AiRuntime, saved: AiSettings) -> None:
+def _start_saved_provider(runtime: AiRuntime, saved: AiSettings) -> None:
     """Start with the providers last saved through the settings pages. What cannot be started is said on stderr and
     the stand-in answers until the administrator fixes it; the server itself always starts."""
     if saved.provider == STAND_IN:
@@ -584,16 +584,20 @@ def _start_saved_provider(ai: AiRuntime, saved: AiSettings) -> None:
             print(f"warning: the AI model saved in the server settings could not be loaded: {exc}", file=sys.stderr)
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)
         else:
-            if not any_lens(ai.models):  # the saved model_dir does not match this server's document models any more
+            if not any_lens(
+                runtime.models
+            ):  # the saved model_dir does not match this server's document models any more
                 local.close()
                 local = None
     claude = None
     if saved.provider == CLAUDE:
         try:
-            claude = ai.claude_runner(saved)
+            claude = runtime.claude_runner(saved)
         except ValueError as exc:
             print(f"warning: Claude, saved in the server settings, cannot be used: {exc}", file=sys.stderr)
-    ai.desk.install(provider=saved.provider, local=local, claude=claude, approved=saved.claude.confirmed is not None)
+    runtime.desk.install(
+        provider=saved.provider, local=local, claude=claude, approved=saved.claude.confirmed is not None
+    )
 
 
 def _storage(
@@ -729,16 +733,16 @@ def _suite(
     one_app: bool,
     *,
     library: ShapeLibrary | None,
-    assistants: dict[str, Callable[[], Assistant] | None],
+    ai_by_app: dict[str, Callable[[], Ai] | None],
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
 ) -> Suite:
-    """The server's apps (D430): for each document model its store, its methods, its assistant and its hub."""
+    """The server's apps (D430): for each document model its store, its methods, its ai and its hub."""
     modules = []
     for model in models:
         provider, directory = _storage(args, model, one_app, kdf)
         methods = methods_for(model, shapes=library)
-        hub = Hub(provider, methods=methods, assistant=assistants[model.app], **hub_options)
+        hub = Hub(provider, methods=methods, ai=ai_by_app[model.app], **hub_options)
         modules.append(Module(hub, directory))
     return Suite(modules, max_documents=hub_options["max_documents"])
 
@@ -787,7 +791,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     library = _shapes(args, models)
     fonts = _fonts(args, state_dir)
     hyphenation = _hyphenation(args, state_dir)
-    assistants, ai = _build_assistant(args, models, settings)
+    ai_by_app, runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
     lock = _lock_folder(args)  # before any store touches the folder
     administrators = _administrators(args, state_dir, admins, certificate)  # before anybody can reach the server
@@ -800,7 +804,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "font_catalogue": lambda: fonts.catalogue,
     }
     kdf = _kdf_policy(args, settings)
-    suite = _suite(args, models, one_app, library=library, assistants=assistants, hub_options=hub_options, kdf=kdf)
+    suite = _suite(args, models, one_app, library=library, ai_by_app=ai_by_app, hub_options=hub_options, kdf=kdf)
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)
     admin = AdminContext(
@@ -808,7 +812,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         sessions=AdminSessions(),
         settings=settings,
         state_dir=state_dir,
-        ai=ai,
+        ai=runtime,
         exposed=exposed,
         fonts=fonts,
         kdf=kdf,
@@ -854,7 +858,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     banner += rendering_lines
     banner.append(hyphenation.summary())
     banner += [f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages]
-    banner += _what_is_loaded(library, ai.desk)
+    banner += _what_is_loaded(library, runtime.desk)
     if idle is not None:
         banner.append(f"stops once nothing has used it for {args.exit_when_idle:g} seconds (--exit-when-idle)")
     options = {
@@ -865,7 +869,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         **tls_options,
     }
 
-    closers = [ai.desk.close] if lock is None else [ai.desk.close, lock.release]
+    closers = [runtime.desk.close] if lock is None else [runtime.desk.close, lock.release]
     return Plan(app, options, banner, args.redirect_port, closers, idle, kdf)
 
 

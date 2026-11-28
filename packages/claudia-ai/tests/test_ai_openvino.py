@@ -26,7 +26,7 @@ def fake_genai(text="the answer is four", fail_loading=None, record=None):
     class Tokenizer:
         def apply_chat_template(self, messages, add_generation_prompt):
             record["messages"], record["generation_prompt"] = messages, add_generation_prompt
-            return "|".join(m["role"] + ":" + m["content"] for m in messages) + "|assistant:"
+            return "|".join(m["role"] + ":" + m["content"] for m in messages) + "|ai:"
 
     class Result:
         def __init__(self, texts):
@@ -70,7 +70,7 @@ def test_the_model_is_loaded_and_answers(folder):
     assert model.generate(messages, max_new_tokens=77, stop=lambda: False) == "the answer is four"
     config = record["config"]
     assert (config.max_new_tokens, config.apply_chat_template, config.do_sample) == (77, False, True)
-    assert record["generation_prompt"] is True and record["prompt"] == "system:s|user:u|assistant:"
+    assert record["generation_prompt"] is True and record["prompt"] == "system:s|user:u|ai:"
 
 
 def test_the_gpu_is_the_default_device(folder):

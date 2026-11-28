@@ -70,13 +70,13 @@ from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, WorkerPool
 if TYPE_CHECKING:
     from claudia_core import ContainerDefinition
 
-    from .assistant import Assistant
+    from .ai import Ai
     from .containers import RenderDesk
 
 log = logging.getLogger("claudia_server")
 
 # Colours that show who is where; a new connection gets the first one nobody else in the document uses. Rose and
-# apricot are colours of the suite; teal (the table's own selection) and Iris (the assistant) are kept out.
+# apricot are colours of the suite; teal (the table's own selection) and Iris (the ai) are kept out.
 PALETTE = ("#d6477a", "#f2a057", "#3d7dd8", "#8d6e63", "#7cb342", "#b0408f", "#607d8b", "#c9a400")
 
 _DOC_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -226,7 +226,7 @@ class Connection:
         self.account = account
         self._send = send
         self.id = hosted.new_connection_id()
-        self.color = AI_COLOR if account.system else hosted.pick_color()
+        self.color = AI_COLOR if account.ai else hosted.pick_color()
         self.closed = False
         self.broken = False  # sending failed (client gone or too slow): the transport should drop it
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
@@ -289,7 +289,7 @@ class Connection:
             "proposal": None if not history or (p := self.hosted.restore.open_proposal) is None else p.to_data(),
             "returned": (
                 None
-                if self.account.system or not history
+                if self.account.ai or not history
                 else self.hosted.restore.notice_for(self.account.user, doc.branch)
             ),
         }
@@ -381,7 +381,7 @@ class Connection:
             hosted.document.presence.release(self.account.user)
             drop_person(hosted.document, self.account.user)
             hosted.document.publish("presence", self.account.user, {"regions": [], "gone": True})
-            if not self.account.system:
+            if not self.account.ai:
                 outcome = hosted.restore.left(self.account.user, hosted.document.branch)
                 if outcome is not None:
                     hosted.broadcast({"event": "restore_resolved", "data": {"outcome": outcome}})
@@ -427,7 +427,7 @@ class HostedDocument:
         self.consent = ConsentBook(directory, doc_id)  # what the owners allowed a remote AI provider (E7.11)
         self._clock = clock
         self.connections: set[Connection] = set()
-        self.assistant: Assistant | None = None  # the AI participant, if the hub gives documents one
+        self.ai: Ai | None = None  # the AI participant, if the hub gives documents one
         self.last_active = clock()
         self._connection_ids = 0
         self._locked: set[str] = set()  # who held a lock at the last look, to tell the others when one lapses
@@ -457,7 +457,7 @@ class HostedDocument:
 
     def role_of(self, user: str) -> str | None:
         """The role of a person connected now (the strongest of her windows); ``None`` when she is not connected."""
-        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.system]
+        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.ai]
         if not roles:
             return None
         return min(roles, key=ROLES.index)  # ROLES run from the strongest to the weakest
@@ -478,24 +478,24 @@ class HostedDocument:
         return sorted({c.account.user for c in self.connections}, key=str.casefold)
 
     def editors(self) -> list[str]:
-        """The names of the people connected now who may write (owners and editors, not viewers or the assistant):
+        """The names of the people connected now who may write (owners and editors, not viewers or the ai):
         who must be asked before a restore or a switch happens (E3.7)."""
-        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.system}
+        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.ai}
         return sorted(writers, key=str.casefold)
 
     def humans(self) -> list[Connection]:
-        """The connections of people (the assistant is not one)."""
-        return [c for c in self.connections if not c.account.system]
+        """The connections of people (the ai is not one)."""
+        return [c for c in self.connections if not c.account.ai]
 
     def connect(self, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE) -> Connection:
         """Add a window. ``HubError('unavailable')`` if the document is full."""
-        if not account.system and len(self.humans()) >= self.max_connections:
+        if not account.ai and len(self.humans()) >= self.max_connections:
             raise HubError(
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
         connection = Connection(self, account, send, locale=locale)
         self.connections.add(connection)
-        if not account.system:
+        if not account.ai:
             self.restore.joined(account.user, account.can_write)
         self.broadcast({"event": "joined", "data": connection.person()}, skip=connection)
         self.touch()
@@ -508,15 +508,15 @@ class HostedDocument:
                 connection.deliver(message)
 
     def answering(self) -> dict | None:
-        """Who answers ``@ai`` here now (``Via.to_data``), for the windows' badge; ``None`` without an assistant."""
-        if self.assistant is None:
+        """Who answers ``@ai`` here now (``Via.to_data``), for the windows' badge; ``None`` without an ai."""
+        if self.ai is None:
             return None
-        via = self.assistant.answering(self.consent.state)
+        via = self.ai.answering(self.consent.state)
         return via.to_data() if via is not None else None
 
     def offers_claude(self) -> bool:
-        """Whether the owner has anything to allow: the server has Claude set up and its assistant routes to it."""
-        return self.assistant is not None and self.assistant.offers_claude()
+        """Whether the owner has anything to allow: the server has Claude set up and its ai routes to it."""
+        return self.ai is not None and self.ai.offers_claude()
 
     def touch(self) -> None:
         """Note that something happened (for unloading idle documents)."""
@@ -644,7 +644,7 @@ class HostedDocument:
         self.broadcast({"event": "render_result", "data": result})
 
     async def rendered(self) -> None:
-        """Return when every picture asked for so far has been made, or given up (as ``Assistant.idle`` does for the
+        """Return when every picture asked for so far has been made, or given up (as ``Ai.idle`` does for the
         questions): what a test waits for instead of guessing how long rendering takes (PROC-66)."""
         while self._render_jobs:
             await asyncio.gather(*self._render_jobs.values(), return_exceptions=True)
@@ -724,7 +724,7 @@ class Hub:
     is otherwise served from (D134); it starts no process until something is first submitted to it. ``max_waiting``
     bounds that pool's own queue (``WorkerPool``, D37): every document this server holds shares the one pool, so past
     that many submissions in flight the pool refuses the next one at once (``PoolBusy``) rather than queuing behind
-    it, the same way ``Assistant.max_waiting`` bounds its own queue of questions."""
+    it, the same way ``Ai.max_waiting`` bounds its own queue of questions."""
 
     def __init__(
         self,
@@ -738,7 +738,7 @@ class Hub:
         edit_timeout: float = 300.0,
         max_connections: int = 50,
         sweep_interval: float = 1.0,
-        assistant: Callable[[], Assistant] | None = None,
+        ai: Callable[[], Ai] | None = None,
         directory: UserDirectory | None = None,
         clock: Callable[[], float] = time.monotonic,
         max_workers: int = DEFAULT_WORKERS,
@@ -763,7 +763,7 @@ class Hub:
         self.edit_timeout = edit_timeout
         self.max_connections = max_connections
         self.sweep_interval = sweep_interval
-        self.assistant = assistant
+        self.ai = ai
         self.directory = directory  # where people are kept, so that owners can add more (create_app fills it in)
         self._clock = clock
         self._documents: dict[str, HostedDocument] = {}
@@ -953,8 +953,8 @@ class Hub:
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
             )
-            if self.assistant is not None:
-                self.assistant().attach(hosted)
+            if self.ai is not None:
+                self.ai().attach(hosted)
             self._documents[doc_id] = hosted
             self._known.add(doc_id)
             hosted.render_unfinished()

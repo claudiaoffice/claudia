@@ -12,8 +12,8 @@ The directory that really matters lives inside the document file (E2.3, its user
 ``ScryptDirectory`` is the in-memory stand-in with the same interface, used by tests and by a development server;
 the passwords in it are stored as scrypt hashes with a random salt, never as they are.
 
-The name ``ai`` belongs to the assistant (E3.6): nobody can log in under it or be given it, however the server is
-configured. Only the server makes that account (``Account.assistant()``), and only the server decides which protocol
+The name ``ai`` belongs to the ai (E3.6): nobody can log in under it or be given it, however the server is
+configured. Only the server makes that account (``Account.for_ai()``), and only the server decides which protocol
 methods it may call (``allowed_methods``, checked by ``MethodTable.dispatch``, SEC-10): the model that drives it
 offers no guarantee of its own, so the account itself is where the limit has to live.
 """
@@ -38,8 +38,8 @@ ROLES = ("owner", "editor", "viewer")
 WRITE_ROLES = ("owner", "editor")
 _RANK = {"viewer": 0, "editor": 1, "owner": 2}
 MIN_PASSWORD = 8
-AI_USER = "ai"  # the assistant's name in every document: nobody else may use it
-AI_COLOR = "#5b4bc4"  # Iris, the colour of the assistant everywhere
+AI_USER = "ai"  # the ai's name in every document: nobody else may use it
+AI_COLOR = "#5b4bc4"  # Iris, the colour of the ai everywhere
 _NAME = re.compile(r"[\w .@-]{1,40}")
 
 
@@ -49,7 +49,7 @@ def normalized(name: str) -> str:
 
 
 def is_reserved(name: str) -> bool:
-    """Is ``name`` the assistant's (whatever its case, spacing or Unicode form)?"""
+    """Is ``name`` the ai's (whatever its case, spacing or Unicode form)?"""
     return normalized(name) == AI_USER
 
 
@@ -67,15 +67,15 @@ class Credentials:
 
 @dataclass(frozen=True)
 class Account:
-    """A person (or the assistant) in a document: the name that authors their edits, and what they may do.
+    """A person (or the ai) in a document: the name that authors their edits, and what they may do.
 
     ``allowed_methods`` is checked by ``MethodTable.dispatch`` (SEC-10): ``None`` (the default, every ordinary
     person) means no extra limit beyond the role; a set means this account may not *write* through a method outside
-    it, however the method is reached (the wire, the assistant, a future remote engine). It never limits reading."""
+    it, however the method is reached (the wire, the ai, a future remote engine). It never limits reading."""
 
     user: str
     role: str = "editor"
-    system: bool = field(default=False, compare=False)  # the assistant's own account; only ``assistant()`` makes one
+    ai: bool = field(default=False, compare=False)  # the ai's own account; only ``for_ai()`` makes one
     allowed_methods: frozenset[str] | None = field(default=None, compare=False)
 
     def __post_init__(self):
@@ -83,8 +83,8 @@ class Account:
             raise ValueError(f"role must be one of {ROLES}")
         if not _NAME.fullmatch(self.user):
             raise ValueError(f"invalid user name {self.user!r}")
-        if is_reserved(self.user) and not self.system:
-            raise ValueError(f"the user name {AI_USER!r} is reserved for the AI assistant")
+        if is_reserved(self.user) and not self.ai:
+            raise ValueError(f"the user name {AI_USER!r} is reserved for the ai")
 
     @property
     def can_write(self) -> bool:
@@ -92,12 +92,12 @@ class Account:
         return self.role in WRITE_ROLES
 
     @classmethod
-    def assistant(cls, allowed_methods: Iterable[str] | None = None) -> Account:
-        """The account of the AI assistant (E3.6). ``allowed_methods`` are the write methods it may call; production
+    def for_ai(cls, allowed_methods: Iterable[str] | None = None) -> Account:
+        """The account of the ai (E3.6). ``allowed_methods`` are the write methods it may call; production
         always gives an explicit, small set (``apps.MODEL_METHODS`` of the document's app); ``None`` (the default)
         means no limit beyond the role and is for tests that are not about this boundary."""
         names = None if allowed_methods is None else frozenset(allowed_methods)
-        return cls(AI_USER, "editor", system=True, allowed_methods=names)
+        return cls(AI_USER, "editor", ai=True, allowed_methods=names)
 
     def acting_for(self, asker_role: str, writes: Iterable[str] | None) -> Account:
         """The account this one works under for one request (D261): never stronger than the person who asked.
@@ -112,7 +112,7 @@ class Account:
         else:
             names = frozenset(writes)
             allowed = names if self.allowed_methods is None else self.allowed_methods & names
-        return Account(self.user, weaker, system=self.system, allowed_methods=allowed)
+        return Account(self.user, weaker, ai=self.ai, allowed_methods=allowed)
 
 
 class UserDirectory(Protocol):
@@ -346,7 +346,7 @@ class ScryptDirectory:
         """The account if name and password match a user of ``doc_id``, else ``None``."""
         name, password = credentials.user, credentials.password
         if isinstance(name, str) and is_reserved(name):
-            raise AuthRefused(msg("The name “{name}” belongs to the AI assistant. Choose another name.", name=AI_USER))
+            raise AuthRefused(msg("The name “{name}” belongs to the ai. Choose another name.", name=AI_USER))
         if not (isinstance(name, str) and isinstance(password, str)):
             return None
         record = self._users.get((doc_id, normalized(name)))
