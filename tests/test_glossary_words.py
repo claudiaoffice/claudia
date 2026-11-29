@@ -55,15 +55,15 @@ class Guarded:
 
 #: The files that are only about references in the chat (E5.20): a word that starts with "tag" in one of them names one.
 CHAT_REFERENCE_FILES = (
-    "web/app/lib/tags.ts",
+    "web/app/lib/chat-references.ts",
     "web/app/lib/chip-text.ts",
     "web/app/lib/chat-pick.ts",
     "web/app/lib/pointed.ts",
     "web/app/components/SidePanel.vue",
     "web/app/components/ChatInput.vue",
     "web/app/components/BackChip.vue",
-    "web/tests/tags.test.ts",
-    "web/tests/tags-session.test.ts",
+    "web/tests/chat-references.test.ts",
+    "web/tests/chat-references-session.test.ts",
     "web/tests/chip-text.test.ts",
     "web/tests/text-session-things.test.ts",
     "web/e2e/dock.cjs",
