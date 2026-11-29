@@ -9,9 +9,9 @@ from ._version import __version__
 from .admin import AdminAccount, AdminDirectory, needs_administrator
 from .admin_api import AdminContext, AiRuntime, admin_router
 from .admin_sessions import AdminSession, AdminSessions
+from .ai import Ai, AiTurn, AsyncEngine, Call, Engine, Say, Task
 from .app import Gateway, create_app
-from .apps import methods_for, model_assistant_for, stand_in_assistant_for
-from .assistant import AiTurn, Assistant, AsyncEngine, Call, Engine, Say, Task
+from .apps import methods_for, model_ai_for, stand_in_ai_for
 from .auth import AI_USER, Account, AuthRefused, Credentials, ScryptDirectory, UserDirectory, WarmableDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
 from .composes import composes_methods
@@ -72,7 +72,7 @@ __all__ = [
     "AdminSessions",
     "AiRuntime",
     "AiSettings",
-    "Assistant",
+    "Ai",
     "AsyncEngine",
     "AuthRefused",
     "Call",
@@ -141,11 +141,11 @@ __all__ = [
     "load_admins",
     "load_settings",
     "methods_for",
-    "model_assistant_for",
+    "model_ai_for",
     "needs_administrator",
     "parse_request",
     "parse_topic",
     "save_admins",
     "save_settings",
-    "stand_in_assistant_for",
+    "stand_in_ai_for",
 ]

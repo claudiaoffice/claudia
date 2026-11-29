@@ -17,8 +17,8 @@ from claudia_server.protocol import Context, Limits, RequestError, core_methods
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
 VERA = Account("vera", "viewer")
-AI = Account.assistant()
-AI_AS_DEPLOYED = Account.assistant(MODEL_METHODS["composes"])  # what a server gives it (SEC-10, D640)
+AI = Account.for_ai()
+AI_AS_DEPLOYED = Account.for_ai(MODEL_METHODS["composes"])  # what a server gives it (SEC-10, D640)
 
 
 @pytest.fixture
@@ -192,7 +192,7 @@ def test_the_page_is_read_and_set_in_one_step_for_everybody(paper):
     assert call(paper, "page")["paper"] == "a4"
 
 
-def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_assistant(paper):
+def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_ai(paper):
     with pytest.raises(RequestError) as caught:
         call(paper, "set_page", {"setup": {"paper": "a4", "width": 1, "height": 2}})
     assert caught.value.code == "command_error"
@@ -295,7 +295,7 @@ def suggest(doc, start=4, end=9, replacement="fast", account=AI):
     )
 
 
-def test_only_the_assistant_suggests_and_in_act_mode_it_writes_the_text_too(paper):
+def test_only_the_ai_suggests_and_in_act_mode_it_writes_the_text_too(paper):
     type_(paper, "the quick brown fox")
     for account in (ANN, BEN):
         with pytest.raises(RequestError) as caught:
@@ -303,7 +303,7 @@ def test_only_the_assistant_suggests_and_in_act_mode_it_writes_the_text_too(pape
         assert caught.value.code == "forbidden"
     type_(paper, "a ", account=AI_AS_DEPLOYED)
     call(paper, "set_style", {"paragraph": "b1", "style": "title"}, AI_AS_DEPLOYED)
-    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the AI writes as in the other apps"
+    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the ai writes as in the other apps"
 
 
 def test_a_suggestion_is_listed_and_changes_no_text(paper):
@@ -492,7 +492,7 @@ def test_a_heading_level_that_does_not_change_is_no_edit(paper):
     )
 
 
-def test_viewers_and_the_assistant_as_deployed_do_not_change_styles(paper):
+def test_viewers_and_the_ai_as_deployed_do_not_change_styles(paper):
     calls = (
         ("change_style", {"style": "quote", "set": {"color": "red"}}),
         ("deviate_style", {"parent": "quote", "paragraphs": [], "set": {"color": "red"}}),
@@ -732,7 +732,7 @@ def test_an_object_in_a_text_turns_and_keeps_its_anchor(paper):
     assert obj["anchor"]["dx"] == 40 and obj["anchor"]["offset"] == 7
 
 
-def test_the_assistant_as_deployed_does_not_turn_objects_in_a_text(paper):
+def test_the_ai_as_deployed_does_not_turn_objects_in_a_text(paper):
     text_with_a_note(paper)
     with pytest.raises(RequestError) as caught:
         call(paper, "rotate_object", {"id": "o1", "rotation": 10}, AI_AS_DEPLOYED)

@@ -253,7 +253,7 @@ async def test_only_so_many_renders_run_at_once(tmp_path):
     assert asyncio.get_running_loop().time() - started >= 1.4, "three half-second jobs, one at a time"
 
 
-# -- what clients and the AI are told ----------------------------------------------------------------------------------
+# -- what clients and the ai are told ----------------------------------------------------------------------------------
 @runs_in_a_loop
 async def test_the_types_are_described_with_whether_their_tools_work(tmp_path):
     service, _ = make(tmp_path)

@@ -4234,11 +4234,11 @@ msgid "Open a presentation, or start a new one. Everybody you invite works on th
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the assistant."
+msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the ai."
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the assistant: it suggests, you decide."
+msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -6846,7 +6846,7 @@ msgid "The name or password is not right."
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/auth.py packages/claudia-server/src/claudia_server/sealed.py
-msgid "The name “{name}” belongs to the AI assistant. Choose another name."
+msgid "The name “{name}” belongs to the ai. Choose another name."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -8314,7 +8314,7 @@ msgid "What “{name}” sets itself. The rest comes from its parent."
 msgstr ""
 
 #: web/app/components/SidePanel.vue
-msgid "When I ask the AI, in this document:"
+msgid "When I ask the ai, in this document:"
 msgstr ""
 
 #: web/app/components/StyleSpec.vue
@@ -8526,7 +8526,7 @@ msgid "Write the pattern yourself…"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
-msgid "Write to everybody, or {ask} to ask the assistant. Say {help} to see what it can do."
+msgid "Write to everybody, or {ask} to ask the ai. Say {help} to see what it can do."
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
@@ -10218,7 +10218,7 @@ msgid "only something that is drawn can be marked as decoration"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
-msgid "only the assistant makes suggestions"
+msgid "only the ai makes suggestions"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -10342,7 +10342,7 @@ msgid "people in this document"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/printing.py
-msgid "people set a document up, not the assistant"
+msgid "people set a document up, not the ai"
 msgstr ""
 
 #: web/app/lib/noun-phrases.ts
@@ -10741,52 +10741,52 @@ msgstr ""
 msgid "that would make too many paragraphs"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "the AI assistant is disabled for this server (it was started with --no-assistant)"
-msgstr ""
-
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the access secret needs at least {count} characters"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai cannot apply a raw command; use the app's own methods"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not export the document"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not print"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a checkpoint"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a step"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest switching branches"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not vote"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not withdraw suggestions"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "the answer length must be at least 1"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant cannot apply a raw command; use the app's own methods"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not export the document"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not print"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a checkpoint"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a step"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest switching branches"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not vote"
-msgstr ""
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not withdraw suggestions"
+msgid "the ai is disabled for this server (it was started with --no-ai)"
 msgstr ""
 
 #: web/app/components/TextWorkspace.vue
-msgid "the assistant suggests changes; you accept or reject each"
+msgid "the ai suggests changes; you accept or reject each"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the answer length must be at least 1"
 msgstr ""
 
 #: packages/claudia-core/src/claudia_core/tables.py
@@ -11354,7 +11354,7 @@ msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "this server's document model has no AI assistant yet"
+msgid "this server's document model has no ai yet"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/composes.py

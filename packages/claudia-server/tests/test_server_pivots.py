@@ -241,7 +241,7 @@ def test_turning_a_pivot_into_sql_is_refused_for_one_that_gave_nothing(book):
     assert caught.value.code == "command_error"
 
 
-def test_the_methods_are_there_for_every_client_and_the_assistant(book):
+def test_the_methods_are_there_for_every_client_and_the_ai(book):
     from claudia_server.computes import computes_methods
 
     wanted = {"pivots", "define_pivot", "update_pivot", "delete_pivot", "pivot_sql", "pivot_to_sql"}

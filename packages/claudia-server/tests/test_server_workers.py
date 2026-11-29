@@ -97,7 +97,7 @@ def test_a_worker_process_dying_fails_only_that_task_not_the_pool():
 
 
 def test_max_waiting_refuses_a_submission_once_that_many_are_already_in_flight():
-    """Mirrors Assistant.max_waiting: a bound document must not pile an unbounded queue behind the one pool every
+    """Mirrors Ai.max_waiting: a bound document must not pile an unbounded queue behind the one pool every
     document on this server shares. Refused immediately (``PoolBusy``), not queued and not run inline."""
 
     async def scenario():

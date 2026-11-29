@@ -1,12 +1,12 @@
 ---
 id: composes.asking-ai-to-review
-title: How do I ask the AI to review my text?
+title: How do I ask the ai to review my text?
 apps: composes
 language: en
-tags: ai, assistant, review, suggestions, chat
+tags: ai, review, suggestions, chat
 explains: @ai, suggestions
 ---
-Every document can have one AI user, shown in the toolbox's chat like any other person. Type `@ai` followed by
+Every document can have one ai, shown in the toolbox's chat like any other person. Type `@ai` followed by
 what you want, the same way you would write `@maria` to get a colleague's attention.
 
 What it does with what it finds depends on the switch above the History & Chat tab, which you set for yourself in
@@ -37,19 +37,19 @@ Without a language model a simple stand-in answers, which understands only a few
 ## Example
 
 Write a paragraph with a typo and a long, wandering sentence, then send `@ai review this text`. In suggest mode the
-assistant answers in chat with how many suggestions it made, and each one appears attached to the exact words it is
+ai answers in chat with how many suggestions it made, and each one appears attached to the exact words it is
 about — a strikethrough-and-replacement for a wording fix, or a remark alone for something like a long sentence,
 which it cannot fix for you. Nothing in your document changes until you accept a suggestion. In act mode the typo is
 fixed at once, and the long sentence still gets a remark.
 
 ## Why you choose
 
-Claudia's AI user edits through the very same methods a person does, so it can never do something a person
+Claudia's ai edits through the very same methods a person does, so it can never do something a person
 couldn't also undo. Whether you want its read of the text as a second opinion first or as an edit you can take back
 is your choice, the same in the text, the sheet and the slides.
 
 ## Where your question goes
 
-By default the AI runs on the server's own machine and nothing leaves it. If the administrator has connected Claude and
+By default the ai runs on the server's own machine and nothing leaves it. If the administrator has connected Claude and
 the owners of this document have allowed it (in *Preferences ▸ AI…*, off until they do), a question to `@ai` sends the
 document content it needs to Anthropic. Each answer says who gave it: "Local model" or "Claude · remote".

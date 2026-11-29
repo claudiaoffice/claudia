@@ -37,7 +37,7 @@ All messages are JSON objects with a `type`. A message is at most 64 KiB. A rece
 | `file_result` | shell | (D501, D502) What became of a transfer: `picked` (before the pieces of the chosen file, with `name`, `size` and, SEC-27, its full `path`), `saved` or `opened` (with the `path`), `cancelled`, or `failed` (with a `message` fit to show to the person). |
 | `error` | either | Something in the other side's message was wrong: `code` (`bad_json`, `bad_message`, `unsupported_contract`, `unknown_action`, `internal`) and a `message` for the log. `unsupported_contract` lists what the sender supports. |
 
-Action ids say what an action *does*, not where it sits in a menu (`file.save`, `view.page`, `assistant.ask`): lower
+Action ids say what an action *does*, not where it sits in a menu (`file.save`, `view.page`, `ai.ask`): lower
 case, namespaced, so a menu can be rearranged in one shell without a change to the contract.
 
 ## Versioning

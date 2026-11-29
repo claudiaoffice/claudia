@@ -4,7 +4,7 @@ import pytest
 
 from claudia_computes import AddSheet, CellRegion, SetCells, WorkbookModel
 from claudia_core import Document, MemoryStore
-from claudia_server.assistant import Call, Say, Task
+from claudia_server.ai import Call, Say, Task
 from claudia_server.standin import ScriptedEngine
 
 
@@ -107,7 +107,7 @@ def test_the_example_builds_a_small_budget(book):
     assert any(isinstance(s, Say) for s in steps)
 
 
-def test_every_edit_shows_where_the_assistant_is_working(book):
+def test_every_edit_shows_where_the_ai_is_working(book):
     (call,) = [s for s in plan(book, "set C4 to hello") if isinstance(s, Call)]
     assert call.focus and call.focus[0]["kind"] == "cells"
 

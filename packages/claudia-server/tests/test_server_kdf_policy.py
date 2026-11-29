@@ -165,7 +165,7 @@ def _serve(tmp_path, policy):
         sessions=AdminSessions(),
         settings=ServerSettings(max_documents=hub.max_documents),
         state_dir=tmp_path,
-        ai=AiRuntime(models=(ListModel,), enabled=True),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=True),
         exposed=True,
         kdf=policy,
         setup_code=SetupCode.of(CODE),

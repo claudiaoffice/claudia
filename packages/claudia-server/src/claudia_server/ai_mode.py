@@ -1,9 +1,9 @@
-"""How a person wants the AI to treat her requests: *act* or *suggest* (D262, E7.7).
+"""How a person wants the ai to treat her requests: *act* or *suggest* (D262, E7.7).
 
 The choice is hers, per document, and lives on her client; each ``@ai`` request carries it (``chat``'s ``ai_mode``) and
 the server stores nothing. *Suggest* is what a client starts with (D262, ``DEFAULT_MODE``). A request that names no mode
-comes from a client that has no switch yet, or from a script, and gets *act* (``UNSAID_MODE``, E7.7): that is how the AI
-worked before modes existed, and treating it as *suggest* left the AI unable to do anything in computes, which cannot
+comes from a client that has no switch yet, or from a script, and gets *act* (``UNSAID_MODE``, E7.7): that is how the ai
+worked before modes existed, and treating it as *suggest* left the ai unable to do anything in computes, which cannot
 propose yet (E7.8), with an answer pointing at a switch no client had (QA 2026-11-12).
 """
 

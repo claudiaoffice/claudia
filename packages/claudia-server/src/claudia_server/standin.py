@@ -21,7 +21,7 @@ from claudia_computes import (
     parse_range_ref,
 )
 
-from .assistant import AiTurn, Call, Say, Task
+from .ai import AiTurn, Call, Say, Task
 
 MAX_CELLS = 2_000  # cells one instruction may touch
 _CELL = r"[A-Za-z]{1,3}[0-9]{1,7}"

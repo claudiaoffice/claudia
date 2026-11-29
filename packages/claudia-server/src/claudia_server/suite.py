@@ -1,6 +1,6 @@
 """One server for several apps: the apps as modules, and which of them a request is for (D430, D431, D432).
 
-A ``Module`` is one app on the server: its ``Hub`` (its open documents, its methods, its assistant) and its
+A ``Module`` is one app on the server: its ``Hub`` (its open documents, its methods, its ai) and its
 ``UserDirectory`` (who may open its documents). A ``Suite`` is the modules of one server, in the order they were
 given. It is what the HTTP and WebSocket routes (``app.py``) and the settings pages (``admin_api.py``) see: they ask it
 for the module of an app, for the module that holds a document, and for the list of every app's documents.

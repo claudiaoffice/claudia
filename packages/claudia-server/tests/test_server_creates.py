@@ -465,7 +465,7 @@ def test_an_object_is_marked_as_decoration_in_one_step(deck):
 
 
 def test_a_picture_cannot_be_left_with_neither_a_description_nor_the_decorative_mark(deck):
-    """The model allows an object not described yet; the way in for a person or the AI does not for a picture."""
+    """The model allows an object not described yet; the way in for a person or the ai does not for a picture."""
     picture = add_image(deck)
     with pytest.raises(RequestError, match="decorative") as caught:
         call(deck, "describe_object", {"id": picture, "description": ""})
@@ -683,13 +683,13 @@ def test_a_print_setup_that_cannot_be_used_is_refused(deck, setup):
     assert caught.value.code in ("command_error", "bad_request")
 
 
-def test_viewers_and_the_assistant_do_not_change_how_a_deck_prints_or_its_language(deck):
+def test_viewers_and_the_ai_do_not_change_how_a_deck_prints_or_its_language(deck):
     setup = call(deck, "print_setup")
     with pytest.raises(RequestError) as caught:
         call(deck, "set_print_setup", {"setup": setup}, VERA)
     assert caught.value.code == "forbidden"
     with pytest.raises(RequestError) as caught:
-        call(deck, "set_language", {"language": "de"}, Account("assistant", "editor", system=True))
+        call(deck, "set_language", {"language": "de"}, Account("ai", "editor", is_ai=True))
     assert caught.value.code == "forbidden"
 
 

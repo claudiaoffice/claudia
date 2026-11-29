@@ -13,7 +13,7 @@ from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
-AI = Account.assistant(MODEL_METHODS["composes"])
+AI = Account.for_ai(MODEL_METHODS["composes"])
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def texts(doc):
 
 
 def acting(role="editor", mode_writes=None):
-    """The assistant's account for one question (D261): narrowed to the asker's role and her mode's writes."""
+    """The ai's account for one question (D261): narrowed to the asker's role and her mode's writes."""
     return AI.acting_for(role, mode_writes)
 
 
@@ -137,18 +137,18 @@ def test_add_paragraphs_refuses_a_style_a_paragraph_cannot_have(paper):
     assert texts(paper) == [""]
 
 
-# -- the assistant (D262, D640, D681)
-def test_the_assistant_writes_words_for_a_person_who_chose_act(paper):
+# -- the ai (D262, D640, D681)
+def test_the_ai_writes_words_for_a_person_who_chose_act(paper):
     write(paper, "We utilize it.")
     call(paper, "replace_words", {"paragraph": "b1", "find": "utilize", "text": "use"}, acting())
     call(paper, "set_style", {"paragraph": "b1", "style": "quote"}, acting())
     call(paper, "add_paragraphs", {"after": "b1", "text": "More."}, acting())
     assert texts(paper) == ["We use it.", "More."] and paper.model.paragraph("b1").style == "quote"
     runs = paper.model.paragraph("b1").to_data()["runs"]
-    assert any(run[1] == "ai" for run in runs), "what the AI wrote is the AI's"
+    assert any(run[1] == "ai" for run in runs), "what the ai wrote is the ai's"
 
 
-def test_for_a_person_who_chose_suggest_the_assistant_can_only_propose(paper):
+def test_for_a_person_who_chose_suggest_the_ai_can_only_propose(paper):
     write(paper, "We utilize it.")
     proposing = acting(mode_writes=SUGGEST_METHODS["composes"])
     for name, params in (
@@ -170,7 +170,7 @@ def test_for_a_person_who_chose_suggest_the_assistant_can_only_propose(paper):
     assert texts(paper) == ["We utilize it."], "a suggestion changes no text"
 
 
-def test_the_assistant_never_writes_more_than_the_asker_may(paper):
+def test_the_ai_never_writes_more_than_the_asker_may(paper):
     write(paper, "Text.")
     with pytest.raises(RequestError) as refused:
         call(paper, "replace_words", {"paragraph": "b1", "find": "", "text": "x"}, acting(role="viewer"))
@@ -187,7 +187,7 @@ def test_offsets_are_never_written_for_a_person_who_chose_suggest(paper):
         )
 
 
-def test_only_the_assistant_suggests_and_a_suggestion_stays_in_its_paragraph(paper):
+def test_only_the_ai_suggests_and_a_suggestion_stays_in_its_paragraph(paper):
     write(paper, "One.")
     with pytest.raises(RequestError):
         call(paper, "suggest_words", {"paragraph": "b1", "find": "One", "replacement": "Two", "reason": "r"})

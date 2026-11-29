@@ -10,8 +10,8 @@ packages/
   claudia-computes/   mini-port of the computes demo: sheets, cells, structure edits (proves the kernel)
   claudia-composes/   text: paragraphs, styles, authorship, the ± n words region, AI suggestions
   claudia-creates/    presentations: slides, text boxes and shapes, the object-set region, a shape library
-  claudia-server/     the server: documents, people, live sharing, the AI user, the web app
-  claudia-ai/         the language model behind the AI user: OpenVINO model, prompt, answer reading, runner (E7.1)
+  claudia-server/     the server: documents, people, live sharing, the ai, the web app
+  claudia-ai/         the language model behind the ai: OpenVINO model, prompt, answer reading, runner (E7.1)
 docs/core-kernel.md   what was built, design points to review, what is left out
 ```
 
@@ -39,7 +39,7 @@ documents are kept in `.claudia/documents/<app>` and the server's certificate an
 (`--dir DIR` puts both under `DIR/` instead); `./start.sh --help` lists all options. The first start builds the web
 app (needs Node.js 22 or newer).
 
-**With the AI model.** `./start.sh --ai` lets the AI user of computes and creates answer with the language model in
+**With the AI model.** `./start.sh --ai` lets the ai of computes and creates answer with the language model in
 `ai-models/` (one folder, converted for OpenVINO; `--ai MODEL_DIR` names another, `--ai-device CPU` runs it without a
 GPU). The first time, OpenVINO GenAI is added to the environment. The server loads the model once for both apps.
 composes keeps the scripted stand-in until it has a lens for the model (E7.5). Without a model, `@ai` in creates says
@@ -75,14 +75,14 @@ Open https://localhost:8765/. The server makes its own certificate on first star
   --behind-proxy` (a TLS proxy in front), `--tls-cert` and `--tls-key` (your own certificate, mounted into the
   container), `--no-create`, `--no-list`, `--max-documents N`, `--shapes DIR` (creates).
 * **Health.** The image checks `/api/health` itself; `docker ps` shows `healthy` once the server is up.
-* **AI model.** The image has no language model runtime by default. For `--ai` (computes and creates use it) build
-  with `--build-arg WITH_OPENVINO=true`, which makes the image about 270 MB larger, and mount a model folder. A
+* **AI model.** The image has no language model runtime by default. For `--ai-model-dir` (computes and creates use
+  it) build with `--build-arg WITH_OPENVINO=true`, which makes the image about 270 MB larger, and mount a model folder. A
   container has no GPU unless you pass one in, so name the device:
 
   ```
   docker build --build-arg WITH_OPENVINO=true -t claudia-server:ai .
   docker run -d -p 8765:8765 -v claudia:/data -v ~/models:/models:ro claudia-server:ai \
-      --ai /models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
+      --ai-model-dir /models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
   ```
 
 * **Who can reach it.** By default anyone who can reach the port can create documents, up to `--max-documents`

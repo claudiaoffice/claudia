@@ -1,6 +1,6 @@
-"""The AI as one more participant of a document (E3.6).
+"""The ai as one more participant of a document (E3.6).
 
-The assistant is a connection named ``ai`` that is attached to a hosted document. It hears the chat messages that are
+The ai is a connection named ``ai`` that is attached to a hosted document. It hears the chat messages that are
 addressed to it (``@ai ...``), asks an *engine* what to do, and then does it the way everybody does: it chats back to
 the one who asked and changes the document through the same protocol methods (``set_cells`` ...), so roles, limits and
 locks apply to it like to anybody else, and its work is in the history under its name and can be undone as its own.
@@ -13,7 +13,7 @@ serving everybody else meanwhile. It must read the document before it first awai
 people go on editing while it waits.
 
 Questions are answered one at a time, in the order they were asked; with ``max_waiting`` a document refuses the ones
-that would wait too long behind others. While it works the assistant shows that it is typing and where it is working
+that would wait too long behind others. While it works the ai shows that it is typing and where it is working
 (its cursor), so people can watch.
 """
 
@@ -50,8 +50,8 @@ class Task:
     text: str
     document: Document
     mode: AiMode = DEFAULT_MODE  # how the asker wants it treated (D262)
-    writes: frozenset[str] | None = None  # the methods the AI may write through for this asker; ``None``: no limit
-    # Makes a request of the document as the AI under this question's account (reads and writes alike) and returns
+    writes: frozenset[str] | None = None  # the methods the ai may write through for this asker; ``None``: no limit
+    # Makes a request of the document as the ai under this question's account (reads and writes alike) and returns
     # its result; ``RequestError`` if it is refused or fails. An engine that acts while it thinks (the model's loop)
     # uses it.
     call: Callable[[str, dict], Any] | None = None
@@ -70,7 +70,7 @@ class Say:
 
 @dataclass(frozen=True)
 class Call:
-    """Call a protocol method as the assistant. ``focus`` (regions in wire form) is shown as its place first."""
+    """Call a protocol method as the ai. ``focus`` (regions in wire form) is shown as its place first."""
 
     method: str
     params: dict[str, Any] = field(default_factory=dict)
@@ -86,10 +86,10 @@ SUGGEST_REFUSAL = (
 
 
 class Engine(Protocol):
-    """What decides what the assistant does."""
+    """What decides what the ai does."""
 
     def plan(self, task: Task) -> list[AiTurn]:
-        """The steps that answer ``task``. May raise: the assistant then says it could not answer."""
+        """The steps that answer ``task``. May raise: the ai then says it could not answer."""
 
 
 @runtime_checkable
@@ -97,7 +97,7 @@ class AsyncEngine(Protocol):
     """An engine that waits for something slow, such as a language model, and so is awaited."""
 
     async def plan_async(self, task: Task) -> list[AiTurn]:
-        """The steps that answer ``task``. May raise: the assistant then says it could not answer."""
+        """The steps that answer ``task``. May raise: the ai then says it could not answer."""
 
 
 @runtime_checkable
@@ -111,14 +111,14 @@ class Answering(Protocol):
         """Is there a remote provider the owner could allow?"""
 
 
-class Assistant:
-    """The AI participant of one document.
+class Ai:
+    """The ai participant of one document.
 
     ``max_waiting`` is how many questions may wait behind the one being answered; further ones are refused at once
     with a message (``None``: no limit). ``allowed_methods`` are the write methods its account may call (SEC-10):
-    whoever makes the assistant for an app passes its entry of ``apps.MODEL_METHODS``, so the engine's plan is
+    whoever makes the ai for an app passes its entry of ``apps.MODEL_METHODS``, so the engine's plan is
     checked at dispatch, not only by its own filtering of what the model wrote. The default, no methods, is a safe
-    one to fall back to, not a convenience: an assistant made without thinking about this writes nothing."""
+    one to fall back to, not a convenience: an ai made without thinking about this writes nothing."""
 
     def __init__(
         self,
@@ -151,12 +151,12 @@ class Assistant:
 
     # -- joining ---------------------------------------------------------------------------
     def attach(self, hosted: HostedDocument) -> Connection:
-        """Join the document. There is one assistant per document."""
-        if hosted.assistant is not None:
-            raise HubError("bad_request", f"{hosted.id} already has an assistant")
+        """Join the document. There is one ai per document."""
+        if hosted.ai is not None:
+            raise HubError("bad_request", f"{hosted.id} already has an ai")
         self.hosted = hosted
-        self.connection = hosted.connect(Account.assistant(self.allowed_methods), lambda _frame: None)
-        hosted.assistant = self
+        self.connection = hosted.connect(Account.for_ai(self.allowed_methods), lambda _frame: None)
+        hosted.ai = self
         hosted.document.subscribe(self._on_event)
         return self.connection
 
@@ -197,12 +197,12 @@ class Assistant:
                 try:
                     await self._answer(record, mode)
                 except Exception:
-                    log.exception("the assistant failed on a question")
+                    log.exception("the ai failed on a question")
         finally:
             self._worker = None
 
     def account_for(self, asker: str, mode: AiMode) -> Account:
-        """The account one question is answered under (D261, D262): the AI's own, narrowed to what the asker may do
+        """The account one question is answered under (D261, D262): the ai's own, narrowed to what the asker may do
         (her role; nothing at all if she has left) and to what her mode allows (*suggest*: only what it may write as a
         proposal)."""
         assert self.connection is not None and self.hosted is not None
@@ -244,7 +244,7 @@ class Assistant:
         return self.engine.plan(task)
 
     def _run(self, step: AiTurn, asker: str, account: Account | None = None, mode: AiMode = DEFAULT_MODE) -> bool:
-        """Do one step as ``account`` (the AI's own when none is given); ``False`` if the rest of the plan should be
+        """Do one step as ``account`` (the ai's own when none is given); ``False`` if the rest of the plan should be
         dropped."""
         if isinstance(step, Say):
             self._say(asker, step.text, step.via)
@@ -280,4 +280,4 @@ class Assistant:
         try:
             self.hosted.document.post_chat(AI_USER, f"@{asker} {text}", users=self.hosted.users(), via=via)
         except ValueError:
-            log.info("the assistant's answer to %s was not sent: %s", asker, text)  # they left in the meantime
+            log.info("the ai's answer to %s was not sent: %s", asker, text)  # they left in the meantime

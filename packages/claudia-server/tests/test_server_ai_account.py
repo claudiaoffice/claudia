@@ -1,12 +1,12 @@
-"""The AI works under the account of the person who asked, and in the mode she chose (D261, D262; E7.4, E7.7).
+"""The ai works under the account of the person who asked, and in the mode she chose (D261, D262; E7.4, E7.7).
 
-Each question has its own effective account: the AI's allow-list narrowed by what the asker may do and by the asker's
+Each question has its own effective account: the ai's allow-list narrowed by what the asker may do and by the asker's
 mode, checked at dispatch. The mode travels with each ``@ai`` request (``chat``'s ``ai_mode``); a client that sends
 none is an older one and gets what it always got (*act*). The server stores nothing about it.
 """
 
 import pytest
-from test_server_assistant import ANN, BEN, Person, scenario
+from test_server_ai import ANN, BEN, Person, scenario
 from test_server_model_engine import commands, set_cell, system_prompt
 from test_server_model_engine import scenario as model_scenario
 
@@ -32,7 +32,7 @@ def cell(person, row=0, col=0):
 # -- the mode itself
 def test_a_client_starts_with_suggest_and_a_request_that_names_no_mode_gets_act():
     assert DEFAULT_MODE == SUGGEST, "D262: what a person gets who never touches the switch"
-    assert UNSAID_MODE == ACT, "E7.7: a client without the switch gets the AI that acts, as before modes existed"
+    assert UNSAID_MODE == ACT, "E7.7: a client without the switch gets the ai that acts, as before modes existed"
     assert parse_mode(None) == ACT
     assert parse_mode("act") == ACT and parse_mode("suggest") == SUGGEST
 
@@ -43,7 +43,7 @@ def test_a_mode_that_is_neither_is_refused():
 
 
 def test_chat_refuses_an_unknown_mode_and_posts_nothing():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN)
         reply = ann.request("chat", {"text": "@ai hi", "ai_mode": "yolo"})
         assert reply["ok"] is False and reply["error"]["code"] == "bad_request"
@@ -54,23 +54,23 @@ def test_chat_refuses_an_unknown_mode_and_posts_nothing():
 
 # -- act or suggest, per person and per request
 def test_in_act_mode_the_ai_changes_the_sheet():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN)
         sheet_with_a1(ann)
         ann.request("chat", {"text": "@ai fill A1 with 5", "ai_mode": "act"})
-        await assistant.idle()
+        await ai.idle()
         assert cell(ann) == 5
 
     scenario(test)
 
 
 def test_in_suggest_mode_it_writes_nothing_in_computes_and_says_why():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN)
         sheet_with_a1(ann)
         before = len(ann.request("log")["result"])
         ann.request("chat", {"text": "@ai fill A1 with 5", "ai_mode": "suggest"})
-        await assistant.idle()
+        await ai.idle()
         assert cell(ann) is None
         assert len(ann.request("log")["result"]) == before, "not even a presence entry or a failed attempt in the log"
         (answer,) = ann.said()
@@ -80,12 +80,12 @@ def test_in_suggest_mode_it_writes_nothing_in_computes_and_says_why():
 
 
 def test_two_people_in_one_document_can_choose_differently():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann, ben = Person(hosted, ANN), Person(hosted, BEN)
         sheet_with_a1(ann)
         ben.request("chat", {"text": "@ai fill A1 with 1", "ai_mode": "suggest"})
         ann.request("chat", {"text": "@ai fill B1 with 2", "ai_mode": "act"})
-        await assistant.idle()
+        await ai.idle()
         assert cell(ann, 0, 0) is None, "ben chose suggest: his request changed nothing"
         assert cell(ann, 0, 1) == 2, "ann chose act: hers did"
 
@@ -93,30 +93,30 @@ def test_two_people_in_one_document_can_choose_differently():
 
 
 def test_the_mode_belongs_to_the_request_not_to_the_person_for_ever():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN, ai_mode=None)
         sheet_with_a1(ann)
         ann.request("chat", {"text": "@ai fill A1 with 1", "ai_mode": "act"})
         ann.request("chat", {"text": "@ai fill B1 with 2", "ai_mode": "suggest"})
         ann.request("chat", {"text": "@ai fill C1 with 3"})  # no mode: act, like a client that has no switch yet
-        await assistant.idle()
+        await ai.idle()
         assert (cell(ann, 0, 0), cell(ann, 0, 1), cell(ann, 0, 2)) == (1, None, 3)
 
     scenario(test)
 
 
 def test_a_message_that_is_not_for_the_ai_leaves_no_mode_behind():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN, ai_mode=None)
         sheet_with_a1(ann)
         ann.request("chat", {"text": "hello everybody", "ai_mode": "suggest"})
         ann.request("chat", {"text": "@ai fill A1 with 1", "ai_mode": "act"})
-        await assistant.idle()
+        await ai.idle()
         assert cell(ann) == 1
         ann.request("chat", {"text": "hello again", "ai_mode": "suggest"})
         ann.request("chat", {"text": "@ai fill B1 with 2"})  # no mode of its own: act (UNSAID_MODE)
-        await assistant.idle()
-        assert cell(ann, 0, 1) == 2, "the earlier message was not for the AI; its mode must not govern the next one"
+        await ai.idle()
+        assert cell(ann, 0, 1) == 2, "the earlier message was not for the ai; its mode must not govern the next one"
 
     scenario(test)
 
@@ -132,14 +132,14 @@ def words_of(person):
 def test_in_a_text_act_mode_writes_and_suggest_mode_suggests():
     """D640: composes follows D262 like the other apps; its anchored suggestions are its suggest mode."""
 
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN)
         text_with(ann, "We recieve mail.")
         ann.request("chat", {"text": "@ai proofread", "ai_mode": "suggest"})
-        await assistant.idle()
+        await ai.idle()
         assert words_of(ann) == "We recieve mail." and len(ann.request("suggestions")["result"]) == 1
         ann.request("chat", {"text": "@ai proofread", "ai_mode": "act"})
-        await assistant.idle()
+        await ai.idle()
         assert words_of(ann) == "We receive mail."
 
     scenario(
@@ -162,30 +162,30 @@ def test_in_a_text_the_ai_writes_through_its_allow_list_like_in_the_other_apps()
 
 # -- the effective account
 def test_the_effective_account_is_never_stronger_than_the_asker_nor_than_the_ai():
-    ai = Account.assistant(("set_cells", "add_sheet"))
-    owner = ai.acting_for("owner", ("set_cells",))
-    assert owner.role == "editor", "the AI never becomes an owner, whoever asks"
-    viewer = ai.acting_for("viewer", ("set_cells",))
+    ai_account = Account.for_ai(("set_cells", "add_sheet"))
+    owner = ai_account.acting_for("owner", ("set_cells",))
+    assert owner.role == "editor", "the ai never becomes an owner, whoever asks"
+    viewer = ai_account.acting_for("viewer", ("set_cells",))
     assert viewer.role == "viewer" and not viewer.can_write
-    assert owner.system and owner.user == ai.user
+    assert owner.is_ai and owner.user == ai_account.user
 
 
 def test_the_effective_allow_list_is_the_intersection():
-    ai = Account.assistant(("set_cells", "add_sheet"))
-    assert ai.acting_for("editor", ("set_cells", "resize_lines")).allowed_methods == frozenset({"set_cells"})
-    assert ai.acting_for("editor", ()).allowed_methods == frozenset()
-    unrestricted = Account.assistant()
+    restricted = Account.for_ai(("set_cells", "add_sheet"))
+    assert restricted.acting_for("editor", ("set_cells", "resize_lines")).allowed_methods == frozenset({"set_cells"})
+    assert restricted.acting_for("editor", ()).allowed_methods == frozenset()
+    unrestricted = Account.for_ai()
     assert unrestricted.acting_for("editor", ("set_cells",)).allowed_methods == frozenset({"set_cells"})
     assert unrestricted.acting_for("editor", None).allowed_methods is None
 
 
 def test_a_person_who_left_before_the_answer_gets_a_read_only_ai():
-    async def test(hosted, assistant):
+    async def test(hosted, ai):
         ann = Person(hosted, ANN)
         sheet_with_a1(ann)
         ann.request("chat", {"text": "@ai fill A1 with 5", "ai_mode": "act"})
         ann.connection.close()  # gone before the worker runs
-        await assistant.idle()
+        await ai.idle()
         reader = Person(hosted, BEN)
         assert cell(reader) is None, "nobody is there to ask for it any more: nothing is written"
 
@@ -199,11 +199,11 @@ def test_the_model_is_not_offered_tools_the_asker_may_not_use_in_her_mode():
         ann = Person(hosted, ANN)
         ann.request("add_sheet", {"name": "Budget"})
         ann.request("chat", {"text": "@ai put 7 in A1", "ai_mode": "suggest"})
-        await hosted.assistant.idle()
+        await hosted.ai.idle()
         assert "set_cells" not in system_prompt(model), "a tool that would be refused is not shown to the model"
         assert cell(ann) is None, "and if the model asks for it anyway, dispatch refuses it"
         ann.request("chat", {"text": "@ai put 7 in A1", "ai_mode": "act"})
-        await hosted.assistant.idle()
+        await hosted.ai.idle()
         assert "set_cells" in system_prompt(model)
         assert cell(ann) == 7
 

@@ -331,7 +331,7 @@ class ReadAnchor[A: Anchor](Protocol):
 # --------------------------------------------------------------------------- the region
 @dataclass(frozen=True)
 class ObjectSet:
-    """Some objects of one holder (a selection, an area the AI is working on). It is also what a lock holds
+    """Some objects of one holder (a selection, an area the ai is working on). It is also what a lock holds
     (D67). The same :class:`~claudia_core.Region` in all three apps: objects are named by id, and which holder
     they live in is the anchor's business, not this one's."""
 

@@ -10,7 +10,7 @@ rendering takes seconds, so they never render: ``add_container`` and ``set_conta
 job that makes the picture is the server's business (the job path, D92/E3.4, runs :meth:`RenderDesk.render_into` off the
 request). What this module guarantees already is that the document and the render service meet in one place.
 
-``container_types`` tells a client and the AI what can be made (title, settings, an example, a hint on the syntax); it
+``container_types`` tells a client and the ai what can be made (title, settings, an example, a hint on the syntax); it
 says nothing about *how* a tool is run."""
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ class RenderDesk:
         self._capped.setdefault(document, set()).add(object_id)
 
     def types(self) -> list[dict]:
-        """What clients and the AI are told of each type (identity, settings, hints); never how it is run."""
+        """What clients and the ai are told of each type (identity, settings, hints); never how it is run."""
         return [plugin.manifest.to_data() for plugin in self.service.plugins.plugins()]
 
     def check(self, kind: str, source: str, params: dict[str, Any]) -> dict[str, object]:
@@ -139,7 +139,7 @@ def _desk(ctx: Context) -> RenderDesk:
 
 def _types(ctx: Context) -> dict:
     """What can be made as a container, as `{types}`; each is `{type, version, title, tier, requires, params,
-    editor, max_source_chars}`: its settings (name, type, default, choices, bounds) and for an editor and the AI an
+    editor, max_source_chars}`: its settings (name, type, default, choices, bounds) and for an editor and the ai an
     `example` and a short `ai_hint` on the syntax. A server that makes none says `{types: []}`."""
     return {"types": [] if ctx.renderings is None else ctx.renderings.types()}
 

@@ -314,7 +314,7 @@ class SealedDocuments:
         editor who gets in leaves the keys waiting for ``open``."""
         name, password = credentials.user, credentials.password
         if isinstance(name, str) and is_reserved(name):
-            raise AuthRefused(msg("The name “{name}” belongs to the AI assistant. Choose another name.", name=AI_USER))
+            raise AuthRefused(msg("The name “{name}” belongs to the ai. Choose another name.", name=AI_USER))
         if not (isinstance(name, str) and isinstance(password, str)):
             return None
         try:

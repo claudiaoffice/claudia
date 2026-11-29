@@ -31,7 +31,7 @@ from .model import LanguageModel, Message
 CALL_LIMIT = 50  # requests one answer may make
 
 # Who the model is. Its behaviour in an app is that app's persona, its know-how the skills (D1560, D1561).
-IDENTITY = 'You are "ai", an assistant working inside a shared document, next to the people who edit it.'
+IDENTITY = 'You are "ai", working inside a shared document, next to the people who edit it.'
 
 HOW_TO_ASK = """To make requests, end your answer with a block like this (a JSON list of requests):
 ```commands
@@ -79,7 +79,7 @@ class Request:
     """One thing somebody asked, with everything the model may know about the document.
 
     ``context`` is free text about the document (its sheets, say); ``history`` are the earlier messages with this
-    person. ``persona`` is how the AI behaves in this app and ``skills`` how to do its usual tasks, both from the app's
+    person. ``persona`` is how the ai behaves in this app and ``skills`` how to do its usual tasks, both from the app's
     own files and both printed as given (E7.2)."""
 
     asker: str

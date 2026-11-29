@@ -4234,12 +4234,12 @@ msgid "Open a presentation, or start a new one. Everybody you invite works on th
 msgstr "Öffnen Sie eine Präsentation oder beginnen Sie eine neue. Alle, die Sie einladen, arbeiten gleichzeitig an denselben Folien."
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the assistant."
-msgstr "Öffnen Sie eine Tabelle oder beginnen Sie eine neue. Alle, die Sie einladen, arbeiten in derselben Tabelle, ebenso der Assistent."
+msgid "Open a table, or start a new one. Everybody you invite works in the same table, and so does the ai."
+msgstr "Öffnen Sie eine Tabelle oder beginnen Sie eine neue. Alle, die Sie einladen, arbeiten in derselben Tabelle, ebenso die KI."
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the assistant: it suggests, you decide."
-msgstr "Öffnen Sie einen Text oder beginnen Sie einen neuen. Alle, die Sie einladen, schreiben im selben Text, ebenso der Assistent: Er schlägt vor, Sie entscheiden."
+msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
+msgstr "Öffnen Sie einen Text oder beginnen Sie einen neuen. Alle, die Sie einladen, schreiben im selben Text, ebenso die KI: Diese schlägt vor, Sie entscheiden."
 
 #: web/app/lib/export-losses.ts
 msgid "Open suggestions are not in the file"
@@ -6846,8 +6846,8 @@ msgid "The name or password is not right."
 msgstr "Name oder Passwort stimmen nicht."
 
 #: packages/claudia-server/src/claudia_server/auth.py packages/claudia-server/src/claudia_server/sealed.py
-msgid "The name “{name}” belongs to the AI assistant. Choose another name."
-msgstr "Der Name „{name}“ gehört dem KI-Assistenten. Wählen Sie einen anderen Namen."
+msgid "The name “{name}” belongs to the ai. Choose another name."
+msgstr "Der Name „{name}“ gehört der KI. Wählen Sie einen anderen Namen."
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "The named ranges and tables of this workbook"
@@ -8314,7 +8314,7 @@ msgid "What “{name}” sets itself. The rest comes from its parent."
 msgstr "Was „{name}“ selbst festlegt. Der Rest stammt vom übergeordneten Format."
 
 #: web/app/components/SidePanel.vue
-msgid "When I ask the AI, in this document:"
+msgid "When I ask the ai, in this document:"
 msgstr "Wenn ich die KI bitte, in diesem Dokument:"
 
 #: web/app/components/StyleSpec.vue
@@ -8526,8 +8526,8 @@ msgid "Write the pattern yourself…"
 msgstr "Muster selbst schreiben…"
 
 #: web/app/components/SidePanel.vue
-msgid "Write to everybody, or {ask} to ask the assistant. Say {help} to see what it can do."
-msgstr "Schreiben Sie allen, oder fragen Sie den Assistenten mit {ask}. Sagen Sie {help}, um zu sehen, was er kann."
+msgid "Write to everybody, or {ask} to ask the ai. Say {help} to see what it can do."
+msgstr "Schreiben Sie allen, oder fragen Sie die KI mit {ask}. Sagen Sie {help}, um zu sehen, was sie kann."
 
 #: web/app/components/OpenDialog.vue
 msgid "Write together."
@@ -10218,8 +10218,8 @@ msgid "only something that is drawn can be marked as decoration"
 msgstr "Nur etwas Gezeichnetes kann als Dekoration markiert werden"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
-msgid "only the assistant makes suggestions"
-msgstr "Nur der Assistent macht Vorschläge"
+msgid "only the ai makes suggestions"
+msgstr "Nur die KI macht Vorschläge"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "only the branch taken is evaluated, so IF(B1=0, 0, A1/B1) never divides by zero."
@@ -10342,8 +10342,8 @@ msgid "people in this document"
 msgstr "Personen in diesem Dokument"
 
 #: packages/claudia-server/src/claudia_server/printing.py
-msgid "people set a document up, not the assistant"
-msgstr "Ein Dokument richten Menschen ein, nicht der Assistent"
+msgid "people set a document up, not the ai"
+msgstr "Ein Dokument richten Menschen ein, nicht die KI"
 
 #: web/app/lib/noun-phrases.ts
 msgid "picture"
@@ -10741,53 +10741,53 @@ msgstr "Das ist nicht Ihr aktuelles Passwort"
 msgid "that would make too many paragraphs"
 msgstr "Das ergäbe zu viele Absätze"
 
-#: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "the AI assistant is disabled for this server (it was started with --no-assistant)"
-msgstr "Der KI-Assistent ist auf diesem Server ausgeschaltet (er wurde mit --no-assistant gestartet)"
-
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the access secret needs at least {count} characters"
 msgstr "Der Zugangsschlüssel braucht mindestens {count} Zeichen"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai cannot apply a raw command; use the app's own methods"
+msgstr "Die KI kann keinen rohen Befehl ausführen; nutzen Sie die Methoden der App"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not export the document"
+msgstr "die KI exportiert das Dokument nicht"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not print"
+msgstr "die KI druckt nicht"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a checkpoint"
+msgstr "Die KI schlägt nicht vor, einen Prüfpunkt wiederherzustellen"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest restoring a step"
+msgstr "Die KI schlägt nicht vor, einen Schritt wiederherzustellen"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not suggest switching branches"
+msgstr "Die KI schlägt nicht vor, den Zweig zu wechseln"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not vote"
+msgstr "Die KI stimmt nicht ab"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai does not withdraw suggestions"
+msgstr "Die KI zieht keine Vorschläge zurück"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the ai is disabled for this server (it was started with --no-ai)"
+msgstr "Die KI ist auf diesem Server ausgeschaltet (er wurde mit --no-ai gestartet)"
+
+#: web/app/components/TextWorkspace.vue
+msgid "the ai suggests changes; you accept or reject each"
+msgstr "die KI schlägt Änderungen vor; Sie nehmen jede an oder lehnen sie ab"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the answer length must be at least 1"
 msgstr "Die Antwortlänge muss mindestens 1 sein"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant cannot apply a raw command; use the app's own methods"
-msgstr "Der Assistent kann keinen rohen Befehl ausführen; nutzen Sie die Methoden der App"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not export the document"
-msgstr "der Assistent exportiert das Dokument nicht"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not print"
-msgstr "der Assistent druckt nicht"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a checkpoint"
-msgstr "Der Assistent schlägt nicht vor, einen Prüfpunkt wiederherzustellen"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest restoring a step"
-msgstr "Der Assistent schlägt nicht vor, einen Schritt wiederherzustellen"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not suggest switching branches"
-msgstr "Der Assistent schlägt nicht vor, den Zweig zu wechseln"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not vote"
-msgstr "Der Assistent stimmt nicht ab"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the assistant does not withdraw suggestions"
-msgstr "Der Assistent zieht keine Vorschläge zurück"
-
-#: web/app/components/TextWorkspace.vue
-msgid "the assistant suggests changes; you accept or reject each"
-msgstr "der Assistent schlägt Änderungen vor; Sie nehmen jede an oder lehnen sie ab"
 
 #: packages/claudia-core/src/claudia_core/tables.py
 msgid "the boxes a merge covers must be empty: move their words first"
@@ -11354,8 +11354,8 @@ msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "dieser Server hält seine Dokumente nur im Speicher und kann keine Datei aufnehmen"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
-msgid "this server's document model has no AI assistant yet"
-msgstr "Das Dokumentmodell dieses Servers hat noch keinen KI-Assistenten"
+msgid "this server's document model has no ai yet"
+msgstr "Das Dokumentmodell dieses Servers hat noch keine KI"
 
 #: packages/claudia-server/src/claudia_server/composes.py
 msgid "this suggestion is not open any more"

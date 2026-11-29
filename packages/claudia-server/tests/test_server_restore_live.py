@@ -184,8 +184,8 @@ def test_a_step_the_line_does_not_have_is_a_command_error(worked):
     assert ana.request("propose_restore_step", {"revision": "main:99"})["error"]["code"] == "command_error"
 
 
-def test_a_viewer_or_the_assistant_cannot_propose_a_step(hosted):
-    vera, ai = Client(hosted, Account("vera", "viewer")), Client(hosted, Account.assistant())
+def test_a_viewer_or_the_ai_cannot_propose_a_step(hosted):
+    vera, ai = Client(hosted, Account("vera", "viewer")), Client(hosted, Account.for_ai())
     assert vera.request("propose_restore_step", {"revision": "main:1"})["error"]["code"] == "forbidden"
     assert ai.request("propose_restore_step", {"revision": "main:1"})["error"]["code"] == "forbidden"
 
@@ -208,8 +208,8 @@ def test_switching_to_an_unknown_line_is_a_command_error(worked):
     assert ana.request("propose_switch", {"branch": "nowhere"})["error"]["code"] == "command_error"
 
 
-def test_the_assistant_may_not_propose_answer_or_withdraw(hosted):
-    ai = Client(hosted, Account.assistant())
+def test_the_ai_may_not_propose_answer_or_withdraw(hosted):
+    ai = Client(hosted, Account.for_ai())
     assert ai.request("propose_restore", {"checkpoint": 1})["error"]["code"] == "forbidden"
     assert ai.request("propose_switch", {"branch": "main"})["error"]["code"] == "forbidden"
     assert ai.request("answer_restore", {"agree": True})["error"]["code"] == "forbidden"

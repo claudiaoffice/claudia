@@ -122,7 +122,7 @@ def test_a_wrong_password_an_unknown_name_and_a_missing_document_look_the_same(c
 def test_the_name_ai_cannot_log_in_or_create(client):
     assert refused(client, user="ai", password=PASSWORD, create=True) == (4401, "unauthorized")
     peer = Peer(client, user="AI", password=PASSWORD, create=True)
-    assert "AI assistant" in peer.hello["error"]["message"]
+    assert "ai" in peer.hello["error"]["message"]
     peer.close()
 
 
@@ -305,7 +305,7 @@ def test_a_refused_hello_is_answered_in_the_language_of_the_connection(client):
     assert wrong.hello["error"]["message"] == "Anmeldedaten fehlen oder sind falsch"
     wrong.close()
     reserved = Peer(client, user="AI", password=PASSWORD, create=True, locale="de")
-    assert "KI-Assistenten" in reserved.hello["error"]["message"]
+    assert "der KI" in reserved.hello["error"]["message"]
     reserved.close()
 
 

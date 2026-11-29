@@ -25,7 +25,7 @@ PACKAGES = (
     "claudia_fonts",
     "claudia_typeset",
     "claudia_render",
-    # under the policy since 2026-11-10: the apps' models and their file formats, the AI and the test library
+    # under the policy since 2026-11-10: the apps' models and their file formats, the ai and the test library
     "claudia_computes",
     "claudia_composes",
     "claudia_ai",

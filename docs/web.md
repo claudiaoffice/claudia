@@ -76,15 +76,15 @@ it has). Apply saves and measures again. The page says that a document keeps the
 * An open/create dialog with the documents of the server (`GET /api/docs`; `--no-list` hides them).
 * The grid, a formula bar, undo/redo (per author, refused when a colleague wrote the same cell after you).
 * A panel docked on the right with the **history** (every command: who, what, when) and the **chat**; `@name`
-  mentions people, `@ai` asks the assistant.
-  Above the chat box a switch, **Act at once | Suggest first**, says how the AI treats *your* requests in *this*
+  mentions people, `@ai` asks the ai.
+  Above the chat box a switch, **Act at once | Suggest first**, says how the ai treats *your* requests in *this*
   document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *suggest* until
   you choose, and goes with every chat message as `ai_mode`; a colleague can choose differently.
 * Presence: other people's cursors and locks are outlined with their colour and name.
 * File ▸ Save makes a checkpoint; File ▸ Share lets an owner add people (`add_user`), change an editor to "only look" and back (`change_role`), remove a person (`remove_person`; both renew keys and ask first, D1263) and make a new recovery key (`new_recovery_key`). A new document shows its recovery key once, before it opens (`created` in the answer to `hello`); "I forgot my password" on the start page comes in with it (`hello` with `recovery_key`).
 * A banner while the connection is lost; the app reconnects by itself and reloads what it shows.
 
-The assistant in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
+The ai in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
 phrases (say `@ai help`) and says so when it does not understand. It edits through the same method table as everybody
 else, so locks and roles apply to it. The real model replaces the engine (E3.6) without any change in the client.
 
@@ -127,7 +127,7 @@ the paragraphs, the events that change them, where a caret or zone goes when som
   while they write there. Your own zone is held the same way.
 * **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a suggestion is
   dotted and says whose it was.
-* **The assistant suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
+* **The ai suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
   paragraph`) makes suggestions; they are marked in the text, and clicking a mark opens it: what would change and why,
   with Accept and Reject (or Dismiss for a remark). The count in the bottom bar opens the first one. Accepting is an
   ordinary edit by the accepter. A suggestion whose text changed cannot be accepted any more.
@@ -151,7 +151,7 @@ Naming an app only chooses the page the browser opens (D433):
 ./start.sh                       # all three apps at http://127.0.0.1:8765/; or: uv run python scripts/start.py
 ./start.sh composes              # the same server; the browser opens ?app=composes
 ./start.sh creates               # the same server; the browser opens ?app=creates
-./start.sh --ai                  # the AI user of computes and creates answers with the model in ai-models/ (OpenVINO)
+./start.sh --ai                  # the ai of computes and creates answers with the model in ai-models/ (OpenVINO)
 ./start.sh --dir ~/claudia-data --port 9000 --no-browser
 ./start.sh --rebuild             # build the web app again first
 ./start.sh --tls                 # encrypted; the browser warns once about the server's own certificate
@@ -166,7 +166,7 @@ cd .. && uv run python -m claudia_server --no-tls --dir .claudia/documents \
 ```
 
 Open <http://localhost:8765>, create a document (the creator is its owner), then share it and join from a second
-browser to see presence, locks and the assistant working.
+browser to see presence, locks and the ai working.
 
 ## Tests
 
@@ -212,9 +212,9 @@ uv run python -m claudia_server --no-tls --port 8765 --web web/.output/public \
 then:
 
 ```bash
-URL='http://127.0.0.1:8765/?app=computes' npm run e2e            # two people and the assistant in one table
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e            # two people and the ai in one table
 URL='http://127.0.0.1:8765/?app=computes' npm run e2e:pointing   # picking cells with the mouse while typing a formula
-URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes   # two people and the assistant in one text
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes   # two people and the ai in one text
 URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
 URL='http://127.0.0.1:8765/?app=composes' npm run e2e:styling    # the style menu, the colour roles and the CSS view
 URL='http://127.0.0.1:8765/?app=composes' npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
@@ -270,7 +270,7 @@ slide view for `creates`, the table for `computes`. Start a presentation server 
 * `e2e/slides.cjs` (`npm run e2e:slides`) runs two people on one slide in two real browser windows.
 
 Not in this first draft: text formatting beyond the two built-in styles, images, groups, copy and paste of objects,
-reordering objects, slide order and slide thumbnails, and the assistant (the AI user does not answer in presentations
+reordering objects, slide order and slide thumbnails, and the ai (the ai does not answer in presentations
 yet; the panel with history and chat is there).
 
 ## Printing (composes and creates)

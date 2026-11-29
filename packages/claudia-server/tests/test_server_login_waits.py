@@ -197,7 +197,7 @@ def admin_server(clock, tmp_path):
         sessions=AdminSessions(),
         settings=ServerSettings(max_documents=100),
         state_dir=tmp_path,
-        ai=AiRuntime(models=(ListModel,), enabled=False),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=False),
         exposed=True,
         setup_code=SetupCode.of(CODE),
     )
