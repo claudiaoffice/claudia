@@ -114,10 +114,10 @@ log, changelogs, older notes) keeps the old names.
   `compile_mo.py` take the file and the locale. Both `.mo` files and the neutralino menus are checked and current.
 - **Workbook.** The two cells were changed inside `xl/worksheets/sheet4.xml` and the file rezipped with the same entries
   in the same order; `openpyxl` reads both cells back.
-- **Left as history:** decision log entries and mockups (`dock-05-reference-tag-jump.svg`, file name included), the
+- **Updated:** the code names in `implementation-notes/dock-names.md` (they point at live code).
+- **Left as history:** `notes/e9-composes-outline-references-toc.md` ("chat tag"), decision log entries and mockups (`dock-05-reference-tag-jump.svg`, file name included), the
   backlog's story "E5.20 tags in the chat" and its file name, the changelog entries before this one.
 
 **Assumptions** (said in the patch): the stored text of a chat message is unchanged, so `[#name](thing:id)` still
 reads as before; the German word is "Verweis" (already used for it); the names `ChatReference…` are not entered in the
 glossary because they are code words.
-

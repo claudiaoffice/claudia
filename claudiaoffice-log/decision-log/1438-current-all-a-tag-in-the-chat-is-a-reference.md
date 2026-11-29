@@ -24,8 +24,8 @@ points; this decision is their record.
 2. **The stored form stays `[#name](thing:id)`.** The server and the ai never parse it, a stored message is
    not changed, and no migration is needed.
 3. **Five UI strings** say "reference" (German: "Verweis"): the click hint (`Click something in the document to write a
-   reference to it.`), the name field label, and the three menu texts of Edit ▸ Reference in Chat, Back and Name &
-   describe…. The owner's menus workbook (`claudia-menus.xlsx`, sheet Menus, cells G23 and G69) was edited with them; G69
+   reference to it.`), the label of the name field in Name & describe…, and the three menu texts of Edit ▸ Reference in
+   Chat, Back and Rename Slide…. The owner's menus workbook (`claudia-menus.xlsx`, sheet Menus, cells G23 and G69) was edited with them; G69
    no longer lists "a reference" again in its brackets.
 4. **Only this word.** The document's *keyword* (the front page's words, still `tags` in the stored manifest and in the
    code), *proposal* and *line* → *branch* are other slices.

@@ -6,7 +6,7 @@ of this test: a rename that is finished in the code but comes back through a new
 so that people and agents mean two things by one word again.
 
 Each guarded word below is one finished slice of E1.18. A word is added when its slice is done, together with the
-places where it is rightly still used:
+places where it is rightly still used (``tag`` for a reference in the chat: D1438):
 
 * the words of a protocol that is not ours (the chat format of language models calls its own side ``assistant``);
 * the history: changelogs, decisions, notes and stories keep the word they were written with.
