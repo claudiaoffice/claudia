@@ -20,7 +20,7 @@ a document shows the same page in a dialog; the document opened there replaces t
 File… opens the file picker at once. In a browser tab Claudia's keys win over the browser's. Mine and the collections
 are kept in the browser (`localStorage`, per origin) until the vault exists.**
 
-**Notes.** Owner, 2026-11-14: Mine at the top; Create always asks; the app's shortcuts win. Sheet 10 drew File ▸ Open
+**Notes.** Changed by D1681 (2026-11-29): an address with `?app=<app>` has that app's kind chosen already. Owner, 2026-11-14: Mine at the top; Create always asks; the app's shortcuts win. Sheet 10 drew File ▸ Open
 as opening "in a new window"; a new browser window cannot take over the login of this one, so the person would type
 the password twice. Replacing the document in the window, as every office suite's File ▸ Open does, is what was
 built; a new window remains possible later. The file goes to the place the page is on (a page talks only to its own

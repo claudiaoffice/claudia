@@ -36,7 +36,8 @@ checks are:
              when Node and `npm install` in layout/ are there. Its tests fetch the starter fonts once (pinned by hash)
 * web lint   ESLint over web/ (``eslint.config.mjs``, CODE-01), when Node and `npm install` in web/ are there
 * web tests  the web app's unit tests (vitest) with their coverage thresholds, and its types (vue-tsc), likewise
-* e2e greeting  three servers of one app each in a real browser, each greeting with its own app (UX-10). Needs
+* e2e greeting  each app on the one server of all three, and a server of one app, in a real browser, each greeting
+             with its own app (UX-10). Needs
              the web app built and a Chromium for Playwright (``uv run playwright install chromium``, or point
              ``$CLAUDIA_CHROMIUM`` at one); it skips, saying which is missing, when they are not there
 * linux client  its types (for Python 3.12) and its tests on the distribution's Python (clients/linux/README.md);

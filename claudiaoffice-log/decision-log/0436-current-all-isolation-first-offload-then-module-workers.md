@@ -21,4 +21,4 @@ and its documents come back from their journals. A switch chooses in-process mod
 **Notes.** Owner, 2026-11-14: "offloading first, but medium term" the module workers. The pool cannot host a module
 as it is: it runs functions in short-lived processes, while a document is long-lived state touched from one thread
 only (D16). In the module-worker step logins happen inside the worker that owns the document, so document keys never
-cross a process boundary. Until then one module's crash or a long computation affects every app (tracked in E3.12).
+cross a process boundary. Until then one module's crash or a long computation affects every app (tracked in E3.12, since 2026-11-28 in E3.15).
