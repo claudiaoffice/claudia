@@ -88,18 +88,14 @@ E3.12 is closed as "one server"; module workers and offloading are [[e3.15-modul
   404) is still left to the page's hello. Both twins and their tests are the same, as before.
 * **The browser scripts and CI use the one server.** `scripts/run_e2e.py` starts one server of all three apps on 8765
   (`SERVER_PORT`, `app_url(app)`) and gives each shared script `URL=http://127.0.0.1:8765/?app=<app>`; the defaults of the
-  scripts, `docs/web.md` and `specs/running.md` say the same. `?app=` only filters the front page's list (D444, sheet 10:
-  the kind of a new document is asked every time), so `web/e2e/browser.cjs` has `chooseKind(page)`: it reads the app from
-  the page's own address and picks Table, Text or Slides; on a server of one app there is nothing to pick and it does
-  nothing. `tests/e2e/test_greeting.py` checks the three apps on one server and a server of one app (D433).
+  scripts, `docs/web.md` and `specs/running.md` say the same. `?app=` on a server of several apps preselects the kind of a new document (D1681), so the scripts need no helper and do
+  not choose a kind. `tests/e2e/test_greeting.py` checks the three apps on one server and a server of one app (D433).
 * **Kept, on purpose (D433: the old commands keep working):** the one-app `stack` fixture of `tests/e2e/specs/conftest.py`
   (the spec `world` fixture's default is composes), the `--model` server of `deb.yml`'s smoke test of the installed
   package, the scripts that start a server of their own, `macos-shell` and `windows-shell`.
-* **Assumptions.** (1) `?app=` is not made to preselect the new document's kind; that is a decision about the front page
-  and is the owner's. (2) The first headline of the front page on a server of all three apps is the place's name whichever
+* **Assumptions.** (1) `?app=` preselects the new document's kind (D1681, owner's yes of 2026-11-29) and nothing else: the list is still filtered only where the address says so, and an unknown value acts as no `?app=`. (2) The first headline of the front page on a server of all three apps is the place's name whichever
   app the address names (`showsAll`, D444), so the old "three headlines differ" assertion of the greeting test went; what
-  UX-10 was about (`data-app` is the app of the address) is still asserted for each of the three. (3) No decision ID: the
-  rule "a server whose apps include the window's app is that app's server" follows D430 and D444.
+  UX-10 was about (`data-app` is the app of the address) is still asserted for each of the three. (3) The rule "a server whose apps include the window's app is that app's server" is D1680; it follows D430 and D444.
 
 **What could not be run:** the macOS and Windows clients' windows (only their unit tests, with real servers on loopback);
 the GTK window itself (`test_window_ui.py` etc. need a display; the run here skipped what needs GTK); `macos-shell` and

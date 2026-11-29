@@ -109,6 +109,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
+| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
+| CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
 
 ## Security
 
@@ -221,6 +223,21 @@ failed while the Linux client's GTK tests and the web unit tests ran beside the 
 `select_object` waited 30 s for `[data-testid=slide] .obj` on slide 9 and found none. It passed three times alone and
 in the next full run. Probably the slide's objects arrive late under load and the step clicks before it has waited
 for them. **Acceptance:** the step waits for the text box Ann made on slide 9 to be shown to Ben before it selects.
+
+### PROC-74 · Eight done stories have no test that must not break · P3 · size 3 · open
+**Measured** 2026-11-29 on `main` (found while closing E3.12): `uv run pytest tests/test_must_not_break.py` fails with
+"mark the test of each story's key risk (coding standards §2)" for E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2 and
+E6.1. The test is red for every branch, so a branch cannot tell its own gaps from these. **Acceptance:** for each of
+the eight stories the test of its key risk carries the `must not break` mark (or the story is listed in
+`NOT_MARKED_YET` with a reason the owner agreed), and the test is green on `main`.
+
+### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
+**Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
+arguments) at `claudia_shell_gtk/files.py:39`, `claudia_shell_gtk/window.py:157` and `tests/test_files.py:28`, and
+`PLW0108` (needless lambda) at `tests/test_private_server.py:419`. `ruff format --check scripts` would reformat
+`scripts/api_surface.py`, `scripts/odf_libreoffice_check.py` and `scripts/run_test_documents.py`. None of it is from
+the CODE-108 work. **Acceptance:** both commands finish without a finding; where a positional signature is meant, the
+rule is switched off for that line with a reason.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
