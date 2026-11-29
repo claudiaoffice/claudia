@@ -35,7 +35,7 @@ def scenario(test, model=None, *, documents=("plan",), max_waiting=4, **budget):
 
     async def run():
         factory = model_ai_for(WorkbookModel, runner, max_waiting=max_waiting, budget=Budget(**budget))
-        hub = Hub(MemoryProvider(WorkbookModel), methods=computes_methods, ai=factory)
+        hub = Hub(MemoryProvider(WorkbookModel), methods=computes_methods, ai_factory=factory)
         hosts = [await hub.open(name, create=True) for name in documents]
         for hosted in hosts:
             hosted.ai.pause = 0

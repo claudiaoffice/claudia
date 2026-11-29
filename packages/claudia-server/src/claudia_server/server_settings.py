@@ -5,7 +5,7 @@ D35). They are kept in memory while the server runs and written to ``settings.js
 folder (``state.py``, next to ``admins.json`` and the TLS certificate) whenever something changes, so a restart
 comes back the way it was left.
 
-**Precedence.** An operator who gives a setting on the command line (``--access-secret-file``, ``--ai``, ...)
+**Precedence.** An operator who gives a setting on the command line (``--access-secret-file``, ``--ai-model-dir``, ...)
 always wins at start-up over whatever an administrator saved through the settings pages — the command line is
 how a headless deployment is pinned to one configuration on purpose. Leave the option out, and whatever was last
 saved through the settings pages applies; leave both out, and the built-in default applies. ``cli.py`` resolves

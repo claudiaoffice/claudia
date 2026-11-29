@@ -167,7 +167,7 @@ def test_the_effective_account_is_never_stronger_than_the_asker_nor_than_the_ai(
     assert owner.role == "editor", "the ai never becomes an owner, whoever asks"
     viewer = ai_account.acting_for("viewer", ("set_cells",))
     assert viewer.role == "viewer" and not viewer.can_write
-    assert owner.ai and owner.user == ai_account.user
+    assert owner.is_ai and owner.user == ai_account.user
 
 
 def test_the_effective_allow_list_is_the_intersection():

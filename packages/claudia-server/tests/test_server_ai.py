@@ -211,7 +211,7 @@ def test_a_call_that_fails_stops_the_rest_of_the_plan():
 
 def test_the_hub_gives_every_document_its_own_ai():
     async def run():
-        hub = Hub(MemoryProvider(WorkbookModel), methods=computes_methods, ai=lambda: Ai(EchoEngine()))
+        hub = Hub(MemoryProvider(WorkbookModel), methods=computes_methods, ai_factory=lambda: Ai(EchoEngine()))
         one, two = await hub.open("one", create=True), await hub.open("two", create=True)
         assert one.ai is not two.ai and "ai" in one.users() and "ai" in two.users()
         assert hub.listing()[0]["online"] == 0, "the ai is not counted as a person"

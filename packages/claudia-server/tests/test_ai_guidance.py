@@ -190,7 +190,7 @@ def test_every_example_of_a_skill_is_accepted_by_the_server_as_it_stands(app, pr
         hosted = await hub.open("plan", create=True)
         if app == "computes":
             Person(hosted, ANN).request("add_sheet", {"name": "First"})
-        ai = Person(hosted, Account("ai", "editor", ai=True))
+        ai = Person(hosted, Account("ai", "editor", is_ai=True))
         ids = prepare(ai)
         refused = []
         for skill in load_guidance(model_cls).skills:

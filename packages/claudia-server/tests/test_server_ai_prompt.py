@@ -45,7 +45,7 @@ def asked(app: str, text: str, model: FakeModel, who: Account = ANN, mode: str =
     runner = ModelRunner(model, timeout=5)
 
     async def run():
-        hub = Hub(MemoryProvider(model_cls), methods=methods, ai=model_ai_for(model_cls, runner))
+        hub = Hub(MemoryProvider(model_cls), methods=methods, ai_factory=model_ai_for(model_cls, runner))
         hosted = await hub.open("plan", create=True)
         hosted.ai.pause = 0
         try:

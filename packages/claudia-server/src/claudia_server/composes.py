@@ -560,7 +560,7 @@ def _hold(ctx, *, paragraph, offset, words):
 def _suggest(ctx, *, paragraph, start, end, reason, replacement, base):
     """The ai only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
     (empty text proposes a deletion), or, with no `replacement`, remark on it. Changes no text. Returns the id."""
-    if not ctx.account.ai:
+    if not ctx.account.is_ai:
         raise RequestError("forbidden", msg("only the ai makes suggestions"))
     model = _text(ctx)
     original = model.paragraph(paragraph).text[start:end]

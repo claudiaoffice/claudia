@@ -226,7 +226,7 @@ class Connection:
         self.account = account
         self._send = send
         self.id = hosted.new_connection_id()
-        self.color = AI_COLOR if account.ai else hosted.pick_color()
+        self.color = AI_COLOR if account.is_ai else hosted.pick_color()
         self.closed = False
         self.broken = False  # sending failed (client gone or too slow): the transport should drop it
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
@@ -289,7 +289,7 @@ class Connection:
             "proposal": None if not history or (p := self.hosted.restore.open_proposal) is None else p.to_data(),
             "returned": (
                 None
-                if self.account.ai or not history
+                if self.account.is_ai or not history
                 else self.hosted.restore.notice_for(self.account.user, doc.branch)
             ),
         }
@@ -381,7 +381,7 @@ class Connection:
             hosted.document.presence.release(self.account.user)
             drop_person(hosted.document, self.account.user)
             hosted.document.publish("presence", self.account.user, {"regions": [], "gone": True})
-            if not self.account.ai:
+            if not self.account.is_ai:
                 outcome = hosted.restore.left(self.account.user, hosted.document.branch)
                 if outcome is not None:
                     hosted.broadcast({"event": "restore_resolved", "data": {"outcome": outcome}})
@@ -457,7 +457,7 @@ class HostedDocument:
 
     def role_of(self, user: str) -> str | None:
         """The role of a person connected now (the strongest of her windows); ``None`` when she is not connected."""
-        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.ai]
+        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.is_ai]
         if not roles:
             return None
         return min(roles, key=ROLES.index)  # ROLES run from the strongest to the weakest
@@ -480,22 +480,22 @@ class HostedDocument:
     def editors(self) -> list[str]:
         """The names of the people connected now who may write (owners and editors, not viewers or the ai):
         who must be asked before a restore or a switch happens (E3.7)."""
-        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.ai}
+        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.is_ai}
         return sorted(writers, key=str.casefold)
 
     def humans(self) -> list[Connection]:
         """The connections of people (the ai is not one)."""
-        return [c for c in self.connections if not c.account.ai]
+        return [c for c in self.connections if not c.account.is_ai]
 
     def connect(self, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE) -> Connection:
         """Add a window. ``HubError('unavailable')`` if the document is full."""
-        if not account.ai and len(self.humans()) >= self.max_connections:
+        if not account.is_ai and len(self.humans()) >= self.max_connections:
             raise HubError(
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
         connection = Connection(self, account, send, locale=locale)
         self.connections.add(connection)
-        if not account.ai:
+        if not account.is_ai:
             self.restore.joined(account.user, account.can_write)
         self.broadcast({"event": "joined", "data": connection.person()}, skip=connection)
         self.touch()
@@ -738,7 +738,7 @@ class Hub:
         edit_timeout: float = 300.0,
         max_connections: int = 50,
         sweep_interval: float = 1.0,
-        ai: Callable[[], Ai] | None = None,
+        ai_factory: Callable[[], Ai] | None = None,
         directory: UserDirectory | None = None,
         clock: Callable[[], float] = time.monotonic,
         max_workers: int = DEFAULT_WORKERS,
@@ -763,7 +763,7 @@ class Hub:
         self.edit_timeout = edit_timeout
         self.max_connections = max_connections
         self.sweep_interval = sweep_interval
-        self.ai = ai
+        self.ai_factory = ai_factory
         self.directory = directory  # where people are kept, so that owners can add more (create_app fills it in)
         self._clock = clock
         self._documents: dict[str, HostedDocument] = {}
@@ -953,8 +953,8 @@ class Hub:
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
             )
-            if self.ai is not None:
-                self.ai().attach(hosted)
+            if self.ai_factory is not None:
+                self.ai_factory().attach(hosted)
             self._documents[doc_id] = hosted
             self._known.add(doc_id)
             hosted.render_unfinished()

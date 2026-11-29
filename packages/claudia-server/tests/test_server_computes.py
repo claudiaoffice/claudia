@@ -1424,7 +1424,7 @@ def test_viewers_and_the_ai_do_not_change_how_a_workbook_prints_or_its_language(
             attempt(VERA)
         assert caught.value.code == "forbidden"
         with pytest.raises(RequestError) as caught:
-            attempt(Account("ai", "editor", ai=True))
+            attempt(Account("ai", "editor", is_ai=True))
         assert caught.value.code == "forbidden"
 
 

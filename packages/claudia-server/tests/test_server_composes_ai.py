@@ -36,14 +36,14 @@ def script(*answers):
     return lambda messages: queue.pop(0) if len(queue) > 1 else queue[0]
 
 
-def scenario(test, model=None, ai=None):
+def scenario(test, model=None, ai_factory=None):
     """Run ``test(hosted, model)`` with a text that has the ai attached (the model-driven one by default)."""
     model = model or FakeModel()
     runner = ModelRunner(model, timeout=5)
 
     async def run():
-        factory = ai or model_ai_for(TextModel, runner)
-        hub = Hub(MemoryProvider(TextModel), methods=composes_methods, ai=factory)
+        factory = ai_factory or model_ai_for(TextModel, runner)
+        hub = Hub(MemoryProvider(TextModel), methods=composes_methods, ai_factory=factory)
         hosted = await hub.open("letter", create=True)
         hosted.ai.pause = 0
         try:

@@ -198,7 +198,7 @@ def _suggest_words(ctx, *, paragraph, find, reason, replacement, occurrence, bas
     as in `replace_words`; empty for the whole paragraph) be replaced by `replacement`, giving the `reason`; an
     empty `replacement` proposes a deletion, none at all makes it a remark. A suggestion stays inside its
     paragraph. Changes no text: people accept or reject it. Returns `{suggestion, revision}`."""
-    if not ctx.account.ai:
+    if not ctx.account.is_ai:
         raise RequestError("forbidden", msg("only the ai makes suggestions"))
     if replacement is not None and "\n" in replacement:
         raise RequestError(

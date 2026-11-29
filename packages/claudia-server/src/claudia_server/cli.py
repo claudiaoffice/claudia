@@ -33,7 +33,7 @@ The ai answers with a language model that runs on this machine, with OpenVINO (`
 Give it the folder of a model converted for OpenVINO; it is loaded before the server starts listening, so a wrong
 folder, a missing library or a device that is not there stops the server with a message that says what to do:
 
-    python3 -m claudia_server --dir ./documents --ai ~/models/qwen2.5-7b-instruct-int4-ov --ai-device GPU
+    python3 -m claudia_server --dir ./documents --ai-model-dir ~/models/qwen2.5-7b-instruct-int4-ov --ai-device GPU
 
 Who may configure the server once it is running, rather than choosing everything up front, is a different question
 (``admin.py``): the first administrator is named on the settings pages with the setup code this server says in its
@@ -41,12 +41,12 @@ start banner (``admin_start.py``, SEC-12), or at start with ``--admin NAME`` and
 administrators manage it (and each other) from there, at ``/api/admin/*``. ``--reset-administrators`` forgets them
 all, for whoever can start the server, and keeps every setting. What they
 set is saved under the server's own state (``--state-dir``, next to its TLS certificate) and applies at every later
-start. ``--max-documents``, ``--access-secret-file``/``CLAUDIA_ACCESS_SECRET`` and ``--ai``/``--ai-device`` remain
-useful without ever touching the settings pages (a container that must start the same way every time, say): given on
-the command line or in the environment, each is an *operator override* for that run only — used exactly as given,
-never written back to what the settings pages hold, so the next run without it goes back to whatever was saved
-there. Leave all three out, and a freshly started server behaves exactly as one that has never been configured at
-all: the built-in defaults, open to whoever can reach it.
+start. ``--max-documents``, ``--access-secret-file``/``CLAUDIA_ACCESS_SECRET`` and
+``--ai-model-dir``/``--ai-device`` remain useful without ever touching the settings pages (a container that must
+start the same way every time, say): given on the command line or in the environment, each is an *operator override*
+for that run only — used exactly as given, never written back to what the settings pages hold, so the next run
+without it goes back to whatever was saved there. Leave all three out, and a freshly started server behaves
+exactly as one that has never been configured at all: the built-in defaults, open to whoever can reach it.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
 from .admin import AdminDirectory
-from .admin_api import AdminContext, AiRuntime, ai_for, any_lens
+from .admin_api import AdminContext, AiRuntime, ai_factories_for, any_lens
 from .admin_sessions import AdminSessions
 from .admin_start import AdminOptions, AdminStart, prepare_administrators
 from .ai import Ai
@@ -197,7 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
     ai_group = parser.add_argument_group("ai")
     ai_group.add_argument(
-        "--ai",
+        "--ai-model-dir",
         metavar="MODEL_DIR",
         help="the ai answers with the language model in MODEL_DIR (converted for OpenVINO), not the stand-in",
     )
@@ -515,7 +515,7 @@ def _load_runner(model_dir: str, device: str, max_tokens: int, timeout: float) -
     try:
         return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
     except ModelError as exc:
-        raise UsageError(f"--ai: {exc}") from exc
+        raise UsageError(f"--ai-model-dir: {exc}") from exc
 
 
 def _operator_anthropic_key(args: argparse.Namespace) -> str | None:
@@ -543,34 +543,36 @@ def _build_ai(
     through afterwards. Every document's ai asks the runtime's ``ProviderDesk`` for each question who answers:
     the scripted stand-in, the one language model of the server (D432) or Claude (E7.11).
 
-    ``--ai`` is an operator override (see the module docstring on precedence): given, it is used exactly as before
-    this existed, and the saved AI settings are not even consulted. Without it, the settings last saved through the
-    settings pages are used instead (if any), so that a provider chosen there survives a restart; with neither, a
+    ``--ai-model-dir`` is an operator override (see the module docstring on precedence): given, it is used exactly as
+    before this existed, and the saved AI settings are not even consulted. Without it, the settings last saved through
+    the settings pages are used instead (if any), so that a provider chosen there survives a restart; with neither, a
     document gets the scripted stand-in, unless ``--no-ai`` says it gets nothing — an operator's own
     decision that the settings pages must not be able to undo (``AiRuntime.enabled``)."""
     enabled = not args.no_ai
-    runtime = AiRuntime(
+    ai_runtime = AiRuntime(
         models=tuple(models),
         enabled=enabled,
         anthropic_key=_operator_anthropic_key(args),
         anthropic_url=args.anthropic_base_url,
     )
-    if args.ai:
+    if args.ai_model_dir:
         if args.no_ai:
-            raise UsageError("--ai and --no-ai contradict each other")
+            raise UsageError("--ai-model-dir and --no-ai contradict each other")
         if args.ai_max_tokens < 1 or args.ai_timeout <= 0:
             raise UsageError("--ai-max-tokens and --ai-timeout must be positive")
-        runner = _load_runner(args.ai, args.ai_device, args.ai_max_tokens, args.ai_timeout)
+        runner = _load_runner(args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
         if not any_lens(models):
             runner.close()
-            raise UsageError("--ai: the ai does not know documents of this kind yet")
-        runtime.desk.install(provider=LOCAL, local=runner)
+            raise UsageError("--ai-model-dir: the ai does not know documents of this kind yet")
+        ai_runtime.desk.install(provider=LOCAL, local=runner)
     elif enabled:
-        _start_saved_provider(runtime, settings.ai)
-    return ai_for(models, runtime.desk) if enabled else dict.fromkeys((m.app for m in models), None), runtime
+        _start_saved_provider(ai_runtime, settings.ai)
+    return ai_factories_for(models, ai_runtime.desk) if enabled else dict.fromkeys(
+        (m.app for m in models), None
+    ), ai_runtime
 
 
-def _start_saved_provider(runtime: AiRuntime, saved: AiSettings) -> None:
+def _start_saved_provider(ai_runtime: AiRuntime, saved: AiSettings) -> None:
     """Start with the providers last saved through the settings pages. What cannot be started is said on stderr and
     the stand-in answers until the administrator fixes it; the server itself always starts."""
     if saved.provider == STAND_IN:
@@ -584,16 +586,16 @@ def _start_saved_provider(runtime: AiRuntime, saved: AiSettings) -> None:
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)
         else:
             # the saved model_dir does not match this server's document models any more
-            if not any_lens(runtime.models):
+            if not any_lens(ai_runtime.models):
                 local.close()
                 local = None
     claude = None
     if saved.provider == CLAUDE:
         try:
-            claude = runtime.claude_runner(saved)
+            claude = ai_runtime.claude_runner(saved)
         except ValueError as exc:
             print(f"warning: Claude, saved in the server settings, cannot be used: {exc}", file=sys.stderr)
-    runtime.desk.install(
+    ai_runtime.desk.install(
         provider=saved.provider, local=local, claude=claude, approved=saved.claude.confirmed is not None
     )
 
@@ -731,7 +733,7 @@ def _suite(
     one_app: bool,
     *,
     library: ShapeLibrary | None,
-    ai_by_app: dict[str, Callable[[], Ai] | None],
+    ai_factory_by_app: dict[str, Callable[[], Ai] | None],
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
 ) -> Suite:
@@ -740,7 +742,7 @@ def _suite(
     for model in models:
         provider, directory = _storage(args, model, one_app, kdf)
         methods = methods_for(model, shapes=library)
-        hub = Hub(provider, methods=methods, ai=ai_by_app[model.app], **hub_options)
+        hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
         modules.append(Module(hub, directory))
     return Suite(modules, max_documents=hub_options["max_documents"])
 
@@ -789,7 +791,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     library = _shapes(args, models)
     fonts = _fonts(args, state_dir)
     hyphenation = _hyphenation(args, state_dir)
-    ai_by_app, runtime = _build_ai(args, models, settings)
+    ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
     lock = _lock_folder(args)  # before any store touches the folder
     administrators = _administrators(args, state_dir, admins, certificate)  # before anybody can reach the server
@@ -802,7 +804,9 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "font_catalogue": lambda: fonts.catalogue,
     }
     kdf = _kdf_policy(args, settings)
-    suite = _suite(args, models, one_app, library=library, ai_by_app=ai_by_app, hub_options=hub_options, kdf=kdf)
+    suite = _suite(
+        args, models, one_app, library=library, ai_factory_by_app=ai_factory_by_app, hub_options=hub_options, kdf=kdf
+    )
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)
     admin = AdminContext(
@@ -810,7 +814,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         sessions=AdminSessions(),
         settings=settings,
         state_dir=state_dir,
-        ai=runtime,
+        ai_runtime=ai_runtime,
         exposed=exposed,
         fonts=fonts,
         kdf=kdf,
@@ -856,7 +860,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     banner += rendering_lines
     banner.append(hyphenation.summary())
     banner += [f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages]
-    banner += _what_is_loaded(library, runtime.desk)
+    banner += _what_is_loaded(library, ai_runtime.desk)
     if idle is not None:
         banner.append(f"stops once nothing has used it for {args.exit_when_idle:g} seconds (--exit-when-idle)")
     options = {
@@ -867,7 +871,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         **tls_options,
     }
 
-    closers = [runtime.desk.close] if lock is None else [runtime.desk.close, lock.release]
+    closers = [ai_runtime.desk.close] if lock is None else [ai_runtime.desk.close, lock.release]
     return Plan(app, options, banner, args.redirect_port, closers, idle, kdf)
 
 

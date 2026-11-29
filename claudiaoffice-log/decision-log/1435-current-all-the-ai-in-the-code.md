@@ -11,6 +11,9 @@ superseded-by: []
 
 # D1435 · The ai in the code
 
+> The names of the ai's parts in the server (`Account.ai`, `Hub(ai=)`, `ai_for`, `AdminContext.ai`, `--ai`) were refined
+> the next day by [D1437](1437-current-all-the-parts-of-the-ai-say-what-they-are.md); the table below is what D1435 decided.
+
 The glossary calls the one non-human user of a document the **ai** (_avoid_: assistant, bot, agent, AI user). D1430 had
 one line for it (`assistant`, `Account.system` → `ai`); by the rule of D1433 the full list was shown to the owner and
 agreed on 2026-11-28 (the two groups marked "owner's choice" were asked).

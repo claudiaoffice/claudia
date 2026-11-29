@@ -180,7 +180,7 @@ def server_command(args: argparse.Namespace, python: str = sys.executable, built
     if not args.tls:
         command.append("--no-tls")
     if args.ai:
-        command += ["--ai", args.ai]
+        command += ["--ai-model-dir", args.ai]
         if args.ai_device:
             command += ["--ai-device", args.ai_device]
     return command

@@ -32,7 +32,7 @@ def serve(*, exposed=True, ai_enabled=True, admins=None, settings=None, state_di
         sessions=AdminSessions(),
         settings=settings if settings is not None else ServerSettings(max_documents=hub.max_documents),
         state_dir=state_dir,
-        ai=AiRuntime(models=(ListModel,), enabled=ai_enabled),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=ai_enabled),
         exposed=exposed,
         setup_code=SetupCode.of(CODE),
     )
@@ -414,8 +414,8 @@ def test_ai_settings_without_a_model_dir_use_the_scripted_stand_in(tmp_path):
         response = client.put("/api/admin/settings/ai", headers=headers, json={"model_dir": None})
         assert response.status_code == 200
         assert response.json()["ai"]["model_dir"] is None
-    assert hub.ai is None  # ListModel has no stand-in: apply() correctly set it to None
-    assert admin.ai.runner is None
+    assert hub.ai_factory is None  # ListModel has no stand-in: apply() correctly set it to None
+    assert admin.ai_runtime.runner is None
 
 
 def answer_create(client, **extra):

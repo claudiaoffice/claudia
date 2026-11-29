@@ -689,7 +689,7 @@ def test_viewers_and_the_ai_do_not_change_how_a_deck_prints_or_its_language(deck
         call(deck, "set_print_setup", {"setup": setup}, VERA)
     assert caught.value.code == "forbidden"
     with pytest.raises(RequestError) as caught:
-        call(deck, "set_language", {"language": "de"}, Account("ai", "editor", ai=True))
+        call(deck, "set_language", {"language": "de"}, Account("ai", "editor", is_ai=True))
     assert caught.value.code == "forbidden"
 
 

@@ -32,8 +32,8 @@ _METHODS: dict[str, MethodTable] = {
 }
 NO_MODEL = (
     "There is no language model on this server, so I cannot work on slides yet. Whoever runs the server can give me "
-    "one: start it with --ai MODEL_DIR (./start.sh creates --ai), or choose a model on the AI page of the server "
-    "settings."
+    "one: start it with --ai-model-dir MODEL_DIR (./start.sh creates --ai), or choose a model on the AI page of the "
+    "server settings."
 )
 
 

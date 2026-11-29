@@ -104,7 +104,7 @@ def test_a_viewer_and_the_ai_do_not_redact(people):
     hosted, _, _ = people
     viewer = Client(hosted, Account("cy", "viewer"))
     assert viewer.request("redaction_plan", {"chat": [1]})["error"]["code"] == "forbidden"
-    ai = Client(hosted, Account("ai", "editor", ai=True))
+    ai = Client(hosted, Account("ai", "editor", is_ai=True))
     assert ai.request("redaction_plan", {"revisions": ["main:2"]})["error"]["code"] == "forbidden"
 
 

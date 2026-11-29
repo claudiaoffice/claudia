@@ -6,7 +6,7 @@
 #   docker build -t claudia-server .
 #   docker run -p 8765:8765 -v claudia:/data claudia-server                                    # all three apps
 #   docker run -p 8765:8765 -v claudia-composes:/data -e CLAUDIA_APP=composes claudia-server   # composes only
-#   docker build --build-arg WITH_OPENVINO=true -t claudia-server:ai .                        # with --ai support
+#   docker build --build-arg WITH_OPENVINO=true -t claudia-server:ai .                        # with --ai-model-dir support
 
 # ---- web: the Nuxt single-page app, built to static files --------------------------------------
 # It links the layout library (../layout, D902), so the library's sources are copied too (not a node_modules of the
@@ -31,7 +31,7 @@ ENV UV_LINK_MODE=copy \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY packages packages
-# WITH_OPENVINO=true adds the language model runtime for the server's --ai option (large; off by default).
+# WITH_OPENVINO=true adds the language model runtime for the server's --ai-model-dir option (large; off by default).
 ARG WITH_OPENVINO=false
 RUN --mount=type=cache,target=/root/.cache/uv \
     set -- --locked --no-dev --no-editable --package claudia-server; \

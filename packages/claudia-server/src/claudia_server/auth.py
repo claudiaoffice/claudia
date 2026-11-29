@@ -75,7 +75,7 @@ class Account:
 
     user: str
     role: str = "editor"
-    ai: bool = field(default=False, compare=False)  # the ai's own account; only ``for_ai()`` makes one
+    is_ai: bool = field(default=False, compare=False)  # the ai's own account; only ``for_ai()`` makes one
     allowed_methods: frozenset[str] | None = field(default=None, compare=False)
 
     def __post_init__(self):
@@ -83,7 +83,7 @@ class Account:
             raise ValueError(f"role must be one of {ROLES}")
         if not _NAME.fullmatch(self.user):
             raise ValueError(f"invalid user name {self.user!r}")
-        if is_reserved(self.user) and not self.ai:
+        if is_reserved(self.user) and not self.is_ai:
             raise ValueError(f"the user name {AI_USER!r} is reserved for the ai")
 
     @property
@@ -97,7 +97,7 @@ class Account:
         always gives an explicit, small set (``apps.MODEL_METHODS`` of the document's app); ``None`` (the default)
         means no limit beyond the role and is for tests that are not about this boundary."""
         names = None if allowed_methods is None else frozenset(allowed_methods)
-        return cls(AI_USER, "editor", ai=True, allowed_methods=names)
+        return cls(AI_USER, "editor", is_ai=True, allowed_methods=names)
 
     def acting_for(self, asker_role: str, writes: Iterable[str] | None) -> Account:
         """The account this one works under for one request (D261): never stronger than the person who asked.
@@ -112,7 +112,7 @@ class Account:
         else:
             names = frozenset(writes)
             allowed = names if self.allowed_methods is None else self.allowed_methods & names
-        return Account(self.user, weaker, ai=self.ai, allowed_methods=allowed)
+        return Account(self.user, weaker, is_ai=self.is_ai, allowed_methods=allowed)
 
 
 class UserDirectory(Protocol):

@@ -24,14 +24,14 @@ def script(*answers):
     return lambda messages: queue.pop(0) if len(queue) > 1 else queue[0]
 
 
-def scenario(test, model=None, ai=None):
+def scenario(test, model=None, ai_factory=None):
     """Run ``test(hosted, model)`` with a presentation that has the ai attached (the model-driven one by default)."""
     model = model or FakeModel()
     runner = ModelRunner(model, timeout=5)
 
     async def run():
-        factory = ai or model_ai_for(SlideModel, runner)
-        hub = Hub(MemoryProvider(SlideModel), methods=creates_methods, ai=factory)
+        factory = ai_factory or model_ai_for(SlideModel, runner)
+        hub = Hub(MemoryProvider(SlideModel), methods=creates_methods, ai_factory=factory)
         hosted = await hub.open("deck", create=True)
         hosted.ai.pause = 0
         try:
@@ -113,10 +113,10 @@ def test_without_a_model_creates_ai_says_so_instead_of_being_absent():
         ann.request("chat", {"text": "@ai add a slide called Agenda"})
         await hosted.ai.idle()
         assert ann.said() == [NO_MODEL]
-        assert "--ai" in NO_MODEL
+        assert "--ai-model-dir" in NO_MODEL
         assert len(ann.request("slides", {})["result"]) == 1, "only the slide a new presentation has"
 
-    scenario(test, ai=stand_in_ai_for(SlideModel))
+    scenario(test, ai_factory=stand_in_ai_for(SlideModel))
 
 
 def test_an_object_is_described_with_its_id_place_size_and_words():

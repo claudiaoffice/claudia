@@ -63,7 +63,7 @@ log = logging.getLogger("claudia_server")
 JsonBody = Annotated[dict, Body()]
 
 
-def ai_for(models: Iterable[type[DocumentModel]], desk: ProviderDesk) -> dict[str, Callable[[], Ai] | None]:
+def ai_factories_for(models: Iterable[type[DocumentModel]], desk: ProviderDesk) -> dict[str, Callable[[], Ai] | None]:
     """Who answers ``@ai`` in each app, by app: whoever ``desk`` says for each question (the scripted stand-in, the
     local model or Claude, E7.11). ``None`` for an app that has neither a stand-in nor a language-model lens."""
     return {model.app: routed_ai_for(model, desk) for model in models}
@@ -161,10 +161,10 @@ class AiRuntime:
         replaced = self.desk.install(
             provider=settings.provider, local=local, claude=claude, approved=settings.claude.confirmed is not None
         )
-        for app, factory in ai_for(self.models, self.desk).items():
+        for app, factory in ai_factories_for(self.models, self.desk).items():
             module = suite.module(app)
             if module is not None:
-                module.hub.ai = factory
+                module.hub.ai_factory = factory
         for module in suite:
             # who answers `@ai` changed: an open window asks again, as when the owners' consent changes (UX-75)
             module.hub.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
@@ -201,7 +201,7 @@ class AdminContext:
     sessions: AdminSessions
     settings: ServerSettings
     state_dir: Path
-    ai: AiRuntime
+    ai_runtime: AiRuntime
     exposed: bool
     fonts: FontService | None = None
     """The server's fonts, for Server settings ▸ Fonts (``admin_fonts``); ``None`` for a server without them."""
@@ -417,11 +417,11 @@ def settings_view(context: AdminContext) -> dict:
     kdf = context.kdf.describe() if context.kdf is not None else None
     diagnosis = _diagnose_typeset(context.settings.typeset)
     view = context.settings.to_public_dict()
-    key = context.ai.key_in_use(context.settings.ai)
+    key = context.ai_runtime.key_in_use(context.settings.ai)
     view["ai"]["claude"] |= {
         "key_set": key is not None,
         "key_tail": key[-4:] if key else None,
-        "key_from_operator": context.ai.anthropic_key is not None,
+        "key_from_operator": context.ai_runtime.anthropic_key is not None,
     }
     view["ai"] |= _ai_state(context)
     return {**view, "typeset_diagnosis": diagnosis, "kdf": kdf}
@@ -429,7 +429,7 @@ def settings_view(context: AdminContext) -> dict:
 
 def _ai_state(context: AdminContext) -> dict:
     """What answers now and what went wrong with it last, in the words of the AI page (E7.11)."""
-    desk, settings = context.ai.desk, context.settings.ai
+    desk, settings = context.ai_runtime.desk, context.settings.ai
     failure = desk.health.last
     last_error = None
     if failure is not None:
@@ -509,7 +509,7 @@ def _settings_routes(
     async def set_ai(admin: Signedin, body: JsonBody):
         try:
             settings = _ai_settings_asked(context, body, admin)
-            await context.ai.apply(suite, settings)
+            await context.ai_runtime.apply(suite, settings)
         except AiRefused as exc:
             raise Refused(400, str(exc), reason=exc.reason.value) from exc
         except ValueError as exc:
@@ -558,7 +558,7 @@ def _ai_settings_asked(context: AdminContext, body: dict, admin: str) -> AiSetti
     if not isinstance(claude.max_tokens, int) or isinstance(claude.max_tokens, bool) or claude.max_tokens < 1:
         raise ValueError(msg("the answer length must be at least 1"))
     if provider == CLAUDE:
-        if context.ai.key_in_use(AiSettings(claude=claude)) is None:
+        if context.ai_runtime.key_in_use(AiSettings(claude=claude)) is None:
             raise ValueError(msg("Claude needs a provider key."))
         if before.provider != CLAUDE:
             if not asked.get("confirm"):

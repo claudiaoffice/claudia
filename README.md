@@ -75,14 +75,14 @@ Open https://localhost:8765/. The server makes its own certificate on first star
   --behind-proxy` (a TLS proxy in front), `--tls-cert` and `--tls-key` (your own certificate, mounted into the
   container), `--no-create`, `--no-list`, `--max-documents N`, `--shapes DIR` (creates).
 * **Health.** The image checks `/api/health` itself; `docker ps` shows `healthy` once the server is up.
-* **AI model.** The image has no language model runtime by default. For `--ai` (computes and creates use it) build
+* **AI model.** The image has no language model runtime by default. For `--ai-model-dir` (computes and creates use it) build
   with `--build-arg WITH_OPENVINO=true`, which makes the image about 270 MB larger, and mount a model folder. A
   container has no GPU unless you pass one in, so name the device:
 
   ```
   docker build --build-arg WITH_OPENVINO=true -t claudia-server:ai .
   docker run -d -p 8765:8765 -v claudia:/data -v ~/models:/models:ro claudia-server:ai \
-      --ai /models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
+      --ai-model-dir /models/qwen2.5-7b-instruct-int4-ov --ai-device CPU
   ```
 
 * **Who can reach it.** By default anyone who can reach the port can create documents, up to `--max-documents`

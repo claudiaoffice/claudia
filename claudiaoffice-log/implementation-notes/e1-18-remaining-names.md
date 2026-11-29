@@ -69,6 +69,28 @@ marker, which the first sweep and the narrow guard had pushed into `|ai:`; holes
 were skipped as history, "KI-Benutzer" was not caught, the allowed uses were fitted to single lines); the model's identity
 line ("an ai working…"); "the AI" for the user in comments, docs and one UI string (`When I ask the ai, …`); two German
 pronouns that read as the polite "Sie"; two trailing comments the formatter had moved; and a test local `ai` that was an
-`Account`. **Not changed, for the owner:** `Account.ai` against `is_ai` (D1430 says `ai`); `ai_for` returns a map by app
+`Account`. **Not changed in that slice, decided on 2026-11-29 in D1437:** `Account.ai` against `is_ai`; `ai_for` returns a map by app
 (`ai_by_app_for` would say so); six different things are now called `ai` in the server (`Account.ai`, `HostedDocument.ai`,
 `Hub.ai`, `AdminContext.ai`, `settings.ai`, `args.ai`, the last one the model folder of `--ai`).
+
+## The parts of the ai say what they are (D1437, 2026-11-29)
+
+The owner asked which six things were called `ai`, and chose names that say what kind of thing each is: `Account.is_ai`
+(a yes/no), `Hub.ai_factory` (with `ai_factories_for` and `ai_factory_by_app`), `AdminContext.ai_runtime` (and the local
+`ai_runtime` in `cli.py`), `--ai-model-dir` (`args.ai_model_dir`). `HostedDocument.ai` is the ai and keeps the word.
+`ServerSettings.ai` keeps its name too: its siblings are `typeset`, `render` and `security`, and the settings file's
+key `"ai"` is stored data. The server's changelog entry of 0.47.0 (not released) was extended; the API snapshot was
+regenerated.
+
+**Work.** A test first (`packages/claudia-server/tests/test_server_ai_names.py`, red by import error), then the
+rename by script over `packages/`, `tests/` and `scripts/` and by hand where a name also meant something else
+(`hosted.ai` against `account.ai`; `ai=` of `Hub`, `AdminContext` and `ServerSettings`, of which only the first two
+changed), then README, Dockerfile, the container entrypoint, `docs/server.md`, `pyproject.toml` and the module
+docstrings.
+
+**Assumptions** (said in the patch): the launcher's `./start.sh --ai` keeps its form and passes `--ai-model-dir` on;
+the message the ai gives when the server has no model (`NO_MODEL`) names `--ai-model-dir` for the server and `--ai` for
+the launcher; a bare `--ai` on the server is refused by argparse as ambiguous and gets no alias; the history (decision
+log, changelogs, older notes) keeps the old names.
+
+**Still open for the owner:** `claudia_ai.agent` (rename or leave), and the proposal slice.

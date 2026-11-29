@@ -142,7 +142,7 @@ def served_workbook(test, desk):
         hub = Hub(
             MemoryProvider(WorkbookModel),
             methods=computes_methods,
-            ai=routed_ai_for(WorkbookModel, desk),
+            ai_factory=routed_ai_for(WorkbookModel, desk),
             directory=KeepsConsent(),
         )
         hosted = await hub.open("plan", create=True)
