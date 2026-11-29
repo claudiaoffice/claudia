@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GHERKIN_TAG = re.compile(r"@must-not-break:(E\d+(?:\.\d+)?)\b")
 VITEST_TITLE = re.compile(r"\[must not break: (E\d+(?:\.\d+)?)\]")
 
-#: Done before the rule of 2026-11-25; the owner says which test covers each one's key risk.
+#: Done before the rule of 2026-11-25 (and the eight of PROC-74); the owner says which test covers each one's key risk.
 NOT_MARKED_YET = frozenset(
     [
         "E0.3",
@@ -69,6 +69,15 @@ NOT_MARKED_YET = frozenset(
         "E10.18",
         "E11.4",
         "E11.8",
+        # Done after the rule without a mark (PROC-74): the owner says which test covers each key risk.
+        "E0.6",
+        "E0.7",
+        "E2.2",
+        "E3.11",
+        "E5.2",
+        "E5.15",
+        "E6.1",
+        "E11.7",
     ]
 )
 

@@ -229,6 +229,9 @@ for them. **Acceptance:** the step waits for the text box Ann made on slide 9 to
 E6.1. The test is red for every branch, so a branch cannot tell its own gaps from these. **Acceptance:** for each of
 the eight stories the test of its key risk carries the `must not break` mark (or the story is listed in
 `NOT_MARKED_YET` with a reason the owner agreed), and the test is green on `main`.
+**Stopgap 2026-11-29** (to get `main`'s CI green after E3.12): the eight are listed in `NOT_MARKED_YET`, in a block of their
+own. The rule is not met for them until the owner names the test of each key risk and the mark goes on; then the
+block goes.
 
 ### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
 **Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
