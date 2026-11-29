@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (248)
+### Fixed (249)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -128,6 +128,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-71 | P2 | Process | The Linux client's GTK tests had not run on `menus` since slice 2: seven of them still asked for File ▸ Save and Shift+F10 | **fixed** on `menus` (brought to the definition; run under Xvfb) | 2026-11-26 | 2026-11-26 |
 | PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
+| CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -2984,3 +2985,19 @@ only (`claudia.iss`); `tests/test_windows_packaging.py` and the install check of
 heading's words into Insert ▸ Cross Reference… and pressed Enter at once; on a slower machine the heading made a moment
 before was not yet in the picker's list, so nothing was chosen and Enter put nothing in. It passed in three full runs
 here. **Fixed** on `menus`, 2026-11-26: the step waits until the heading is the chosen option, then presses Enter.
+
+## E3.12 closing (branch `code-108-multi-app-connect`): merged 2026-11-29 with the owner's acceptance
+
+### CODE-108 · A desktop window cannot connect to a server of all three apps · P2 · size 1 · fixed
+**Measured** (use-it run of E8.5 part 2, 2026-11-25): the connect check of both shells (`connection.ts` /
+`connection.py` `interpret`) wants `app` in `/api/docs`; a server of several apps (D430), like the computer's service
+or a demo server of all three apps, answers `"app": null, "apps": ["composes", "computes", "creates"]`, and the window
+says "That does not look like a Claudia server". So "Shared on this computer" is listed but cannot be opened in the
+apps. Older than `mac-installer` (no window connected to the service before part 2). **Proposed fix:** a server whose
+`apps` holds the window's app is reached as that app; one whose `apps` does not hold it is `wrong_app`; in both twins.
+**Acceptance:** `connection.test.ts` and `test_connection.py` with a listing of three apps.
+**Fixed 2026-11-29** (branch `code-108-multi-app-connect`, accepted by the owner and merged into `main`; D1680): as proposed, in both twins. The same check runs for every
+place a person picks from the page's list, so "Private on this computer" (also a server of all three apps, D445) went
+through it too: only the window's first start shows it directly. Unknown apps of a newer suite are ignored; a list that
+cannot be read, or names no app this client knows, is still "not a Claudia server". Why it escaped: **spec gap**: the
+shared-place scenarios said the place is listed, none said it opens (new: `shared-place.feature`, three scenarios).

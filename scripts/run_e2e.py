@@ -71,15 +71,18 @@ STATE = ROOT / ".claudia" / "e2e"
 SPECS_TESTS = ROOT / "tests" / "e2e" / "specs"
 BUILT = WEB / ".output" / "public" / "index.html"
 NODE_MAJOR = 22
-PORTS = {"computes": 8765, "composes": 8766, "creates": 8767}
-MODELS = {
-    "computes": "claudia_computes.model:WorkbookModel",
-    "composes": "claudia_composes:TextModel",
-    "creates": "claudia_creates:SlideModel",
-}
+SERVER_PORT = 8765
+"""The one server of the shared scripts (D430): it hosts all three apps, and a script names its app in the address."""
+
+
+def app_url(app: str) -> str:
+    """The page of ``app`` on the one server: ``?app=`` narrows the front page to it (as ``./start.sh <app>`` does)."""
+    return f"http://127.0.0.1:{SERVER_PORT}/?app={app}"
+
+
 START_SECONDS = 90
 
-# Where a script of web/e2e runs: against one of the three shared one-app servers on 8765-8767 (or "all" of them),
+# Where a script of web/e2e runs: against one app of the shared server of all three apps on 8765 (or "all" of them),
 # against a server it starts itself ("own"), against a server with house fonts on 8768 ("fonts"), or in the window of
 # the Neutralino client built for Windows or macOS, which starts its own server too ("windows", "macos").
 SHARED = ("computes", "composes", "creates", "all")
@@ -321,44 +324,40 @@ class Runner:
 
     @contextmanager
     def servers(self) -> Iterator[None]:
-        """The three one-app servers on 8765-8767, as CI starts them, with temporary document folders."""
-        self._need_ports(list(PORTS.values()))
+        """The one server of all three apps on 8765 (D430), with a temporary document folder."""
+        self._need_ports([SERVER_PORT])
         work = Path(tempfile.mkdtemp(prefix="claudia-e2e-", dir=STATE))
         processes: list[subprocess.Popen] = []
         try:
-            for app, port in PORTS.items():
-                command = [
-                    sys.executable,
-                    "-m",
-                    "claudia_server",
-                    "--no-tls",
-                    "--port",
-                    str(port),
-                    "--model",
-                    MODELS[app],
-                    "--web",
-                    str(WEB / ".output" / "public"),
-                    "--dir",
-                    str(work / f"documents-{port}"),
-                    "--state-dir",
-                    str(work / f"state-{port}"),
-                ]
-                for flag, name in (("--fonts", "fonts"), ("--hyphenation", "hyphenation")):
-                    if (STATE / name).is_dir() and any((STATE / name).iterdir()):
-                        command += [flag, str(STATE / name)]
-                self.say("$ " + " ".join(command[:6]) + " ...")
-                if not self.args.dry_run:
-                    _lower_hashing_cost(work / f"state-{port}")
-                    processes.append(
-                        subprocess.Popen(
-                            command,
-                            cwd=ROOT,
-                            stdout=(self.logs / f"server-{port}.log").open("w"),
-                            stderr=subprocess.STDOUT,
-                        )
-                    )
+            command = [
+                sys.executable,
+                "-m",
+                "claudia_server",
+                "--no-tls",
+                "--port",
+                str(SERVER_PORT),
+                "--web",
+                str(WEB / ".output" / "public"),
+                "--dir",
+                str(work / "documents"),
+                "--state-dir",
+                str(work / "state"),
+            ]
+            for flag, name in (("--fonts", "fonts"), ("--hyphenation", "hyphenation")):
+                if (STATE / name).is_dir() and any((STATE / name).iterdir()):
+                    command += [flag, str(STATE / name)]
+            self.say("$ " + " ".join(command[:6]) + " ...")
             if not self.args.dry_run:
-                self._wait_for(list(PORTS.values()), processes)
+                _lower_hashing_cost(work / "state")
+                processes.append(
+                    subprocess.Popen(
+                        command,
+                        cwd=ROOT,
+                        stdout=(self.logs / f"server-{SERVER_PORT}.log").open("w"),
+                        stderr=subprocess.STDOUT,
+                    )
+                )
+                self._wait_for([SERVER_PORT], processes)
             yield
         finally:
             for process in processes:
@@ -439,12 +438,12 @@ class Runner:
 
         shared = [script for script in chosen if script.runs in SHARED]
         if shared:
-            self.head("web/e2e scripts against the three servers (ports 8765-8767)")
+            self.head("web/e2e scripts against the one server of all three apps (port 8765)")
             with self.servers():
                 for script in shared:
-                    env = {} if script.runs == "all" else {"URL": f"http://127.0.0.1:{PORTS[script.runs]}/"}
+                    env = {} if script.runs == "all" else {"URL": app_url(script.runs)}
                     if script.name == "redaction":
-                        env["TEXT_URL"] = f"http://127.0.0.1:{PORTS['composes']}/"
+                        env["TEXT_URL"] = app_url("composes")
                     self._npm(script, env)
 
         own = [script for script in chosen if script.runs == OWN]

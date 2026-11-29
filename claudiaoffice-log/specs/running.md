@@ -50,7 +50,7 @@ the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a 
 
 ## When something goes wrong
 
-- *"port 8766 is in use"*: a server is running (`./start.sh`?). Stop it.
+- *"port 8765 is in use"* (or 8766, 8768): a server is running (`./start.sh`?). Stop it.
 - *Every scenario says "skipped: no chromium for playwright"*: the browser is not installed; run `./run-e2e.sh setup`, or
   set `$CLAUDIA_CHROMIUM`.
 - *A browser does not start on Linux*: it lacks system libraries. Run once the line the setup printed

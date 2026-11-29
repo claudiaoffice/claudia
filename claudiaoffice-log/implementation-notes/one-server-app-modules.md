@@ -74,3 +74,29 @@ One module's crash or long computation affects every app until module workers ex
 app's sessions; `/api/docs` reads every manifest on the event loop and the list is now three apps long; old bookmarks
 to 8766/8767 stop working; restarted module workers will lose pending keys, presence, locks and render jobs (the
 journal keeps every edit).
+
+## Closing the story: CODE-108 and the browser bridge (2026-11-28, branch `code-108-multi-app-connect`)
+
+E3.12 is closed as "one server"; module workers and offloading are [[e3.15-module-workers-and-offloading|E3.15]], a Linux service is [[e8.6-linux-service|E8.6]].
+
+* **CODE-108** (failing test first: five TypeScript tests and the three-app case of the Python twin failed before the fix, and passed after it). The connect check of a desktop window (`connection.ts` `interpret`, `connection.py` `_interpret`) read
+  `/api/docs` `app` only, which is `null` on a server of several apps. It now takes the app from `app`, or, when that is
+  `null`, from `apps`: the window's app among them is reached (answered as that app), not among them is `wrong_app`,
+  naming what the server runs, and a list that cannot be read, or names no app this client knows, is `not_claudia`. Apps
+  of a newer suite that this client does not know are ignored. Moving from the private to the shared place and back is
+  tested at the connector in both twins with real servers of all three apps (`connector.test.ts`, `test_connector.py`). A server that keeps its list behind a secret (401, 403,
+  404) is still left to the page's hello. Both twins and their tests are the same, as before.
+* **The browser scripts and CI use the one server.** `scripts/run_e2e.py` starts one server of all three apps on 8765
+  (`SERVER_PORT`, `app_url(app)`) and gives each shared script `URL=http://127.0.0.1:8765/?app=<app>`; the defaults of the
+  scripts, `docs/web.md` and `specs/running.md` say the same. `?app=` on a server of several apps preselects the kind of a new document (D1681), so the scripts need no helper and do
+  not choose a kind. `tests/e2e/test_greeting.py` checks the three apps on one server and a server of one app (D433).
+* **Kept, on purpose (D433: the old commands keep working):** the one-app `stack` fixture of `tests/e2e/specs/conftest.py`
+  (the spec `world` fixture's default is composes), the `--model` server of `deb.yml`'s smoke test of the installed
+  package, the scripts that start a server of their own, `macos-shell` and `windows-shell`.
+* **Assumptions.** (1) `?app=` preselects the new document's kind (D1681, owner's yes of 2026-11-29) and nothing else: the list is still filtered only where the address says so, and an unknown value acts as no `?app=`. (2) The first headline of the front page on a server of all three apps is the place's name whichever
+  app the address names (`showsAll`, D444), so the old "three headlines differ" assertion of the greeting test went; what
+  UX-10 was about (`data-app` is the app of the address) is still asserted for each of the three. (3) The rule "a server whose apps include the window's app is that app's server" is D1680; it follows D430 and D444.
+
+**What could not be run:** the macOS and Windows clients' windows (only their unit tests, with real servers on loopback);
+the GTK window itself (`test_window_ui.py` etc. need a display; the run here skipped what needs GTK); `macos-shell` and
+`windows-shell`; Firefox; the print scripts' fonts were not fetched (no network for them here).

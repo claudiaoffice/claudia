@@ -200,29 +200,25 @@ files. A handler of a test wins over the opening's answer; `link.without('method
 it is on an older server.
 
 The browser scripts in `web/e2e/` drive real Chromium windows through Playwright (a dev dependency; fetch the
-browser once with `npx playwright install chromium`). Build the app (`npm run build`). Until the web app chooses the app
-by address (D431), each script talks to a server of one app: start one per app the old way (D433), on the ports the
-scripts expect, as CI does:
+browser once with `npx playwright install chromium`). Build the app (`npm run build`). Each script talks to the one
+server of all three apps (D430) and names its app in the address (`?app=`, as `./start.sh <app>` opens it). Start it as
+CI does:
 
 ```bash
-port=8765
-for model in claudia_computes.model:WorkbookModel claudia_composes:TextModel claudia_creates:SlideModel; do
-  uv run python -m claudia_server --no-tls --port $port --model $model --web web/.output/public \
-    --dir /tmp/claudia-e2e-$port --state-dir /tmp/claudia-e2e-state-$port &
-  port=$((port + 1))
-done
+uv run python -m claudia_server --no-tls --port 8765 --web web/.output/public \
+  --dir /tmp/claudia-e2e --state-dir /tmp/claudia-e2e-state &
 ```
 
 then:
 
 ```bash
-URL=http://127.0.0.1:8765/ npm run e2e            # two people and the assistant in one table
-URL=http://127.0.0.1:8765/ npm run e2e:pointing   # picking cells with the mouse while typing a formula
-URL=http://127.0.0.1:8766/ npm run e2e:composes   # two people and the assistant in one text
-URL=http://127.0.0.1:8766/ npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
-URL=http://127.0.0.1:8766/ npm run e2e:styling    # the style menu, the colour roles and the CSS view
-URL=http://127.0.0.1:8766/ npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
-URL=http://127.0.0.1:8767/ npm run e2e:slides     # two people on one slide
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e            # two people and the assistant in one table
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e:pointing   # picking cells with the mouse while typing a formula
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes   # two people and the assistant in one text
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:styling    # the style menu, the colour roles and the CSS view
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
+URL='http://127.0.0.1:8765/?app=creates' npm run e2e:slides     # two people on one slide
 npm run e2e:resilience       # starts its own server on 8766, restarts it, checks that both browsers come back
 npm run e2e:recovery         # starts its own server on 8767: the recovery key, shown once, and a new one
 npm run e2e:search           # starts its own server on 8768: Edit ▸ Search & replace, the marks, the builder, one undoable replace
@@ -231,11 +227,11 @@ npm run e2e:macos-shell      # the macOS client's window: its shell page and cor
 npm run e2e:windows-shell    # the same, built for Windows
 ```
 
-The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the three servers first. `e2e:macos-shell` needs the macOS and Windows client built for macOS
+The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the server on 8765 first (8769 is the last of them; the shared scripts need only 8765). `e2e:macos-shell` needs the macOS and Windows client built for macOS
 (`cd clients/neutralino && npm ci && npm run build:macos`) as well as the web app (`e2e:windows-shell` the same with `build:windows`; the two write
 the same folders, so build right before each), starts a server of its own for each app and one on 8791
 for `--server`, and fakes only Neutralino's client library; `CLAUDIA_CHROMIUM=/path/to/chrome` picks a browser binary other than Playwright's. CI runs all of them in its `e2e` job,
-together with `tests/e2e` (the Python test that checks each server greets with its own app).
+together with `tests/e2e` (the Python test that checks each app's address greets with its own app).
 
 `npm run lint` runs ESLint (`eslint.config.mjs`: Nuxt's recommended rules without the stylistic ones; every rule
 switched off or narrowed there says why), and `npm run coverage` runs the unit tests with `app/lib`'s coverage held to

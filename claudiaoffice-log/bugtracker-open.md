@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (76)
+### Open (77)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,7 +55,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **new, open** (read) | 2026-11-25 |  |
-| CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **new, open** (measured) | 2026-11-25 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
@@ -109,6 +108,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
+| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
+| CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
 
 ## Security
 
@@ -221,6 +222,21 @@ failed while the Linux client's GTK tests and the web unit tests ran beside the 
 `select_object` waited 30 s for `[data-testid=slide] .obj` on slide 9 and found none. It passed three times alone and
 in the next full run. Probably the slide's objects arrive late under load and the step clicks before it has waited
 for them. **Acceptance:** the step waits for the text box Ann made on slide 9 to be shown to Ben before it selects.
+
+### PROC-74 · Eight done stories have no test that must not break · P3 · size 3 · open
+**Measured** 2026-11-29 on `main` (found while closing E3.12): `uv run pytest tests/test_must_not_break.py` fails with
+"mark the test of each story's key risk (coding standards §2)" for E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2 and
+E6.1. The test is red for every branch, so a branch cannot tell its own gaps from these. **Acceptance:** for each of
+the eight stories the test of its key risk carries the `must not break` mark (or the story is listed in
+`NOT_MARKED_YET` with a reason the owner agreed), and the test is green on `main`.
+
+### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
+**Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
+arguments) at `claudia_shell_gtk/files.py:39`, `claudia_shell_gtk/window.py:157` and `tests/test_files.py:28`, and
+`PLW0108` (needless lambda) at `tests/test_private_server.py:419`. `ruff format --check scripts` would reformat
+`scripts/api_surface.py`, `scripts/odf_libreoffice_check.py` and `scripts/run_test_documents.py`. None of it is from
+the CODE-108 work. **Acceptance:** both commands finish without a finding; where a positional signature is meant, the
+rule is switched off for that line with a reason.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -576,15 +592,6 @@ probing 8765 for the same reason. **Proposed fix:** on Windows, the installer wr
 folder to `HKLM\Software\Claudia\Service` (writable by administrators only) and the apps read it there; or the apps
 trust the file only when its owner is `Administrators` or `SYSTEM`. Either changes D1622 for Windows: a new decision.
 **Acceptance:** a test where a `service.json` written by an ordinary account is not listed.
-
-### CODE-108 · A desktop window cannot connect to a server of all three apps · P2 · size 1 · open
-**Measured** (use-it run of E8.5 part 2, 2026-11-25): the connect check of both shells (`connection.ts` /
-`connection.py` `interpret`) wants `app` in `/api/docs`; a server of several apps (D430), like the computer's service
-or a demo server of all three apps, answers `"app": null, "apps": ["composes", "computes", "creates"]`, and the window
-says "That does not look like a Claudia server". So "Shared on this computer" is listed but cannot be opened in the
-apps. Older than `mac-installer` (no window connected to the service before part 2). **Proposed fix:** a server whose
-`apps` holds the window's app is reached as that app; one whose `apps` does not hold it is `wrong_app`; in both twins.
-**Acceptance:** `connection.test.ts` and `test_connection.py` with a listing of three apps.
 
 ### UX-95 · With User Account Control, an administrator is told to ask an administrator · P3 · size 2 · open
 **Read** (D1624, known limit): the Windows installer opens the service's state folder, with its setup code, only to
