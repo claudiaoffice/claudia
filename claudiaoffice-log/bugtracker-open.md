@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (76)
+### Open (77)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,7 +55,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **new, open** (read) | 2026-11-25 |  |
-| CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fix delivered 2026-11-28** on branch `code-108-multi-app-connect`, awaiting acceptance (measured) | 2026-11-25 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
@@ -593,20 +592,6 @@ probing 8765 for the same reason. **Proposed fix:** on Windows, the installer wr
 folder to `HKLM\Software\Claudia\Service` (writable by administrators only) and the apps read it there; or the apps
 trust the file only when its owner is `Administrators` or `SYSTEM`. Either changes D1622 for Windows: a new decision.
 **Acceptance:** a test where a `service.json` written by an ordinary account is not listed.
-
-### CODE-108 · A desktop window cannot connect to a server of all three apps · P2 · size 1 · open
-**Measured** (use-it run of E8.5 part 2, 2026-11-25): the connect check of both shells (`connection.ts` /
-`connection.py` `interpret`) wants `app` in `/api/docs`; a server of several apps (D430), like the computer's service
-or a demo server of all three apps, answers `"app": null, "apps": ["composes", "computes", "creates"]`, and the window
-says "That does not look like a Claudia server". So "Shared on this computer" is listed but cannot be opened in the
-apps. Older than `mac-installer` (no window connected to the service before part 2). **Proposed fix:** a server whose
-`apps` holds the window's app is reached as that app; one whose `apps` does not hold it is `wrong_app`; in both twins.
-**Acceptance:** `connection.test.ts` and `test_connection.py` with a listing of three apps.
-**Fix delivered 2026-11-28** (branch `code-108-multi-app-connect`, awaiting acceptance): as proposed, in both twins. The same check runs for every
-place a person picks from the page's list, so "Private on this computer" (also a server of all three apps, D445) went
-through it too: only the window's first start shows it directly. Unknown apps of a newer suite are ignored; a list that
-cannot be read, or names no app this client knows, is still "not a Claudia server". Why it escaped: **spec gap**: the
-shared-place scenarios said the place is listed, none said it opens (new: `shared-place.feature`, three scenarios).
 
 ### UX-95 · With User Account Control, an administrator is told to ask an administrator · P3 · size 2 · open
 **Read** (D1624, known limit): the Windows installer opens the service's state folder, with its setup code, only to
