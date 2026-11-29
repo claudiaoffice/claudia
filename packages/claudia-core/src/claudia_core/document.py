@@ -665,8 +665,8 @@ class Document:
 
     def last_seen(self, present: Callable[[DocumentModel], bool]) -> Revision | None:
         """The last step of the line the document is on after which ``present(model)`` was true, or ``None`` if it never
-        was (D551). What a tag to something that has since been deleted needs: the replay goes to the last moment it was
-        there. The history is replayed once, forwards, on a scratch model; nothing live is touched."""
+        was (D551). What a reference to something that has since been deleted needs: the replay goes to the last moment
+        it was there. The history is replayed once, forwards, on a scratch model; nothing live is touched."""
         model = type(self.model).empty()
         seen: Revision | None = None
 

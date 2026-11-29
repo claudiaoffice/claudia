@@ -1402,8 +1402,8 @@ msgid "Click"
 msgstr "Klick"
 
 #: web/app/components/SidePanel.vue
-msgid "Click something in the document to write a tag for it."
-msgstr "Klicke etwas im Dokument an, um ein Tag dafür zu schreiben."
+msgid "Click something in the document to write a reference to it."
+msgstr "Klicke etwas im Dokument an, um einen Verweis darauf zu schreiben."
 
 #: web/app/components/RedactionDialog.vue
 msgid "Click {what} in the document to pick them · {n} picked"
@@ -2522,8 +2522,8 @@ msgid "Give the sheet you are on another name; the formulas that read it follow"
 msgstr "Gibt dem aktuellen Blatt einen anderen Namen; die Formeln, die es lesen, ziehen mit"
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Give the slide you are on another name; a tag in the chat keeps pointing at it"
-msgstr "Gibt der aktuellen Folie einen anderen Namen; ein Tag im Chat zeigt weiter auf sie"
+msgid "Give the slide you are on another name; a reference in the chat keeps pointing at it"
+msgstr "Gibt der aktuellen Folie einen anderen Namen; ein Verweis im Chat zeigt weiter auf sie"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
@@ -2538,7 +2538,7 @@ msgid "Go back"
 msgstr "Zurückgehen"
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Go back to where you were before a tag in the chat took you somewhere else"
+msgid "Go back to where you were before a reference in the chat took you somewhere else"
 msgstr "Zurück an die Stelle, an der du warst, bevor dich ein Verweis im Chat woandershin gebracht hat"
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -3578,7 +3578,7 @@ msgid "Name & describe…"
 msgstr "Benennen & beschreiben…"
 
 #: web/app/components/NameAndDescribeDialog.vue
-msgid "Name (what a tag in the chat points at)"
+msgid "Name (what a reference in the chat points at)"
 msgstr "Name (worauf ein Verweis im Chat zeigt)"
 
 #: web/app/components/PivotValueDialog.vue
@@ -8510,7 +8510,7 @@ msgid "Write a range like A1:B5."
 msgstr "Geben Sie einen Bereich wie A1:B5 ein."
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Write a tag for this thing into the chat, so that everybody can go to it"
+msgid "Write a reference to this thing into the chat, so that everybody can go to it"
 msgstr "Einen Verweis auf dieses Ding in den Chat schreiben, damit alle dorthin gehen können"
 
 #: clients/contract/src/claudia_menus/manifest.py

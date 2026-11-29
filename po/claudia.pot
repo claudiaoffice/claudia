@@ -1402,7 +1402,7 @@ msgid "Click"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
-msgid "Click something in the document to write a tag for it."
+msgid "Click something in the document to write a reference to it."
 msgstr ""
 
 #: web/app/components/RedactionDialog.vue
@@ -2522,7 +2522,7 @@ msgid "Give the sheet you are on another name; the formulas that read it follow"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Give the slide you are on another name; a tag in the chat keeps pointing at it"
+msgid "Give the slide you are on another name; a reference in the chat keeps pointing at it"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2538,7 +2538,7 @@ msgid "Go back"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Go back to where you were before a tag in the chat took you somewhere else"
+msgid "Go back to where you were before a reference in the chat took you somewhere else"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -3578,7 +3578,7 @@ msgid "Name & describe…"
 msgstr ""
 
 #: web/app/components/NameAndDescribeDialog.vue
-msgid "Name (what a tag in the chat points at)"
+msgid "Name (what a reference in the chat points at)"
 msgstr ""
 
 #: web/app/components/PivotValueDialog.vue
@@ -8510,7 +8510,7 @@ msgid "Write a range like A1:B5."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Write a tag for this thing into the chat, so that everybody can go to it"
+msgid "Write a reference to this thing into the chat, so that everybody can go to it"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py

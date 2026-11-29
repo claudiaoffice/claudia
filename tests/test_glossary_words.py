@@ -104,7 +104,7 @@ GUARDED = (
         re.compile(
             r"(?i)\btags?\b[^\n]{0,60}\bchat\b|\bchat\b[^\n]{0,60}\btags?\b"
             r"|\b(?:split|encode|insert|with)Tags?\b|\btagIds?\b|\btaggable\w*|(?<![.\w])tagName\("
-            r"|\btag-(?:list|option)|\btagList\b|\bchat-tags?\b"
+            r"|\btag-(?:list|option)|\btagList\b|\bchat-tags?\b|\bwrite an? tag for\b"
         ),
         "reference, anywhere: the phrases and names only the words a person writes into the chat with # have"
         " (glossary: avoid tag)",

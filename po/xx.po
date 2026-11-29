@@ -1402,8 +1402,8 @@ msgid "Click"
 msgstr "[Clîck~~]"
 
 #: web/app/components/SidePanel.vue
-msgid "Click something in the document to write a tag for it."
-msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à tàg fôr ît.~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Click something in the document to write a reference to it."
+msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé tô ît.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Click {what} in the document to pick them · {n} picked"
@@ -2522,8 +2522,8 @@ msgid "Give the sheet you are on another name; the formulas that read it follow"
 msgstr "[Gîvé thé shéét yôû àré ôn ànôthér nàmé; thé fôrmûlàs thàt réàd ît fôllôw~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Give the slide you are on another name; a tag in the chat keeps pointing at it"
-msgstr "[Gîvé thé slîdé yôû àré ôn ànôthér nàmé; à tàg în thé chàt kééps pôîntîng àt ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Give the slide you are on another name; a reference in the chat keeps pointing at it"
+msgstr "[Gîvé thé slîdé yôû àré ôn ànôthér nàmé; à référéncé în thé chàt kééps pôîntîng àt ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
@@ -2538,8 +2538,8 @@ msgid "Go back"
 msgstr "[Gô bàck~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Go back to where you were before a tag in the chat took you somewhere else"
-msgstr "[Gô bàck tô whéré yôû wéré béfôré à tàg în thé chàt tôôk yôû sôméwhéré élsé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Go back to where you were before a reference in the chat took you somewhere else"
+msgstr "[Gô bàck tô whéré yôû wéré béfôré à référéncé în thé chàt tôôk yôû sôméwhéré élsé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Go on counting where the list before this one stopped"
@@ -3578,8 +3578,8 @@ msgid "Name & describe…"
 msgstr "[Nàmé & déscrîbé…~~~~~~]"
 
 #: web/app/components/NameAndDescribeDialog.vue
-msgid "Name (what a tag in the chat points at)"
-msgstr "[Nàmé (whàt à tàg în thé chàt pôînts àt)~~~~~~~~~~~~~~~~]"
+msgid "Name (what a reference in the chat points at)"
+msgstr "[Nàmé (whàt à référéncé în thé chàt pôînts àt)~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotValueDialog.vue
 msgid "Name in the pivot table"
@@ -8510,8 +8510,8 @@ msgid "Write a range like A1:B5."
 msgstr "[Wrîté à ràngé lîké À1:B5.~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
-msgid "Write a tag for this thing into the chat, so that everybody can go to it"
-msgstr "[Wrîté à tàg fôr thîs thîng întô thé chàt, sô thàt évérybôdy càn gô tô ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Write a reference to this thing into the chat, so that everybody can go to it"
+msgstr "[Wrîté à référéncé tô thîs thîng întô thé chàt, sô thàt évérybôdy càn gô tô ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Write in the object you have selected"
