@@ -6,7 +6,7 @@ requires-python = ">=3.14"
 dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-composes-io", "claudia-computes-io", "claudia-creates-io", "claudia-document-file", "claudia-opc-io", "claudia-ai", "claudia-typeset", "claudia-render", "claudia-fonts", "claudia-search", "claudia-file-writer", "fastapi>=0.115", "uvicorn>=0.30", "websockets>=13", "cryptography>=44"]
 
 [project.optional-dependencies]
-openvino = ["claudia-ai[openvino]"]  # the language model of --ai
+openvino = ["claudia-ai[openvino]"]  # the language model of --ai-model-dir
 
 [build-system]
 requires = ["hatchling"]

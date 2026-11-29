@@ -10,7 +10,7 @@ import json
 import re
 
 import pytest
-from test_server_assistant import ANN, BEN, Person
+from test_server_ai import ANN, BEN, Person
 
 from claudia_ai import ModelRunner
 from claudia_ai.testing import FakeModel
@@ -18,7 +18,7 @@ from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_creates import SlideModel
 from claudia_server.ai_guidance import load_guidance
-from claudia_server.apps import model_assistant_for
+from claudia_server.apps import model_ai_for
 from claudia_server.auth import Account
 from claudia_server.composes import composes_methods
 from claudia_server.computes import computes_methods
@@ -45,13 +45,13 @@ def asked(app: str, text: str, model: FakeModel, who: Account = ANN, mode: str =
     runner = ModelRunner(model, timeout=5)
 
     async def run():
-        hub = Hub(MemoryProvider(model_cls), methods=methods, assistant=model_assistant_for(model_cls, runner))
+        hub = Hub(MemoryProvider(model_cls), methods=methods, ai_factory=model_ai_for(model_cls, runner))
         hosted = await hub.open("plan", create=True)
-        hosted.assistant.pause = 0
+        hosted.ai.pause = 0
         try:
             person = Person(hosted, who, ai_mode=mode)
             person.request("chat", {"text": text})
-            await hosted.assistant.idle()
+            await hosted.ai.idle()
             if then is not None:
                 then(hosted, person)
         finally:

@@ -125,10 +125,10 @@ def test_the_ai_model_is_handed_to_the_one_server(tmp_path):
     model = _model(tmp_path, "qwen-ov")
     args = start.parse_args(["composes", "--ai", str(model), "--ai-device", "CPU", "--dir", str(tmp_path)])
     command = start.server_command(args)
-    assert command[command.index("--ai") + 1] == str(model)
+    assert command[command.index("--ai-model-dir") + 1] == str(model)
     assert command[command.index("--ai-device") + 1] == "CPU"
     assert "qwen-ov" in start.guide(args)
-    assert "--ai" not in start.server_command(start.parse_args([])), "no model unless asked for"
+    assert "--ai-model-dir" not in start.server_command(start.parse_args([])), "no model unless asked for"
 
 
 def test_ai_without_a_folder_takes_the_one_model_in_ai_models(tmp_path, monkeypatch):

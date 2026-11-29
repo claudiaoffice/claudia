@@ -3,6 +3,21 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.47.0] - 2026-11-28
+
+### Changed
+- **Breaking.** The glossary's word for the one non-human user is **ai** (E1.18, D1435, D1437): `claudia_server.assistant`
+  is `claudia_server.ai` and its class `Assistant` is `Ai`; `Account.assistant()` is `Account.for_ai()` and the flag
+  `Account.system` is `Account.is_ai`; `HostedDocument.assistant` is `.ai`; `Hub(assistant=)` is `Hub(ai_factory=)`
+  (the attribute `Hub.ai_factory`); `model_assistant_for`, `stand_in_assistant_for` and `routed_assistant_for` are
+  `model_ai_for`, `stand_in_ai_for` and `routed_ai_for`; `admin_api.assistants_for` is `ai_factories_for`;
+  `AdminContext.ai` is `AdminContext.ai_runtime`; the command-line flag `--no-assistant` is `--no-ai`, and `--ai
+  MODEL_DIR` is `--ai-model-dir MODEL_DIR` (a bare `--ai` now stops the server at start as an ambiguous option; the
+  launcher's `./start.sh --ai` is unchanged). `ServerSettings.ai` and the key `"ai"` of the settings file keep their
+  names. Messages and help say "the ai" (German: "die KI"), never "assistant" or "AI user". Names only, no change of
+  behaviour, except that the identity line of the prompt no longer calls the model "an assistant". The chat format's
+  own role name `assistant`, in the messages sent to a language model, stays.
+
 ## [0.46.0] - 2026-11-25
 
 ### Added
@@ -153,6 +168,9 @@ Skills and persona per app (E7.2, D1560–D1563), and what came with it.
 - A server behind a proxy counts as exposed whatever its `--host` (D1374, `hosts.is_exposed`).
 
 ### Added
+- `describe()` (served at `/api/<app>/protocol`) names every event the server can send under `events`: the state events
+  of the apps (`cells`, `objects`, `tabs`, ...) too, each with a word on what it is (`protocol.STATE_EVENT`), from
+  `audience.EVENT_RULES`. The web tests' fake server (E11.7) checks the events it pushes against it.
 - A workbook's slides on the wire (E6.31 step 2, D1473): `tabs` (`{kind, id, name}` in their one order) and the event
   `tabs`, which replaces `sheets`; `slide` (the objects of a slide); `add_object` (a text box or a shape, on a slide only)
   and `shapes`; `add_image`, `add_container`, `move_object` and `resize_object` take a slide's `slide`, `x` and `y`

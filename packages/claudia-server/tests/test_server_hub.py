@@ -277,7 +277,7 @@ def test_connection_limit_counts_people(make_hub):
     with pytest.raises(HubError) as refused:
         hosted.connect(Account("cleo", "editor"), lambda text: None)
     assert refused.value.code == "unavailable"
-    hosted.connect(Account.assistant(), lambda text: None)  # the assistant is not a person
+    hosted.connect(Account.for_ai(), lambda text: None)  # the ai is not a person
 
 
 def test_limits_come_from_the_hub(make_hub):

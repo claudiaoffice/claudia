@@ -1,6 +1,6 @@
-"""What the AI sees of a document and how it learns what its changes did (E7.5, D261).
+"""What the ai sees of a document and how it learns what its changes did (E7.5, D261).
 
-A *lens* is an app's side of the AI's loop. It tells the model where it is (``orient``), writes the answers of the
+A *lens* is an app's side of the ai's loop. It tells the model where it is (``orient``), writes the answers of the
 read requests for a model (``show``) and, around a write, records what changed and reports it (``recorder``): the
 model acts, looks at the report, and corrects. Only the lens knows the app; the loop (``model_engine``) knows nothing
 about cells, text or slides.
@@ -86,7 +86,7 @@ class Recorder(Protocol):
 
 
 class Lens(Protocol):
-    """One app's view for the AI."""
+    """One app's view for the ai."""
 
     #: The read requests the model may make (they never change the document).
     look_methods: tuple[str, ...]

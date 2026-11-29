@@ -1,7 +1,7 @@
 """Who may configure this server — a separate identity from any document's users.
 
 A document's users live inside that document, with no central directory anywhere (D20, D35): that is what keeps
-Claudia's privacy model simple. A server's *administrators* are a different thing entirely. Configuring the AI
+Claudia's privacy model simple. A server's *administrators* are a different thing entirely. Configuring the ai
 model, the LaTeX installation, the access secret or the document cap has nothing to do with any one document, so
 it is kept once, for the server itself, never inside a document and never shared between servers.
 

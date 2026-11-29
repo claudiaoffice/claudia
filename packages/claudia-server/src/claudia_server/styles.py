@@ -6,7 +6,7 @@ belong here rather than three times over. :func:`add_style_methods` puts them in
 What stays with the app is the part that names the app's own things: composes' ``set_style`` and ``deviate_style``
 take paragraph ids, and the equivalent for a slide or a sheet takes object ids, so each app registers its own.
 
-Who may change them is the role and, for the assistant, its allow-list (SEC-10), the same in every app (D640).
+Who may change them is the role and, for the ai, its allow-list (SEC-10), the same in every app (D640).
 """
 
 from __future__ import annotations

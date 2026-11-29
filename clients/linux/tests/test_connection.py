@@ -82,6 +82,12 @@ def claudia(app: str) -> dict[str, Response]:
     return {"/api/health": OK, "/api/docs": docs(app)}
 
 
+def suite(apps: object) -> dict[str, Response]:
+    """A server that hosts several apps (D430): ``/api/docs`` says ``"app": null`` and names them in ``apps``."""
+    listing = json.dumps({"app": None, "apps": apps, "documents": []}).encode()
+    return {"/api/health": OK, "/api/docs": Response(200, listing)}
+
+
 def run(address: str, app: str = "computes", **options: object):
     return check(parse_address(address), app, **options)  # type: ignore[arg-type]
 
@@ -102,6 +108,39 @@ def test_a_server_of_another_app_is_refused_naming_both_apps() -> None:
     assert outcome.code == "wrong_app"
     assert "Claudia Composes" in outcome.message
     assert "Claudia Computes" in outcome.message
+
+
+@pytest.mark.must_not_break("E3.12")
+@pytest.mark.parametrize("app", ["composes", "computes", "creates"])
+def test_a_server_of_all_three_apps_is_reached_from_every_window(app: str) -> None:
+    """The key risk of E3.12 on the desktop (CODE-108): "Private on this computer" and "Shared on this computer"
+    host all three apps and answer ``"app": null``; a window must still open them."""
+    with serve(suite(["composes", "computes", "creates"])) as address:
+        outcome = run(address, app)
+    assert outcome == Reached(origin=address, app=app)
+
+
+def test_a_server_of_several_apps_without_this_windows_app_is_refused_naming_what_it_runs() -> None:
+    with serve(suite(["composes", "computes"])) as address:
+        outcome = run(address, "creates")
+    assert isinstance(outcome, Refused)
+    assert outcome.code == "wrong_app"
+    for title in ("Claudia Composes", "Claudia Computes", "Claudia Creates"):
+        assert title in outcome.message
+
+
+def test_an_app_of_a_newer_suite_that_this_client_does_not_know_is_ignored() -> None:
+    with serve(suite(["composes", "writes"])) as address:
+        outcome = run(address, "composes")
+    assert outcome == Reached(origin=address, app="composes")
+
+
+@pytest.mark.parametrize("apps", [None, "composes", [], [1, 2], ["writes"]])
+def test_a_list_of_apps_that_cannot_be_read_is_not_a_claudia_server(apps: object) -> None:
+    with serve(suite(apps)) as address:
+        outcome = run(address, "composes")
+    assert isinstance(outcome, Refused)
+    assert outcome.code == "not_claudia"
 
 
 def test_a_server_that_hides_its_app_is_left_to_the_hello_check() -> None:

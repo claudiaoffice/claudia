@@ -49,6 +49,7 @@ export UV_PYTHON_INSTALL_DIR="$prefix/python" UV_PROJECT_ENVIRONMENT="$prefix/ve
 cp -r "$root/web/.output/public" "$prefix/web"
 mkdir -p "$prefix/shell"
 cp -r "$root/clients/linux/src/claudia_shell_gtk" "$prefix/shell/"
+cp -r "$root/clients/contract/src/claudia_menus" "$prefix/shell/"  # the menu definition (D1643)
 find "$prefix/shell" -name __pycache__ -prune -exec rm -rf {} +
 
 echo "==> package tree"
@@ -94,7 +95,7 @@ Breaks: claudia-composes
 Provides: claudia-composes
 Maintainer: Claudia <noreply@claudiaoffice.de>
 Homepage: https://github.com/claudiaoffice/claudia
-Description: Claudia office suite with an assistant on your own computer
+Description: Claudia office suite with an ai on your own computer
  Three applications, each with its own start button: Claudia Composes (text),
  Claudia Computes (spreadsheets) and Claudia Creates (presentations).
  Documents are shared live, with an AI that runs where you decide.

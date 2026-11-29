@@ -1,4 +1,4 @@
-"""execute() itself enforces locks, for every author including the AI (D6).
+"""execute() itself enforces locks, for every author including the ai (D6).
 
 Replicas replaying accepted entries do not."""
 

@@ -1,6 +1,6 @@
 """Who answers @ai in a document, decided for each question (E7.11, X1).
 
-The seam is the document's assistant as the hub makes it (``routed_assistant_for``) and the ``ProviderDesk`` the
+The seam is the document's ai as the hub makes it (``routed_ai_for``) and the ``ProviderDesk`` the
 administrator's page changes. The models are fakes; the fake Anthropic is the one of ``claudia_ai.testing``.
 """
 
@@ -8,13 +8,13 @@ import asyncio
 import json
 
 import pytest
-from test_server_assistant import ANN, Person
+from test_server_ai import ANN, Person
 
 from claudia_ai import ClaudeModel, ModelRunner
 from claudia_ai.testing import FakeAnthropic, FakeModel
 from claudia_computes import WorkbookModel
 from claudia_server.ai_desk import NOTE_NOT_ALLOWED, ProviderDesk
-from claudia_server.apps import routed_assistant_for
+from claudia_server.apps import routed_ai_for
 from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import CLAUDE
@@ -36,18 +36,18 @@ class KeepsConsent:
 
 
 def served(test, desk=None):
-    """Run ``test(hosted, ann, desk)`` with a workbook whose assistant asks ``desk``."""
+    """Run ``test(hosted, ann, desk)`` with a workbook whose ai asks ``desk``."""
     desk = desk or ProviderDesk()
 
     async def run():
         hub = Hub(
             MemoryProvider(WorkbookModel),
             methods=computes_methods,
-            assistant=routed_assistant_for(WorkbookModel, desk),
+            ai_factory=routed_ai_for(WorkbookModel, desk),
             directory=KeepsConsent(),
         )
         hosted = await hub.open("plan", create=True)
-        hosted.assistant.pause = 0
+        hosted.ai.pause = 0
         try:
             await test(hosted, Person(hosted, ANN), desk)
         finally:
@@ -60,7 +60,7 @@ async def ask(hosted, ann, text="@ai hello"):
     """The answer of the ai to ``text`` and who the chat says gave it."""
     before = len(ann.events("chat"))
     ann.request("chat", {"text": text})
-    await hosted.assistant.idle()
+    await hosted.ai.idle()
     answer = [m for m in ann.events("chat")[before:] if m["author"] == "ai"][-1]
     return answer["text"], answer.get("via")
 

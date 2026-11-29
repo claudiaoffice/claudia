@@ -69,6 +69,17 @@ def test_every_method_is_documented_and_described():
     json.dumps(description)  # it is served as JSON
 
 
+def test_the_description_names_every_event_the_server_can_send():
+    """A client (the web tests' fake server, E11.7) checks an event against it: the state events of the apps are in it,
+    each with a word on what it is, and the ones that are documented keep their own."""
+    from claudia_server.audience import EVENT_RULES
+    from claudia_server.protocol import EVENTS, STATE_EVENT
+
+    events = core_methods.describe(Limits())["events"]
+    assert events.keys() == set(EVENT_RULES) | set(EVENTS)
+    assert events["cells"] == STATE_EVENT and events["command"] == EVENTS["command"]
+
+
 def test_restoring_and_switching_are_not_on_the_wire_yet():
     """Who may restore a checkpoint or switch the line in a live session is not decided (E3.1 notes)."""
     assert "restore" not in core_methods.names() and "switch" not in core_methods.names()
@@ -238,12 +249,12 @@ def test_an_ordinary_account_has_no_allow_list_and_is_limited_only_by_its_role(d
     assert doc.model.items == []
 
 
-def test_the_assistant_cannot_apply_a_raw_command_even_if_apply_were_in_its_allow_list(doc):
-    """SEC-10 item 3: `apply` refuses `account.system` unconditionally, so it cannot be used as a tunnel around an
+def test_the_ai_cannot_apply_a_raw_command_even_if_apply_were_in_its_allow_list(doc):
+    """SEC-10 item 3: `apply` refuses `account.is_ai` unconditionally, so it cannot be used as a tunnel around an
     app's own wrapper checks (`composes._people_only` and the like), whatever the allow-list happens to say."""
-    ai = Account.assistant(("apply",))
+    ai_account = Account.for_ai(("apply",))
     with pytest.raises(RequestError) as caught:
-        call(doc, ai, "apply", {"command": INSERT})
+        call(doc, ai_account, "apply", {"command": INSERT})
     assert caught.value.code == "forbidden"
     assert doc.model.items == []
 

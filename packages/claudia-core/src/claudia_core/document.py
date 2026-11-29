@@ -240,7 +240,7 @@ class Document:
         ``base`` is the revision the author's view was at. If it is not on the active line (a checkpoint was restored
         or the line switched while the edit was on its way) the edit is refused with ``StaleEdit``. ``None`` skips
         the check. Refuses (``RegionHeld``) a command that touches a region somebody else holds: the rule is enforced
-        here, once, for people and the AI alike. Replaying entries the server already accepted (``apply_entry``) is
+        here, once, for people and the ai alike. Replaying entries the server already accepted (``apply_entry``) is
         not checked. ``via`` says by what the author made the step when not by hand (``"ai"``), and is kept in the entry
         (D1308)."""
         if base is not None and not self.log.on_path(base, self.revision):
@@ -420,7 +420,7 @@ class Document:
     # ------------------------------------------------------------------ chat (E1.6)
     def post_chat(self, author: str, raw: str, *, users: Iterable[str] = (), via: Via | None = None) -> ChatRecord:
         """``@name message`` or a message for everybody. Chat is not part of the command log. ``via`` says who answered,
-        for a message of the AI (E7.11)."""
+        for a message of the ai (E7.11)."""
         to, text = parse_chat(raw, users)
         record = ChatRecord(len(self.chat) + 1, author, to, text, self._clock(), self.revision, via=via)
         if self.store is not None:
@@ -466,7 +466,7 @@ class Document:
         It runs commands like any document (``execute``, ``undo``, its own events and locks) on a copy of the model,
         with a log of its own that starts empty and no store, so nothing it does reaches the live document, the live
         log, the disk or anybody's undo steps, and nothing the live document does afterwards reaches it. This is how an
-        AI proposal is previewed and how the AI checks the effect of a change it has only proposed: apply the commands
+        AI proposal is previewed and how the ai checks the effect of a change it has only proposed: apply the commands
         here, read the result, drop the copy. ``at`` is any revision on any line; ``KernelError`` for one that does not
         exist. Building the copy costs the size of the state (the current state is copied, not replayed); for an older
         revision it costs the replay since the nearest cached snapshot, as ``materialize`` does."""

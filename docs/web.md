@@ -76,15 +76,15 @@ it has). Apply saves and measures again. The page says that a document keeps the
 * An open/create dialog with the documents of the server (`GET /api/docs`; `--no-list` hides them).
 * The grid, a formula bar, undo/redo (per author, refused when a colleague wrote the same cell after you).
 * A panel docked on the right with the **history** (every command: who, what, when) and the **chat**; `@name`
-  mentions people, `@ai` asks the assistant.
-  Above the chat box a switch, **Act at once | Suggest first**, says how the AI treats *your* requests in *this*
+  mentions people, `@ai` asks the ai.
+  Above the chat box a switch, **Act at once | Suggest first**, says how the ai treats *your* requests in *this*
   document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *suggest* until
   you choose, and goes with every chat message as `ai_mode`; a colleague can choose differently.
 * Presence: other people's cursors and locks are outlined with their colour and name.
 * File ▸ Save makes a checkpoint; File ▸ Share lets an owner add people (`add_user`), change an editor to "only look" and back (`change_role`), remove a person (`remove_person`; both renew keys and ask first, D1263) and make a new recovery key (`new_recovery_key`). A new document shows its recovery key once, before it opens (`created` in the answer to `hello`); "I forgot my password" on the start page comes in with it (`hello` with `recovery_key`).
 * A banner while the connection is lost; the app reconnects by itself and reloads what it shows.
 
-The assistant in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
+The ai in this demo is a **scripted stand-in** (`claudia_server.ScriptedEngine`): it understands a few
 phrases (say `@ai help`) and says so when it does not understand. It edits through the same method table as everybody
 else, so locks and roles apply to it. The real model replaces the engine (E3.6) without any change in the client.
 
@@ -127,7 +127,7 @@ the paragraphs, the events that change them, where a caret or zone goes when som
   while they write there. Your own zone is held the same way.
 * **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a suggestion is
   dotted and says whose it was.
-* **The assistant suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
+* **The ai suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
   paragraph`) makes suggestions; they are marked in the text, and clicking a mark opens it: what would change and why,
   with Accept and Reject (or Dismiss for a remark). The count in the bottom bar opens the first one. Accepting is an
   ordinary edit by the accepter. A suggestion whose text changed cannot be accepted any more.
@@ -151,7 +151,7 @@ Naming an app only chooses the page the browser opens (D433):
 ./start.sh                       # all three apps at http://127.0.0.1:8765/; or: uv run python scripts/start.py
 ./start.sh composes              # the same server; the browser opens ?app=composes
 ./start.sh creates               # the same server; the browser opens ?app=creates
-./start.sh --ai                  # the AI user of computes and creates answers with the model in ai-models/ (OpenVINO)
+./start.sh --ai                  # the ai of computes and creates answers with the model in ai-models/ (OpenVINO)
 ./start.sh --dir ~/claudia-data --port 9000 --no-browser
 ./start.sh --rebuild             # build the web app again first
 ./start.sh --tls                 # encrypted; the browser warns once about the server's own certificate
@@ -166,7 +166,7 @@ cd .. && uv run python -m claudia_server --no-tls --dir .claudia/documents \
 ```
 
 Open <http://localhost:8765>, create a document (the creator is its owner), then share it and join from a second
-browser to see presence, locks and the assistant working.
+browser to see presence, locks and the ai working.
 
 ## Tests
 
@@ -177,30 +177,48 @@ npm run typecheck            # nuxt typecheck (vue-tsc over the generated projec
 npm run lint                 # ESLint
 ```
 
+### The fake server of the unit tests (E11.7)
+
+A test that opens a session talks to one fake server, `web/tests/support/fake-server.ts`, and not to a fake of its own:
+
+```ts
+const link = new FakeServer('computes') // or 'composes', 'creates'
+  .on('set_cells', ({ sheet }) => ({ revision: 'main:4', sheet }))
+const session = new Session(() => link)
+await session.open() // answered by the opening of the app, `tests/support/opening.ts`: an empty document
+link.push('cells', { ... }) // an event of the server; link.calls, link.sent('set_cells'), link.last(...) say what was asked
+```
+
+It is held to the server's own description of its protocol (`MethodTable.describe`, served at `/api/<app>/protocol`),
+kept in `web/tests/support/protocol/<app>.json`: it refuses a method, a parameter (an unknown one, a missing required
+one, one of the wrong kind) or an event that the description does not have, and a test fails afterwards for each such
+refusal, even where the session told the person "something went wrong" and carried on. So a method, a parameter or an
+event that is renamed on the server or in the page breaks a test. The files are written by
+`uv run python scripts/generate_protocol.py` (`--check` fails when they are out of date, and
+`tests/test_protocol_generated.py` runs that check): run it after a change of a method's parameters, and commit the
+files. A handler of a test wins over the opening's answer; `link.without('method')` makes a method unknown for one test, as
+it is on an older server.
+
 The browser scripts in `web/e2e/` drive real Chromium windows through Playwright (a dev dependency; fetch the
-browser once with `npx playwright install chromium`). Build the app (`npm run build`). Until the web app chooses the app
-by address (D431), each script talks to a server of one app: start one per app the old way (D433), on the ports the
-scripts expect, as CI does:
+browser once with `npx playwright install chromium`). Build the app (`npm run build`). Each script talks to the one
+server of all three apps (D430) and names its app in the address (`?app=`, as `./start.sh <app>` opens it). Start it as
+CI does:
 
 ```bash
-port=8765
-for model in claudia_computes.model:WorkbookModel claudia_composes:TextModel claudia_creates:SlideModel; do
-  uv run python -m claudia_server --no-tls --port $port --model $model --web web/.output/public \
-    --dir /tmp/claudia-e2e-$port --state-dir /tmp/claudia-e2e-state-$port &
-  port=$((port + 1))
-done
+uv run python -m claudia_server --no-tls --port 8765 --web web/.output/public \
+  --dir /tmp/claudia-e2e --state-dir /tmp/claudia-e2e-state &
 ```
 
 then:
 
 ```bash
-URL=http://127.0.0.1:8765/ npm run e2e            # two people and the assistant in one table
-URL=http://127.0.0.1:8765/ npm run e2e:pointing   # picking cells with the mouse while typing a formula
-URL=http://127.0.0.1:8766/ npm run e2e:composes   # two people and the assistant in one text
-URL=http://127.0.0.1:8766/ npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
-URL=http://127.0.0.1:8766/ npm run e2e:styling    # the style menu, the colour roles and the CSS view
-URL=http://127.0.0.1:8766/ npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
-URL=http://127.0.0.1:8767/ npm run e2e:slides     # two people on one slide
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e            # two people and the ai in one table
+URL='http://127.0.0.1:8765/?app=computes' npm run e2e:pointing   # picking cells with the mouse while typing a formula
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes   # two people and the ai in one text
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:composes-wrap  # the lines go round a text box, a picture and a shape (set CLAUDIA_CHROMIUM=/path/to/chrome to use an installed browser)
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:styling    # the style menu, the colour roles and the CSS view
+URL='http://127.0.0.1:8765/?app=composes' npm run e2e:style-delete # deleting and hiding styles: assign, re-base, Undo, Hide/Show
+URL='http://127.0.0.1:8765/?app=creates' npm run e2e:slides     # two people on one slide
 npm run e2e:resilience       # starts its own server on 8766, restarts it, checks that both browsers come back
 npm run e2e:recovery         # starts its own server on 8767: the recovery key, shown once, and a new one
 npm run e2e:search           # starts its own server on 8768: Edit ▸ Search & replace, the marks, the builder, one undoable replace
@@ -209,11 +227,11 @@ npm run e2e:macos-shell      # the macOS client's window: its shell page and cor
 npm run e2e:windows-shell    # the same, built for Windows
 ```
 
-The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the three servers first. `e2e:macos-shell` needs the macOS and Windows client built for macOS
+The scripts that start a server of their own need ports 8766, 8767, 8768 and 8769 free, so stop the server on 8765 first (8769 is the last of them; the shared scripts need only 8765). `e2e:macos-shell` needs the macOS and Windows client built for macOS
 (`cd clients/neutralino && npm ci && npm run build:macos`) as well as the web app (`e2e:windows-shell` the same with `build:windows`; the two write
 the same folders, so build right before each), starts a server of its own for each app and one on 8791
 for `--server`, and fakes only Neutralino's client library; `CLAUDIA_CHROMIUM=/path/to/chrome` picks a browser binary other than Playwright's. CI runs all of them in its `e2e` job,
-together with `tests/e2e` (the Python test that checks each server greets with its own app).
+together with `tests/e2e` (the Python test that checks each app's address greets with its own app).
 
 `npm run lint` runs ESLint (`eslint.config.mjs`: Nuxt's recommended rules without the stylistic ones; every rule
 switched off or narrowed there says why), and `npm run coverage` runs the unit tests with `app/lib`'s coverage held to
@@ -252,7 +270,7 @@ slide view for `creates`, the table for `computes`. Start a presentation server 
 * `e2e/slides.cjs` (`npm run e2e:slides`) runs two people on one slide in two real browser windows.
 
 Not in this first draft: text formatting beyond the two built-in styles, images, groups, copy and paste of objects,
-reordering objects, slide order and slide thumbnails, and the assistant (the AI user does not answer in presentations
+reordering objects, slide order and slide thumbnails, and the ai (the ai does not answer in presentations
 yet; the panel with history and chat is there).
 
 ## Printing (composes and creates)

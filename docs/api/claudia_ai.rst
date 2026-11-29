@@ -3,7 +3,7 @@ claudia-ai API reference
 
 .. module:: claudia_ai
 
-The language model behind the AI user (E7.1): the interface to a model, the OpenVINO model, the prompt and the reading
+The language model behind the ai (E7.1): the interface to a model, the OpenVINO model, the prompt and the reading
 of the answer, and the runner that gives the whole server one model and one question at a time. The package knows
 nothing of documents or protocols; ``claudia_server`` connects it to the user ``ai`` (see :doc:`../server`). Like the
 apps it is a first version and not yet under the API snapshot rule (E11.5).

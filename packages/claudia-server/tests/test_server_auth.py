@@ -54,24 +54,24 @@ def test_a_password_is_never_stored_as_it_is(users):
     assert "correct horse battery" not in repr(vars(users))
 
 
-def test_the_name_ai_belongs_to_the_assistant(users):
+def test_the_name_ai_belongs_to_the_ai(users):
     assert is_reserved("ai") and is_reserved(" AI ") and is_reserved("ａｉ")  # case, spacing, full-width letters
     with pytest.raises(ValueError, match="reserved"):
         users.add_user("plan", "AI", "whatever it is", "editor")
-    with pytest.raises(AuthRefused, match="AI assistant"):
+    with pytest.raises(AuthRefused, match="ai"):
         users.verify("plan", Credentials("ai", "anything"))
     with pytest.raises(ValueError, match="reserved"):
         Account("ai", "editor")
-    assert Account.assistant().system and Account.assistant().user == AI_USER
+    assert Account.for_ai().is_ai and Account.for_ai().user == AI_USER
 
 
-def test_the_assistants_account_carries_an_optional_allow_list():
+def test_the_account_of_the_ai_carries_an_optional_allow_list():
     """SEC-10: production always gives it an explicit, small set (``apps.MODEL_METHODS`` of the document's app).
     ``None`` (no argument) is only for tests that are not about this boundary."""
-    assert Account.assistant().allowed_methods is None
-    restricted = Account.assistant(("set_cells", "add_sheet"))
+    assert Account.for_ai().allowed_methods is None
+    restricted = Account.for_ai(("set_cells", "add_sheet"))
     assert restricted.allowed_methods == frozenset({"set_cells", "add_sheet"})
-    assert restricted.system and restricted.user == AI_USER
+    assert restricted.is_ai and restricted.user == AI_USER
 
 
 def test_accounts_are_validated():

@@ -62,7 +62,7 @@ def test_too_many_tries_are_said_in_german_and_keep_the_wait(tmp_path):
         sessions=AdminSessions(),
         settings=ServerSettings(max_documents=hub.max_documents),
         state_dir=tmp_path,
-        ai=AiRuntime(models=(ListModel,), enabled=False),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=False),
         exposed=True,
         setup_code=SetupCode.of(CODE),
     )

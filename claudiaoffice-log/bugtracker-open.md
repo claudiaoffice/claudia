@@ -27,13 +27,13 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (74)
+### Open (77)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
 | ID | Pri | Category | Title | Status | Opened | Fixed |
 |---|---|---|---|---|---|---|
-| SEC-19 | P2 | Security / Perf | Imports run on the worker pool with no memory cap; `check_package` bounds the input, not the parsed model | **new, open** |  |  |
+| SEC-19 | P1 | Security / Perf | Imports run on the worker pool with no memory cap; `check_package` bounds the input, not the parsed model | **new, open** |  |  |
 | SEC-22 | P2 | Security | Who wrote which stretch (`runs`, E9.10) is part of the content state, so a viewer still receives it: in the `blocks` method, in `text` events, in the snapshot and in her own sealed file, although D1261 says no data should be behind "show who wrote what" for a viewer | **new, open**, needs the owner's decision (mask it live and in the viewer's file, or accept it as content) |  |  |
 | SEC-24 | P2 | Security / privacy | An owner's export writes every chat message into the file, also the private ones between other people that she cannot read in the document | **new, open** (read) | 2026-11-25 |  |
 | SEC-25 | P2 | Security | Through `apply` an editor can send any command the server knows: wipe the document with `Import` (no undo), forge checkpoints, redaction and restore records, also inside a `Batch` | **new, open** (measured; widened 2026-11-25) | 2026-11-25 |  |
@@ -53,8 +53,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-91 | P2 | UX / composes / Firefox | In Firefox the down arrow from the paragraph above a new table does not put the caret in its first box (Chromium does) | **new, open** (measured on CI) | 2026-11-25 |  |
 | UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | **new, open** (measured) | 2026-11-25 |  |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
+| CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **new, open** (read) | 2026-11-25 |  |
-| CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **new, open** (measured) | 2026-11-25 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
@@ -107,6 +107,9 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-110 | P3 | Code / desktop clients | Both desktop shells cut a path longer than 4096 characters without a word; such a picture path would be saved wrong | **new, open** (read) | 2026-11-26 |  |
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
+| PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
+| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
+| CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
 
 ## Security
 
@@ -203,6 +206,40 @@ Rename to `--max-connections-per-document`, document it, and keep the server-wid
 `in-progress` sit at exactly 50 %, which the README calls "an estimate from the code, not from hope" — 50 is a
 placeholder. **Fix.** A branch that fixes a tracked item changes its row in the same commit (CONTRIBUTING rule);
 `test_backlog.py` could refuse `progress: 50` on a story without a status-evidence paragraph.
+
+### CODE-111 · The Windows and macOS menus are always in English · P2 · size 2 · open
+**Read** while building slice 6 of the menu work (branch `menus`): `clients/neutralino/src/menu.ts` builds the native
+menu from `src/generated/menu.<app>.json`, which holds the definition's English labels, and nothing in the shell page
+translates them; the page only relabels the entries whose words change (Undo …). The Linux shell translates its menus
+with gettext (`menu_xml`'s `translate`), and the web its own. So a German person sees German menus on Linux and on the
+web and English ones on Windows and macOS. **Fix:** the shell page takes the page's catalogue for the locale it was
+welcomed with, or the generator writes one listing per language (slice 8 of the menu work, I18N). **Acceptance:** a
+shell page test with the German catalogue: File ▸ Open ▸ Document… is "Datei ▸ Öffnen ▸ Dokument…".
+
+### PROC-72 · A names scenario failed once in creates on a busy machine · P3 · size 3 · open
+**Measured** once on `menus`, 2026-11-26: `tests/e2e/specs/test_names.py::test_the_way_back_stays_until_i_use_it_or_start_working`
+failed while the Linux client's GTK tests and the web unit tests ran beside the browser specs: Ben's
+`select_object` waited 30 s for `[data-testid=slide] .obj` on slide 9 and found none. It passed three times alone and
+in the next full run. Probably the slide's objects arrive late under load and the step clicks before it has waited
+for them. **Acceptance:** the step waits for the text box Ann made on slide 9 to be shown to Ben before it selects.
+
+### PROC-74 · Eight done stories have no test that must not break · P3 · size 3 · open
+**Measured** 2026-11-29 on `main` (found while closing E3.12): `uv run pytest tests/test_must_not_break.py` fails with
+"mark the test of each story's key risk (coding standards §2)" for E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2 and
+E6.1. The test is red for every branch, so a branch cannot tell its own gaps from these. **Acceptance:** for each of
+the eight stories the test of its key risk carries the `must not break` mark (or the story is listed in
+`NOT_MARKED_YET` with a reason the owner agreed), and the test is green on `main`.
+**Stopgap 2026-11-29** (to get `main`'s CI green after E3.12): the eight are listed in `NOT_MARKED_YET`, in a block of their
+own. The rule is not met for them until the owner names the test of each key risk and the mark goes on; then the
+block goes.
+
+### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
+**Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
+arguments) at `claudia_shell_gtk/files.py:39`, `claudia_shell_gtk/window.py:157` and `tests/test_files.py:28`, and
+`PLW0108` (needless lambda) at `tests/test_private_server.py:419`. `ruff format --check scripts` would reformat
+`scripts/api_surface.py`, `scripts/odf_libreoffice_check.py` and `scripts/run_test_documents.py`. None of it is from
+the CODE-108 work. **Acceptance:** both commands finish without a finding; where a positional signature is meant, the
+rule is switched off for that line with a reason.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -559,15 +596,6 @@ folder to `HKLM\Software\Claudia\Service` (writable by administrators only) and 
 trust the file only when its owner is `Administrators` or `SYSTEM`. Either changes D1622 for Windows: a new decision.
 **Acceptance:** a test where a `service.json` written by an ordinary account is not listed.
 
-### CODE-108 · A desktop window cannot connect to a server of all three apps · P2 · size 1 · open
-**Measured** (use-it run of E8.5 part 2, 2026-11-25): the connect check of both shells (`connection.ts` /
-`connection.py` `interpret`) wants `app` in `/api/docs`; a server of several apps (D430), like the computer's service
-or a demo server of all three apps, answers `"app": null, "apps": ["composes", "computes", "creates"]`, and the window
-says "That does not look like a Claudia server". So "Shared on this computer" is listed but cannot be opened in the
-apps. Older than `mac-installer` (no window connected to the service before part 2). **Proposed fix:** a server whose
-`apps` holds the window's app is reached as that app; one whose `apps` does not hold it is `wrong_app`; in both twins.
-**Acceptance:** `connection.test.ts` and `test_connection.py` with a listing of three apps.
-
 ### UX-95 · With User Account Control, an administrator is told to ask an administrator · P3 · size 2 · open
 **Read** (D1624, known limit): the Windows installer opens the service's state folder, with its setup code, only to
 `Administrators`, `SYSTEM` and the service. With User Account Control on, an administrator's apps run without the rights
@@ -685,6 +713,7 @@ which Word writes for nearly every paragraph) is counted as a `formatting` loss,
 not visible in the text. So the import over-counts what it leaves out. **Acceptance:** a docx whose only run properties
 are those of paragraph marks reports no `formatting` loss.
 
+## Found by the menu audit (2026-11-25; branch `menus`)
 ## Found in the architecture review of 2026-11-25
 
 Logged by the owner's word of 2026-11-25 (`/tmp` report "Architecture review · claudia", candidates 1, 3 and 6, and the
