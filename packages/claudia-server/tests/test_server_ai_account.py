@@ -171,9 +171,9 @@ def test_the_effective_account_is_never_stronger_than_the_asker_nor_than_the_ai(
 
 
 def test_the_effective_allow_list_is_the_intersection():
-    ai = Account.for_ai(("set_cells", "add_sheet"))
-    assert ai.acting_for("editor", ("set_cells", "resize_lines")).allowed_methods == frozenset({"set_cells"})
-    assert ai.acting_for("editor", ()).allowed_methods == frozenset()
+    restricted = Account.for_ai(("set_cells", "add_sheet"))
+    assert restricted.acting_for("editor", ("set_cells", "resize_lines")).allowed_methods == frozenset({"set_cells"})
+    assert restricted.acting_for("editor", ()).allowed_methods == frozenset()
     unrestricted = Account.for_ai()
     assert unrestricted.acting_for("editor", ("set_cells",)).allowed_methods == frozenset({"set_cells"})
     assert unrestricted.acting_for("editor", None).allowed_methods is None

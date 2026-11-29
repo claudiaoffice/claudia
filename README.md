@@ -75,8 +75,8 @@ Open https://localhost:8765/. The server makes its own certificate on first star
   --behind-proxy` (a TLS proxy in front), `--tls-cert` and `--tls-key` (your own certificate, mounted into the
   container), `--no-create`, `--no-list`, `--max-documents N`, `--shapes DIR` (creates).
 * **Health.** The image checks `/api/health` itself; `docker ps` shows `healthy` once the server is up.
-* **AI model.** The image has no language model runtime by default. For `--ai-model-dir` (computes and creates use it) build
-  with `--build-arg WITH_OPENVINO=true`, which makes the image about 270 MB larger, and mount a model folder. A
+* **AI model.** The image has no language model runtime by default. For `--ai-model-dir` (computes and creates use
+  it) build with `--build-arg WITH_OPENVINO=true`, which makes the image about 270 MB larger, and mount a model folder. A
   container has no GPU unless you pass one in, so name the device:
 
   ```

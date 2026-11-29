@@ -40,6 +40,9 @@ of D1435 is extended and no new version is made).
 one it looks in `ai-models/`), not the server's option, and it forwards the folder as `--ai-model-dir`. It has no
 `--ai-model-dir` of its own because the launcher is the place where people type the short form.
 
+**Code words, not glossary words.** `ai_factory` and `ai_runtime` name parts of the server's code, so they are not
+entered in the glossary; the glossary's word for the user is still just **ai**.
+
 **Guarded.** `packages/claudia-server/tests/test_server_ai_names.py` fails for a return of the old names: an account
 without `is_ai`, a hub without `ai_factory`, an `AdminContext` without `ai_runtime`, no `ai_factories_for`, no
 `--ai-model-dir`, a `--ai` that is accepted, and a `ServerSettings` that lost its group `ai`.

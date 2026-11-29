@@ -31,7 +31,8 @@ ENV UV_LINK_MODE=copy \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY packages packages
-# WITH_OPENVINO=true adds the language model runtime for the server's --ai-model-dir option (large; off by default).
+# WITH_OPENVINO=true adds the language model runtime for the server's --ai-model-dir option (large; off by
+# default).
 ARG WITH_OPENVINO=false
 RUN --mount=type=cache,target=/root/.cache/uv \
     set -- --locked --no-dev --no-editable --package claudia-server; \

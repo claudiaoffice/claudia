@@ -213,8 +213,8 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   the moment. The administrator can see why." and the page of the administrator says why in words (key refused, quota, no
   answer in time, unreachable); there is no silent fallback. Switching Claude off, in the settings or for the document,
   ends a running question before its next step. The health is kept in memory only.
-* **A real model (`--ai-model-dir`).** `python3 -m claudia_server --ai-model-dir MODEL_DIR --ai-device GPU` makes the ai answer with a
-  language model that runs on the server's own machine with OpenVINO GenAI (`pip install claudia-server[openvino]`;
+* **A real model (`--ai-model-dir`).** `python3 -m claudia_server --ai-model-dir MODEL_DIR --ai-device GPU` makes the
+  ai answer with a language model that runs on the server's own machine with OpenVINO GenAI (`pip install claudia-server[openvino]`;
   a model converted with `optimum-cli export openvino --model Qwen/Qwen2.5-7B-Instruct --weight-format int4 qwen-ov`, or
   one of huggingface.co/OpenVINO). The device is `GPU` (default, decision D13), `CPU`, `NPU` or `AUTO`;
   `--ai-max-tokens` (512) limits an answer and `--ai-timeout` (180 s) the time it may take. The model is loaded before

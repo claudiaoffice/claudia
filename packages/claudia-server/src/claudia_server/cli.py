@@ -567,9 +567,8 @@ def _build_ai(
         ai_runtime.desk.install(provider=LOCAL, local=runner)
     elif enabled:
         _start_saved_provider(ai_runtime, settings.ai)
-    return ai_factories_for(models, ai_runtime.desk) if enabled else dict.fromkeys(
-        (m.app for m in models), None
-    ), ai_runtime
+    factories = ai_factories_for(models, ai_runtime.desk) if enabled else dict.fromkeys((m.app for m in models), None)
+    return factories, ai_runtime
 
 
 def _start_saved_provider(ai_runtime: AiRuntime, saved: AiSettings) -> None:

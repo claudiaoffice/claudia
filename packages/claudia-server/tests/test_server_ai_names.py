@@ -10,7 +10,7 @@ import dataclasses
 import pytest
 
 from claudia_computes import WorkbookModel
-from claudia_server.admin_api import AdminContext, ai_factories_for
+from claudia_server.admin_api import AdminContext
 from claudia_server.ai import Ai
 from claudia_server.auth import Account
 from claudia_server.cli import build_parser
@@ -40,14 +40,15 @@ def test_the_admin_context_holds_the_runtime_of_the_ai():
     assert "ai_runtime" in names and "ai" not in names
 
 
-def test_the_factories_of_the_apps_are_made_by_a_function_that_says_so():
-    assert callable(ai_factories_for)
-
-
 def test_the_model_folder_is_named_by_what_it_is(tmp_path):
     parser = build_parser()
     assert parser.parse_args(["--ai-model-dir", str(tmp_path)]).ai_model_dir == str(tmp_path)
     assert parser.parse_args([]).ai_model_dir is None
+
+
+def test_the_other_options_of_the_model_keep_their_names():
+    args = build_parser().parse_args(["--ai-device", "CPU", "--ai-max-tokens", "9", "--ai-timeout", "3"])
+    assert (args.ai_device, args.ai_max_tokens, args.ai_timeout) == ("CPU", 9, 3.0)
 
 
 def test_the_old_option_is_refused_and_not_taken_for_a_longer_one(tmp_path, capsys):

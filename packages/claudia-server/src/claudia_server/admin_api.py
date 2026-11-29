@@ -64,8 +64,9 @@ JsonBody = Annotated[dict, Body()]
 
 
 def ai_factories_for(models: Iterable[type[DocumentModel]], desk: ProviderDesk) -> dict[str, Callable[[], Ai] | None]:
-    """Who answers ``@ai`` in each app, by app: whoever ``desk`` says for each question (the scripted stand-in, the
-    local model or Claude, E7.11). ``None`` for an app that has neither a stand-in nor a language-model lens."""
+    """The factory that makes the ai of each app, by app. Each ai asks ``desk`` who answers a question (the scripted
+    stand-in, the local model or Claude, E7.11). ``None`` for an app that has neither a stand-in nor a language-model
+    lens."""
     return {model.app: routed_ai_for(model, desk) for model in models}
 
 
