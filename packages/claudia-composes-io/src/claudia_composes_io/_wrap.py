@@ -22,7 +22,7 @@ from collections.abc import Mapping
 from lxml import etree
 
 from claudia_composes import DEFAULT_WRAP_GAP, MAX_WRAP_GAP, ParagraphAnchor
-from claudia_core import VisualObject, frame_changed
+from claudia_core import VisualObject, frame_changed, turned_extent
 from claudia_odf_io import NS
 from claudia_odf_io.transform import own_box, place_on, transform_of, turned_in_place
 from claudia_opc_io import EMU_PER_PIXEL
@@ -141,6 +141,37 @@ def docx_set_wrap(frame: etree._Element, anchor: ParagraphAnchor) -> None:
     after = frame.find(_wp("effectExtent"))
     after = after if after is not None else frame.find(_wp("extent"))
     frame.insert(len(frame) if after is None else list(frame).index(after) + 1, fresh)
+
+
+def docx_effect_extent(w: int, h: int, rotation: int, line_width: int = 0) -> tuple[int, int, int, int]:
+    """The ``l``, ``t``, ``r`` and ``b`` (EMU) of the ``wp:effectExtent`` of a drawing ``w`` by ``h`` EMU turned by
+    ``rotation`` degrees with a line ``line_width`` EMU wide (D1226, D1725): how far the box that holds the turned frame
+    reaches beyond the frame, and half the line, on each side, as LibreOffice writes it (so Word wraps the words round
+    the box, not round the unturned frame). Whole EMU, from :func:`~claudia_core.turned_extent` (D910), never less
+    than 0. An upright drawing has none, as claudia has always written it."""
+    if rotation % 360 == 0:
+        return 0, 0, 0, 0
+    out_w, out_h = turned_extent(w, h, rotation)
+    side = max(0, -(-(out_w - w + line_width) // 2))
+    top = max(0, -(-(out_h - h + line_width) // 2))
+    return side, top, side, top
+
+
+def docx_effect_extent_element(extent: tuple[int, int, int, int]) -> str:
+    """The ``wp:effectExtent`` of ``extent`` (:func:`docx_effect_extent`), written as XML."""
+    return '<wp:effectExtent l="{}" t="{}" r="{}" b="{}"/>'.format(*extent)
+
+
+def docx_set_effect_extent(frame: etree._Element, extent: tuple[int, int, int, int]) -> None:
+    """Make an existing ``wp:anchor`` or ``wp:inline`` say ``extent`` in its ``wp:effectExtent``, made after its
+    ``wp:extent`` when it has none (the schema orders them)."""
+    found = frame.find(_wp("effectExtent"))
+    if found is None:
+        extent_element = frame.find(_wp("extent"))
+        found = etree.Element(_wp("effectExtent"))
+        frame.insert(len(frame) if extent_element is None else list(frame).index(extent_element) + 1, found)
+    for side, value in zip(("l", "t", "r", "b"), extent, strict=True):
+        found.set(side, str(value))
 
 
 def _int(value: str | None) -> int:
@@ -313,6 +344,9 @@ class WrapStyles:
 
 __all__ = [
     "clamped",
+    "docx_effect_extent",
+    "docx_effect_extent_element",
+    "docx_set_effect_extent",
     "docx_frame_open",
     "docx_offset_of",
     "docx_position",

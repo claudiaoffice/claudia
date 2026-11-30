@@ -30,6 +30,7 @@ from claudia_core import (
     ObjectBody,
     VisualObject,
     box_body,
+    frame_changed,
 )
 from claudia_odf_io import BoxLook, LossLog, default_name, look_of, xml_safe
 from claudia_opc_io import (
@@ -54,13 +55,15 @@ from ._docx_pictures import (
     interleave,
     offset_of,
     pixels,
+    reframe,
 )
 from ._docx_styles import WORD_NAMES, WordNames
 from ._wrap import (
+    docx_effect_extent,
+    docx_effect_extent_element,
     docx_frame_open,
     docx_offset_of,
     docx_position,
-    docx_set_position,
     docx_set_wrap,
     docx_wrap_element,
     docx_wrap_of,
@@ -245,6 +248,7 @@ class BoxWriter:
         look = look_of(self.model, body)
         fill = solid(look.fill)
         line = outline(look.line, look.width)
+        line_width = look.width if look.line else 0
         preset = "rect" if body.kind == "text" else PRESET[body.shape or "rectangle"]
         box = ' txBox="1"' if body.kind == "text" else ""
         centre = "ctr" if body.kind == "shape" else "t"
@@ -254,7 +258,8 @@ class BoxWriter:
             f"{docx_frame_open(obj.anchor, number)}"
             '<wp:simplePos x="0" y="0"/>'
             f"{docx_position(obj.anchor)}"
-            f'<wp:extent cx="{width}" cy="{height}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+            f'<wp:extent cx="{width}" cy="{height}"/>'
+            f"{docx_effect_extent_element(docx_effect_extent(width, height, body.rotation, line_width))}"
             f"{docx_wrap_element(obj.anchor)}"
             f'<wp:docPr id="{number}" name="{title}" descr="{alt}">{decorative}</wp:docPr><wp:cNvGraphicFramePr/>'
             f'<a:graphic><a:graphicData uri="{_BOX_URI}"><wps:wsp><wps:cNvSpPr{box}/>'
@@ -289,27 +294,14 @@ def _same_but(before: ObjectBody, after: ObjectBody) -> bool:
 
 
 def restyle(box: FileBox, before: ObjectBody, after: ObjectBody, document: Any, names: WordNames) -> None:  # noqa: ANN401
-    """Give the drawing of ``box`` the description, the decorative mark, the size, the turn and the words of ``after``
-    (what changed from ``before``; what did not stays as the file has it)."""
+    """Give the drawing of ``box`` the description, the decorative mark and the words of ``after`` (what changed from
+    ``before``; what did not stays as the file has it). Its frame: :func:`~._docx_pictures.reframe`."""
     frame = _FRAME(box.drawing)[0]
     properties = _first(_DOC_PR(frame))
     shape = _first(_SHAPES(box.drawing))
     if (before.description, before.decorative) != (after.description, after.decorative) and properties is not None:
         properties.set("descr", "" if after.decorative else after.description)
         _mark_decorative(properties, after.decorative)
-    if (before.w, before.h) != (after.w, after.h):
-        cx, cy = str(after.w * EMU_PER_PIXEL), str(after.h * EMU_PER_PIXEL)
-        frame.find(qn("wp:extent")).set("cx", cx)
-        frame.find(qn("wp:extent")).set("cy", cy)
-        transform = _first(_TRANSFORM(shape))
-        if transform is not None and (extent := transform.find(qn("a:ext"))) is not None:
-            extent.set("cx", cx)
-            extent.set("cy", cy)
-    if before.rotation != after.rotation and (transform := _first(_TRANSFORM(shape))) is not None:
-        if after.rotation:
-            transform.set("rot", str(after.rotation * ANGLE))
-        elif "rot" in transform.attrib:
-            del transform.attrib["rot"]
     if before.paragraph != after.paragraph and after.paragraph is not None:
         _set_words(_first(_CONTENT(shape)), before.paragraph, after.paragraph, document, names)
 
@@ -398,10 +390,10 @@ class BoxEdits:
                 self.losses.add("look")
             return
         restyle(box, before.body, now.body, self.document, self.names)
+        frame = _FRAME(box.drawing)[0]
         if (now.anchor.wrap, now.anchor.gap) != (before.anchor.wrap, before.anchor.gap):
-            docx_set_wrap(_FRAME(box.drawing)[0], now.anchor)
-        if (now.anchor.dx, now.anchor.dy) != (before.anchor.dx, before.anchor.dy):
-            docx_set_position(_FRAME(box.drawing)[0], now.anchor)
+            docx_set_wrap(frame, now.anchor)
+        reframe(frame, _first(_SHAPES(box.drawing)).find(_wps("spPr")), frame_changed(before, now), now)
         if now.anchor.paragraph in self.rewritten or now.anchor != before.anchor:
             box.run.getparent().remove(box.run)
             self._route(now, box.run)

@@ -255,7 +255,8 @@ def _effect(anchor: etree._Element) -> tuple[int, int, int, int]:
 
 def _box_beyond(w: int, h: int, degrees: float, line: int = 0) -> tuple[float, float]:
     """How far the box that holds a ``w`` × ``h`` frame turned by ``degrees`` reaches beyond it, on the left and on the
-    top, with half the line (all in EMU, as a float: the test's own sum)."""
+    top, with half the line (all in EMU, as a float: the test's own sum, from the true sine; the file's whole EMU come
+    from sines to a millionth and are rounded up, so they agree to two EMU)."""
     sine, cosine = abs(math.sin(math.radians(degrees))), abs(math.cos(math.radians(degrees)))
     return (w * cosine + h * sine - w) / 2 + line / 2, (w * sine + h * cosine - h) / 2 + line / 2
 
@@ -271,7 +272,7 @@ def test_word_wraps_the_words_round_the_box_of_a_turned_drawing(how):
         data = _edited(upright, lambda model: _changed(model, "o1", rotation=45), docx_to_text, apply_edits_to_docx)
     left, top = _box_beyond(200 * EMU, 100 * EMU, 45)
     (anchor,) = _docx_drawings(data)
-    assert _effect(anchor) == pytest.approx((left, top, left, top), abs=1)
+    assert _effect(anchor) == pytest.approx((left, top, left, top), abs=2)
 
 
 def test_the_box_of_a_turned_drawing_is_what_libreoffice_writes():
@@ -281,4 +282,4 @@ def test_the_box_of_a_turned_drawing_is_what_libreoffice_writes():
     assert _box_beyond(1_143_000, 571_500, 20, 19_050) == pytest.approx((73_025, 187_960), abs=635)
     edited = _edited(original, lambda model: _changed(model, "x4", rotation=25), docx_to_text, apply_edits_to_docx)
     left, top = _box_beyond(1_143_000, 571_500, 25, 19_050)
-    assert _effect(_docx_drawings(edited)[3]) == pytest.approx((left, top, left, top), abs=1)
+    assert _effect(_docx_drawings(edited)[3]) == pytest.approx((left, top, left, top), abs=2)
