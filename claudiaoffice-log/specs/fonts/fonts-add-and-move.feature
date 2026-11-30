@@ -1,6 +1,7 @@
 # Adding a font to a document, and moving a kept font to the server (E3.13 slice k; mock-up
-# notes/mockups/fonts-9-add-font.svg; D151, D153: a name in a document is never an administrator).
-@draft
+# notes/mockups/fonts-9-add-font.svg; D151, D153: a name in a document is never an administrator; D1056–D1059).
+# CFF (.otf) files: the refusal table and the edge-case list disagree ("shown on screen only" or "accepted for the
+# screen only"); the row is out of the Examples until the owner decides (slice k report).
 Feature: I can get the real font, for my document or for my server, and the server decides who may add
 
   Background:
@@ -28,7 +29,7 @@ Feature: I can get the real font, for my document or for my server, and the serv
     When I give a wrong password
     Then I am told it did not work and nothing is added
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_add_font.py
   Scenario: A person in the document with the administrator's name has no rights because of it
     Given a person called "admin" is an editor of the document, and "admin" is also an administrator account of the server
     When that person chooses "Add to Studio server" without signing in
@@ -49,13 +50,13 @@ Feature: I can get the real font, for my document or for my server, and the serv
     Then the licence is recorded as "This server" with "Embedded in report.docx; licence not stated"
     And the document no longer keeps it, and the line says "✓ As written"
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @io:packages/claudia-server/tests/test_server_this_server_fonts_stay.py
   Scenario: A font that was moved to the server is not given to the people outside it
     Given Source Serif 4 was moved to the server as "This server"
     When the document is downloaded or exported
     Then the file neither carries nor embeds Source Serif 4
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_font_file.py
   Scenario: The people of a document get a This-server font through the document
     Given Studio Sans is on this server as "This server" and the document asks for it
     When a person with the document open looks at it
@@ -72,7 +73,6 @@ Feature: I can get the real font, for my document or for my server, and the serv
       | file               | said                                  |
       | SegoeUI-Light.ttf  | forbids being embedded                |
       | Arial.ttf          | is Arial, not Segoe UI                |
-      | SegoeUI-Black.otf  | shown on screen only                  |
 
   @extended @firefox @two-users @app:composes
   Scenario: Another editor sees the font as soon as it is added

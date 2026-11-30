@@ -531,3 +531,9 @@ Slice i (Format ▸ Style ▸ Fonts… and the notice on opening): D1051 (the no
 D1306 and supersedes D1320's Get; dismissed per person and document), D1052 (Replace… changes the first family of the
 styles that set the font, one step), D1053 ("Also keep the fonts this server has" is a step in the history), D1054
 (Use this version re-pins as a step), D1055 (Used by lists every style that resolves to a font, `StyleBook.font_usage`).
+
+Slice k (Add font… and Add to server…): D1056 (Add font… checks first; only to this document is a step of its own,
+`core.KeepFont`, whose undo leaves the font missing), D1057 (a document adds to its server only with an administrator's
+sign-in, which the server checks; shown to every editor, supersedes D1320's rule of hiding it), D1058 (a kept font
+moves to the server as This server; a pin that is not kept shows none of the document's copies), D1059 (a This-server
+font never leaves with a document, not even inside its kept original).

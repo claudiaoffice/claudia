@@ -74,6 +74,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
+from .office_export import original_may_go
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -334,6 +335,9 @@ class Context:
     offers_claude: Callable[[], bool] = field(default=lambda: False)
     # The server's fonts and the fonts this document keeps, as a ``document_fonts.DocumentFonts`` (D1042), or ``None``.
     document_fonts: Callable[[], Any] = field(default=lambda: None)
+    # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
+    # (D1057), or ``None`` for a server without its settings.
+    server_fonts: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:
@@ -1478,7 +1482,7 @@ def _download_claudia(ctx, password):
     with_history = ctx.account.role != "viewer"
     carried = None if fonts is None else fonts.to_carry(ctx.document, with_history=with_history)
     try:
-        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried)
+        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
     except ValueError as error:
         raise RequestError("command_error", message_of(error)) from error
     if data is None:

@@ -243,6 +243,7 @@ def test_undo_turns_it_off_again_and_takes_the_kept_pins_back(server):
     call(doc, fonts, "undo")
     assert call(doc, fonts, "fonts_in_document")["keep_server"]["on"] is False
     assert doc.model.font_pins.get("Inter").kept is False
+    assert row(doc, fonts, "Inter")["status"] == "as-written", "the copies the step kept are no longer what is shown"
 
 
 def test_the_checkbox_is_part_of_the_state(server):

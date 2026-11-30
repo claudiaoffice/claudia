@@ -81,6 +81,7 @@ from claudia_fonts import DEFAULT_SUBSTITUTIONS
 
 from ._version import __version__
 from .admin_api import AdminContext, admin_router
+from .admin_fonts import ServerFonts
 from .auth import Account, AuthRefused, Credentials, RecoverableDirectory, UserDirectory
 from .client_address import ClientAddress
 from .fonts import FontService, font_router
@@ -815,6 +816,9 @@ def create_app(
         app.include_router(owner_router(owner_key, LOOPBACK_CLIENTS))
     _fixed_routes(app, suite, gateway, presence, list_documents)
     if admin is not None:
+        if admin.fonts is not None:
+            for module in suite:
+                module.hub.server_fonts = ServerFonts(admin.sessions, admin.fonts)
         app.include_router(
             admin_router(
                 suite,

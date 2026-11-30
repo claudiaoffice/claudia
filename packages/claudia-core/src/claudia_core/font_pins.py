@@ -16,7 +16,7 @@ server has by then.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from .commands import Batch, Command, CommandRegistry, core_commands
@@ -199,6 +199,40 @@ class PinFonts(Command):
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> PinFonts:
         return cls(tuple(FontPin.from_data(item) for item in data["pins"]), tuple(data.get("unpin", ())))
+
+
+@core_commands.register
+@dataclass(frozen=True)
+class KeepFont(Command):
+    """Add font… ▸ Only to this document (D1056): pin a family to the files the document now keeps, as a step of its
+    own. Undone, the family stays pinned to those files, not kept (or gets back the pin it had): the document was
+    written with them and no longer keeps them, so the font is missing again, and no later step keeps it by itself."""
+
+    kind: ClassVar[str] = "core.KeepFont"
+    sender: ClassVar = "server"
+    pin: FontPin
+
+    @property
+    def label(self) -> str:
+        return "Keep a font"
+
+    @property
+    def summary(self) -> str:
+        return f"{self.pin.family}: kept in this document"
+
+    def apply(self, ctx: Context) -> Command:
+        book = _pins_of(ctx.model)
+        before = book.get(self.pin.family)
+        book.set(self.pin)
+        ctx.emit(FontPinsChanged(tuple(book.to_data())))
+        return PinFonts((before if before is not None else replace(self.pin, kept=False),))
+
+    def to_data(self) -> dict:
+        return {"pin": self.pin.to_data()}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> KeepFont:
+        return cls(FontPin.from_data(data["pin"]))
 
 
 @core_commands.register

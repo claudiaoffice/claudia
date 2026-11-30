@@ -213,3 +213,83 @@ version; the row says "another file here than the one it was written with"): tha
 The MB of the always-kept fonts in the checkbox text. Add font… and Add to server… (slice k; room left in the row).
 Firefox (not installed here), the desktop clients' windows (no display), Ctrl+Shift+F / Cmd+Shift+F against Firefox,
 WebKitGTK, WebView2 and WKWebView shortcuts (not checked: see the questions).
+
+## Slice k: Add font… and Add to server… (D1056–D1059)
+
+**What.** On a *missing* or *stand-in* line of Fonts…, editors and owners get **Add font…**: the chosen files are
+checked first, one line each (family, style, outlines, size, whether the document may keep it, a refusal in words,
+`other-family` included: "is Arial, not Segoe UI" with the way on, Replace…), and nothing changes. Then *Only to this
+document* (kept through `DocumentFonts.keep`, pinned kept, one step "Segoe UI: kept in this document", undone the font
+is missing again) or *Add to <server>* (the administrator's sign-in is asked in the dialog when this tab has none; the
+server checks the token; the fonts become a *This server* collection named after the family; the document pins the
+server's files, one step "Segoe UI was added to <server>" by the person). On a *kept* line, **Add to server…** moves
+the document's files to the server with the licence in words "Embedded in report.docx; licence not stated" (or "Added
+to the document “report”; …" for one a person added), and the document no longer keeps them. A *This server* font,
+a moved one included, never leaves with a download or an export, not even inside the kept original (D1059).
+
+**Where.**
+
+* Core: `claudia_core.KeepFont` (`core.KeepFont`, sender server): its undo leaves the family pinned not kept.
+* Server: `document_fonts.py`: `DocumentFonts.check` (holds checked files a while, by hash, at most 24 MB),
+  `keep_step`, `to_server`, `on_server_step`, `_here` (a family pinned not kept counts none of the document's copies,
+  D1058), `_stays_here` / `carries_what_stays_here` (D1059; `_carried_hashes` and `_may_go` exclude This-server
+  files); methods `check_font_file`, `add_font`, `add_font_to_server` (all three apps, editors and owners), the kind
+  `font` (base64); `fonts_in_document` rows have `came_with`. `admin_fonts.ServerFonts` (token check, the settings'
+  `add_collection`, one change of the catalogue at a time from a route or a document: the lock is now a thread lock);
+  `create_app` sets it on every hub (`Hub.server_fonts` → `HostedDocument` → `Context.server_fonts`).
+  `office_export.original_may_go` and the not-patched branch of `_patched_or_fresh`; `download_claudia` passes
+  `original=` to `SealedCopyDirectory.sealed_copy` (`SealedDocuments`, `claudia_document_file.sealed_copy`).
+* Web: `lib/add-font.ts` (pure: the check's words, what goes where, the default place, which page may sign in, the
+  licence note), `fonts-in-document.ts` (`rowActions`: `add-font`, `add-to-server`; `came_with`), `BaseSession`
+  (`checkFontFile`, `addFont`, `addFontToServer`), `AddFontDialog.vue`, `MoveFontDialog.vue`, `AdminSignIn.vue` (the
+  sign-in of `useAdminSession`, D153), `FontsDialog.vue` (the buttons). `shell-bridge.toBase64` is exported.
+* Desktop clients: no code changed. They show the web app; the file is chosen with `chooseLocalFile` (D501), which in
+  the Linux and the Windows/macOS clients asks the shell's own Open dialog (one file at a time, `.ttf`/`.otf`), and in
+  a browser opens the file input (several at once). The sign-in uses the page's own origin, which in the clients is the
+  server's.
+* I18N: 38 new strings with German in `po/de.po`; the `.mo` catalogs of the Linux client and the server compiled.
+
+**Tests.** Seam 1: `packages/claudia-server/tests/test_server_add_font.py` (the check, refusals incl. other family and
+document full, viewers, only to this document with undo/redo and no re-keeping by a later step, all or nothing, a
+file not checked or checked for another family, not for a font that is here; to the server with a sign-in, the
+history naming the person; refused without a valid token whatever is sent (empty, "admin", made up, ended), viewer
+refused first, a server without settings; the move with its licence record, undo; only a kept font moves; `came_with`)
+and one assertion added to `test_server_fonts_dialog.py` (an undone keep-the-server's-fonts reads *As written*: red
+before, the bug of D1058). Seams 2 and 3: `test_server_this_server_fonts_stay.py` (a moved font leaves with no download
+— neither as a kept font nor inside the kept docx/odt — no Word or ODF export, no Claudia export; the not-patched
+reason; undoing the move does not let it leave either) and `claudia-document-file` `test_a_copy_can_leave_the_original_out`.
+Seam 4: `web/tests/add-font.test.ts`, `fonts-in-document.test.ts` (row actions), `slide-session.test.ts` (the
+session's calls; an `unauthorized` answer goes to the dialog, not to a notice). E2E (Chromium):
+`tests/e2e/specs/test_fonts_add_and_move.py` binds the four @core scenarios of `fonts-add-and-move.feature` and the
+@extended refusal examples and "another editor sees it without reloading"; `test_fonts_kept_in_the_document.py` binds
+the @core "A font the server lacks is kept in the document". The shared world of the font scenarios moved to
+`tests/e2e/specs/fonts_world.py`. `@draft` is off `fonts-add-and-move.feature`; its scenarios checked by server tests
+carry `@unit:`/`@io:`.
+
+**Assumptions** (listed for the owner):
+
+* The check refuses for both places alike, except *document full*: such a file may still go to the server. A font
+  whose maker allows preview and print only is not offered to the server either (as the mock-up's words say).
+* The collection a document adds to the server is named after the family (a second one gets a folder of its own); it
+  is added by the administrator who signed in; Add font… ▸ server records the licence "Added to the document
+  “report”; licence not stated", in the language of the person's page.
+* The server's name in the history line is the one the page shows (`friendlyLabel`: the bookmark's label, else the
+  address). A server nobody named is labelled after its first administrator ("root's server", server-bookmarks.ts), so
+  that name can appear in the line; the step itself never names the administrator account.
+* A page signs in only to its own server (the sign-in is kept per tab and origin, D153). For a document opened on
+  another server (Open dialog, a bookmarked server), *Add to <server>* is shown but cannot be chosen, with the reason.
+* Checked files are held by the server for the open document, by hash, the oldest dropped past 24 MB; a file no
+  longer held is refused with "choose it again".
+* Undoing a move pins the document's copy kept again; the server keeps its collection. While the font is on the server
+  as *This server*, the document's copy does not leave with it either.
+* The licence text in Add to server… can be edited before it is sent (the mock shows a field).
+
+**Technical debt.** A document's add to the server writes the collection and reads the catalogue again inside the
+request, on the server's event loop (the settings' route does it in a thread); with the shipped set that is about
+50 ms, with hundreds of fonts it would hold every document's requests for longer.
+
+**Not built / could not be run.** The @extended "A font that came with the file is moved to the server from its line"
+is not automated (it needs a Word file carrying a font in the browser test; the server side is in
+`test_server_this_server_fonts_stay.py`, the words in `add-font.test.ts`). The size the document's downloads shrink by
+in Add to server…'s sentence (rows carry no file sizes). CFF fonts: unchanged, no test, the Examples row taken out
+(owner's question). Firefox (not installed here), the desktop clients' windows and their Open dialogs (no display).

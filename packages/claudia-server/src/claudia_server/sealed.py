@@ -558,18 +558,18 @@ class SealedDocuments:
         return True
 
     def sealed_copy(
-        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None, original: bool = True
     ) -> bytes | None:
         """The document as a sealed file for ``name`` to keep (D110; see ``claudia_document_file.sealed_copy`` for what
         each role gets). An open document is packed first, so the file holds what has been said so far, and has a
         fresh snapshot for a viewer's copy. ``fonts`` names the kept fonts the copy carries (``None``: all of them,
-        D1044). ``None`` for a wrong name or password."""
+        D1044); without ``original`` it leaves out the kept original (D1059). ``None`` for a wrong name or password."""
         with self._lock:
             held = self._open.get(doc_id)
         if held is not None:
             self._pack(doc_id, held)
         try:
-            return sealed_copy(self._file(doc_id), name, password, fonts=fonts)
+            return sealed_copy(self._file(doc_id), name, password, fonts=fonts, original=original)
         except (DocumentFileError, OSError) as error:
             raise ValueError(f"the document cannot be copied: {error}") from error
 

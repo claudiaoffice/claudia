@@ -10,7 +10,9 @@ travel back as base64 text, the mirror image of ``images.py``'s decode. This mod
 knowledge, exactly as ``images.py`` does not.
 
 An OpenDocument or Word file also carries the fonts the document keeps that its styles ask for, where the font's
-maker allows it (E3.13 slice j, D1048); an Excel or PowerPoint file carries none (not built)."""
+maker allows it (E3.13 slice j, D1048); an Excel or PowerPoint file carries none (not built). A kept original that
+carries a font that may only stay on this server is not patched but written anew, and stays out of a download
+(D1059)."""
 
 from __future__ import annotations
 
@@ -21,8 +23,8 @@ from collections.abc import Callable, Iterable
 from typing import cast
 
 from claudia_core import CommandLog, DocumentModel, Import
-from claudia_odf_io import DocumentInfo, Loss, LossLog, with_odf_fonts
-from claudia_opc_io import EmbeddedFont, with_docx_fonts
+from claudia_odf_io import DocumentInfo, Loss, LossLog, odf_fonts, with_odf_fonts
+from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
 
 log = logging.getLogger("claudia_server")
 
@@ -43,6 +45,31 @@ _WITH_FONTS: dict[str, Callable[[bytes, list[EmbeddedFont]], bytes]] = {
     "odp": with_odf_fonts,
     "docx": with_docx_fonts,
 }
+
+
+#: How the fonts a file of each format carries are read (E3.13 slice j).
+_FONTS_OF: dict[str, Callable[[bytes], Iterable[EmbeddedFont]]] = {
+    "odt": odf_fonts,
+    "ods": odf_fonts,
+    "odp": odf_fonts,
+    "docx": docx_fonts,
+}
+
+
+def _stays_here(ctx, fmt: str, original: bytes) -> bool:  # noqa: ANN001 - protocol.Context
+    """Whether ``original``, a file of ``fmt``, carries a font that may only stay on this server (D1059)."""
+    fonts, read = ctx.document_fonts(), _FONTS_OF.get(fmt)
+    return fonts is not None and read is not None and fonts.carries_what_stays_here(f.data for f in read(original))
+
+
+def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
+    """Whether the kept original of an imported document may leave with a copy of it: not when it carries a font that
+    may only stay on this server, one moved there from it, say (D1058, D1059)."""
+    imported = import_of(ctx.document.log, ctx.document.branch)
+    if imported is None or not imported.kept:
+        return True
+    original = ctx.original()
+    return original is None or not _stays_here(ctx, imported.fmt, original)
 
 
 def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
@@ -127,6 +154,8 @@ def _patched_or_fresh[M: DocumentModel](
     if original is None or hashlib.sha256(original).hexdigest() != imported.sha256:
         log.warning("the kept original of %s is missing or not the imported file", ctx.doc_id)
         return _noted(fresh(), "the kept file is missing")
+    if _stays_here(ctx, fmt, original):
+        return _noted(fresh(), "the kept file carries a font that may only stay on this server")
     try:
         baseline, current, found = model_cls.restore(imported.state), cast(M, ctx.document.model), LossLog()
         data = patch(original, baseline, current, found)

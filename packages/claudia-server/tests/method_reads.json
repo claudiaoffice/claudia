@@ -1,6 +1,8 @@
 {
  "accept_owner": "content",
  "accept_suggestion": "content",
+ "add_font": "content",
+ "add_font_to_server": "content",
  "add_image": "content",
  "add_object": "content",
  "add_paragraph_after": "content",
@@ -33,6 +35,7 @@
  "chat": "content",
  "chat_log": "chat",
  "check_css": "content",
+ "check_font_file": "content",
  "checkpoints": "history",
  "clear_cell_style": "content",
  "contents": "content",

@@ -333,7 +333,7 @@
   "class": [
    "object"
   ],
-  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>)",
+  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>, server_fonts: 'Callable[[], ServerFonts | None]' = <function HostedDocument.<lambda>>)",
   "methods": {
    "ai_mode_of": "(self, user: 'str') -> 'str | None'",
    "answering": "(self) -> 'dict | None'",
@@ -665,7 +665,7 @@
    "release": "(self, doc_id: 'str') -> 'None'",
    "remove_person": "(self, doc_id: 'str', name: 'str') -> 'Account'",
    "remove_user": "(self, doc_id: 'str', name: 'str') -> 'None'",
-   "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None) -> 'bytes | None'",
+   "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None, original: 'bool' = True) -> 'bytes | None'",
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",

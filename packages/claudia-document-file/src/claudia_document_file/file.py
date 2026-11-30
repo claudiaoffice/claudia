@@ -435,7 +435,9 @@ def warm(path: Path, name: str, password: str) -> None:
     warm_login_material(password, name, manifest.salt, manifest.kdf)
 
 
-def sealed_copy(path: Path, name: str, password: str, *, fonts: Collection[str] | None = None) -> bytes | None:
+def sealed_copy(
+    path: Path, name: str, password: str, *, fonts: Collection[str] | None = None, original: bool = True
+) -> bytes | None:
     """The document as a file for one person to keep (D110, D1270): the bytes of a complete, still sealed document.
 
     An owner gets the whole file. Anybody else gets the file with **only their own key slot** (and only their own
@@ -448,7 +450,8 @@ def sealed_copy(path: Path, name: str, password: str, *, fonts: Collection[str] 
     is in the blocks; a journal that has not been folded in yet is not part of it, so an open document is packed first.
 
     ``fonts`` names, by hash, the kept fonts the copy carries (D1044): the server leaves out the ones nobody asks for
-    any more. ``None`` carries all of them.
+    any more. ``None`` carries all of them. Without ``original`` the copy leaves out the kept original of an imported
+    document (D439): the server's call, for a file that carries a font that may only stay on the server (D1059).
     """
     entries = _read_entries(path)
     manifest = _manifest_of(entries, path)
@@ -474,6 +477,8 @@ def sealed_copy(path: Path, name: str, password: str, *, fonts: Collection[str] 
         }
     if fonts is not None:
         others = {n: data for n, data in others.items() if not _FONT_NAME.fullmatch(n) or n[len(_FONTS) :] in fonts}
+    if not original:
+        others.pop(_ORIGINAL, None)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         _fill_zip(archive, manifest, kept, entries["people.bin"], others)

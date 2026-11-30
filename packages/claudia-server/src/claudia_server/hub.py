@@ -72,6 +72,7 @@ from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, WorkerPool
 if TYPE_CHECKING:
     from claudia_core import ContainerDefinition
 
+    from .admin_fonts import ServerFonts
     from .ai import Ai
     from .containers import RenderDesk
 
@@ -368,6 +369,7 @@ class Connection:
                 hosted.answering,
                 hosted.offers_claude,
                 hosted.document_fonts,
+                hosted.server_fonts,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -428,8 +430,10 @@ class HostedDocument:
         font_catalogue: Callable[[], Any] = lambda: None,
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
         keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
+        server_fonts: Callable[[], ServerFonts | None] = lambda: None,
     ):
         self.id = doc_id
+        self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
         self.document = document
         # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
@@ -774,6 +778,8 @@ class Hub:
         font_catalogue: Callable[[], Any] = lambda: None,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
+        # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
+        self.server_fonts: ServerFonts | None = None
         self.provider = provider
         self.renderings = renderings  # what makes containers (D395); ``None``: this server makes none
         self.methods = methods
@@ -993,6 +999,7 @@ class Hub:
                 font_catalogue=self.font_catalogue,
                 kept_fonts=lambda: self.kept_fonts(doc_id),
                 keep_fonts=lambda files: self.keep_fonts(doc_id, files),
+                server_fonts=lambda: self.server_fonts,
             )
             if self.ai_factory is not None:
                 self.ai_factory().attach(hosted)

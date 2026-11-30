@@ -441,7 +441,7 @@
   "function": "(public: bytes, plaintext: bytes, aad: bytes) -> bytes"
  },
  "sealed_copy": {
-  "function": "(path: pathlib.Path, name: str, password: str, *, fonts: collections.abc.Collection[str] | None = None) -> bytes | None"
+  "function": "(path: pathlib.Path, name: str, password: str, *, fonts: collections.abc.Collection[str] | None = None, original: bool = True) -> bytes | None"
  },
  "set_details": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], description: str, tags: collections.abc.Sequence[str]) -> None"
