@@ -238,9 +238,11 @@
 <text x="758.3" y="855.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Wrap text ▸ Around the object</text>
 <circle cx="1144.0" cy="698.0" r="9.5" fill="#5b4bc4"/>
 <text x="1144.0" y="702.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
-<text x="656.0" y="912.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The group is one floating object (the dot marks the paragraph it hangs from): its own wrap (round its whole box, as D1226 does for a turned object),</text>
-<text x="656.0" y="927.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one anchor, one place among the floating objects. A table in the text is in the flow and cannot be</text>
-<text x="656.0" y="942.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">grouped. Ctrl+click takes a group that lies behind the text (D1063).</text>
+<text x="656.0" y="912.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The group is one floating object; the dot marks the paragraph it hangs</text>
+<text x="656.0" y="927.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">from. It has its own wrap, round its whole box as D1226 does for a</text>
+<text x="656.0" y="942.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">turned object, one anchor and one place among the floating objects.</text>
+<text x="656.0" y="957.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A table in the text is in the flow and cannot be grouped. Ctrl+click</text>
+<text x="656.0" y="972.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">takes a group that lies behind the text (D1063).</text>
 <rect x="1236.0" y="612.0" width="5.0" height="330.0" rx="2" fill="#1f1a33"/>
 <text x="1252.0" y="630.0" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">The same in all three apps</text>
 <text x="1252.0" y="654.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Format ▸ Arrange ▸ four entries, Group,</text>
