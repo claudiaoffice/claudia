@@ -1,6 +1,6 @@
 # Rotation, the rest: drawn and printed alike (E10.31), and through the office files (E10.32)
 
-**Status:** proposal of 2026-11-30, for the owner's review. Built on `backlog` at `4ccd13a` (`main` at `b49fe65`).
+**Status:** agreed with the owner 2026-11-30 (answers at the end). Built on `backlog` at `4ccd13a` (`main` at `b49fe65`).
 Scenarios: `specs/objects/turning-drawn.feature`, `specs/objects/turning-files.feature` (approved 2026-11-30).
 Two workstreams, two branches, two agents; they touch disjoint files (the one shared file is `claudia_core/turning.py`,
 see "Where the two meet").
@@ -242,7 +242,7 @@ classDiagram
 - **A, B and `main`:** each branch merges the latest `main` before delivery; whichever is accepted second merges the
   first.
 
-## Questions for the owner (each with my proposal)
+## Questions for the owner (each with my proposal) and the answers
 
 1. **Where the wire's `ref` is read** (CODE-115, CODE-117): in the layout library, by kind (`drawnOf`), with
    `containers` in each document. *Proposed: yes, in the layout.*
@@ -263,3 +263,7 @@ classDiagram
    - a stale docstring of composes' `objects` method.
 
    *Proposed: A fixes the translation (the new note needs it); the other two are logged (size 3).*
+
+**Answers (owner, 2026-11-30).** 1–7: yes, as proposed. 8: the print preview is frozen on purpose: what another person
+changes after it was opened is not shown, so that is no bug and not logged. A translates the note reasons; the
+docstring is CODE-128.
