@@ -204,8 +204,8 @@ fonts-imported-with-the-document (the last tagged `@io:` with the slice j test).
 * The Replace… list comes from `GET /api/fonts` (fonts that may go anywhere, and This-server fonts for the server's
   own people) plus the document's kept fonts; "same widths" is said only of a stand-in's own family.
 * History lines are English, like every other history summary.
-* The E2E world: the report is imported from a generated .docx; the importer drops the file's own styles (CODE-111
-  in the report), so the step adds the Footer style through the document's connection; Liberation Serif is made
+* The E2E world: the report is imported from a generated .docx; the importer drops the file's own styles (CODE-129
+  in the bug tracker), so the step adds the Footer style through the document's connection; Liberation Serif is made
   *another version* by an administrator adding a newer file after the import.
 
 **Not built / could not be run.** The versions in "2.1.5 here; written with 2.1.3" (a pin does not record a file's
@@ -361,3 +361,55 @@ A code review of the branch found the items below; each was fixed test-first whe
 
 **Could not be run here.** Firefox (not installed), the desktop clients' windows (no display); Replace… against a
 real second server with CORS (the pure part is tested).
+
+## The owner's answers of 2026-11-30 (after the review)
+
+**Menu scenario.** `fonts-in-this-document.feature` says only "the Style menu offers Fonts… with Ctrl+Shift+F" for
+each role; the step of `test_fonts_in_this_document.py` checks just that (the viewer question of slice i is gone with
+the other entries).
+
+**D1306 superseded in part** by D1051, D1056 and D1057 (its one-click offer to get a missing font); it stays `current`,
+with a note in both directions. The decision log's README now says how a partial supersession is written (the practice
+of D90 and D306: `superseded-by` names whole replacements only, which `tests/test_decision_log.py` checks).
+
+**CFF fonts are accepted** (D1056's notes). Today's behaviour already accepted them everywhere (the check, the one
+door, the server's catalogue) and print already laid such a family out in a stand-in (`FontResolver` passes CFF files
+over, `FontSet.add` refuses them). New: `fonts_in_document` rows say `screen_only` (the files the family is shown with
+are all CFF; a TrueType file beside them prints the family), Fonts… shows "shown on screen; printed in a stand-in until
+Claudia can print this kind of font" under such a line (`printNote`), and Add font…'s check says the same under an
+accepted CFF file (`checkVerdict`'s `why`). `claudia_fonts.testing.make_font(..., cff=True)` writes CFF outlines.
+Tests: `test_server_add_font.py` (seam 1: accepted, kept, `screen_only`; a family with a TrueType file; a missing
+font), `add-font.test.ts`, `fonts-in-document.test.ts`, `print-assets.test.ts` (a CFF-only family is printed in a
+stand-in: characterises today's behaviour, green from the start), E2E "A font with CFF outlines (.otf) may be kept…"
+(`fonts-add-and-move.feature`, @extended). `EDGE-CASES.md` row 4 records the decision. Server settings ▸ Fonts keeps
+its own, older note for CFF ("Shown on screen; print and PDF cannot use its outlines yet and use a stand-in.").
+
+**The server's name in history lines (D1060).** Before: the page sent the name it gives the server (`friendlyLabel`),
+which for a server nobody named is "<first administrator>'s server" (`defaultLabel`, D168), so an account's name could
+reach a document's history. Now the server keeps a name of its own (`ServerSettings.name`, `PUT
+/api/admin/settings/name`, at most 80 characters, one line, blank takes it away), `ServerFonts.name()` gives it or
+"this server", and `add_font_to_server` takes no `server` parameter any more (a page that sends one is refused,
+`bad_request`). The ask: while the server has no name, `AdminShell.vue` shows a notice above every settings page
+(`lib/server-name.ts`'s `nameNotice`) with "Name this server…", which opens Access & documents, where the new "Name of
+this server" field is (`AdminAccessDocuments.vue`, which tells `AdminApp.vue` when it changed). Other uses of the
+derived label stay as D168 has them (display only, never written into a document): the TopBar indicator, the Open
+dialog's sidebar, the settings sidebar, and in Fonts… the line under the title, "Fonts on <server>…", Replace…, and
+"Add to <server>" / the sign-in sentences of Add font… and Add to server…. Tests: `test_server_add_font.py` (seam 1:
+named, unnamed → "this server", a name sent by the page refused), `test_server_admin_api.py` (the route: set, trimmed,
+refused, needs a sign-in, kept on disk, cleared), `server-name.test.ts` (the notice's words, the call), E2E "A server
+nobody named is "this server" in the history, and Server settings asks to name it" (@extended); the @core history
+scenario now names the server "Studio server" in its Background through the settings route and checks the literal line.
+
+**Bugs logged:** CODE-129 (docx import drops the file's own paragraph styles, so their fonts never reach Fonts…; the
+reference "CODE-111" in slice i's assumptions was a proposed id and now says CODE-129) and CODE-130 (slice k's
+technical debt above: the catalogue reload of Add to server… on the request path).
+
+**Assumptions** (listed for the owner):
+
+* The ask stays on every settings page until the server is named; there is no "Not now" (one quiet line).
+* The name field is on Access & documents, applied at once with Save (like adding an administrator), not through the
+  page's Cancel/Apply footer, which governs the document cap.
+* The pages' label of the server does not use its new name yet (D168 unchanged, as asked).
+* German history lines are not made: the line stays English ("this server"), as every history summary is.
+
+**Could not be run here.** Firefox (not installed), the desktop clients' windows (no display).
