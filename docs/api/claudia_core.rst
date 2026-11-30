@@ -467,7 +467,7 @@ asks for a family pins it, inside that same step; a kept font's bytes are in the
 .. autoclass:: claudia_core.FontPin
 .. autoclass:: claudia_core.FontPins
 .. autoclass:: claudia_core.FontPinsChanged
-.. autodata:: claudia_core.FontPinner
+.. autoclass:: claudia_core.FontPinner
 .. autoclass:: claudia_core.PinFonts
 .. autoclass:: claudia_core.KeepFont
 .. autoclass:: claudia_core.KeepServerFonts

@@ -33,13 +33,13 @@ MAX_KEPT_FONTS_BYTES = 24 * 1024 * 1024
 
 
 class FontPinner(Protocol):
-    """What the server gives a document for the families it asks for: a pin for each family it has files for."""
+    """What the server gives a document for the families it asks for, a pin for each family it has files for."""
 
     def pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
         """The pins of ``families``: the document's own files where it keeps them, else the server's."""
 
     def kept_pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
-        """The same, the document keeping the server's files too (:attr:`FontPins.keep_server`, D1053)."""
+        """The same, the document keeping the server's files too (``FontPins.keep_server``, D1053)."""
 
 
 @dataclass(frozen=True)

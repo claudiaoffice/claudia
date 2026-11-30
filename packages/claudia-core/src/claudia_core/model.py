@@ -115,7 +115,7 @@ class DocumentModel(ABC):
     # -- the font files it was written with (D1042) -------------------------------
     @property
     def font_pins(self) -> FontPins:
-        """The files each font the styles ask for was written with: none until a step pins one (D1043). Every model
+        """The files each font the styles ask for was written with, none until a step pins one (D1043). Every model
         has them; an app that has styles writes them in its state with :meth:`FontPins.state` and reads them back in
         ``restore`` with :meth:`FontPins.from_state` (each model's state is its own, so the base cannot)."""
         return vars(self).setdefault("_font_pins", FontPins())

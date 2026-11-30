@@ -224,6 +224,8 @@ The server's fonts and a document's kept fonts, for one open document (E3.13, D1
 .. autoclass:: claudia_server.document_fonts.DocumentFonts
 .. autoclass:: claudia_server.document_fonts.FontStatus
 .. autoclass:: claudia_server.document_fonts.Problem
+.. autoclass:: claudia_server.document_fonts.fonts.FoundFile
+.. autoclass:: claudia_server.document_fonts.adding.ToServer
 .. autoclass:: claudia_server.ServerSettings
 .. autoclass:: claudia_server.AiSettings
 .. autoclass:: claudia_server.SecuritySettings
