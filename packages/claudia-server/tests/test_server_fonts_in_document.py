@@ -171,3 +171,14 @@ def test_a_server_that_cannot_say_what_it_has_checks_nothing(server):
     doc = Document(TextModel(), store=MemoryStore())
     ctx = Context(doc, ANN, Limits())
     assert composes_methods.dispatch(ctx, "fonts_in_document", {})["checked"] is False
+
+
+def test_a_server_that_stops_saying_what_it_has_while_it_answers_lists_the_fonts_as_missing(server):
+    """The catalogue may go away between two looks (an administrator's change, a reload that fails): a missing font is
+    then drawn in nothing the server could name, and the answer still comes."""
+    doc, fonts = server.open(TextModel())
+    use(doc, fonts, "Segoe UI")
+    answers = iter([server.catalogue])
+    gone = DocumentFonts(lambda: next(answers, None), lambda: server.kept)
+    segoe = row(doc, gone, "Segoe UI")
+    assert (segoe["status"], segoe["stand_in"]) == ("missing", None)

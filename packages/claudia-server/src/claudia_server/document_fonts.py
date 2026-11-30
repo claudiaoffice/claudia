@@ -313,6 +313,8 @@ class DocumentFonts:
         """The font a missing font is drawn in: the next family of the style's list that is here, or the font its
         generic family is shown with (D1045's stand-ins have the same widths; this one has not)."""
         catalogue = self._catalogue()
+        if catalogue is None:
+            return None
         here = (font for font in fall_backs(book.get(style).css["font-family"]) if catalogue.fonts_of(font))
         return next(here, None)
 
