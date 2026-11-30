@@ -1077,8 +1077,9 @@ class Hub:
         """A sync of the document's journal failed (D2013): the windows are told and closed, and the document is evicted
         without packing, because in memory it is ahead of its disk. The next open rebuilds it from file and journal."""
         hosted.not_saved()
-        if self._documents.get(doc_id) is hosted:
-            del self._documents[doc_id]
+        if self._documents.get(doc_id) is not hosted:
+            return  # it was let go of already (its release met the failure); what is open now is another one
+        del self._documents[doc_id]
         try:
             self.provider.release(doc_id)  # its barrier finds the failed queue and packs nothing
         except NotSaved:

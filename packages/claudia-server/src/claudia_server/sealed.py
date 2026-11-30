@@ -156,7 +156,8 @@ class SealedStore(JournalStore):
         self.unpacked += 1
 
     def write_synced(self, frames: Sequence[bytes]) -> None:
-        """As ``JournalSink.write_synced``, with the writer of the journal on disk now (a barrier may have swapped it)."""
+        """As ``JournalSink.write_synced``, with the writer of the journal as it is now (a barrier may have swapped
+        it)."""
         self.writer.write_synced(frames)
 
     def drop_unsynced(self) -> None:

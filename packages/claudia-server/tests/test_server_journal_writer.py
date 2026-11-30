@@ -19,13 +19,13 @@ from test_server_app import Peer
 
 from claudia_core.testing import Insert, ListModel
 from claudia_document_file import KdfParams
-from claudia_server.app import create_app
 from claudia_server import sealed as sealed_module
 from claudia_server.ai import Ai
+from claudia_server.app import create_app
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
-from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS
+from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, journal_threads
 from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
@@ -137,7 +137,7 @@ def test_a_slow_disk_under_one_document_does_not_hold_up_another(tmp_path, monke
     asyncio.run(scenario())
 
 
-# --- 2., 3. the gate ---------------------------------------------------------------------------------------------------
+# --- 2., 3. the gate --------------------------------------------------------------------------------------------------
 
 
 def test_the_authors_answer_waits_for_the_sync(tmp_path, latch):
@@ -176,7 +176,7 @@ def test_the_others_hear_of_an_edit_after_its_sync_in_order_and_presence_at_once
     asyncio.run(scenario())
 
 
-# --- 4. one sync per batch ---------------------------------------------------------------------------------------------
+# --- 4. one sync per batch --------------------------------------------------------------------------------------------
 
 
 def test_edits_queued_during_one_sync_are_written_with_the_next_one(tmp_path, latch):
@@ -198,7 +198,7 @@ def test_edits_queued_during_one_sync_are_written_with_the_next_one(tmp_path, la
     asyncio.run(scenario())
 
 
-# --- 5. reads and the welcome wait for what they show ------------------------------------------------------------------
+# --- 5. reads and the welcome wait for what they show -----------------------------------------------------------------
 
 
 def test_a_read_waits_for_the_edit_before_it_and_does_not_wait_without_one(tmp_path, latch):
@@ -243,18 +243,18 @@ def test_a_window_that_opens_while_an_edit_is_not_on_disk_is_welcomed_after_it(t
                 peer.close()
 
 
-# --- 6. a removed person is still told ---------------------------------------------------------------------------------
+# --- 6. a removed person is still told --------------------------------------------------------------------------------
 
 CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
 OWNER, OWNER_PW = "Annabelle", "Correct-Horse-9"
 EDITOR, EDITOR_PW = "Bertram", "Battery-Staple-7"
 
 
-async def sealed_world(tmp_path, **options):
+async def sealed_world(tmp_path, idle_unload=120.0, **options):
     """A hub over a sealed store with one document, its owner and an editor."""
     store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP, **options)
     store.add_user("plan", OWNER, OWNER_PW, "owner")
-    hub = Hub(store, directory=store)
+    hub = Hub(store, directory=store, idle_unload=idle_unload)
     hosted = await hub.open("plan", create=True)
     store.add_user("plan", EDITOR, EDITOR_PW, "editor")
     return store, hub, hosted
@@ -279,7 +279,7 @@ def test_a_person_removed_while_an_edit_waits_for_its_sync_is_still_told(tmp_pat
     asyncio.run(scenario())
 
 
-# --- 7. a failed sync ----------------------------------------------------------------------------------------------------
+# --- 7. a failed sync -------------------------------------------------------------------------------------------------
 
 
 class FailsOnce:
@@ -343,7 +343,7 @@ def test_the_ai_does_not_fall_over_when_what_it_says_cannot_be_saved(tmp_path, m
     asyncio.run(scenario())
 
 
-# --- 8. the bound ------------------------------------------------------------------------------------------------------
+# --- 8. the bound -----------------------------------------------------------------------------------------------------
 
 
 def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_only_in_its_document(tmp_path, latch):
@@ -387,7 +387,7 @@ def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
     asyncio.run(scenario())
 
 
-# --- 9. barriers -------------------------------------------------------------------------------------------------------
+# --- 9. barriers ------------------------------------------------------------------------------------------------------
 
 
 def seen(document):
@@ -515,7 +515,7 @@ def test_a_document_whose_only_edit_still_waits_for_its_sync_is_not_taken_for_em
     assert (tmp_path / "docs" / "plan.claudia").exists()
 
 
-# --- 10. shutdown --------------------------------------------------------------------------------------------------------
+# --- 10. shutdown -----------------------------------------------------------------------------------------------------
 
 
 def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, monkeypatch):
@@ -549,7 +549,7 @@ def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, m
     assert {name: seen(provider.open(name)) for name in expected} == expected
 
 
-# --- 11. inline mode ---------------------------------------------------------------------------------------------------
+# --- 11. inline mode --------------------------------------------------------------------------------------------------
 # The existing synchronous tests of the server are its proof. What they do not reach: a failed write, inline.
 
 
@@ -586,3 +586,35 @@ def test_without_a_loop_a_failed_write_raises_the_change_did_not_happen_and_the_
     again = reopen()
     assert seen(again) == seen(document)
     assert again.chat == [], "written but not synced, it would come back after a restart"
+
+
+def test_a_record_queued_after_the_pool_stopped_is_written_where_it_was_made(tmp_path):
+    """A window still open while the server stops may send one more edit: the stopped pool cannot take it, so it is
+    written at once, and nothing is left waiting for a batch that never runs."""
+
+    async def scenario():
+        stopped = journal_threads()
+        stopped.shutdown()
+        document = FileProvider(tmp_path, ListModel).create("plan")
+        document.store.queue.write_with(stopped)
+        document.execute(Insert(0, 1), author=OWNER)
+        document.store.queue.drain()
+        return seen(document)
+
+    expected = asyncio.run(scenario())
+    assert seen(FileProvider(tmp_path, ListModel).open("plan")) == expected
+
+
+def test_a_failure_heard_after_the_document_was_let_go_and_opened_again_leaves_the_new_one_alone(tmp_path):
+    async def scenario():
+        store, hub, stale = await sealed_world(tmp_path, idle_unload=0)
+        await hub.housekeeping()  # let go of: nobody is in it
+        assert store.verify("plan", Credentials(OWNER, OWNER_PW)) is not None
+        fresh = await hub.open("plan")
+        hub._lose("plan", stale)  # the old copy's failure, heard late
+        owner = Client(fresh, Account(OWNER, "owner"))
+        assert (await owner.answer(owner.send("apply", insert(1))))["ok"]
+        assert hub.is_loaded("plan")
+        await hub.stop()
+
+    asyncio.run(scenario())

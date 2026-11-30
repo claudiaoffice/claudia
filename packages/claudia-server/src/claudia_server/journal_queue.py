@@ -10,8 +10,8 @@ number, which packing starts again); the **durable mark** is the highest positio
 frame that carries content until the mark reaches it (the gate, ``hub.py``, D2010, D2012).
 
 **Inline mode.** Without a pool, or when the record is queued outside a running event loop (most tests, a store used on
-its own, ``Hub.sweep``), the record is written and synced at once, as before, the way ``hub.py`` and ``heavy_dispatch.py``
-fall back without a loop. A failed inline write raises, so the change did not happen.
+its own, ``Hub.sweep``), the record is written and synced at once, as before, the way ``hub.py`` and
+``heavy_dispatch.py`` fall back without a loop. A failed inline write raises, so the change did not happen.
 
 **Barriers** (D2015): a step that reads, swaps or replaces the journal file first calls :meth:`JournalQueue.drain`.
 
@@ -107,7 +107,10 @@ class JournalQueue:
                 return
             self._writing = True
         self._loop = loop
-        self._threads.submit(self._write_batches)  # type: ignore[union-attr]  # (_running_loop: not None)
+        try:
+            self._threads.submit(self._write_batches)  # type: ignore[union-attr]  # (_running_loop: not None)
+        except RuntimeError:  # the pool is stopped (the server is stopping): write here, never leave it waiting
+            self._write_batches()
 
     def drain(self) -> None:
         """Return when every record queued so far is on disk (a barrier, D2015). :class:`NotSaved` if a sync failed."""
