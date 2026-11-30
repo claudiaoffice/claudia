@@ -209,4 +209,31 @@ Also: `test_a_failure_heard_after_the_document_was_let_go_and_opened_again_leave
 
 **Proposed tracker change (for the owner; not made here).** PERF-02: *fixed* on branch `perf-02-journal-writer`
 (D2010–D2015), evidence: `test_a_slow_disk_under_one_document_does_not_hold_up_another` (the acceptance) and the
-use-it run below. Leave PERF-06 open (packing is still on the loop; its drain now waits for the queue, D2015).
+use-it run below (Results). Leave PERF-06 open (packing is still on the loop; its drain now waits for the queue, D2015).
+
+## Results (2026-11-30, after merging `origin/main` at `60243648`)
+
+| What | Result |
+|---|---|
+| claudia-document-file tests | 419 passed |
+| claudia-core tests | 1037 passed |
+| claudia-server tests | 2303 passed (2282 before PERF-02, unchanged, plus 21 new) |
+| web unit tests (vitest) | 2199 passed, 142 files |
+| `scripts/check_debt.py` | ruff, format, mypy, vulture, i18n extraction and merge, catalogues, menus, the whole Python suite, coverage (server 94.7 %, the same as before PERF-02; document-file 95.6 %; core 95.2 %), docs, performance guards, npm audit, layout, web lint, tests and types: ok. Its last step, the whole `tests/e2e` (every spec, not only `@core`) in Chromium: ok. The Linux client's types and tests: ok. "Everything is clean" |
+| E2E `@core` specs (`./run-e2e.sh core`, Chromium) | 159 passed, 94 skipped (not automated yet or waiting for a decision), 23 xfailed (`@pending`), 0 failed, before and after the merge; `not-saved.feature` among the passed |
+| i18n | the three new sentences in `po/claudia.pot`, translated in `po/de.po`, the pseudo-locale, the compiled server and Linux catalogues and the web's `de.json` regenerated; the catalogue checks pass |
+
+**Use it before delivery.** A real server of composes (sealed documents) with the built web app, Chromium through
+Playwright:
+
+- Two windows of one document: "hello from window one" typed in one arrived in the other (749 ms, most of it the
+  app's own pacing of what is typed); " and back" typed in the second arrived in the first; after a reload the second
+  window showed "hello from window one and back". No browser errors.
+- One document's journal slowed to 300 ms per sync (a `sitecustomize` given only to that server process, keyed to
+  the document's journal file), 19 keys typed into it one by one; meanwhile a second client pinged another document
+  every 20 ms. On this branch: 153 pings, median 0.6 ms, worst 7.3 ms; every key reached the slow document's other
+  window 0.9 s after the last one. The same run against the server before PERF-02 (done before the merge; after it
+  the rebuilt web app speaks main's renamed protocol, which the old server does not know): median 0.7 ms, worst
+  410.5 ms.
+- The failing disk: the `@core` scenario of `not-saved.feature`: told "your edit was not saved …", the window
+  connected again by itself and shows the text without the lost words.
