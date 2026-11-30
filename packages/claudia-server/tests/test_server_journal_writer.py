@@ -25,7 +25,7 @@ from claudia_server.app import create_app
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
-from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, journal_threads
+from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, NotSaved, journal_threads
 from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
@@ -694,6 +694,26 @@ def test_the_durable_mark_is_heard_on_the_loops_thread_and_never_goes_back(tmp_p
         hosted._durable(5)
         hosted._durable(3)  # an older mark that was posted before a newer one was heard
         assert hosted.durable_mark == 5
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+def test_a_request_handled_after_a_failed_sync_and_before_the_eviction_is_told_it_was_not_saved(
+    tmp_path, monkeypatch, caplog
+):
+    disk = FailsOnce(monkeypatch)
+
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path)
+        owner = Client(hosted, Account(OWNER, "owner"))
+        disk.arm()
+        owner.send("apply", insert(5))
+        with pytest.raises(NotSaved):
+            hosted.journal.drain()  # the sync has failed; the loop has not heard of it yet
+        late = owner.send("apply", insert(6))
+        assert not [r for r in caplog.records if r.getMessage().startswith("request failed")], "not an internal error"
+        assert (await owner.answer(late))["error"]["code"] == "not_saved"
         await hub.stop()
 
     asyncio.run(scenario())

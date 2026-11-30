@@ -52,7 +52,7 @@ from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .heavy_dispatch import HeavyDispatcher
-from .i18n import localized, message_of, msg
+from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .protocol import (
     DEFAULT_LOCALE,
@@ -233,16 +233,21 @@ def is_ephemeral(message: dict) -> bool:
 
 
 @dataclass(frozen=True)
-class _Held:
+class _HeldFrame:
     """A frame the gate holds: the journal position it waits for, its text (already shaped for the person), and the
-    id of the request it answers (``None`` for an event)."""
+    id of the request it answers (``None`` for an event; a request sent without an id gets no refusal either)."""
 
     stamp: int
     text: str
-    answers: Any = None
+    answers: int | str | None = None
 
 
 _NOT_SAVED = msg("your edit was not saved: the server could not write it to its disk")
+
+
+def _as_text(frame: dict) -> str:
+    """A frame as it goes on the wire; ``ValueError`` for a value JSON cannot carry (NaN, infinity)."""
+    return json.dumps(frame, allow_nan=False, separators=(",", ":"))
 
 
 def journal_of(document: Document) -> JournalQueue | None:
@@ -273,7 +278,7 @@ class Connection:
         self.broken = False  # sending failed (client gone or too slow): the transport should drop it
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
-        self._held: deque[_Held] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
+        self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
@@ -290,7 +295,7 @@ class Connection:
                 return
             message = {**message, "data": shaped}
         try:
-            text = json.dumps(message, allow_nan=False, separators=(",", ":"))
+            text = _as_text(message)
         except Exception:
             self.broken = True
             return
@@ -298,7 +303,7 @@ class Connection:
             self._send_now(text)
             return
         answers = None if "event" in message else message.get("id")
-        self._held.append(_Held(self.hosted.journal_position(), text, answers))
+        self._held.append(_HeldFrame(self.hosted.journal_position(), text, answers))
         self.release(self.hosted.durable_mark)
 
     def release(self, mark: int) -> None:
@@ -310,13 +315,15 @@ class Connection:
         """The journal could not be written (D2013): every held answer becomes "your edit was not saved", held events
         are dropped (what they tell did not happen), and the window is closed with the code the apps connect again
         on."""
-        message = localized(_NOT_SAVED, self.locale)
         for held in self._held:
             if held.answers is not None:
-                refusal = {"id": held.answers, "ok": False, "error": {"code": "not_saved", "message": message}}
-                self._send_now(json.dumps(refusal, separators=(",", ":")))
+                self._send_now(_as_text(self._refusal(held.answers, RequestError("not_saved", _NOT_SAVED))))
         self._held.clear()
         self._hang_up(NOT_SAVED_CLOSE)
+
+    def _refusal(self, request_id: int | str | None, error: RequestError) -> dict:
+        """The answer that refuses a request, in this window's language."""
+        return {"id": request_id, "ok": False, "error": error.to_dict(self.locale)}
 
     def _send_now(self, text: str) -> None:
         try:
@@ -430,13 +437,14 @@ class Connection:
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
             frame = {"id": request_id, "ok": True, "result": result}
-            json.dumps(frame, allow_nan=False)  # make sure it can be sent before claiming success
+            _as_text(frame)  # make sure it can be sent before claiming success
         except RequestError as error:
-            frame = {"id": request_id, "ok": False, "error": error.to_dict(self.locale)}
+            frame = self._refusal(request_id, error)
+        except NotSaved:  # a sync failed and the eviction (D2013) has not run yet: this edit did not happen either
+            frame = self._refusal(request_id, RequestError("not_saved", _NOT_SAVED))
         except Exception:
             log.exception("request failed in %s", hosted.id)
-            internal = localized(msg("internal server error"), self.locale)
-            frame = {"id": request_id, "ok": False, "error": {"code": "internal", "message": internal}}
+            frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
         finally:
             hosted.acting_user = None
         hosted.touch()
@@ -552,7 +560,7 @@ class HostedDocument:
         return self.journal is not None and self.journal.over_bound()
 
     def _durable(self, mark: int) -> None:
-        """On the loop's thread: the durable mark moved. An older mark may arrive after a newer one; it changes nothing."""
+        """On the loop's thread: the durable mark moved. An older mark arriving after a newer one changes nothing."""
         self.durable_mark = max(self.durable_mark, mark)
         for connection in list(self.connections):
             connection.release(self.durable_mark)
@@ -1084,7 +1092,7 @@ class Hub:
         try:
             self.provider.release(doc_id)  # its barrier finds the failed queue and packs nothing
         except NotSaved:
-            pass
+            log.info("let go of %s without packing: its journal could not be written", doc_id)  # expected (D2013)
         except Exception:
             log.exception("cannot let go of %s after its journal failed", doc_id)
 
