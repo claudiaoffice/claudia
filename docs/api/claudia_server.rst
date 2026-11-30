@@ -222,6 +222,8 @@ Server settings ▸ Fonts (E3.13 f, D1041): ``/api/admin/fonts``, its ``files``,
 The server's fonts and a document's kept fonts, for one open document (E3.13, D1042): ``Context.document_fonts``.
 
 .. autoclass:: claudia_server.document_fonts.DocumentFonts
+.. autoclass:: claudia_server.document_fonts.FontStatus
+.. autoclass:: claudia_server.document_fonts.Problem
 .. autoclass:: claudia_server.ServerSettings
 .. autoclass:: claudia_server.AiSettings
 .. autoclass:: claudia_server.SecuritySettings

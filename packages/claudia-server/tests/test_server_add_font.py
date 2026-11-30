@@ -147,7 +147,7 @@ def test_a_file_of_another_family_names_its_family(studio):
 
 
 def test_a_file_that_would_fill_the_document_says_so(studio, monkeypatch):
-    monkeypatch.setattr("claudia_server.document_fonts.MAX_KEPT_FONTS_BYTES", 100)
+    monkeypatch.setattr("claudia_server.document_fonts.keeping.MAX_KEPT_FONTS_BYTES", 100)
     doc, fonts = asking_for_segoe(studio)
     assert check(studio, doc, fonts, studio.font())["problem"] == "document-full"
 
