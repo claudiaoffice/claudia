@@ -153,3 +153,9 @@ read by `odf_fonts` with the right families, weights and slants; a TrueType coll
 `fonts-imported-with-the-document.feature` need the Fonts… dialog (slice i) and the editors' fonts (slice h), which are
 not in this slice: not run. No real docx with embedded fonts was at hand: **the owner will supply one**, and the reader
 should then be tried on it (Word's own GUID keys and part names). Word itself could not be run.
+
+**Addendum to slice j (owner, 2026-11-30): subsetted Word fonts are refused.** `claudia_opc_io.EmbeddedFont` has
+`subsetted` (read from `w:subsetted`, ST_OnOff); `DocumentFonts.keep_carried` does not keep such a font and pins its
+family with the problem `subsetted` (D1049). Tests: `test_a_font_word_embedded_only_the_used_letters_of_says_so`
+(opc-io) and `test_a_font_word_carried_only_the_used_letters_of_is_not_kept_and_says_why` (server). Exports never
+write a subset: only kept fonts are embedded, and a subset is never kept.

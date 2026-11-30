@@ -53,6 +53,15 @@ def word_file_carrying_serif() -> bytes:
     )
 
 
+def test_a_font_word_embedded_only_the_used_letters_of_says_so():
+    data = package(
+        f'<w:font w:name="Source Serif 4"><w:embedRegular r:id="rId1" w:fontKey="{GUID}" w:subsetted="1"/></w:font>',
+        rels(("rId1", FONT, "fonts/font1.odttf")),
+        {"word/fonts/font1.odttf": obfuscated(REGULAR, GUID)},
+    )
+    assert docx_fonts(data) == (EmbeddedFont("Source Serif 4", "Regular", 400, False, REGULAR, subsetted=True),)
+
+
 def test_the_fonts_a_word_file_carries_are_read_and_de_obfuscated():
     assert docx_fonts(word_file_carrying_serif()) == (
         EmbeddedFont("Source Serif 4", "Regular", 400, False, REGULAR),

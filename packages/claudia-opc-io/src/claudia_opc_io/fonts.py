@@ -42,19 +42,23 @@ _SLOTS = (
     ("embedItalic", "Italic", 400, True),
     ("embedBoldItalic", "Bold Italic", 700, True),
 )
+#: How an OOXML boolean attribute says true (ECMA-376 Part 1, 22.9.2.7 ST_OnOff).
+_TRUE = frozenset({"1", "true", "on"})
 _BOLD_FROM = 600  # a file at least this heavy goes in a bold place, a lighter one in a regular place
 
 
 @dataclass(frozen=True)
 class EmbeddedFont:
     """A font file a document file carries: the ``family`` the file names it by, its ``style``, ``weight`` and slant
-    as the file says them (not read from the font, which may be damaged), and its bytes."""
+    as the file says them (not read from the font, which may be damaged), and its bytes. ``subsetted`` is true when the
+    file says it holds only the letters the document used (Word's ``w:subsetted``)."""
 
     family: str
     style: str
     weight: int
     italic: bool
     data: bytes = field(repr=False)
+    subsetted: bool = False
 
 
 def _w(name: str) -> str:
@@ -128,9 +132,9 @@ def _carried(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
                 continue
             key = _key(embed.get(_w("fontKey"), ""))
             stored = parts[name]
-            found.append(
-                EmbeddedFont(family, style, weight, italic, stored if key is None else _obfuscated(stored, key))
-            )
+            data = stored if key is None else _obfuscated(stored, key)
+            subsetted = embed.get(_w("subsetted"), "").strip().lower() in _TRUE
+            found.append(EmbeddedFont(family, style, weight, italic, data, subsetted))
     return tuple(found)
 
 

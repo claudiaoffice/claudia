@@ -95,8 +95,9 @@ def obfuscated(data, guid):
     return bytes(b ^ key[i % 16] for i, b in enumerate(data[:32])) + data[32:]
 
 
-def docx_carrying(data, family, file, guid=GUID):
-    """A Word file as Word embeds a font: an obfuscated part related from the font table, with its key."""
+def docx_carrying(data, family, file, guid=GUID, *, subsetted=False):
+    """A Word file as Word embeds a font: an obfuscated part related from the font table, with its key; with
+    ``subsetted``, as Word marks a font it embedded only the letters of (``w:subsetted``)."""
     parts = entries(data)
     parts["word/fonts/font1.odttf"] = obfuscated(file, guid)
     parts["word/_rels/fontTable.xml.rels"] = (
@@ -107,7 +108,8 @@ def docx_carrying(data, family, file, guid=GUID):
     )
     parts["word/fontTable.xml"] = parts["word/fontTable.xml"].replace(
         b"</w:fonts>",
-        f'<w:font w:name="{family}"><w:embedRegular r:id="rId1" w:fontKey="{guid}"/></w:font></w:fonts>'.encode(),
+        f'<w:font w:name="{family}"><w:embedRegular r:id="rId1" w:fontKey="{guid}"'
+        f"{' w:subsetted="1"' if subsetted else ''}/></w:font></w:fonts>".encode(),
     )
     parts["[Content_Types].xml"] = parts["[Content_Types].xml"].replace(
         b"<Default ",
@@ -204,6 +206,16 @@ def test_a_font_whose_rules_do_not_let_a_document_people_edit_keep_it_is_missing
     with imported(client, made("docx", font(tmp_path, fs_type=fs_type)), "Letter.docx") as ws:
         serif = row(ws, SERIF)
         assert (serif["status"], serif["problem"]) == ("missing", problem)
+        assert kept(client) == {}
+
+
+def test_a_font_word_carried_only_the_used_letters_of_is_not_kept_and_says_why(client, tmp_path):
+    """The owner's decision of 2026-11-30: a subset has no shapes for letters typed later, so keeping it would show
+    the document as written while new words fall back to another font."""
+    data = docx_carrying(text_to_docx(text(body="Arial", title=SERIF)), SERIF, font(tmp_path), subsetted=True)
+    with imported(client, data, "Letter.docx") as ws:
+        serif = row(ws, SERIF)
+        assert (serif["status"], serif["problem"]) == ("missing", "subsetted")
         assert kept(client) == {}
 
 

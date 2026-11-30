@@ -26,3 +26,9 @@ viewer may not read.
 **Consequences.** A pinned family is not pinned again by a later step (D1043): when the server gets the family later,
 it is *other version*, and "Use this version" (slice i) re-pins it. A family some of whose files were kept is pinned as
 kept by the import step, and the refused files of it are not recorded.
+
+**Subsetted fonts (owner, 2026-11-30).** A font Word embedded with only the letters the document uses
+(`w:subsetted="1"` on `w:embedRegular`, `w:embedBold`, …) is not kept: a person who types a letter the subset lacks
+would see it in another font, while the dialog said *as written*. It is pinned with the reason `subsetted` and shown in
+a stand-in or as missing until the whole font is added. ODF files embed whole fonts, so this concerns docx only.
+

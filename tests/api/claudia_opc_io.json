@@ -31,7 +31,7 @@
   "class": [
    "object"
   ],
-  "init": "(family: 'str', style: 'str', weight: 'int', italic: 'bool', data: 'bytes') -> None",
+  "init": "(family: 'str', style: 'str', weight: 'int', italic: 'bool', data: 'bytes', subsetted: 'bool' = False) -> None",
   "methods": {},
   "properties": []
  },

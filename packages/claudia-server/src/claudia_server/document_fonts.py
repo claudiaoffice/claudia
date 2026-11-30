@@ -22,7 +22,8 @@ A font comes into a document through one door, :meth:`DocumentFonts.keep`, which
 ``preview-and-print`` (its maker allows a document only to be shown and printed with it, not edited),
 ``too-large`` (over :data:`~claudia_core.MAX_KEPT_FONT_BYTES`) or ``document-full`` (the document would keep more than
 :data:`~claudia_core.MAX_KEPT_FONTS_BYTES` in all). An import keeps the fonts its file carries this way, but not those
-of a family the server has (:meth:`DocumentFonts.keep_carried`).
+of a family the server has, nor a font the file carried only the letters of (``subsetted``, Word's ``w:subsetted``)
+(:meth:`DocumentFonts.keep_carried`).
 """
 
 from __future__ import annotations
@@ -268,7 +269,9 @@ class DocumentFonts:
         of whose files could be kept: a pin to the files it came with that says why (D1049), so Fonts… can tell."""
         catalogue = self._catalogue()
         wanted = [f for f in fonts if catalogue is None or not catalogue.fonts_of(f.family)]
-        problems = self.keep([f.data for f in wanted])
+        whole = [f for f in wanted if not f.subsetted]
+        kept_problems = iter(self.keep([f.data for f in whole]))
+        problems = [_SUBSETTED if f.subsetted else next(kept_problems) for f in wanted]
         kept_families = {f.family.casefold() for f, problem in zip(wanted, problems, strict=True) if problem is None}
         refused: dict[str, list[tuple[EmbeddedFont, str]]] = {}
         for font, problem in zip(wanted, problems, strict=True):
@@ -311,6 +314,11 @@ class DocumentFonts:
         return self._catalogue() is not None
 
 
+#: A font the file carried only the letters of (Word's ``w:subsetted``): new words would fall back to another font, so
+#: it is never kept (the owner's decision of 2026-11-30, D1049).
+_SUBSETTED = "subsetted"
+
+
 def _problem_of(data: bytes) -> str | None:
     """Why a font file may not be kept in a document (D1048), ``None`` if it may. The size comes first: a file that is
     too large is not read."""
@@ -335,8 +343,9 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         files), `stand-in` (not here, `stand_in` has its widths) or `missing`. `written_with`, `here` and `shown_with`
         (the files the windows draw the family with: its own, or its stand-in's) list files as `{sha256, style, weight,
         italic}`. `problem` says why the document does not keep the font its imported file carried: `unreadable`,
-        `forbids-embedding`, `preview-and-print` (its maker allows only showing and printing), `too-large` (over 8 MB)
-        or `document-full` (over 24 MB in all); `null` otherwise. `checked` is false for a server that cannot say what
+        `forbids-embedding`, `preview-and-print` (its maker allows only showing and printing), `subsetted` (the file
+        carried only the letters it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all); `null`
+        otherwise. `checked` is false for a server that cannot say what
         it has (nothing is listed then). A read for anybody, a viewer too; it changes nothing."""
         fonts = ctx.document_fonts()
         if fonts is None or not fonts.checked:
