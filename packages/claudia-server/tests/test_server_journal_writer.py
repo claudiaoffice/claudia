@@ -20,10 +20,14 @@ from test_server_app import Peer
 from claudia_core.testing import ListModel
 from claudia_document_file import KdfParams
 from claudia_server.app import create_app
-from claudia_server.auth import Account, ScryptDirectory
+from claudia_server import sealed as sealed_module
+from claudia_server.ai import Ai
+from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
+from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments
+from claudia_server.standin import ScriptedEngine
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -39,8 +43,14 @@ class Client:
 
     def __init__(self, hosted, account):
         self.frames: list[dict] = []
-        self.connection = hosted.connect(account, lambda text: self.frames.append(json.loads(text)))
+        self.closed_with: int | None = None
+        self.connection = hosted.connect(
+            account, lambda text: self.frames.append(json.loads(text)), hang_up=self._hang_up
+        )
         self._next = 0
+
+    def _hang_up(self, code):
+        self.closed_with = code
 
     def send(self, method, params=None):
         self._next += 1
@@ -263,6 +273,70 @@ def test_a_person_removed_while_an_edit_waits_for_its_sync_is_still_told(tmp_pat
         assert editor.connection.removed
         assert (await owner.answer(removal))["ok"]
         assert kinds(editor, "person_removed"), "a held person_removed reaches the person it removed"
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+# --- 7. a failed sync ----------------------------------------------------------------------------------------------------
+
+
+class FailsOnce:
+    """An ``fsync`` that fails the next time it is called, once it is armed, and works again after that."""
+
+    def __init__(self, monkeypatch):
+        self._real = os.fsync
+        self._armed = False
+        monkeypatch.setattr(os, "fsync", self)
+
+    def arm(self):
+        self._armed = True
+
+    def __call__(self, fd):
+        if self._armed:
+            self._armed = False
+            raise OSError("the disk is full")
+        self._real(fd)
+
+
+def test_a_failed_sync_tells_the_author_closes_the_windows_and_evicts_the_document(tmp_path, monkeypatch):
+    disk = FailsOnce(monkeypatch)
+    packed = []
+    real_pack = sealed_module.pack_journal
+    monkeypatch.setattr(sealed_module, "pack_journal", lambda *a, **k: (packed.append(1), real_pack(*a, **k))[1])
+
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path)
+        owner, editor = Client(hosted, Account(OWNER, "owner")), Client(hosted, Account(EDITOR, "editor"))
+        assert (await owner.answer(owner.send("apply", insert(5))))["ok"]
+        editor.frames.clear()
+        disk.arm()
+        lost = await owner.answer(owner.send("apply", insert(6)))
+        assert not lost["ok"] and lost["error"]["code"] == "not_saved"
+        assert not [f for f in editor.frames if f.get("event") == "command"], "nobody else hears of it"
+        assert not [f for f in editor.frames if "id" in f], "nor is anybody else told"
+        assert owner.closed_with == editor.closed_with == NOT_SAVED_CLOSE
+        assert not hub.is_loaded("plan")
+        assert packed == [], "evicted without packing: the document in memory was ahead of the disk"
+        await hub.stop()
+
+    asyncio.run(scenario())
+    again = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    assert again.verify("plan", Credentials(OWNER, OWNER_PW)) is not None
+    assert again.open("plan").model.items == [5], "the batch that was not synced does not come back"
+
+
+def test_the_ai_does_not_fall_over_when_what_it_says_cannot_be_saved(tmp_path, monkeypatch):
+    disk = FailsOnce(monkeypatch)
+
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path)
+        ai = Ai(ScriptedEngine(), pause=0)
+        ai.attach(hosted)
+        owner = Client(hosted, Account(OWNER, "owner"))
+        disk.arm()
+        assert (await owner.answer(owner.send("chat", {"text": "hello"})))["error"]["code"] == "not_saved"
+        ai._say(OWNER, "an answer the disk cannot keep")  # the edit is not saved; the ai goes on
         await hub.stop()
 
     asyncio.run(scenario())

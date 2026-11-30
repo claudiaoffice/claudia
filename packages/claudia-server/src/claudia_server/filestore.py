@@ -284,9 +284,13 @@ class FileProvider:
         return store
 
     def release(self, doc_id: str) -> None:
-        """The hub unloaded the document: let go of its file."""
+        """The hub unloaded the document: let go of its file, once what is queued for it is written (D2015)."""
         store = self._stores.pop(doc_id, None)
-        if store is not None:
+        if store is None:
+            return
+        try:
+            store.queue.drain()
+        finally:
             store.close()
 
     def documents(self) -> list[StoredInfo]:

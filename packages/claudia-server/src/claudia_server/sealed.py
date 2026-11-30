@@ -688,7 +688,9 @@ class SealedDocuments:
 
     def _pack(self, doc_id: str, held: _Held) -> None:
         """Fold the journal of an open document into its file and leave a snapshot. A failure is logged and loses
-        nothing (the journal has it all); the next try comes after another ``pack_every`` changes."""
+        nothing (the journal has it all); the next try comes after another ``pack_every`` changes. What is queued for
+        the journal is written first (D2015); if that fails the document is lost (D2013) and nothing is packed."""
+        held.store.queue.drain()
         try:
             held.store.writer = pack_journal(self._file(doc_id), held.keys, held.store.writer, _snapshot_of(held))
         except Exception:
@@ -716,6 +718,7 @@ class SealedDocuments:
         if held is None:
             return
         try:
+            held.store.queue.drain()
             if held.store.unpacked:
                 self._pack(doc_id, held)
         finally:

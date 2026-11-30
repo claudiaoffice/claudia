@@ -648,22 +648,32 @@ class _Live:
         try:
             self.queue.put_nowait(text)
         except asyncio.QueueFull:
-            task = asyncio.get_running_loop().create_task(self.websocket.close(code=1013))
-            self.background.add(task)
-            task.add_done_callback(self.background.discard)
+            self._hang_up(1013)
             raise
+
+    def _hang_up(self, code: int) -> None:
+        """Close the socket with ``code``, after the frames queued for it (the hub's way to end a window)."""
+        task = asyncio.get_running_loop().create_task(self._close_after_queue(code))
+        self.background.add(task)
+        task.add_done_callback(self.background.discard)
+
+    async def _close_after_queue(self, code: int) -> None:
+        if code != 1013:  # a client too slow for its queue is not waited for
+            await self.queue.join()
+        await self.websocket.close(code=code)
 
     async def _pump(self) -> None:
         try:
             while True:
                 await self.websocket.send_text(await self.queue.get())
+                self.queue.task_done()
         except Exception:
             return  # the socket is gone; the receive loop notices too
 
     async def run(self) -> None:
         """Welcome the person, then serve requests until the socket ends."""
         try:
-            connection = self.document.connect(self.account, self.send, locale=self.locale)
+            connection = self.document.connect(self.account, self.send, locale=self.locale, hang_up=self._hang_up)
         except HubError as exc:
             await _refuse(
                 self.websocket, self.request_id, exc.code, exc.message, _CLOSE.get(exc.code, 1013), self.locale

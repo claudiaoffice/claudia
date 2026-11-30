@@ -53,9 +53,10 @@ from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .heavy_dispatch import HeavyDispatcher
 from .i18n import localized, message_of, msg
-from .journal_queue import JournalQueue, journal_threads
+from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .protocol import (
     DEFAULT_LOCALE,
+    NOT_SAVED_CLOSE,
     PROTOCOL_VERSION,
     Context,
     Limits,
@@ -233,10 +234,15 @@ def is_ephemeral(message: dict) -> bool:
 
 @dataclass(frozen=True)
 class _Held:
-    """A frame the gate holds: the journal position it waits for, and its text, already shaped for the person."""
+    """A frame the gate holds: the journal position it waits for, its text (already shaped for the person), and the
+    id of the request it answers (``None`` for an event)."""
 
     stamp: int
     text: str
+    answers: Any = None
+
+
+_NOT_SAVED = msg("your edit was not saved: the server could not write it to its disk")
 
 
 def journal_of(document: Document) -> JournalQueue | None:
@@ -249,11 +255,18 @@ class Connection:
     """One window of one person on one document."""
 
     def __init__(
-        self, hosted: HostedDocument, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE
+        self,
+        hosted: HostedDocument,
+        account: Account,
+        send: Callable[[str], None],
+        *,
+        locale: str = DEFAULT_LOCALE,
+        hang_up: Callable[[int], None] = lambda _code: None,
     ):
         self.hosted = hosted
         self.account = account
         self._send = send
+        self._hang_up = hang_up  # close the transport with a code (the WebSocket endpoint's; nothing in a test)
         self.id = hosted.new_connection_id()
         self.color = AI_COLOR if account.is_ai else hosted.pick_color()
         self.closed = False
@@ -284,13 +297,26 @@ class Connection:
         if is_ephemeral(message):
             self._send_now(text)
             return
-        self._held.append(_Held(self.hosted.journal_position(), text))
+        answers = None if "event" in message else message.get("id")
+        self._held.append(_Held(self.hosted.journal_position(), text, answers))
         self.release(self.hosted.durable_mark)
 
     def release(self, mark: int) -> None:
         """Send the held frames whose edits are all durable now (``mark``), in the order they were made."""
         while self._held and self._held[0].stamp <= mark:
             self._send_now(self._held.popleft().text)
+
+    def not_saved(self) -> None:
+        """The journal could not be written (D2013): every held answer becomes "your edit was not saved", held events
+        are dropped (what they tell did not happen), and the window is closed with the code the apps connect again
+        on."""
+        message = localized(_NOT_SAVED, self.locale)
+        for held in self._held:
+            if held.answers is not None:
+                refusal = {"id": held.answers, "ok": False, "error": {"code": "not_saved", "message": message}}
+                self._send_now(json.dumps(refusal, separators=(",", ":")))
+        self._held.clear()
+        self._hang_up(NOT_SAVED_CLOSE)
 
     def _send_now(self, text: str) -> None:
         try:
@@ -524,6 +550,12 @@ class HostedDocument:
         for connection in list(self.connections):
             connection.release(mark)
 
+    def not_saved(self) -> None:
+        """The journal could not be written (D2013): tell every window, close them all, make nothing more."""
+        self.stop_rendering()
+        for connection in list(self.connections):
+            connection.not_saved()
+
     # -- people ------------------------------------------------------------------------
     def new_connection_id(self) -> int:
         """The next connection number (unique in this document while it is loaded)."""
@@ -549,13 +581,21 @@ class HostedDocument:
         """The connections of people (the ai is not one)."""
         return [c for c in self.connections if not c.account.is_ai]
 
-    def connect(self, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE) -> Connection:
-        """Add a window. ``HubError('unavailable')`` if the document is full."""
+    def connect(
+        self,
+        account: Account,
+        send: Callable[[str], None],
+        *,
+        locale: str = DEFAULT_LOCALE,
+        hang_up: Callable[[int], None] = lambda _code: None,
+    ) -> Connection:
+        """Add a window. ``send`` carries a frame to it, ``hang_up(code)`` closes it. ``HubError('unavailable')`` if the
+        document is full."""
         if not account.is_ai and len(self.humans()) >= self.max_connections:
             raise HubError(
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
-        connection = Connection(self, account, send, locale=locale)
+        connection = Connection(self, account, send, locale=locale, hang_up=hang_up)
         self.connections.add(connection)
         if not account.is_ai:
             self.restore.joined(account.user, account.can_write)
@@ -1019,12 +1059,26 @@ class Hub:
             journal = journal_of(document)
             if journal is not None:
                 journal.write_with(self.journal_threads)
+                journal.on_failure(lambda: self._lose(doc_id, hosted))
             if self.ai_factory is not None:
                 self.ai_factory().attach(hosted)
             self._documents[doc_id] = hosted
             self._known.add(doc_id)
             hosted.render_unfinished()
             return hosted
+
+    def _lose(self, doc_id: str, hosted: HostedDocument) -> None:
+        """A sync of the document's journal failed (D2013): the windows are told and closed, and the document is evicted
+        without packing, because in memory it is ahead of its disk. The next open rebuilds it from file and journal."""
+        hosted.not_saved()
+        if self._documents.get(doc_id) is hosted:
+            del self._documents[doc_id]
+        try:
+            self.provider.release(doc_id)  # its barrier finds the failed queue and packs nothing
+        except NotSaved:
+            pass
+        except Exception:
+            log.exception("cannot let go of %s after its journal failed", doc_id)
 
     # -- housekeeping ------------------------------------------------------------------------
     def _unload_idle(self) -> list[str]:

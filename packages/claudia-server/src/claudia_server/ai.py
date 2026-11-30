@@ -32,6 +32,7 @@ from .ai_consent import AiConsent
 from .ai_mode import ACT, DEFAULT_MODE, SUGGEST, AiMode, parse_mode
 from .auth import AI_USER, Account, is_reserved
 from .hub import HubError
+from .journal_queue import NotSaved
 from .protocol import Context, RequestError
 
 if TYPE_CHECKING:
@@ -281,3 +282,5 @@ class Ai:
             self.hosted.document.post_chat(AI_USER, f"@{asker} {text}", users=self.hosted.users(), via=via)
         except ValueError:
             log.info("the ai's answer to %s was not sent: %s", asker, text)  # they left in the meantime
+        except NotSaved:
+            log.info("the ai's answer to %s was not saved", asker)  # the document is lost and evicted (D2013)
