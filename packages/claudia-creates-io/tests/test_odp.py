@@ -1120,15 +1120,15 @@ def test_an_upright_object_has_no_transform_and_keeps_its_x_and_y():
     assert element.get(f"{{{NS['svg']}}}x") is not None
 
 
-def test_a_turned_object_whose_outline_is_off_the_slide_is_left_out_and_reported():
-    # 300 by 100 at the top left, turned a quarter, reaches above the slide: there is no place to read it at
+def test_a_turned_object_whose_outline_is_off_the_slide_is_moved_in_as_a_pptx_does():
+    # 300 by 100 at the top left, turned a quarter, reaches 100 above the slide: it comes in 100 lower (D1721)
     markup = (
         '<draw:custom-shape svg:width="4.762cm" svg:height="1.587cm" draw:transform="rotate (-1.5707963267948966) '
         'translate (3.175cm -1.587cm)"><text:p/><draw:enhanced-geometry draw:type="rectangle"/></draw:custom-shape>'
     )
     data = an_odp(page(markup), **WIDE)
-    assert odp_to_slides(data).objects == {}
-    assert {loss.kind for loss in odp_import_losses(data)} == {"off-slide-object"}
+    assert close(frame_of(odp_to_slides(data), "o1"), (0, 100, 300, 100, 90))
+    assert odp_import_losses(data) == ()
 
 
 def test_turning_an_object_of_an_imported_file_takes_its_x_and_y_off_and_leaves_the_rest_alone():
