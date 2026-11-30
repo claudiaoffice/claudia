@@ -16,7 +16,9 @@ section "Workstream A" of `notes/rotation-drawn-and-files-architecture.md`. Base
 Also: one box function (`layout/src/display/turning.ts`, D1700; the web re-exports `turnedExtent`), pinned to
 `claudia_core.turning` by `layout/tests/turning.test.ts`, which reads the Python table and cases (the must-not-break
 test of E10.31). The container's source editor is turned back upright over the turned container
-(`ContainerEditor.vue`'s `turn`, D1707).
+(`ContainerEditor.vue`'s `turn`, D1707), in creates, composes and computes (`SheetGrid.vue` passes the angle it draws
+the object at, `turnOf`; computes added by the owner on 2026-11-30, scenario "A turned container's source is written
+upright" now an outline over the three apps).
 
 ## Measurements
 
@@ -54,10 +56,6 @@ container's note in German. No console errors.
 - **Firefox**: not installed in this workspace; the `@firefox` scenarios ran in Chromium only.
 - **The desktop clients** (GTK, Neutralino): not run here; they show the same web page and hand the same PDF to the
   system's viewer (D502), so their print was not run.
-- **The server's compiled catalogue** (`packages/claudia-server/src/claudia_server/locale/de/LC_MESSAGES/claudia.mo`)
-  is not rebuilt: that folder belongs to the other workstream. `scripts/check_debt.py`'s "mo compilation server" fails
-  until `uv run python scripts/compile_mo.py po/de.po de --locale-dir packages/claudia-server/src/claudia_server/locale`
-  is run (one command, no hand edits).
 - **Red before green in the browser**: the scenarios were written against this branch; their failures on `main` are
   the survey's of 2026-11-30 (`main` at `b49fe65`), not a run of this step code there. The unit tests were red first.
 - **LaTeX in the spec runs** needs Latin Modern: the step module gives its server this computer's (`kpsewhich`); on a
@@ -71,4 +69,3 @@ container's note in German. No console errors.
   (found in "use it before delivery"; fixed here: pagination did not know of a row the objects put on the next page).
 - An editor float with a top margin pushed the lines before it down (D1068's limit 2; fixed with D1705).
 - The preview says "An object cannot be printed: …" for the `pages` and `wrap` notes, which are not about an object.
-- Computes' container editor on a sheet is still turned with its container (out of D1707's scope: an open question).

@@ -86,13 +86,19 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
       | composes | shape    |
 
   @extended
-  Scenario: A turned container's source is written upright
-    # D1707: the editor opens upright over the container's centre
-    Given a creates presentation with a LaTeX container turned by 30°
+  Scenario Outline: A turned container's source is written upright
+    # D1707: the editor opens upright over the container's centre, in all three apps (computes: owner, 2026-11-30)
+    Given a <app> document with a container turned by 30°
     When I choose Edit Text in its menu
     Then its source opens upright in the container's own editor
     When I change the source and accept it
     Then the new drawing is shown turned by 30°
+
+    Examples:
+      | app      |
+      | creates  |
+      | composes |
+      | computes |
 
   # ---------------------------------------------------------------- composes: the words give way to a turned object
 
