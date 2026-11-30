@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (93)
+### Open (95)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -64,6 +64,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
+| CODE-129 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -125,6 +126,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **new, open** (read) | 2026-11-30 |  |
 | CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
 | CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
+| CODE-130 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
@@ -380,6 +382,31 @@ import loss code has words in English, German and the pseudolocale, and a person
 **Read** 2026-11-30 on `main` at `b49fe65` (rotation trace): `_objects` in `claudia_server/composes.py` says an
 object's anchor is `container: <paragraph id>`; the anchor's key is `holder` (`claudia_composes/anchors.py`).
 **Acceptance:** the docstring names `holder`.
+
+### CODE-129 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-130 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
