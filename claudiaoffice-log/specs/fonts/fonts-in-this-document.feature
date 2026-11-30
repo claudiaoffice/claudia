@@ -4,7 +4,6 @@
 # Words (glossary): "as written" = the very file the document was written with is here; "stand-in" = not here, a font
 # with the same widths is shown; "missing" = not here, nothing with its widths; "kept" = the file is inside the document.
 # "Other version" = the same family, another file than the one the document was written with.
-@draft
 Feature: I can see which fonts my document asks for and whether it looks as it was written
 
   Background:
@@ -64,19 +63,19 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
     When I follow the name "Caption"
     Then Edit… opens for the style Caption
 
-  @extended @firefox @app:creates
+  @extended @firefox @app:creates @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: In a presentation the styles are those of the paragraphs in text boxes and shapes
     Given a presentation whose text boxes and shapes use the paragraph style "Quote" set in Source Serif 4
     When I open Fonts…
     Then Source Serif 4 is used by "Quote" and by no style of a slide, a shape outline or a box
 
-  @extended @firefox @app:computes
+  @extended @firefox @app:computes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: In a workbook the styles are those of cells and of text on slides
     Given a workbook whose cell style "Total" is set in Segoe UI
     When I open Fonts…
     Then Segoe UI is used by "Total"
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: A style nothing is applied to still counts
     Given a style "Spare" that no paragraph has, set in Calibri
     When I open Fonts…
@@ -92,13 +91,13 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
     When I undo
     Then the line of Segoe UI is back, as missing
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: Styles based on the replaced style follow it
     Given "Body text" sets Calibri and "List" is based on "Body text"
     When I replace Calibri with Inter
     Then "List" is shown in Inter and its own definition has not changed
 
-  @extended @firefox @app:composes
+  @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: Later families of a style's list are left alone
     Given a style asks for "Segoe UI, Arial, sans-serif"
     When I replace Segoe UI with Inter

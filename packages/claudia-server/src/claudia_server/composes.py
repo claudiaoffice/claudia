@@ -91,7 +91,6 @@ from .composes_search import add_search_methods
 from .composes_words import add_word_methods
 from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
-from .font_report import add_font_report_method
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
 from .office_export import export_with_original, office_export
@@ -153,7 +152,6 @@ add_contents_methods(composes_methods)
 add_name_methods(composes_methods)
 add_replay_methods(composes_methods)
 add_what_if_methods(composes_methods)
-add_font_report_method(composes_methods)
 add_fonts_in_document_methods(composes_methods)
 
 

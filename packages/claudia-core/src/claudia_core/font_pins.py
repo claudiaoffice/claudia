@@ -15,9 +15,9 @@ server has by then.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from .commands import Batch, Command, CommandRegistry, core_commands
 
@@ -31,8 +31,9 @@ MAX_KEPT_FONT_BYTES = 8 * 1024 * 1024
 #: The most a document keeps of fonts, all files together.
 MAX_KEPT_FONTS_BYTES = 24 * 1024 * 1024
 
-#: What the server gives a document for the families it asks for: a pin for each family it has files for.
-FontPinner = Callable[[tuple[str, ...]], tuple["FontPin", ...]]
+#: What the server gives a document for the families it asks for: a pin for each family it has files for. The flag is
+#: :attr:`FontPins.keep_server`: whether the document keeps the server's files of them as well (D1053).
+FontPinner = Callable[[tuple[str, ...], bool], tuple["FontPin", ...]]
 
 
 @dataclass(frozen=True)
@@ -57,9 +58,9 @@ class PinnedFile:
 @dataclass(frozen=True)
 class FontPin:
     """The files a document was written with for one family; ``kept`` when the document holds them itself.
-    ``problem`` says why the document does not hold them although the file it was imported from carried them (D1049):
-    ``unreadable``, ``forbids-embedding``, ``preview-and-print``, ``too-large`` or ``document-full``; empty
-    otherwise."""
+    ``problem`` says why the document does not hold them although the file it was imported from carried them (D1049),
+    or a person asked it to keep the server's (D1053): ``unreadable``, ``forbids-embedding``, ``preview-and-print``,
+    ``too-large`` or ``document-full``; empty otherwise."""
 
     family: str
     files: tuple[PinnedFile, ...]
@@ -88,10 +89,13 @@ class FontPin:
 
 
 class FontPins:
-    """The pins of a document, one per family; a family is found whatever its letters' case."""
+    """The pins of a document, one per family; a family is found whatever its letters' case. ``keep_server`` says
+    that the document keeps the server's files of the families it asks for too ("Also keep the fonts this server has",
+    D1053): set and cleared by :class:`KeepServerFonts` only."""
 
-    def __init__(self, pins: Iterable[FontPin] = ()):
+    def __init__(self, pins: Iterable[FontPin] = (), *, keep_server: bool = False):
         self._pins: dict[str, FontPin] = {}
+        self.keep_server = keep_server
         for pin in pins:
             self.set(pin)
 
@@ -122,13 +126,21 @@ class FontPins:
 
     def state(self) -> dict:
         """What a model's ``serialize`` adds for its pins: nothing for a document without any, so a document that has
-        none writes what it wrote before pins existed."""
-        return {"font_pins": self.to_data()} if self._pins else {}
+        none writes what it wrote before pins existed; ``keep_server_fonts`` only while it is on."""
+        pins = {"font_pins": self.to_data()} if self._pins else {}
+        return pins | ({"keep_server_fonts": True} if self.keep_server else {})
 
     @classmethod
     def from_data(cls, items: Iterable[dict]) -> FontPins:
         """Inverse of :meth:`to_data`."""
         return cls(FontPin.from_data(item) for item in items)
+
+    @classmethod
+    def from_state(cls, state: Mapping[str, Any]) -> FontPins:
+        """Inverse of :meth:`state`: the pins in a model's state (none before D1042)."""
+        pins = cls.from_data(state.get("font_pins", ()))
+        pins.keep_server = bool(state.get("keep_server_fonts", False))
+        return pins
 
 
 @dataclass(frozen=True)
@@ -191,6 +203,41 @@ class PinFonts(Command):
 
 @core_commands.register
 @dataclass(frozen=True)
+class KeepServerFonts(Command):
+    """Turn "Also keep the fonts this server has" on or off (D1053): a step of its own, so the history says who did.
+    While it is on, the step that first asks for a family keeps the server's files of it in the document (the server's
+    pinner sees the flag); turning it on keeps those of the families asked for already, in the same step
+    (:class:`WithFontPins`). Turning it off keeps nothing new and leaves what is kept as it is."""
+
+    kind: ClassVar[str] = "core.KeepServerFonts"
+    sender: ClassVar = "server"
+    on: bool
+
+    @property
+    def label(self) -> str:
+        return "Keep the fonts this server has"
+
+    @property
+    def summary(self) -> str:
+        return f"turned {'on' if self.on else 'off'}: also keep the fonts this server has"
+
+    def apply(self, ctx: Context) -> Command:
+        book = _pins_of(ctx.model)
+        was = book.keep_server
+        book.keep_server = self.on
+        ctx.emit(FontPinsChanged(tuple(book.to_data())))
+        return KeepServerFonts(was)
+
+    def to_data(self) -> dict:
+        return {"on": self.on}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> KeepServerFonts:
+        return cls(bool(data["on"]))
+
+
+@core_commands.register
+@dataclass(frozen=True)
 class WithFontPins(Batch):
     """A person's step and the pins of the families it first asked for: one history line, which reads as the step
     (``Quote now uses Source Serif 4``), and one undo, which takes the pins away with it."""
@@ -230,5 +277,5 @@ def pins_wanted(model: DocumentModel, pinner: FontPinner) -> PinFonts | None:
     unpinned = tuple(need.family for need in model.requirements().fonts if need.family not in pins)
     if not unpinned:
         return None
-    found = pinner(unpinned)
+    found = pinner(unpinned, pins.keep_server)
     return PinFonts(found) if found else None

@@ -833,9 +833,10 @@
   "class": [
    "object"
   ],
-  "init": "(pins: 'Iterable[FontPin]' = ())",
+  "init": "(pins: 'Iterable[FontPin]' = (), *, keep_server: 'bool' = False)",
   "methods": {
    "from_data": "(items: 'Iterable[dict]') -> 'FontPins'",
+   "from_state": "(state: 'Mapping[str, Any]') -> 'FontPins'",
    "get": "(self, family: 'str') -> 'FontPin | None'",
    "remove": "(self, family: 'str') -> 'None'",
    "set": "(self, pin: 'FontPin') -> 'None'",
@@ -862,6 +863,14 @@
   "methods": {
    "to_data": "(self) -> 'dict'"
   },
+  "properties": []
+ },
+ "FontUse": {
+  "class": [
+   "object"
+  ],
+  "init": "(style: 'str', sets: 'bool') -> None",
+  "methods": {},
   "properties": []
  },
  "ForgetAsset": {
@@ -1108,6 +1117,21 @@
  },
  "KINDS": {
   "value": "{'paragraph': (Facet(name='text', properties=('font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'color', 'letter-spacing', 'word-spacing')), Facet(name='paragraph', properties=('text-align', 'line-height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'hyphens')), Facet(name='box', properties=('background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'vertical-align', 'white-space'))), 'box': (Facet(name='box', properties=('background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'vertical-align', 'white-space')),), 'outline': (Facet(name='outline', properties=('fill', 'stroke', 'stroke-width')),)}"
+ },
+ "KeepServerFonts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(on: 'bool') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'KeepServerFonts'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
  },
  "KernelError": {
   "class": [
@@ -2621,6 +2645,7 @@
    "computed": "(self, style_id: 'str') -> 'dict[str, str]'",
    "fallback": "(self, style_id: 'str') -> 'StyleDef | None'",
    "font_families": "(self) -> 'tuple[str, ...]'",
+   "font_usage": "(self) -> 'dict[str, tuple[FontUse, ...]]'",
    "from_data": "(items: 'Iterable[dict]') -> 'StyleBook'",
    "get": "(self, style_id: 'str') -> 'StyleDef'",
    "heading_level": "(self, style_id: 'str') -> 'int | None'",
@@ -3140,6 +3165,9 @@
  },
  "plan_delete_style": {
   "function": "(model: 'object', style_id: 'str', *, how: 'str' = 'assign', target: 'str | None' = None) -> 'Batch'"
+ },
+ "plan_replace_font": {
+  "function": "(book: 'StyleBook', family: 'str', by: 'str') -> 'Batch'"
  },
  "points_of": {
   "function": "(css: 'dict[str, str]', prop: 'str', pt_per_unit: 'float') -> 'float | None'"
