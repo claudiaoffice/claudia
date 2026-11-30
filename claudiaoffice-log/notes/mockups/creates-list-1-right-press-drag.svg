@@ -529,10 +529,11 @@
 <text x="1486.0" y="929.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start"></text>
 <text x="1486.0" y="944.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Above the group: the</text>
 <text x="1486.0" y="959.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">cursor says no. A drop</text>
-<text x="1486.0" y="974.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">only reorders. Joining or</text>
-<text x="1486.0" y="989.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">leaving a group is the</text>
-<text x="1486.0" y="1004.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">hold-to-group offer</text>
-<text x="1486.0" y="1019.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">(sheet 6).</text>
+<text x="1486.0" y="974.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">between rows only</text>
+<text x="1486.0" y="989.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">reorders. Joining or</text>
+<text x="1486.0" y="1004.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">leaving a group is the</text>
+<text x="1486.0" y="1019.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">drop on a row&#x27;s</text>
+<text x="1486.0" y="1034.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">middle (sheet 6).</text>
 <text x="1142.0" y="1182.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The pointer is over four things: the circle, the group (by its arrow and</text>
 <text x="1142.0" y="1197.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">stamp) and the picture. A group counts once.</text>
 <rect x="40.0" y="1292.0" width="1680.0" height="560.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
@@ -587,10 +588,10 @@
 <text x="900.0" y="1524.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 Does the right press select?  Answered: no</text>
 <text x="900.0" y="1541.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Nothing is selected until a row is chosen; an earlier selection (and its hold) stays.</text>
 <text x="900.0" y="1566.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 What may a drop do?  Changed by your idea</text>
-<text x="900.0" y="1583.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A drop only reorders. Joining and leaving a group is the hold-to-group offer (sheet 6), which the</text>
-<text x="900.0" y="1599.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">drop itself never does.</text>
+<text x="900.0" y="1583.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A drop between rows reorders. A drop on the middle of a row groups (sheet 6): the list shows the</text>
+<text x="900.0" y="1599.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">forming group first, and Undo takes it back.</text>
 <text x="900.0" y="1624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 Choosing several rows  Answered, then changed</text>
-<text x="900.0" y="1641.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Now secondary: the main way to group is dragging a row onto another row and holding (sheet 6).</text>
+<text x="900.0" y="1641.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Now secondary: the main way to group is dropping a row on the middle of another row (sheet 6).</text>
 <text x="900.0" y="1657.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Choosing rows stays as the keyboard and fallback way.</text>
 <text x="900.0" y="1682.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 The plain menu of the front object</text>
 <text x="900.0" y="1699.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one more right press on its row. No extra gesture to learn; the front row is the first</text>

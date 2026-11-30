@@ -9,8 +9,8 @@ ids are used.** The three sheets are in `notes/mockups/`:
 | `creates-group-1-select-group-inside.svg` | several objects at once, Group, working inside a group, groups in groups, Ungroup |
 | `creates-group-2-held-refused-other-apps.svg` | a group held by someone else, what is refused, computes and composes, the workbook rows, files and the ai |
 | `creates-list-1-right-press-drag.svg` | **second round, the owner's idea:** a right press where three or more objects lie opens a list of them; drag rows to restack; row menus; groups as rows |
-| `creates-group-3-hover-suggestion.svg` | **third round:** in the objects list, drag a row between rows to reorder, hold it over another row to be offered a group, drag it left out of a group to take it out; the cases and rules |
-| `creates-names-1-edit-the-name.svg` | **third round:** every shown name (chip on the frame, list row, crumb, the offer) is clickable and opens a field; rules and refusals as E1.13 |
+| `creates-group-3-hover-suggestion.svg` | **fourth round (replaces the third):** in the objects list, drag a row: between rows a line shows a move; over the middle of a row the group forms in the list, and a drop makes it at once, with a notice and Undo; drag left out of a group to take it out; the cases and rules |
+| `creates-names-1-edit-the-name.svg` | **third round:** every shown name (chip on the frame, list row, crumb, a group just made) is clickable and opens a field; rules and refusals as E1.13 |
 | `creates-list-2-keyboard-held-names-other-apps.svg` | the same list by keyboard, with an object held by someone else, in Tools ▸ Names…, in computes and composes; the Arrange menu that remains; the contracts that change |
 
 ## Second round, 2026-11-30: the list replaces the stepping commands
@@ -34,9 +34,9 @@ What the two new sheets add (recommendations in the open points on the sheets):
 | Background | no exception (answered): a picture that fills the slide counts like any object |
 | Selection | the right press selects nothing; an earlier selection and its hold stay |
 | Rows | front first, FRONT and BACK marked; grip, small picture, name, kind; a hovered or focused row is outlined on the slide, also when covered |
-| Drag | reorders only (joining a group is the hover offer, third round); live preview on the slide, one command and one history line on release (D82), Esc puts back; reuses only the places of the rows shown, so an object that does not lie here keeps its place |
+| Drag | reorders only (a drop on the middle of a row groups, fourth round); live preview on the slide, one command and one history line on release (D82), Esc puts back; reuses only the places of the rows shown, so an object that does not lie here keeps its place |
 | Row menu | a right press on a row opens that object's usual menu (D1225); Ctrl+click or Shift+click chooses several rows, then the menu of several (Group…): the one way to group objects that lie over each other |
-| Groups | a group is a row that opens; members move only within it; a drop never changes who is a member (the hover offer, Group and Ungroup do) |
+| Groups | a group is a row that opens; members move only within it; a drop between rows never changes who is a member (a drop on a row's middle, Group and Ungroup do) |
 | Held | a row held by someone else can be passed, not moved: no grip, the holder's dot, a notice |
 | Keyboard | Shift+F10 / menu key opens the list for the middle of the selected object; Format ▸ Arrange ▸ Objects here… always does (key Ctrl+Shift+Alt+4, a placeholder); ↑ ↓, Alt+↑ Alt+↓, Enter, Space, → ←, Home End, Esc |
 | Names panel | the same list component shows the whole slide in Tools ▸ Names…; front first there too, which changes today's order if it is back first (not checked) |
@@ -66,7 +66,7 @@ New idea at the end: all objects have names, and a click on a name could open a 
 row and drag it; between rows it reorders, held over another row it opens a grouping offer. The sheet is redrawn that way and my first
 drawing is replaced; the slide itself keeps plain moves (nothing waits there).
 
-`creates-group-3-hover-suggestion`: rows do not shuffle during a drag; a line shows where a drop lands (top and bottom quarter of a row),
+*Superseded by the fourth round below.* `creates-group-3-hover-suggestion` (ring-and-offer version): rows do not shuffle during a drag; a line shows where a drop lands (top and bottom quarter of a row),
 the middle half of a row is a target that lights up; the pointer resting there fills a ring (about 2 s, my number; 6 px tolerance), then
 the offer opens beside the row with the name the group would get, while the slide outlines both objects and the group's dotted box. The
 offer waits until answered (no time-out). **A drop alone never changes membership; only the offer's button does.** Cases: object on object
@@ -79,7 +79,7 @@ then Group; Alt+↑↓ reorders; Ungroup. Ctrl+click on rows is now only that fa
 `creates-names-1-edit-the-name`: names are the things of **E1.13** (one name space per document, cleaned and case-folded, 1 to 60 characters,
 `RenameThing` with an exact inverse, a refusal that says who has the name; that the dialog then stays open with her entry is an open point of
 E1.13 itself, which this sheet relies on). New: a **name chip** on the selected object's frame (top-left; today only my group mock draws one);
-the name text is the click zone in the chip, in a list row, in the group's crumb and in the offer; a pencil and an underline show it. Enter
+the name text is the click zone in the chip, in a list row, in the group's crumb and in the row of a group just made; a pencil and an underline show it. Enter
 saves, Esc cancels, a click elsewhere saves if the name is fine; Tab goes to the next row's name in a list. **F2 renames in lists only: on a
 selected object F2 stays Edit text (D561)**; its keyboard route is Ctrl+Alt+D (D1317). A held object cannot be renamed. # references follow a rename
 (E5.20 stores the thing, not the text). Slide, sheet and chart tabs keep double-click and F2.
@@ -87,6 +87,35 @@ selected object F2 stays Edit text (D561)**; its keyboard route is Ctrl+Alt+D (D
 **Assumptions for the patch notes:** 2 s and 6 px; the zones of a row; the offer stays until answered; Group answers are one history line separate from the move;
 the refusal wording; the name chip as a new element (kept by you); "Take out" dissolves a group of two. **Not checked:** the code of drag, hit testing and
 the Names panel; the key clashes; what E1.13's field in the object's properties looks like today.
+
+## Fourth round, 2026-11-30: no offer, the list shows the group forming
+
+You asked why a drop alone should not group, and said the difference is what you *see*: a reorder shows a dashed line between two entries, a
+grouping shows the group forming. I had no good reason against it: the ring, the 2 s wait and the offer were a consent step that Undo does
+better. `creates-group-3-hover-suggestion` is redrawn:
+
+- **A line is a move.** Between two rows (the top and bottom 8 px of a row) the line shows where the row lands; a drop reorders.
+- **A forming group is a group.** With the pointer in the rest of a row, the list shows the result of a drop: a dashed frame around the target
+  and the dragged row docked in, a new row "Group 1", a label at the pointer ("Group with Arrow 2"); the slide shows both objects outlined and
+  the group's dotted box. A drop makes it at once.
+- **The one wait is short:** the preview forms after the pointer rests about 0.3 s in the zone, so that passing over rows does not make the list
+  jump (the frame would push the rows under the pointer). Once formed, the whole frame is the target; leaving it cancels. Lines answer at once.
+- **After the drop:** one history line (D82) and a notice with Undo (Ctrl+Z): "Group 1 made from Circle 1 and Arrow 2". The new group is named
+  "Group n", the first free number in the document's name space (E1.13); its name in the list row is clickable at once (sheet 7).
+- **Who joins whom:** if exactly one of the two is a group, the other joins it ("Add to Group 1"; the notice also offers "New group of both");
+  two objects or two groups make a new group; an object on a member's row makes a group inside that group. Dragged left, below its group, a
+  member leaves ("Take out of Group 1"); a group of two dissolves (no group of one), and the notice says so.
+- **Something between the two:** the group takes the place of the row dropped on, so an object that lay between them ends up in front of or
+  behind the group as a unit. The slide preview is the safeguard (sheet 6, panel B4).
+- **Not targets:** a row held by someone else, an object that follows a layout placeholder, groups 8 levels deep: all line zone.
+- **Without a pointer (BITV 2.1.1):** choose rows (Shift+↑↓, Space, Ctrl+click), then Group (Ctrl+Shift+Alt+2) or Ungroup; Alt+↑↓ reorders.
+  What is forming and what was made is announced (4.1.3). The notice is a status message, not a dialog; it leaves by itself after about 6 s.
+- **Gone with the offer:** the 2 s ring, 6 px tolerance, "answer or Esc", the switch-off (nothing waits any more), the offer's name field.
+  Sheets 4 and 7 are updated accordingly (sheet 7's panel C now shows the name field in the new group's row).
+
+**Assumptions for the patch notes (fourth round):** 0.3 s settling time; 8 px line zones in a 38 px row; the 6 s notice; "Group n" naming;
+the group takes the dropped-on row's place and the dragged object joins in front of the target; one history line for a drop. **Not
+checked:** the code of drag and hit testing; whether the list can re-lay-out its rows during a drag.
 
 ## The ask and the owner's answers (first round)
 
