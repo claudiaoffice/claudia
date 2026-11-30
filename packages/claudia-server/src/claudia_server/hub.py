@@ -1096,7 +1096,7 @@ class Hub:
             hosted.sweep()
             if now - hosted.last_active > self.idle_unload and not hosted.humans():
                 hosted.stop_rendering()
-                del self._documents[doc_id]  # nothing is lost: every change reached storage when it happened
+                del self._documents[doc_id]  # nothing is lost: its release writes what is queued first (D2015)
                 gone.append(doc_id)
         return gone
 

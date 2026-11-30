@@ -3,6 +3,31 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Changed
+- The journal is written off the event loop (PERF-02, D2010–D2015): a slow disk under one document no longer stalls
+  every other document of the server. Each store seals its records on the loop and hands them to the document's
+  `journal_queue.JournalQueue`; a thread of the hub's journal pool (`Hub.journal_threads`, 4 threads) writes what
+  waits with one `fsync` per batch. Without a running event loop a record is written inline, as before.
+- Nothing that carries an edit's content leaves the server before the edit is on disk (D2010, D2012): every answer, a
+  `ping` too, every event but presence, typing, `joined` and `left`, and the welcome wait, per connection and in
+  order, for the edits queued before them. `Connection.release`, `HostedDocument.journal_position`.
+- Packing, a redaction's rewrite, key renewal, release and the sealed copy write what is queued first (D2015).
+
+### Added
+- Two error codes: `busy`, a writing request refused before it is handled while the document's queue holds 64 records
+  or 4 MiB (D2014, `MethodTable.writes`, `HostedDocument.journal_full`), and `not_saved`, an answer whose edit could
+  not be written (D2013).
+- `protocol.NOT_SAVED_CLOSE` (4507): when a sync fails, the journal is cut back to its last synced record, every held
+  answer is refused with `not_saved`, every window is closed with 4507 (the apps connect again) and the document is
+  evicted without packing (D2013). `HostedDocument.connect(..., hang_up=)` and `Connection(..., hang_up=)` close a
+  window with a code; `Connection.not_saved`, `HostedDocument.not_saved`; `journal_queue.NotSaved`.
+
+### Fixed
+- A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
+  although the change had been refused. The journal is now cut back first (both stores).
+
 ## [0.47.0] - 2026-11-28
 
 ### Changed
