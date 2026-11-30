@@ -119,3 +119,94 @@ indirection.
 
 `fsync` on the owner's NAS volume and on Windows (page-cache behaviour after a failed `fsync` is unknown); the numbers
 64 / 4 MiB / 4 threads are adjusted afterwards.
+
+## Built (2026-11-30, branch `perf-02-journal-writer`)
+
+**What was built.**
+
+| Where | What |
+|---|---|
+| `packages/claudia-document-file/src/claudia_document_file/journal.py` | `JournalWriter.seal_record` (loop) and `write_synced` (thread, one `fsync`); `append` is both in a row; `durable_end` and `drop_unsynced()` for the failure path |
+| `packages/claudia-server/src/claudia_server/journal_queue.py` | `JournalQueue` (position, durable mark, `submit`, `drain`, `over_bound`, listeners, inline mode), `NotSaved`, `journal_threads()` (the pool), the bound `BOUND_RECORDS` / `BOUND_BYTES` |
+| `packages/claudia-server/src/claudia_server/filestore.py`, `sealed.py` | both `_write`s submit to the queue (the sealed store seals first); both stores are the queue's sink; drains in `_pack`, `rewrite` (both stores), `_change_people`, `release` (both providers), `_is_empty` |
+| `packages/claudia-server/src/claudia_server/hub.py` | the gate per connection (`Connection.deliver`, `release`, `is_ephemeral`), `HostedDocument.journal_position` / `journal_full` / `not_saved`, the bound check in `Connection.handle`, `Hub.journal_threads`, `Hub._lose` (eviction without packing), the stale comment in `_unload_idle` |
+| `packages/claudia-server/src/claudia_server/app.py` | the welcome through the gate; `_Live._hang_up` closes a socket with a code after the frames queued for it |
+| `packages/claudia-server/src/claudia_server/protocol.py` | `NOT_SAVED_CLOSE` (4507), the error codes `busy` and `not_saved`, `MethodTable.writes` |
+| `packages/claudia-server/src/claudia_server/ai.py` | `_say` does not fall over on `NotSaved` |
+| `web/app/lib/protocol.ts`, `web/app/lib/base-session.ts` | 4507 is not final: the window says "Your last edit was not saved …" (a warning) and connects again |
+| `po/` | the three new sentences, German translations, the compiled catalogues |
+| `packages/claudia-core/src/claudia_core/store.py` | the docstring of `DocumentStore.append_entry` only |
+
+**The desktop shells reuse the web session.** `clients/linux` (WebKitGTK) and `clients/neutralino` show the web app; their
+own code speaks to the server only over HTTP (`/api/docs`, to check a server), never over the document's WebSocket.
+The new close code needs nothing of their own.
+
+**Tests, in the order of the list.** All in `packages/claudia-server/tests/test_server_journal_writer.py` unless named.
+
+| # | Test | Red, for this reason | Why it escaped |
+|---|---|---|---|
+| 1 | `test_a_slow_disk_under_one_document_does_not_hold_up_another` | the ping took 52.9 ms: the 50 ms sync ran on the loop | missing test (the acceptance was written in the tracker, never as a test) |
+| 2 | `test_the_authors_answer_waits_for_the_sync` | answered before the edit was on disk (no gate) | missing test (inline, the answer could only come after the sync) |
+| 3 | `test_the_others_hear_of_an_edit_after_its_sync_in_order_and_presence_at_once` | Ben had the `command` events before the sync | missing test |
+| 4 | `test_edits_queued_during_one_sync_are_written_with_the_next_one` | green at once: the writer's loop built for test 1 takes all that waits | missing test |
+| 5 | `test_a_read_waits_for_the_edit_before_it_and_does_not_wait_without_one`, `test_a_window_that_opens_while_an_edit_is_not_on_disk_is_welcomed_after_it` | the read: green with the gate of test 2; the welcome: red ("welcomed before the edit was on disk") with the welcome sent around the gate | spec gap (the welcome tells the revision; no rule said so) |
+| 6 | `test_a_person_removed_while_an_edit_waits_for_its_sync_is_still_told` | green at once (the gate holds frames after shaping); red when the removed check is moved behind the gate | spec gap |
+| 7 | `test_a_failed_sync_tells_the_author_closes_the_windows_and_evicts_the_document`, `test_the_ai_does_not_fall_over_when_what_it_says_cannot_be_saved` | no answer ever came (held for good); the ai raised `NotSaved` | spec gap (D106 never said what a failed sync does once it is off the loop) |
+| 8 | `test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_only_in_its_document`, `test_an_empty_queue_admits_a_record_larger_than_the_bound` | 99 was applied: nothing bounded the queue | missing test |
+| 9 | `test_barriers_drain_first_and_every_acknowledged_edit_survives[nothing_more, redact_latest, renew_keys]`, `test_the_plain_store_writes_what_is_queued_before_a_redaction_writes_its_journal_anew`, `test_a_document_whose_only_edit_still_waits_for_its_sync_is_not_taken_for_empty` | "record 1 cannot be opened": a record sealed under the old keys landed in the renewed journal; each drain removed on its own turns its case red | test passed but wrong at first: a redaction writes the journal anew from memory and healed what an earlier barrier had lost, so one mixed sequence proved nothing; one barrier per run now |
+| 10 | `test_stopping_the_server_writes_every_queue_and_leaves_no_thread`, `test_a_record_queued_after_the_pool_stopped_is_written_where_it_was_made` | green at once; red without the pool's shutdown or the release's drain. The stopped pool: `RuntimeError` | missing test |
+| 11 | the unchanged synchronous suite (2282 tests), and `test_without_a_loop_a_failed_write_raises_the_change_did_not_happen_and_the_next_one_is_kept[plain, sealed]` | the failed chat message came back after a restart (written, flushed, not synced) | missing test: an old bug, fixed here (see Deviations) |
+| 12 | `web/tests/session.test.ts` "says that the last edit was not saved, and connects again …", and the last step of 13 in Chromium | no notice on 4507 | missing test |
+| 13 | `claudiaoffice-log/specs/document-file/not-saved.feature` (`@core`), bound in `tests/e2e/specs/test_not_saved.py` on a server whose disk fails on order (`tests/e2e/disk/sitecustomize.py`) | against the server before PERF-02 she is told "internal server error" | spec gap |
+
+Also: `test_a_failure_heard_after_the_document_was_let_go_and_opened_again_leaves_the_new_one_alone` (found in review).
+
+**Deviations from the design, and why.**
+
+1. *`truncate_to(offset)` became `JournalWriter.drop_unsynced()`, and the queue keeps no byte offset.* A barrier swaps
+   the writer (packing, renewal, rewrite); an offset kept by the queue would belong to the old file and could even lie
+   past the end of the new one. Each writer knows where its own last sync ended (`durable_end`) and which record that
+   was, so it cuts there and numbers on from it (the inline mode goes on writing). The plain store does the same with
+   its own handle.
+2. *`JournalThreads` is not a class of its own:* `journal_threads()` gives a standard `ThreadPoolExecutor` (threads
+   start with the first batch, `shutdown` joins them). The hub owns one, as it owns its `WorkerPool`; a server of
+   several apps has one per app (3 × 4 threads).
+3. *The inline mode is decided per record, not when the queue is built.* The stores are built in a worker thread
+   (`Hub.open` calls `provider.open` through `asyncio.to_thread`), so "built without a running loop" would be every
+   queue; and the existing tests open with `asyncio.run(hub.open(...))` and edit afterwards without a loop. A record
+   is written inline when the hub gave the queue no pool or the thread that queues it runs no event loop.
+4. *The answer to the `ping` method waits like every answer.* It tells the revision, which is why the welcome waits
+   (D2010); "pings" among the ephemeral frames is read as the WebSocket's own keep-alive pings, which never reach the
+   hub. `joined` passes like `left`. Every answer waits, errors and the `busy` refusal too, so a window gets its
+   answers in the order of its requests.
+5. *More barriers than listed:* the plain store's `rewrite` and `FileProvider.release` (same reason as the sealed
+   ones), and `SealedDocuments._is_empty`, which reads the journal before the document of a person who leaves alone is
+   deleted (without the drain an edit not yet written made a document look empty).
+6. *A window is closed after the frames queued for it* (`_Live._hang_up` waits for the outgoing queue), so the
+   refusals reach the page before the close; a client too slow for its queue (1013) is not waited for.
+7. *Fixed on the way:* a journal write whose `fsync` failed left its record in the file, written and flushed, so a
+   refused change came back after a restart (both stores, before PERF-02 too). The inline mode cuts it back now.
+
+**Assumptions.**
+
+- The ephemeral frames are exactly: the events `joined` and `left`, and `ephemeral` events of kind `presence` and
+  `typing`. Everything else, `person_removed`, `role_changed`, `render_result` and the restore events included, waits.
+- A failed sync refuses every held answer with "your edit was not saved", also the answer to a read and the welcome
+  of a window that was opening (the design's "every held response").
+- After a 4507 the app reloads the document from the server, as after any reconnect, so what was typed after the
+  failed edit and not answered yet is gone too; the notice speaks of "the last edit".
+- Only events (not answers) are dropped silently on failure; the ai's own edits have no answer and are logged.
+- One process-wide event loop serves a hub (as in production). A test that drives one hub from several event loops
+  in a row, with batches still in flight when a loop closes, would keep frames held: the mark is reported to the loop
+  the records came from.
+
+**What could not be run.**
+
+- `fsync` on the owner's NAS volume and on Windows, and so the numbers 64 / 4 MiB / 4 threads: unchanged, to be measured.
+- The Neutralino (Windows, macOS) shells and the GTK shell themselves: they show the web app and were not started
+  here; the Linux client's unit tests ran in the gate.
+- Firefox: the new spec ran in Chromium only.
+
+**Proposed tracker change (for the owner; not made here).** PERF-02: *fixed* on branch `perf-02-journal-writer`
+(D2010–D2015), evidence: `test_a_slow_disk_under_one_document_does_not_hold_up_another` (the acceptance) and the
+use-it run below. Leave PERF-06 open (packing is still on the loop; its drain now waits for the queue, D2015).

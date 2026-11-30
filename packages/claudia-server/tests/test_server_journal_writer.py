@@ -542,8 +542,9 @@ def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, m
         assert loop_errors == []
         return expected
 
+    others = set(threading.enumerate())  # the idle pools of hubs that earlier tests never stopped
     expected = asyncio.run(scenario())
-    assert not [t for t in threading.enumerate() if t.name.startswith("claudia-journal")]
+    assert not [t for t in set(threading.enumerate()) - others if t.name.startswith("claudia-journal")]
     assert thread_errors == [], "no callback reached a closed loop"
     provider = FileProvider(tmp_path, ListModel)
     assert {name: seen(provider.open(name)) for name in expected} == expected
