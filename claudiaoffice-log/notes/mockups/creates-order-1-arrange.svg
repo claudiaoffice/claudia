@@ -1,0 +1,404 @@
+<svg viewBox="0 0 1760 1530" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">claudia creates — stack order: Arrange</title>
+<desc id="d">Right press on an object opens the object menu with Arrange; the same four entries in Format; what one step does to the stack; reaching a covered object by keyboard; history entries; open points.</desc>
+<rect width="1760" height="1530" fill="#f3f1ea"/>
+<defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — stack order: Arrange an object in front of or behind others (E10.1)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Menus as in claudia-menus-4; Arrange and Group are new rows. Keys are proposals for the workbook&#x27;s key-clash check (not important now). Shared with composes and computes: see sheet 3.</text>
+<rect x="40.0" y="96.0" width="1060.0" height="700.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · Right press on the arrow: Arrange is in the object menu</text>
+<text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The arrow lies between the picture and the stamp, so all four steps fit. Left press selects, as today (D1222); the selected object&#x27;s frame is always drawn on top.</text>
+<rect x="62.0" y="172.0" width="1016.0" height="600.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<line x1="62.0" y1="206.0" x2="1078.0" y2="206.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="80.0" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">File</text>
+<text x="129.8" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Edit</text>
+<text x="181.4" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Insert</text>
+<text x="245.1" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Format</text>
+<text x="316.7" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">View</text>
+<text x="375.4" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Tools</text>
+<text x="436.8" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Preferences</text>
+<text x="540.2" y="194.0" font-size="13" font-weight="500" fill="#1f1a33" text-anchor="start">Help</text>
+<text x="1050.0" y="194.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="end">creates</text>
+<circle cx="1064.0" cy="190.0" r="5" fill="#f2a057"/>
+<rect x="62.0" y="207.0" width="1016.0" height="46.0" rx="0" fill="#faf8f4"/>
+<line x1="62.0" y1="253.0" x2="1078.0" y2="253.0" stroke="#e3dfee" stroke-width="1"/>
+<rect x="74.0" y="216.0" width="51.7" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="99.8" y="234.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Text</text>
+<rect x="133.7" y="216.0" width="63.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="165.6" y="234.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Shape</text>
+<rect x="205.5" y="216.0" width="68.1" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="239.5" y="234.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Picture</text>
+<rect x="289.6" y="216.0" width="58.0" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="318.6" y="234.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Undo</text>
+<rect x="355.6" y="216.0" width="56.5" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="383.9" y="234.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Redo</text>
+<text x="428.2" y="235.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Style</text>
+<rect x="468.2" y="216.0" width="118.0" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="480.2" y="235.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Body text</text>
+<text x="572.2" y="235.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">▾</text>
+<text x="602.2" y="235.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Layout</text>
+<rect x="648.2" y="216.0" width="170.0" height="28.0" rx="7" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="660.2" y="235.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Content and picture</text>
+<text x="804.2" y="235.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">▾</text>
+<rect x="62.0" y="742.0" width="768.0" height="30.0" rx="0" fill="#f6f4f0" stroke="#e3dfee" stroke-width="1"/>
+<text x="101.6" y="761.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 1</text>
+<text x="161.8" y="761.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 2</text>
+<text x="223.1" y="761.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 3</text>
+<rect x="255.9" y="746.0" width="57.7" height="22.0" rx="11" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="284.7" y="761.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 4</text>
+<text x="346.3" y="761.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 5</text>
+<rect x="830.0" y="254.0" width="248.0" height="488.0" rx="0" fill="#f6f3fb"/>
+<rect x="840.0" y="266.0" width="90.0" height="26.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="885.0" y="283.0" font-size="11.5" font-weight="500" fill="#1f1a33" text-anchor="middle">History &amp; Chat</text>
+<text x="980.0" y="283.0" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="middle">Help</text>
+<circle cx="848.0" cy="310.0" r="4" fill="#d6477a"/>
+<text x="860.0" y="314.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">anna · Add text box</text>
+<text x="860.0" y="328.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Text box 3</text>
+<circle cx="848.0" cy="352.0" r="4" fill="#13917f"/>
+<text x="860.0" y="356.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">tobi · Insert picture</text>
+<text x="860.0" y="370.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Picture 1</text>
+<rect x="836.0" y="384.0" width="236.0" height="42.0" rx="6" fill="#ece8f8"/>
+<circle cx="1060.0" cy="396.0" r="9.5" fill="#5b4bc4"/>
+<text x="1060.0" y="400.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="848.0" cy="394.0" r="4" fill="#d6477a"/>
+<text x="860.0" y="398.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">anna · Bring to front</text>
+<text x="860.0" y="412.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Stamp 1 · 2 → 4 of 4</text>
+<circle cx="848.0" cy="436.0" r="4" fill="#13917f"/>
+<text x="860.0" y="440.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">tobi · Send to back</text>
+<text x="860.0" y="454.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Picture 1 · 3 → 1 of 4</text>
+<rect x="108.0" y="282.0" width="672.0" height="378.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="150.0" y="345.0" font-family="Fraunces, Georgia, serif" font-size="32.76" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="452.4" y="420.6" width="268.8" height="176.4" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="4.2" filter="url(#sh2)"/>
+<polygon points="479.3,572.3 554.5,494.7 600.2,537.0 645.9,473.5 705.1,572.3" fill="#b3a8e3"/>
+<circle cx="511.5" cy="466.5" r="15.876" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="155.9" cy="423.7" r="2.73" fill="#f2a057"/>
+<text x="166.8" y="429.8" font-size="19.32" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="155.9" cy="458.9" r="2.73" fill="#f2a057"/>
+<text x="166.8" y="465.1" font-size="19.32" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="155.9" cy="494.2" r="2.73" fill="#f2a057"/>
+<text x="166.8" y="500.4" font-size="19.32" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<polygon points="486.0,430.7 621.4,430.7 621.4,408.0 704.4,445.8 621.4,483.6 621.4,460.9 486.0,460.9" fill="#fdeedd" stroke="#f2a057" stroke-width="3.4" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0" transform="rotate(-8 649.8 410.1)">
+<rect x="570.0" y="378.6" width="159.6" height="63.0" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="3.36"/>
+<rect x="575.0" y="383.6" width="149.5" height="52.9" rx="2" fill="none" stroke="#d6477a" stroke-width="1.26"/>
+<text x="649.8" y="424.0" font-family="Fraunces, Georgia, serif" font-size="36.54" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="486.0" y="408.0" width="218.4" height="75.6" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="482.0" y="404.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="700.4" y="404.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="482.0" y="479.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="700.4" y="479.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="591.2" y="404.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="591.2" y="479.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="482.0" y="441.8" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="700.4" y="441.8" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<line x1="595.2" y1="408.0" x2="595.2" y2="394.0" stroke="#5b4bc4" stroke-width="1.2"/>
+<circle cx="595.2" cy="388.0" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<path d="M592.6 387.0 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
+</g>
+<text x="108.0" y="682.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Arrow 2 · a shape · 3 of 4 from the back · held by you</text>
+<circle cx="480.0" cy="678.0" r="9.5" fill="#5b4bc4"/>
+<text x="480.0" y="682.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="472.0" cy="398.0" r="9.5" fill="#5b4bc4"/>
+<text x="472.0" y="402.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<path d="M540 440 L540 457 L544.5 453 L548 460 L550.5 459 L547 452 L553 452 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="548.0" y="452.0" width="244.0" height="234.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="564.0" y="475.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Name &amp; describe…</text>
+<text x="776.0" y="475.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+D</text>
+<text x="564.0" y="500.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Reference in chat</text>
+<text x="776.0" y="500.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+X</text>
+<text x="564.0" y="525.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Edit text</text>
+<text x="776.0" y="525.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Enter</text>
+<text x="564.0" y="550.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Style…</text>
+<text x="776.0" y="550.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+A</text>
+<text x="564.0" y="575.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Rotate by…</text>
+<text x="776.0" y="575.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+Z</text>
+<line x1="556.0" y1="588.0" x2="784.0" y2="588.0" stroke="#e3dfee" stroke-width="1"/>
+<rect x="552.0" y="594.0" width="236.0" height="25.0" rx="5" fill="#e9e4f6"/>
+<text x="564.0" y="611.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrange</text>
+<text x="776.0" y="611.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<line x1="556.0" y1="624.0" x2="784.0" y2="624.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="564.0" y="647.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Release from grid</text>
+<text x="564.0" y="672.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Delete</text>
+<text x="776.0" y="672.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Del</text>
+<circle cx="536.0" cy="606.0" r="9.5" fill="#5b4bc4"/>
+<text x="536.0" y="610.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="788.0" y="588.0" width="262.0" height="112.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="804.0" y="611.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Bring to front</text>
+<text x="1034.0" y="611.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+Home</text>
+<text x="804.0" y="636.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Bring forward</text>
+<text x="1034.0" y="636.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+PgUp</text>
+<text x="804.0" y="661.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Send backward</text>
+<text x="1034.0" y="661.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+PgDn</text>
+<text x="804.0" y="686.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Send to back</text>
+<text x="1034.0" y="686.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+End</text>
+<circle cx="1060.0" cy="596.0" r="9.5" fill="#5b4bc4"/>
+<text x="1060.0" y="600.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="1120.0" y="96.0" width="600.0" height="360.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1142.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · Format ▸ Arrange: the same entries, with keys</text>
+<text x="1142.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The keyboard&#x27;s way in (BITV), and where the entries are listed in Preferences ▸ Shortcuts.</text>
+<text x="1142.0" y="160.4" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Entries that do not fit are not shown (D1600).</text>
+<rect x="1142.0" y="172.0" width="556.0" height="30.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1156.0" y="192.0" font-size="12.5" font-weight="500" fill="#6e6880" text-anchor="start">…</text>
+<text x="1182.0" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Insert</text>
+<rect x="1232.3" y="175.0" width="57.9" height="24.0" rx="6" fill="#e9e4f6"/>
+<text x="1240.3" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Format</text>
+<text x="1306.2" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">View</text>
+<text x="1359.7" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Tools</text>
+<text x="1415.9" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Preferences</text>
+<text x="1512.4" y="192.0" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Help</text>
+<rect x="1232.3" y="204.0" width="176.0" height="148.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1248.3" y="227.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Style</text>
+<text x="1392.3" y="227.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<text x="1248.3" y="252.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Layout</text>
+<text x="1392.3" y="252.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<text x="1248.3" y="277.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">List</text>
+<text x="1392.3" y="277.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<text x="1248.3" y="302.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Palette…</text>
+<text x="1392.3" y="302.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+K</text>
+<line x1="1240.3" y1="315.0" x2="1400.3" y2="315.0" stroke="#e3dfee" stroke-width="1"/>
+<rect x="1236.3" y="321.0" width="168.0" height="25.0" rx="5" fill="#e9e4f6"/>
+<text x="1248.3" y="338.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrange</text>
+<text x="1392.3" y="338.0" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="end">▸</text>
+<circle cx="1222.3" cy="333.0" r="9.5" fill="#5b4bc4"/>
+<text x="1222.3" y="337.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="1404.3" y="315.0" width="262.0" height="112.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1420.3" y="338.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Bring to front</text>
+<text x="1650.3" y="338.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+Home</text>
+<text x="1420.3" y="363.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Bring forward</text>
+<text x="1650.3" y="363.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+PgUp</text>
+<text x="1420.3" y="388.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Send backward</text>
+<text x="1650.3" y="388.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+PgDn</text>
+<text x="1420.3" y="413.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Send to back</text>
+<text x="1650.3" y="413.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+End</text>
+<circle cx="1670.3" cy="313.0" r="9.5" fill="#5b4bc4"/>
+<text x="1670.3" y="317.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1426.3" y="224.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Not shown now: Group, because it needs</text>
+<text x="1426.3" y="239.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">two or more objects, and Ungroup, because</text>
+<text x="1426.3" y="255.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">it needs a group. At the front, Bring to</text>
+<text x="1426.3" y="270.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">front and Bring forward would be left out;</text>
+<text x="1426.3" y="286.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">at the back, Send backward and Send to back.</text>
+<text x="1142.0" y="390.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Page keys step; Home and End go all the way:</text>
+<text x="1142.0" y="405.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">the family of Select next / previous object</text>
+<text x="1142.0" y="421.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">(Ctrl+Alt+PgDn / PgUp).</text>
+<rect x="1120.0" y="476.0" width="600.0" height="320.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1142.0" y="506.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">D · A covered object is reached by keyboard</text>
+<text x="1142.0" y="524.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The picture hides circle 4 completely. Select next / previous object walks the stack, so no</text>
+<text x="1142.0" y="540.4" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object is out of reach; the frame is drawn over what covers it (BITV).</text>
+<rect x="1142.0" y="566.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<ellipse cx="1364.8" cy="679.4" rx="16.5" ry="16.5" fill="#d9ece8" stroke="#13917f" stroke-width="1.6"/>
+</g>
+<g opacity="1.0">
+<rect x="1311.1" y="634.1" width="132.0" height="86.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2.0625" filter="url(#sh2)"/>
+<polygon points="1324.3,708.6 1361.3,670.4 1383.7,691.2 1406.2,660.0 1435.2,708.6" fill="#b3a8e3"/>
+<circle cx="1340.2" cy="656.6" r="7.79625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="1165.5" cy="635.6" r="1.340625" fill="#f2a057"/>
+<text x="1170.9" y="638.6" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="1165.5" cy="652.9" r="1.340625" fill="#f2a057"/>
+<text x="1170.9" y="655.9" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="1165.5" cy="670.2" r="1.340625" fill="#f2a057"/>
+<text x="1170.9" y="673.2" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g>
+<rect x="1348.2" y="662.9" width="33.0" height="33.0" fill="none" stroke="#5b4bc4" stroke-width="1.8" stroke-dasharray="5 3"/>
+</g>
+<rect x="1348.2" y="644.9" width="52.8" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="1374.6" y="656.9" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Circle 4</text>
+<circle cx="1347.0" cy="716.0" r="9.5" fill="#5b4bc4"/>
+<text x="1347.0" y="720.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1142.0" y="770.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Circle 4 · a shape · 1 of 5 from the back</text>
+<circle cx="1374.0" cy="766.0" r="9.5" fill="#5b4bc4"/>
+<text x="1374.0" y="770.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="1500.0" y="580.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Edit ▸ Select next object</text>
+<text x="1500.0" y="596.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl+Alt+PgDn</text>
+<text x="1500.0" y="624.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Edit ▸ Select previous object</text>
+<text x="1500.0" y="640.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl+Alt+PgUp</text>
+<text x="1500.0" y="672.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Tools ▸ Names…</text>
+<text x="1500.0" y="688.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">lists every object by name</text>
+<text x="1500.0" y="716.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Then a step with the keys of B</text>
+<text x="1500.0" y="732.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">brings it out from under.</text>
+<rect x="40.0" y="820.0" width="1680.0" height="340.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="850.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · One step passes the next object it overlaps</text>
+<text x="62.0" y="868.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">So each press changes what you see. An object that does not touch the arrow (Text box 3) is passed over in the same step; Bring to front and Send to back go past everything.</text>
+<text x="62.0" y="902.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Now · Arrow 2 selected</text>
+<rect x="62.0" y="914.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="82.6" y="944.9" font-family="Fraunces, Georgia, serif" font-size="16.0875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="231.1" y="982.1" width="132.0" height="86.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2.0625" filter="url(#sh2)"/>
+<polygon points="244.3,1056.6 281.3,1018.4 303.7,1039.2 326.2,1008.0 355.2,1056.6" fill="#b3a8e3"/>
+<circle cx="260.2" cy="1004.6" r="7.79625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="85.5" cy="983.6" r="1.340625" fill="#f2a057"/>
+<text x="90.9" y="986.6" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="85.5" cy="1000.9" r="1.340625" fill="#f2a057"/>
+<text x="90.9" y="1003.9" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="85.5" cy="1018.2" r="1.340625" fill="#f2a057"/>
+<text x="90.9" y="1021.2" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<polygon points="247.6,987.0 314.1,987.0 314.1,975.9 354.9,994.4 314.1,1013.0 314.1,1001.9 247.6,1001.9" fill="#fdeedd" stroke="#f2a057" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0" transform="rotate(-8 328.1 976.9)">
+<rect x="288.9" y="961.4" width="78.4" height="30.9" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="1.65"/>
+<rect x="291.4" y="963.9" width="73.4" height="26.0" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+<text x="328.1" y="983.7" font-family="Fraunces, Georgia, serif" font-size="17.943749999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="247.6" y="975.9" width="107.2" height="37.1" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
+</g>
+<text x="62.0" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">back</text>
+<rect x="92.0" y="1114.0" width="60.5" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="122.3" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
+<rect x="156.5" y="1114.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="191.6" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
+<rect x="230.7" y="1114.0" width="57.6" height="20.0" rx="10.0" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="259.6" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
+<rect x="292.4" y="1114.0" width="57.3" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="321.1" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
+<text x="359.7" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<text x="532.0" y="902.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Send backward · passes Text box 3 and Picture 1</text>
+<rect x="532.0" y="914.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="552.6" y="944.9" font-family="Fraunces, Georgia, serif" font-size="16.0875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<polygon points="717.6,987.0 784.1,987.0 784.1,975.9 824.9,994.4 784.1,1013.0 784.1,1001.9 717.6,1001.9" fill="#fdeedd" stroke="#f2a057" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0">
+<rect x="701.1" y="982.1" width="132.0" height="86.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2.0625" filter="url(#sh2)"/>
+<polygon points="714.3,1056.6 751.3,1018.4 773.7,1039.2 796.2,1008.0 825.2,1056.6" fill="#b3a8e3"/>
+<circle cx="730.2" cy="1004.6" r="7.79625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="555.5" cy="983.6" r="1.340625" fill="#f2a057"/>
+<text x="560.9" y="986.6" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="555.5" cy="1000.9" r="1.340625" fill="#f2a057"/>
+<text x="560.9" y="1003.9" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="555.5" cy="1018.2" r="1.340625" fill="#f2a057"/>
+<text x="560.9" y="1021.2" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0" transform="rotate(-8 798.1 976.9)">
+<rect x="758.9" y="961.4" width="78.4" height="30.9" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="1.65"/>
+<rect x="761.4" y="963.9" width="73.4" height="26.0" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+<text x="798.1" y="983.7" font-family="Fraunces, Georgia, serif" font-size="17.943749999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="717.6" y="975.9" width="107.2" height="37.1" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
+</g>
+<text x="532.0" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">back</text>
+<rect x="562.0" y="1114.0" width="57.6" height="20.0" rx="10.0" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="590.8" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
+<rect x="623.6" y="1114.0" width="60.5" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="653.9" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
+<rect x="688.2" y="1114.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="723.3" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
+<rect x="762.4" y="1114.0" width="57.3" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="791.1" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
+<text x="829.7" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<text x="1002.0" y="902.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">Bring forward · passes Stamp 1</text>
+<rect x="1002.0" y="914.0" width="330.0" height="185.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="1022.6" y="944.9" font-family="Fraunces, Georgia, serif" font-size="16.0875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="1171.1" y="982.1" width="132.0" height="86.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2.0625" filter="url(#sh2)"/>
+<polygon points="1184.3,1056.6 1221.3,1018.4 1243.7,1039.2 1266.2,1008.0 1295.2,1056.6" fill="#b3a8e3"/>
+<circle cx="1200.2" cy="1004.6" r="7.79625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="1025.5" cy="983.6" r="1.340625" fill="#f2a057"/>
+<text x="1030.9" y="986.6" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="1025.5" cy="1000.9" r="1.340625" fill="#f2a057"/>
+<text x="1030.9" y="1003.9" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="1025.5" cy="1018.2" r="1.340625" fill="#f2a057"/>
+<text x="1030.9" y="1021.2" font-size="9.487499999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0" transform="rotate(-8 1268.1 976.9)">
+<rect x="1228.9" y="961.4" width="78.4" height="30.9" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="1.65"/>
+<rect x="1231.3" y="963.9" width="73.4" height="26.0" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+<text x="1268.1" y="983.7" font-family="Fraunces, Georgia, serif" font-size="17.943749999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g opacity="1.0">
+<polygon points="1187.6,987.0 1254.1,987.0 1254.1,975.9 1294.9,994.4 1254.1,1013.0 1254.1,1001.9 1187.6,1001.9" fill="#fdeedd" stroke="#f2a057" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+<g>
+<rect x="1187.6" y="975.9" width="107.2" height="37.1" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
+</g>
+<text x="1002.0" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">back</text>
+<rect x="1032.0" y="1114.0" width="60.5" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1062.3" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
+<rect x="1096.5" y="1114.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1131.6" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
+<rect x="1170.7" y="1114.0" width="57.3" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1199.4" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
+<rect x="1232.1" y="1114.0" width="57.6" height="20.0" rx="10.0" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="1260.9" y="1127.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
+<text x="1299.7" y="1128.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<circle cx="1488.0" cy="898.0" r="9.5" fill="#5b4bc4"/>
+<text x="1488.0" y="902.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="1500.0" y="902.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">What the stack is</text>
+<text x="1500.0" y="922.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">One list per slide, back to front,</text>
+<text x="1500.0" y="938.4" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">as the model has it today.</text>
+<text x="1500.0" y="954.8" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The layout&#x27;s objects (a logo, a footer)</text>
+<text x="1500.0" y="971.2" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">lie beneath all of it and keep their</text>
+<text x="1500.0" y="987.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">own order in the layout.</text>
+<text x="1500.0" y="1003.9" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start"></text>
+<text x="1500.0" y="1020.3" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Select next object, the strip of</text>
+<text x="1500.0" y="1036.7" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">names in D and the export all</text>
+<text x="1500.0" y="1053.1" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">use this one order.</text>
+<rect x="40.0" y="1180.0" width="800.0" height="330.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1210.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean</text>
+<circle cx="72.0" cy="1234.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1238.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90.0" y="1238.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrange ▸ in the object menu, after Rotate by…, in every object&#x27;s menu; the same entries sit in Format ▸</text>
+<text x="90.0" y="1253.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrange.</text>
+<circle cx="72.0" cy="1276.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1280.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="90.0" y="1280.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The submenu: Bring to front · Bring forward · Send backward · Send to back, each with its key.</text>
+<circle cx="72.0" cy="1303.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1307.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="90.0" y="1307.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The selected object&#x27;s frame and handles are drawn over everything, so a covered object shows where it</text>
+<text x="90.0" y="1322.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">is.</text>
+<circle cx="72.0" cy="1345.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1349.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="90.0" y="1349.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">History: every step is one entry for everybody, naming the object and its place in the stack (n → m of</text>
+<text x="90.0" y="1364.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">total).</text>
+<circle cx="72.0" cy="1387.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1391.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="90.0" y="1391.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The status line says where the object is: n of total from the back.</text>
+<circle cx="72.0" cy="1414.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1418.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="90.0" y="1418.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Select next object: Ctrl+Alt+PgDn walks back to front, wrapping round; nothing needs the mouse.</text>
+<circle cx="72.0" cy="1441.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1445.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="90.0" y="1445.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The slide&#x27;s layout lies beneath all of it; its objects are not part of this order (open point 2).</text>
+<rect x="860.0" y="1180.0" width="860.0" height="330.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="882.0" y="1210.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, with a recommendation each</text>
+<text x="882.0" y="1238.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1  How far is one step?</text>
+<text x="882.0" y="1255.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: past the next object that overlaps it, so a press always shows. Otherwise: one place in the list</text>
+<text x="882.0" y="1271.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">(simpler to say; a press can change nothing you see, because the object passed does not touch it).</text>
+<text x="882.0" y="1296.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2  Does stack order belong to a layout? (the offer strip of E10.5)</text>
+<text x="882.0" y="1313.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: no. Stack order is the slide&#x27;s own; the strip stays for position, size and deleting a placeholder.</text>
+<text x="882.0" y="1329.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A placeholder starts at the bottom of the slide&#x27;s stack, in the layout&#x27;s order.</text>
+<text x="882.0" y="1354.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3  Reach a covered object with the mouse?</text>
+<text x="882.0" y="1371.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: not now. D1222 says to move the object; Select next object covers the keyboard. A later Alt+click</text>
+<text x="882.0" y="1387.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">that steps down through what lies under the pointer can be added without changing anything here.</text>
+<text x="882.0" y="1412.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4  Hide or grey what does not fit?</text>
+<text x="882.0" y="1429.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">As decided for the trial (D1600, D1606): hidden. Drawn hidden in B.</text>
+<text x="882.0" y="1492.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Keys: Page = one step, Home / End = all the way; brackets avoided (AltGr on German keyboards).</text>
+</svg>
