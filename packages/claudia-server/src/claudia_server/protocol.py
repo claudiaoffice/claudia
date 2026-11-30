@@ -119,6 +119,8 @@ ERROR_CODES = {
     "wait. Nothing is locked: the same login is looked at when the wait is over",
     "too_many": "more of this than the server allows in a minute; nothing was done. Try again a little later",
     "internal": "a server error; the request may or may not have been applied, check the revision",
+    "busy": "the server's disk has not caught up with the edits of this document; nothing was done. Try again in a "
+    "moment",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
 }
@@ -437,6 +439,11 @@ class MethodTable:
     def names(self) -> set[str]:
         """The names of all methods."""
         return set(self._methods)
+
+    def writes(self, name: Any) -> bool:
+        """Is ``name`` a method that changes the document (``write=True``)?"""
+        entry = self._methods.get(name) if isinstance(name, str) else None
+        return entry is not None and entry.write
 
     # -- running ----------------------------------------------------------------------
     def hashes_of(self, raw: str | bytes, user: str) -> list[tuple[str, str]]:

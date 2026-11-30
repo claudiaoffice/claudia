@@ -403,6 +403,8 @@ class Connection:
             request_id, name, params = parse_request(raw, hosted.limits)
             if self.removed:
                 raise RequestError("forbidden", msg("you are no longer a person of this document"))
+            if hosted.methods.writes(name) and hosted.journal_full():
+                raise RequestError("busy", msg("the disk is busy, try again in a moment"))  # before anything (D2014)
             context = Context(
                 hosted.document,
                 self.account,
@@ -544,6 +546,10 @@ class HostedDocument:
     def journal_position(self) -> int:
         """How many journal records were queued so far: the stamp of a frame built now (0 without a journal)."""
         return 0 if self.journal is None else self.journal.position
+
+    def journal_full(self) -> bool:
+        """Is the document's journal queue over its soft bound (D2014)?"""
+        return self.journal is not None and self.journal.over_bound()
 
     def _durable(self, mark: int) -> None:
         self.durable_mark = mark

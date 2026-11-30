@@ -25,6 +25,7 @@ from claudia_server.ai import Ai
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
+from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS
 from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments
 from claudia_server.standin import ScriptedEngine
@@ -337,6 +338,50 @@ def test_the_ai_does_not_fall_over_when_what_it_says_cannot_be_saved(tmp_path, m
         disk.arm()
         assert (await owner.answer(owner.send("chat", {"text": "hello"})))["error"]["code"] == "not_saved"
         ai._say(OWNER, "an answer the disk cannot keep")  # the edit is not saved; the ai goes on
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+# --- 8. the bound ------------------------------------------------------------------------------------------------------
+
+
+def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_only_in_its_document(tmp_path, latch):
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        busy_doc = await hub.open("busy", create=True)
+        busy, calm = Client(busy_doc, ANN), Client(await hub.open("calm", create=True), ANN)
+        latch.arm()
+        busy.send("apply", insert(0))
+        await latch.holding()
+        for value in range(1, BOUND_RECORDS):
+            busy.send("apply", insert(value))
+        refused = busy.send("apply", insert(99))
+        assert 99 not in busy_doc.document.model.items, "refused before it was handled"
+        asked = busy.send("ping")
+        elsewhere = calm.send("apply", insert(7))
+        latch.go.set()
+        answer = await busy.answer(refused)
+        assert answer["error"]["code"] == "busy" and "try again" in answer["error"]["message"]
+        assert (await busy.answer(asked))["ok"], "a request that writes nothing is not refused"
+        assert (await calm.answer(elsewhere))["ok"], "another document is not held up"
+        assert busy.send("apply", insert(100)) and (await busy.answer(busy._next))["ok"], "admitted again once written"
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        ann = Client(await hub.open("plan", create=True), ANN)
+        latch.arm()
+        large = ann.send("apply", insert("x" * (BOUND_BYTES + 1)))  # one record may be up to 16 MiB
+        await latch.holding()
+        after = ann.send("apply", insert(1))
+        latch.go.set()
+        assert (await ann.answer(large))["ok"]
+        assert (await ann.answer(after))["error"]["code"] == "busy", "the large record alone is over the bound"
         await hub.stop()
 
     asyncio.run(scenario())
