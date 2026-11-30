@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,6 +30,7 @@ from claudia_computes import (
 )
 from claudia_odf_io import NS, LossLog, problems, read_manifest
 from claudia_opc_io import read_parts
+from claudia_test_documents.libreoffice import round_trip
 
 S1 = SheetId("s1")
 FOLDER_TYPE = "application/vnd.oasis.opendocument.chart"
@@ -308,27 +307,6 @@ def test_a_chart_is_no_unwritten_change_but_a_text_box_is_still_one():
 
 
 # -- a file somebody else made ---------------------------------------------------------------------------------------
-def _soffice(tmp_path, source: bytes, to: str) -> bytes:
-    (tmp_path / "in").mkdir()
-    (tmp_path / "in" / "chart.ods").write_bytes(source)
-    subprocess.run(
-        [
-            "soffice",
-            "--headless",
-            "--convert-to",
-            to,
-            "--outdir",
-            str(tmp_path / "out"),
-            str(tmp_path / "in" / "chart.ods"),
-        ],
-        check=True,
-        capture_output=True,
-        timeout=180,
-    )
-    return (tmp_path / "out" / f"chart.{to}").read_bytes()
-
-
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 @pytest.mark.parametrize(
     "spec",
     [
@@ -341,15 +319,14 @@ def _soffice(tmp_path, source: bytes, to: str) -> bytes:
 )
 def test_libreoffice_draws_our_chart_and_what_it_saves_of_it_is_the_same_chart(tmp_path, spec):
     model = a_chart_workbook(**spec)
-    saved = _soffice(tmp_path, workbook_to_ods(model), "ods")
+    saved = round_trip(workbook_to_ods(model), "chart.ods", "ods", tmp_path)
     back = ods_to_workbook(saved)
     assert replace(the_chart(back)[0], id="c1") == the_chart(model)[0]
     assert ods_import_losses(saved) == ()
 
 
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 def test_libreoffice_makes_a_picture_of_a_chart_of_ours(tmp_path):
-    pdf = _soffice(tmp_path, workbook_to_ods(a_chart_workbook(title="Sales")), "pdf")
+    pdf = round_trip(workbook_to_ods(a_chart_workbook(title="Sales")), "chart.ods", "pdf", tmp_path)
     assert pdf.startswith(b"%PDF")
     assert b"Sales" in pdf or len(pdf) > 3000  # (the title is in the picture, perhaps as outlines)
 

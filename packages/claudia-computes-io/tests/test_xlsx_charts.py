@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -34,6 +32,7 @@ from claudia_computes import (
 )
 from claudia_odf_io import LossLog
 from claudia_opc_io import read_parts, write_parts
+from claudia_test_documents.libreoffice import round_trip
 
 C = "http://schemas.openxmlformats.org/drawingml/2006/chart"
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
@@ -324,19 +323,6 @@ def test_a_second_chart_on_a_sheet_goes_in_the_drawing_the_sheet_has_with_an_id_
 
 
 # -- a file another program wrote -------------------------------------------------------------------------------------
-def _soffice(tmp_path, source: bytes, to: str, name: str = "chart.xlsx") -> bytes:
-    (tmp_path / "in").mkdir()
-    (tmp_path / "in" / name).write_bytes(source)
-    subprocess.run(
-        ["soffice", "--headless", "--convert-to", to, "--outdir", str(tmp_path / "out"), str(tmp_path / "in" / name)],
-        check=True,
-        capture_output=True,
-        timeout=180,
-    )
-    return (tmp_path / "out" / f"{Path(name).stem}.{to.split(':')[0]}").read_bytes()
-
-
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 @pytest.mark.parametrize(
     "spec",
     [
@@ -349,14 +335,13 @@ def _soffice(tmp_path, source: bytes, to: str, name: str = "chart.xlsx") -> byte
 )
 def test_libreoffice_draws_our_chart_and_what_it_saves_of_it_is_the_same_chart(tmp_path, spec):
     model = a_chart_workbook(**spec)
-    saved = _soffice(tmp_path, workbook_to_xlsx(model), "xlsx")
+    saved = round_trip(workbook_to_xlsx(model), "chart.xlsx", "xlsx", tmp_path)
     assert replace(the_chart(xlsx_to_workbook(saved))[0], id="c1") == the_chart(model)[0]
     assert xlsx_import_losses(saved) == ()
 
 
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 def test_libreoffice_makes_a_picture_of_a_chart_of_ours(tmp_path):
-    pdf = _soffice(tmp_path, workbook_to_xlsx(a_chart_workbook(title="Sales")), "pdf")
+    pdf = round_trip(workbook_to_xlsx(a_chart_workbook(title="Sales")), "chart.xlsx", "pdf", tmp_path)
     assert pdf.startswith(b"%PDF") and len(pdf) > 3000
 
 

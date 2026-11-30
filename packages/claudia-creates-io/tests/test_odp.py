@@ -5,10 +5,9 @@ from __future__ import annotations
 
 import random
 import re
-import shutil
 import struct
-import subprocess
 from dataclasses import replace
+from io import BytesIO
 
 import pytest
 from claudia_creates_io import (
@@ -20,11 +19,13 @@ from claudia_creates_io import (
     slides_to_odp,
 )
 from lxml import etree
+from pptx import Presentation
 
 from claudia_core import ImageAsset, ImageImport, ObjectBody, StyleDef, VisualObject, decode_image, paragraph_for
 from claudia_creates import ShapeLibrary, SlideAnchor, SlideModel
 from claudia_odf_io import NS, DocumentInfo, LossLog, OdfError, new_package, problems, read_info
 from claudia_opc_io import read_parts
+from claudia_test_documents.libreoffice import round_trip
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")
 HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1176,31 +1177,11 @@ def test_an_edit_that_changes_nothing_about_a_turned_object_leaves_the_file_as_i
 
 
 def test_libreoffice_turns_what_is_written_the_way_the_model_does(tmp_path):
-    soffice = shutil.which("soffice")
-    if soffice is None:
-        pytest.skip("LibreOffice is not installed")
-    (tmp_path / "turned.odp").write_bytes(slides_to_odp(a_turned_deck(700, 300, 400, 200, 30, "shape")))
-    run = subprocess.run(
-        [
-            soffice,
-            "--headless",
-            f"-env:UserInstallation=file://{tmp_path}/profile",
-            "--convert-to",
-            "pptx",
-            "--outdir",
-            str(tmp_path),
-            str(tmp_path / "turned.odp"),
-        ],
-        capture_output=True,
-        timeout=180,
-        check=False,
-    )
-    assert run.returncode == 0, run.stderr
-    from pptx import Presentation
-
-    shape = Presentation(str(tmp_path / "turned.pptx")).slides[0].shapes[0]
+    saved = round_trip(slides_to_odp(a_turned_deck(700, 300, 400, 200, 30, "shape")), "turned.odp", "pptx", tmp_path)
+    deck = Presentation(BytesIO(saved))
+    shape = deck.slides[0].shapes[0]
     assert shape.rotation == pytest.approx(30, abs=0.01)  # clockwise, as in PowerPoint
-    unit = Presentation(str(tmp_path / "turned.pptx")).slide_width / 1600
+    unit = deck.slide_width / 1600
     assert (shape.left / unit, shape.top / unit, shape.width / unit, shape.height / unit) == pytest.approx(
         (700, 300, 400, 200), abs=1.5
     )
