@@ -2182,8 +2182,8 @@ msgid "Esc lets go of this"
 msgstr "[Ésc léts gô ôf thîs~~~~~~~~]"
 
 #: web/app/components/AddFontDialog.vue
-msgid "Every document on this server can use it. Only this server’s people receive it; it never goes into an export. Needs the server administrator’s sign-in."
-msgstr "[Évéry dôcûmént ôn thîs sérvér càn ûsé ît. Ônly thîs sérvér’s péôplé récéîvé ît; ît névér gôés întô àn éxpôrt. Nééds thé sérvér àdmînîstràtôr’s sîgn-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Every document on this server can use it. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. Needs the server administrator’s sign-in."
+msgstr "[Évéry dôcûmént ôn thîs sérvér càn ûsé ît. Ônly thîs sérvér’s péôplé récéîvé ît; îts fîlé névér léàvés wîth à dôwnlôàd ôr àn éxpôrt, ànd à PDF càrrîés ônly thé léttérs ît ûsés. Nééds thé sérvér àdmînîstràtôr’s sîgn-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Every function and feature, to look up"
@@ -2210,8 +2210,8 @@ msgid "Everybody sees that you redacted something, how much and when, never what
 msgstr "[Évérybôdy séés thàt yôû rédàctéd sôméthîng, hôw mûch ànd whén, névér whàt ît héld. Hôw lông éàch pîécé wàs stàys vîsîblé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/MoveFontDialog.vue
-msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it, and it never goes into an export. This document stops keeping it."
-msgstr "[Évéryôné ûsîng {server} wîll fînd ît ûndér Sérvér séttîngs ▸ Fônts. Ônly thîs sérvér’s péôplé récéîvé ît, ànd ît névér gôés întô àn éxpôrt. Thîs dôcûmént stôps kéépîng ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. This document stops keeping it."
+msgstr "[Évéryôné ûsîng {server} wîll fînd ît ûndér Sérvér séttîngs ▸ Fônts. Ônly thîs sérvér’s péôplé récéîvé ît; îts fîlé névér léàvés wîth à dôwnlôàd ôr àn éxpôrt, ànd à PDF càrrîés ônly thé léttérs ît ûsés. Thîs dôcûmént stôps kéépîng ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ImageImportDialog.vue
 msgid "Everyone who can open this document sees it."
