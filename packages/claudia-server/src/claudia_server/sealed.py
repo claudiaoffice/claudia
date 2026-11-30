@@ -39,7 +39,7 @@ import re
 import threading
 import time
 import unicodedata
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,12 +66,14 @@ from claudia_document_file import (
     forget_original,
     format_recovery_key,
     journal_path,
+    keep_fonts,
     leave_document,
     new_recovery_key,
     pack_journal,
     parse_recovery_key,
     read_audit,
     read_consent,
+    read_fonts,
     read_manifest,
     read_original,
     read_people,
@@ -190,6 +192,7 @@ class _Held:
     keys: dict[Part, bytes] = field(repr=False)  # secrets: never in a log line or a traceback (SEC-23)
     store: SealedStore
     document: Document | None = None
+    fonts: dict[str, bytes] | None = field(default=None, repr=False)  # the kept fonts, once read (D1044)
 
 
 def _items(payloads: Iterable[bytes], what: str) -> list[tuple[str, object]]:
@@ -554,18 +557,49 @@ class SealedDocuments:
             set_details(path, unlocked.keys, description, tags)
         return True
 
-    def sealed_copy(self, doc_id: str, name: str, password: str) -> bytes | None:
+    def sealed_copy(
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None
+    ) -> bytes | None:
         """The document as a sealed file for ``name`` to keep (D110; see ``claudia_document_file.sealed_copy`` for what
         each role gets). An open document is packed first, so the file holds what has been said so far, and has a
-        fresh snapshot for a viewer's copy. ``None`` for a wrong name or password."""
+        fresh snapshot for a viewer's copy. ``fonts`` names the kept fonts the copy carries (``None``: all of them,
+        D1044). ``None`` for a wrong name or password."""
         with self._lock:
             held = self._open.get(doc_id)
         if held is not None:
             self._pack(doc_id, held)
         try:
-            return sealed_copy(self._file(doc_id), name, password)
+            return sealed_copy(self._file(doc_id), name, password, fonts=fonts)
         except (DocumentFileError, OSError) as error:
             raise ValueError(f"the document cannot be copied: {error}") from error
+
+    # -- the fonts a document keeps (D1044) ------------------------------------------------------------------
+    def keep_fonts(self, doc_id: str, files: Iterable[bytes]) -> tuple[str, ...]:
+        """Seal font files into the open document's file and return their hashes. Limits are the caller's."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                raise DocumentSealed(_SEALED)
+            given = list(files)
+            hashes = keep_fonts(self._file(doc_id), held.keys, given)
+            if held.fonts is not None:
+                held.fonts.update(zip(hashes, given, strict=True))
+            return hashes
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts the open document keeps, by hash; none when it is not open. A file whose fonts do not open is
+        logged and keeps none: the document is shown with stand-ins rather than not at all."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                return {}
+            if held.fonts is None:
+                try:
+                    held.fonts = read_fonts(self._file(doc_id), held.keys)
+                except DocumentFileError:
+                    log.exception("the kept fonts of %s do not open", doc_id)
+                    held.fonts = {}
+            return dict(held.fonts)
 
     # -- what left the document (D1271) -------------------------------------------------------
     def record_audit(self, doc_id: str, record: AuditRecord) -> None:

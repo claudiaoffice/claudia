@@ -23,6 +23,7 @@ from claudia_core import (
     CommandRegistry,
     DocumentModel,
     Field,
+    FontPins,
     FontRequirement,
     Generated,
     Label,
@@ -145,6 +146,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         #: The colours of this presentation, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
+        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
+        self.font_pins: FontPins = FontPins()
         #: The lists the words of the objects may be items of (E10.21). What a list is, not which words are in it.
         self.lists: ListBook = ListBook()
         #: How the lists are drawn (E9.22), part of the presentation; the built-in schemes to start with.
@@ -181,6 +184,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             "times": dict(self.times),
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "print_setup": self.print_setup.to_data(),
@@ -205,6 +209,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.restore_objects(state["objects"], state)
         model.lists = ListBook.from_data(state.get("lists", ()))  # schema 12 and earlier: no lists
         model.schemes = SchemeBook.from_data(state.get("schemes"))  # schema 13 and earlier: the built-in ones
+        model.font_pins = FontPins.from_data(state.get("font_pins", ()))  # none before D1042
         model.structure = TextStructure(model)  # the clients learn the labels with the document
         return model
 

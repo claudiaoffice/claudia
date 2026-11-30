@@ -25,7 +25,7 @@ import hmac
 import os
 import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -232,10 +232,12 @@ class DetailsDirectory(Protocol):
 class SealedCopyDirectory(Protocol):
     """A directory that keeps its documents as Claudia files and can hand one person a copy of theirs (D110)."""
 
-    def sealed_copy(self, doc_id: str, name: str, password: str) -> bytes | None:
+    def sealed_copy(
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None
+    ) -> bytes | None:
         """The document as a still sealed file for ``name`` to keep: the whole file for an owner, the file with only
-        their own key slot and the parts their keys open for anybody else. ``None`` if the password is wrong (the same
-        refusal for a wrong name)."""
+        their own key slot and the parts their keys open for anybody else, carrying the kept fonts named in ``fonts``
+        (all of them for ``None``). ``None`` if the password is wrong (the same refusal for a wrong name)."""
 
 
 @runtime_checkable

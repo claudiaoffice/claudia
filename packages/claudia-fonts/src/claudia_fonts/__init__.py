@@ -19,7 +19,7 @@ from ._version import __version__
 from .adding import AddRefused, FileCheck, add_collection, check_files, remove_collection, rename_collection
 from .catalogue import CLOSENESS, DEFAULT_GENERICS, DEFAULT_SUBSTITUTIONS, Catalogue, Closeness, Problem, Resolution
 from .collection import COLLECTION_FILE, MAY_GO, Collection, CollectionRecord, MayGo, RecordError
-from .font import Axis, FontFile, FontProblem, read_font
+from .font import Axis, FontFile, FontProblem, read_font, read_font_data
 from .fontconfig import JobFonts, write_fontconfig
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
@@ -57,6 +57,7 @@ __all__ = [
     "fetch",
     "font_face_css",
     "read_font",
+    "read_font_data",
     "read_lock",
     "remove_collection",
     "rename_collection",

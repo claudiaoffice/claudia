@@ -813,6 +813,47 @@
   },
   "properties": []
  },
+ "FontPin": {
+  "class": [
+   "object"
+  ],
+  "init": "(family: 'str', files: 'tuple[PinnedFile, ...]', kept: 'bool' = False) -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'FontPin'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "hashes"
+  ]
+ },
+ "FontPinner": {
+  "function": "(*args, **kwargs)"
+ },
+ "FontPins": {
+  "class": [
+   "object"
+  ],
+  "init": "(pins: 'Iterable[FontPin]' = ())",
+  "methods": {
+   "from_data": "(items: 'Iterable[dict]') -> 'FontPins'",
+   "get": "(self, family: 'str') -> 'FontPin | None'",
+   "remove": "(self, family: 'str') -> 'None'",
+   "set": "(self, pin: 'FontPin') -> 'None'",
+   "state": "(self) -> 'dict'",
+   "to_data": "(self) -> 'list[dict]'"
+  },
+  "properties": []
+ },
+ "FontPinsChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "(pins: 'tuple[dict, ...]') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "FontRequirement": {
   "class": [
    "object"
@@ -1203,6 +1244,12 @@
  "MAX_IMAGE_BYTES": {
   "value": "8388608"
  },
+ "MAX_KEPT_FONTS_BYTES": {
+  "value": "25165824"
+ },
+ "MAX_KEPT_FONT_BYTES": {
+  "value": "8388608"
+ },
  "MAX_LIST_LEVEL": {
   "value": "8"
  },
@@ -1544,6 +1591,32 @@
   "properties": [
    "structure_version"
   ]
+ },
+ "PinFonts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(pins: 'tuple[FontPin, ...]', unpin: 'tuple[str, ...]' = ()) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'PinFonts'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "PinnedFile": {
+  "class": [
+   "object"
+  ],
+  "init": "(sha256: 'str', style: 'str', weight: 'int', italic: 'bool') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'PinnedFile'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
  },
  "Placed": {
   "class": [
@@ -2881,6 +2954,22 @@
   },
   "properties": []
  },
+ "WithFontPins": {
+  "class": [
+   "Batch"
+  ],
+  "init": "(commands: 'tuple[Command, ...]', name: 'str | None' = None) -> None",
+  "methods": {
+   "redacted": "(self) -> 'Command'",
+   "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'"
+  },
+  "properties": [
+   "label",
+   "summary",
+   "undoable"
+  ]
+ },
  "asset_kind": {
   "function": "(name: 'str') -> 'AssetKind'"
  },
@@ -3042,6 +3131,9 @@
  },
  "picture_body": {
   "function": "(object_id: 'str', asset: 'ImageAsset', size: 'tuple[int, int]', *, name: 'str' = '', description: 'str' = '', decorative: 'bool' = False, rotation: 'int' = 0) -> 'ObjectBody'"
+ },
+ "pins_wanted": {
+  "function": "(model: 'DocumentModel', pinner: 'FontPinner') -> 'PinFonts | None'"
  },
  "plain": {
   "function": "(text: 'str') -> 'str'"

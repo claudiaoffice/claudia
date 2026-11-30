@@ -332,6 +332,8 @@ class Context:
     answering: Callable[[], dict | None] = field(default=lambda: None)
     # Whether this server has a remote AI provider the owners could allow (E7.11).
     offers_claude: Callable[[], bool] = field(default=lambda: False)
+    # The server's fonts and the fonts this document keeps, as a ``document_fonts.DocumentFonts`` (D1042), or ``None``.
+    document_fonts: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:
@@ -1465,11 +1467,15 @@ def _download_claudia(ctx, password):
     live document. You confirm it is really you with your own current password: it is also what finds your slot.
     Returns `{format: "claudia", filename, content_type, data (base64), parts}` with `parts` naming what the file
     holds (`content`, and for an owner or an editor `history` and `chat`); `unauthorized` if the password is wrong;
-    `unavailable` on a server that keeps no Claudia files."""
+    `unavailable` on a server that keeps no Claudia files. The file carries the fonts the document keeps that a style
+    asks for, and with the history those its checkpoints asked for; the others are left out (D1044)."""
     if not isinstance(ctx.directory, SealedCopyDirectory):
         raise RequestError("unavailable", msg("this server does not keep documents as files you can download"))
+    fonts = ctx.document_fonts()
+    with_history = ctx.account.role != "viewer"
+    carried = None if fonts is None else fonts.to_carry(ctx.document, with_history=with_history)
     try:
-        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password)
+        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried)
     except ValueError as error:
         raise RequestError("command_error", message_of(error)) from error
     if data is None:

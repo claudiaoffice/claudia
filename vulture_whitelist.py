@@ -271,6 +271,7 @@ used.source_id  # TableSource.source_id: what a linked table reads (E9.33, D1209
 used._export_choices  # composes_methods.method("export_choices"): the export dialog's tick (E1.13, A4)
 used._name_and_describe_range  # computes_methods.method("name_and_describe_range") (D1317)
 used.font_report  # table.method("font_report") in add_font_report_method (E1.9, D1306)
+used.fonts_in_document  # table.method("fonts_in_document") in add_fonts_in_document_methods (E3.13, D1042)
 used.what_if_start  # table.method("what_if_start") in add_what_if_methods (D1308)
 used.what_if_apply  # table.method("what_if_apply") in add_what_if_methods (D1308)
 used.as_what_if  # table.method("as_what_if") in add_what_if_methods (D1308)

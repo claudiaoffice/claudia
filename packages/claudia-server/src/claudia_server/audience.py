@@ -56,6 +56,7 @@ EVENT_RULES: dict[str, Rule] = {
             "paragraph_generated",
             "cell_styles",
             "cells",
+            "font_pins",
             "chart",
             "fields",
             "generated",

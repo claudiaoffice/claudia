@@ -21,6 +21,7 @@ compression ratios (:class:`ReaderLimitExceeded`), and the cost of the password 
 
 import base64
 import binascii
+import hashlib
 import hmac
 import io
 import json
@@ -31,7 +32,7 @@ import unicodedata
 import uuid
 import zipfile
 import zlib
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -113,6 +114,8 @@ _STREAMS = (Part.HISTORY.value, Part.CHAT.value, blocks.AUDIT)
 _HEAD = "head.bin"
 _SNAPSHOT = "content/snapshot.bin"
 _ORIGINAL = "content/original.bin"  # the file an imported document was made from, if it is kept (D439)
+_FONTS = "content/fonts/"  # the fonts the document keeps itself, one entry per file, named by its SHA-256 (D1044)
+_FONT_NAME = re.compile(r"content/fonts/([0-9a-f]{64})")
 _RECOVERY_NAME = "(recovery)"
 _INBOX = "inbox/"
 _PRIVATE_ID = re.compile(r"[0-9a-f]{32}")
@@ -432,7 +435,7 @@ def warm(path: Path, name: str, password: str) -> None:
     warm_login_material(password, name, manifest.salt, manifest.kdf)
 
 
-def sealed_copy(path: Path, name: str, password: str) -> bytes | None:
+def sealed_copy(path: Path, name: str, password: str, *, fonts: Collection[str] | None = None) -> bytes | None:
     """The document as a file for one person to keep (D110, D1270): the bytes of a complete, still sealed document.
 
     An owner gets the whole file. Anybody else gets the file with **only their own key slot** (and only their own
@@ -443,6 +446,9 @@ def sealed_copy(path: Path, name: str, password: str) -> bytes | None:
 
     ``None`` for a wrong name or password, as :func:`unlock` (D50). The file at ``path`` is not changed. It holds what
     is in the blocks; a journal that has not been folded in yet is not part of it, so an open document is packed first.
+
+    ``fonts`` names, by hash, the kept fonts the copy carries (D1044): the server leaves out the ones nobody asks for
+    any more. ``None`` carries all of them.
     """
     entries = _read_entries(path)
     manifest = _manifest_of(entries, path)
@@ -466,6 +472,8 @@ def sealed_copy(path: Path, name: str, password: str) -> bytes | None:
         others = {
             n: data for n, data in others.items() if n != _HEAD and not n.startswith(("history/", "chat/", "audit/"))
         }
+    if fonts is not None:
+        others = {n: data for n, data in others.items() if not _FONT_NAME.fullmatch(n) or n[len(_FONTS) :] in fonts}
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         _fill_zip(archive, manifest, kept, entries["people.bin"], others)
@@ -1382,6 +1390,70 @@ def read_original(path: Path, keys: Mapping[Part, bytes]) -> bytes | None:
         return open_sealed(key, stored, _original_aad(_manifest_of(entries, path).binding))
     except DecryptionError as error:
         raise TamperedDocument("the kept original does not belong to this document or was changed") from error
+
+
+# --- the fonts a document keeps itself (D1044) ------------------------------------------------------------------------
+def _font_aad(binding: str, sha256: str) -> bytes:
+    return b"claudia/font/1" + binding.encode() + b"/" + sha256.encode()
+
+
+def keep_fonts(path: Path, keys: Mapping[Part, bytes], files: Iterable[bytes]) -> tuple[str, ...]:
+    """Keep font files in the document, sealed with the content key, one entry each (``content/fonts/<sha256>``), and
+    return their hashes in the order given. A file kept already is not written again. They are not part of the history:
+    whoever decides which fonts a document may keep, and how large they may be, is the caller (the server). Needs all
+    three keys, as every write of the file does."""
+    _require_all_keys(keys)
+    given = list(files)
+    hashes = tuple(hashlib.sha256(data).hexdigest() for data in given)
+    with _WRITE_LOCK:
+        entries = _read_entries(path)
+        manifest = _manifest_of(entries, path)
+        new = {
+            f"{_FONTS}{digest}": seal(keys[Part.CONTENT], data, _font_aad(manifest.binding, digest))
+            for digest, data in zip(hashes, given, strict=True)
+            if f"{_FONTS}{digest}" not in entries
+        }
+        if new:
+            slots, others = _slots_of(entries, path), {**_carried(entries), **new}
+            _write_zip(path, _changed(manifest), slots, entries["people.bin"], others, exclusive=False)
+    return hashes
+
+
+def read_fonts(path: Path, keys: Mapping[Part, bytes]) -> dict[str, bytes]:
+    """The fonts the document keeps, by hash. Whoever holds the content key may read them (a viewer too).
+    :class:`TamperedDocument` for an entry that does not open, or whose bytes are not the hash it is named by."""
+    key = keys.get(Part.CONTENT)
+    if key is None:
+        raise ValueError("reading the kept fonts needs the content key")
+    entries = _read_entries(path)
+    binding = _manifest_of(entries, path).binding
+    found: dict[str, bytes] = {}
+    for name, stored in entries.items():
+        match = _FONT_NAME.fullmatch(name)
+        if match is None:
+            continue
+        digest = match.group(1)
+        try:
+            data = open_sealed(key, stored, _font_aad(binding, digest))
+        except DecryptionError as error:
+            raise TamperedDocument("a kept font does not belong to this document or was changed") from error
+        if hashlib.sha256(data).hexdigest() != digest:  # pragma: no cover - the AAD binds the name already
+            raise TamperedDocument("a kept font is not the file its name says")
+        found[digest] = data
+    return found
+
+
+def drop_fonts(path: Path, keys: Mapping[Part, bytes], *, keep: Collection[str]) -> None:
+    """Take every kept font out of the document but those named in ``keep``. Needs all three keys."""
+    _require_all_keys(keys)
+    with _WRITE_LOCK:
+        entries = _read_entries(path)
+        gone = [n for n in entries if _FONT_NAME.fullmatch(n) and n[len(_FONTS) :] not in keep]
+        if not gone:
+            return
+        manifest = _manifest_of(entries, path)
+        others = {name: data for name, data in _carried(entries).items() if name not in gone}
+        _write_zip(path, _changed(manifest), _slots_of(entries, path), entries["people.bin"], others, exclusive=False)
 
 
 def _journal_records(

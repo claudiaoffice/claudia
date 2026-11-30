@@ -45,6 +45,7 @@ from .events import (
     Redacted,
     ResultsStale,
 )
+from .font_pins import FontPinner, WithFontPins, pins_wanted
 from .history import History
 from .log import CommandLog, Step
 from .manifest import Environment, Manifest, RequirementReport, check
@@ -167,6 +168,9 @@ class Document:
         self._snapshots: dict[Revision, Snapshot] = {}
         self._origin: dict | None = None  # a scratch copy's own state at the start: its log starts there, not empty
         self._purge_hooks: list[Callable[[tuple[Revision, ...]], None]] = []
+        #: Gives the pins of the families a person's step first asks for (D1043); the server sets it, as only it knows
+        #: the font files. ``None``: nothing is pinned (a scratch copy, a replica, a document without a server).
+        self.font_pinner: FontPinner | None = None
         self._reindex()
 
     # ------------------------------------------------------------------ opening
@@ -286,6 +290,8 @@ class Document:
         ctx = Context(self.model, author, when, rev, origin)
         try:
             inverse = self.model.apply(command, ctx)
+            if origin == "do":
+                command, inverse = self._with_pins(command, inverse, ctx)
         except BaseException:
             ctx.failed = True
             self.model.settle(ctx)  # a rolled-back command may leave derived state to recompute
@@ -311,6 +317,26 @@ class Document:
             if isinstance(command, Checkpoint):
                 self.bus.emit(CheckpointSaved(len(self._checkpoints), command.label_text, author, command.marks))
         return Applied(rev, command, inverse, entry)
+
+    def _with_pins(self, command: Command, inverse: Command, ctx: Context) -> tuple[Command, Command]:
+        """``command``, just applied, with the pins of the families it first asked for (D1043), and its inverse.
+
+        The pins go into the same entry, so the history shows one line and one undo takes them away: an import carries
+        them in the state it loads, every other step is wrapped with them (:class:`WithFontPins`). If pinning fails,
+        the step is rolled back and the error raised, as for a step that fails itself."""
+        if self.font_pinner is None:
+            return command, inverse
+        try:
+            pins = pins_wanted(self.model, self.font_pinner)
+            if pins is None:
+                return command, inverse
+            unpin = self.model.apply(pins, ctx)
+        except BaseException:
+            self.model.apply(inverse, ctx)
+            raise
+        if isinstance(command, Import):
+            return replace(command, state=self.model.serialize()), inverse
+        return WithFontPins((command, pins)), Batch((unpin, inverse))
 
     def _undo_quietly(self, inverse: Command, author: str | None, when: str, origin: str) -> None:
         ctx = Context(self.model, author, when, None, origin)

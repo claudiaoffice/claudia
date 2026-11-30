@@ -23,6 +23,7 @@ from claudia_core import (
     Context,
     DocumentModel,
     Field,
+    FontPins,
     FontRequirement,
     Generated,
     Label,
@@ -457,6 +458,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         #: The colours of this document, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
+        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
+        self.font_pins: FontPins = FontPins()
         #: The page the text is laid out on for the print preview and PDF (D904); laid out in the client (D901).
         self.page: PageSetup = page if page is not None else PageSetup()
         #: The language of the text, a BCP 47 tag, or ``None`` when it is not known (D915): what it is hyphenated by.
@@ -512,6 +515,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             "paragraphs": [b.to_data() for b in self.paragraphs],
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             "page": self.page.to_data(),
             "language": self.language,
             "lists": self.lists.to_data(),
@@ -547,6 +551,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         model.paragraph_names = dict(state.get("names", {}))  # schema 10 and earlier: no paragraph had a name
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
         model._last = dict(state.get("last", model._last))
+        model.font_pins = FontPins.from_data(state.get("font_pins", ()))  # none before D1042
         model.structure = TextStructure(model)  # with the objects in: the clients learn the labels with the document
         return model
 

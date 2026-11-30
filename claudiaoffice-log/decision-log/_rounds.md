@@ -505,3 +505,16 @@ decision's "not built" was no longer true. Method and the full list: `implementa
 The owner asked how Claudia could support deep work and the organisation and reflection of one's own working process. A round of mocks (focus and quiet mode, session intent, session timeline, corkboard in all three apps, scrapbook) followed; the owner liked the quiet mode and the corkboard, dropped the heatmap and the end-of-session reflection, found the first scrapbook too heavy and chose a reduced "Here / Everything" look that he wants to think about further. On the scrapbook's storage he decided: private notes inside the document, deleted when the person leaves, never readable by owners (not even with a switch), and sharing as a copy. The feature is called **workflow**: a fluent flow of work with good focus and goal achievement. Backlog: E16.
 
 Decisions: D1101–D1116 (D1103, D1104, D1107, D1109 and D1115 are proposals still undecided).
+
+
+## Fonts in the document, 2026-11-30 (branch `fonts-in-document`)
+
+The owner asked for what the mock-up `fonts-3-fonts-in-this-document` shows, for all three apps and all clients, and
+answered thirty questions on fonts in the document: server first (the document keeps only what the server lacks, or
+what a person asks it to keep), kept fonts outside the history so that a download can leave them out, pins made inside
+the step that asks for a font, administrators never recognised on a page (D151), and the Fonts… dialog under
+Format ▸ Style with Ctrl+Shift+F. The story is E3.13 slices g–k; the design is in
+`notes/e3-13-fonts-in-the-document-architecture.md`.
+
+Decisions: D1042 (pins and the five words), D1043 (pinned by the step that first asks), D1044 (kept fonts beside the
+history; downloads carry only what is asked for).

@@ -59,6 +59,7 @@
  "export_office": "content",
  "fields": "content",
  "font_report": "content",
+ "fonts_in_document": "content",
  "forget_chart": "content",
  "function_help": "content",
  "functions": "content",

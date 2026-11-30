@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from .collection import Collection
+from .collection import Collection, CollectionRecord
 
 FONT_SUFFIXES = frozenset({".ttf", ".otf"})
 RESTRICTED_EMBEDDING = 0x0002  # OS/2 fsType: the font may not be embedded in documents
@@ -98,6 +98,13 @@ def read_font(path: str | Path, collection: Collection) -> FontFile:
         data = path.read_bytes()
     except OSError as error:
         raise FontProblem(f"{path.name}: cannot be read: {error}", code="unreadable") from error
+    return read_font_data(data, path, collection.record)
+
+
+def read_font_data(data: bytes, path: Path, record: CollectionRecord) -> FontFile:
+    """Read a font from its bytes, as :func:`read_font` does a file: a font a document keeps (D1044) is no file on the
+    server's disk. ``path`` names it in what is said about it; ``record`` says where it comes from and what it may be
+    used for. :class:`FontProblem` if it cannot be used."""
     try:
         font = TTFont(io.BytesIO(data), lazy=True)
         names, os2, head = font["name"], font["OS/2"], font["head"]
@@ -127,7 +134,6 @@ def read_font(path: str | Path, collection: Collection) -> FontFile:
             family=family,
             style=style,
         )
-    record = collection.record
     return FontFile(
         path=path,
         family=family,

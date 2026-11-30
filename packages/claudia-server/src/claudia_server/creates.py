@@ -51,6 +51,7 @@ from claudia_creates import (
 
 from .containers import add_container_methods
 from .creates_search import add_search_methods
+from .document_fonts import add_fonts_in_document_methods
 from .font_report import add_font_report_method
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
@@ -160,6 +161,7 @@ def _add_shared_methods(table: MethodTable) -> None:
     add_replay_methods(table)
     add_what_if_methods(table)
     add_font_report_method(table)
+    add_fonts_in_document_methods(table)
     _add_print_methods(table)
     _add_plan_methods(table)
     add_search_methods(table)

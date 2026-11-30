@@ -311,6 +311,9 @@
  "derive_recovery_material": {
   "function": "(recovery_key: bytes) -> claudia_document_file.crypto.LoginMaterial"
  },
+ "drop_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], *, keep: collections.abc.Collection[str]) -> None"
+ },
  "forget_original": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> None"
  },
@@ -331,6 +334,9 @@
  },
  "journal_path": {
   "function": "(path: pathlib.Path) -> pathlib.Path"
+ },
+ "keep_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], files: collections.abc.Iterable[bytes]) -> tuple[str, ...]"
  },
  "leave_document": {
   "function": "(path: pathlib.Path, name: str, password: str) -> bool"
@@ -383,6 +389,9 @@
  "read_export": {
   "function": "(data: 'bytes') -> 'ExportFile'"
  },
+ "read_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> dict[str, bytes]"
+ },
  "read_journal": {
   "function": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> list[claudia_document_file.journal.JournalRecord]"
  },
@@ -432,7 +441,7 @@
   "function": "(public: bytes, plaintext: bytes, aad: bytes) -> bytes"
  },
  "sealed_copy": {
-  "function": "(path: pathlib.Path, name: str, password: str) -> bytes | None"
+  "function": "(path: pathlib.Path, name: str, password: str, *, fonts: collections.abc.Collection[str] | None = None) -> bytes | None"
  },
  "set_details": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], description: str, tags: collections.abc.Sequence[str]) -> None"

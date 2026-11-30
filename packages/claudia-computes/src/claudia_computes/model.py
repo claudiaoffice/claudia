@@ -27,6 +27,7 @@ from claudia_core import (
     Command,
     CommandRegistry,
     DocumentModel,
+    FontPins,
     FontRequirement,
     ObjectBody,
     ObjectModel,
@@ -482,6 +483,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         #: The colours of this workbook, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
+        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
+        self.font_pins: FontPins = FontPins()
         #: Named ranges, tables and the results of ``SQL()`` formulas (E6.5): see :class:`~claudia_computes.Names`.
         self.names = Names()
         #: What was written about a sheet or a named range, by its id (see D1317 and D1318). It is a plain
@@ -536,6 +539,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             "sheet_ids_used": sorted(self.sheet_ids_used),
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "names": self.names.to_data(),
@@ -578,6 +582,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             model.print_page = PageSetup.from_data(state["print_page"])
         model.sheet_print = {key: SheetPrintSetup.from_data(item) for key, item in state.get("sheet_print", {}).items()}
         model.language = state.get("language")
+        model.font_pins = FontPins.from_data(state.get("font_pins", ()))  # none before D1042
         model.calculate_loaded()
         return model
 
