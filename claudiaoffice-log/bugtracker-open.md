@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (90)
+### Open (91)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -122,6 +122,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-124 | P3 | creates I/O | odp leaves out a turned object that sticks out of the slide (`off-slide-object`) where pptx nudges it in | **new, open** (read) | 2026-11-30 |  |
 | CODE-125 | P3 | creates I/O | pptx: a flipped text box or shape comes in upright and unflipped, and no loss says so | **new, open** (read) | 2026-11-30 |  |
 | CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **new, open** (read) | 2026-11-30 |  |
+| CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
@@ -355,6 +356,14 @@ not read (`file_object` in `claudia_computes_io/_charts.py` makes the chart's bo
 says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright with a `turn` loss, and a kept file
 keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
 on import and keep the turn in the kept file.
+
+### CODE-127 · The import loss codes have no words, and the Open dialog shows only a count · P3 · size 2 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats): the words of a loss code are made by
+`lossLines` (`web/app/lib/export-losses.ts`), which only the Export dialog uses; `OpenDialog.vue` adds up the import
+losses into one number. The import codes `turn` (pptx), `rotated-object`, `off-slide-object`, `unfit-object`,
+`unplaced-object` (odp) and `overhanging-object` have no words anywhere; `look:rotation` has words that nothing shows on
+import. **Owner, 2026-11-30:** loss reporting gets its own fixes, outside E10.31 and E10.32. **Acceptance:** every
+import loss code has words in English, German and the pseudolocale, and a person sees them when a file is opened.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
