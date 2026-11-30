@@ -30,8 +30,8 @@ def name_key(text: str) -> str:
 
 def name_problem(text: str) -> Refusal | None:
     """Why ``text`` cannot be a name (the refusal to raise or to say in a dialog), or ``None`` when it can. Spaces,
-    umlauts and ``#`` are all fine: a tag in the chat is made by picking a thing, not by parsing text, so a name needs
-    no special syntax."""
+    umlauts and ``#`` are all fine: a reference in the chat is made by picking a thing, not by parsing text, so a name
+    needs no special syntax."""
     if any(unicodedata.category(c) == "Cc" for c in text):
         return Refusal("a name has no control characters")
     cleaned = clean_name(text)

@@ -6,10 +6,14 @@ of this test: a rename that is finished in the code but comes back through a new
 so that people and agents mean two things by one word again.
 
 Each guarded word below is one finished slice of E1.18. A word is added when its slice is done, together with the
-places where it is rightly still used:
+places where it is rightly still used (``tag`` for a reference in the chat: D1438):
 
 * the words of a protocol that is not ours (the chat format of language models calls its own side ``assistant``);
 * the history: changelogs, decisions, notes and stories keep the word they were written with.
+
+A word that has other, right uses in the repository (``tag``: an HTML or XML tag, a language tag, a Gherkin tag, the
+label of a colleague's selection, the tag of an encrypted block) is guarded where it has none: in the files that are
+only about the notion (``only_in``), and by the phrases and names that only the notion has.
 """
 
 from __future__ import annotations
@@ -39,6 +43,8 @@ class Guarded:
     word: re.Pattern[str]
     notion: str
     allowed: tuple[re.Pattern[str], ...] = ()
+    #: Tracked file names this guard reads, and nothing else; empty: every file that is not history.
+    only_in: tuple[str, ...] = ()
 
     def found_in(self, line: str) -> bool:
         """Does ``line`` use the word for the notion? An allowed use is removed before looking."""
@@ -46,6 +52,27 @@ class Guarded:
             line = rule.sub("", line)
         return self.word.search(line) is not None
 
+
+#: The files that are only about references in the chat (E5.20): a word that starts with "tag" in one of them names one.
+CHAT_REFERENCE_FILES = (
+    "web/app/lib/chat-references.ts",
+    "web/app/lib/chip-text.ts",
+    "web/app/lib/chat-pick.ts",
+    "web/app/lib/pointed.ts",
+    "web/app/components/SidePanel.vue",
+    "web/app/components/ChatInput.vue",
+    "web/app/components/BackChip.vue",
+    "web/tests/chat-references.test.ts",
+    "web/tests/chat-references-session.test.ts",
+    "web/tests/chip-text.test.ts",
+    "web/tests/text-session-things.test.ts",
+    "web/e2e/dock.cjs",
+    "web/e2e/dock-text.cjs",
+    "claudiaoffice-log/specs/objects/names.feature",
+    "tests/e2e/specs/test_names.py",
+    "tests/e2e/specs/test_objects_in_composes.py",
+    "tests/e2e/test_things_have_names.py",
+)
 
 GUARDED = (
     Guarded(
@@ -59,6 +86,31 @@ GUARDED = (
             re.compile(r"""["']user["']\s*[,|]\s*["']assistant["']|\(["']assistant["'],\s*["']reply"""),
             # the marker a chat template puts where the model's own turn begins
             re.compile(r"\|assistant:"),
+        ),
+    ),
+    Guarded(
+        # in the files that are only about the notion, any word that starts with "tag" (tags, tagged, encodeTag, TAG)
+        re.compile(r"\b[Tt]ag|[a-z]Tags?\b|\bTAGS?\b"),
+        "reference, in the files about it: the words a person writes into the chat with # to point at a thing"
+        " (glossary: avoid tag)",
+        allowed=(
+            # Gherkin's own word for the @-marks on a scenario, which the step code of the names spec explains
+            re.compile(r"``@\w+:?``\s+tags?\b|\bscenario tagged\b"),
+        ),
+        only_in=CHAT_REFERENCE_FILES,
+    ),
+    Guarded(
+        # everywhere else, what only the notion says: "a tag in the chat", and the names the code gave it
+        re.compile(
+            r"(?i)\btags?\b[^\n]{0,60}\bchat\b|\bchat\b[^\n]{0,60}\btags?\b"
+            r"|\b(?:split|encode|insert|with)Tags?\b|\btagIds?\b|\btaggable\w*|(?<![.\w])tagName\("
+            r"|\btag-(?:list|option)|\btagList\b|\bchat-tags?\b|\bwrite an? tag for\b"
+        ),
+        "reference, anywhere: the phrases and names only the words a person writes into the chat with # have"
+        " (glossary: avoid tag)",
+        allowed=(
+            # the front matter of a help topic: its ``tags:`` are the words the help search also finds it by
+            re.compile(r"^\s*tags:.*$"),
         ),
     ),
 )
@@ -86,6 +138,8 @@ def uses(guarded: Guarded) -> list[str]:
     found = []
     for path in tracked_texts():
         name = path.relative_to(ROOT).as_posix()
+        if guarded.only_in and name not in guarded.only_in:
+            continue
         if guarded.found_in(name):
             found.append(f"{name} (the file's name)")
         try:
@@ -125,3 +179,43 @@ def test_the_guard_knows_its_allowed_use() -> None:
         "the assistants of the documents",
     ):
         assert guarded.found_in(line), line
+
+
+def test_the_scoped_files_exist() -> None:
+    """A guard that reads named files reads nothing when a file is renamed: so each name is a tracked file."""
+    tracked = {path.relative_to(ROOT).as_posix() for path in tracked_texts()}
+    gone = [name for guarded in GUARDED for name in guarded.only_in if name not in tracked]
+    assert not gone, f"renamed or removed, and still named by the guard: {gone}"
+
+
+def test_the_reference_guards_know_what_they_mean() -> None:
+    """A tag in the chat is a reference; the other tags of the repository are not."""
+    in_files, in_phrases = GUARDED[1], GUARDED[2]
+    for line in (
+        "Click something in the document to write a tag for it.",
+        "export function splitTags(text: string): Segment[] {",
+        "const TAG = /\\[#((?:\\\\.|[^\\\\\\]])*)\\]\\(thing:([^)\\s]+)\\)/g",
+        "When I click the tag",
+        "Given a tag took the view away",
+    ):
+        assert in_files.found_in(line), line
+    for line in (
+        "A scenario tagged with several ``@app:`` tags (and no table of examples) runs in each of those apps",
+        "Click something in the document to write a reference to it.",
+        "export function splitChatReferences(text: string): Segment[] {",
+    ):
+        assert not in_files.found_in(line), line
+    for line in (
+        "a tag in the chat keeps pointing at it",
+        "# the names a tag in the chat shows",
+        "const offered = await session.taggableThings()",
+        'OPTIONS = "#tag-list [role=option]"',
+    ):
+        assert in_phrases.found_in(line), line
+    for line in (
+        "tags: ai, review, suggestions, chat",
+        "the first tag of its ``Accept-Language``, else English",
+        "child.tag == qn('w:p')",
+        "a colleague's name tag on her selection",
+    ):
+        assert not in_phrases.found_in(line), line

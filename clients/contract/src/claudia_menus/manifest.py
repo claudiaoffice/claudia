@@ -427,7 +427,7 @@ DESCRIBE = _page(
 REFERENCE = _page(
     "edit.reference",
     "Reference in Chat",
-    "Write a tag for this thing into the chat, so that everybody can go to it",
+    "Write a reference to this thing into the chat, so that everybody can go to it",
     key="<Primary><Alt>x",
     fits=EDITORS,
 )
@@ -815,7 +815,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                 _page(
                     "view.back",
                     "Back Where I Was",
-                    "Go back to where you were before a tag in the chat took you somewhere else",
+                    "Go back to where you were before a reference in the chat took you somewhere else",
                     key="<Primary><Shift>b",
                     fits=f"{ANYONE} · document: a place to go back to",
                 ),
@@ -1407,7 +1407,7 @@ def creates() -> Manifest:
             _page(
                 "edit.rename-slide",
                 "Rename Slide…",
-                "Give the slide you are on another name; a tag in the chat keeps pointing at it",
+                "Give the slide you are on another name; a reference in the chat keeps pointing at it",
                 key="<Primary><Shift>F11",
                 fits=EDITORS,
             ),

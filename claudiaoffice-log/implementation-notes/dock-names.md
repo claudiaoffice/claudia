@@ -55,11 +55,11 @@ Ink-dark, which the built screens will follow.
   the web keys and the Windows and macOS menus are generated.
 * Tests: `replay.test.ts`, `replay-session.test.ts`.
 
-## The tags (E5.20)
+## The references in the chat (E5.20; called tags until D1438)
 
-* `lib/tags.ts` (pure): `encodeTag`/`splitTags` (`[#name](thing:id)`, `[ ] \` escaped), `hashAt` (an open `#…` before
-  the caret that starts a word), `matches` (starts-with before contains, by name key), `withTag`.
-* `BaseSession`: `taggableThings()`, `nameUnnamed()`, `nameOf(id)` (current name: `renamed` from `thing_renamed`, else
+* `lib/chat-references.ts` (pure): `encodeChatReference`/`splitChatReferences` (`[#name](thing:id)`, `[ ] \` escaped), `hashAt` (an open `#…` before
+  the caret that starts a word), `matches` (starts-with before contains, by name key), `withChatReference`.
+* `BaseSession`: `thingsToReference()`, `nameUnnamed()`, `nameOf(id)` (current name: `renamed` from `thing_renamed`, else
   the replica), `isGone(id)`, `goToThing(id)` (`state.pointed {id, container, from}`; marks for 3 s), `goBack()`,
   `thingToReference(id)`. Each app says what it knows by overriding `things()`, `inView()`, `containerOf()`,
   `currentContainer()`, `showContainer()` (creates: slides and objects; computes: sheets, chart tabs, objects;

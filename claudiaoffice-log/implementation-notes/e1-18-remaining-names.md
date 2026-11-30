@@ -94,3 +94,30 @@ the launcher; a bare `--ai` on the server is refused by argparse as ambiguous an
 log, changelogs, older notes) keeps the old names.
 
 **Still open for the owner:** `claudia_ai.agent` (rename or leave), and the proposal slice.
+
+## References in the chat (D1438), 2026-11-29
+
+- **Test first.** The guard was committed red (`45e34e2`). It is path-scoped because "tag" has many right uses (see
+  D1438): the 17 files that are only about references refuse any word that starts with "tag"; elsewhere a phrase and
+  identifier list refuses only what says the notion. The first draft of the global guard missed "write a tag for it" in
+  the translation catalogues, which have no "chat" next to it; that phrase is in the list now.
+- **Order of the rename.** web code and its tests and e2e scripts (`4e2791a`), live specs with their step code, the
+  Python comments and menu texts with the catalogues. The specs are bound to the step code by their exact text
+  (`tests/e2e/specs/test_names.py`), so both changed in one commit.
+- **A collision found by ruff, not by a test.** The step helper that types "See #name" was `tag_in_chat`; the helper
+  that uses the menu key was `reference_in_chat` already. The first is now `reference_from_list` (it picks from the `#`
+  list), the second keeps its name.
+- **Mechanical text replacement made bad English** in a few places ("writes a reference for it", "the message references
+  the paragraph"): read through and fixed by hand in the specs, the step code and the e2e script.
+- **Catalogues.** `extract_i18n.py` needs the package sources on `PYTHONPATH` (`claudia_computes` is imported); a changed
+  English text loses its German in `update_po.py`, so the five German texts were put back by hand. `po_to_json.py` and
+  `compile_mo.py` take the file and the locale. Both `.mo` files and the neutralino menus are checked and current.
+- **Workbook.** The two cells were changed inside `xl/worksheets/sheet4.xml` and the file rezipped with the same entries
+  in the same order; `openpyxl` reads both cells back.
+- **Updated:** the code names in `implementation-notes/dock-names.md` (they point at live code).
+- **Left as history:** `notes/e9-composes-outline-references-toc.md` ("chat tag"), decision log entries and mockups (`dock-05-reference-tag-jump.svg`, file name included), the
+  backlog's story "E5.20 tags in the chat" and its file name, the changelog entries before this one.
+
+**Assumptions** (said in the patch): the stored text of a chat message is unchanged, so `[#name](thing:id)` still
+reads as before; the German word is "Verweis" (already used for it); the names `ChatReference…` are not entered in the
+glossary because they are code words.

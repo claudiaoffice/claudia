@@ -228,7 +228,7 @@ def _index(value, limit: int, what: str):
 
 
 def _fresh_range_id(workbook: WorkbookModel) -> str:
-    """A fresh id for a named range (D552): the id a tag in the chat points at, which a rename of the name leaves
+    """A fresh id for a named range (D552): the id a reference in the chat points at, which a rename of the name leaves
     alone."""
     return fresh_id("r", {thing for _kind, thing, _name in workbook.named_things()})
 

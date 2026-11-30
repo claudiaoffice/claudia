@@ -575,7 +575,7 @@ Feature: Tables in a composes text (E9.32)
     Scenario: A reference in the chat takes everybody to the table
       Given Ben has the document open and the table is called "Harvest"
       When I write "#Harvest" in the chat, choosing it from the list
-      And Ben clicks that tag
+      And Ben clicks that reference
       Then Ben's view shows the table
 
     Scenario: The names of the columns are the words of the header

@@ -177,7 +177,7 @@ def _proposed_name(model: ObjectModel, kind: str, locale: str) -> str:
 
 
 def _name_thing(ctx: Context, *, id: str, base) -> dict:  # noqa: A002 - the wire name
-    """Give the thing `id` a name if it has none, so that it can be pointed at (a tag in the chat): by what it is
+    """Give the thing `id` a name if it has none, so that it can be pointed at (a reference in the chat): by what it is
     ("Paragraph 3"), said in your language; a heading with words is called by them and needs none. One
     step in the history; a thing that has a name keeps it and nothing is written. Returns `{name, revision}`.
     `command_error` for an id that is not in the document."""
