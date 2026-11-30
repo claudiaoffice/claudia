@@ -121,3 +121,51 @@ log, changelogs, older notes) keeps the old names.
 **Assumptions** (said in the patch): the stored text of a chat message is unchanged, so `[#name](thing:id)` still
 reads as before; the German word is "Verweis" (already used for it); the names `ChatReference…` are not entered in the
 glossary because they are code words.
+
+## The proposal (D1439), 2026-11-30
+
+- **The owner's answers.** The full table agreed as a whole (D1439); the scope is the proposal only (tag → keyword and
+  "line" → branch in the history messages wait for a later round); remarks stay inside `Proposal` (D1430);
+  `claudia_ai.agent` keeps its name; branch `e1-18-remaining-names` again, which had been merged into `main` and was
+  started anew from it.
+- **Three mechanisms, three names.** Before composes' `Suggestion` could be `Proposal`, the two classes that already
+  had the name moved aside: the what-if's became `WhatIfProposal` (with `WhatIfProposalOutdated`; its wire code
+  `proposal_outdated` stays), the restore's `RestoreProposal`, the name the web's type already had. The web's history
+  panel called the session's `proposeRestore`, `proposeRestoreStep` and `proposeSwitch` through handlers named
+  `suggest…`; those are `restoreHere`, `restoreStepHere` and `switchHere`, since the session owns the `propose…` names.
+- **Test first.** The guard was committed red (`f350046`): 511 uses in the files about proposals, 1,058 elsewhere, and
+  the three scoped files not there yet. Two entries, as for the references (D1438): in the files that are only about
+  proposals any word that starts with "suggest"; everywhere else "suggestion" in any form and what only the notion
+  says of "suggest" (`suggest mode`, `Suggest first`, `suggest going/switching/restoring`, a quoted `'suggest'`,
+  `suggest_words`, `SUGGEST…`).
+- **How the rename was done.** A script (`ProposeSuggestion` → `Propose` first, then the six forms of the word in the
+  capitalisation found: suggest, suggests, suggested, suggesting, suggestion, suggestions) over the live tracked files,
+  leaving out the history, the files where "suggest" is only the English word, and every line that names a suggested
+  id, name, licence or file name. By hand: the stand-in's review words (`suggest` stays and `propose` joins it), the
+  text editor's `sug` (the mark's field, its CSS class and `data-sug`: `proposal`, `data-proposal`), the bottom bar's
+  `.sugs`, and the proposal card's `data-suggestion`, which nothing read: `data-proposal-card`, so that a card and a
+  mark in the text are not found by one selector. One sentence of the help read "in propose mode it proposes the same
+  changes as proposals" and says "offers" now.
+- **The word in its ordinary sense** was reworded where the global guard would read it as the notion: the keywords a
+  place offers while one types (`OpenDialog.vue`, `DetailsFields.vue`: "to offer while typing") and the spike's
+  spelling check ("offer corrections"). The other uses stay (D1439 §6) and the guard does not read them.
+- **Catalogues.** `extract_i18n.py` (with the package sources on `PYTHONPATH`), then `update_po.py`: the German texts
+  were kept, because the script had changed the `msgid`s of `de.po` too, so every one still matched (one untranslated
+  string before and after). Then the pseudo-locale, the web catalogues and both `.mo` files (the GTK client's and the
+  server's). The German help article's `source-hash` follows the English text.
+- **Generated:** the API snapshots and the protocol description of the web tests' fake server.
+- **Updated as live:** the four Gherkin specs and their step code, the e2e scripts, the mockup generator's texts in
+  `penpot/` (the words of the design), `scripts/start.py`'s description of composes.
+- **Left as history:** decisions (D63, D71, D262, D640 and their file names), the stories E7.7 and E9.9 and their
+  file names, the mockup `notes/mockups/ai-suggest-mode.svg`, the changelog entries before this one, the
+  `.obsidian` plugins.
+
+**Assumptions** (said in the patch): the stand-in's review pattern gains `propose` (the one change of behaviour); a
+browser that stored `"suggest"` as its AI mode reads it as no choice, which is *propose* anyway (`readAiMode` takes
+only `"act"`); the stored `ai_mode`, the state key and the wire names change outright (pre-release); an exception's
+English wording may change freely; the server's entries go into a new `[Unreleased]` section, and the core, composes
+and composes-io entries into theirs, without raising a version (as the other unreleased entries).
+
+**Seen and not changed:** the web's base session has `state.proposal` (the one open restore proposal) and the text
+session now has `state.proposals` (composes' proposals): two notions one letter apart. Renaming the first to
+`restoreProposal` would say what it is; asked of the owner.
