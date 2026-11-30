@@ -28,9 +28,11 @@ IMPORT_ONLY = {
     "outside",
     "protection",
     "table",
-    "turn",
     "validation",
 }
+#: Codes an export reports that have no words yet: the words of the loss codes are CODE-127's (owner, 2026-11-30). A
+#: kept file's patch says them since E10.32 (D1720, D1722, D1723); the Export dialog shows their code until then.
+WORDS_LATER = {"flip", "turn"}
 
 
 def _reported() -> set[str]:
@@ -62,7 +64,13 @@ def test_every_code_an_export_reports_has_words():
     def has_words(code: str) -> bool:
         return code in worded or code.removesuffix("*").startswith(families)
 
-    assert sorted(code for code in _reported() - IMPORT_ONLY if not has_words(code)) == []
+    assert sorted(code for code in _reported() - IMPORT_ONLY - WORDS_LATER if not has_words(code)) == []
+
+
+def test_the_codes_waiting_for_words_are_reported_and_have_none_yet():
+    """When CODE-127 gives them words, they come off ``WORDS_LATER``."""
+    worded = _worded()
+    assert sorted(WORDS_LATER - _reported()) == [] and sorted(WORDS_LATER & worded) == []
 
 
 def test_the_codes_named_as_import_only_are_still_reported():
