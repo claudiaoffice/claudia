@@ -8,7 +8,7 @@ This tree holds the shared kernel, the server and the first drafts of all three 
 packages/
   claudia-core/       the kernel: commands, log, undo, regions, checkpoints, redaction, manifest (stdlib only, no I/O)
   claudia-computes/   mini-port of the computes demo: sheets, cells, structure edits (proves the kernel)
-  claudia-composes/   text: paragraphs, styles, authorship, the ± n words region, AI suggestions
+  claudia-composes/   text: paragraphs, styles, authorship, the ± n words region, AI proposals
   claudia-creates/    presentations: slides, text boxes and shapes, the object-set region, a shape library
   claudia-server/     the server: documents, people, live sharing, the ai, the web app
   claudia-ai/         the language model behind the ai: OpenVINO model, prompt, answer reading, runner (E7.1)

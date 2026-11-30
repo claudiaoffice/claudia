@@ -2,7 +2,7 @@
 
 ``composes_methods`` is ``core_methods`` plus
 
-* ``paragraphs`` and ``suggestions``: the document, to load it;
+* ``paragraphs`` and ``proposals``: the document, to load it;
 * ``replace_text``: the one way people write. It replaces a range (it may span paragraphs) by some text, and a line
   break in the text starts a new paragraph. A single request is a single step to undo. With the id of a box of a
   table (``<table>/<row>/<column>``) it types in the box, which is one paragraph: a line break is a space (D1212);
@@ -26,13 +26,13 @@
 * ``look`` and ``hold``: where my cursor is. ``hold`` also locks the ± n words around it for everybody else (D11);
 * ``move_object``, ``resize_object``, ``rotate_object`` and ``remove_object``: the floating objects. An object hangs
   from a character, floats at an offset from it and turns about its centre (rotation-ui);
-* ``suggest`` (the ai only), ``accept_suggestion`` and ``reject_suggestion``: composes' suggest mode (D262);
-* ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``suggest_words``: the text by what it
+* ``propose`` (the ai only), ``accept_proposal`` and ``reject_proposal``: composes' propose mode (D262);
+* ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``propose_words``: the text by what it
   says rather than by offsets, which is how a language model can work in it (:mod:`claudia_server.composes_words`,
   D681).
 
 The ai writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
-(``apps.MODEL_METHODS``, SEC-10), in *suggest* only through ``suggest`` or ``suggest_words``, and people accept. How
+(``apps.MODEL_METHODS``, SEC-10), in *propose* only through ``propose`` or ``propose_words``, and people accept. How
 the page is set up is people's, as in the other apps (:func:`claudia_server.printing.people_only`).
 """
 
@@ -55,15 +55,15 @@ from claudia_composes_io import (
 
 from claudia_composes import (
     DEFAULT_STYLE,
-    AcceptSuggestion,
+    AcceptProposal,
     DeleteText,
     InsertText,
     JoinParagraphs,
     PageSetup,
     PageSetupError,
     ParagraphAnchor,
-    ProposeSuggestion,
-    ResolveSuggestion,
+    Propose,
+    ResolveProposal,
     SetObjectWrap,
     SetPageSetup,
     SetStyle,
@@ -204,11 +204,11 @@ def _paragraph_view(model, paragraph, labels, entries, shown) -> dict:
     return view
 
 
-@composes_methods.method("suggestions")
-def _suggestions(ctx):
-    """The suggestions that are still open, as `{id, author, paragraph, start, end, original, replacement, reason,
+@composes_methods.method("proposals")
+def _proposals(ctx):
+    """The proposals that are still open, as `{id, author, paragraph, start, end, original, replacement, reason,
     state, outdated}`. `replacement` is null for a remark. An outdated one cannot be accepted any more."""
-    return _text(ctx).visible_suggestions()
+    return _text(ctx).visible_proposals()
 
 
 @composes_methods.method("export_choices")
@@ -227,7 +227,7 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer also has `losses`, what
     the file could not hold, as `{kind, detail, count}` codes.
 
-    With `tracked_changes` (default off, so a clean copy is the default, D212), every open suggestion that proposes a
+    With `tracked_changes` (default off, so a clean copy is the default, D212), every open proposal that proposes a
     replacement is written as a tracked change a reviewer can accept or reject in Word or any OpenDocument program,
     dated with when it was proposed, by whom. An odt also says in its metadata when the document was made and last
     changed, and by whom: all read from the document's log (D411).
@@ -241,7 +241,7 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     model = _text(ctx)
     info, times = export_info(ctx.reader.log(ctx.document), ctx.document.branch)
     if not ctx.reader.holds(HISTORY):  # a history she cannot read dates nothing: her export does (SEC-26, D2008)
-        times = dict.fromkeys(model.suggestions, ctx.document.now())
+        times = dict.fromkeys(model.proposals, ctx.document.now())
     draw = None if ctx.renderings is None else ctx.renderings.rasteriser  # draws an SVG picture as a PNG (D464)
     notes = export_annotations(model, ctx.user, comments=description_comments)
     # the file an import kept cannot be patched with comments: a new one is written, and the answer says so
@@ -255,7 +255,7 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
                 original,
                 baseline,
                 current,
-                track_suggestions=tracked_changes,
+                track_proposals=tracked_changes,
                 change_times=times,
                 losses=losses,
                 rasterise=draw,
@@ -264,13 +264,13 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
                 format,
                 text_to_docx(
                     model,
-                    track_suggestions=tracked_changes,
+                    track_proposals=tracked_changes,
                     change_times=times,
                     rasterise=draw,
                     info=info,
                     annotations=notes,
                 ),
-                docx_export_losses(model, track_suggestions=tracked_changes, rasterised=draw is not None),
+                docx_export_losses(model, track_proposals=tracked_changes, rasterised=draw is not None),
             ),
             docx_unwritten_changes,
             not_patched=why,
@@ -283,7 +283,7 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
             original,
             baseline,
             current,
-            track_suggestions=tracked_changes,
+            track_proposals=tracked_changes,
             info=info,
             change_times=times,
             rasterise=draw,
@@ -292,13 +292,13 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
             format,
             text_to_odt(
                 model,
-                track_suggestions=tracked_changes,
+                track_proposals=tracked_changes,
                 info=info,
                 change_times=times,
                 rasterise=draw,
                 annotations=notes,
             ),
-            odt_export_losses(model, track_suggestions=tracked_changes, rasterised=draw is not None),
+            odt_export_losses(model, track_proposals=tracked_changes, rasterised=draw is not None),
         ),
         odt_unwritten_changes,
         not_patched=why,
@@ -553,44 +553,42 @@ def _hold(ctx, *, paragraph, offset, words):
     return {}
 
 
-# ------------------------------------------------------------------------------ suggestions (D262)
+# ------------------------------------------------------------------------------ proposals (D262)
 @composes_methods.method(
-    "suggest", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
+    "propose", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
 )
-def _suggest(ctx, *, paragraph, start, end, reason, replacement, base):
+def _propose(ctx, *, paragraph, start, end, reason, replacement, base):
     """The ai only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
     (empty text proposes a deletion), or, with no `replacement`, remark on it. Changes no text. Returns the id."""
     if not ctx.account.is_ai:
-        raise RequestError("forbidden", msg("only the ai makes suggestions"))
+        raise RequestError("forbidden", msg("only the ai makes proposals"))
     model = _text(ctx)
     original = model.paragraph(paragraph).text[start:end]
-    command = ProposeSuggestion(model.fresh_suggestion_id(), paragraph, start, end, original, replacement, reason)
+    command = Propose(model.fresh_proposal_id(), paragraph, start, end, original, replacement, reason)
     applied = ctx.document.execute(command, author=ctx.user, base=base)
-    return {"suggestion": command.id, "revision": applied.revision.to_data()}
+    return {"proposal": command.id, "revision": applied.revision.to_data()}
 
 
-@composes_methods.method("accept_suggestion", "id:str base:revision?", write=True)
+@composes_methods.method("accept_proposal", "id:str base:revision?", write=True)
 def _accept(ctx, *, id, base):
-    """Accept a suggestion: I replace the text, and I am its author; the suggestion's author is recorded as the one it
+    """Accept a proposal: I replace the text, and I am its author; the proposal's author is recorded as the one it
     came through. `command_error` if it is not open any more, is a remark, or the text under it has changed."""
-    suggestion = _text(ctx).suggestion(id)
-    if suggestion.replacement is None:
-        raise RequestError("command_error", msg("a remark suggests no change; dismiss it instead"))
-    anchor = suggestion.anchor
-    command = AcceptSuggestion(
-        id, anchor.paragraph, anchor.start, anchor.end, suggestion.replacement, suggestion.author
-    )
+    proposal = _text(ctx).proposal(id)
+    if proposal.replacement is None:
+        raise RequestError("command_error", msg("a remark proposes no change; dismiss it instead"))
+    anchor = proposal.anchor
+    command = AcceptProposal(id, anchor.paragraph, anchor.start, anchor.end, proposal.replacement, proposal.author)
     return done(ctx, command, base)
 
 
-@composes_methods.method("reject_suggestion", "id:str base:revision?", write=True)
+@composes_methods.method("reject_proposal", "id:str base:revision?", write=True)
 def _reject(ctx, *, id, base):
-    """Reject a suggestion, or dismiss a remark. Logged; undo reopens it."""
-    suggestion = _text(ctx).suggestion(id)
-    if suggestion.state != "open":
-        raise RequestError("command_error", msg("this suggestion is not open any more"))
-    state = "dismissed" if suggestion.replacement is None else "rejected"
-    return done(ctx, ResolveSuggestion(id, state), base)
+    """Reject a proposal, or dismiss a remark. Logged; undo reopens it."""
+    proposal = _text(ctx).proposal(id)
+    if proposal.state != "open":
+        raise RequestError("command_error", msg("this proposal is not open any more"))
+    state = "dismissed" if proposal.replacement is None else "rejected"
+    return done(ctx, ResolveProposal(id, state), base)
 
 
 # Objects in a text, containers among them (D390, D395, D560): an object hangs from a character of a paragraph

@@ -33,7 +33,7 @@ msgstr "(automatisch im PATH suchen)"
 msgid "(blank)"
 msgstr "(leer)"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "(delete)"
 msgstr "(löschen)"
 
@@ -545,7 +545,7 @@ msgstr "Etwa {words} Wörter"
 msgid "Above and below the object"
 msgstr "Über und unter dem Objekt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/SuggestionPopover.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/ProposalPopover.vue
 msgid "Accept"
 msgstr "Annehmen"
 
@@ -1901,7 +1901,7 @@ msgstr "Abmessungen"
 msgid "Discrete (values and weights)"
 msgstr "Diskret (Werte und Gewichte)"
 
-#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/SuggestionPopover.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/ProposalPopover.vue
 msgid "Dismiss"
 msgstr "Verwerfen"
 
@@ -3693,7 +3693,7 @@ msgstr "Neue PivotTable"
 msgid "New sheet"
 msgstr "Neues Blatt"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr "Weiter ({others})"
 
@@ -4238,15 +4238,15 @@ msgid "Open a table, or start a new one. Everybody you invite works in the same 
 msgstr "Öffnen Sie eine Tabelle oder beginnen Sie eine neue. Alle, die Sie einladen, arbeiten in derselben Tabelle, ebenso die KI."
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
+msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it proposes, you decide."
 msgstr "Öffnen Sie einen Text oder beginnen Sie einen neuen. Alle, die Sie einladen, schreiben im selben Text, ebenso die KI: Diese schlägt vor, Sie entscheiden."
 
 #: web/app/lib/export-losses.ts
-msgid "Open suggestions are not in the file"
+msgid "Open proposals are not in the file"
 msgstr "Offene Vorschläge sind nicht in der Datei"
 
 #: web/app/components/TextWorkspace.vue
-msgid "Open the first suggestion"
+msgid "Open the first proposal"
 msgstr "Ersten Vorschlag öffnen"
 
 #: web/app/components/ImportDialog.vue
@@ -4693,6 +4693,26 @@ msgstr "Drucken…"
 msgid "Private on this computer"
 msgstr "Privat auf diesem Computer"
 
+#: web/app/components/ProposalPopover.vue
+msgid "Proposal"
+msgstr "Vorschlag"
+
+#: web/app/lib/export-losses.ts
+msgid "Proposals that no longer match their words"
+msgstr "Vorschläge, die nicht mehr zu ihren Wörtern passen"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose first"
+msgstr "Erst vorschlagen"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose going back to the document as it was after this step"
+msgstr "Vorschlagen, zum Dokument nach diesem Schritt zurückzugehen"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose going back to this checkpoint"
+msgstr "Vorschlagen, zu diesem Prüfpunkt zurückzukehren"
+
 #: web/app/components/AdminAi.vue
 msgid "Provider key"
 msgstr "Anbieter-Schlüssel"
@@ -4937,7 +4957,7 @@ msgstr "Verweist auf"
 msgid "Refers to {range}"
 msgstr "Verweist auf {range}"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "Reject"
 msgstr "Ablehnen"
 
@@ -5985,26 +6005,6 @@ msgstr "Als Textkörper gespeicherte Formate: {names}"
 msgid "Style…"
 msgstr "Format…"
 
-#: web/app/components/SidePanel.vue
-msgid "Suggest first"
-msgstr "Erst vorschlagen"
-
-#: web/app/components/SidePanel.vue
-msgid "Suggest going back to the document as it was after this step"
-msgstr "Vorschlagen, zum Dokument nach diesem Schritt zurückzugehen"
-
-#: web/app/components/SidePanel.vue
-msgid "Suggest going back to this checkpoint"
-msgstr "Vorschlagen, zu diesem Prüfpunkt zurückzukehren"
-
-#: web/app/components/SuggestionPopover.vue
-msgid "Suggestion"
-msgstr "Vorschlag"
-
-#: web/app/lib/export-losses.ts
-msgid "Suggestions that no longer match their words"
-msgstr "Vorschläge, die nicht mehr zu ihren Wörtern passen"
-
 #: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Sum"
 msgstr "Summe"
@@ -7029,6 +7029,14 @@ msgstr "Das Produkt zweier Matrizen: die erste muss so viele Spalten haben, wie 
 msgid "The program that opens the file has to update the table to show them."
 msgstr "Das Programm, das die Datei öffnet, muss das Verzeichnis aktualisieren, um sie zu zeigen."
 
+#: web/app/lib/base-session.ts
+msgid "The proposal to go to {label} was declined."
+msgstr "Der Vorschlag, zu {label} zu wechseln, wurde abgelehnt."
+
+#: web/app/lib/base-session.ts
+msgid "The proposal to go to {label} was withdrawn."
+msgstr "Der Vorschlag, zu {label} zu wechseln, wurde zurückgezogen."
+
 #: packages/claudia-core/src/claudia_core/palette.py
 msgid "The purpose of a colour role is one line of up to {limit} characters"
 msgstr "Der Zweck einer Farbrolle ist eine Zeile mit bis zu {limit} Zeichen"
@@ -7281,14 +7289,6 @@ msgstr "Das Format „{name}“ wird verwendet und kann nicht zurückgenommen we
 msgid "The style “{name}” uses the colour role(s) {names}, which this palette has not"
 msgstr "Das Format „{name}“ verwendet die Farbrolle(n) {names}, die diese Palette nicht hat"
 
-#: web/app/lib/base-session.ts
-msgid "The suggestion to go to {label} was declined."
-msgstr "Der Vorschlag, zu {label} zu wechseln, wurde abgelehnt."
-
-#: web/app/lib/base-session.ts
-msgid "The suggestion to go to {label} was withdrawn."
-msgstr "Der Vorschlag, zu {label} zu wechseln, wurde zurückgezogen."
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The sum of a power series: each coefficient times x to a power that starts at n and grows by m."
 msgstr "Die Summe einer Potenzreihe: jeder Koeffizient mal x hoch einer Potenz, die bei n beginnt und um m wächst."
@@ -7361,7 +7361,7 @@ msgstr "Der Text in Kleinbuchstaben."
 msgid "The text repeated a number of times."
 msgstr "Der Text, so oft wiederholt, wie angegeben."
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "The text under it changed. It cannot be accepted any more."
 msgstr "Der Text darunter hat sich geändert. Der Vorschlag kann nicht mehr angenommen werden."
 
@@ -8270,7 +8270,7 @@ msgid "What regular payments (and a sum at the end) are worth today at a fixed r
 msgstr "Was regelmäßige Zahlungen (und eine Summe am Ende) heute bei festem Zins wert sind."
 
 #: web/app/components/SidePanel.vue
-msgid "What silence at a suggestion's deadline means"
+msgid "What silence at a proposal's deadline means"
 msgstr "Was Schweigen bei Ablauf der Frist eines Vorschlags bedeutet"
 
 #: web/app/components/RedactionDialog.vue
@@ -8821,6 +8821,10 @@ msgstr "Ein Passwort wird gebraucht"
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "Eine geplante Zeit ist eine ganze Zahl von Sekunden von 1 bis {limit}"
 
+#: packages/claudia-server/src/claudia_server/composes_words.py
+msgid "a proposal stays inside its paragraph; remark on new paragraphs instead"
+msgstr "ein Vorschlag bleibt in seinem Absatz; zu neuen Absätzen ist eine Bemerkung möglich"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a random number from the named distribution, for example RANDOM(\"normal\", 1000, 150). Without arguments it is RAND(). ``low`` and ``high`` cut the distribution (continuous ones only). Distributions: uniform, normal, lognormal, triangular, pert, exponential, weibull, beta, gamma, binomial, poisson, discrete."
 msgstr "eine Zufallszahl aus der genannten Verteilung, zum Beispiel RANDOM(\"normal\", 1000, 150). Ohne Argumente ist es RAND(). ``low`` und ``high`` schneiden die Verteilung ab (nur stetige). Verteilungen: uniform, normal, lognormal, triangular, pert, exponential, weibull, beta, gamma, binomial, poisson, discrete."
@@ -8834,7 +8838,7 @@ msgid "a recovery key, a name and a new password are needed"
 msgstr "Ein Wiederherstellungsschlüssel, ein Name und ein neues Passwort sind nötig"
 
 #: packages/claudia-server/src/claudia_server/composes.py
-msgid "a remark suggests no change; dismiss it instead"
+msgid "a remark proposes no change; dismiss it instead"
 msgstr "Eine Bemerkung schlägt keine Änderung vor; weisen Sie sie stattdessen ab"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -8876,10 +8880,6 @@ msgstr "Eine Folie braucht einen Namen"
 #: web/app/components/SearchPanel.vue web/app/lib/search.ts
 msgid "a space"
 msgstr "ein Leerzeichen"
-
-#: packages/claudia-server/src/claudia_server/composes_words.py
-msgid "a suggestion stays inside its paragraph; remark on new paragraphs instead"
-msgstr "ein Vorschlag bleibt in seinem Absatz; zu neuen Absätzen ist eine Bemerkung möglich"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a summary (1 AVERAGE, 2 COUNT, 3 COUNTA, 4 MAX, 5 MIN, 6 PRODUCT, 7 STDEV, 8 STDEV.P, 9 SUM, 10 VAR, 11 VAR.P; add 100 to skip hidden rows) that leaves out other SUBTOTAL cells."
@@ -10190,7 +10190,7 @@ msgid "only an empty paragraph can become a table of contents"
 msgstr "Nur ein leerer Absatz kann zu einem Inhaltsverzeichnis werden"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "only an open suggestion that proposes a change can be accepted"
+msgid "only an open proposal that proposes a change can be accepted"
 msgstr "Nur ein offener Vorschlag, der eine Änderung vorschlägt, kann angenommen werden"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -10218,7 +10218,7 @@ msgid "only something that is drawn can be marked as decoration"
 msgstr "Nur etwas Gezeichnetes kann als Dekoration markiert werden"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
-msgid "only the ai makes suggestions"
+msgid "only the ai makes proposals"
 msgstr "Nur die KI macht Vorschläge"
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -10388,6 +10388,18 @@ msgstr "gedruckt"
 #: web/app/lib/print/assets.ts
 msgid "printing needs a secure connection (https, or this computer)"
 msgstr "Drucken erfordert eine sichere Verbindung (https oder dieser Computer)"
+
+#: web/app/components/TextWorkspace.vue
+msgid "proposal"
+msgstr "Vorschlag"
+
+#: web/app/components/TextWorkspace.vue
+msgid "proposals"
+msgstr "Vorschläge"
+
+#: web/app/components/SidePanel.vue
+msgid "propose switching here"
+msgstr "Wechsel hierher vorschlagen"
 
 #: web/app/components/TableMenu.vue
 msgid "purpose of {name}"
@@ -10677,18 +10689,6 @@ msgstr "Diese Änderung würde Zellen über den Rand des Tabellenblatts hinaussc
 msgid "structure: axis must be \"row\" or \"col\""
 msgstr "structure: axis muss „row“ oder „col“ sein"
 
-#: web/app/components/SidePanel.vue
-msgid "suggest switching here"
-msgstr "Wechsel hierher vorschlagen"
-
-#: web/app/components/TextWorkspace.vue
-msgid "suggestion"
-msgstr "Vorschlag"
-
-#: web/app/components/TextWorkspace.vue
-msgid "suggestions"
-msgstr "Vorschläge"
-
 #: web/app/lib/names.ts
 msgid "table · {rows} rows"
 msgstr "Tabelle · {rows} Zeilen"
@@ -10758,15 +10758,15 @@ msgid "the ai does not print"
 msgstr "die KI druckt nicht"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest restoring a checkpoint"
+msgid "the ai does not propose restoring a checkpoint"
 msgstr "Die KI schlägt nicht vor, einen Prüfpunkt wiederherzustellen"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest restoring a step"
+msgid "the ai does not propose restoring a step"
 msgstr "Die KI schlägt nicht vor, einen Schritt wiederherzustellen"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest switching branches"
+msgid "the ai does not propose switching branches"
 msgstr "Die KI schlägt nicht vor, den Zweig zu wechseln"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -10774,7 +10774,7 @@ msgid "the ai does not vote"
 msgstr "Die KI stimmt nicht ab"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not withdraw suggestions"
+msgid "the ai does not withdraw proposals"
 msgstr "Die KI zieht keine Vorschläge zurück"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
@@ -10782,7 +10782,7 @@ msgid "the ai is disabled for this server (it was started with --no-ai)"
 msgstr "Die KI ist auf diesem Server ausgeschaltet (er wurde mit --no-ai gestartet)"
 
 #: web/app/components/TextWorkspace.vue
-msgid "the ai suggests changes; you accept or reject each"
+msgid "the ai proposes changes; you accept or reject each"
 msgstr "die KI schlägt Änderungen vor; Sie nehmen jede an oder lehnen sie ab"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
@@ -11074,7 +11074,7 @@ msgid "the text"
 msgstr "der Text"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "the text changed since this was suggested; look at it again"
+msgid "the text changed since this was proposed; look at it again"
 msgstr "Der Text hat sich seit diesem Vorschlag geändert; sehen Sie ihn sich noch einmal an"
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -11118,7 +11118,7 @@ msgid "there is already a number format called “{name}”"
 msgstr "Es gibt schon ein Zahlenformat namens „{name}“"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "there is an open suggestion; answer or withdraw it first"
+msgid "there is an open proposal; answer or withdraw it first"
 msgstr "Es gibt einen offenen Vorschlag; beantworten oder ziehen Sie ihn zuerst zurück"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -11242,7 +11242,7 @@ msgid "this is not a file Claudia can open"
 msgstr "Diese Datei kann Claudia nicht öffnen"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "this is not the suggestion that is on the document"
+msgid "this is not the proposal that is on the document"
 msgstr "Das ist nicht der Vorschlag, der im Dokument steht"
 
 #: web/app/components/NumberingDialog.vue
@@ -11272,6 +11272,10 @@ msgstr "Diese Vorschau ist nicht mehr da: Starten Sie sie neu"
 #: packages/claudia-server/src/claudia_server/replay.py
 msgid "this preview is no longer kept; work the redaction out again"
 msgstr "Diese Vorschau wird nicht mehr aufbewahrt; lassen Sie die Schwärzung neu berechnen"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "this proposal is not open any more"
+msgstr "Dieser Vorschlag ist nicht mehr offen"
 
 #: web/app/lib/names.ts
 msgid "this row"
@@ -11356,10 +11360,6 @@ msgstr "dieser Server hält seine Dokumente nur im Speicher und kann keine Datei
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "this server's document model has no ai yet"
 msgstr "Das Dokumentmodell dieses Servers hat noch keine KI"
-
-#: packages/claudia-server/src/claudia_server/composes.py
-msgid "this suggestion is not open any more"
-msgstr "Dieser Vorschlag ist nicht mehr offen"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this would also blank later changes by {names}; ask an owner"
@@ -11657,12 +11657,12 @@ msgstr "{app} für den Linux-Desktop"
 msgid "{author} is writing here"
 msgstr "{author} schreibt hier"
 
-#: web/app/components/SuggestionPopover.vue
-msgid "{author} suggests"
+#: web/app/components/ProposalPopover.vue
+msgid "{author} proposes"
 msgstr "{author} schlägt vor"
 
 #: web/app/components/TextEditor.vue
-msgid "{author}, from a suggestion of {via}"
+msgid "{author}, from a proposal of {via}"
 msgstr "{author}, aus einem Vorschlag von {via}"
 
 #: web/app/components/OutcomePopover.vue
@@ -12470,7 +12470,7 @@ msgid "{who} has been asked to take over {doc}. Until they accept, you are still
 msgstr "{who} wurde gebeten, {doc} zu übernehmen. Bis die Person annimmt, bleiben Sie Eigentümer. Sobald sie annimmt, werden Sie Bearbeiter."
 
 #: web/app/components/SidePanel.vue
-msgid "{who} suggests going to {line}."
+msgid "{who} proposes going to {line}."
 msgstr "{who} schlägt vor, zu {line} zu gehen."
 
 #: web/app/lib/ai-provider.ts

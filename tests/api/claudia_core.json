@@ -623,7 +623,7 @@
   "init": "(model: 'DocumentModel', *, log: 'CommandLog | None' = None, store: 'DocumentStore | None' = None, branch: 'str | None' = None, clock: 'Callable[[], str]' = <function utc_now>, lock_clock: 'Callable[[], float]' = <function monotonic>, chat: 'Iterable[ChatRecord]' = ())",
   "methods": {
    "apply_entry": "(self, entry: 'Step', *, persist: 'bool' = True) -> 'Applied'",
-   "apply_proposal": "(self, proposal: 'Proposal', *, author: 'str | None' = None, via: 'str | None' = None) -> 'Applied'",
+   "apply_proposal": "(self, proposal: 'WhatIfProposal', *, author: 'str | None' = None, via: 'str | None' = None) -> 'Applied'",
    "apply_report": "(self, report: 'RequirementReport') -> 'None'",
    "branches": "(self) -> 'list[BranchInfo]'",
    "cache_snapshot": "(self) -> 'Snapshot | None'",
@@ -633,7 +633,7 @@
    "discard_side_history": "(self) -> 'list[Revision]'",
    "entries_since": "(self, revision: 'Revision | None') -> 'list[Step]'",
    "execute": "(self, command: 'Command', *, author: 'str | None' = None, time: 'str | None' = None, base: 'Revision | None' = None, via: 'str | None' = None) -> 'Applied'",
-   "footprint": "(self, proposal: 'Proposal') -> 'tuple[Region, ...]'",
+   "footprint": "(self, proposal: 'WhatIfProposal') -> 'tuple[Region, ...]'",
    "history_for": "(self, author: 'str | None') -> 'History'",
    "history_revisions": "(self) -> 'list[Revision]'",
    "last_seen": "(self, present: 'Callable[[DocumentModel], bool]') -> 'Revision | None'",
@@ -1568,25 +1568,6 @@
    "release": "(self, owner: 'str') -> 'None'",
    "show": "(self, owner: 'str', regions: 'Iterable[Region]') -> 'Hold'"
   },
-  "properties": []
- },
- "Proposal": {
-  "class": [
-   "object"
-  ],
-  "init": "(base: 'Revision | None', commands: 'tuple[Command, ...]', author: 'str | None' = None) -> None",
-  "methods": {
-   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Proposal'",
-   "to_data": "(self) -> 'dict'"
-  },
-  "properties": []
- },
- "ProposalOutdated": {
-  "class": [
-   "KernelError"
-  ],
-  "init": "(conflicts: 'Sequence[object]' = ())",
-  "methods": {},
   "properties": []
  },
  "Rasterise": {
@@ -2875,10 +2856,29 @@
   "methods": {
    "apply": "(self, command: 'Command') -> 'Applied'",
    "changes": "(self) -> 'tuple[Region, ...]'",
-   "proposal": "(self) -> 'Proposal'",
+   "proposal": "(self) -> 'WhatIfProposal'",
    "undo_last": "(self) -> 'Applied | None'",
    "what_if": "(self) -> 'WhatIf'"
   },
+  "properties": []
+ },
+ "WhatIfProposal": {
+  "class": [
+   "object"
+  ],
+  "init": "(base: 'Revision | None', commands: 'tuple[Command, ...]', author: 'str | None' = None) -> None",
+  "methods": {
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'WhatIfProposal'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "WhatIfProposalOutdated": {
+  "class": [
+   "KernelError"
+  ],
+  "init": "(conflicts: 'Sequence[object]' = ())",
+  "methods": {},
   "properties": []
  },
  "asset_kind": {

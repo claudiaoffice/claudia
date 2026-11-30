@@ -120,14 +120,14 @@ class ParagraphGenerated:
 
 
 @dataclass(frozen=True)
-class SuggestionsChanged:
-    """These suggestions are new or changed (state, place); a client replaces what it holds under their ids."""
+class ProposalsChanged:
+    """These proposals are new or changed (state, place); a client replaces what it holds under their ids."""
 
     items: tuple[dict, ...]
 
     def to_data(self) -> dict:
         """The plain-data form of the event, as sent to clients."""
-        return {"type": "suggestions", "items": list(self.items)}
+        return {"type": "proposals", "items": list(self.items)}
 
 
 @dataclass(frozen=True)

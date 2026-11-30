@@ -7,9 +7,9 @@ keeps who wrote which character (the runs), so an edit is attributed to the pers
 replacement would, to whoever saved last.
 
 * A *span* is ``(paragraph, start, end)``: characters ``start <= i < end`` of one paragraph; a caret is an empty span.
-  Carets, zones, suggestions and the commands that undo old steps hold spans, and all of them follow edits made by
+  Carets, zones, proposals and the commands that undo old steps hold spans, and all of them follow edits made by
   somebody else. The rule for each command lives with the command (:meth:`~claudia_core.TextCommand.follow`);
-  regions, suggestions and ``shifted_by`` only ask.
+  regions, proposals and ``shifted_by`` only ask.
 * The model says how it finds a paragraph and what it tells the clients (:class:`TypingHost`): composes for the
   paragraphs of its text and the words of its floating objects, creates for the words of its objects.
 """
@@ -73,7 +73,7 @@ class TypingHost(Protocol):
         ...
 
     def text_moved(self, command: TextCommand) -> tuple[object, ...]:
-        """Let what hangs from the text follow ``command`` (suggestions, floating objects); the events that say so."""
+        """Let what hangs from the text follow ``command`` (proposals, floating objects); the events that say so."""
         ...
 
 

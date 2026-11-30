@@ -62,7 +62,7 @@ VIEW_READS = frozenset(
         "paragraphs",
         "page",
         "look",
-        "suggestions",
+        "proposals",
     }
 )
 

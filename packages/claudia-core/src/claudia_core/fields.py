@@ -2,7 +2,7 @@
 ``claudiaoffice-log/notes/text-structure-across-apps.md``; design in ``e9-composes-outline-references-toc.md``, 6).
 
 A field sits at one U+FFFC (OBJECT REPLACEMENT CHARACTER) of the paragraph's text; the *k*-th U+FFFC is the *k*-th of
-the paragraph's ``fields``. So a field needs no following of its own: carets, zones, suggestions, authorship and locks
+the paragraph's ``fields``. So a field needs no following of its own: carets, zones, proposals, authorship and locks
 treat it as one ordinary character, typing carries the fields of the U+FFFC it puts in or takes out, and splitting or
 joining a paragraph partitions or joins the tuple by counting U+FFFC. Words that come from a person (typing, paste, a
 whole replacement, an import) have U+FFFC taken out (:func:`~claudia_core.plain`), so a field is only ever made by a

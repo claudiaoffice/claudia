@@ -9,7 +9,7 @@ made for docx, further: **maximum preservation from day one**. Three things foll
 * ``apply_edits_to_odt`` is the way back for an *edited* import: it patches what changed since the baseline onto the
   bytes of the original file, so a table, a footnote or a style the text app does not model is still there, and
   every byte outside the paragraphs that were edited is the original's -- the other parts of the package are
-  untouched. Paragraphs can be added, removed and restyled, and an open suggestion becomes a tracked change.
+  untouched. Paragraphs can be added, removed and restyled, and an open proposal becomes a tracked change.
 
 What the model sees of an odt is its paragraphs: every ``text:p`` and ``text:h`` in the flow of the text, also the ones
 in lists and sections (their structure stays in the file), but not the ones in tables, which are cells and not text of
@@ -37,8 +37,8 @@ from claudia_composes import (
     TABLE_STYLE_IDS,
     Paragraph,
     ParagraphAnchor,
+    Proposal,
     Run,
-    Suggestion,
     TextModel,
 )
 from claudia_core import SHAPE_LABEL_STYLE, PageSetup, Rasterise, TableDef, Toc, VisualObject, plain, primitive
@@ -111,15 +111,15 @@ from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml
 from ._odt_tables import TableStyles, file_table, read_tables, styles_of, text_width_in
 from ._odt_tables import write_table as write_odt_table
 from ._pictures import picture_losses, pictures_of
+from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
-from ._suggestions import WhenMade, open_replacements, when_made
 from ._tables import put_tables, table_changes, tables_after
 from ._unwritten import ODT_WRITTEN, text_unwritten_changes
 from ._wrap import WrapStyles
 from .docx import UnsupportedEdit
 
 _DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n'
-#: What a tracked change is dated when nobody knows when its suggestion was made (the model keeps no time; the server
+#: What a tracked change is dated when nobody knows when its proposal was made (the model keeps no time; the server
 #: reads it from the log and passes it in, D411), since a program needs a date before it reads the change at all
 #: (LibreOffice drops one without): the earliest date there is, the way it writes a change from a file with no date.
 _NO_DATE = "1970-01-01T00:00:00"
@@ -530,42 +530,42 @@ class _Change:
     text: str = ""
 
 
-def _plan(text: str, suggestions: list[Suggestion], when: WhenMade | None = None) -> tuple[str, list[_Change], int]:
-    """The text a paragraph with these suggestions has (their replacements in, what they replace out), the changes to
-    write for them, and how many suggestions could not be placed because their anchor no longer matches the text."""
+def _plan(text: str, proposals: list[Proposal], when: WhenMade | None = None) -> tuple[str, list[_Change], int]:
+    """The text a paragraph with these proposals has (their replacements in, what they replace out), the changes to
+    write for them, and how many proposals could not be placed because their anchor no longer matches the text."""
     out, changes, position, skipped = "", [], 0, 0
-    for suggestion in suggestions:
-        start, end = suggestion.anchor.start, suggestion.anchor.end
+    for proposal in proposals:
+        start, end = proposal.anchor.start, proposal.anchor.end
         if start < position or end > len(text):
             skipped += 1
             continue
         out += text[position:start]
-        author = suggestion.author or _DEFAULT_AUTHOR
-        date = (when(suggestion) if when else None) or _NO_DATE
+        author = proposal.author or _DEFAULT_AUTHOR
+        date = (when(proposal) if when else None) or _NO_DATE
         if end > start:
             changes.append(_Change("deletion", author, len(out), len(out), date, text[start:end]))
-        if suggestion.replacement:
-            replacement = xml_safe(suggestion.replacement)
+        if proposal.replacement:
+            replacement = xml_safe(proposal.replacement)
             changes.append(_Change("insertion", author, len(out), len(out) + len(replacement), date))
             out += replacement
         position = end
     return out + text[position:], changes, skipped
 
 
-def _moved(offset: int, text: str, suggestions: list[Suggestion]) -> int:
+def _moved(offset: int, text: str, proposals: list[Proposal]) -> int:
     """Where the character ``offset`` of a paragraph's own ``text`` is in the text of its element, in which the
-    replacements of ``suggestions`` stand for what they replace (what :func:`_plan` writes); one inside what is
+    replacements of ``proposals`` stand for what they replace (what :func:`_plan` writes); one inside what is
     replaced is before its replacement."""
     shift, position = 0, 0
-    for suggestion in suggestions:
-        start, end = suggestion.anchor.start, suggestion.anchor.end
+    for proposal in proposals:
+        start, end = proposal.anchor.start, proposal.anchor.end
         if start < position or end > len(text):
             continue
         if offset <= start:
             break
         if offset < end:
             return start + shift
-        shift += len(xml_safe(suggestion.replacement or "")) - (end - start)
+        shift += len(xml_safe(proposal.replacement or "")) - (end - start)
         position = end
     return offset + shift
 
@@ -619,16 +619,16 @@ def _ids(used: set[str]) -> Iterator[str]:
 
 # -- writing a paragraph ---------------------------------------------------------------------------------------------
 def _new_paragraph(
-    style_id: str, text: str, suggestions: list[Suggestion], ids: Iterator[str], when: WhenMade, names: StyleNames
+    style_id: str, text: str, proposals: list[Proposal], ids: Iterator[str], when: WhenMade, names: StyleNames
 ) -> tuple[etree._Element, list[etree._Element]]:
-    """The file's element of a paragraph, and the tracked-change regions of its suggestions."""
+    """The file's element of a paragraph, and the tracked-change regions of its proposals."""
     name = names.of(style_id)
     level = names.outline_level(style_id)
     paragraph = etree.Element(_H if level else _P, nsmap={"text": NS["text"]})
     paragraph.set(_STYLE_NAME, name)
     if level:
         paragraph.set(_OUTLINE, str(level))
-    body, changes, _ = _plan(text, suggestions, when)
+    body, changes, _ = _plan(text, proposals, when)
     set_text(paragraph, body)
     return paragraph, _write_changes(paragraph, changes, ids, name)
 
@@ -667,7 +667,7 @@ def _styles_part(model: TextModel, names: StyleNames) -> bytes:
 def text_to_odt(
     model: TextModel,
     *,
-    track_suggestions: bool = True,
+    track_proposals: bool = True,
     info: DocumentInfo | None = None,
     change_times: Mapping[str, str] | None = None,
     rasterise: Rasterise | None = None,
@@ -676,14 +676,14 @@ def text_to_odt(
     """``model`` as odt bytes: one paragraph (or heading) of the file per paragraph, the built-in styles written as the
     styles of the same name, and an item of a list as the item of a ``text:list`` (nested for its level) with a list
     style that has the scheme, start and name of its list; a list that goes on after a paragraph is written as a list
-    that continues the one before. When ``track_suggestions`` (the default), every open suggestion that proposes a
+    that continues the one before. When ``track_proposals`` (the default), every open proposal that proposes a
     replacement is written as a tracked change a reviewer can accept or reject in any OpenDocument program; a remark has
     no text to track and is left out, as is one that is resolved or withdrawn. Anything else not in the file is in
     :func:`odt_export_losses`.
 
     ``info`` is what the file says about the document in ``meta.xml`` (title, who made it and when, who saved it last
-    and when). ``change_times`` has when each suggestion was made, by id, and dates its tracked change; one it has no
-    time for is dated by ``info.modified`` (the suggestion is not younger than that), and one with neither by the
+    and when). ``change_times`` has when each proposal was made, by id, and dates its tracked change; one it has no
+    time for is dated by ``info.modified`` (the proposal is not younger than that), and one with neither by the
     earliest date there is (D411). A picture floating over the text (an image, a container) is a frame in
     the paragraph it hangs from, at its character, with its description; a container is drawn as a PNG by
     ``rasterise`` when there is one (D464). The tables of the text are written as ``table:table`` after the paragraph
@@ -691,7 +691,7 @@ def text_to_odt(
     them and which get an annotation (a review comment) with what a person wrote about them (E1.13); without it
     neither is written."""
     when = when_made(change_times, info.modified if info else None)
-    by_paragraph = open_replacements(model, track=track_suggestions)
+    by_paragraph = open_replacements(model, track=track_proposals)
     ids = _ids(set())
     root = etree.Element(
         _q("office", "document-content"), nsmap={prefix: uri for prefix, uri in NS.items() if prefix != "xml"}
@@ -782,12 +782,12 @@ def _add_pictures(
     odt_paragraph: etree._Element,
     model: TextModel,
     paragraph: Paragraph,
-    suggestions: list[Suggestion],
+    proposals: list[Proposal],
     writer: PictureWriter,
 ) -> None:
     """Put the frames of the pictures that hang from ``paragraph`` into its ``odt_paragraph``, each at its character."""
     marks = [
-        (_moved(obj.anchor.offset, paragraph.text, suggestions), writer.frame(obj, asset))
+        (_moved(obj.anchor.offset, paragraph.text, proposals), writer.frame(obj, asset))
         for obj, asset in pictures_of(model, paragraph.id)
     ]
     insert_elements(odt_paragraph, marks)
@@ -797,14 +797,14 @@ def _add_boxes(
     odt_paragraph: etree._Element,
     model: TextModel,
     paragraph: Paragraph,
-    suggestions: list[Suggestion],
+    proposals: list[Proposal],
     writer: BoxWriter,
 ) -> None:
     """Put the text boxes and shapes that hang from ``paragraph`` into its ``odt_paragraph``, each at its character."""
     insert_elements(
         odt_paragraph,
         [
-            (_moved(obj.anchor.offset, paragraph.text, suggestions), writer.element(obj))
+            (_moved(obj.anchor.offset, paragraph.text, proposals), writer.element(obj))
             for obj in boxes_of(model, paragraph.id)
         ],
     )
@@ -818,13 +818,11 @@ def _style_losses(model: TextModel, names: StyleNames, losses: LossLog) -> None:
             losses.add("style-property", f"{style_id}: {prop}")
 
 
-def odt_export_losses(
-    model: TextModel, *, track_suggestions: bool = True, rasterised: bool = False
-) -> tuple[Loss, ...]:
+def odt_export_losses(model: TextModel, *, track_proposals: bool = True, rasterised: bool = False) -> tuple[Loss, ...]:
     """What :func:`text_to_odt` cannot put into the file for ``model``, each as a code with how many: a ``"style"``
     (named by its id) that is written as body text, ``"authorship"`` (who wrote which run of a paragraph: an odt does
-    not keep it), a ``"remark"`` (nothing to track), a ``"suggestion"`` that is not written because tracking is off and
-    a ``"suggestion-anchor"`` that no longer matches its text, ``"decorative"`` (a picture marked as decoration: ODF 1.3
+    not keep it), a ``"remark"`` (nothing to track), a ``"proposal"`` that is not written because tracking is off and
+    a ``"proposal-anchor"`` that no longer matches its text, ``"decorative"`` (a picture marked as decoration: ODF 1.3
     has no attribute for it, so a reader of the file sees a picture nobody described), ``"rendering-pending"`` (a
     container nothing has been drawn for yet: left out), ``"svg-picture"`` (a container written as the SVG itself
     because nothing could draw it as a PNG, ``rasterised``), and what :func:`odt_unwritten_changes` says of a fresh
@@ -841,7 +839,7 @@ def odt_export_losses(
     paged = sum(1 for paragraph in model.paragraphs if paragraph.generated is not None and paragraph.generated.places)
     if paged:
         losses.add("toc-pages", count=paged)  # an odt cannot ask to be updated on opening (E9.31)
-    open_ones = [s for s in model.suggestions.values() if s.state == "open"]
+    open_ones = [s for s in model.proposals.values() if s.state == "open"]
     remarks = sum(1 for s in open_ones if s.replacement is None)
     if remarks:
         losses.add("remark", count=remarks)
@@ -854,17 +852,17 @@ def odt_export_losses(
         losses.add("decorative", count=decorative)
     picture_losses(model, losses, vector_loss=None if rasterised else "svg-picture", only_containers=True)
     box_losses(model, losses)
-    if not track_suggestions:
+    if not track_proposals:
         if len(open_ones) > remarks:
-            losses.add("suggestion", count=len(open_ones) - remarks)
+            losses.add("proposal", count=len(open_ones) - remarks)
         return (*losses.result(), *odt_unwritten_changes(model))
     paragraphs = {paragraph.id: paragraph for paragraph in model.paragraphs}
     skipped = 0
-    for paragraph_id, suggestions in open_replacements(model).items():
+    for paragraph_id, proposals in open_replacements(model).items():
         owner = paragraphs.get(paragraph_id)
-        skipped += _plan(owner.text, suggestions)[2] if owner else len(suggestions)
+        skipped += _plan(owner.text, proposals)[2] if owner else len(proposals)
     if skipped:
-        losses.add("suggestion-anchor", count=skipped)
+        losses.add("proposal-anchor", count=skipped)
     return (*losses.result(), *odt_unwritten_changes(model))
 
 
@@ -1107,20 +1105,20 @@ class _Patch:
                 plan.append(("plain", None))
         return plan
 
-    def _paragraph_of(self, paragraph: Paragraph, suggestions: list[Suggestion]) -> etree._Element:
+    def _paragraph_of(self, paragraph: Paragraph, proposals: list[Proposal]) -> etree._Element:
         """The element of the file that a paragraph written again goes into: its own (edited, in a copy) or a new
         one."""
         if paragraph.id in self.before:
             element = self.element_of[paragraph.id]
-            edited = self._edited(paragraph, element, suggestions)
+            edited = self._edited(paragraph, element, proposals)
             found = copy.deepcopy(element) if edited is None else edited
         else:
             found, regions = _new_paragraph(
-                paragraph.style, paragraph.text, suggestions, self.ids, self.when, self.style_names
+                paragraph.style, paragraph.text, proposals, self.ids, self.when, self.style_names
             )
             self._style_name(paragraph.style)
             self.regions += regions
-            self._hang_pictures(found, paragraph, suggestions)
+            self._hang_pictures(found, paragraph, proposals)
         found.tail = None
         return found
 
@@ -1162,13 +1160,8 @@ class _Patch:
         while number < len(paragraphs):
             paragraph = paragraphs[number]
             kind, payload = plan[number]
-            suggestions = self.by_paragraph.get(paragraph.id, [])
-            if (
-                paragraph.id in self.blank
-                and not paragraph.text
-                and paragraph.style == DEFAULT_STYLE
-                and not suggestions
-            ):
+            proposals = self.by_paragraph.get(paragraph.id, [])
+            if paragraph.id in self.blank and not paragraph.text and paragraph.style == DEFAULT_STYLE and not proposals:
                 number += 1
                 continue
             end = number + 1
@@ -1177,7 +1170,7 @@ class _Patch:
             if kind == "keep":
                 assert isinstance(payload, etree._Element)
                 anchor = payload
-                self._keep(paragraph, payload, suggestions)
+                self._keep(paragraph, payload, proposals)
             elif kind == "region":
                 assert isinstance(payload, etree._Element)
                 elements = self._written(paragraphs[number:end], payload)
@@ -1191,17 +1184,17 @@ class _Patch:
                 self._place(self._written(paragraphs[number:end]), anchor)
             else:
                 odt_paragraph, found = _new_paragraph(
-                    paragraph.style, paragraph.text, suggestions, self.ids, self.when, self.style_names
+                    paragraph.style, paragraph.text, proposals, self.ids, self.when, self.style_names
                 )
                 self._style_name(paragraph.style)
                 self.regions += found
-                self._hang_pictures(odt_paragraph, paragraph, suggestions)
+                self._hang_pictures(odt_paragraph, paragraph, proposals)
                 self._place([odt_paragraph], anchor)
             number = end
 
-    def _keep(self, paragraph: Paragraph, top: etree._Element, suggestions: list[Suggestion]) -> None:
+    def _keep(self, paragraph: Paragraph, top: etree._Element, proposals: list[Proposal]) -> None:
         """A paragraph that stays where it is in its list: its words and style, and the style of its list."""
-        self._edit(paragraph, self.element_of[paragraph.id], suggestions)
+        self._edit(paragraph, self.element_of[paragraph.id], proposals)
         if paragraph.item is not None and top.tag == LIST and top not in self.passed:
             self.passed.add(top)
             list_id = paragraph.item.list
@@ -1216,7 +1209,7 @@ class _Patch:
                 self.changed = True
 
     def _edited(
-        self, paragraph: Paragraph, element: etree._Element, suggestions: list[Suggestion]
+        self, paragraph: Paragraph, element: etree._Element, proposals: list[Proposal]
     ) -> etree._Element | None:
         """A copy of the paragraph ``element`` with the words and the style the paragraph has now; ``None`` if it has
         what the paragraph has."""
@@ -1224,13 +1217,13 @@ class _Patch:
         if (
             old.text == paragraph.text
             and old.style == paragraph.style
-            and not suggestions
+            and not proposals
             and paragraph.id not in self.pictures.touched
             and paragraph.id not in self.boxes.touched
         ):
             return None
         edited = copy.deepcopy(element)
-        text, changes, _ = _plan(paragraph.text, suggestions, self.when)
+        text, changes, _ = _plan(paragraph.text, proposals, self.when)
         framed = self.pictures.has_any(paragraph.id) or self.boxes.has_any(paragraph.id)
         if framed:  # (the frames of the pictures and boxes are put back at the end, where the text says they hang)
             self.pictures.take_out(edited, element, paragraph.id)
@@ -1241,20 +1234,18 @@ class _Patch:
             name = self._restyle(edited, paragraph.style)
         self.regions += _write_changes(edited, changes, self.ids, name)
         if framed:
-            self._hang_pictures(edited, paragraph, suggestions)
+            self._hang_pictures(edited, paragraph, proposals)
         return edited
 
-    def _hang_pictures(
-        self, odt_paragraph: etree._Element, paragraph: Paragraph, suggestions: list[Suggestion]
-    ) -> None:
+    def _hang_pictures(self, odt_paragraph: etree._Element, paragraph: Paragraph, proposals: list[Proposal]) -> None:
         """The frames of the pictures that hang from ``paragraph``, each at its character of ``paragraph``, as
         written."""
-        where = lambda offset: _moved(offset, paragraph.text, suggestions)  # noqa: E731
+        where = lambda offset: _moved(offset, paragraph.text, proposals)  # noqa: E731
         self.pictures.hang(odt_paragraph, paragraph.id, where)
         self.boxes.hang(odt_paragraph, paragraph.id, where)
 
-    def _edit(self, paragraph: Paragraph, element: etree._Element, suggestions: list[Suggestion]) -> None:
-        edited = self._edited(paragraph, element, suggestions)
+    def _edit(self, paragraph: Paragraph, element: etree._Element, proposals: list[Proposal]) -> None:
+        edited = self._edited(paragraph, element, proposals)
         if edited is not None:
             self.part.replace(element, edited)
             self.changed = True
@@ -1388,7 +1379,7 @@ def apply_edits_to_odt(
     baseline: TextModel,
     current: TextModel,
     *,
-    track_suggestions: bool = True,
+    track_proposals: bool = True,
     losses: LossLog | None = None,
     info: DocumentInfo | None = None,
     change_times: Mapping[str, str] | None = None,
@@ -1403,7 +1394,7 @@ def apply_edits_to_odt(
     What it patches: the text of a paragraph (edited in place, so the spans, links, bookmarks and notes inside the
     paragraph stay where they were), its style (a paragraph and a heading change into each other, and a style the file
     does not have yet is added to it), paragraphs that were added or removed (``losses`` gets a ``removed-...`` entry
-    for each note, frame or comment that went with a removed paragraph), and open suggestions, as tracked changes.
+    for each note, frame or comment that went with a removed paragraph), and open proposals, as tracked changes.
 
     ``info`` and ``change_times`` are as for :func:`text_to_odt`. With ``info``, a file that was changed also has its
     ``meta.xml`` brought up to date (:func:`claudia_odf_io.update_package_meta`: when and by whom it was saved, one more
@@ -1427,7 +1418,7 @@ def apply_edits_to_odt(
         original_bytes,
         baseline,
         current,
-        track=track_suggestions,
+        track=track_proposals,
         losses=losses,
         info=info,
         when=when,
