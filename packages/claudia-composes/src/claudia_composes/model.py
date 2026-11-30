@@ -458,8 +458,6 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         #: The colours of this document, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
-        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
-        self.font_pins: FontPins = FontPins()
         #: The page the text is laid out on for the print preview and PDF (D904); laid out in the client (D901).
         self.page: PageSetup = page if page is not None else PageSetup()
         #: The language of the text, a BCP 47 tag, or ``None`` when it is not known (D915): what it is hyphenated by.

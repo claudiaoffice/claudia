@@ -154,13 +154,6 @@ class FontPinsChanged:
         return {"type": "font_pins", "pins": list(self.pins)}
 
 
-def _pins_of(model: object) -> FontPins:
-    pins = getattr(model, "font_pins", None)
-    if not isinstance(pins, FontPins):
-        raise TypeError(f"The {getattr(model, 'app', '?')} model keeps no font pins")
-    return pins
-
-
 @core_commands.register
 @dataclass(frozen=True)
 class PinFonts(Command):
@@ -181,7 +174,7 @@ class PinFonts(Command):
         return "pinned " + ", ".join(pin.family for pin in self.pins) if self.pins else "took back font pins"
 
     def apply(self, ctx: Context) -> Command:
-        book = _pins_of(ctx.model)
+        book = ctx.model.font_pins
         touched = [pin.family for pin in self.pins] + list(self.unpin)
         before = {family.casefold(): book.get(family) for family in touched}
         for family in self.unpin:
@@ -221,7 +214,7 @@ class KeepFont(Command):
         return f"{self.pin.family}: kept in this document"
 
     def apply(self, ctx: Context) -> Command:
-        book = _pins_of(ctx.model)
+        book = ctx.model.font_pins
         before = book.get(self.pin.family)
         book.set(self.pin)
         ctx.emit(FontPinsChanged(tuple(book.to_data())))
@@ -256,7 +249,7 @@ class KeepServerFonts(Command):
         return f"turned {'on' if self.on else 'off'}: also keep the fonts this server has"
 
     def apply(self, ctx: Context) -> Command:
-        book = _pins_of(ctx.model)
+        book = ctx.model.font_pins
         was = book.keep_server
         book.keep_server = self.on
         ctx.emit(FontPinsChanged(tuple(book.to_data())))
@@ -304,10 +297,8 @@ class WithFontPins(Batch):
 
 def pins_wanted(model: DocumentModel, pinner: FontPinner) -> PinFonts | None:
     """The pins a step must add to ``model`` as it is now: one for each family its styles ask for that has none yet and
-    that the pinner has files for. ``None`` when there is nothing to pin (or the model keeps no pins)."""
-    pins = getattr(model, "font_pins", None)
-    if not isinstance(pins, FontPins):
-        return None
+    that the pinner has files for. ``None`` when there is nothing to pin."""
+    pins = model.font_pins
     unpinned = tuple(need.family for need in model.requirements().fonts if need.family not in pins)
     if not unpinned:
         return None

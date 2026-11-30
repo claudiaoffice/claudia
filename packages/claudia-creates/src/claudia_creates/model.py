@@ -146,8 +146,6 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         #: The colours of this presentation, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
-        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
-        self.font_pins: FontPins = FontPins()
         #: The lists the words of the objects may be items of (E10.21). What a list is, not which words are in it.
         self.lists: ListBook = ListBook()
         #: How the lists are drawn (E9.22), part of the presentation; the built-in schemes to start with.

@@ -483,8 +483,6 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         #: The colours of this workbook, by what they mean. Part of the document, so it looks the same on
         #: whichever server it is opened (D200); the built-in styles are written entirely in terms of it.
         self.palette: Palette = palette if palette is not None else builtin_palette()
-        #: The files each font the styles ask for was written with (D1042); set by the steps that ask for one.
-        self.font_pins: FontPins = FontPins()
         #: Named ranges, tables and the results of ``SQL()`` formulas (E6.5): see :class:`~claudia_computes.Names`.
         self.names = Names()
         #: What was written about a sheet or a named range, by its id (see D1317 and D1318). It is a plain

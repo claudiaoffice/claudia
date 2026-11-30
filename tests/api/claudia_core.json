@@ -688,7 +688,9 @@
    "settle": "(self, ctx: 'Context') -> 'None'",
    "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'"
   },
-  "properties": []
+  "properties": [
+   "font_pins"
+  ]
  },
  "DocumentStore": {
   "class": [

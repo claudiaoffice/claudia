@@ -222,7 +222,7 @@ class DocumentFonts:
     def _to_keep(self, model: DocumentModel) -> list[tuple[str, tuple[FontFile, ...]]]:
         """The families "Also keep the fonts this server has" keeps, with their files: those shown *as written* from
         the server's files, as far as they may go where the document goes."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         found = []
         for need in model.requirements().fonts:
             family = need.family
@@ -247,7 +247,7 @@ class DocumentFonts:
 
     def use_this_version(self, model: DocumentModel, family: str) -> Command:
         """Pin a family shown in *another version* to the files here (D1054): a step of its own."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         pin = pins.get(family)
         if pin is None or self._shown(family, pin).status != "other-version":
             raise Refusal("“{family}” is not shown in another version", family=family)
@@ -294,7 +294,7 @@ class DocumentFonts:
         :meth:`~claudia_core.StyleBook.font_usage`), whether it stays on this server (``stays_on_server``: a font of a
         *This server* collection, which the document never keeps, D1041) and, for a missing font, the font of its
         style's list that it is drawn in (``stand_in``; its widths differ)."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         book: StyleBook = model.styles  # type: ignore[attr-defined]  # every app's model has styles
         usage = book.font_usage()
         rows = []
@@ -331,7 +331,7 @@ class DocumentFonts:
     def _carried_hashes(self, model: DocumentModel) -> set[str]:
         """The kept fonts the styles of ``model`` ask for: the files of a kept pin, or the document's own of an unpinned
         family; never a file of a *This server* collection (D1059)."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         carried: set[str] = set()
         for need in model.requirements().fonts:
             pin = pins.get(need.family)
@@ -456,7 +456,7 @@ class DocumentFonts:
 
     def _not_here(self, model: DocumentModel, family: str) -> str:
         """``family`` as the styles name it, when it is missing or shown in a stand-in: what Add font… is for."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         for need in model.requirements().fonts:
             same = need.family.casefold() == family.casefold()
             if same and self._shown(need.family, pins.get(need.family)).status in ("stand-in", "missing"):
@@ -482,7 +482,7 @@ class DocumentFonts:
         if hashes is not None:
             family = self._not_here(model, family)
             return family, self._chosen(family, hashes, _MAY_GO_TO_SERVER)
-        pin = getattr(model, "font_pins", FontPins()).get(family)
+        pin = model.font_pins.get(family)
         if pin is None or self._shown(pin.family, pin).status != "kept":
             raise Refusal("“{family}” is not kept in this document", family=family)
         kept, files = self._kept(), {f.sha256: f for f in self._kept_files()}
@@ -525,7 +525,7 @@ class DocumentFonts:
     def font_file(self, model: DocumentModel, sha256: str) -> tuple[FontFile, bytes] | None:
         """The file with hash ``sha256`` and its bytes, if ``model`` pins it or is shown with it here (D1045), and it is
         here intact; ``None`` otherwise."""
-        pins = getattr(model, "font_pins", FontPins())
+        pins = model.font_pins
         wanted = {h for pin in pins for h in pin.hashes}
         for need in model.requirements().fonts:
             family = need.family
@@ -630,7 +630,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         if fonts is None or not fonts.checked:
             return {"checked": False, "fonts": [], "keep_server": {"on": False, "cost": 0}}
         model = ctx.document.model
-        keep = {"on": getattr(model, "font_pins", FontPins()).keep_server, "cost": fonts.keep_server_cost(model)}
+        keep = {"on": model.font_pins.keep_server, "cost": fonts.keep_server_cost(model)}
         return {"checked": True, "fonts": _with_came_with(ctx, fonts.rows(model)), "keep_server": keep}
 
     @table.method("replace_font", "family:str by:str base:revision?", write=True)
@@ -653,7 +653,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         keeps the server's files of the fonts shown as written in the document (never those of a *This server*
         collection) and pins them kept, and keeps those of every font a later step first asks for; turning it off keeps
         nothing new. Nothing happens when it is already so."""
-        if getattr(ctx.document.model, "font_pins", FontPins()).keep_server == on:
+        if ctx.document.model.font_pins.keep_server == on:
             revision = ctx.document.revision
             return {"revision": None if revision is None else revision.to_data()}
         return _apply(ctx, _fonts(ctx).keep_server_step(ctx.document.model, on), base)
