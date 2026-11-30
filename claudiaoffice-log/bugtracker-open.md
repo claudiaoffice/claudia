@@ -110,6 +110,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
 | PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
+| CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
 
@@ -240,6 +241,18 @@ arguments) at `claudia_shell_gtk/files.py:39`, `claudia_shell_gtk/window.py:157`
 `scripts/api_surface.py`, `scripts/odf_libreoffice_check.py` and `scripts/run_test_documents.py`. None of it is from
 the CODE-108 work. **Acceptance:** both commands finish without a finding; where a positional signature is meant, the
 rule is switched off for that line with a reason.
+
+### CODE-114 · The web client has no plural forms · P3 · size 2 · open
+**Read** 2026-11-30 on `main` (found in the review of E1.18's proposal slice, D1439). `createTranslator`
+(`web/app/lib/i18n.ts`) has no plural function, so the web client chooses between two texts by `n === 1` in about 35
+places: the bottom bar of composes (`TextWorkspace.vue`: words, paragraphs, proposals), `noun-phrases.ts`, `print/`,
+`admin-fonts.ts`, `AdminFonts.vue`, `AddFontsDialog.vue`, `PivotPanel.vue`, `SqlEditor.vue`, `SearchPanel.vue`,
+`login-wait.ts` and others (`git grep -nE "=== 1 \? t\(" web/app`). The coding standards ask for plural forms. English and
+German have two forms, so nothing is wrong today; a language with more (Polish, Czech, Russian, Arabic) cannot be
+translated right, and the bottom bar's lone "word"/"words" are not even counted texts. **Fix:** a plural lookup in
+`createTranslator` fed by the `.po` file's `msgid_plural` and `Plural-Forms` (`extract_i18n.py`, `po_to_json.py`), then
+the places moved to it. **Acceptance:** a unit test with a three-form language picks the right form for 1, 2 and 5;
+`git grep` finds no `=== 1 ? t(` in `web/app`.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
