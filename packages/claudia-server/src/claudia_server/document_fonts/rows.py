@@ -34,11 +34,12 @@ def rows(here: Here, model: DocumentModel) -> list[dict]:
 
 
 def _row(here: Here, family: str, pin: FontPin | None) -> dict:
-    """What ``family`` is shown with: `{family, status, written_with, here, stand_in, shown_with, problem}`.
-    ``written_with`` is the pinned files (``null`` if none are), ``here`` the files there are of the family,
+    """What ``family`` is shown with: `{family, status, written_with, here, stand_in, shown_with, screen_only,
+    problem}`. ``written_with`` is the pinned files (``null`` if none are), ``here`` the files there are of the family,
     ``stand_in`` the family shown instead when it is not here, ``shown_with`` the files the windows draw it with (none
-    for a missing font), ``problem`` why the document does not keep the files its imported file carried (``null`` if
-    nothing was refused, D1049)."""
+    for a missing font), ``screen_only`` whether those are all CFF files (``.otf``), which the screen draws and print
+    cannot lay out yet, so print uses a stand-in (owner, 2026-11-30, D1056), ``problem`` why the document does not keep
+    the files its imported file carried (``null`` if nothing was refused, D1049)."""
     kept, server = here.of(family, pin)
     shown = here.shown(family, pin)
     return {
@@ -48,6 +49,7 @@ def _row(here: Here, family: str, pin: FontPin | None) -> dict:
         "here": [file_view(f) for f in (*kept.files, *server.files)],
         "stand_in": shown.stand_in,
         "shown_with": [file_view(f) for f in shown.files],
+        "screen_only": bool(shown.files) and all(f.outlines == "cff" for f in shown.files),
         "problem": pin.problem if pin is not None and pin.problem else None,
     }
 

@@ -9,7 +9,7 @@ that encodes it (or "none yet: say yes and I add it").
 | 1 | Document asks for no font at all (empty) | Dialog lists only the theme's fonts; sentence says all as written | fonts-in-this-document, "all as written" |
 | 2 | Hundreds of families (many) | List scrolls, sorted: not-as-written first, then by name; the sentence counts all | none yet |
 | 3 | Add font… file is of another family | Refused in words: "is Arial, not Segoe UI" | fonts-add-and-move, refusals |
-| 4 | Add font… CFF (.otf) font | Accepted for the screen only; export says it is "shown on screen only" | fonts-add-and-move, refusals |
+| 4 | Add font… CFF (.otf) font | **Decided (owner, 2026-11-30, D1056):** accepted, kept like any font (Add font…, import); the screen draws it, print/PDF lays the family out in a stand-in until Claudia can print CFF; the check and the Fonts… line say "shown on screen; printed in a stand-in until Claudia can print this kind of font" | fonts-add-and-move, "A font with CFF outlines (.otf) may be kept" |
 | 5 | Font file damaged | Refused: "could not be read"; on import the document still opens | fonts-imported, damaged |
 | 6 | Font over 8 MB / document over 24 MB | "not kept: too large"; nothing changes | fonts-kept, limits |
 | 7 | Two editors add the same font at once | The second add finds the font kept and changes nothing (same sha256) | none yet |

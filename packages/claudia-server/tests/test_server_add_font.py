@@ -227,6 +227,31 @@ def test_add_font_is_only_for_a_font_that_is_not_here(studio):
     assert refused(studio, doc, fonts, "add_font", {"family": "Fraunces", "files": [fraunces]}) == "command_error"
 
 
+def test_a_font_with_cff_outlines_may_be_kept_and_its_line_says_print_uses_a_stand_in(studio):
+    """Owner, 2026-11-30 (D1056's notes): an .otf with CFF outlines is accepted; the screen draws it, print cannot lay
+    it out yet (``screen_only``)."""
+    doc, fonts = asking_for_segoe(studio)
+    black = studio.font(style="Black", weight=900, cff=True)
+    line = check(studio, doc, fonts, black, "SegoeUI-Black.otf")
+    assert (line["outlines"], line["problem"], line["may_go_to"]) == ("cff", None, ["document", "server"])
+    call(studio, doc, fonts, "add_font", {"family": SEGOE, "files": [line["sha256"]]})
+    assert (row(studio, doc, fonts)["status"], row(studio, doc, fonts)["screen_only"]) == ("kept", True)
+    assert row(studio, doc, fonts, "Fraunces")["screen_only"] is False
+
+
+def test_a_family_with_a_truetype_file_beside_its_cff_ones_is_printed_with_it(studio):
+    doc, fonts = asking_for_segoe(studio)
+    files = [studio.font(), studio.font(style="Black", weight=900, cff=True)]
+    hashes = [check(studio, doc, fonts, data)["sha256"] for data in files]
+    call(studio, doc, fonts, "add_font", {"family": SEGOE, "files": hashes})
+    assert row(studio, doc, fonts)["screen_only"] is False
+
+
+def test_a_missing_font_is_not_screen_only(studio):
+    doc, fonts = asking_for_segoe(studio)
+    assert row(studio, doc, fonts)["screen_only"] is False
+
+
 # -- Add font… ▸ Add to Studio server ----------------------------------------------------------------------------------
 def to_server(studio, doc, fonts, family=SEGOE, files=None, token=None, account=BEN) -> dict:
     params = {"family": family, "admin": studio.admin_token if token is None else token, "server": "Studio server"}

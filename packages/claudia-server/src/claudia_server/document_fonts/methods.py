@@ -48,25 +48,26 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     @table.method("fonts_in_document")
     def fonts_in_document(ctx: Context) -> dict:
         """Every font the document's styles ask for and what it is shown with here: `{checked, fonts, keep_server}`,
-        `fonts` a list of `{family, status, written_with, here, stand_in, shown_with, problem, used_by,
-        stays_on_server}`. `status` is `as-written` (the files it was written with are here), `kept` (the document
-        holds them itself), `other-version` (the family is here, other files), `stand-in` (not here, `stand_in` has its
-        widths) or `missing` (`stand_in` is then the font of the style's list it is drawn in, whose widths differ, or
-        `null`). `written_with`, `here` and `shown_with` (the files the windows draw the family with: its own, or its
-        stand-in's) list files as `{sha256, style, weight, italic}`. `problem` says why the document does not keep the
-        font its imported file carried, or the server's file it was asked to keep: `unreadable`, `forbids-embedding`,
-        `preview-and-print` (its maker allows only showing and printing), `subsetted` (the file carried only the letters
-        it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all); `null` otherwise. `used_by` lists
-        every style that resolves to the family, hidden ones too, as `{style, name, sets, based_on}`: `sets` when the
-        style names the font itself, else `based_on` names the style it inherits from. `on_server` is true when this
-        server has the family; `stays_on_server` is true for a font of a *This server* collection, which the document
-        never keeps. `came_with` names the file the document was imported from for a kept font that file carried, `null`
-        otherwise. `keep_server` is `{on, cost, kept}`: whether the document also keeps the fonts this server has, how
-        many bytes turning it on would add, and how many bytes it keeps of the fonts its styles ask for.
-        `imported_from` names the file the document was imported from (`null` for one that was not). `limits` is
-        `{font, document}`: the most bytes a document keeps of one font file, and of all together. `checked` is false
-        for a server that cannot say what it has (nothing is listed then). A read for anybody, a viewer too; it changes
-        nothing."""
+        `fonts` a list of `{family, status, written_with, here, stand_in, shown_with, screen_only, problem, used_by,
+        on_server, stays_on_server, came_with}`. `status` is `as-written` (the files it was written with are here),
+        `kept` (the document holds them itself), `other-version` (the family is here, other files), `stand-in` (not
+        here, `stand_in` has its widths) or `missing` (`stand_in` is then the font of the style's list it is drawn in,
+        whose widths differ, or `null`). `written_with`, `here` and `shown_with` (the files the windows draw the family
+        with: its own, or its stand-in's) list files as `{sha256, style, weight, italic}`; `screen_only` says that those
+        are all CFF files (`.otf`), which print cannot lay out yet (print uses a stand-in). `problem` says why the
+        document does not keep the font its imported file carried, or the server's file it was asked to keep:
+        `unreadable`, `forbids-embedding`, `preview-and-print` (its maker allows only showing and printing), `subsetted`
+        (the file carried only the letters it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all);
+        `null` otherwise. `used_by` lists every style that resolves to the family, hidden ones too, as `{style, name,
+        sets, based_on}`: `sets` when the style names the font itself, else `based_on` names the style it inherits from.
+        `on_server` is true when this server has the family; `stays_on_server` is true for a font of a *This server*
+        collection, which the document never keeps. `came_with` names the file the document was imported from for a kept
+        font that file carried, `null` otherwise. `keep_server` is `{on, cost, kept}`: whether the document also keeps
+        the fonts this server has, how many bytes turning it on would add, and how many bytes it keeps of the fonts its
+        styles ask for. `imported_from` names the file the document was imported from (`null` for one that was not).
+        `limits` is `{font, document}`: the most bytes a document keeps of one font file, and of all together. `checked`
+        is false for a server that cannot say what it has (nothing is listed then). A read for anybody, a viewer too; it
+        changes nothing."""
         fonts = ctx.document_fonts()
         if fonts is None or not fonts.checked:
             return {

@@ -10905,6 +10905,10 @@ msgstr "[shééts, céll ràngés, chàrts ànd ôbjécts~~~~~~~~~~~~~~~~]"
 msgid "show must be one of {shows}"
 msgstr "[shôw mûst bé ôné ôf {shows}~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "shown on screen; printed in a stand-in until Claudia can print this kind of font"
+msgstr "[shôwn ôn scréén; prîntéd în à stànd-în ûntîl Clàûdîà càn prînt thîs kînd ôf fônt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "shrink to fit"
 msgstr "[shrînk tô fît~~~~~]"

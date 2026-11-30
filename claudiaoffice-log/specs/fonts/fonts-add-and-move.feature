@@ -1,7 +1,7 @@
 # Adding a font to a document, and moving a kept font to the server (E3.13 slice k; mock-up
 # notes/mockups/fonts-9-add-font.svg; D151, D153: a name in a document is never an administrator; D1056–D1059).
-# CFF (.otf) files: the refusal table and the edge-case list disagree ("shown on screen only" or "accepted for the
-# screen only"); the row is out of the Examples until the owner decides (slice k report).
+# CFF (.otf) files are accepted (owner, 2026-11-30, D1056's notes): the screen draws them, print lays the family out
+# in a stand-in until Claudia can print CFF outlines.
 Feature: I can get the real font, for my document or for my server, and the server decides who may add
 
   Background:
@@ -73,6 +73,14 @@ Feature: I can get the real font, for my document or for my server, and the serv
       | file               | said                                  |
       | SegoeUI-Light.ttf  | forbids being embedded                |
       | Arial.ttf          | is Arial, not Segoe UI                |
+
+  @extended @firefox @app:composes
+  Scenario: A font with CFF outlines (.otf) may be kept, and the dialogs say that print uses a stand-in for it
+    When I choose the file "SegoeUI-Black.otf" for Segoe UI
+    Then the check says "may be kept" and "shown on screen; printed in a stand-in until Claudia can print this kind of font"
+    When I add it only to this document
+    Then Segoe UI says "✓ Kept"
+    And its line says "shown on screen; printed in a stand-in until Claudia can print this kind of font"
 
   @extended @firefox @two-users @app:composes
   Scenario: Another editor sees the font as soon as it is added

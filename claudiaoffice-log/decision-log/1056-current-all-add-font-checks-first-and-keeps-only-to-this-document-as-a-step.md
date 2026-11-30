@@ -33,8 +33,13 @@ held a while, by its hash, at most what a document may keep) and `add_font` (the
 `DocumentFonts.check`, `keep_step`; `claudia_core.KeepFont`. Web: `lib/add-font.ts`, `AddFontDialog.vue`. The desktop
 clients show the same dialog; their own Open dialog picks the file (D501), one at a time.
 
-**Not decided here.** CFF (`.otf` with CFF outlines) is kept as the door keeps it today; the spec's refusal table and
-its edge-case list disagree, and the owner decides (slice k report).
+**CFF fonts are accepted (owner decision, 2026-11-30).** A file with CFF (PostScript) outlines, as many `.otf` files
+are, may be kept like any other (Add font…, an import) and the screen draws it. Print and PDF cannot lay it out yet
+(the layout library reads TrueType outlines, `FontSet.add`, and `FontResolver` passes CFF files over), so print lays
+the family out in its stand-in. That is said in words: the check of Add font… accepts the file with the note "shown on
+screen; printed in a stand-in until Claudia can print this kind of font", and the line of Fonts… of a family whose shown
+files are all CFF says the same (`fonts_in_document` rows: `screen_only`). A family that also has a TrueType file is
+printed with that file. Nothing was refused before this; only the words are new.
 
 **Supersedes D1306 in part** (owner, 2026-11-30; with D1051): the way to get a missing font is Add font… and Add
 to server… in Fonts…, not D1306's one-click offer.
