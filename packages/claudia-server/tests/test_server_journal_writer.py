@@ -141,7 +141,11 @@ def test_a_slow_disk_under_one_document_does_not_hold_up_another(tmp_path, monke
 # --- 2., 3. the gate --------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.must_not_break("E3.15")
 def test_the_authors_answer_waits_for_the_sync(tmp_path, latch):
+    """The key risk of writing the journal off the event loop (E3.15, PERF-02): an edit is acknowledged before it is
+    durable, so a crash loses an edit its author was told was made (D106, D2010)."""
+
     async def scenario():
         hub = Hub(FileProvider(tmp_path, ListModel))
         ann = Client(await hub.open("plan", create=True), ANN)
