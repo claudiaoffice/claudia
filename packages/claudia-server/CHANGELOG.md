@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- `export_office` of a kept pptx says what the patch could not keep (`turn`, `flip`), as odp, docx, xlsx and ods do
+  (D1722).
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
   `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
   `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or

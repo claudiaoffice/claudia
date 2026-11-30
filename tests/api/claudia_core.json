@@ -856,6 +856,16 @@
    "summary"
   ]
  },
+ "FrameChange": {
+  "class": [
+   "object"
+  ],
+  "init": "(moved: 'bool', resized: 'bool', turned: 'bool') -> None",
+  "methods": {},
+  "properties": [
+   "any"
+  ]
+ },
  "FunctionInfo": {
   "class": [
    "object"
@@ -2970,6 +2980,9 @@
  },
  "format_number": {
   "function": "(value: 'Decimal', language: 'str | None' = None) -> 'str'"
+ },
+ "frame_changed": {
+  "function": "(before: 'VisualObject', after: 'VisualObject') -> 'FrameChange'"
  },
  "free_name": {
   "function": "(label: 'str', taken: 'Iterable[str]') -> 'str'"

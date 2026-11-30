@@ -78,6 +78,17 @@
   "methods": {},
   "properties": []
  },
+ "OwnBox": {
+  "class": [
+   "object"
+  ],
+  "init": "(x: 'float | None', y: 'float | None', w: 'float | None', h: 'float | None', angle: 'float | None') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Placing": {
+  "function": "(iterable=(), /)"
+ },
  "Span": {
   "class": [
    "object"
@@ -224,6 +235,9 @@
  "outline_element": {
   "function": "(shape: 'str | None') -> 'etree._Element'"
  },
+ "own_box": {
+  "function": "(element: 'etree._Element') -> 'OwnBox'"
+ },
  "parts_of_language": {
   "function": "(tag: 'str | None') -> 'tuple[str, str | None, str | None]'"
  },
@@ -235,6 +249,9 @@
  },
  "pixels": {
   "function": "(value: 'str | None') -> 'float | None'"
+ },
+ "place_on": {
+  "function": "(element: 'etree._Element', placing: 'Placing') -> 'None'"
  },
  "problems": {
   "function": "(data: 'bytes') -> 'list[str]'"
@@ -274,6 +291,9 @@
  },
  "turned_box": {
   "function": "(transform: 'str', w: 'float', h: 'float') -> 'tuple[float, float, float] | None'"
+ },
+ "turned_in_place": {
+  "function": "(element: 'etree._Element', rotation: 'int', size: 'tuple[float, float] | None' = None) -> 'Placing'"
  },
  "unwritten_changes": {
   "function": "(before: 'Mapping[str, object]', after: 'Mapping[str, object]', *, written: 'Collection[str]', kinds: 'Mapping[str, str] | None' = None) -> 'tuple[Loss, ...]'"
