@@ -2501,13 +2501,13 @@ msgstr "[Fônts în thîs dôcûmént~~~~~~~~~]"
 msgid "Fonts on {server}…"
 msgstr "[Fônts ôn {server}…~~~~~~~]"
 
-#: web/app/components/FontsDialog.vue
+#: web/app/lib/fonts-in-document.ts
 msgid "Fonts this server lacks are always kept."
 msgstr "[Fônts thîs sérvér làcks àré àlwàys képt.~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/FontsDialog.vue
-msgid "Fonts this server lacks are always kept: {fonts}."
-msgstr "[Fônts thîs sérvér làcks àré àlwàys képt: {fonts}.~~~~~~~~~~~~~~~~~~~~]"
+#: web/app/lib/fonts-in-document.ts
+msgid "Fonts this server lacks are always kept: {fonts} ({size}, sealed with the document)."
+msgstr "[Fônts thîs sérvér làcks àré àlwàys képt: {fonts} ({size}, séàléd wîth thé dôcûmént).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/FontNotice.vue
 msgid "Fonts…"
@@ -8949,7 +8949,7 @@ msgstr "[à fîlé bécômés à néw dôcûmént: héllô nééds créàté~~~~
 msgid "a file is no longer held; choose it again"
 msgstr "[à fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
 
@@ -9497,7 +9497,7 @@ msgstr "[chàt: {text}~~~~~]"
 msgid "chat_log: limit must be from 1 to {limit}"
 msgstr "[chàt_lôg: lîmît mûst bé frôm 1 tô {limit}~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "choose a font file first"
 msgstr "[chôôsé à fônt fîlé fîrst~~~~~~~~~~]"
 
@@ -9921,6 +9921,10 @@ msgstr "[îd mûst bé àn întégér ôr à shôrt strîng~~~~~~~~~~~~~~~~]"
 msgid "image"
 msgstr "[îmàgé~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "imported from {file}"
+msgstr "[împôrtéd frôm {file}~~~~~~~~]"
+
 #: web/app/components/ContentsDialog.vue
 msgid "in Page view, print and PDF"
 msgstr "[în Pàgé vîéw, prînt ànd PDF~~~~~~~~~~~]"
@@ -10016,6 +10020,10 @@ msgstr "[képt · sàmé wîdths~~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "label"
 msgstr "[làbél~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "laid out with the fonts of {server}"
+msgstr "[làîd ôût wîth thé fônts ôf {server}~~~~~~~~~~~~~~]"
 
 #: web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "landscape"
@@ -10845,7 +10853,7 @@ msgstr "[séléct àn ôbjéct (côlléàgûés cànnôt chàngé ît whîlé y�
 msgid "send"
 msgstr "[sénd~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "server: the name of the server is missing"
 msgstr "[sérvér: thé nàmé ôf thé sérvér îs mîssîng~~~~~~~~~~~~~~~~]"
 
@@ -10893,7 +10901,7 @@ msgstr "[shôw mûst bé ôné ôf {shows}~~~~~~~~~~~]"
 msgid "shrink to fit"
 msgstr "[shrînk tô fît~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/admin_api.py packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/admin_api.py packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "sign in as an administrator first"
 msgstr "[sîgn în às àn àdmînîstràtôr fîrst~~~~~~~~~~~~~]"
 
@@ -11134,8 +11142,8 @@ msgid "the document has changed where this preview acts since it was made"
 msgstr "[thé dôcûmént hàs chàngéd whéré thîs prévîéw àcts sîncé ît wàs màdé~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fonts-in-document.ts
-msgid "the document keeps 24 MB of fonts already"
-msgstr "[thé dôcûmént kééps 24 MB ôf fônts àlréàdy~~~~~~~~~~~~~~~~]"
+msgid "the document keeps {size} of fonts already"
+msgstr "[thé dôcûmént kééps {size} ôf fônts àlréàdy~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PrintPreview.vue
 msgid "the document's own"
@@ -11525,11 +11533,11 @@ msgstr "[thîs dôcûmént hàs nô nàmé “{source}” tô dràw à chàrt fr
 msgid "this document has no palette"
 msgstr "[thîs dôcûmént hàs nô pàlétté~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no styles"
 msgstr "[thîs dôcûmént hàs nô stylés~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this document has no such font file"
 msgstr "[thîs dôcûmént hàs nô sûch fônt fîlé~~~~~~~~~~~~~~]"
 
@@ -11609,13 +11617,17 @@ msgstr "[thîs sérvér àlréàdy hàs àn àdmînîstràtôr; sîgn în tô à
 msgid "this server cannot keep the owner's consent, so Claude is not allowed"
 msgstr "[thîs sérvér cànnôt kéép thé ôwnér's cônsént, sô Clàûdé îs nôt àllôwéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server cannot say which fonts it has"
 msgstr "[thîs sérvér cànnôt sày whîch fônts ît hàs~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not change roles"
 msgstr "[thîs sérvér dôés nôt chàngé rôlés~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "this server does not have it"
+msgstr "[thîs sérvér dôés nôt hàvé ît~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/suite.py
 msgid "this server does not host {app}"
@@ -11677,7 +11689,7 @@ msgstr "[thîs sérvér hôlds {limit} dôcûménts, thé môst ît mày hôld~~
 msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "[thîs sérvér kééps îts dôcûménts în mémôry ànd cànnôt tàké în à fîlé~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server takes no fonts from a document"
 msgstr "[thîs sérvér tàkés nô fônts frôm à dôcûmént~~~~~~~~~~~~~~~~~]"
 
@@ -12881,7 +12893,7 @@ msgstr "[— à tàblé: {structured}, {sql}~~~~~~~~~~~~]"
 msgid "— other sheets can have a name of their own"
 msgstr "[— ôthér shééts càn hàvé à nàmé ôf théîr ôwn~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” cannot be kept in the document; check the files again"
 msgstr "[“{family}” cànnôt bé képt în thé dôcûmént; chéck thé fîlés àgàîn~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12889,19 +12901,19 @@ msgstr "[“{family}” cànnôt bé képt în thé dôcûmént; chéck thé fî
 msgid "“{family}” cannot be replaced by “{by}”"
 msgstr "[“{family}” cànnôt bé réplàcéd by “{by}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{family}” is not kept in this document"
 msgstr "[“{family}” îs nôt képt în thîs dôcûmént~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{family}” is not missing here; Add font… is for a font that is not here"
 msgstr "[“{family}” îs nôt mîssîng héré; Àdd fônt… îs fôr à fônt thàt îs nôt héré~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not on this server"
 msgstr "[“{family}” îs nôt ôn thîs sérvér~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not shown in another version"
 msgstr "[“{family}” îs nôt shôwn în ànôthér vérsîôn~~~~~~~~~~~~~~~~~]"
 
@@ -12909,7 +12921,7 @@ msgstr "[“{family}” îs nôt shôwn în ànôthér vérsîôn~~~~~~~~~~~~~~~
 msgid "“{field}” is in two places: a field is in rows, columns or filters, not in more"
 msgstr "[“{field}” îs în twô plàcés: à fîéld îs în rôws, côlûmns ôr fîltérs, nôt în môré~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{file}” cannot be added; check it again"
 msgstr "[“{file}” cànnôt bé àddéd; chéck ît àgàîn~~~~~~~~~~~~~~~~]"
 

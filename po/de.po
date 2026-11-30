@@ -2501,13 +2501,13 @@ msgstr "Schriften in diesem Dokument"
 msgid "Fonts on {server}…"
 msgstr "Schriften auf {server}…"
 
-#: web/app/components/FontsDialog.vue
+#: web/app/lib/fonts-in-document.ts
 msgid "Fonts this server lacks are always kept."
 msgstr "Schriften, die dieser Server nicht hat, werden immer mitgeführt."
 
-#: web/app/components/FontsDialog.vue
-msgid "Fonts this server lacks are always kept: {fonts}."
-msgstr "Schriften, die dieser Server nicht hat, werden immer mitgeführt: {fonts}."
+#: web/app/lib/fonts-in-document.ts
+msgid "Fonts this server lacks are always kept: {fonts} ({size}, sealed with the document)."
+msgstr "Schriften, die dieser Server nicht hat, werden immer mitgeführt: {fonts} ({size}, mit dem Dokument versiegelt)."
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/FontNotice.vue
 msgid "Fonts…"
@@ -8949,7 +8949,7 @@ msgstr "aus einer Datei wird ein neues Dokument: hello braucht create"
 msgid "a file is no longer held; choose it again"
 msgstr "Eine Datei wird nicht mehr bereitgehalten; wählen Sie sie erneut aus"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "eine Schriftdatei liegt nicht mehr bereit; wählen Sie sie erneut"
 
@@ -9497,7 +9497,7 @@ msgstr "Chat: {text}"
 msgid "chat_log: limit must be from 1 to {limit}"
 msgstr "chat_log: limit muss von 1 bis {limit} gehen"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "choose a font file first"
 msgstr "wählen Sie zuerst eine Schriftdatei"
 
@@ -9921,6 +9921,10 @@ msgstr "id muss eine ganze Zahl oder ein kurzer Text sein"
 msgid "image"
 msgstr "Bild"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "imported from {file}"
+msgstr "importiert aus {file}"
+
 #: web/app/components/ContentsDialog.vue
 msgid "in Page view, print and PDF"
 msgstr "in der Seitenansicht, im Druck und im PDF"
@@ -10016,6 +10020,10 @@ msgstr "mitgeführt · gleiche Breiten"
 #: web/app/components/SearchPanel.vue
 msgid "label"
 msgstr "Beschriftung"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "laid out with the fonts of {server}"
+msgstr "gesetzt mit den Schriften von {server}"
 
 #: web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "landscape"
@@ -10845,7 +10853,7 @@ msgstr "ein Objekt auswählen (Kolleginnen und Kollegen können es nicht ändern
 msgid "send"
 msgstr "senden"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "server: the name of the server is missing"
 msgstr "server: der Name des Servers fehlt"
 
@@ -10893,7 +10901,7 @@ msgstr "show muss eines von {shows} sein"
 msgid "shrink to fit"
 msgstr "an Größe anpassen"
 
-#: packages/claudia-server/src/claudia_server/admin_api.py packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/admin_api.py packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "sign in as an administrator first"
 msgstr "Melden Sie sich zuerst als Administratorin oder Administrator an"
 
@@ -11134,8 +11142,8 @@ msgid "the document has changed where this preview acts since it was made"
 msgstr "Das Dokument hat sich dort, wo diese Vorschau wirkt, seit ihrer Erstellung geändert"
 
 #: web/app/lib/fonts-in-document.ts
-msgid "the document keeps 24 MB of fonts already"
-msgstr "das Dokument führt schon 24 MB Schriften mit"
+msgid "the document keeps {size} of fonts already"
+msgstr "das Dokument führt schon {size} Schriften mit"
 
 #: web/app/components/PrintPreview.vue
 msgid "the document's own"
@@ -11525,11 +11533,11 @@ msgstr "Dieses Dokument hat keinen Namen „{source}“, aus dem ein Diagramm en
 msgid "this document has no palette"
 msgstr "Dieses Dokument hat keine Palette"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no styles"
 msgstr "Dieses Dokument hat keine Stile"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this document has no such font file"
 msgstr "Dieses Dokument hat keine solche Schriftdatei"
 
@@ -11609,13 +11617,17 @@ msgstr "Dieser Server hat schon eine Administratorin oder einen Administrator; m
 msgid "this server cannot keep the owner's consent, so Claude is not allowed"
 msgstr "Dieser Server kann die Zustimmung der Eigentümerin oder des Eigentümers nicht speichern, daher ist Claude nicht erlaubt"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server cannot say which fonts it has"
 msgstr "dieser Server kann nicht sagen, welche Schriften er hat"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not change roles"
 msgstr "dieser Server ändert keine Rollen"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "this server does not have it"
+msgstr "dieser Server hat sie nicht"
 
 #: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/suite.py
 msgid "this server does not host {app}"
@@ -11677,7 +11689,7 @@ msgstr "Dieser Server hält {limit} Dokumente, mehr sind nicht erlaubt"
 msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "dieser Server hält seine Dokumente nur im Speicher und kann keine Datei aufnehmen"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server takes no fonts from a document"
 msgstr "dieser Server nimmt keine Schriften aus einem Dokument an"
 
@@ -12881,7 +12893,7 @@ msgstr "– eine Tabelle: {structured}, {sql}"
 msgid "— other sheets can have a name of their own"
 msgstr "– andere Blätter können einen eigenen Namen haben"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” cannot be kept in the document; check the files again"
 msgstr "„{family}“ kann nicht im Dokument mitgeführt werden; prüfen Sie die Dateien erneut"
 
@@ -12889,19 +12901,19 @@ msgstr "„{family}“ kann nicht im Dokument mitgeführt werden; prüfen Sie di
 msgid "“{family}” cannot be replaced by “{by}”"
 msgstr "„{family}“ kann nicht durch „{by}“ ersetzt werden"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{family}” is not kept in this document"
 msgstr "„{family}“ wird in diesem Dokument nicht mitgeführt"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{family}” is not missing here; Add font… is for a font that is not here"
 msgstr "„{family}“ fehlt hier nicht; Schrift hinzufügen… ist für eine Schrift, die hier nicht vorhanden ist"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not on this server"
 msgstr "„{family}“ ist nicht auf diesem Server"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not shown in another version"
 msgstr "„{family}“ wird nicht in einer anderen Version gezeigt"
 
@@ -12909,7 +12921,7 @@ msgstr "„{family}“ wird nicht in einer anderen Version gezeigt"
 msgid "“{field}” is in two places: a field is in rows, columns or filters, not in more"
 msgstr "„{field}“ steht an zwei Stellen: Ein Feld steht in Zeilen, Spalten oder Filtern, nicht in mehreren"
 
-#: packages/claudia-server/src/claudia_server/document_fonts.py
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "“{file}” cannot be added; check it again"
 msgstr "„{file}“ kann nicht hinzugefügt werden; prüfen Sie sie erneut"
 
