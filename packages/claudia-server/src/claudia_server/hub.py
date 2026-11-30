@@ -552,9 +552,10 @@ class HostedDocument:
         return self.journal is not None and self.journal.over_bound()
 
     def _durable(self, mark: int) -> None:
-        self.durable_mark = mark
+        """On the loop's thread: the durable mark moved. An older mark may arrive after a newer one; it changes nothing."""
+        self.durable_mark = max(self.durable_mark, mark)
         for connection in list(self.connections):
-            connection.release(mark)
+            connection.release(self.durable_mark)
 
     def not_saved(self) -> None:
         """The journal could not be written (D2013): tell every window, close them all, make nothing more."""

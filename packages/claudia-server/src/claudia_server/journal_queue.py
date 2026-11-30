@@ -33,10 +33,11 @@ from typing import Protocol
 log = logging.getLogger(__name__)
 
 JOURNAL_THREADS = 4
-"""Threads of a hub's journal pool, shared by every document it holds (to be measured, see the implementation note)."""
+"""Threads of a hub's journal pool, shared by every document it holds (D2011; to be measured on the owner's disks)."""
 BOUND_RECORDS = 64
+"""Records of one document that may wait for their sync before a writing request is refused (D2014, soft)."""
 BOUND_BYTES = 4 * 1024 * 1024
-"""The soft bound of a document's queue (D2014): past either, a writing request is refused before it is handled."""
+"""Bytes of one document that may wait for their sync before a writing request is refused (D2014, soft)."""
 
 
 class NotSaved(OSError):
@@ -73,7 +74,7 @@ class JournalQueue:
         self._pending_bytes = 0
         self._durable = 0  # under ``_state``: the durable mark as the writing thread knows it
         self.position = 0
-        """How many records were queued, ever (only the loop's thread changes it)."""
+        """How many records were queued, ever (changed under the queue's lock, by whoever queues)."""
         self._on_durable: list[Callable[[int], None]] = []
         self._on_failure: list[Callable[[], None]] = []
 
@@ -107,10 +108,7 @@ class JournalQueue:
                 return
             self._writing = True
         self._loop = loop
-        try:
-            self._threads.submit(self._write_batches)  # type: ignore[union-attr]  # (_running_loop: not None)
-        except RuntimeError:  # the pool is stopped (the server is stopping): write here, never leave it waiting
-            self._write_batches()
+        self._start_batches()
 
     def drain(self) -> None:
         """Return when every record queued so far is on disk (a barrier, D2015). :class:`NotSaved` if a sync failed."""
@@ -138,16 +136,34 @@ class JournalQueue:
             raise NotSaved("the journal of this document could not be written")
 
     def _write_inline(self, frame: bytes) -> None:
-        self.drain()  # whatever a loop queued before goes first
+        """Write one record here and now, as the queue's only writer: after what a loop queued before it, and before
+        what a loop queues while it is written (that waits, then goes to the pool)."""
+        with self._state:
+            self._state.wait_for(lambda: not self._writing)
+            self._refuse_if_failed()
+            self._writing = True
+            self.position += 1
+            mark = self.position
         try:
             self._sink.write_synced([frame])
         except BaseException:
             self._cut_back()
             raise
-        with self._state:
-            self.position += 1
-            self._durable = self.position
-        self._tell_durable(self.position)
+        finally:
+            with self._state:
+                self._durable = mark  # on disk, or cut back and refused: nothing of it is still to come
+                self._writing = more = bool(self._waiting)
+                self._state.notify_all()
+            self._tell_durable_soon(mark)
+            if more:
+                self._start_batches()
+
+    def _start_batches(self) -> None:
+        """Let the pool write what is waiting (the caller made itself the writer)."""
+        try:
+            self._threads.submit(self._write_batches)  # type: ignore[union-attr]  # (only once a loop queued)
+        except RuntimeError:  # the pool is stopped (the server is stopping): write here, never leave it waiting
+            self._write_batches()
 
     def _write_batches(self) -> None:
         """On a thread of the pool: write what is waiting, one sync per batch, until nothing is."""
@@ -193,6 +209,14 @@ class JournalQueue:
             return
         with contextlib.suppress(RuntimeError):  # closed between the look and the call
             loop.call_soon_threadsafe(callback, *args)
+
+    def _tell_durable_soon(self, mark: int) -> None:
+        """Tell the listeners on their loop's thread, if a loop is running elsewhere; else (no loop at all) here."""
+        loop = self._loop
+        if loop is not None and loop.is_running():
+            self._post(self._tell_durable, mark)
+        else:
+            self._tell_durable(mark)
 
     def _tell_durable(self, mark: int) -> None:
         for listener in list(self._on_durable):

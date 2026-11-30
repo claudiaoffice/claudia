@@ -25,7 +25,7 @@ from claudia_server.app import create_app
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
-from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, journal_threads
+from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, journal_threads
 from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
@@ -616,6 +616,84 @@ def test_a_failure_heard_after_the_document_was_let_go_and_opened_again_leaves_t
         owner = Client(fresh, Account(OWNER, "owner"))
         assert (await owner.answer(owner.send("apply", insert(1))))["ok"]
         assert hub.is_loaded("plan")
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+# --- found in review -------------------------------------------------------------------------------------------------
+
+
+class OneWriterSink:
+    """A sink that notices two writers at once, keeps what was written in order, and holds the record ``b"held"`` until
+    the test lets it go."""
+
+    def __init__(self):
+        self.written: list[bytes] = []
+        self.overlapped = False
+        self.holding = threading.Event()
+        self.go = threading.Event()
+        self._active = 0
+        self._lock = threading.Lock()
+
+    def write_synced(self, frames):
+        with self._lock:
+            self._active += 1
+            self.overlapped |= self._active > 1
+        if b"held" in frames:
+            self.holding.set()
+            self.go.wait(DEADLINE)
+        self.written += frames
+        with self._lock:
+            self._active -= 1
+
+    def drop_unsynced(self):
+        """Nothing to cut back: no write fails here."""
+
+
+async def while_held_inline(queue, sink, during):
+    """Write ``b"held"`` inline from a thread with no loop, run ``during()`` on the loop while it is held, let it go."""
+    writer = threading.Thread(target=queue.submit, args=(b"held",))
+    writer.start()
+    give_up = time.monotonic() + DEADLINE
+    while not sink.holding.is_set():
+        assert time.monotonic() < give_up, "the inline write did not start"
+        await asyncio.sleep(0.001)
+    during()
+    await asyncio.sleep(0.05)  # must not happen: a second writer starting meanwhile
+    sink.go.set()
+    await asyncio.to_thread(writer.join, DEADLINE)
+    await asyncio.to_thread(queue.drain)
+
+
+def test_an_inline_write_and_the_pool_never_write_one_journal_at_once_and_keep_the_order():
+    sink, threads = OneWriterSink(), journal_threads()
+    queue = JournalQueue(sink)
+    queue.write_with(threads)
+
+    async def scenario():
+        await while_held_inline(queue, sink, lambda: queue.submit(b"queued"))
+
+    asyncio.run(scenario())
+    threads.shutdown()
+    assert not sink.overlapped, "two threads wrote the same journal at once"
+    assert sink.written == [b"held", b"queued"]
+
+
+def test_the_durable_mark_is_heard_on_the_loops_thread_and_never_goes_back(tmp_path):
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        hosted = await hub.open("plan", create=True)
+        ann = Client(hosted, ANN)
+        assert (await ann.answer(ann.send("apply", insert(1))))["ok"]  # the queue knows its loop now
+        heard_on = []
+        hosted.journal.on_durable(lambda _mark: heard_on.append(threading.current_thread()))
+        await asyncio.to_thread(hosted.document.execute, Insert(0, 2), author="ann")  # inline: no loop there
+        await settle()
+        assert heard_on and set(heard_on) == {threading.current_thread()}, "the gate is touched on the loop only"
+        hosted._durable(5)
+        hosted._durable(3)  # an older mark that was posted before a newer one was heard
+        assert hosted.durable_mark == 5
         await hub.stop()
 
     asyncio.run(scenario())
