@@ -228,7 +228,9 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
                 ctx,
                 format,
                 SlideModel,
-                lambda original, baseline, current, _: apply_edits_to_pptx(original, baseline, current),
+                lambda original, baseline, current, found: apply_edits_to_pptx(
+                    original, baseline, current, losses=found
+                ),
                 lambda: office_export(
                     format,
                     slides_to_pptx(deck, rasterise=draw, info=info),

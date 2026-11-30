@@ -208,13 +208,13 @@ def test_a_turned_object_of_a_kept_deck_stays_as_the_file_had_it(original, read,
 
 # -- CODE-119: an object read upright keeps the file's turn -----------------------------------------------------------
 def _too_large_to_turn() -> bytes:
-    """A text box 1500 × 800 units turned by 45°: turned, it cannot lie on a slide of 1600 × 900."""
-    return _pptx(lambda slide: _box(slide, 50 * _UNIT, 50 * _UNIT, 1500 * _UNIT, 800 * _UNIT, 45))
+    """A text box 1200 × 700 units turned by 45°: turned so, it cannot lie on a slide of 1600 × 900 (by 10° it can)."""
+    return _pptx(lambda slide: _box(slide, 200 * _UNIT, 100 * _UNIT, 1200 * _UNIT, 700 * _UNIT, 45))
 
 
 def test_an_object_read_upright_keeps_the_files_turn_when_its_words_change():
     original = _too_large_to_turn()
-    assert _frame(pptx_to_slides(original)) == (50, 50, 1500, 800, 0)
+    assert _frame(pptx_to_slides(original)) == (200, 100, 1200, 700, 0)
     assert _kinds(pptx_import_losses(original)) == {"turn": 1}
     edited, losses = _edited(original, lambda model: _retext(model, "o1", "New words"))
     assert _words(edited) == ["New words"]
@@ -238,12 +238,12 @@ def test_moving_an_object_read_upright_writes_it_upright_and_says_so(change):
             _move(model, "o1", 60, 70)
         else:
             old = model.objects["o1"]
-            model.replace_object(VisualObject(replace(old.body, w=1400), old.anchor))
+            model.replace_object(VisualObject(replace(old.body, w=1100), old.anchor))
 
     edited, losses = _edited(_too_large_to_turn(), moved)
     frame = _frames(edited)[0]
     assert "rot" not in frame or frame["rot"] == "0"
-    assert _frame(pptx_to_slides(edited)) == ((60, 70, 1500, 800, 0) if change == "move" else (50, 50, 1400, 800, 0))
+    assert _frame(pptx_to_slides(edited)) == ((60, 70, 1200, 700, 0) if change == "move" else (200, 100, 1100, 700, 0))
     assert _kinds(losses) == {"turn": 1}
 
 

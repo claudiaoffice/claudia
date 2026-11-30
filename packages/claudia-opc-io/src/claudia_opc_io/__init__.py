@@ -7,7 +7,8 @@ reconcile   owns/reconcile -- restore whatever a format library's save() was not
 properties  stamp_core_properties/stamp_package -- who made a fresh file and when (D466)
 custom      custom_properties/set_custom_properties -- the custom properties of a file (D1478)
 drawingml   turn_of/cropped/shown_part/is_decorative/look_in, solid/outline -- what a DrawingML drawing says of itself
-and how a shape is filled and outlined (D1478, D1479)
+and how a shape is filled and outlined (D1478, D1479); turning_angle/flipped, transform_in/set_turn/unflip -- its turn
+and flip, read and written (D1720, D1722, D1725)
 theme       ThemeFonts -- the heading and body fonts of the Office theme docx and pptx share (E3.13)
 
 Deliberately knows nothing about any one format: no cell, no paragraph, no shape. openpyxl/python-docx/
@@ -29,13 +30,18 @@ from .drawingml import (
     UNKNOWN,
     add_svg,
     cropped,
+    flipped,
     is_decorative,
     look_in,
     mark_decorative,
     outline,
+    set_turn,
     shown_part,
     solid,
+    transform_in,
     turn_of,
+    turning_angle,
+    unflip,
 )
 from .limits import DEFAULT_LIMITS, PackageLimits, PackageRefused, check_package
 from .package import read_parts, write_parts
@@ -67,6 +73,7 @@ __all__ = [
     "check_package",
     "cropped",
     "custom_properties",
+    "flipped",
     "is_decorative",
     "look_in",
     "mark_decorative",
@@ -76,11 +83,15 @@ __all__ = [
     "read_parts",
     "reconcile",
     "set_custom_properties",
+    "set_turn",
     "shown_part",
     "solid",
     "stamp_core_properties",
     "stamp_package",
+    "transform_in",
     "turn_of",
+    "turning_angle",
+    "unflip",
     "utc_second",
     "write_parts",
 ]
