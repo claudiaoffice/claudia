@@ -1,9 +1,21 @@
-# A turned object looks the same on screen, in the preview and in print (E10.31; UX-51, CODE-115 to CODE-118; D1226)
-@draft
+# A turned object looks the same on screen, in the preview and in print (E10.31; UX-51, CODE-115 to CODE-118; D1226, D1700–D1708)
 Feature: What I turned on the screen is what the page and the PDF show, in every app
   Creates already does this and is the yardstick: a turned object stands at the same place, at the same angle and the
   same size on screen, in the print preview and in the PDF. Composes also lets the words give way to the box that
   holds a turned object, and computes prints a turned object whole.
+
+  # How "the same" is measured (owner, 2026-11-30): by the four corners of the turned frame, within 2 pt (0.7 mm) on
+  # the page, the screen's coordinates scaled to the page. The preview's drawing is compared with the PDF's; the screen
+  # with the Page view in composes, the slide in creates and the grid at 100 % in computes.
+  # Angles: @core runs at 30° (and 45° and 90° for the words that give way); @extended adds 90°, 180°, 315° and 345°.
+  # 0° is the upright case the other specs already cover.
+  # Two people and undo are not repeated here: a turn and its undo are in turning.feature and objects.cjs, and printing
+  # reads the document as it is.
+  # Browsers: the scenarios with the editor run in Chromium and Firefox, the print scenarios in Chromium only (Firefox
+  # prints the same PDF). The GTK and Neutralino clients show the same web page and hand the same PDF to the system's
+  # viewer (D502): no desktop scenario; "use it before delivery" says that the desktop print was not run.
+  # The print comparisons read the preview's drawing and the PDF (rasterised with pdftoppm where a drawing has to be
+  # compared by its pixels).
 
   # ---------------------------------------------------------------- the same on screen and on paper
 
@@ -55,6 +67,8 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
       | composes | shape    |
 
   # ---------------------------------------------------------------- writing in a turned box
+  # In place and turned, the caret and the selection along the turned line, in creates and composes (owner,
+  # 2026-11-30). Computes has no text boxes or shapes (CODE-68). A container's source has its own upright editor.
 
   @core @firefox
   Scenario Outline: I write in a turned box where it stands
@@ -73,6 +87,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @extended
   Scenario: A turned container's source is written upright
+    # D1707: the editor opens upright over the container's centre
     Given a creates presentation with a LaTeX container turned by 30°
     When I choose Edit Text in its menu
     Then its source opens upright in the container's own editor
@@ -83,7 +98,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @core @app:composes
   Scenario Outline: The words give way to the box that holds a turned object
-    # UX-51, D1226: the box that holds the turned frame, not the frame and not the outline
+    # UX-51, D1226, D1704: the box that holds the turned frame, not the frame and not the outline
     Given a text of six paragraphs with a picture 200 by 100 in the third, the words going <wrap>
     When I turn the picture by <angle>
     Then no line of words runs into the box that holds the turned picture, in the Flow view
@@ -98,7 +113,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @extended @app:composes
   Scenario: A turned object that reaches above its paragraph
-    # owner 2026-11-30: as an object dropped there would (D1228), no clamping
+    # owner 2026-11-30: as an object dropped there would (D1228), no clamping (D1704, D1705)
     Given a text with a picture 300 by 100 in the third paragraph, the words going above and below it
     When I turn the picture by 90°
     Then the box that holds it reaches above the third paragraph, and the words of the second give way to it too
@@ -106,6 +121,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @extended @app:composes
   Scenario: Over and behind the text, the words do not give way, turned or not
+    # owner 2026-11-30: as they are, the words give way neither to a turned object nor to an upright one
     Given a text with a picture turned by 45° over the text, and one turned by 45° behind it
     Then the words run on under the first and over the second, on screen and in print
 
@@ -113,7 +129,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @core @app:composes
   Scenario: Everything I put into a text is printed, where the page shows it
-    # CODE-115, CODE-116
+    # CODE-115, CODE-116; D1701, D1703: each object stands where the text with the objects before it puts it
     Given a text of six paragraphs with a text box, a rectangle, a picture and a drawn LaTeX container, each in its own paragraph
     When I open File ▸ Print…
     Then the preview shows all four, without a note
@@ -124,7 +140,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @core
   Scenario Outline: A container prints as its drawing
-    # CODE-117
+    # CODE-117, D1701
     Given a <app> document with a drawn LaTeX container
     When I open File ▸ Print…
     Then the preview and the PDF show its drawing where it is on screen
@@ -137,6 +153,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @extended
   Scenario Outline: A container that was never drawn is named, not printed
+    # D1702, D1708: the same note in all three apps, translated with the others; a drawn container gets none
     Given a <app> document with an empty LaTeX container
     When I open File ▸ Print…
     Then the container is not printed
@@ -152,7 +169,7 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @core @app:computes
   Scenario Outline: A turned object on a sheet prints whole
-    # CODE-118
+    # CODE-118, D1706
     Given a sheet with a picture 200 by 100 on B5, turned by <angle>
     When I open File ▸ Print…
     Then the preview and the PDF show the whole picture, none of its corners cut off
@@ -164,6 +181,9 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
 
   @extended @app:computes
   Scenario: The printed part of a sheet holds what a turned object covers
+    # D1706: the printed part and the page cuts count the box that holds a turned object, as they count an upright
+    # object of that size; the rows it reaches are worked out in the step code from the picture's size. A box that
+    # reaches above row 1 or left of column A is cut at the sheet's edge, with no note (owner, 2026-11-30).
     Given a sheet with numbers in A1 to D20 and a picture on C18 turned by 45°, whose corners reach row 24 when turned
     When I open File ▸ Print…
     Then the printed part reaches row 24, as it would for an upright picture that tall
