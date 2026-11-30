@@ -84,7 +84,9 @@
   ],
   "init": "(x: 'float | None', y: 'float | None', w: 'float | None', h: 'float | None', angle: 'float | None') -> None",
   "methods": {},
-  "properties": []
+  "properties": [
+   "degrees"
+  ]
  },
  "Placing": {
   "function": "(iterable=(), /)"

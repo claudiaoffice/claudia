@@ -17,6 +17,7 @@ from test_pictures import FORMATS, X, kinds, put_picture
 from claudia_computes import CellAnchor, VisualObject, WorkbookModel
 from claudia_odf_io import NS, LossLog, inches, transform_of, turned_box
 from claudia_opc_io import read_parts, write_parts
+from claudia_test_documents.libreoffice import round_trip
 
 _POINT_CM = 2.54 / 72
 
@@ -150,6 +151,17 @@ def test_turning_a_picture_of_a_kept_ods_keeps_its_place_in_the_cell():
     assert lost == {}
 
 
+def test_libreoffice_shows_the_turned_ods_picture_where_the_file_had_it(tmp_path):
+    """Review answer 7: the kept ods opened in LibreOffice, where it is on the machine."""
+    model = a_workbook()
+    put_picture(model, at=(2, 2), size=(200, 100))
+    original = FORMATS["ods"][0](model)
+    edited, _ = _edited("ods", original, lambda model: _with(model, "image", rotation=30))
+    (before,) = _ods_frames(round_trip(original, "pictures.ods", "ods", tmp_path / "before"))
+    (after,) = _ods_frames(round_trip(edited, "pictures.ods", "ods", tmp_path / "after"))
+    assert _corner(after) == pytest.approx((*_corner(before)[:2], 30), abs=0.01)
+
+
 # -- CODE-126: a turned chart comes in upright, and the kept file keeps its turn ---------------------------------------
 def _turned_chart(fmt: str) -> bytes:
     """A workbook with a chart at B6, 480 × 300 pixels, turned by 30° in the file."""
@@ -196,6 +208,16 @@ def test_a_turned_chart_comes_in_upright_and_the_kept_file_keeps_its_turn(fmt):
     assert _chart_turn(fmt, edited) == pytest.approx(30)
     assert _PLACE[fmt](edited) == _PLACE[fmt](original)
     assert "turn" not in lost
+
+
+def test_libreoffice_keeps_the_turn_of_the_kept_ods_chart(tmp_path):
+    """Review answer 7: the kept ods opened in LibreOffice, where it is on the machine: the chart is still turned."""
+
+    def a_cell_elsewhere(model: WorkbookModel) -> None:
+        model.store(model.sheets[S1], 20, 6, {"t": "int", "v": 7})
+
+    edited, _ = _edited("ods", _turned_chart("ods"), a_cell_elsewhere)
+    assert _chart_turn("ods", round_trip(edited, "chart.ods", "ods", tmp_path)) == pytest.approx(30, abs=0.01)
 
 
 @pytest.mark.parametrize("fmt", ["xlsx", "ods"])

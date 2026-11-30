@@ -24,8 +24,9 @@ from pptx.util import Emu
 
 from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, VisualObject, blank_png, nudge_into, paragraph_for
 from claudia_creates import SlideAnchor, SlideModel
-from claudia_odf_io import NS, LossLog, new_package, transform_of
+from claudia_odf_io import NS, LossLog, new_package, own_box, transform_of
 from claudia_opc_io import DRAWINGML, read_parts
+from claudia_test_documents.libreoffice import round_trip
 
 #: EMU in one unit of a 16:9 slide 12192000 EMU wide, as PowerPoint makes it.
 _UNIT = 12_192_000 // SLIDE_WIDTH
@@ -147,6 +148,13 @@ def _turned_rect(units: tuple[int, int, int, int], rotation: int) -> str:
     return f'<draw:rect svg:width="{w}cm" svg:height="{h}cm" draw:transform="{transform}"/>'
 
 
+def _drawn(data: bytes) -> list[etree._Element]:
+    """The drawn things of the first page of an odp."""
+    page = etree.fromstring(read_parts(data)["content.xml"]).find(".//draw:page", NS)
+    assert page is not None
+    return [child for child in page if isinstance(child.tag, str) and etree.QName(child).namespace == NS["draw"]]
+
+
 def _placed(data: bytes) -> list[tuple[str, ...]]:
     """Where each drawn thing of the first page of an odp is: its size and its place or transform."""
     root = etree.fromstring(read_parts(data)["content.xml"])
@@ -204,6 +212,24 @@ def test_a_turned_object_of_a_kept_deck_stays_as_the_file_had_it(original, read,
     again = read(edited)
     assert again.objects["o1"].body.paragraph.text == "Other words"
     assert again.objects["o2"].body.description == "A picture that says something"
+
+
+def test_libreoffice_reads_a_kept_odp_turned_object_where_the_file_had_it(tmp_path):
+    """Review answer 7: where LibreOffice is on the machine, the kept odp is opened in it, and what it makes of the two
+    turned objects is what it makes of them in the original."""
+    original = _odp(_ODP_TURNED, pictures=True)
+
+    def other_words_and_description(model: SlideModel) -> None:
+        _retext(model, "o1", "Other words")
+        _redescribe(model, "o2", "A picture that says something")
+
+    edited, _ = _edited(original, other_words_and_description, odp_to_slides, apply_edits_to_odp)
+    before = round_trip(original, "deck.odp", "odp", tmp_path / "before")
+    after = round_trip(edited, "deck.odp", "odp", tmp_path / "after")
+    boxes = [[own_box(element) for element in _drawn(data)] for data in (before, after)]
+    flat = [[value for b in found for value in (b.x, b.y, b.w, b.h, b.angle)] for found in boxes]
+    assert flat[1] == pytest.approx(flat[0], abs=0.01)
+    assert [round(b.angle or 0) for b in boxes[1]] == [30, 30]
 
 
 # -- CODE-119: an object read upright keeps the file's turn -----------------------------------------------------------

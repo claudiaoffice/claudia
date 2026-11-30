@@ -124,6 +124,11 @@ class OwnBox:
     h: float | None
     angle: float | None
 
+    @property
+    def degrees(self) -> int:
+        """The angle in whole degrees, 0 to 359 (0 for none, or for a transform that is no rotation)."""
+        return round(self.angle or 0.0) % 360
+
 
 def _length(element: etree._Element, name: str) -> float | None:
     found = inches(element.get(f"{{{NS['svg']}}}{name}"))

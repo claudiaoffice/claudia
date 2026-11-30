@@ -384,10 +384,9 @@ def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None
 
 def reframe(frame: Any, properties: Any, change: FrameChange, after: VisualObject) -> None:  # noqa: ANN401
     """Give a drawing of a kept file (its ``wp:anchor`` or ``wp:inline`` ``frame``, the ``spPr`` ``properties`` of its
-    shape or picture) what
-    the person changed of it (D1720): its place (from its character and line, D1067), its size, its turn. A drawing
-    without an ``a:xfrm`` gets one to be turned (D1725), and a turned one the box Word wraps the words round, with half
-    its line (D1226)."""
+    shape or picture) what the person changed of it (D1720): its place (from its character and line, D1067), its size,
+    its turn. A drawing without an ``a:xfrm`` gets one to be turned (D1725), and a turned one the box Word wraps the
+    words round, with half its line (D1226)."""
     anchor, body = after.anchor, after.body
     if change.moved:
         docx_set_position(frame, anchor)

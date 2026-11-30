@@ -63,11 +63,6 @@ def frame_corner(frame: etree._Element) -> tuple[float, float]:
     return round((own.x or 0.0) / CM_PER_PIXEL, 2), round((own.y or 0.0) / CM_PER_PIXEL, 2)
 
 
-def frame_turn(frame: etree._Element) -> int:
-    """The whole degrees (clockwise) the ``draw:transform`` of a frame turns it by; 0 for none."""
-    return round(own_box(frame).angle or 0.0) % 360
-
-
 @dataclass(frozen=True)
 class DrawnFrame:
     """A frame (or a shape) alone on a sheet of a file (not in a group or a text box): the sheet, the element, the cell
@@ -136,7 +131,7 @@ def file_charts(tables: Sequence[_Table], parts: Mapping[str, bytes], drawn: Seq
             name=drawing_name(frame),
             frame=frame,
             folder=folder,
-            turn=frame_turn(frame),
+            turn=own_box(frame).degrees,
         )
         part = parts.get(f"{folder}/content.xml")
         read = None if part is None else read_chart(part, resolve)

@@ -30,6 +30,7 @@ def test_a_turned_frame_is_at_the_corner_its_transform_gives_the_unturned_frame(
     transform = transform_of(30, (2.0, 1.0, 4.0, 2.0))
     box = own_box(frame(f'svg:width="4cm" svg:height="2cm" draw:transform="{transform}"'))
     assert (box.x, box.y, box.w, box.h, box.angle) == pytest.approx((2.0, 1.0, 4.0, 2.0, 30.0), abs=1e-4)
+    assert box.degrees == 30
 
 
 @pytest.mark.parametrize(
@@ -43,6 +44,7 @@ def test_a_turned_frame_is_at_the_corner_its_transform_gives_the_unturned_frame(
 )
 def test_a_transform_that_is_no_rotation_the_model_holds_has_no_angle(attributes):
     assert own_box(frame(attributes)).angle is None
+    assert own_box(frame(attributes)).degrees == 0
 
 
 def test_a_frame_that_says_nothing_of_its_place_has_none():

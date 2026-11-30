@@ -12,8 +12,8 @@ Feature: A turned object keeps its turning angle and its place through docx, xls
   # `flip`); the words a person reads for them are CODE-127's, outside this story.
   # "The same place" in a file: the corner and the size in the file's own units, as the format rounds them (EMU,
   # 1/100 mm), within one unit. Each scenario is an @io test in the package of its app; where LibreOffice is on the
-  # machine, odt files are also opened in it; without it the run says so. Word, Excel and PowerPoint cannot be run
-  # here: files written by them become fixtures when the owner has some.
+  # machine, odt, ods and odp are also opened in it and compared; without it the run says so. Word, Excel and
+  # PowerPoint cannot be run here: files written by them become fixtures when the owner has some.
 
   # ---------------------------------------------------------------- a kept file changes only where I changed it
 

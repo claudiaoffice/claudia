@@ -35,6 +35,7 @@ import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from html import escape
+from typing import NamedTuple
 from zipfile import BadZipFile
 
 from lxml import etree
@@ -255,25 +256,24 @@ class _Probe:
         self,
         kind: str,
         shape: str | None,
-        box: tuple[int, int, int, int, int],
+        box: _Place,
         text: str,
         asset: ImageAsset | None = None,
     ) -> bool:
-        """Whether the model takes an object of this kind at ``box`` (``x, y, w, h, rotation``): a turned one is judged
-        by its outline (D1022)."""
+        """Whether the model takes an object of this kind at ``box``: a turned one is judged by its outline (D1022)."""
         if kind == "image":
             if asset is None:
                 return False
             if asset.id not in self.model.images:
                 self.model.images.define(asset)
-            body = picture_body("o0", asset, (box[2], box[3]), rotation=box[4])
+            body = picture_body("o0", asset, (box.w, box.h), rotation=box.rotation)
         else:
             style, words = _default_styles(kind)
             body = ObjectBody(
-                "o0", kind, box[2], box[3], style, paragraph_for("o0", words, text), ref=shape, rotation=box[4]
+                "o0", kind, box.w, box.h, style, paragraph_for("o0", words, text), ref=shape, rotation=box.rotation
             )
         try:
-            self.model.check_object(VisualObject(body, SlideAnchor("probe", box[0], box[1])))
+            self.model.check_object(VisualObject(body, SlideAnchor("probe", box.x, box.y)))
         except ValueError:
             return False
         return True
@@ -399,7 +399,20 @@ def _own_words(paragraph: etree._Element, owner: etree._Element) -> bool:
     return True
 
 
-def _box(element: etree._Element, size: tuple[float, float]) -> tuple[int, int, int, int, int, bool, bool] | str:
+class _Place(NamedTuple):
+    """Where an element of a file goes on the slide: its frame in slide units and its turn (whole degrees clockwise),
+    whether it was cut back to the slide, and whether its turn was left out (it is read upright, D1721)."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+    rotation: int
+    cut: bool = False
+    lost_turn: bool = False
+
+
+def _box(element: etree._Element, size: tuple[float, float]) -> _Place | str:
     """Where an element is, in slide units, how far it is turned (whole degrees clockwise), whether it was cut back to
     the slide (an unturned box that hangs over an edge, as a placeholder sized for another slide shape does) and whether
     its turn was left out; or why it has no place (``"rotated"``: a transform that is more than a rotation,
@@ -413,17 +426,17 @@ def _box(element: etree._Element, size: tuple[float, float]) -> tuple[int, int, 
         return "unplaced"
     per_x, per_y = size[0] * CM_PER_INCH / SLIDE_WIDTH, size[1] * CM_PER_INCH / SLIDE_HEIGHT
     box = (round(own.x / per_x), round(own.y / per_y), round(own.w / per_x), round(own.h / per_y))
-    turn = round(own.angle) % 360
+    turn = own.degrees
     if turn and (place := nudge_into(*box, turn, SLIDE_WIDTH, SLIDE_HEIGHT)) is not None:
-        return (*place, box[2], box[3], turn, False, False)
+        return _Place(*place, box[2], box[3], turn)
     lost = bool(turn)
     if nudge_into(*box, 0, SLIDE_WIDTH, SLIDE_HEIGHT) == box[:2]:
-        return (*box, 0, False, lost)
+        return _Place(*box, 0, lost_turn=lost)
     left, top = max(box[0], 0), max(box[1], 0)
     cut = (left, top, min(box[0] + box[2], SLIDE_WIDTH) - left, min(box[1] + box[3], SLIDE_HEIGHT) - top)
     if min(cut[2], cut[3]) < MIN_OBJECT_SIZE:
         return "off-slide"
-    return (*cut, 0, True, lost)
+    return _Place(*cut, 0, cut=True, lost_turn=lost)
 
 
 class _TextLooks:
@@ -597,14 +610,16 @@ def _scan_child(
     asset = picture_of(child, graphics, parts) if kind == "image" else None
     if isinstance(box, str):
         slide.left_out.append((f"{box}-object", kind))
-    elif len(slide.objects) >= _MAX_OBJECTS or not probe.holds(kind, shape, box[:5], text, asset):
+    elif len(slide.objects) >= _MAX_OBJECTS or not probe.holds(kind, shape, box, text, asset):
         slide.left_out.append(("unfit-object", kind))
     else:
-        if box[5]:
+        if box.cut:
             slide.left_out.append(("overhanging-object", kind))
         description = description_of(child) if kind == "image" else ""
-        found = _Object(f"o{next(numbers)}", child, kind, shape, *box[:4], text, paragraphs, box[4], asset, description)
-        found.lost_turn = box[6]
+        found = _Object(
+            f"o{next(numbers)}", child, kind, shape, *box[:4], text, paragraphs, box.rotation, asset, description
+        )
+        found.lost_turn = box.lost_turn
         if kind != "image":
             found.look = read_look(child, paragraphs, index, slide.size, shape=kind == "shape")
         slide.objects.append(found)
