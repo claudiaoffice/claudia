@@ -5,7 +5,7 @@ import pytest
 
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
-from claudia_server.apps import MODEL_METHODS, SUGGEST_METHODS
+from claudia_server.apps import MODEL_METHODS, PROPOSE_METHODS
 from claudia_server.auth import Account
 from claudia_server.composes import composes_methods
 from claudia_server.composes_words import MAX_READ, locate
@@ -148,9 +148,9 @@ def test_the_ai_writes_words_for_a_person_who_chose_act(paper):
     assert any(run[1] == "ai" for run in runs), "what the ai wrote is the ai's"
 
 
-def test_for_a_person_who_chose_suggest_the_ai_can_only_propose(paper):
+def test_for_a_person_who_chose_propose_the_ai_can_only_propose(paper):
     write(paper, "We utilize it.")
-    proposing = acting(mode_writes=SUGGEST_METHODS["composes"])
+    proposing = acting(mode_writes=PROPOSE_METHODS["composes"])
     for name, params in (
         ("replace_words", {"paragraph": "b1", "find": "utilize", "text": "use"}),
         ("set_style", {"paragraph": "b1", "style": "quote"}),
@@ -161,13 +161,13 @@ def test_for_a_person_who_chose_suggest_the_ai_can_only_propose(paper):
         assert refused.value.code == "forbidden"
     made = call(
         paper,
-        "suggest_words",
+        "propose_words",
         {"paragraph": "b1", "find": "utilize", "replacement": "use", "reason": "plainer"},
         proposing,
     )
-    (open_one,) = call(paper, "suggestions")
-    assert open_one["id"] == made["suggestion"] and (open_one["start"], open_one["end"]) == (3, 10)
-    assert texts(paper) == ["We utilize it."], "a suggestion changes no text"
+    (open_one,) = call(paper, "proposals")
+    assert open_one["id"] == made["proposal"] and (open_one["start"], open_one["end"]) == (3, 10)
+    assert texts(paper) == ["We utilize it."], "a proposal changes no text"
 
 
 def test_the_ai_never_writes_more_than_the_asker_may(paper):
@@ -177,22 +177,22 @@ def test_the_ai_never_writes_more_than_the_asker_may(paper):
     assert refused.value.code == "forbidden"
 
 
-def test_offsets_are_never_written_for_a_person_who_chose_suggest(paper):
+def test_offsets_are_never_written_for_a_person_who_chose_propose(paper):
     with pytest.raises(RequestError):
         call(
             paper,
             "replace_text",
             {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "x"},
-            acting(mode_writes=SUGGEST_METHODS["composes"]),
+            acting(mode_writes=PROPOSE_METHODS["composes"]),
         )
 
 
-def test_only_the_ai_suggests_and_a_suggestion_stays_in_its_paragraph(paper):
+def test_only_the_ai_proposes_and_a_proposal_stays_in_its_paragraph(paper):
     write(paper, "One.")
     with pytest.raises(RequestError):
-        call(paper, "suggest_words", {"paragraph": "b1", "find": "One", "replacement": "Two", "reason": "r"})
+        call(paper, "propose_words", {"paragraph": "b1", "find": "One", "replacement": "Two", "reason": "r"})
     with pytest.raises(RequestError) as across:
-        call(paper, "suggest_words", {"paragraph": "b1", "find": "One", "replacement": "A\nB", "reason": "r"}, acting())
+        call(paper, "propose_words", {"paragraph": "b1", "find": "One", "replacement": "A\nB", "reason": "r"}, acting())
     assert "inside its paragraph" in across.value.message
 
 

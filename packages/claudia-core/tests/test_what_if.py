@@ -7,10 +7,10 @@ import pytest
 from claudia_core import (
     Document,
     KernelError,
-    Proposal,
-    ProposalOutdated,
     RegionHeld,
     Revision,
+    WhatIfProposal,
+    WhatIfProposalOutdated,
 )
 from claudia_core.testing import Insert, Interval, Remove, Replace, lists
 
@@ -72,7 +72,7 @@ def test_the_proposal_says_where_it_started_who_made_it_and_what_it_does(worked)
     idea.apply(Replace(1, 99))
     idea.apply(Replace(2, 98))
     proposal = idea.proposal()
-    assert isinstance(proposal, Proposal)
+    assert isinstance(proposal, WhatIfProposal)
     assert (proposal.base, proposal.author) == (worked.revision, "ai")
     assert proposal.commands == (Replace(1, 99), Replace(2, 98))
 
@@ -81,7 +81,7 @@ def test_a_proposal_is_plain_data_and_comes_back_as_it_went(worked):
     idea = worked.what_if(author="ai")
     idea.apply(Replace(1, 99))
     proposal = idea.proposal()
-    assert Proposal.from_data(proposal.to_data(), lists) == proposal
+    assert WhatIfProposal.from_data(proposal.to_data(), lists) == proposal
 
 
 def test_changes_name_the_places_the_what_if_would_change(worked):
@@ -116,7 +116,7 @@ def test_an_edit_on_the_same_place_makes_the_proposal_outdated_and_changes_nothi
     proposal = idea.proposal()
     worked.execute(Replace(1, 5), author="ben")
     state, head = worked.model.serialize(), worked.revision
-    with pytest.raises(ProposalOutdated) as outdated:
+    with pytest.raises(WhatIfProposalOutdated) as outdated:
         worked.apply_proposal(proposal, author="ana", via="ai")
     assert outdated.value.conflicts == (Interval(1, 2),)
     assert (worked.model.serialize(), worked.revision) == (state, head)
@@ -136,7 +136,7 @@ def test_a_step_that_moves_the_places_before_it_outdates_it_though_it_touches_no
     idea.apply(Replace(2, 99))
     proposal = idea.proposal()
     worked.execute(Insert(0, 1), author="ben")  # the third value is now the fourth: Replace(2) would hit the wrong one
-    with pytest.raises(ProposalOutdated) as outdated:
+    with pytest.raises(WhatIfProposalOutdated) as outdated:
         worked.apply_proposal(proposal, author="ana")
     assert outdated.value.conflicts == (Interval(2, 3),)
 
@@ -156,7 +156,7 @@ def test_a_step_taken_back_and_done_again_counts_like_any_other(worked):
     proposal = idea.proposal()
     worked.execute(Replace(1, 7), author="ben")
     worked.undo("ben")
-    with pytest.raises(ProposalOutdated):
+    with pytest.raises(WhatIfProposalOutdated):
         worked.apply_proposal(proposal, author="ana")
 
 
@@ -178,7 +178,7 @@ def test_a_proposal_made_on_a_line_that_is_not_the_one_now_is_outdated(worked):
     idea.apply(Replace(1, 99))
     proposal = idea.proposal()
     worked.restore_checkpoint(1, "ana")  # forks the line: the step the proposal began at is on the old one
-    with pytest.raises(ProposalOutdated):
+    with pytest.raises(WhatIfProposalOutdated):
         worked.apply_proposal(proposal, author="ana")
 
 

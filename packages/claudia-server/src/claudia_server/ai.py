@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from claudia_core import ChatPosted, ChatRecord, Document, Via
 
 from .ai_consent import AiConsent
-from .ai_mode import ACT, DEFAULT_MODE, SUGGEST, AiMode, parse_mode
+from .ai_mode import ACT, DEFAULT_MODE, PROPOSE, AiMode, parse_mode
 from .auth import AI_USER, Account, is_reserved
 from .hub import HubError
 from .journal_queue import NotSaved
@@ -80,8 +80,8 @@ class Call:
 
 AiTurn = Say | Call
 
-SUGGEST_REFUSAL = (
-    "You asked me in suggest mode, and I cannot prepare a proposal in this app yet, so I changed nothing. "
+PROPOSE_REFUSAL = (
+    "You asked me in propose mode, and I cannot prepare a proposal in this app yet, so I changed nothing. "
     "Switch to act mode to let me make the change."
 )
 
@@ -129,13 +129,13 @@ class Ai:
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         max_waiting: int | None = None,
         allowed_methods: Iterable[str] = (),
-        suggest_methods: Iterable[str] = (),
+        propose_methods: Iterable[str] = (),
     ):
         self.engine = engine
         self.pause = pause  # seconds between steps, so that people can follow what happens
         self.max_waiting = max_waiting
         self.allowed_methods = frozenset(allowed_methods)
-        self.suggest_methods = frozenset(suggest_methods) & self.allowed_methods  # what it may write for *suggest*
+        self.propose_methods = frozenset(propose_methods) & self.allowed_methods  # what it may write for *propose*
         self._sleep = sleep
         self.hosted: HostedDocument | None = None
         self.connection: Connection | None = None
@@ -204,11 +204,11 @@ class Ai:
 
     def account_for(self, asker: str, mode: AiMode) -> Account:
         """The account one question is answered under (D261, D262): the ai's own, narrowed to what the asker may do
-        (her role; nothing at all if she has left) and to what her mode allows (*suggest*: only what it may write as a
+        (her role; nothing at all if she has left) and to what her mode allows (*propose*: only what it may write as a
         proposal)."""
         assert self.connection is not None and self.hosted is not None
         role = self.hosted.role_of(asker) or "viewer"
-        writes = self.allowed_methods if mode == ACT else self.suggest_methods
+        writes = self.allowed_methods if mode == ACT else self.propose_methods
         return self.connection.account.acting_for(role, writes)
 
     async def _answer(self, record: ChatRecord, mode: AiMode = DEFAULT_MODE) -> None:
@@ -250,9 +250,9 @@ class Ai:
         if isinstance(step, Say):
             self._say(asker, step.text, step.via)
             return True
-        if mode == SUGGEST and step.method in self.allowed_methods - self.suggest_methods:
+        if mode == PROPOSE and step.method in self.allowed_methods - self.propose_methods:
             # D262: not an error, a choice she made; say so and where to change it, before anything is shown or tried
-            self._say(asker, SUGGEST_REFUSAL)
+            self._say(asker, PROPOSE_REFUSAL)
             return False
         try:
             if step.focus:

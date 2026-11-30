@@ -66,3 +66,12 @@ The sandbox
 .. autoexception:: claudia_typeset.SandboxError
 .. autoexception:: claudia_typeset.Timeout
 .. autoexception:: claudia_typeset.OutputTooLarge
+
+Further names
+-------------
+
+The rest of what ``claudia_typeset.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_typeset.svg``
+
+.. autodata:: claudia_typeset.NEVER_ALLOWED

@@ -690,8 +690,8 @@ Feature: Tables in a composes text (E9.32)
       When I write "@ai put Kale in the first row" in the chat in "act" mode
       Then the first "Crop" box reads "Kale"
 
-    Scenario: In "suggest" mode I see a proposal first and nothing changes until I take it
-      When I ask the same in "suggest" mode
+    Scenario: In "propose" mode I see a proposal first and nothing changes until I take it
+      When I ask the same in "propose" mode
       Then I am shown a preview, and the table is unchanged until I accept
 
     Scenario: It does not change the shape

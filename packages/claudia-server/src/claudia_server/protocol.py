@@ -19,9 +19,9 @@ types. A *command* travels in its stored form (``{"k": kind, "s": schema, "d": d
 to know what a spreadsheet, a text or a slide is.
 
 Restoring a checkpoint or switching the line moves everybody, so neither happens from a bare request: an owner or
-editor *suggests* it (``propose_restore``, ``propose_switch``), and it is carried out once everybody who is
+editor *proposes* it (``propose_restore``, ``propose_switch``), and it is carried out once everybody who is
 connected now as an owner or editor has agreed (``answer_restore``; ``restore.py`` is the consent itself, E3.7) —
-unless the one suggesting it is the only one, in which case it happens at once. Either way the result reaches
+unless the one proposing it is the only one, in which case it happens at once. Either way the result reaches
 connected clients the same way: ``branch`` and ``rebuilt`` events, and the ``stale`` error for an edit that was
 written against the line left behind.
 
@@ -154,9 +154,9 @@ EVENTS = {
     "stale": "functions the document uses changed: {functions}; results computed by them are out of date",
     "joined": "somebody connected: {id, user, color}",
     "left": "somebody disconnected: {id, user}; their presence and locks are gone if it was their last connection",
-    "restore_proposed": "a suggestion to restore a checkpoint or a step, or to switch the line is open, or its answers "
+    "restore_proposed": "a proposal to restore a checkpoint or a step, or to switch the line is open, or its answers "
     "changed (see `propose_restore`): the proposal, as `answer_restore` returns it",
-    "restore_resolved": "the open suggestion closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
+    "restore_resolved": "the open proposal closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
     "`branch` and `rebuilt`, same as any restore or switch",
 }
 
@@ -319,7 +319,7 @@ class Context:
     doc_id: str = ""
     locale: str = DEFAULT_LOCALE  # the connection's own locale (E5.7, D31); what a method says is said in it
     editors: Callable[[], list[str]] = field(default=lambda: [])  # connected now, and may write (E3.7)
-    # The open restore/switch suggestion, if any, and the consent around it (E3.7); a harmless, unattached one by
+    # The open restore/switch proposal, if any, and the consent around it (E3.7); a harmless, unattached one by
     # default, for contexts nothing here is asked of.
     restore: RestoreCoordinator = field(
         default_factory=lambda: RestoreCoordinator(lambda record: None, clock=lambda: 0.0)
@@ -688,7 +688,7 @@ def _branches(ctx):
 @core_methods.method("peek_branch", "branch:str", reads="history")
 def _peek_branch(ctx, branch):
     """A read-only look at any branch (active or hidden), without switching to it (E3.8): its revision and full
-    state, in the shape of `snapshot`. For previewing before suggesting a restore or a switch. `command_error` for
+    state, in the shape of `snapshot`. For previewing before proposing a restore or a switch. `command_error` for
     a name that is not a branch of this document."""
     model = ctx.document.peek_branch(branch)
     return {
@@ -702,7 +702,7 @@ def _peek_branch(ctx, branch):
 
 @core_methods.method("restore_policy", reads="history")
 def _restore_policy(ctx):
-    """How silence at a suggestion's deadline is read (E3.7): `consensus` (must actively agree) or `veto` (must
+    """How silence at a proposal's deadline is read (E3.7): `consensus` (must actively agree) or `veto` (must
     actively object). One choice for the whole document, an owner's to make (`set_restore_policy`)."""
     return {"policy": ctx.restore.policy}
 
@@ -722,12 +722,12 @@ def _set_restore_policy(ctx, policy):
 
 @core_methods.method("propose_restore", "checkpoint:int", write=True)
 def _propose_restore(ctx, checkpoint):
-    """Suggest going back to a checkpoint (E3.7). Everybody connected now as an owner or editor must agree before
+    """Propose going back to a checkpoint (E3.7). Everybody connected now as an owner or editor must agree before
     it happens — unless you are the only one, in which case it happens at once, same as `branch` always does.
-    `command_error` for an unknown checkpoint number, or if a suggestion is already open (`restore_proposed`'s
+    `command_error` for an unknown checkpoint number, or if a proposal is already open (`restore_proposed`'s
     `proposal`, or `null`, says); withdraw or answer that one first."""
     if ctx.account.is_ai:
-        raise RequestError("forbidden", msg("the ai does not suggest restoring a checkpoint"))
+        raise RequestError("forbidden", msg("the ai does not propose restoring a checkpoint"))
     info = next((c for c in ctx.document.checkpoints if c.number == checkpoint), None)
     if info is None:
         raise RequestError("command_error", msg("no checkpoint number {checkpoint}", checkpoint=checkpoint))
@@ -749,12 +749,12 @@ def _propose_restore(ctx, checkpoint):
 
 @core_methods.method("propose_restore_step", "revision:revision", write=True)
 def _propose_restore_step(ctx, revision):
-    """Suggest going back to the state after one step of the history (D553), the way `propose_restore` goes back to
+    """Propose going back to the state after one step of the history (D553), the way `propose_restore` goes back to
     a checkpoint, with the same agreement: everybody connected now as an owner or editor, or at once if you are the
     only one. What came after stays on a side line. `command_error` for a step that is not on the line the document
-    is on, or if a suggestion is already open."""
+    is on, or if a proposal is already open."""
     if ctx.account.is_ai:
-        raise RequestError("forbidden", msg("the ai does not suggest restoring a step"))
+        raise RequestError("forbidden", msg("the ai does not propose restoring a step"))
     if revision not in ctx.document.history_revisions():
         raise RequestError("command_error", msg("there is no step {revision} on this line", revision=str(revision)))
     label = ctx.document.log.get(revision).command.label
@@ -777,11 +777,11 @@ def _propose_restore_step(ctx, revision):
 
 @core_methods.method("propose_switch", "branch:str", write=True)
 def _propose_switch(ctx, branch):
-    """Suggest making another branch active again, such as the way back after a restore (E3.7). Same consent as
-    `propose_restore`. `command_error` for a name that is not a branch of this document, or if a suggestion is
+    """Propose making another branch active again, such as the way back after a restore (E3.7). Same consent as
+    `propose_restore`. `command_error` for a name that is not a branch of this document, or if a proposal is
     already open."""
     if ctx.account.is_ai:
-        raise RequestError("forbidden", msg("the ai does not suggest switching branches"))
+        raise RequestError("forbidden", msg("the ai does not propose switching branches"))
     if branch not in {x.name for x in ctx.document.branches()}:
         raise RequestError("command_error", msg("there is no branch called {branch!r}", branch=branch))
     try:
@@ -797,7 +797,7 @@ def _propose_switch(ctx, branch):
 
 @core_methods.method("answer_restore", "agree:bool", write=True)
 def _answer_restore(ctx, agree):
-    """Agree or decline the open suggestion (E3.7). Resolves it at once if that was the last answer needed, or the
+    """Agree or decline the open proposal (E3.7). Resolves it at once if that was the last answer needed, or the
     moment anybody declines. `command_error` if nothing is open."""
     if ctx.account.is_ai:
         raise RequestError("forbidden", msg("the ai does not vote"))
@@ -815,12 +815,12 @@ def _answer_restore(ctx, agree):
 @core_methods.method("discard_side_history", write=True)
 def _discard_side_history(ctx):
     """Owners only: permanently forget every hidden line (E3.8) — everything a restore ever left behind that is
-    not part of the visible history. Returns the revisions removed. `command_error` while a suggestion is open
+    not part of the visible history. Returns the revisions removed. `command_error` while a proposal is open
     (answer or withdraw it first: it may be aimed at exactly what this would remove)."""
     if ctx.account.role != "owner":
         raise RequestError("forbidden", msg("only the owner of a document discards its hidden lines"))
     if ctx.restore.open_proposal is not None:
-        raise RequestError("command_error", msg("there is an open suggestion; answer or withdraw it first"))
+        raise RequestError("command_error", msg("there is an open proposal; answer or withdraw it first"))
     return {"discarded": [rev.to_data() for rev in ctx.document.discard_side_history()]}
 
 
@@ -913,10 +913,10 @@ def _redact(ctx, revisions, chat, parts, dependents):
     dependents the plan named, as the confirmation that they were shown: if the plan now names others (somebody worked
     in between), nothing happens and the error is `command_error`. The content goes from the document, its history and
     its file (D725); everybody gets `redacted` (and `rebuilt` when steps were blanked). Returns `{revision}` of the
-    record. `command_error` while a suggestion to restore is open. A note to the people concerned (D728) is an ordinary
+    record. `command_error` while a proposal to restore is open. A note to the people concerned (D728) is an ordinary
     `chat` the client sends afterwards."""
     if ctx.restore.open_proposal is not None:
-        raise RequestError("command_error", msg("there is an open suggestion; answer or withdraw it first"))
+        raise RequestError("command_error", msg("there is an open proposal; answer or withdraw it first"))
     plan = _planned(ctx, revisions, chat, parts)
     if others := _others_reached(ctx, plan):
         raise RequestError(
@@ -936,9 +936,9 @@ def _redact(ctx, revisions, chat, parts, dependents):
 
 @core_methods.method("withdraw_restore", write=True)
 def _withdraw_restore(ctx):
-    """Take back the open suggestion: whoever made it, or an owner. `command_error` if nothing is open."""
+    """Take back the open proposal: whoever made it, or an owner. `command_error` if nothing is open."""
     if ctx.account.is_ai:
-        raise RequestError("forbidden", msg("the ai does not withdraw suggestions"))
+        raise RequestError("forbidden", msg("the ai does not withdraw proposals"))
     try:
         ctx.restore.withdraw(user=ctx.user, is_owner=ctx.account.role == "owner")
     except RestoreError as exc:
@@ -1502,7 +1502,7 @@ def _download_claudia(ctx, password):
 def _chat(ctx, text, ai_mode):
     """`@username message` for one person who is connected (names may contain spaces; case does not matter), a message
     without a leading @ (or `@all message`) for everybody. Chat is kept apart from the document's changes. Returns the
-    record. `ai_mode` (`act` or `suggest`) is how the sender wants the ai to treat this request if it is for the ai: it
+    record. `ai_mode` (`act` or `propose`) is how the sender wants the ai to treat this request if it is for the ai: it
     is not stored, and a client that sends none gets `act`."""
     try:
         mode = parse_mode(ai_mode)

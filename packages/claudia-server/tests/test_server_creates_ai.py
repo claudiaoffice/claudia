@@ -96,12 +96,12 @@ def test_the_model_is_shown_the_slides_and_puts_a_text_box_on_one():
     scenario(test)
 
 
-def test_in_suggest_mode_it_changes_nothing_on_a_slide_and_says_why():
+def test_in_propose_mode_it_changes_nothing_on_a_slide_and_says_why():
     async def test(hosted, model):
-        ann = Person(hosted, ANN, ai_mode="suggest")
+        ann = Person(hosted, ANN, ai_mode="propose")
         ann.request("chat", {"text": "@ai add a slide"})
         await hosted.ai.idle()
-        assert len(ann.request("slides", {})["result"]) == 1, "suggest: nothing written (E7.8 comes first)"
+        assert len(ann.request("slides", {})["result"]) == 1, "propose: nothing written (E7.8 comes first)"
         assert ann.said(), "the asker is answered"
 
     scenario(test, FakeModel(lambda messages: commands({"method": "add_slide", "params": {}})))

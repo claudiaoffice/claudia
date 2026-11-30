@@ -18,7 +18,7 @@ Things this anchor settles as decisions rather than leaving to chance:
 * **It does follow the text.** Unlike a sheet anchor, which is frozen on purpose (a picture must not leap across
   a sheet because somebody inserted a row), a character offset is meaningless once the text under it shifts: it
   would point at a different word. So an anchor moves through other people's edits exactly as a cursor, a zone
-  and a suggestion already do in this app — by ``TextCommand.follow`` (``claudia_composes.spans``). This is
+  and a proposal already do in this app — by ``TextCommand.follow`` (``claudia_composes.spans``). This is
   the clearest example of why an anchor is the per-app part of an object: the same picture wants frozen
   coordinates on a sheet and following ones in a paragraph.
 """

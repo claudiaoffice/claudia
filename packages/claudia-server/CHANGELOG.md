@@ -6,6 +6,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
+  `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
+  `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or
+  `"propose"`. In the code: `restore.Proposal` is `RestoreProposal`, `ai_mode.SUGGEST` is `PROPOSE`,
+  `apps.SUGGEST_METHODS` is `PROPOSE_METHODS`, `Ai(suggest_methods=)` is `Ai(propose_methods=)`. The stand-in still
+  reviews when asked with "suggest", and now with "propose" too.
 - The journal is written off the event loop (PERF-02, D2010–D2015): a slow disk under one document no longer stalls
   every other document of the server. Each store seals its records on the loop and hands them to the document's
   `journal_queue.JournalQueue`; a thread of the hub's journal pool (`Hub.journal_threads`, 4 threads) writes what

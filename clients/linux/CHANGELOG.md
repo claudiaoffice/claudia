@@ -4,6 +4,9 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Changed (E1.18, D1439)
+- The bundled catalogue's English texts say "proposal" where they said "suggestion"; the German texts are unchanged.
+
 ### Changed (E1.18, D1438)
 - Three menu texts (Edit ▸ Reference in Chat, Back, Rename Slide…), the chat's hint and the name field of Name &
   describe… say "reference" where they said "tag"; the German texts say "Verweis", as before.

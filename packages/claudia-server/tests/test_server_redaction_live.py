@@ -172,7 +172,7 @@ def test_an_editor_whose_redaction_would_blank_somebody_elses_later_step_asks_an
     assert plan["allowed"] is True and plan["others"] == [] and "state" in plan
 
 
-def test_nobody_redacts_while_a_restore_is_suggested(people):
+def test_nobody_redacts_while_a_restore_is_proposed(people):
     hosted, ana, ben = people
     ana.request("save_checkpoint", {"label": "start"})
     ben.request("apply", {"command": insert(0, 7)})

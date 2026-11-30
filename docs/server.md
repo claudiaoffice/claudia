@@ -179,13 +179,13 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   pattern comes back as `error: {message, field, position}` so that a client can show it while a person types. Every
   place in an answer is `at`, the app's own description of it (a cell: `{sheet, row, col}`), and `leave` sends the
   same `at` back (`{at, match}`). One request searches for two seconds at most, inside a pattern too (`regex` with a
-  timeout, SEC-18): `timed_out` says it stopped, and `search_replace` then refuses rather than replace part of it. Texts (`--model claudia_composes:TextModel`) add `paragraphs`, `suggestions`,
+  timeout, SEC-18): `timed_out` says it stopped, and `search_replace` then refuses rather than replace part of it. Texts (`--model claudia_composes:TextModel`) add `paragraphs`, `proposals`,
   `replace_text` (a range replaced by text; line breaks start paragraphs; one request is one history step),
   `set_style`, the style methods `styles`, `change_style`, `deviate_style`, `rename_style`, `set_heading_level` and
   `check_css` (a style is CSS from the kernel's allow-list; a change either alters the style for all its uses or deviates
-  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `suggest` (ai only)
-  and `accept_suggestion` / `reject_suggestion`. The ai writes a text as it writes a sheet or a slide (D640):
-  for a person in *act* mode through `replace_text` and `set_style`, in *suggest* mode through `suggest`, and people
+  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `propose` (ai only)
+  and `accept_proposal` / `reject_proposal`. The ai writes a text as it writes a sheet or a slide (D640):
+  for a person in *act* mode through `replace_text` and `set_style`, in *propose* mode through `propose`, and people
   accept (D262).
 * **Objects (D177, CODE-27).** The three apps answer the same methods for the objects on a sheet, a slide or in a
   text: `images`, `add_image`, `describe_object`, `move_object`, `resize_object`, `rotate_object`, `remove_object`,
@@ -226,8 +226,8 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
   shapes), `set_text`, `set_paragraph_style`, `move_object`, `resize_object` and `remove_object`, and it reads
   `slides`, `slide`, `shapes` and `styles` (`claudia_server.slide_lens`); in a text (E7.10, D680) for `replace_words`,
-  `add_paragraphs` and `set_style` when the asker chose *act* and `suggest_words` when she chose *suggest*, naming
-  paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `suggestions`
+  `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
+  paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
   (`claudia_server.document_lens`); it is told how in its prompt, built from
   the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.
@@ -358,6 +358,21 @@ The creates module hosts presentations. Its methods (see `GET /api/protocol`
 for every parameter) are `slides`, `slide`, `shapes`, `images`, `styles`, `add_slide`, `add_object`, `add_image`,
 `move_object`, `resize_object`, `set_text`, `set_snap` and `remove_object`, plus the core ones. A selection is the
 region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `lock`.
+
+* **Speaker notes and planned times (D342, D343).** `set_slide_notes` (`slide`, `notes`: Markdown, `""` clears) and
+  `set_slide_time` (`slide`, `seconds`: a whole number from 1 to 86400, `null` clears). `slides` answers each slide's
+  `seconds` and `has_notes`; `slide` answers its `notes` and `seconds`. The state events are `slide_notes` and
+  `slide_time`.
+* **Printing (D917).** `print_setup` answers `{layout, page}`, and `set_print_setup` takes the same (`setup`); `layout`
+  is `slides` or one of `handouts-2`, `-3`, `-4`, `-6`, `-9`. The language is the kernel's `language` and
+  `set_language`, as in a text. The state event is `print_setup`.
+* **Agenda (E9.31).** `insert_agenda` (`slide`) puts a text box on a slide whose words are the titles of all slides
+  with their numbers, derived, so it follows every new, retitled or moved slide. Its options are those of
+  `set_contents`; `contents` answers every agenda of the document.
+* **Lists, numbering and references in text boxes (E9.21, E9.22), the same as in a text.** `lists`, `make_list`,
+  `indent_item`, `continue_list` and `list_start` for the lists; `new_scheme`, `change_scheme`, `reset_scheme` and
+  `remove_scheme` for the numbering schemes; `number_headings` for numbered slide titles; `reference_targets`,
+  `insert_reference`, `fields` and `set_field` for references; `set_contents` for an agenda's options.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

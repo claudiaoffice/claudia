@@ -1,6 +1,6 @@
 """Paragraphs and words by what they say: the text methods a language model can use (E7.10, D681).
 
-A model cannot count characters reliably, so it cannot use ``replace_text`` or ``suggest``, which take offsets. These
+A model cannot count characters reliably, so it cannot use ``replace_text`` or ``propose``, which take offsets. These
 methods name a paragraph by its id and the words in it by quoting them (``find``); ``occurrence`` picks one when the
 words are there more than once, and an empty ``find`` means the paragraph's whole text. They are ordinary methods of
 the text app, open to people and scripts as well:
@@ -8,8 +8,8 @@ the text app, open to people and scripts as well:
 * ``read_paragraphs`` and ``outline``: read the text in windows, and its headings;
 * ``replace_words``: change the quoted words (a line break in the new text starts a new paragraph);
 * ``add_paragraphs``: put new paragraphs after one, or at the start;
-* ``suggest_words``: the ai only, propose a change of the quoted words or remark on them, as ``suggest`` does
-  (D262: the suggest mode of composes).
+* ``propose_words``: the ai only, propose a change of the quoted words or remark on them, as ``propose`` does
+  (D262: the propose mode of composes).
 
 Which of them the ai may call for whom is ``apps.MODEL_METHODS`` and the asker's mode and role (D261, D262),
 checked at dispatch like every other write.
@@ -21,7 +21,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from functools import partial, update_wrapper
 
-from claudia_composes import ProposeSuggestion, SetStyle, SplitParagraph, TextModel
+from claudia_composes import Propose, SetStyle, SplitParagraph, TextModel
 from claudia_core import Batch, Command
 
 from .i18n import message_of, msg
@@ -193,22 +193,22 @@ def _add_paragraphs(ctx, *, edit, text, after, style, base):
     return done(ctx, command, base, paragraphs=added)
 
 
-def _suggest_words(ctx, *, paragraph, find, reason, replacement, occurrence, base):
+def _propose_words(ctx, *, paragraph, find, reason, replacement, occurrence, base):
     """The ai only: propose that the words `find` of the paragraph `paragraph` (quoted exactly; `occurrence`
     as in `replace_words`; empty for the whole paragraph) be replaced by `replacement`, giving the `reason`; an
-    empty `replacement` proposes a deletion, none at all makes it a remark. A suggestion stays inside its
-    paragraph. Changes no text: people accept or reject it. Returns `{suggestion, revision}`."""
+    empty `replacement` proposes a deletion, none at all makes it a remark. A proposal stays inside its
+    paragraph. Changes no text: people accept or reject it. Returns `{proposal, revision}`."""
     if not ctx.account.is_ai:
-        raise RequestError("forbidden", msg("only the ai makes suggestions"))
+        raise RequestError("forbidden", msg("only the ai makes proposals"))
     if replacement is not None and "\n" in replacement:
         raise RequestError(
-            "command_error", msg("a suggestion stays inside its paragraph; remark on new paragraphs instead")
+            "command_error", msg("a proposal stays inside its paragraph; remark on new paragraphs instead")
         )
     model = _text(ctx)
     start, end = locate(_paragraph(model, paragraph), find, occurrence, paragraph)
     original = model.paragraph(paragraph).text[start:end]
-    command = ProposeSuggestion(model.fresh_suggestion_id(), paragraph, start, end, original, replacement, reason)
-    return done(ctx, command, base, suggestion=command.id)
+    command = Propose(model.fresh_proposal_id(), paragraph, start, end, original, replacement, reason)
+    return done(ctx, command, base, proposal=command.id)
 
 
 def add_word_methods(table: MethodTable, *, edit: EditPlan) -> None:
@@ -222,10 +222,10 @@ def add_word_methods(table: MethodTable, *, edit: EditPlan) -> None:
         update_wrapper(partial(_add_paragraphs, edit=edit), _add_paragraphs)
     )
     table.method(
-        "suggest_words",
+        "propose_words",
         "paragraph:str find:text reason:text replacement:text? occurrence:int=1 base:revision?",
         write=True,
-    )(_suggest_words)
+    )(_propose_words)
 
 
 __all__ = ["add_word_methods", "locate", "paragraph_view"]
