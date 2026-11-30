@@ -235,3 +235,41 @@ Encryption
 .. autoclass:: claudia_server.Certificate
 .. autofunction:: claudia_server.ensure_certificate
 .. autoclass:: claudia_server.CertificateError
+
+Further names
+-------------
+
+The rest of what ``claudia_server.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_server.ai``
+
+.. autodata:: claudia_server.AiTurn
+
+.. rubric:: ``claudia_server.auth``
+
+.. autodata:: claudia_server.AI_USER
+
+.. rubric:: ``claudia_server.composes``
+
+.. autodata:: claudia_server.composes_methods
+
+.. rubric:: ``claudia_server.computes``
+
+.. autofunction:: claudia_server.computes_methods_with
+
+.. rubric:: ``claudia_server.protocol``
+
+.. py:data:: claudia_server.ERROR_CODES
+   :type: dict[str, str]
+
+   Every error code a request can fail with, each with what it means: the ``code`` of a ``RequestError`` and of an
+   error frame. ``GET /api/protocol`` serves it as ``errors``.
+.. py:data:: claudia_server.EVENTS
+   :type: dict[str, str]
+
+   The events the server sends that have a description of their own, each with what it carries; the state events of the apps are not in it. ``GET /api/protocol`` serves it, with them, as ``events``.
+.. autodata:: claudia_server.core_methods
+
+.. rubric:: ``claudia_server.standin_text``
+
+.. autoclass:: claudia_server.TextEngine

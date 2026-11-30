@@ -48,7 +48,7 @@ class Command(ABC):
     undoable = True  # False for commands that are nobody's undo step (chat-like, checkpoints, ...)
     meta: ClassVar[bool] = False  # True: changes no model state, only the log (checkpoint, redaction)
     #: Who may send this command (D2007). ``"person"``, the default, is the app or a script; ``"server"`` makes it only
-    #: through its own methods and their checks, and :meth:`CommandRegistry.for_persons` refuses it.
+    #: through its own methods and their checks, and ``CommandRegistry.for_persons`` refuses it.
     sender: ClassVar[Sender] = "person"
 
     @property

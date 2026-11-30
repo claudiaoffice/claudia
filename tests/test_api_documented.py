@@ -58,30 +58,9 @@ def undocumented(package: str) -> list[str]:
     return [n for n in names if n != "__version__" and not re.search(rf"\b{re.escape(n)}\b", text)]
 
 
-# Debt found 2026-11-30: these packages' pages leave names out. Each goes when its page is complete (a package that
-# is complete but still listed fails the second test, so the list only shrinks).
-KNOWN_GAPS = frozenset(
-    {
-        "claudia_core",
-        "claudia_server",
-        "claudia_document_file",
-        "claudia_fonts",
-        "claudia_typeset",
-        "claudia_computes",
-        "claudia_ai",
-        "claudia_search",
-    }
-)
-
-
-@pytest.mark.parametrize("package", [p for p in api_surface.PACKAGES if p not in KNOWN_GAPS])
+@pytest.mark.parametrize("package", api_surface.PACKAGES)
 def test_every_public_name_is_on_an_api_page(package):
     assert undocumented(package) == [], f"add them to docs/api/{package}.rst, or to the page its automodule is on"
-
-
-@pytest.mark.parametrize("package", sorted(KNOWN_GAPS))
-def test_a_package_with_a_known_gap_still_has_one(package):
-    assert undocumented(package), f"{package} is complete: take it out of KNOWN_GAPS"
 
 
 # What a reader of the section on presentations looks for there: the methods only presentations answer, and the two
