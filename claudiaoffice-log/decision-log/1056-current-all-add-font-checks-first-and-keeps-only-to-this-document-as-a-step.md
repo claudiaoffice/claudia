@@ -35,3 +35,6 @@ clients show the same dialog; their own Open dialog picks the file (D501), one a
 
 **Not decided here.** CFF (`.otf` with CFF outlines) is kept as the door keeps it today; the spec's refusal table and
 its edge-case list disagree, and the owner decides (slice k report).
+
+**Supersedes D1306 in part** (owner, 2026-11-30; with D1051): the way to get a missing font is Add font… and Add
+to server… in Fonts…, not D1306's one-click offer.

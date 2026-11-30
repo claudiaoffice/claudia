@@ -32,3 +32,6 @@ to the server's fonts only for a tab signed in to the server's settings (D1051 h
 
 **Where.** `admin_fonts.ServerFonts`, set on every app's hub by `create_app` for a server with its settings
 (`Context.server_fonts`); `document_fonts.add_fonts_in_document_methods`; web `AdminSignIn.vue`, `AddFontDialog.vue`.
+
+**Supersedes D1306 in part** (owner, 2026-11-30; with D1051): the way to get a missing font is Add font… and Add
+to server… in Fonts…, not D1306's one-click offer.

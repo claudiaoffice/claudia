@@ -25,4 +25,5 @@ the way the AI mode of D262 is kept.
 
 **Consequences.** A person who opens the same document on another computer or in another browser sees the notice
 again until she dismisses it there: no server keeps a person's choices about a document. D1306 stays: the check runs
-when a document opens and never blocks it; only how it is shown changed.
+when a document opens and never blocks it; only how it is shown changed. **Supersedes D1306 in part** (with D1056 and
+D1057): its one-click offer to get a missing font is replaced by Fonts… (owner, 2026-11-30).
