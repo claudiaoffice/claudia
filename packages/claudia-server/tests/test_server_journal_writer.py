@@ -21,7 +21,7 @@ from claudia_core.testing import Insert, ListModel
 from claudia_document_file import KdfParams
 from claudia_server import sealed as sealed_module
 from claudia_server.ai import Ai
-from claudia_server.app import create_app
+from claudia_server.app import _Live, create_app
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
@@ -715,5 +715,32 @@ def test_a_request_handled_after_a_failed_sync_and_before_the_eviction_is_told_i
         assert not [r for r in caplog.records if r.getMessage().startswith("request failed")], "not an internal error"
         assert (await owner.answer(late))["error"]["code"] == "not_saved"
         await hub.stop()
+
+    asyncio.run(scenario())
+
+
+class GoneSocket:
+    """A WebSocket whose client is gone: sending fails; closing is noted."""
+
+    def __init__(self):
+        self.closed_with = None
+
+    async def send_text(self, _text):
+        raise RuntimeError("the client is gone")
+
+    async def close(self, code):
+        self.closed_with = code
+
+
+def test_a_window_whose_socket_failed_while_sending_is_still_closed_with_its_code():
+    async def scenario():
+        socket = GoneSocket()
+        live = _Live(socket, None, None, 1)
+        live.send("a frame the client will never get")
+        live.pump = asyncio.create_task(live._pump())
+        await settle()
+        live._hang_up(NOT_SAVED_CLOSE)
+        await asyncio.wait_for(asyncio.gather(*live.background), DEADLINE)
+        assert socket.closed_with == NOT_SAVED_CLOSE
 
     asyncio.run(scenario())

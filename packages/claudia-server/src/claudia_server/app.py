@@ -62,7 +62,7 @@ import hmac
 import json
 import logging
 import math
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Coroutine, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -107,7 +107,9 @@ OUTGOING_QUEUE = 1000  # frames waiting for a slow client before it is dropped
 DEFAULT_MAX_WAITING = 256  # connections that have not been let in yet, all together ...
 DEFAULT_MAX_WAITING_PER_ADDRESS = 64  # ... and from one address (a whole school may sit behind one)
 MIN_ACCESS_SECRET = 16
-_CLOSE = {"not_found": 4404, "bad_request": 4400, "unavailable": 1013, "internal": 1011, "sealed": 4423}
+CLOSE_TRY_LATER = 1013
+"""Too many connections or waiting people, a full server or a client too slow for its frames: final for the apps."""
+_CLOSE = {"not_found": 4404, "bad_request": 4400, "unavailable": CLOSE_TRY_LATER, "internal": 1011, "sealed": 4423}
 
 
 _REVALIDATE = "no-cache"
@@ -382,7 +384,7 @@ class Gateway:
         address = self.client_address.of(websocket)
         if not self._waiting.enter(address):  # taken before the accept, so a client that was let on has its place
             await websocket.accept()  # (a refusal before the accept carries no close code)
-            await websocket.close(code=1013)
+            await websocket.close(code=CLOSE_TRY_LATER)
             return
         try:
             await websocket.accept()
@@ -556,7 +558,7 @@ class _Presence:
             return
         if self._open >= self._most:
             await websocket.accept()
-            await websocket.close(code=1013)
+            await websocket.close(code=CLOSE_TRY_LATER)
             return
         self._open += 1
         try:
@@ -642,31 +644,40 @@ class _Live:
         self.locale = locale
         self.queue: asyncio.Queue[str] = asyncio.Queue(maxsize=OUTGOING_QUEUE)
         self.background: set[asyncio.Task] = set()
+        self.pump: asyncio.Task | None = None  # sends the queued frames, while the socket takes them
 
     def send(self, text: str) -> None:
         """Queue a frame; a client that does not keep up is dropped (and the delivery fails, so the hub knows)."""
         try:
             self.queue.put_nowait(text)
         except asyncio.QueueFull:
-            self._hang_up(1013)
+            self._in_background(self.websocket.close(code=CLOSE_TRY_LATER))  # too slow: not waited for
             raise
 
     def _hang_up(self, code: int) -> None:
-        """Close the socket with ``code``, after the frames queued for it (the hub's way to end a window)."""
-        task = asyncio.get_running_loop().create_task(self._close_after_queue(code))
+        """Close the socket with ``code`` once the frames queued for it are sent (the hub's way to end a window)."""
+        self._in_background(self._close_after_queue(code))
+
+    def _in_background(self, work: Coroutine[Any, Any, None]) -> None:
+        task = asyncio.get_running_loop().create_task(work)
         self.background.add(task)
         task.add_done_callback(self.background.discard)
 
     async def _close_after_queue(self, code: int) -> None:
-        if code != 1013:  # a client too slow for its queue is not waited for
-            await self.queue.join()
+        """Wait until the queued frames are sent, or the socket stopped taking them, then close."""
+        sent = asyncio.ensure_future(self.queue.join())
+        await asyncio.wait({sent} if self.pump is None else {sent, self.pump}, return_when=asyncio.FIRST_COMPLETED)
+        sent.cancel()
         await self.websocket.close(code=code)
 
     async def _pump(self) -> None:
         try:
             while True:
-                await self.websocket.send_text(await self.queue.get())
-                self.queue.task_done()
+                text = await self.queue.get()
+                try:
+                    await self.websocket.send_text(text)
+                finally:
+                    self.queue.task_done()
         except Exception:
             return  # the socket is gone; the receive loop notices too
 
@@ -676,14 +687,19 @@ class _Live:
             connection = self.document.connect(self.account, self.send, locale=self.locale, hang_up=self._hang_up)
         except HubError as exc:
             await _refuse(
-                self.websocket, self.request_id, exc.code, exc.message, _CLOSE.get(exc.code, 1013), self.locale
+                self.websocket,
+                self.request_id,
+                exc.code,
+                exc.message,
+                _CLOSE.get(exc.code, CLOSE_TRY_LATER),
+                self.locale,
             )
             return
         result = {**connection.welcome(), "created": self.created}
         if self.imported is not None:
             result["imported"] = self.imported
         connection.deliver({"id": self.request_id, "ok": True, "result": result})  # it tells the revision: gated
-        pump = asyncio.create_task(self._pump())
+        self.pump = asyncio.create_task(self._pump())
         try:
             while not connection.broken:
                 message = await self.websocket.receive()
@@ -696,7 +712,7 @@ class _Live:
         except (WebSocketDisconnect, RuntimeError):
             pass
         finally:
-            pump.cancel()
+            self.pump.cancel()
             connection.close()
             for task in self.background:
                 task.cancel()
