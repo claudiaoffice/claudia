@@ -17,7 +17,7 @@ import pytest
 from starlette.testclient import TestClient
 from test_server_app import Peer
 
-from claudia_core.testing import ListModel
+from claudia_core.testing import Insert, ListModel
 from claudia_document_file import KdfParams
 from claudia_server.app import create_app
 from claudia_server import sealed as sealed_module
@@ -547,3 +547,42 @@ def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, m
     assert thread_errors == [], "no callback reached a closed loop"
     provider = FileProvider(tmp_path, ListModel)
     assert {name: seen(provider.open(name)) for name in expected} == expected
+
+
+# --- 11. inline mode ---------------------------------------------------------------------------------------------------
+# The existing synchronous tests of the server are its proof. What they do not reach: a failed write, inline.
+
+
+def plain_document(tmp_path):
+    provider = FileProvider(tmp_path, ListModel)
+    return provider.create("plan"), lambda: provider.open("plan")
+
+
+def sealed_document(tmp_path):
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    store.add_user("plan", OWNER, OWNER_PW, "owner")
+    document = store.create("plan")
+
+    def reopen():
+        again = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+        assert again.verify("plan", Credentials(OWNER, OWNER_PW)) is not None
+        return again.open("plan")
+
+    return document, reopen
+
+
+@pytest.mark.parametrize("make", [plain_document, sealed_document])
+def test_without_a_loop_a_failed_write_raises_the_change_did_not_happen_and_the_next_one_is_kept(
+    tmp_path, monkeypatch, make
+):
+    document, reopen = make(tmp_path)
+    disk = FailsOnce(monkeypatch)
+    document.execute(Insert(0, 1), author=OWNER)
+    disk.arm()
+    with pytest.raises(OSError, match="disk is full"):
+        document.post_chat(OWNER, "the message that was not saved")
+    assert document.chat == []
+    document.execute(Insert(0, 3), author=OWNER)
+    again = reopen()
+    assert seen(again) == seen(document)
+    assert again.chat == [], "written but not synced, it would come back after a restart"
