@@ -237,3 +237,40 @@ Playwright:
   410.5 ms.
 - The failing disk: the `@core` scenario of `not-saved.feature`: told "your edit was not saved …", the window
   connected again by itself and shows the text without the lost words.
+
+## Review (2026-11-30, code review of `60243648..27eb14cb`, two axes)
+
+**Fixed, test first where behaviour changed.**
+
+| Finding | What was done | Test (red before the fix, for this reason) |
+|---|---|---|
+| S1 an inline write drained, then wrote outside the queue's lock | an inline write takes the queue's single-writer slot; what a loop queues meanwhile waits, then goes to the pool | `test_an_inline_write_and_the_pool_never_write_one_journal_at_once_and_keep_the_order`: two writers at once, "queued" written before "held" |
+| S2 the durable mark could go back; the gate could be touched from another thread | an inline write posts its mark to the loop when a loop runs elsewhere; `HostedDocument` keeps the highest mark | `test_the_durable_mark_is_heard_on_the_loops_thread_and_never_goes_back`: the listener ran on the inline thread |
+| S3 a request between a failed sync and `Hub._lose` was "internal server error" | answered `not_saved` | `test_a_request_handled_after_a_failed_sync_and_before_the_eviction_is_told_it_was_not_saved`: "request failed" was logged |
+| S4 a failed `send_text` left `task_done` uncalled, so hanging up waited for ever | the pump marks a frame done in a `finally`; the close waits for the queue or for the pump's end | `test_a_window_whose_socket_failed_while_sending_is_still_closed_with_its_code`: timed out |
+| S5 the bound refused at 64 records, not over them | `>`; D2014 and the changelog say "more than" | test 8 sends one record at the bound: it was refused |
+| S6 an edit of the ai through `_call` raised `NotSaved` up to its worker ("the ai failed on a question", with a traceback) | `_run` drops the rest of the plan and logs at info, as `_say` does | `test_the_ai_stops_its_plan_quietly_when_its_edit_cannot_be_saved`: `NotSaved` escaped `_run` (the test needs the *act* mode: in *propose* the ai never calls) |
+| A1 no "must not break" mark | `test_the_authors_answer_waits_for_the_sync` is marked `must_not_break("E3.15")` with the risk in a sentence; E3.15 is the story that covers PERF-02. The Gherkin scenario is about the failure, not the key risk, so it has no tag | was red before PERF-02 (test 2 above); against the merged kernel the old server no longer imports |
+| A2 | `NOT_SAVED_CLOSE` has its own doc comment, `closeMessage` its own again | – |
+| A3 | the `NotSaved` that `Hub._lose` expects is logged at info | – |
+| A4, A5 | `seal_record` remembers the numbers it gave; `write_synced` returns nothing, as `JournalSink` says | the journal tests |
+| A6 | `CLOSE_TRY_LATER` (1013); the too-slow client is closed at once by a path of its own | – |
+| A7 | release drains once (packing is its barrier); barriers call `JournalStore.drain()` | test 9, 10 |
+| A8, A9 | `_HeldFrame`, its request id typed; one helper builds every refusal, one puts every frame into text (`allow_nan=False`) | – |
+| A10 | `JOURNAL_THREADS`, `BOUND_RECORDS`, `BOUND_BYTES` have docstrings | – |
+
+**Left, and why.**
+
+- *A11, the plain store's write and cut-back repeat the journal writer's* (write, flush, `fsync`, where the file ends;
+  truncate, `fsync`). The only home both packages share is `claudia_file_writer`'s public, versioned API, for three
+  lines each, and the plain store is the demo's stand-in for the document file ("not the real thing"). Not worth an
+  API. *`SealedStore` inherits `JournalStore`'s handle, `_file` and `_durable_end` and uses none of them* (refused
+  bequest): splitting a base class out of `JournalStore` touches every use of both stores; it belongs with CODE-115 if
+  the owner wants that fixed.
+- *A12, said here:* when the hub's pool is already shut down (the server is stopping) a record queued by the loop is
+  written on the loop's own thread, synchronously, rather than lost or left waiting. `tests/e2e/disk/sitecustomize.py`
+  finds a journal by the name `/proc/self/fd/<fd>` links to, so the failing disk works on Linux only (said in the file).
+- *Pre-existing, not fixed (the coordinator's finding):* `Hub.stop` releases the documents before it stops the worker
+  pool, so a heavy formula call that finishes during the stop commits to a store that is closed. Proposed as CODE-116,
+  size 3.
+- PROC-75, CODE-115, UX-101 wait for the owner's decision.
