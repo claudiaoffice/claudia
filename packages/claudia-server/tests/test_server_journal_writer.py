@@ -513,3 +513,37 @@ def test_a_document_whose_only_edit_still_waits_for_its_sync_is_not_taken_for_em
 
     asyncio.run(scenario())
     assert (tmp_path / "docs" / "plan.claudia").exists()
+
+
+# --- 10. shutdown --------------------------------------------------------------------------------------------------------
+
+
+def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, monkeypatch):
+    real = os.fsync
+    thread_errors = []
+    monkeypatch.setattr(threading, "excepthook", thread_errors.append)
+
+    def slow(fd):
+        time.sleep(0.01)  # work: a disk that needs a moment, so that the stop finds records waiting
+        real(fd)
+
+    async def scenario():
+        loop_errors = []
+        asyncio.get_running_loop().set_exception_handler(lambda _loop, context: loop_errors.append(context))
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        documents = {name: await hub.open(name, create=True) for name in ("one", "two")}
+        monkeypatch.setattr(os, "fsync", slow)
+        for hosted in documents.values():
+            ann = Client(hosted, ANN)
+            for value in range(5):
+                ann.send("apply", insert(value))
+        expected = {name: seen(hosted.document) for name, hosted in documents.items()}
+        await hub.stop()
+        assert loop_errors == []
+        return expected
+
+    expected = asyncio.run(scenario())
+    assert not [t for t in threading.enumerate() if t.name.startswith("claudia-journal")]
+    assert thread_errors == [], "no callback reached a closed loop"
+    provider = FileProvider(tmp_path, ListModel)
+    assert {name: seen(provider.open(name)) for name in expected} == expected
