@@ -15,9 +15,9 @@ server has by then.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 
 from .commands import Batch, Command, CommandRegistry, core_commands
 
@@ -31,9 +31,15 @@ MAX_KEPT_FONT_BYTES = 8 * 1024 * 1024
 #: The most a document keeps of fonts, all files together.
 MAX_KEPT_FONTS_BYTES = 24 * 1024 * 1024
 
-#: What the server gives a document for the families it asks for: a pin for each family it has files for. The flag is
-#: :attr:`FontPins.keep_server`: whether the document keeps the server's files of them as well (D1053).
-FontPinner = Callable[[tuple[str, ...], bool], tuple["FontPin", ...]]
+
+class FontPinner(Protocol):
+    """What the server gives a document for the families it asks for: a pin for each family it has files for."""
+
+    def pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
+        """The pins of ``families``: the document's own files where it keeps them, else the server's."""
+
+    def kept_pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
+        """The same, the document keeping the server's files too (:attr:`FontPins.keep_server`, D1053)."""
 
 
 @dataclass(frozen=True)
@@ -302,5 +308,5 @@ def pins_wanted(model: DocumentModel, pinner: FontPinner) -> PinFonts | None:
     unpinned = tuple(need.family for need in model.requirements().fonts if need.family not in pins)
     if not unpinned:
         return None
-    found = pinner(unpinned, pins.keep_server)
+    found = pinner.kept_pins_for(unpinned) if pins.keep_server else pinner.pins_for(unpinned)
     return PinFonts(found) if found else None

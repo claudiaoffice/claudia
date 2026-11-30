@@ -829,7 +829,15 @@
   ]
  },
  "FontPinner": {
-  "function": "(*args, **kwargs)"
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "kept_pins_for": "(self, families: 'tuple[str, ...]') -> 'tuple[FontPin, ...]'",
+   "pins_for": "(self, families: 'tuple[str, ...]') -> 'tuple[FontPin, ...]'"
+  },
+  "properties": []
  },
  "FontPins": {
   "class": [

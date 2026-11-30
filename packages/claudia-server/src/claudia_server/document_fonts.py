@@ -146,7 +146,7 @@ class DocumentFonts:
 
     def attach(self, document: Document) -> None:
         """Let the steps of ``document`` pin the families they first ask for (D1043)."""
-        document.font_pinner = self.pins_for
+        document.font_pinner = self
 
     # -- what is where ------------------------------------------------------------------------------------------
     def _kept_files(self) -> list[FontFile]:
@@ -194,9 +194,19 @@ class DocumentFonts:
         return (font.sha256 in self._kept() or font.redistributable) and not self._stays_here(font.sha256)
 
     # -- pins -----------------------------------------------------------------------------------------------------
-    def pins_for(self, families: tuple[str, ...], keep_server: bool = False) -> tuple[FontPin, ...]:
+    def pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
         """A pin for each family that has files here: the document's own when it keeps the family, else the
-        server's, which the document keeps too when ``keep_server`` (D1053)."""
+        server's (:class:`~claudia_core.FontPinner`)."""
+        return self._pins(families, lambda family, files: _pinned(family, files, kept=False))
+
+    def kept_pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
+        """:meth:`pins_for`, the document keeping the server's files too ("Also keep the fonts this server has",
+        D1053)."""
+        return self._pins(families, self._keeping)
+
+    def _pins(
+        self, families: tuple[str, ...], server_pin: Callable[[str, tuple[FontFile, ...]], FontPin]
+    ) -> tuple[FontPin, ...]:
         pins = []
         for family in families:
             kept = self._kept_of(family)
@@ -205,9 +215,7 @@ class DocumentFonts:
                 continue
             server = self._server_of(family)
             if server.files:
-                pins.append(
-                    self._keeping(family, server.files) if keep_server else _pinned(family, server.files, kept=False)
-                )
+                pins.append(server_pin(family, server.files))
         return tuple(pins)
 
     def _keeping(self, family: str, files: tuple[FontFile, ...]) -> FontPin:
@@ -236,12 +244,10 @@ class DocumentFonts:
         kept = self._kept()
         return sum(f.path.stat().st_size for _, files in self._to_keep(model) for f in files if f.sha256 not in kept)
 
-    def keep_server_step(self, model: DocumentModel, on: bool) -> Command:
-        """The step that turns "Also keep the fonts this server has" on or off (D1053). Turning it on keeps the
-        server's files of the families asked for, and pins them kept, in the same step; turning it off keeps
-        nothing new."""
-        if not on:
-            return KeepServerFonts(False)
+    def keep_server_on_step(self, model: DocumentModel) -> Command:
+        """The step that turns "Also keep the fonts this server has" on (D1053): it keeps the server's files of the
+        families asked for, and pins them kept, in the same step. (Turning it off keeps nothing new:
+        ``KeepServerFonts(False)``.)"""
         pins = tuple(self._keeping(family, files) for family, files in self._to_keep(model))
         return WithFontPins((KeepServerFonts(True), PinFonts(pins))) if pins else KeepServerFonts(True)
 
@@ -251,7 +257,7 @@ class DocumentFonts:
         pin = pins.get(family)
         if pin is None or self._shown(family, pin).status != "other-version":
             raise Refusal("“{family}” is not shown in another version", family=family)
-        (here,) = self.pins_for((pin.family,), pins.keep_server)
+        (here,) = (self.kept_pins_for if pins.keep_server else self.pins_for)((pin.family,))
         return Batch((PinFonts((here,)),), f"{pin.family}: the version on this server is used")
 
     # -- what a family is shown with -------------------------------------------------------------------------------
@@ -318,15 +324,17 @@ class DocumentFonts:
         here = (font for font in fall_backs(book.get(style).css["font-family"]) if catalogue.fonts_of(font))
         return next(here, None)
 
-    def to_carry(self, document: Document, *, with_history: bool) -> frozenset[str]:
-        """The kept fonts a copy of ``document`` carries (D1044): those the styles ask for now and, for a copy with the
-        history, those its checkpoints asked for, so that going back to one shows it as it was. A font nobody asks for
-        any more is left out; the document on the server keeps it. A font that may only stay on this server never
-        leaves, whatever the document holds of it (D1059)."""
-        models = [document.model]
-        if with_history:
-            models += [document.materialize(checkpoint.marks) for checkpoint in document.checkpoints]
-        return frozenset().union(*(self._carried_hashes(model) for model in models))
+    def to_carry(self, document: Document) -> frozenset[str]:
+        """The kept fonts a copy of ``document`` without its history carries (D1044): those the styles ask for now. A
+        font nobody asks for any more is left out; the document on the server keeps it. A font that may only stay on
+        this server never leaves, whatever the document holds of it (D1059)."""
+        return frozenset(self._carried_hashes(document.model))
+
+    def to_carry_with_history(self, document: Document) -> frozenset[str]:
+        """:meth:`to_carry` for a copy with the history: also the fonts its checkpoints asked for, so that going back
+        to one shows it as it was."""
+        models = [document.materialize(checkpoint.marks) for checkpoint in document.checkpoints]
+        return self.to_carry(document).union(*(self._carried_hashes(model) for model in models))
 
     def _carried_hashes(self, model: DocumentModel) -> set[str]:
         """The kept fonts the styles of ``model`` ask for: the files of a kept pin, or the document's own of an unpinned
@@ -349,10 +357,10 @@ class DocumentFonts:
         """Whether one of ``files`` (the fonts a kept original carries) may only stay on this server (D1059)."""
         return any(self._stays_here(hashlib.sha256(data).hexdigest()) for data in files)
 
-    def files_to_carry(self, document: Document, *, with_history: bool) -> list[bytes]:
-        """The bytes of the kept fonts a copy carries (:meth:`to_carry`), for a copy that holds them itself."""
+    def files_of(self, hashes: Iterable[str]) -> list[bytes]:
+        """The bytes of the kept fonts with these hashes (:meth:`to_carry`), for a copy that holds them itself."""
         kept = self._kept()
-        return [kept[digest] for digest in sorted(self.to_carry(document, with_history=with_history)) if digest in kept]
+        return [kept[digest] for digest in sorted(hashes) if digest in kept]
 
     def to_embed(self, model: DocumentModel) -> list[EmbeddedFont]:
         """The kept fonts an ODF or Word export of ``model`` carries (D1044, D1048): those its styles ask for whose
@@ -474,14 +482,17 @@ class DocumentFonts:
         self._let_go(chosen)
         return KeepFont(_pinned(family, self._kept_of(family).files, kept=True))
 
-    def to_server(
-        self, model: DocumentModel, family: str, hashes: Iterable[object] | None
+    def checked_to_server(
+        self, model: DocumentModel, family: str, hashes: Iterable[object]
     ) -> tuple[str, list[tuple[str, bytes]]]:
         """The family, as the document names it, and its files (name, bytes) to add to the server: the files Add font…
-        checked (``hashes``), or with ``None`` the files the document keeps of it (Add to server…, D1058)."""
-        if hashes is not None:
-            family = self._not_here(model, family)
-            return family, self._chosen(family, hashes, _MAY_GO_TO_SERVER)
+        checked (``hashes``, D1057)."""
+        family = self._not_here(model, family)
+        return family, self._chosen(family, hashes, _MAY_GO_TO_SERVER)
+
+    def kept_to_server(self, model: DocumentModel, family: str) -> tuple[str, list[tuple[str, bytes]]]:
+        """The family, as the document names it, and the files the document keeps of it (name, bytes) to add to the
+        server (Add to server…, D1058)."""
         pin = model.font_pins.get(family)
         if pin is None or self._shown(pin.family, pin).status != "kept":
             raise Refusal("“{family}” is not kept in this document", family=family)
@@ -656,7 +667,8 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         if ctx.document.model.font_pins.keep_server == on:
             revision = ctx.document.revision
             return {"revision": None if revision is None else revision.to_data()}
-        return _apply(ctx, _fonts(ctx).keep_server_step(ctx.document.model, on), base)
+        step = _fonts(ctx).keep_server_on_step(ctx.document.model) if on else KeepServerFonts(False)
+        return _apply(ctx, step, base)
 
     @table.method("check_font_file", "family:str name:str data:font", write=True)
     def check_font_file(ctx: Context, family: str, name: str, data: bytes) -> dict:
@@ -700,7 +712,10 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         if not server.strip():
             raise RequestError("bad_request", msg("server: the name of the server is missing"))
         fonts = _fonts(ctx)
-        family, given = fonts.to_server(ctx.document.model, family, files)
+        model = ctx.document.model
+        family, given = (
+            fonts.kept_to_server(model, family) if files is None else fonts.checked_to_server(model, family, files)
+        )
         try:
             adder.add(given, family=family, licence=licence, admin=signed_in)
         except AddRefused as exc:

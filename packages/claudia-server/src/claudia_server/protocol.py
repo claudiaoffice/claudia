@@ -1361,6 +1361,10 @@ def _export_claudia(ctx, include_history):
         history = history_payloads(ctx.document.log)
         chat = chat_payloads(ctx.reader.chat(ctx.document.chat))  # what she may read of it (SEC-24, D2008)
     fonts = ctx.document_fonts()
+    carried: list[bytes] = []
+    if fonts is not None:
+        hashes = fonts.to_carry_with_history(ctx.document) if include_history else fonts.to_carry(ctx.document)
+        carried = fonts.files_of(hashes)
     data = write_export(
         model.app,
         model.state_schema,
@@ -1369,7 +1373,7 @@ def _export_claudia(ctx, include_history):
         exported_at=_now_text(),
         history=history,
         chat=chat,
-        fonts=() if fonts is None else fonts.files_to_carry(ctx.document, with_history=include_history),
+        fonts=carried,
     )
     return {
         "format": "claudia-unencrypted",
@@ -1479,8 +1483,10 @@ def _download_claudia(ctx, password):
     if not isinstance(ctx.directory, SealedCopyDirectory):
         raise RequestError("unavailable", msg("this server does not keep documents as files you can download"))
     fonts = ctx.document_fonts()
-    with_history = ctx.account.role != "viewer"
-    carried = None if fonts is None else fonts.to_carry(ctx.document, with_history=with_history)
+    carried = None
+    if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
+        viewer = ctx.account.role == "viewer"
+        carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
     try:
         data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
     except ValueError as error:
