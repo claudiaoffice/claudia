@@ -49,6 +49,7 @@
  "core.InsertColumns": "person",
  "core.InsertRows": "person",
  "core.InsertText": "person",
+ "core.KeepServerFonts": "server",
  "core.MoveObject": "person",
  "core.PinFonts": "server",
  "core.RebaseStyle": "person",

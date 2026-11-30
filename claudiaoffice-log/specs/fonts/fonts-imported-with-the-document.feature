@@ -1,6 +1,6 @@
 # Fonts an imported file carries, and how they are written back (E3.13 slice j). ODF (odt, odp, ods) and docx first;
 # pptx and xlsx do not carry fonts in a form Claudia reads yet.
-@draft
+@io:packages/claudia-server/tests/test_server_embedded_fonts.py
 Feature: An imported document brings its fonts, and an export gives them back
 
   Background:

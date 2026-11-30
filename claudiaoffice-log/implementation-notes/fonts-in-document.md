@@ -159,3 +159,57 @@ should then be tried on it (Word's own GUID keys and part names). Word itself co
 family with the problem `subsetted` (D1049). Tests: `test_a_font_word_embedded_only_the_used_letters_of_says_so`
 (opc-io) and `test_a_font_word_carried_only_the_used_letters_of_is_not_kept_and_says_why` (server). Exports never
 write a subset: only kept fonts are embedded, and a subset is never kept.
+
+## Slice i: Format ▸ Style ▸ Fonts… and the notice on opening (D1051–D1055)
+
+**What.** Format ▸ Style ▸ Fonts… (Ctrl+Shift+F, every app and client, anyone who can open the document) shows one
+sentence first (how many fonts are not as written, the styles where pages may break differently, and that a same-width
+stand-in keeps the breaks), then a table: status in words and a sign, family, Used by (folded to two names, ▾ opens the
+full list in place; each name opens All Styles… with that style's editor), what the font is shown with and why it is
+not kept (`problem` in words, `subsetted` included), and for editors and owners Replace… (missing fonts), Use this
+version (other version), the checkbox "Also keep the fonts this server has" with its cost, and "Fonts on <server>…"
+(Server settings ▸ Fonts, the administrator's sign-in as today). The notice on opening, under the menu bar, names the
+missing fonts and those in another version, with Fonts… and Dismiss; it replaces `FontReportBanner`.
+
+**Where.** Core: `StyleBook.font_usage()` / `FontUse` (D1055; `font_families()` is now its keys),
+`plan_replace_font` (D1052, a named `Batch` of `ChangeStyle`), `KeepServerFonts` and `FontPins.keep_server` /
+`from_state` (D1053; `FontPinner` takes the flag), `stand_ins.css_name` and `fall_backs`. Server
+(`document_fonts.py`): rows get `used_by`, `stays_on_server`, and a missing font's `stand_in` (the font of its list it
+is drawn in); `fonts_in_document` answers `keep_server: {on, cost}`; new methods `replace_font`, `use_this_version`,
+`keep_server_fonts` (editors and owners). `font_report` is removed with its tests: no client called it. Web:
+`lib/fonts-in-document.ts` (words, sentence, buttons per person, notice rule, dismissal), `FontsDialog.vue`,
+`ReplaceFontDialog.vue`, `FontNotice.vue` (in `DocumentFrame.vue`), `format.fonts` in `menus/window-handlers.ts`,
+`state.fontsChanged` (counts `styles` and `font_pins` events: an open dialog asks again, so another person's change
+shows without a reload), `StylesDialog`'s `editFirst`. Menu: `manifest.py` (generated web, Neutralino and GTK menus),
+`claudia-menus.xlsx` row # 95.
+
+**Tests.** Seam 1: `packages/claudia-server/tests/test_server_fonts_dialog.py` (Used by, hidden and unused styles, the
+three apps, Replace… in one step and its undo, first family only, descendants follow, typed name, pin in the same step,
+refusals, Use this version, the checkbox: cost, on, later steps, off, This-server fonts, undo, state, viewers). Seam 4:
+`web/tests/fonts-in-document.test.ts`, `web/tests/slide-session.test.ts` (the session's calls). E2E (Chromium):
+`tests/e2e/specs/test_fonts_in_this_document.py` binds the feature (all @core, and the @extended viewer, all-as-written,
+typed name, quiet stand-in and dismissal scenarios); `test_fonts_kept_in_the_document.py` binds that feature (the
+checkbox scenario; the Add font… ones skip until slice k); scenarios checked by server tests carry `@unit:`/`@io:`.
+`@draft` is off fonts-in-this-document, fonts-on-screen, fonts-kept-in-the-document and
+fonts-imported-with-the-document (the last tagged `@io:` with the slice j test).
+
+**Assumptions** (listed for the owner):
+
+* The dismissal is kept in the browser (one key per server, document and person, like the AI mode of D262): on
+  another computer the person sees the notice again once.
+* "Purposes" in the sentence are the names of the styles that set the font ("Footer (Segoe UI, missing)").
+* Replace… is offered on missing fonts only, Use this version on other versions only (as the mock-up shows).
+* Turning the checkbox on keeps only fonts shown *as written* from the server; another version waits for Use this
+  version; a stand-in is never kept.
+* The Replace… list comes from `GET /api/fonts` (fonts that may go anywhere, and This-server fonts for the server's
+  own people) plus the document's kept fonts; "same widths" is said only of a stand-in's own family.
+* History lines are English, like every other history summary.
+* The E2E world: the report is imported from a generated .docx; the importer drops the file's own styles (CODE-111
+  in the report), so the step adds the Footer style through the document's connection; Liberation Serif is made
+  *another version* by an administrator adding a newer file after the import.
+
+**Not built / could not be run.** The versions in "2.1.5 here; written with 2.1.3" (a pin does not record a file's
+version; the row says "another file here than the one it was written with"): that @extended scenario stays unautomated.
+The MB of the always-kept fonts in the checkbox text. Add font… and Add to server… (slice k; room left in the row).
+Firefox (not installed here), the desktop clients' windows (no display), Ctrl+Shift+F / Cmd+Shift+F against Firefox,
+WebKitGTK, WebView2 and WKWebView shortcuts (not checked: see the questions).

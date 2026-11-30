@@ -551,7 +551,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         model.paragraph_names = dict(state.get("names", {}))  # schema 10 and earlier: no paragraph had a name
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
         model._last = dict(state.get("last", model._last))
-        model.font_pins = FontPins.from_data(state.get("font_pins", ()))  # none before D1042
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # with the objects in: the clients learn the labels with the document
         return model
 

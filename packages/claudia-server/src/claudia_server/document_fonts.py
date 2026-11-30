@@ -32,19 +32,29 @@ import base64
 import hashlib
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from claudia_core import (
     MAX_KEPT_FONT_BYTES,
     MAX_KEPT_FONTS_BYTES,
+    Batch,
+    Command,
     Document,
     DocumentModel,
     FontPin,
     FontPins,
+    FontUse,
+    KeepServerFonts,
+    PinFonts,
     PinnedFile,
+    Refusal,
+    StyleBook,
+    WithFontPins,
+    plan_replace_font,
 )
+from claudia_core.stand_ins import fall_backs
 from claudia_fonts import FontFile, FontProblem, embedding_rights, read_font_data
 from claudia_fonts.collection import CollectionRecord
 from claudia_opc_io import EmbeddedFont
@@ -98,6 +108,13 @@ def _file_view(font: FontFile | PinnedFile) -> dict:
     return {"sha256": font.sha256, "style": font.style, "weight": font.weight, "italic": font.italic}
 
 
+def _use_view(book: StyleBook, use: FontUse) -> dict:
+    """A style that uses a font, as Used by lists it: whether it sets the font, else the style it inherits it from."""
+    style = book.get(use.style)
+    parent = None if use.sets or style.based_on is None else book.get(style.based_on).name
+    return {"style": style.id, "name": style.name, "sets": use.sets, "based_on": parent}
+
+
 class DocumentFonts:
     """The server's fonts and a document's kept fonts, for one open document.
 
@@ -149,10 +166,20 @@ class DocumentFonts:
         catalogue = self._catalogue()
         return _Files(family, tuple(catalogue.fonts_of(family)) if catalogue is not None else ())
 
+    def _data(self, font: FontFile) -> bytes:
+        """The bytes of a file here: the document's own copy, else the server's."""
+        kept = self._kept()
+        return kept[font.sha256] if font.sha256 in kept else font.path.read_bytes()
+
+    def _may_go(self, font: FontFile) -> bool:
+        """Whether a file here may go wherever the document goes: one it keeps, or a server's that may go anywhere
+        (a font of a *This server* collection stays on this server, D1041)."""
+        return font.sha256 in self._kept() or font.redistributable
+
     # -- pins -----------------------------------------------------------------------------------------------------
-    def pins_for(self, families: tuple[str, ...]) -> tuple[FontPin, ...]:
+    def pins_for(self, families: tuple[str, ...], keep_server: bool = False) -> tuple[FontPin, ...]:
         """A pin for each family that has files here: the document's own when it keeps the family, else the
-        server's."""
+        server's, which the document keeps too when ``keep_server`` (D1053)."""
         pins = []
         for family in families:
             kept = self._kept_of(family)
@@ -161,8 +188,55 @@ class DocumentFonts:
                 continue
             server = self._server_of(family)
             if server.files:
-                pins.append(_pinned(family, server.files, kept=False))
+                pins.append(
+                    self._keeping(family, server.files) if keep_server else _pinned(family, server.files, kept=False)
+                )
         return tuple(pins)
+
+    def _keeping(self, family: str, files: tuple[FontFile, ...]) -> FontPin:
+        """``family`` pinned to ``files``, which the document keeps (:meth:`keep`) when all of them may go where it
+        goes; a pin not kept, which says why, when one is refused; a pin not kept for a font that stays on this
+        server."""
+        if not all(self._may_go(f) for f in files):
+            return _pinned(family, files, kept=False)
+        refused = next((p for p in self.keep([self._data(f) for f in files]) if p is not None), None)
+        return replace(_pinned(family, files, kept=refused is None), problem=refused or "")
+
+    def _to_keep(self, model: DocumentModel) -> list[tuple[str, tuple[FontFile, ...]]]:
+        """The families "Also keep the fonts this server has" keeps, with their files: those shown *as written* from
+        the server's files, as far as they may go where the document goes."""
+        pins = getattr(model, "font_pins", FontPins())
+        found = []
+        for need in model.requirements().fonts:
+            family = need.family
+            shown = self._shown(family, pins.get(family), self._kept_of(family), self._server_of(family))
+            if shown.status == "as-written" and all(self._may_go(f) for f in shown.files):
+                found.append((family, shown.files))
+        return found
+
+    def keep_server_cost(self, model: DocumentModel) -> int:
+        """How many bytes the document would keep in addition if "Also keep the fonts this server has" were on."""
+        kept = self._kept()
+        return sum(f.path.stat().st_size for _, files in self._to_keep(model) for f in files if f.sha256 not in kept)
+
+    def keep_server_step(self, model: DocumentModel, on: bool) -> Command:
+        """The step that turns "Also keep the fonts this server has" on or off (D1053). Turning it on keeps the
+        server's files of the families asked for, and pins them kept, in the same step; turning it off keeps
+        nothing new."""
+        if not on:
+            return KeepServerFonts(False)
+        pins = tuple(self._keeping(family, files) for family, files in self._to_keep(model))
+        return WithFontPins((KeepServerFonts(True), PinFonts(pins))) if pins else KeepServerFonts(True)
+
+    def use_this_version(self, model: DocumentModel, family: str) -> Command:
+        """Pin a family shown in *another version* to the files here (D1054): a step of its own."""
+        pins = getattr(model, "font_pins", FontPins())
+        pin = pins.get(family)
+        kept, server = self._kept_of(family), self._server_of(family)
+        if pin is None or self._shown(family, pin, kept, server).status != "other-version":
+            raise Refusal("“{family}” is not shown in another version", family=family)
+        (here,) = self.pins_for((pin.family,), pins.keep_server)
+        return Batch((PinFonts((here,)),), f"{pin.family}: the version on this server is used")
 
     # -- what a family is shown with -------------------------------------------------------------------------------
     def _shown(self, family: str, pin: FontPin | None, kept: _Files, server: _Files) -> _Shown:
@@ -199,9 +273,31 @@ class DocumentFonts:
         }
 
     def rows(self, model: DocumentModel) -> list[dict]:
-        """A row for every family the document's styles ask for, by name."""
+        """A row for every family the document's styles ask for, by name, with the styles that use it (``used_by``,
+        :meth:`~claudia_core.StyleBook.font_usage`), whether it stays on this server (``stays_on_server``: a font of a
+        *This server* collection, which the document never keeps, D1041) and, for a missing font, the font of its
+        style's list that it is drawn in (``stand_in``; its widths differ)."""
         pins = getattr(model, "font_pins", FontPins())
-        return [self.row(need.family, pins.get(need.family)) for need in model.requirements().fonts]
+        book: StyleBook = model.styles  # type: ignore[attr-defined]  # every app's model has styles
+        usage = book.font_usage()
+        rows = []
+        for need in model.requirements().fonts:
+            row = self.row(need.family, pins.get(need.family))
+            uses = usage.get(need.family, ())
+            row["used_by"] = [_use_view(book, use) for use in uses]
+            server = self._server_of(need.family).files
+            row["stays_on_server"] = bool(server) and not any(self._may_go(f) for f in server)
+            if row["status"] == "missing" and uses:
+                row["stand_in"] = self._fallback(book, next(use.style for use in uses if use.sets))
+            rows.append(row)
+        return rows
+
+    def _fallback(self, book: StyleBook, style: str) -> str | None:
+        """The font a missing font is drawn in: the next family of the style's list that is here, or the font its
+        generic family is shown with (D1045's stand-ins have the same widths; this one has not)."""
+        catalogue = self._catalogue()
+        here = (font for font in fall_backs(book.get(style).css["font-family"]) if catalogue.fonts_of(font))
+        return next(here, None)
 
     def to_carry(self, document: Document, *, with_history: bool) -> frozenset[str]:
         """The kept fonts a copy of ``document`` carries (D1044): those the styles ask for now and, for a copy with the
@@ -279,7 +375,7 @@ class DocumentFonts:
                 refused.setdefault(font.family, []).append((font, problem))
         if not refused:
             return state
-        pins = FontPins.from_data(state.get("font_pins", ()))
+        pins = FontPins.from_state(state)
         for family, files in refused.items():
             pinned = tuple(
                 PinnedFile(hashlib.sha256(f.data).hexdigest(), f.style, f.weight, f.italic) for f, _ in files
@@ -299,13 +395,11 @@ class DocumentFonts:
         if sha256 not in wanted:
             return None
         kept = {f.sha256: f for f in self._kept_files()}
-        if sha256 in kept:
-            return kept[sha256], self._kept()[sha256]
         catalogue = self._catalogue()
-        font = catalogue.by_hash(sha256) if catalogue is not None else None
+        font = kept.get(sha256) or (catalogue.by_hash(sha256) if catalogue is not None else None)
         if font is None:
             return None
-        data = font.path.read_bytes()
+        data = self._data(font)
         return (font, data) if hashlib.sha256(data).hexdigest() == sha256 else None
 
     @property
@@ -337,20 +431,53 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
 
     @table.method("fonts_in_document")
     def fonts_in_document(ctx: Context) -> dict:
-        """Every font the document's styles ask for and what it is shown with here: `{checked, fonts}`, `fonts` a list
-        of `{family, status, written_with, here, stand_in, shown_with, problem}`. `status` is `as-written` (the files it
-        was written with are here), `kept` (the document holds them itself), `other-version` (the family is here, other
-        files), `stand-in` (not here, `stand_in` has its widths) or `missing`. `written_with`, `here` and `shown_with`
-        (the files the windows draw the family with: its own, or its stand-in's) list files as `{sha256, style, weight,
-        italic}`. `problem` says why the document does not keep the font its imported file carried: `unreadable`,
-        `forbids-embedding`, `preview-and-print` (its maker allows only showing and printing), `subsetted` (the file
-        carried only the letters it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all); `null`
-        otherwise. `checked` is false for a server that cannot say what
-        it has (nothing is listed then). A read for anybody, a viewer too; it changes nothing."""
+        """Every font the document's styles ask for and what it is shown with here: `{checked, fonts, keep_server}`,
+        `fonts` a list of `{family, status, written_with, here, stand_in, shown_with, problem, used_by,
+        stays_on_server}`. `status` is `as-written` (the files it was written with are here), `kept` (the document
+        holds them itself), `other-version` (the family is here, other files), `stand-in` (not here, `stand_in` has its
+        widths) or `missing` (`stand_in` is then the font of the style's list it is drawn in, whose widths differ, or
+        `null`). `written_with`, `here` and `shown_with` (the files the windows draw the family with: its own, or its
+        stand-in's) list files as `{sha256, style, weight, italic}`. `problem` says why the document does not keep the
+        font its imported file carried, or the server's file it was asked to keep: `unreadable`, `forbids-embedding`,
+        `preview-and-print` (its maker allows only showing and printing), `subsetted` (the file carried only the letters
+        it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all); `null` otherwise. `used_by` lists
+        every style that resolves to the family, hidden ones too, as `{style, name, sets, based_on}`: `sets` when the
+        style names the font itself, else `based_on` names the style it inherits from. `stays_on_server` is true for a
+        font of a *This server* collection, which the document never keeps. `keep_server` is `{on, cost}`: whether the
+        document also keeps the fonts this server has, and how many bytes turning it on would add. `checked` is false
+        for a server that cannot say what it has (nothing is listed then). A read for anybody, a viewer too; it changes
+        nothing."""
         fonts = ctx.document_fonts()
         if fonts is None or not fonts.checked:
-            return {"checked": False, "fonts": []}
-        return {"checked": True, "fonts": fonts.rows(ctx.document.model)}
+            return {"checked": False, "fonts": [], "keep_server": {"on": False, "cost": 0}}
+        model = ctx.document.model
+        keep = {"on": getattr(model, "font_pins", FontPins()).keep_server, "cost": fonts.keep_server_cost(model)}
+        return {"checked": True, "fonts": fonts.rows(model), "keep_server": keep}
+
+    @table.method("replace_font", "family:str by:str base:revision?", write=True)
+    def replace_font(ctx: Context, family: str, by: str, base) -> dict:
+        """Replace… (D1052): every style that sets `family` asks for `by` instead; styles based on them follow. Only the
+        first family of a style's list changes. One step, undone as one, whose history line counts the styles
+        ("Segoe UI replaced by Inter in 1 style"); `by` may be a font that is not here. `command_error` when no style
+        sets `family`, or `by` is no font name."""
+        return _apply(ctx, plan_replace_font(_book(ctx), family, by), base)
+
+    @table.method("use_this_version", "family:str base:revision?", write=True)
+    def use_this_version(ctx: Context, family: str, base) -> dict:
+        """Use this version (D1054): pin a family shown in another version to the files here, as a step of its own.
+        `command_error` for a family that is not shown in another version."""
+        return _apply(ctx, _fonts(ctx).use_this_version(ctx.document.model, family), base)
+
+    @table.method("keep_server_fonts", "on:bool base:revision?", write=True)
+    def keep_server_fonts(ctx: Context, on: bool, base) -> dict:
+        """Also keep the fonts this server has (D1053), on or off: a step in the history, so it says who. Turning it on
+        keeps the server's files of the fonts shown as written in the document (never those of a *This server*
+        collection) and pins them kept, and keeps those of every font a later step first asks for; turning it off keeps
+        nothing new. Nothing happens when it is already so."""
+        if getattr(ctx.document.model, "font_pins", FontPins()).keep_server == on:
+            revision = ctx.document.revision
+            return {"revision": None if revision is None else revision.to_data()}
+        return _apply(ctx, _fonts(ctx).keep_server_step(ctx.document.model, on), base)
 
     @table.method("font_file", "sha256:str")
     def font_file(ctx: Context, sha256: str) -> dict:
@@ -373,3 +500,22 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
             "outlines": font.outlines,
             "data": base64.b64encode(data).decode("ascii"),
         }
+
+
+def _fonts(ctx: Context) -> DocumentFonts:
+    fonts = ctx.document_fonts()
+    if fonts is None or not fonts.checked:
+        raise RequestError("command_error", msg("this server cannot say which fonts it has"))
+    return fonts
+
+
+def _book(ctx: Context) -> StyleBook:
+    book = getattr(ctx.document.model, "styles", None)
+    if not isinstance(book, StyleBook):
+        raise RequestError("bad_request", msg("this document has no styles"))
+    return book
+
+
+def _apply(ctx: Context, command: Command, base) -> dict:
+    applied = ctx.document.execute(command, author=ctx.user, base=base)
+    return {"revision": applied.revision.to_data()}

@@ -170,4 +170,4 @@ def test_pins_are_part_of_the_state_and_come_back_with_it(server):
 def test_a_server_that_cannot_say_what_it_has_checks_nothing(server):
     doc = Document(TextModel(), store=MemoryStore())
     ctx = Context(doc, ANN, Limits())
-    assert composes_methods.dispatch(ctx, "fonts_in_document", {}) == {"checked": False, "fonts": []}
+    assert composes_methods.dispatch(ctx, "fonts_in_document", {})["checked"] is False

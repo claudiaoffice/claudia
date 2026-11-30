@@ -3,6 +3,17 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Removed
+- **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
+  `fonts_in_document` (E3.13 slice i, D1051).
+
+### Added
+- `replace_font`, `use_this_version` and `keep_server_fonts` in every app (E3.13 slice i, D1052–D1054);
+  `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
+  `keep_server` (D1053, D1055).
+
 ## [0.47.0] - 2026-11-28
 
 ### Changed

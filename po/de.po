@@ -21,6 +21,10 @@ msgstr "#SPILL! – das Ergebnis passt nicht hinein"
 msgid "#SQL! — the query did not run"
 msgstr "#SQL! – die Abfrage wurde nicht ausgeführt"
 
+#: web/app/components/FontsDialog.vue
+msgid "(+{size})"
+msgstr "(+{size})"
+
 #: web/app/lib/pivots.ts
 msgid "(All)"
 msgstr "(Alle)"
@@ -133,6 +137,10 @@ msgstr "1 bei einer positiven Zahl, -1 bei einer negativen, 0 bei 0."
 msgid "1 object"
 msgstr "1 Objekt"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "1 of {total} fonts is not as written: {said}."
+msgstr "1 von {total} Schriften ist nicht wie geschrieben: {said}."
+
 #: web/app/lib/audit.ts web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "1 page"
 msgstr "1 Seite"
@@ -156,6 +164,10 @@ msgstr "1 Folie auf {pages}"
 #: web/app/lib/style-deletion.ts
 msgid "1 style"
 msgstr "1 Format"
+
+#: web/app/components/FontsDialog.vue
+msgid "1 style."
+msgstr "1 Format."
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "1,000 a year for 10 years"
@@ -573,6 +585,10 @@ msgstr "Zugangsschlüssel"
 msgid "Act at once"
 msgstr "Sofort ausführen"
 
+#: web/app/components/FontsDialog.vue
+msgid "Actions"
+msgstr "Aktionen"
+
 #: web/app/components/AdminAccessDocuments.vue
 msgid "Add"
 msgstr "Hinzufügen"
@@ -757,6 +773,10 @@ msgstr "Alle Folien"
 msgid "All {n}"
 msgstr "Alle {n}"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "All {n} fonts are as written."
+msgstr "Alle {n} Schriften sind wie geschrieben."
+
 #: web/app/components/AiConsentDialog.vue
 msgid "Allow Claude to answer @ai in this document"
 msgstr "Claude darf @ai in diesem Dokument beantworten"
@@ -768,6 +788,10 @@ msgstr "Erlaubt von {who}, {time} · für Claude (Anthropic)"
 #: web/app/components/DetailsFields.vue
 msgid "Already used on {place}"
 msgstr "Schon verwendet auf {place}"
+
+#: web/app/components/FontsDialog.vue
+msgid "Also keep the fonts this server has"
+msgstr "Auch die Schriften dieses Servers mitführen"
 
 #: web/app/lib/shortcuts.ts
 msgid "Alt"
@@ -917,6 +941,10 @@ msgstr "Pfeiltasten"
 msgid "Arrows, Tab, Enter"
 msgstr "Pfeiltasten, Tab, Eingabe"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "As written"
+msgstr "Wie geschrieben"
+
 #: web/app/lib/heading-level.ts
 msgid "As “{name}”: {level}"
 msgstr "Wie „{name}“: {level}"
@@ -932,10 +960,6 @@ msgstr "Aufsteigend"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Ask ai…"
 msgstr "KI fragen…"
-
-#: web/app/components/FontReportBanner.vue
-msgid "Ask an administrator to add it."
-msgstr "Bitte eine Administratorin oder einen Administrator, sie hinzuzufügen."
 
 #: web/app/components/RedactionDialog.vue
 msgid "Ask an owner"
@@ -1165,7 +1189,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1257,9 +1281,17 @@ msgstr "Ihr Passwort ändern"
 msgid "Change {user} to “only look”?"
 msgstr "{user} auf „nur ansehen“ ändern?"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Changes 1 style ({styles}). One step in the history; undo brings {font} back."
+msgstr "Ändert 1 Format ({styles}). Ein Schritt im Verlauf; Rückgängig bringt {font} zurück."
+
 #: web/app/components/PresentShow.vue
 msgid "Changes since you started: {n}"
 msgstr "Änderungen seit dem Start: {n}"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
+msgstr "Ändert {n} Formate ({styles}). Ein Schritt im Verlauf; Rückgängig bringt {font} zurück."
 
 #: web/app/components/PivotPanel.vue
 msgid "Change…"
@@ -1409,7 +1441,7 @@ msgstr "Klicke etwas im Dokument an, um einen Verweis darauf zu schreiben."
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "Klicken Sie {what} im Dokument an, um sie auszuwählen · {n} ausgewählt"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "Schließen"
 
@@ -1901,7 +1933,7 @@ msgstr "Abmessungen"
 msgid "Discrete (values and weights)"
 msgstr "Diskret (Werte und Gewichte)"
 
-#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/SuggestionPopover.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/FontNotice.vue web/app/components/SuggestionPopover.vue
 msgid "Dismiss"
 msgstr "Verwerfen"
 
@@ -2209,7 +2241,7 @@ msgstr "F6 / Umschalt + F6"
 msgid "Families"
 msgstr "Familien"
 
-#: web/app/components/AdminFonts.vue
+#: web/app/components/AdminFonts.vue web/app/components/FontsDialog.vue
 msgid "Family"
 msgstr "Familie"
 
@@ -2413,6 +2445,26 @@ msgstr "Schriften"
 msgid "Fonts added. Documents laid out from now on use them, and so do LaTeX formulas."
 msgstr "Schriften hinzugefügt. Dokumente, die ab jetzt gesetzt werden, nutzen sie, und LaTeX-Formeln ebenso."
 
+#: web/app/components/FontsDialog.vue
+msgid "Fonts in this document"
+msgstr "Schriften in diesem Dokument"
+
+#: web/app/components/FontsDialog.vue
+msgid "Fonts on {server}…"
+msgstr "Schriften auf {server}…"
+
+#: web/app/components/FontsDialog.vue
+msgid "Fonts this server lacks are always kept."
+msgstr "Schriften, die dieser Server nicht hat, werden immer mitgeführt."
+
+#: web/app/components/FontsDialog.vue
+msgid "Fonts this server lacks are always kept: {fonts}."
+msgstr "Schriften, die dieser Server nicht hat, werden immer mitgeführt: {fonts}."
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/FontNotice.vue
+msgid "Fonts…"
+msgstr "Schriften…"
+
 #: web/app/components/NamesDialog.vue
 msgid "For"
 msgstr "Für"
@@ -2500,10 +2552,6 @@ msgstr "Abstand…"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Generate…"
 msgstr "Erzeugen…"
-
-#: web/app/components/FontReportBanner.vue
-msgid "Get"
-msgstr "Holen"
 
 #: web/app/components/OpenDialog.vue
 msgid "Get back in"
@@ -2913,6 +2961,10 @@ msgstr "Im Textfluss: Die Tabelle steht nach ihrem Absatz und wird zwischen den 
 msgid "In the server's log where it started, or in admin/setup-code in its state folder. A restart of the server makes a new code."
 msgstr "Im Protokoll des Servers, wo er gestartet wurde, oder in admin/setup-code in seinem Zustandsordner. Ein Neustart des Servers erzeugt einen neuen Code."
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "In this document"
+msgstr "In diesem Dokument"
+
 #: web/app/components/PaletteDialog.vue
 msgid "In this document now:"
 msgstr "Jetzt in diesem Dokument:"
@@ -3109,6 +3161,10 @@ msgstr "Diesen Server vorerst lokal halten"
 msgid "Keep {what} in the redaction"
 msgstr "{what} mit schwärzen"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "Kept"
+msgstr "Mitgeführt"
+
 #: web/app/components/SearchPanel.vue
 msgid "Kept as"
 msgstr "Behalten als"
@@ -3136,6 +3192,10 @@ msgstr "LaTeX"
 #: web/app/components/SlideWorkspace.vue web/app/lib/object-style-host.ts
 msgid "Label"
 msgstr "Beschriftung"
+
+#: web/app/components/FontsDialog.vue
+msgid "Laid out with"
+msgstr "Gesetzt mit"
 
 #: web/app/components/PrintPreview.vue
 msgid "Landscape"
@@ -3304,6 +3364,10 @@ msgstr "Das Dokument schrittweise so ansehen, wie es war (das Mausrad über dem 
 #: web/app/components/SearchPanel.vue
 msgid "Look in"
 msgstr "Suchen in"
+
+#: web/app/components/FontsDialog.vue
+msgid "Looking at the fonts…"
+msgstr "Die Schriften werden angesehen…"
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "Looking up what deleting it does…"
@@ -3480,6 +3544,10 @@ msgstr "Meine und die Sammlungen werden in diesem Browser aufbewahrt."
 #: web/app/components/OpenDialog.vue
 msgid "Mine · opened before"
 msgstr "Meine · zuvor geöffnet"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "Missing"
+msgstr "Fehlt"
 
 #: web/app/lib/palette.ts
 msgid "Mist"
@@ -3776,6 +3844,10 @@ msgstr "Kein Shell-Zugriff, kein Netzwerk, keine Dateien außerhalb der Aufgabe 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "No style gives a heading level here."
 msgstr "Hier gibt keine Formatvorlage eine Überschriftenebene."
+
+#: packages/claudia-core/src/claudia_core/styles.py
+msgid "No style sets the font “{family}”"
+msgstr "Kein Format legt die Schrift „{family}“ fest"
 
 #: web/app/components/PresentShow.vue
 msgid "No time planned"
@@ -4093,6 +4165,10 @@ msgstr "Auf diesem Blatt bei"
 msgid "On this slide"
 msgstr "Auf dieser Folie"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "On {server}"
+msgstr "Auf {server}"
+
 #: web/app/lib/search.ts
 msgid "One match"
 msgstr "Ein Treffer"
@@ -4312,6 +4388,10 @@ msgstr "Weitere Argumente werden an GTK weitergereicht."
 #: web/app/components/ShortcutsDialog.vue
 msgid "Other keys"
 msgstr "Weitere Tasten"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "Other version"
+msgstr "Andere Version"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Outcomes of This Cell…"
@@ -5073,7 +5153,7 @@ msgstr "Umbenennen …"
 msgid "Renewing the keys…"
 msgstr "Die Schlüssel werden erneuert …"
 
-#: web/app/components/AdminAi.vue web/app/lib/shortcuts.ts
+#: web/app/components/AdminAi.vue web/app/components/ReplaceFontDialog.vue web/app/lib/shortcuts.ts
 msgid "Replace"
 msgstr "Ersetzen"
 
@@ -5096,6 +5176,10 @@ msgstr "Ersetzen durch"
 #: web/app/components/SearchPanel.vue
 msgid "Replace with…"
 msgstr "Ersetzen durch…"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Replace {font} with…"
+msgstr "{font} ersetzen durch…"
 
 #: web/app/components/SearchPanel.vue
 msgid "Replace {where}"
@@ -5132,6 +5216,14 @@ msgstr "Ersetzt alten Text durch neuen Text (alle Vorkommen oder nur das n-te)."
 #: web/app/lib/admin-fonts.ts
 msgid "Replaces {family} {style} from {collection}, for every document on this server."
 msgstr "Ersetzt {family} {style} aus {collection}, für jedes Dokument auf diesem Server."
+
+#: web/app/components/FontsDialog.vue
+msgid "Replace…"
+msgstr "Ersetzen…"
+
+#: web/app/components/FontsDialog.vue
+msgid "Replace… would change {styles}; the rest follow."
+msgstr "Ersetzen… würde {styles} ändern; die übrigen folgen."
 
 #: web/app/components/SidePanel.vue
 msgid "Replay"
@@ -5436,6 +5528,10 @@ msgstr "Überschriften, Einträge und benannte Dinge suchen"
 #: web/app/components/HelpPanel.vue
 msgid "Search help…"
 msgstr "Hilfe durchsuchen…"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Search, or type a name that is not here"
+msgstr "Suchen, oder einen Namen eingeben, den es hier nicht gibt"
 
 #: web/app/components/SearchPanel.vue
 msgid "Searching…"
@@ -5885,6 +5981,10 @@ msgstr "Zelle teilen"
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr "Teilt einen Text an den Spaltentrennzeichen in Spalten und an den Zeilentrennzeichen in Zeilen (jeweils auch mehrere in einem Bereich). ignore_empty TRUE lässt leere Stücke weg, match_mode 1 ignoriert die Groß-/Kleinschreibung; kürzere Zeilen werden mit pad_with (#N/A) aufgefüllt."
 
+#: web/app/lib/fonts-in-document.ts
+msgid "Stand-in"
+msgstr "Ersatz"
+
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
 msgstr "Ersatz {n}"
@@ -5920,6 +6020,10 @@ msgstr "Neu beginnen"
 #: clients/linux/src/claudia_shell_gtk/window.py
 msgid "Starting {app}…"
 msgstr "{app} wird gestartet…"
+
+#: web/app/components/FontsDialog.vue
+msgid "Status"
+msgstr "Status"
 
 #: web/app/components/SidePanel.vue
 msgid "Step {at} of {total}"
@@ -6588,6 +6692,14 @@ msgstr "Die Schrift hat keinen Familiennamen."
 #: web/app/components/AdminFonts.vue
 msgid "The fonts every document on this server is laid out, shown and printed with."
 msgstr "Die Schriften, mit denen jedes Dokument auf diesem Server gesetzt, angezeigt und gedruckt wird."
+
+#: web/app/components/FontsDialog.vue
+msgid "The fonts the styles of this document ask for"
+msgstr "Die Schriften, die die Formate dieses Dokuments verlangen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "The fonts the styles of this document ask for, and whether it looks as it was written"
+msgstr "Die Schriften, die die Formate dieses Dokuments verlangen, und ob es aussieht, wie es geschrieben wurde"
 
 #: web/app/lib/export-losses.ts
 msgid "The format cannot hold all of what these charts show or how they are turned."
@@ -7281,6 +7393,10 @@ msgstr "Das Format „{name}“ wird verwendet und kann nicht zurückgenommen we
 msgid "The style “{name}” uses the colour role(s) {names}, which this palette has not"
 msgstr "Das Format „{name}“ verwendet die Farbrolle(n) {names}, die diese Palette nicht hat"
 
+#: web/app/components/FontsDialog.vue
+msgid "The styles that use {font}"
+msgstr "Die Formate, die {font} verwenden"
+
 #: web/app/lib/base-session.ts
 msgid "The suggestion to go to {label} was declined."
 msgstr "Der Vorschlag, zu {label} zu wechseln, wurde abgelehnt."
@@ -7729,13 +7845,9 @@ msgstr "Dieses Dokument hat noch kein Blatt."
 msgid "This document is on this server already, as “{id}”. It cannot be added a second time."
 msgstr "Dieses Dokument ist auf diesem Server bereits vorhanden, als „{id}“. Es kann nicht ein zweites Mal hinzugefügt werden."
 
-#: web/app/lib/font-report.ts
-msgid "This document uses a font this server does not have: {list}. It is shown in a stand-in."
-msgstr "Dieses Dokument verwendet eine Schrift, die dieser Server nicht hat: {list}. Sie wird in einer Ersatzschrift angezeigt."
-
-#: web/app/lib/font-report.ts
-msgid "This document uses fonts this server does not have: {list}. They are shown in stand-ins."
-msgstr "Dieses Dokument verwendet Schriften, die dieser Server nicht hat: {list}. Sie werden in Ersatzschriften angezeigt."
+#: web/app/lib/fonts-in-document.ts
+msgid "This document may break differently: {fonts}."
+msgstr "Dieses Dokument kann anders umbrechen: {fonts}."
 
 #: web/app/lib/base-session.ts
 msgid "This document was deleted by its owner."
@@ -7869,6 +7981,10 @@ msgstr "Dieser Abschnitt"
 msgid "This server"
 msgstr "Dieser Server"
 
+#: web/app/components/FontsDialog.vue
+msgid "This server cannot say which fonts it has."
+msgstr "Dieser Server kann nicht sagen, welche Schriften er hat."
+
 #: web/app/components/AiConsentDialog.vue
 msgid "This server does not keep the owner’s choice about Claude."
 msgstr "Dieser Server speichert die Entscheidung der Eigentümerin oder des Eigentümers zu Claude nicht."
@@ -7940,6 +8056,10 @@ msgstr "Diese Arbeitsmappe hat noch keine Tabelle und kein Abfrageergebnis: Mark
 #: web/app/components/RedactionDialog.vue
 msgid "This would also blank work by {names}"
 msgstr "Das würde auch Arbeit von {names} schwärzen"
+
+#: web/app/components/FontsDialog.vue
+msgid "Tick this so the document looks the same on any server. A font that may only stay on this server is never kept."
+msgstr "Ankreuzen, damit das Dokument auf jedem Server gleich aussieht. Eine Schrift, die nur auf diesem Server bleiben darf, wird nie mitgeführt."
 
 #: web/app/components/PresentShow.vue
 msgid "Time"
@@ -8121,6 +8241,10 @@ msgstr "Anderen Code verwenden"
 msgid "Use https:// — plain http is only allowed for this computer."
 msgstr "Verwenden Sie https:// – unverschlüsseltes http ist nur für diesen Computer erlaubt."
 
+#: web/app/components/FontsDialog.vue
+msgid "Use this version"
+msgstr "Diese Version verwenden"
+
 #: web/app/components/StyleColorPicker.vue
 msgid "Use {name} instead"
 msgstr "Stattdessen {name} verwenden"
@@ -8128,6 +8252,10 @@ msgstr "Stattdessen {name} verwenden"
 #: web/app/components/ResultNote.vue web/app/components/SqlEditor.vue
 msgid "Use {right}"
 msgstr "{right} verwenden"
+
+#: web/app/components/FontsDialog.vue
+msgid "Used by"
+msgstr "Verwendet von"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Used by {lists} lists and the styles {styles}. A change renumbers them for everybody, as one step in the history."
@@ -9081,6 +9209,10 @@ msgstr "Animationen"
 msgid "ann"
 msgstr "anna"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "another file here than the one it was written with"
+msgstr "hier eine andere Datei als die, mit der es geschrieben wurde"
+
 #: web/app/lib/ai-provider.ts
 msgid "answered by {name}"
 msgstr "beantwortet von {name}"
@@ -9140,6 +9272,10 @@ msgstr "Autorenfarben"
 #: web/app/lib/style-deletion.ts
 msgid "background"
 msgstr "Hintergrund"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "based on {style}"
+msgstr "basiert auf {style}"
 
 #: web/app/components/DocumentFrame.vue
 msgid "before the review"
@@ -9324,6 +9460,10 @@ msgstr "Inhalt und Verlauf"
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "copy, cut and paste, also from and to other programs"
 msgstr "kopieren, ausschneiden und einfügen, auch aus und in andere Programme"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "could not be read"
+msgstr "ließ sich nicht lesen"
 
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "count is from 1 to {limit} columns"
@@ -9561,6 +9701,10 @@ msgstr "Schrift {hash}… ist nicht im Katalog des Servers"
 msgid "footnotes"
 msgstr "Fußnoten"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "forbids being embedded"
+msgstr "verbietet das Einbetten"
+
 #: web/app/lib/export-losses.ts
 msgid "formatting"
 msgstr "Formatierung"
@@ -9745,6 +9889,14 @@ msgstr "gerade eben"
 msgid "keep and go down / keep and go right / cancel"
 msgstr "behalten und nach unten / behalten und nach rechts / abbrechen"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "kept · other widths"
+msgstr "mitgeführt · andere Breiten"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "kept · same widths"
+msgstr "mitgeführt · gleiche Breiten"
+
 #: web/app/components/SearchPanel.vue
 msgid "label"
 msgstr "Beschriftung"
@@ -9840,6 +9992,10 @@ msgstr "niedrig"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "max_documents must be a whole number of at least 1"
 msgstr "max_documents muss eine ganze Zahl von mindestens 1 sein"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "may only be shown and printed"
+msgstr "darf nur angezeigt und gedruckt werden"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "may_go must be anywhere or this-server"
@@ -10125,6 +10281,10 @@ msgstr "Notizen"
 msgid "notes are at most {limit} characters"
 msgstr "Notizen haben höchstens {limit} Zeichen"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "nothing here has its widths"
+msgstr "nichts hier hat ihre Breiten"
+
 #: web/app/lib/export-losses.ts
 msgid "number formats"
 msgstr "Zahlenformate"
@@ -10272,6 +10432,10 @@ msgstr "oder hier ablegen: TrueType, OpenType oder ein .zip davon"
 #: web/app/lib/style-deletion.ts
 msgid "other settings"
 msgstr "weitere Einstellungen"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "other widths"
+msgstr "andere Breiten"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "outcome_table: combine must be \"all\" or \"pair\""
@@ -10509,6 +10673,10 @@ msgstr "Zeilen: In dieser Version höchstens ein Zeilenfeld"
 msgid "ruby text"
 msgstr "Ruby-Text"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "same widths"
+msgstr "gleiche Breiten"
+
 #: web/app/lib/audit.ts
 msgid "saved a PDF"
 msgstr "ein PDF gespeichert"
@@ -10564,6 +10732,10 @@ msgstr "set_cells: input muss Text mit höchstens {limit} Zeichen sein"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "set_restore_policy: policy must be one of {policies}"
 msgstr "set_restore_policy: policy muss eines von {policies} sein"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "sets {font}"
+msgstr "legt {font} fest"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "several values for one input. The cell shows the first; everything that depends on the cell is calculated for each of them (see Tools > Alternatives). Typed as {value1, value2, ...}."
@@ -10841,6 +11013,10 @@ msgstr "Die Beschreibungen werden als Kommentare geschrieben, die die aufbewahrt
 msgid "the document has changed where this preview acts since it was made"
 msgstr "Das Dokument hat sich dort, wo diese Vorschau wirkt, seit ihrer Erstellung geändert"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "the document keeps 24 MB of fonts already"
+msgstr "das Dokument führt schon 24 MB Schriften mit"
+
 #: web/app/components/PrintPreview.vue
 msgid "the document's own"
 msgstr "das eigene des Dokuments"
@@ -10857,6 +11033,10 @@ msgstr "das Zellenende"
 msgid "the end of the text"
 msgstr "das Textende"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "the file carried only the letters it used, not the whole font"
+msgstr "die Datei enthielt nur die verwendeten Buchstaben, nicht die ganze Schrift"
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "the file is larger than {mb} MB"
 msgstr "Die Datei ist größer als {mb} MB"
@@ -10864,6 +11044,10 @@ msgstr "Die Datei ist größer als {mb} MB"
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the file is no longer here: choose it again"
 msgstr "die Datei ist nicht mehr da: bitte noch einmal auswählen"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the file kept in this document"
+msgstr "die in diesem Dokument mitgeführte Datei"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the first message must be hello with params"
@@ -11000,6 +11184,14 @@ msgstr "die Zeilennummer des Bezugs oder dieser Zelle."
 #: web/app/lib/names.ts
 msgid "the rows without the header"
 msgstr "die Zeilen ohne Kopfzeile"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the same file, from the server"
+msgstr "dieselbe Datei, vom Server"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the same file, from the server; it may only stay on this server"
+msgstr "dieselbe Datei, vom Server; sie darf nur auf diesem Server bleiben"
 
 #: packages/claudia-computes/src/claudia_computes/printing.py
 msgid "the scale is between {min_percent} % and {max_percent} %"
@@ -11213,7 +11405,7 @@ msgstr "Dieses Dokument hat keinen Namen „{source}“, aus dem ein Diagramm en
 msgid "this document has no palette"
 msgstr "Dieses Dokument hat keine Palette"
 
-#: packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/document_fonts.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no styles"
 msgstr "Dieses Dokument hat keine Stile"
 
@@ -11292,6 +11484,10 @@ msgstr "Dieser Server hat schon eine Administratorin oder einen Administrator; m
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server cannot keep the owner's consent, so Claude is not allowed"
 msgstr "Dieser Server kann die Zustimmung der Eigentümerin oder des Eigentümers nicht speichern, daher ist Claude nicht erlaubt"
+
+#: packages/claudia-server/src/claudia_server/document_fonts.py
+msgid "this server cannot say which fonts it has"
+msgstr "dieser Server kann nicht sagen, welche Schriften er hat"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not change roles"
@@ -11388,6 +11584,10 @@ msgstr "tobi"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "today's date as a day number (the time of day is left out)."
 msgstr "das heutige Datum als Tageszahl (die Uhrzeit wird weggelassen)."
+
+#: web/app/lib/fonts-in-document.ts
+msgid "too large to keep"
+msgstr "zu groß zum Mitführen"
 
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "too many files are waiting to be opened; try again in a few minutes"
@@ -11869,9 +12069,29 @@ msgstr "{first} oder {next}"
 msgid "{first}, then {next}"
 msgstr "{first}, dann {next}"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is another version"
+msgstr "{font} ist eine andere Version"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is drawn in {stand_in}, which has the same widths, so the lines break the same"
+msgstr "{font} wird in {stand_in} gezeichnet, das dieselben Breiten hat, also brechen die Zeilen gleich um"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is missing"
+msgstr "{font} fehlt"
+
 #: web/app/lib/admin-fonts.ts
 msgid "{font} is not used: the file forbids embedding (fsType {fsType}), so no PDF could carry it."
 msgstr "{font} wird nicht genutzt: Die Datei verbietet das Einbetten (fsType {fsType}), also könnte kein PDF sie enthalten."
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: same widths, same breaks"
+msgstr "{font}: gleiche Breiten, gleiche Umbrüche"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: widths differ"
+msgstr "{font}: andere Breiten"
 
 #: web/app/components/PaletteDialog.vue
 msgid "{foreground} on {background}"
@@ -11997,6 +12217,10 @@ msgstr "Höhe von {line}, in Pixeln"
 msgid "{line}'s width, in pixels"
 msgstr "Breite von {line}, in Pixeln"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{list} may break differently"
+msgstr "{list} können anders umbrechen"
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "{method} cannot be asked for a preview"
 msgstr "{method} kann nicht für eine Vorschau abgefragt werden"
@@ -12045,9 +12269,9 @@ msgstr "{method}: {why}"
 msgid "{names} ({count})"
 msgstr "{names} ({count})"
 
-#: web/app/lib/font-report.ts
-msgid "{names} and {n} more"
-msgstr "{names} und {n} weitere"
+#: web/app/lib/fonts-in-document.ts
+msgid "{names}, + {n}"
+msgstr "{names}, + {n}"
 
 #: web/app/lib/redaction.ts
 msgid "{names}: I redacted some of your work in the history of this document."
@@ -12137,6 +12361,10 @@ msgstr "{name}: {role}"
 msgid "{n} / {total}"
 msgstr "{n} / {total}"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{n} MB"
+msgstr "{n} MB"
+
 #: web/app/components/FollowPill.vue
 msgid "{n} calculation"
 msgstr "{n} Berechnung"
@@ -12205,6 +12433,10 @@ msgstr "{n} von {count}"
 msgid "{n} of {total}"
 msgstr "{n} von {total}"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{n} of {total} fonts are not as written: {said}."
+msgstr "{n} von {total} Schriften sind nicht wie geschrieben: {said}."
+
 #: web/app/components/PresentShow.vue
 msgid "{n} of {total} slides"
 msgstr "{n} von {total} Folien"
@@ -12236,6 +12468,10 @@ msgstr "{n} Stichproben"
 #: web/app/components/OutcomePopover.vue
 msgid "{n} samples were drawn, there are too many combinations to run all."
 msgstr "Es wurden {n} Stichproben gezogen, denn es gibt zu viele Kombinationen, um alle durchzurechnen."
+
+#: web/app/components/FontsDialog.vue
+msgid "{n} styles."
+msgstr "{n} Formate."
 
 #: web/app/components/SidePanel.vue
 msgid "{n} things to point at. Use the arrow keys, then Enter."
@@ -12316,6 +12552,18 @@ msgstr "{row}, {column}"
 #: web/app/lib/print/sheet.ts
 msgid "{sheets} and {slides}"
 msgstr "{sheets} und {slides}"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{shown}; not kept: {why}"
+msgstr "{shown}; nicht mitgeführt: {why}"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{styles} ({font}, another version)"
+msgstr "{styles} ({font}, andere Version)"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{styles} ({font}, missing)"
+msgstr "{styles} ({font}, fehlt)"
 
 #: web/app/lib/cell-styles.ts
 msgid "{style} — {place}"
@@ -12504,6 +12752,14 @@ msgstr "– eine Tabelle: {structured}, {sql}"
 #: web/app/components/NameDefinePopover.vue
 msgid "— other sheets can have a name of their own"
 msgstr "– andere Blätter können einen eigenen Namen haben"
+
+#: packages/claudia-core/src/claudia_core/styles.py
+msgid "“{family}” cannot be replaced by “{by}”"
+msgstr "„{family}“ kann nicht durch „{by}“ ersetzt werden"
+
+#: packages/claudia-server/src/claudia_server/document_fonts.py
+msgid "“{family}” is not shown in another version"
+msgstr "„{family}“ wird nicht in einer anderen Version gezeigt"
 
 #: packages/claudia-computes/src/claudia_computes/pivot.py
 msgid "“{field}” is in two places: a field is in rows, columns or filters, not in more"

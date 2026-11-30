@@ -209,7 +209,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.restore_objects(state["objects"], state)
         model.lists = ListBook.from_data(state.get("lists", ()))  # schema 12 and earlier: no lists
         model.schemes = SchemeBook.from_data(state.get("schemes"))  # schema 13 and earlier: the built-in ones
-        model.font_pins = FontPins.from_data(state.get("font_pins", ()))  # none before D1042
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # the clients learn the labels with the document
         return model
 

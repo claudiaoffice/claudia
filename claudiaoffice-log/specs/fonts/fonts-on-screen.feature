@@ -1,5 +1,4 @@
 # The editors draw with the document's fonts (E3.13 slice h; D905, D1041). One file for screen and print.
-@draft
 Feature: What I see on screen is laid out with the fonts the document was written with
 
   @core @firefox @app:composes

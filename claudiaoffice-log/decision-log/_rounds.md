@@ -526,3 +526,8 @@ one second of waiting, late fonts swap in once).
 Slice j (embedded fonts, import and export): D1048 (what a document may keep, the one door, imports keep what the
 server lacks, exports embed kept fonts), D1049 (a refused font is pinned with the reason), D1050 (the unencrypted
 export carries kept fonts, version 3).
+
+Slice i (Format ▸ Style ▸ Fonts… and the notice on opening): D1051 (the notice on opening replaces the banner of
+D1306 and supersedes D1320's Get; dismissed per person and document), D1052 (Replace… changes the first family of the
+styles that set the font, one step), D1053 ("Also keep the fonts this server has" is a step in the history), D1054
+(Use this version re-pins as a step), D1055 (Used by lists every style that resolves to a font, `StyleBook.font_usage`).
