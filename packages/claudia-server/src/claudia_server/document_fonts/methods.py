@@ -168,11 +168,10 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     def font_file(ctx: Context, sha256: str) -> dict:
         """A font file the document's windows draw with (D1045): one the document pins, or one a family it asks for is
         shown with here (`shown_with` of `fonts_in_document`), from the fonts it keeps or from the server's. Returns
-        `{sha256, family, style, weight, italic, axes, outlines, stays_on_server, data}`, `data` the file as base64,
-        `axes` its variation axes (`{tag, min, default, max}`), `outlines` `truetype` or `cff`, `stays_on_server` true
-        for a file of a *This server* collection: the windows draw with it, but print and PDF lay its family out with
-        another font, as no file that leaves may carry it (D1059). `not_found` for any other hash. A read for anybody, a
-        viewer too; it changes nothing."""
+        `{sha256, family, style, weight, italic, axes, outlines, data}`, `data` the file as base64, `axes` its variation
+        axes (`{tag, min, default, max}`), `outlines` `truetype` or `cff`. A file of a *This server* collection comes
+        too: the windows draw with it, and print and PDF carry the letters they use of it, as of every font on screen
+        (D1059). `not_found` for any other hash. A read for anybody, a viewer too; it changes nothing."""
         fonts = ctx.document_fonts()
         found = None
         if fonts is not None and _HASH.fullmatch(sha256):
@@ -184,7 +183,6 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
             "family": found.font.family,
             "axes": [axis.to_data() for axis in found.font.axes],
             "outlines": found.font.outlines,
-            "stays_on_server": found.stays_on_server,
             "data": base64.b64encode(found.data).decode("ascii"),
         }
 

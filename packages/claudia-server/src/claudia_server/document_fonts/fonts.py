@@ -30,12 +30,10 @@ from .words import MAY_BE_KEPT, FontStatus, Problem
 
 
 class FoundFile(NamedTuple):
-    """A file the document's windows draw with: what it is, its bytes, and whether it may only stay on this server
-    (it is drawn on screen, but never put into a PDF or any other file that leaves, D1059)."""
+    """A file the document's windows draw with: what it is, and its bytes."""
 
     font: FontFile
     data: bytes
-    stays_on_server: bool
 
 
 class DocumentFonts:
@@ -179,7 +177,7 @@ class DocumentFonts:
         data = here.data(font)
         if hashlib.sha256(data).hexdigest() != sha256:
             return None
-        return FoundFile(font, data, here.stays_here(sha256))
+        return FoundFile(font, data)
 
     # -- what leaves with a copy (D1044, D1059) ---------------------------------------------------------------------
     def to_carry(self, document: Document) -> frozenset[str]:

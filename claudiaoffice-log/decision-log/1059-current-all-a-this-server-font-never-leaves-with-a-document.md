@@ -25,3 +25,10 @@ document's file holds a copy of it. The people of a document get it only through
 
 What is on this server decides: a font whose collection is removed or opened to *Anyone* later is carried again by the
 rules of D1044 and D1048.
+
+**Print and PDF (owner, 2026-11-30).** A PDF embeds the letters it uses of every font the windows draw with, a
+*This server* font too, as Word, LibreOffice and Acrobat embed a subset of a font whose maker does not forbid
+embedding (the server takes no font that forbids it). What never leaves is the font *file*: no download, no Claudia
+export and no ODF or Word export carries it. Nobody can type with a PDF's letters, so a PDF carrying them is no copy
+of the font. The strict rule of the review (`2dcefe2`, the family laid out in a stand-in) is reverted.
+

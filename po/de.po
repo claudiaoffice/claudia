@@ -2182,8 +2182,8 @@ msgid "Esc lets go of this"
 msgstr "Esc blendet dies aus"
 
 #: web/app/components/AddFontDialog.vue
-msgid "Every document on this server can use it. Only this server’s people receive it; it never goes into an export. Needs the server administrator’s sign-in."
-msgstr "Jedes Dokument auf diesem Server kann sie verwenden. Nur die Menschen dieses Servers erhalten sie; sie geht nie in einen Export. Dafür braucht es die Anmeldung der Server-Administration."
+msgid "Every document on this server can use it. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. Needs the server administrator’s sign-in."
+msgstr "Jedes Dokument auf diesem Server kann sie verwenden. Nur die Menschen dieses Servers erhalten sie; ihre Datei verlässt den Server nie mit einem Download oder Export, und ein PDF enthält nur die Buchstaben, die es verwendet. Dafür braucht es die Anmeldung der Server-Administration."
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Every function and feature, to look up"
@@ -2210,8 +2210,8 @@ msgid "Everybody sees that you redacted something, how much and when, never what
 msgstr "Alle sehen, dass Sie etwas geschwärzt haben, wie viel und wann, aber nie, was es enthielt. Wie lang jedes Stück war, bleibt sichtbar."
 
 #: web/app/components/MoveFontDialog.vue
-msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it, and it never goes into an export. This document stops keeping it."
-msgstr "Alle, die {server} nutzen, finden sie unter Servereinstellungen ▸ Schriften. Nur die Menschen dieses Servers erhalten sie, und sie geht nie in einen Export. Dieses Dokument führt sie dann nicht mehr mit."
+msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. This document stops keeping it."
+msgstr "Alle, die {server} nutzen, finden sie unter Servereinstellungen ▸ Schriften. Nur die Menschen dieses Servers erhalten sie; ihre Datei verlässt den Server nie mit einem Download oder Export, und ein PDF enthält nur die Buchstaben, die es verwendet. Dieses Dokument führt sie dann nicht mehr mit."
 
 #: web/app/components/ImageImportDialog.vue
 msgid "Everyone who can open this document sees it."

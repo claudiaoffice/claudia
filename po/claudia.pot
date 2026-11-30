@@ -2182,7 +2182,7 @@ msgid "Esc lets go of this"
 msgstr ""
 
 #: web/app/components/AddFontDialog.vue
-msgid "Every document on this server can use it. Only this server’s people receive it; it never goes into an export. Needs the server administrator’s sign-in."
+msgid "Every document on this server can use it. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. Needs the server administrator’s sign-in."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2210,7 +2210,7 @@ msgid "Everybody sees that you redacted something, how much and when, never what
 msgstr ""
 
 #: web/app/components/MoveFontDialog.vue
-msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it, and it never goes into an export. This document stops keeping it."
+msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. This document stops keeping it."
 msgstr ""
 
 #: web/app/components/ImageImportDialog.vue

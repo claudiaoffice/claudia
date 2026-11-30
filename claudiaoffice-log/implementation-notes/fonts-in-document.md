@@ -301,11 +301,12 @@ A code review of the branch found the items below; each was fixed test-first whe
 
 **Behaviour.**
 
-* **Print and PDF and *This server* fonts — on hold (owner).** Commit `2dcefe2` makes the print catalogue hold only the
-  fonts that may go anywhere (`PrintAssets.load`), and `documentCatalogue` leave out a file `font_file` marks
-  `stays_on_server`, so such a family is laid out in its stand-in or the next font of its list; on screen it is drawn
-  with its own file (test: `web/tests/print-assets.test.ts`). The owner is deciding whether a PDF may embed a subset of
-  a font that allows embedding; until then nothing more changes here and D1059 is not amended.
+* **Print and PDF carry the letters of every font on screen** (owner, 2026-11-30, D1059's notes): the strict rule
+  of `2dcefe2` is reverted, `PrintAssets.load` lays out with every font the server lists to the page (also a *This
+  server* one), and `font_file` no longer says `stays_on_server`. The two dialog sentences say that the file never
+  leaves with a download or an export and that a PDF carries only the letters it uses. Test:
+  `web/tests/print-assets.test.ts` ("lays out with every font the server lists, also one that may only stay on it"),
+  red under the strict rule.
 * **Replace… lists the fonts of the document's server** (`serverFamilies(origin)` in `lib/fonts-in-document.ts`:
   `GET <origin>/api/fonts`, the way the Open dialog reaches another server; that server's CORS list must name the
   page's origin, as for the Open dialog). Test: `fonts-in-document.test.ts`.

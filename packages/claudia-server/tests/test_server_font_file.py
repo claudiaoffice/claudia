@@ -98,14 +98,6 @@ def test_a_file_this_server_keeps_for_its_own_people_reaches_them_through_the_do
     house = file_bytes(folder, "HouseSerif-Regular.ttf")
     answer = font_file(doc, fonts, digest(house), account=VERA)
     assert base64.b64decode(answer["data"]) == house
-    assert answer["stays_on_server"] is True, "a page may draw with it, but never print it into a PDF (D1059)"
-
-
-def test_a_file_that_may_go_anywhere_says_so(server, tmp_path):
-    doc, fonts = server.open(TextModel())
-    use(doc, fonts, "Fraunces")
-    regular = file_bytes(tmp_path / "shipped", "Fraunces-Regular.ttf")
-    assert font_file(doc, fonts, digest(regular))["stays_on_server"] is False
 
 
 def test_a_newer_file_of_a_pinned_family_comes_as_the_file_it_is_shown_with(server, tmp_path):
