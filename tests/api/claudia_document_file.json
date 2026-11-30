@@ -102,7 +102,7 @@
    "open": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> Self",
    "replace": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], generation: int) -> Self",
    "seal_record": "(self, part: claudia_document_file.slots.Part, payload: bytes) -> bytes",
-   "write_synced": "(self, frames: collections.abc.Sequence[bytes]) -> int"
+   "write_synced": "(self, frames: collections.abc.Sequence[bytes]) -> None"
   },
   "properties": [
    "generation"

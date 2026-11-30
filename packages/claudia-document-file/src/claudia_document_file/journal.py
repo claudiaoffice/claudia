@@ -20,6 +20,7 @@ who cuts records off the end of the file; that needs the head record of the pack
 import os
 import struct
 import zlib
+from collections import deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -137,6 +138,7 @@ class JournalWriter:
         self.seq = last_seq
         """The number of the last record sealed (0 for none)."""
         self._durable_seq = last_seq
+        self._unwritten: deque[int] = deque()  # the numbers of the records sealed and not written yet, in order
         self.durable_end = handle.tell()
         """Where the file ends after the last ``fsync`` that returned: everything before it is durable."""
 
@@ -201,18 +203,18 @@ class JournalWriter:
         sealed = seal(key, payload, _aad(self._doc_id, self._generation, part_byte, seq))
         body = bytes([part_byte]) + struct.pack(">Q", seq) + sealed
         self.seq = seq
+        self._unwritten.append(seq)
         return struct.pack(">I", len(body)) + body + struct.pack(">I", zlib.crc32(body))
 
-    def write_synced(self, frames: Sequence[bytes]) -> int:
-        """Write sealed records (from :meth:`seal_record`) and return only when they are on disk, with one ``fsync``
-        for all of them. Returns where the file ends now (:attr:`durable_end`)."""
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """Write the oldest sealed records not written yet (from :meth:`seal_record`, in the order they were sealed)
+        and return only when they are on disk, with one ``fsync`` for all of them; :attr:`durable_end` moves on."""
         self._handle.write(b"".join(frames))
         self._handle.flush()
         os.fsync(self._handle.fileno())  # the change did not happen unless it is on disk
         self.durable_end = self._handle.tell()
-        if frames:
-            self._durable_seq = struct.unpack(">Q", frames[-1][5:13])[0]
-        return self.durable_end
+        for _ in frames:
+            self._durable_seq = self._unwritten.popleft()
 
     def drop_unsynced(self) -> None:
         """A write failed: cut the file back to :attr:`durable_end` and number on from the last durable record.
@@ -222,6 +224,7 @@ class JournalWriter:
         self._handle.seek(self.durable_end)  # a new journal's handle is not in append mode (``create``)
         self._handle.flush()
         os.fsync(self._handle.fileno())
+        self._unwritten.clear()
         self.seq = self._durable_seq
 
     def close(self) -> None:
