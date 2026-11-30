@@ -18,10 +18,12 @@ from starlette.testclient import TestClient
 from test_server_app import Peer
 
 from claudia_core.testing import ListModel
+from claudia_document_file import KdfParams
 from claudia_server.app import create_app
 from claudia_server.auth import Account, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
+from claudia_server.sealed import SealedDocuments
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -228,3 +230,39 @@ def test_a_window_that_opens_while_an_edit_is_not_on_disk_is_welcomed_after_it(t
             latch.go.set()
             for peer in windows:
                 peer.close()
+
+
+# --- 6. a removed person is still told ---------------------------------------------------------------------------------
+
+CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
+OWNER, OWNER_PW = "Annabelle", "Correct-Horse-9"
+EDITOR, EDITOR_PW = "Bertram", "Battery-Staple-7"
+
+
+async def sealed_world(tmp_path, **options):
+    """A hub over a sealed store with one document, its owner and an editor."""
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP, **options)
+    store.add_user("plan", OWNER, OWNER_PW, "owner")
+    hub = Hub(store, directory=store)
+    hosted = await hub.open("plan", create=True)
+    store.add_user("plan", EDITOR, EDITOR_PW, "editor")
+    return store, hub, hosted
+
+
+def kinds(client, kind):
+    return [f for f in client.frames if f.get("event") == "ephemeral" and f["data"]["kind"] == kind]
+
+
+def test_a_person_removed_while_an_edit_waits_for_its_sync_is_still_told(tmp_path):
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path)
+        owner, editor = Client(hosted, Account(OWNER, "owner")), Client(hosted, Account(EDITOR, "editor"))
+        owner.send("apply", insert(5))
+        removal = owner.send("remove_person", {"name": EDITOR})
+        assert not kinds(editor, "person_removed"), "held: the edit before it is not reported durable yet"
+        assert editor.connection.removed
+        assert (await owner.answer(removal))["ok"]
+        assert kinds(editor, "person_removed"), "a held person_removed reaches the person it removed"
+        await hub.stop()
+
+    asyncio.run(scenario())
