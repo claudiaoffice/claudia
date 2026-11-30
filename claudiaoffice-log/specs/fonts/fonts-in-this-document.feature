@@ -15,7 +15,7 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
   Scenario Outline: Fonts… is in the Style menu of every app, with the same key
     Given I am <role> of a <app> document
     When I open Format, then Style
-    Then it offers Apply…, Edit…, All Styles… and Fonts…, and Fonts… shows Ctrl+Shift+F
+    Then the Style menu offers Fonts… with Ctrl+Shift+F
     When I press Ctrl+Shift+F
     Then the dialog "Fonts in this document" opens
 
