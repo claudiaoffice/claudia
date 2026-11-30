@@ -37,7 +37,7 @@ from .protocol import (
     core_methods,
     parse_request,
 )
-from .restore import Proposal, Resolution, RestoreCoordinator, RestoreError
+from .restore import Resolution, RestoreCoordinator, RestoreError, RestoreProposal
 from .sealed import SealedDocuments
 from .server_settings import (
     AiSettings,
@@ -104,7 +104,7 @@ __all__ = [
     "ModelEngine",
     "Module",
     "PoolBusy",
-    "Proposal",
+    "RestoreProposal",
     "RequestError",
     "Resolution",
     "RestoreCoordinator",

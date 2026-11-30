@@ -29,7 +29,7 @@ class RestoreError(Exception):
 
 
 @dataclass
-class Proposal:
+class RestoreProposal:
     """One open suggestion to restore a checkpoint or a step of the history, or switch to a branch."""
 
     id: int
@@ -101,13 +101,13 @@ class RestoreCoordinator:
         self._clock = clock
         self.timeout = timeout
         self.policy = "consensus"
-        self._proposal: Proposal | None = None
+        self._proposal: RestoreProposal | None = None
         self._next_id = 0
         self._left_on: dict[str, str] = {}  # user -> the branch they were on when their last window closed
         self._resolutions: dict[str, Resolution] = {}  # old branch name -> what happened to it
 
     @property
-    def open_proposal(self) -> Proposal | None:
+    def open_proposal(self) -> RestoreProposal | None:
         """The suggestion waiting for answers, or ``None``."""
         return self._proposal
 
@@ -122,7 +122,7 @@ class RestoreCoordinator:
         label: str,
         group: Iterable[str],
         revision: str | None = None,
-    ) -> tuple[Proposal | None, bool]:
+    ) -> tuple[RestoreProposal | None, bool]:
         """Open a suggestion, or carry it out at once if ``by`` is the only one who must agree.
 
         ``group`` is everybody else currently connected as an owner or editor; ``by`` is added to it (and counts as
@@ -137,7 +137,7 @@ class RestoreCoordinator:
             return None, True
         now = self._clock()
         self._next_id += 1
-        self._proposal = Proposal(
+        self._proposal = RestoreProposal(
             self._next_id,
             kind,
             by,
@@ -222,12 +222,12 @@ class RestoreCoordinator:
         self._resolutions[old_line] = resolution
 
     # ------------------------------------------------------------------ internals
-    def _require(self) -> Proposal:
+    def _require(self) -> RestoreProposal:
         if self._proposal is None:
             raise RestoreError("there is no open suggestion to answer")
         return self._proposal
 
-    def _resolve(self, p: Proposal, outcome: str) -> str:
+    def _resolve(self, p: RestoreProposal, outcome: str) -> str:
         self._proposal = None
         if outcome == "agreed":
             self._carry_out(_Record(p.kind, p.by, p.checkpoint, p.branch, p.label, sorted(p.agreed), p.revision))

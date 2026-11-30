@@ -27,9 +27,9 @@ D1308).
 
 .. autoclass:: claudia_core.WhatIf
    :members:
-.. autoclass:: claudia_core.Proposal
+.. autoclass:: claudia_core.WhatIfProposal
    :members:
-.. autoexception:: claudia_core.ProposalOutdated
+.. autoexception:: claudia_core.WhatIfProposalOutdated
 
 Names of things
 ---------------
