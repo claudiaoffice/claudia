@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (77)
+### Open (82)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -46,7 +46,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
-| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **new, open** (read) |  |  |
+| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
 | UX-68 | P2 | UX / computes | A sheet or a chart tab (after E6.31: a slide) cannot be deleted: nothing in the menus or the tab strip reaches `RemoveSheet` or `remove_chart` | **new, open** (read; size 2) | 2026-11-22 |  |
 | UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | open (scenario `@pending:UX-69`) | 2026-11-22 |  |
 | UX-71 | P2 | UX / computes | Text on a workbook's slide is drawn in the workbook's Body text (13 px), tiny on a 1600-unit slide | **needs decision** (measured; size 2) | 2026-11-22 |  |
@@ -58,6 +58,9 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
+| CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
+| CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
+| CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -110,6 +113,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
 | PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
+| CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **new, open** (measured) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
@@ -253,6 +257,39 @@ translated right, and the bottom bar's lone "word"/"words" are not even counted 
 `createTranslator` fed by the `.po` file's `msgid_plural` and `Plural-Forms` (`extract_i18n.py`, `po_to_json.py`), then
 the places moved to it. **Acceptance:** a unit test with a three-form language picks the right form for 1, 2 and 5;
 `git grep` finds no `=== 1 ? t(` in `web/app`.
+
+### CODE-115 · Composes print drops the shapes and pictures made in the editor · P2 · size 1 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium, server with its fonts): in a new text, a
+rectangle (Insert ▸ Shape) and a picture (Insert ▸ Image…), each in its own paragraph, show in the Flow and Page views;
+File ▸ Print… notes "An object cannot be printed: its outline is missing" and "…: its picture is missing", the shape is
+not printed and the picture is printed as an empty dashed box (`drawObject`, `layout/src/apps/objects.ts`). The same
+with nothing turned. **Read:** `TextSession.printExtras` (`web/app/lib/text-session.ts`) turns every failed or
+unexpected answer of `shapes` and `images` into an empty list (`.catch(() => [])`); which of the two comes back
+without the object's outline or picture was not traced. **Acceptance:** a text with a rectangle and a picture made in
+the editor prints both, with no note, in the preview and in the PDF.
+
+### CODE-116 · Composes print places floating objects elsewhere than the editor · P2 · size 2 · open
+**Measured** 2026-11-30, same run as CODE-115: a text box, a shape, a picture and a container inserted in paragraphs
+2 to 5 (wrap "above and below", the default for a new object) stand each above its own paragraph in the Flow and the
+Page view; in the preview and the PDF the words of paragraphs 2 to 5 run on without a gap, and one gap after the first
+paragraph holds what is drawn of them. The cause was not read (`standing` and the wrap passes of
+`layout/src/apps/composes.ts`). **Acceptance:** the four objects stand at the same place on the page in Page view, in
+the preview and in the PDF, within a tolerance of 2 pt.
+
+### CODE-117 · A container never prints in a text or on a sheet · P2 · size 2 · open
+**Measured** 2026-11-30, same run: a LaTeX container drawn on screen in composes and in computes is missing from the
+preview and the PDF, turned or not, and no note says so (in creates it prints). **Read:** `drawObject` leaves out a
+container without `image` on purpose (D390); creates passes the container's picture
+(`slideObjectsOf`, `pictureOf(containers[…])` in `web/app/lib/print/sheet-document.ts`), but the sheet's
+`picturesOf` passes only `pointer(o, 'image')`, which a container does not have; composes was not traced.
+**Acceptance:** a drawn container prints as its picture in all three apps; one that has no picture yet gets a note.
+
+### CODE-118 · Sheet print cuts a turned object at its unturned frame · P3 · size 3 · open
+**Measured** 2026-11-30, same run: a picture on a sheet turned by 30° prints with the corner that hangs below its
+unturned frame cut off flat, in the preview and in the PDF. **Read:** `layout/src/apps/computes.ts` tests whether an
+object reaches the printed part with its unturned `rect`, and the main part the objects are cut at does not take a
+turned object's bounding box into account. **Acceptance:** a picture turned by 30° and one turned by 90° print whole,
+and the page cuts and the print area count their bounding box (as composes' wrap does, D1226).
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -483,13 +520,17 @@ The table menu of the workbook has *Height / width…* and *Insert / delete ▸*
 for them. Not part of the object work (`notes/object-interaction-contract.md`, open point 2). **Acceptance.** A header
 click selects the row or column and opens the menu of the workbook; the entries do what computes' do.
 
-### UX-51 · The words go round the unturned frame of a turned object · P2 · new, open (read)
+### UX-51 · The words go round the unturned frame of a turned object · P2 · size 2 · open (measured 2026-11-30)
 D1226: in composes the wrap (D1061) of a turned object uses the box that holds the turned frame. Not built (D1228 says so:
 nothing was turned on screen before). Since patch 10 Format ▸ Rotate works in composes, so a turned picture or box lets
 words run into its corners, and Page view and print do the same. **Fix.** The layout takes the bounding box of
 the turned frame (`layout/`), the editor draws the same. **Acceptance.** Turn a wrapped picture by 45° and by 90°: no line
 of words enters the turned box in the editor, in Page view and in print, and the DOCX/ODT export writes the wrap of the box.
 An exact outline for the wrap is a later story (D1226).
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey): a text box and a square shape turned by 30° lie over the
+lines above and below them, a picture turned by 90° over the start of the next paragraph, the same in the Flow view,
+the Page view and the PDF: both take the unturned frame (`exclusionsOn` in `layout/src/apps/composes.ts`,
+`web/app/lib/wrap-flow.ts`).
 
 ### UX-52 · A dropped object snaps to a cell border in computes · P3 · needs decision
 The anchor of an object in computes is a cell (D1230): during the drag the frame follows the pointer, on release the object
