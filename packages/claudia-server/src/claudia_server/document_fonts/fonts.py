@@ -6,6 +6,7 @@ import hashlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from typing import NamedTuple
 
 from claudia_core import (
     Batch,
@@ -26,6 +27,15 @@ from . import adding, keeping
 from .here import Here, pinned
 from .rows import rows as font_rows
 from .words import MAY_BE_KEPT, FontStatus, Problem
+
+
+class FoundFile(NamedTuple):
+    """A file the document's windows draw with: what it is, its bytes, and whether it may only stay on this server
+    (it is drawn on screen, but never put into a PDF or any other file that leaves, D1059)."""
+
+    font: FontFile
+    data: bytes
+    stays_on_server: bool
 
 
 class DocumentFonts:
@@ -120,12 +130,15 @@ class DocumentFonts:
                 found.append((need.family, shown.files))
         return found
 
-    def keep_server_cost(self, model: DocumentModel) -> int:
-        """How many bytes the document would keep in addition if "Also keep the fonts this server has" were on."""
+    def keep_server(self, model: DocumentModel) -> dict:
+        """ "Also keep the fonts this server has", as Fonts… shows it: `{on, cost, kept}`, whether it is on, how many
+        bytes turning it on would add, and how many the document keeps of the fonts its styles ask for."""
         here = self._now()
-        return sum(
+        cost = sum(
             f.path.stat().st_size for _, files in self._to_keep(here, model) for f in files if f.sha256 not in here.kept
         )
+        kept = sum(len(here.kept[digest]) for digest in keeping.carried_hashes(here, model))
+        return {"on": model.font_pins.keep_server, "cost": cost, "kept": kept}
 
     def keep_server_on_step(self, model: DocumentModel) -> Command:
         """The step that turns "Also keep the fonts this server has" on (D1053): it keeps the server's files of the
@@ -149,9 +162,9 @@ class DocumentFonts:
         """The lines of Fonts…: one for every family the document's styles ask for (``rows.rows``)."""
         return font_rows(self._now(), model)
 
-    def font_file(self, model: DocumentModel, sha256: str) -> tuple[FontFile, bytes] | None:
-        """The file with hash ``sha256`` and its bytes, if ``model`` pins it or is shown with it here (D1045), and it is
-        here intact; ``None`` otherwise."""
+    def font_file(self, model: DocumentModel, sha256: str) -> FoundFile | None:
+        """The file with hash ``sha256``, its bytes and whether it may only stay on this server, if ``model`` pins it or
+        is shown with it here (D1045), and it is here intact; ``None`` otherwise."""
         here = self._now()
         pins = model.font_pins
         wanted = {h for pin in pins for h in pin.hashes}
@@ -164,7 +177,9 @@ class DocumentFonts:
         if font is None:
             return None
         data = here.data(font)
-        return (font, data) if hashlib.sha256(data).hexdigest() == sha256 else None
+        if hashlib.sha256(data).hexdigest() != sha256:
+            return None
+        return FoundFile(font, data, here.stays_here(sha256))
 
     # -- what leaves with a copy (D1044, D1059) ---------------------------------------------------------------------
     def to_carry(self, document: Document) -> frozenset[str]:

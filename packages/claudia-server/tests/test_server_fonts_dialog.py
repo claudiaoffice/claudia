@@ -195,7 +195,7 @@ def test_the_checkbox_is_off_and_says_what_keeping_would_cost(server, tmp_path):
     answer = call(doc, fonts, "fonts_in_document")
     studio = tmp_path / "studio"
     cost = sum((studio / name).stat().st_size for name in ("Fraunces-Regular.ttf", "Inter-Regular.ttf"))
-    assert answer["keep_server"] == {"on": False, "cost": cost}
+    assert answer["keep_server"] == {"on": False, "cost": cost, "kept": 0}
 
 
 def test_turning_it_on_keeps_the_servers_files_of_the_fonts_asked_for_and_says_who(server):
@@ -206,7 +206,9 @@ def test_turning_it_on_keeps_the_servers_files_of_the_fonts_asked_for_and_says_w
     assert doc.model.font_pins.get("Inter").kept is True
     last = call(doc, fonts, "log")[-1]
     assert (last["author"], last["summary"]) == ("ben", "turned on: also keep the fonts this server has")
-    assert call(doc, fonts, "fonts_in_document")["keep_server"] == {"on": True, "cost": 0}
+    kept = sum(len(data) for data in server.kept.values())
+    assert call(doc, fonts, "fonts_in_document")["keep_server"] == {"on": True, "cost": 0, "kept": kept}
+    assert row(doc, fonts, "Inter")["on_server"] is True, "kept, and this server has it too"
 
 
 def test_while_it_is_on_a_font_a_step_first_asks_for_is_kept_and_after_it_is_off_not(server):
@@ -256,3 +258,18 @@ def test_the_checkbox_is_part_of_the_state(server):
 def test_a_viewer_cannot_turn_it_on(server):
     doc, fonts = server.open(TextModel())
     assert refused(doc, fonts, "keep_server_fonts", {"on": True}, account=VERA) == "forbidden"
+
+
+# -- what the dialog says around the list ----------------------------------------------------------------------------
+def test_a_line_says_whether_this_server_has_the_family(server):
+    doc, fonts = server.open(TextModel())
+    use(doc, fonts, "Segoe UI", style="title")
+    assert row(doc, fonts, "Fraunces")["on_server"] is True
+    assert row(doc, fonts, "Segoe UI")["on_server"] is False
+
+
+def test_the_answer_says_how_much_a_document_may_keep_and_that_it_was_not_imported(server):
+    doc, fonts = server.open(TextModel())
+    answer = call(doc, fonts, "fonts_in_document")
+    assert answer["limits"] == {"font": 8 * 1024 * 1024, "document": 24 * 1024 * 1024}
+    assert answer["imported_from"] is None

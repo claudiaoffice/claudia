@@ -184,6 +184,18 @@ def test_the_fonts_a_file_carries_are_kept_in_the_document(client, tmp_path, fmt
         assert [e.command.kind for e in doc.log.path(doc.revision)] == ["core.Import"], "one history line"
 
 
+def test_fonts_in_document_names_the_file_it_was_imported_from_and_what_the_document_keeps(client, tmp_path):
+    """What Fonts… says above and below the list (fonts-3-fonts-in-this-document.svg): "imported from Letter.odt", a
+    kept font this server does not have, and the size of what the document keeps."""
+    serif = font(tmp_path)
+    with imported(client, made("odt", serif), "Letter.odt") as ws:
+        answer = request(ws, "fonts_in_document", None)["result"]
+        assert answer["imported_from"] == "Letter.odt"
+        line = next(r for r in answer["fonts"] if r["family"] == SERIF)
+        assert (line["status"], line["on_server"], line["came_with"]) == ("kept", False, "Letter.odt")
+        assert answer["keep_server"]["kept"] == len(serif)
+
+
 @pytest.mark.parametrize(
     ("app", "fmt", "model", "write"),
     [("creates", "odp", SlideModel, slides_to_odp), ("computes", "ods", WorkbookModel, workbook_to_ods)],

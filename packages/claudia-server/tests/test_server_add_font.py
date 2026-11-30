@@ -146,10 +146,19 @@ def test_a_file_of_another_family_names_its_family(studio):
     assert (line["family"], line["problem"]) == ("Arial", "other-family")
 
 
-def test_a_file_that_would_fill_the_document_says_so(studio, monkeypatch):
+def test_a_file_that_would_fill_the_document_says_so_and_that_it_may_still_go_to_the_server(studio, monkeypatch):
     monkeypatch.setattr("claudia_server.document_fonts.keeping.MAX_KEPT_FONTS_BYTES", 100)
     doc, fonts = asking_for_segoe(studio)
-    assert check(studio, doc, fonts, studio.font())["problem"] == "document-full"
+    line = check(studio, doc, fonts, studio.font())
+    assert (line["problem"], line["may_go_to"]) == ("document-full", ["server"])
+
+
+def test_the_check_says_where_each_file_may_go(studio):
+    """The dialog sends what the server says may go where; it keeps no rule of its own (D1057)."""
+    doc, fonts = asking_for_segoe(studio)
+    assert check(studio, doc, fonts, studio.font())["may_go_to"] == ["document", "server"]
+    assert check(studio, doc, fonts, studio.font("Arial"), "Arial.ttf")["may_go_to"] == []
+    assert check(studio, doc, fonts, studio.font(style="Light", fs_type=0x0004))["may_go_to"] == []
 
 
 def test_a_viewer_cannot_check_or_add_a_font(studio):

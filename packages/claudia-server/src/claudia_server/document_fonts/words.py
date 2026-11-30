@@ -35,3 +35,8 @@ class Problem(StrEnum):
 #: no more room for may still go to the server (D1057).
 MAY_BE_KEPT: frozenset[Problem | None] = frozenset({None})
 MAY_GO_TO_SERVER: frozenset[Problem | None] = frozenset({None, Problem.DOCUMENT_FULL})
+
+
+def may_go_to(problem: Problem | None) -> list[str]:
+    """Where a checked file may go, with what it has against it: ``document``, ``server``, both or neither."""
+    return [place for place, allowed in (("document", MAY_BE_KEPT), ("server", MAY_GO_TO_SERVER)) if problem in allowed]

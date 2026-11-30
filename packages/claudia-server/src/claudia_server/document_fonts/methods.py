@@ -7,7 +7,14 @@ import base64
 import re
 from typing import Any
 
-from claudia_core import Command, KeepServerFonts, StyleBook, plan_replace_font
+from claudia_core import (
+    MAX_KEPT_FONT_BYTES,
+    MAX_KEPT_FONTS_BYTES,
+    Command,
+    KeepServerFonts,
+    StyleBook,
+    plan_replace_font,
+)
 from claudia_fonts import AddRefused
 
 from ..i18n import message_of, msg
@@ -18,6 +25,8 @@ from .here import file_view
 from .rows import with_came_with
 
 _HASH = re.compile(r"[0-9a-f]{64}")
+#: What a document may keep, as ``fonts_in_document`` tells the windows (they say it in words, D1048).
+_LIMITS = {"font": MAX_KEPT_FONT_BYTES, "document": MAX_KEPT_FONTS_BYTES}
 
 
 def _font_bytes(value: Any, limits: Limits) -> bytes:
@@ -49,19 +58,33 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         `preview-and-print` (its maker allows only showing and printing), `subsetted` (the file carried only the letters
         it used), `too-large` (over 8 MB) or `document-full` (over 24 MB in all); `null` otherwise. `used_by` lists
         every style that resolves to the family, hidden ones too, as `{style, name, sets, based_on}`: `sets` when the
-        style names the font itself, else `based_on` names the style it inherits from. `stays_on_server` is true for a
-        font of a *This server* collection, which the document never keeps. `came_with` names the file the document was
-        imported from for a kept font that file carried, `null` otherwise. `keep_server` is `{on, cost}`: whether the
-        document also keeps the fonts this server has, and how many bytes turning it on would add. `checked` is false
+        style names the font itself, else `based_on` names the style it inherits from. `on_server` is true when this
+        server has the family; `stays_on_server` is true for a font of a *This server* collection, which the document
+        never keeps. `came_with` names the file the document was imported from for a kept font that file carried, `null`
+        otherwise. `keep_server` is `{on, cost, kept}`: whether the document also keeps the fonts this server has, how
+        many bytes turning it on would add, and how many bytes it keeps of the fonts its styles ask for.
+        `imported_from` names the file the document was imported from (`null` for one that was not). `limits` is
+        `{font, document}`: the most bytes a document keeps of one font file, and of all together. `checked` is false
         for a server that cannot say what it has (nothing is listed then). A read for anybody, a viewer too; it changes
         nothing."""
         fonts = ctx.document_fonts()
         if fonts is None or not fonts.checked:
-            return {"checked": False, "fonts": [], "keep_server": {"on": False, "cost": 0}}
+            return {
+                "checked": False,
+                "fonts": [],
+                "keep_server": {"on": False, "cost": 0, "kept": 0},
+                "imported_from": None,
+                "limits": _LIMITS,
+            }
         model = ctx.document.model
-        keep = {"on": model.font_pins.keep_server, "cost": fonts.keep_server_cost(model)}
-        found = with_came_with(fonts.rows(model), import_of(ctx.document.log, ctx.document.branch))
-        return {"checked": True, "fonts": found, "keep_server": keep}
+        imported = import_of(ctx.document.log, ctx.document.branch)
+        return {
+            "checked": True,
+            "fonts": with_came_with(fonts.rows(model), imported),
+            "keep_server": fonts.keep_server(model),
+            "imported_from": None if imported is None else imported.name,
+            "limits": _LIMITS,
+        }
 
     @table.method("replace_font", "family:str by:str base:revision?", write=True)
     def replace_font(ctx: Context, family: str, by: str, base) -> dict:
@@ -93,11 +116,12 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     def check_font_file(ctx: Context, family: str, name: str, data: bytes) -> dict:
         """Add font…, first step (D1056): what the font file `data` (base64, as its own `name` calls it) is, and whether
         the document may keep it for `family`. Returns `{sha256, name, size, family, style, weight, italic, outlines,
-        embedding, problem}`: `embedding` what its maker allows (`installable`, `editable`, `preview-and-print`,
-        `restricted`), `problem` `null` or why not: `other-family` (a font of another family, `family` says which),
-        `unreadable`, `forbids-embedding`, `preview-and-print`, `too-large` (over 8 MB) or `document-full` (the
-        document would keep more than 24 MB; it may still go to the server). Changes nothing; a file of the family is
-        held a while for `add_font` or `add_font_to_server`, by its `sha256`. Editors and owners."""
+        embedding, problem, may_go_to}`: `embedding` what its maker allows (`installable`, `editable`,
+        `preview-and-print`, `restricted`), `problem` `null` or why not: `other-family` (a font of another family,
+        `family` says which), `unreadable`, `forbids-embedding`, `preview-and-print`, `too-large` (over 8 MB) or
+        `document-full` (the document would keep more than 24 MB; it may still go to the server); `may_go_to` lists
+        where it may go: `document` (`add_font`), `server` (`add_font_to_server`), both or none. Changes nothing; a file
+        of the family is held a while for `add_font` or `add_font_to_server`, by its `sha256`. Editors and owners."""
         return _fonts(ctx).check(family, name, data)
 
     @table.method("add_font", "family:str files:list base:revision?", write=True)
@@ -143,22 +167,24 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     def font_file(ctx: Context, sha256: str) -> dict:
         """A font file the document's windows draw with (D1045): one the document pins, or one a family it asks for is
         shown with here (`shown_with` of `fonts_in_document`), from the fonts it keeps or from the server's. Returns
-        `{sha256, family, style, weight, italic, axes, outlines, data}`, `data` the file as base64, `axes` its variation
-        axes (`{tag, min, default, max}`), `outlines` `truetype` or `cff`. `not_found` for any other hash. A read for
-        anybody, a viewer too; it changes nothing."""
+        `{sha256, family, style, weight, italic, axes, outlines, stays_on_server, data}`, `data` the file as base64,
+        `axes` its variation axes (`{tag, min, default, max}`), `outlines` `truetype` or `cff`, `stays_on_server` true
+        for a file of a *This server* collection: the windows draw with it, but print and PDF lay its family out with
+        another font, as no file that leaves may carry it (D1059). `not_found` for any other hash. A read for anybody, a
+        viewer too; it changes nothing."""
         fonts = ctx.document_fonts()
         found = None
         if fonts is not None and _HASH.fullmatch(sha256):
             found = fonts.font_file(ctx.document.model, sha256)
         if found is None:
             raise RequestError("not_found", msg("this document has no such font file"))
-        font, data = found
         return {
-            **file_view(font),
-            "family": font.family,
-            "axes": [axis.to_data() for axis in font.axes],
-            "outlines": font.outlines,
-            "data": base64.b64encode(data).decode("ascii"),
+            **file_view(found.font),
+            "family": found.font.family,
+            "axes": [axis.to_data() for axis in found.font.axes],
+            "outlines": found.font.outlines,
+            "stays_on_server": found.stays_on_server,
+            "data": base64.b64encode(found.data).decode("ascii"),
         }
 
 

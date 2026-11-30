@@ -12,9 +12,10 @@ from .words import FontStatus
 
 def rows(here: Here, model: DocumentModel) -> list[dict]:
     """A row for every family the document's styles ask for, by name (:func:`_row`), with the styles that use it
-    (``used_by``, :meth:`~claudia_core.StyleBook.font_usage`), whether it stays on this server (``stays_on_server``: a
-    font of a *This server* collection, which the document never keeps, D1041) and, for a missing font, the font of its
-    style's list that it is drawn in (``stand_in``; its widths differ)."""
+    (``used_by``, :meth:`~claudia_core.StyleBook.font_usage`), whether this server has the family (``on_server``) and
+    whether it stays on this server (``stays_on_server``: a font of a *This server* collection, which the document
+    never keeps, D1041) and, for a missing font, the font of its style's list that it is drawn in (``stand_in``; its
+    widths differ)."""
     pins = model.font_pins
     book: StyleBook = model.styles  # type: ignore[attr-defined]  # every app's model has styles
     usage = book.font_usage()
@@ -24,6 +25,7 @@ def rows(here: Here, model: DocumentModel) -> list[dict]:
         uses = usage.get(need.family, ())
         row["used_by"] = [_use_view(book, use) for use in uses]
         server = here.server_of(need.family).files
+        row["on_server"] = bool(server)
         row["stays_on_server"] = bool(server) and not any(here.may_go(f) for f in server)
         if row["status"] == FontStatus.MISSING and uses:
             row["stand_in"] = _fallback(here, book, next(use.style for use in uses if use.sets))
