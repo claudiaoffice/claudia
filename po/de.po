@@ -3162,6 +3162,10 @@ msgid "Its code is “{code}”."
 msgstr "Sein Code ist „{code}“."
 
 #: web/app/lib/add-font.ts
+msgid "Its licence allows preview and print only, so neither this document nor the server can use it. {family} stays as it is."
+msgstr "Ihre Lizenz erlaubt nur Anzeigen und Drucken; weder dieses Dokument noch der Server können sie verwenden. {family} bleibt, wie es ist."
+
+#: web/app/lib/add-font.ts
 msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
 msgstr "Ihr Hersteller verbietet, sie in Dokumente einzubetten; weder dieses Dokument noch der Server können sie verwenden. {family} bleibt, wie es ist."
 
