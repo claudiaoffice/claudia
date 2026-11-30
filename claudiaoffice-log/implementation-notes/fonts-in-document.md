@@ -293,3 +293,70 @@ is not automated (it needs a Word file carrying a font in the browser test; the 
 `test_server_this_server_fonts_stay.py`, the words in `add-font.test.ts`). The size the document's downloads shrink by
 in Add to server…'s sentence (rows carry no file sizes). CFF fonts: unchanged, no test, the Examples row taken out
 (owner's question). Firefox (not installed here), the desktop clients' windows and their Open dialogs (no display).
+
+## Review of slices g–k (2026-11-30)
+
+A code review of the branch found the items below; each was fixed test-first where behaviour changed. Commits
+`f368b85`…`5d2db1a` on `fonts-in-document`.
+
+**Behaviour.**
+
+* **Print and PDF and *This server* fonts — on hold (owner).** Commit `2dcefe2` makes the print catalogue hold only the
+  fonts that may go anywhere (`PrintAssets.load`), and `documentCatalogue` leave out a file `font_file` marks
+  `stays_on_server`, so such a family is laid out in its stand-in or the next font of its list; on screen it is drawn
+  with its own file (test: `web/tests/print-assets.test.ts`). The owner is deciding whether a PDF may embed a subset of
+  a font that allows embedding; until then nothing more changes here and D1059 is not amended.
+* **Replace… lists the fonts of the document's server** (`serverFamilies(origin)` in `lib/fonts-in-document.ts`:
+  `GET <origin>/api/fonts`, the way the Open dialog reaches another server; that server's CORS list must name the
+  page's origin, as for the Open dialog). Test: `fonts-in-document.test.ts`.
+* **A missing font's fall-back** asks a catalogue only when there is one. Test:
+  `test_a_server_that_stops_saying_what_it_has_while_it_answers_lists_the_fonts_as_missing`.
+* **Add font… says why a preview-and-print font cannot be added** (the mock-up's words), with German.
+* **Add font… notes the styles not chosen** (owner, 2026-11-30): "Bold and Italic not chosen" under the checked files
+  when the files that can be added do not cover Regular, Bold, Italic and Bold Italic (semi-bold and heavier is bold; a
+  variable file counts for its whole `wght` range, `check_font_file` answers `axes`). A note, nothing is refused.
+  Tests: `add-font.test.ts` (`stylesNotChosen`), `test_the_check_says_the_weights_a_variable_font_covers`.
+* **Fonts… as the mock-up has it:** the line under the title (`subtitle`: document · imported from <file> · laid out
+  with the fonts of <server>; `fonts_in_document` answers `imported_from`), "this server does not have it" under a kept
+  font the server lacks (rows have `on_server`; `keptNote`), and the size of the always-kept fonts in the checkbox's
+  note (`keep_server.kept`; `alwaysKept`). Tests: `test_server_fonts_dialog.py`, `test_server_embedded_fonts.py`,
+  `fonts-in-document.test.ts`.
+* **The limits come from the server** (`fonts_in_document`'s `limits: {font, document}`); `problemWords`, `shownWith`,
+  `checkVerdict` and `localCheck` take them. **Where a checked file may go** comes from the server too
+  (`check_font_file`'s `may_go_to`; `addable` and `keptSize` read it).
+
+**Code.**
+
+* `claudia_server.document_fonts` is a package: `words` (`FontStatus`, `Problem`, `MAY_BE_KEPT`, `MAY_GO_TO_SERVER`,
+  `may_go_to`), `here` (`Here`: the catalogue and the kept bytes read once per request, the kept files sorted by family
+  once), `rows`, `keeping` (`look`, `keep`, `keep_carried`, `carried_hashes`, `embedded`), `adding` (`Held`: a checked
+  file read and hashed once, the held bytes counted as they come and go; `check`, `chosen`, `ToServer`), `fonts`
+  (`DocumentFonts`) and `methods`. The import paths `claudia_server.document_fonts.DocumentFonts` and
+  `add_fonts_in_document_methods` stay.
+* No flag arguments: `claudia_core.FontPinner` is a protocol (`pins_for`, `kept_pins_for`); `DocumentFonts` has
+  `keep_server_on_step`, `to_carry` / `to_carry_with_history` with `files_of`, `checked_to_server` / `kept_to_server`;
+  `keep_server(model)` answers `{on, cost, kept}` (it replaces `keep_server_cost`).
+* `DocumentModel.font_pins`: the base holds the field (empty until a step pins one); each app still writes and reads
+  the pins in its own state, as `serialize` and `restore` are each model's whole state (abstract in the base). The 11
+  `getattr(model, "font_pins", …)` fall-backs are gone.
+* `claudia_opc_io.style_name` names an embedded file's style from its weight and slant, for Word and ODF.
+* Web: one `Record<FontStatus, …>` table in `lib/fonts-in-document.ts` (sign, words, what it is shown with, buttons);
+  `NOTHING_CHECKED` is the answer when the server says nothing.
+* The `# type: ignore`s of `font_pins.py` say why (or are gone); `_font_bytes` says why it takes `limits`.
+
+**Agreed by the owner (2026-11-30):** a patched original keeps the fonts its import refused (slice j's assumption).
+
+**Assumptions** (listed for the owner):
+
+* The line under the title is the first line of the dialog's content (the shared `Modal` has no place for a second
+  title line); the E2E step "the first thing in the dialog is one sentence" reads the sentence after it.
+* "Fonts this server lacks are always kept: … (0.6 MB, sealed with the document)": the size is that of the kept files
+  the styles ask for (what a download carries), the names those of the *kept* rows.
+* Replace… on a document of another server lists that server's fonts that may go anywhere (a cross-origin request
+  carries no sign-in, so its *This server* fonts are not listed); a typed name still works.
+* "Not chosen" compares with the four usual styles, not with what the family has (unknown for a font not here), so a
+  family without an italic is noted too; the note says only "not chosen", never "missing".
+* A model without styles (the test apps) has empty pins now instead of none; nothing pins them.
+
+**Could not be run here.** Firefox (not installed), the desktop clients' windows (no display); Replace… against a
+real second server with CORS (the pure part is tested).
