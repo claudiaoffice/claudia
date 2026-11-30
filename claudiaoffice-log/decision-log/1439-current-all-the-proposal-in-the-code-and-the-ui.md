@@ -1,7 +1,7 @@
 ---
 id: D1439
 title: "The proposal slice of E1.18: composes' Suggestion is a Proposal, the ai's mode is propose, and the restore and what-if mechanisms keep names of their own"
-status: undecided
+status: current
 applies-to: all
 date: 2026-11-30
 round: "The remaining renames of E1.18 (branch e1-18-remaining-names)"
@@ -15,7 +15,7 @@ D1430 names the code's `Proposal` for composes' `Suggestion`; D1433 asks that th
 shown to the owner and agreed before each slice. This is that list. Names only, no change of behaviour, with the one
 exception under "Assumptions". Stored names change outright, without upcasters (D1430, E1.16).
 
-**Decided by the owner on 2026-11-30** (the seven defaults of the proposal, except the scope): the three proposal
+**Decided by the owner on 2026-11-30**, the table agreed as a whole (the seven defaults of the proposal, except the scope): the three proposal
 mechanisms get three names (1); the wire says propose (2); the web follows (3); the German is unchanged, "Vorschlag" and
 "vorschlagen" already fit (4); a tracked change in Word or LibreOffice stays "tracked change" (5); branch and ids as
 below (7). **The scope is the proposal only (6):** tag → keyword and "line" → branch in the history messages are left for

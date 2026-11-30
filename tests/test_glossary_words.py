@@ -1,4 +1,4 @@
-"""The glossary's words are the code's words (E1.18, D1430, D1433, coding standards §5).
+"""The glossary's words are the code's words (E1.18, D1430, D1433, D1439, coding standards §5).
 
 ``claudiaoffice-log/glossary.md`` is the source of truth. A word it lists under ``_avoid_`` for a notion does not name
 that notion in a code identifier, a message, a help text, a document of the repository or a translation. The key risk
@@ -74,6 +74,43 @@ CHAT_REFERENCE_FILES = (
     "tests/e2e/test_things_have_names.py",
 )
 
+#: The files that are only about proposals (D1439): composes' proposals, the ai's modes, the restore mechanism and the
+#: what-if; a word that starts with "suggest" in one of them names one.
+PROPOSAL_FILES = (
+    "packages/claudia-core/src/claudia_core/what_if.py",
+    "packages/claudia-composes/src/claudia_composes/model.py",
+    "packages/claudia-composes/src/claudia_composes/commands.py",
+    "packages/claudia-composes/src/claudia_composes/events.py",
+    "packages/claudia-composes/src/claudia_composes/ai/skills.md",
+    "packages/claudia-composes/src/claudia_composes/help/asking-ai-to-review.md",
+    "packages/claudia-composes/tests/test_proposals.py",
+    "packages/claudia-composes-io/src/claudia_composes_io/_proposals.py",
+    "packages/claudia-server/src/claudia_server/ai.py",
+    "packages/claudia-server/src/claudia_server/ai_mode.py",
+    "packages/claudia-server/src/claudia_server/apps.py",
+    "packages/claudia-server/src/claudia_server/composes.py",
+    "packages/claudia-server/src/claudia_server/composes_words.py",
+    "packages/claudia-server/src/claudia_server/document_lens.py",
+    "packages/claudia-server/src/claudia_server/restore.py",
+    "packages/claudia-server/src/claudia_server/standin_text.py",
+    "packages/claudia-server/tests/test_server_ai_account.py",
+    "packages/claudia-server/tests/test_server_composes.py",
+    "packages/claudia-server/tests/test_server_composes_words.py",
+    "packages/claudia-server/tests/test_server_restore.py",
+    "packages/claudia-server/tests/test_server_standin_text.py",
+    "web/app/components/ProposalPopover.vue",
+    "web/app/components/SidePanel.vue",
+    "web/app/components/TextEditor.vue",
+    "web/app/components/TextWorkspace.vue",
+    "web/app/lib/ai-mode.ts",
+    "web/app/lib/base-session.ts",
+    "web/app/lib/export-losses.ts",
+    "web/app/lib/text-session.ts",
+    "web/tests/ai-mode.test.ts",
+    "web/tests/text-session.test.ts",
+    "web/e2e/composes.cjs",
+)
+
 GUARDED = (
     Guarded(
         # German too: "Assistent" (de.po, the web catalogue); "AI user" is the glossary's other avoid-word
@@ -112,6 +149,26 @@ GUARDED = (
             # the front matter of a help topic: its ``tags:`` are the words the help search also finds it by
             re.compile(r"^\s*tags:.*$"),
         ),
+    ),
+    Guarded(
+        # in the files that are only about proposals, any word that starts with "suggest"
+        re.compile(r"(?i)suggest"),
+        "proposal, in the files about it: changes offered but not made until a person accepts them, and the ai's"
+        " mode that makes them (glossary: avoid suggestion, suggest)",
+        allowed=(
+            # the words a person may type to ask the stand-in for a review: both ways of asking work (D1439)
+            re.compile(r"\|suggest\|propose\|"),
+        ),
+        only_in=PROPOSAL_FILES,
+    ),
+    Guarded(
+        # everywhere else: "suggestion" names nothing any more, and what only the notion says of "suggest"
+        re.compile(
+            r"(?i)suggestion|\bsuggest[ -](?:mode|first|going|switching|restoring)\b|suggest_words|[\"']suggest[\"']"
+            r"|(?-i:\bSUGGEST(?:_[A-Z]+)?\b)"
+        ),
+        "proposal, anywhere: suggestion, the suggest mode and the names the code gave them (glossary: avoid"
+        " suggestion, suggest)",
     ),
 )
 
@@ -213,9 +270,38 @@ def test_the_reference_guards_know_what_they_mean() -> None:
     ):
         assert in_phrases.found_in(line), line
     for line in (
-        "tags: ai, review, suggestions, chat",
+        "tags: ai, review, proposals, chat",
         "the first tag of its ``Accept-Language``, else English",
         "child.tag == qn('w:p')",
         "a colleague's name tag on her selection",
     ):
         assert not in_phrases.found_in(line), line
+
+
+def test_the_proposal_guards_know_what_they_mean() -> None:
+    """A suggestion is a proposal, and so is the suggest mode; a suggested file name or document id is not (D1439)."""
+    in_files, anywhere = GUARDED[3], GUARDED[4]
+    assert in_files.found_in("def suggest_words(ctx, paragraph, find):"), "the scoped guard reads every suggest word"
+    assert not in_files.found_in(
+        '_REVIEW = re.compile(r"\\b(review|check|proofread|edit|improve|suggest|propose|polish|fix)\\b", re.I)'
+    ), "a person may still type suggest to ask for a review"
+    for line in (
+        "class Suggestion:",
+        "the ai suggests, you decide: each suggestion is shown inline",
+        "{ mode: 'suggest', label: t('Suggest first') },",
+        'SUGGEST: AiMode = "suggest"',
+        "In suggest mode it only proposes",
+        'msgid "Suggest going back to this checkpoint"',
+        'SUGGEST_METHODS = {"composes": ("propose",)}',
+        'data-testid="open-suggestions"',
+    ):
+        assert anywhere.found_in(line), line
+    for line in (
+        'answer["id" if self.fmt == CLAUDIA else "suggested_id"] = self.doc_id',
+        "export function suggestName(source: string, taken: string[]): string {",
+        "def safe_download_name(suggested: str) -> str:",
+        "saved.name = download.suggested_filename",
+        "ruff must not suggest or allow syntax newer than the client's floor",
+        "it('suggests the column that was meant', () => {",
+    ):
+        assert not anywhere.found_in(line), line
