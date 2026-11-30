@@ -11662,8 +11662,8 @@ msgid "{author} proposes"
 msgstr "[{author} prôpôsés~~~~~~~]"
 
 #: web/app/components/TextEditor.vue
-msgid "{author}, from a proposal of {via}"
-msgstr "[{author}, frôm à prôpôsàl ôf {via}~~~~~~~~~~~~~~]"
+msgid "{author}, from a proposal by {via}"
+msgstr "[{author}, frôm à prôpôsàl by {via}~~~~~~~~~~~~~~]"
 
 #: web/app/components/OutcomePopover.vue
 msgid "{below} of {total} outcomes, {percent} %"

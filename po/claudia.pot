@@ -11662,7 +11662,7 @@ msgid "{author} proposes"
 msgstr ""
 
 #: web/app/components/TextEditor.vue
-msgid "{author}, from a proposal of {via}"
+msgid "{author}, from a proposal by {via}"
 msgstr ""
 
 #: web/app/components/OutcomePopover.vue

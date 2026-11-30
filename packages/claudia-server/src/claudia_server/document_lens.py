@@ -6,8 +6,8 @@ by quoting them, through the methods of :mod:`claudia_server.composes_words`. It
 paragraph styles it may give, the headings, the first paragraphs and the one the asker's cursor is in. Everything that
 comes out of the text is somebody's writing, so it is fenced as data (``lens.fence``).
 
-In *act* it changes the text (``replace_words``, ``add_paragraphs``, ``set_style``); in *propose* it proposes
-(``propose_words``), which is composes' propose mode as built (D262). Not here yet: what the asker has selected (the
+In *act* it changes the text (``replace_words``, ``add_paragraphs``, ``set_style``); in *propose* it offers the same
+changes as proposals (``propose_words``), as built for composes (D262). Not here yet: what the asker has selected (the
 client's, a wire change; E7.5), and how the text falls onto pages.
 """
 

@@ -166,6 +166,19 @@ only `"act"`); the stored `ai_mode`, the state key and the wire names change out
 English wording may change freely; the server's entries go into a new `[Unreleased]` section, and the core, composes
 and composes-io entries into theirs, without raising a version (as the other unreleased entries).
 
+**Review of the proposal slice** (`/code-review`, both axes, 2026-11-30) found and fixed: the side panel's list of
+things the `#` picker offers had been called `suggestions` (the English word: what matches what one types) and the
+script made it `proposals`; it is `matching` now. The cause was the scoped guard, which read files that are also about
+other things (the side panel, the text editor and workspace, both sessions, the server's ai and composes modules): it
+reads only the files that are about nothing but proposals now, and the others are read by the guard of the phrases.
+Reworded: the text model's docstring ("proposals are proposals…"), the document lens' docstring, and the author line
+of a stretch that came through a proposal ("from a proposal by {via}", the German unchanged). Not in the table but
+following "the wire says propose": `propose` and `propose_words` answer `{"proposal": …}`. Three rows of the table
+(`selectSuggestion`, `getSuggestions`, `renderSuggestion`) named things that did not exist; `b-suggestion-card` was a
+screenshot's file name. The guard of the phrases needs no list of allowed uses (D1439 §7 foresaw one): none of the
+kept uses of §6 says "suggestion" or one of the phrases, and a test shows it. Not changed: the bottom bar's plural
+by `=== 1` (coding standards: "use … plural forms"; older than this slice, reported as a bug below), the one-letter `(s) =>` of the proposal filters.
+
 **Seen and not changed:** the web's base session has `state.proposal` (the one open restore proposal) and the text
 session now has `state.proposals` (composes' proposals): two notions one letter apart. Renaming the first to
 `restoreProposal` would say what it is; asked of the owner.

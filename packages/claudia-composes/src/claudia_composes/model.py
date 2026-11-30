@@ -1,8 +1,8 @@
 """The text model: named paragraphs, who wrote each stretch, and the ai's open proposals (E9.1, D62, D63).
 
 A document is a list of paragraphs. Each has an id that is never reused, a style (by name: you mark text by what it is
-for, D62), its text and the runs that say who wrote what. Proposals are proposals anchored to a stretch of text; they
-are state of the document like the paragraphs, but they change no text until somebody accepts them.
+for, D62), its text and the runs that say who wrote what. Proposals are changes the ai offers, anchored to a stretch of
+text; they are state of the document like the paragraphs, but they change no text until somebody accepts them.
 """
 
 from __future__ import annotations

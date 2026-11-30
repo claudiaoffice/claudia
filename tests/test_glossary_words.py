@@ -75,40 +75,20 @@ CHAT_REFERENCE_FILES = (
 )
 
 #: The files that are only about proposals (D1439): composes' proposals, the ai's modes, the restore mechanism and the
-#: what-if; a word that starts with "suggest" in one of them names one.
+#: what-if; a word that starts with "suggest" in one of them names one. A file that is also about something else (the
+#: side panel's # list, the text editor) is read by the guard of the phrases only.
 PROPOSAL_FILES = (
     "packages/claudia-core/src/claudia_core/what_if.py",
-    "packages/claudia-composes/src/claudia_composes/model.py",
-    "packages/claudia-composes/src/claudia_composes/commands.py",
-    "packages/claudia-composes/src/claudia_composes/events.py",
     "packages/claudia-composes/src/claudia_composes/ai/skills.md",
     "packages/claudia-composes/src/claudia_composes/help/asking-ai-to-review.md",
     "packages/claudia-composes/tests/test_proposals.py",
     "packages/claudia-composes-io/src/claudia_composes_io/_proposals.py",
-    "packages/claudia-server/src/claudia_server/ai.py",
     "packages/claudia-server/src/claudia_server/ai_mode.py",
-    "packages/claudia-server/src/claudia_server/apps.py",
-    "packages/claudia-server/src/claudia_server/composes.py",
-    "packages/claudia-server/src/claudia_server/composes_words.py",
-    "packages/claudia-server/src/claudia_server/document_lens.py",
     "packages/claudia-server/src/claudia_server/restore.py",
-    "packages/claudia-server/src/claudia_server/standin_text.py",
-    "packages/claudia-server/tests/test_server_ai_account.py",
-    "packages/claudia-server/tests/test_server_composes.py",
-    "packages/claudia-server/tests/test_server_composes_words.py",
     "packages/claudia-server/tests/test_server_restore.py",
-    "packages/claudia-server/tests/test_server_standin_text.py",
     "web/app/components/ProposalPopover.vue",
-    "web/app/components/SidePanel.vue",
-    "web/app/components/TextEditor.vue",
-    "web/app/components/TextWorkspace.vue",
     "web/app/lib/ai-mode.ts",
-    "web/app/lib/base-session.ts",
-    "web/app/lib/export-losses.ts",
-    "web/app/lib/text-session.ts",
     "web/tests/ai-mode.test.ts",
-    "web/tests/text-session.test.ts",
-    "web/e2e/composes.cjs",
 )
 
 GUARDED = (
@@ -155,10 +135,6 @@ GUARDED = (
         re.compile(r"(?i)suggest"),
         "proposal, in the files about it: changes offered but not made until a person accepts them, and the ai's"
         " mode that makes them (glossary: avoid suggestion, suggest)",
-        allowed=(
-            # the words a person may type to ask the stand-in for a review: both ways of asking work (D1439)
-            re.compile(r"\|suggest\|propose\|"),
-        ),
         only_in=PROPOSAL_FILES,
     ),
     Guarded(
@@ -282,9 +258,9 @@ def test_the_proposal_guards_know_what_they_mean() -> None:
     """A suggestion is a proposal, and so is the suggest mode; a suggested file name or document id is not (D1439)."""
     in_files, anywhere = GUARDED[3], GUARDED[4]
     assert in_files.found_in("def suggest_words(ctx, paragraph, find):"), "the scoped guard reads every suggest word"
-    assert not in_files.found_in(
+    assert not anywhere.found_in(
         '_REVIEW = re.compile(r"\\b(review|check|proofread|edit|improve|suggest|propose|polish|fix)\\b", re.I)'
-    ), "a person may still type suggest to ask for a review"
+    ), "a person may still type suggest to ask the stand-in for a review"
     for line in (
         "class Suggestion:",
         "the ai suggests, you decide: each suggestion is shown inline",
