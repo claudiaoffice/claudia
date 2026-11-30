@@ -134,6 +134,9 @@
  "stamp_package": {
   "function": "(data: 'bytes', *, created: 'str | None' = None, creator: 'str | None' = None, modified: 'str | None' = None, modifier: 'str | None' = None) -> 'bytes'"
  },
+ "style_name": {
+  "function": "(weight: 'int', italic: 'bool') -> 'str'"
+ },
  "turn_of": {
   "function": "(transform: 'etree._Element | None') -> 'int | None'"
  },

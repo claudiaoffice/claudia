@@ -35,16 +35,26 @@ _DOCUMENT = f"{_R}/officeDocument"
 _FONT_TABLE = f"{_R}/fontTable"
 _FONT = f"{_R}/font"
 _OBFUSCATED = "application/vnd.openxmlformats-officedocument.obfuscatedFont"
-#: The four places a family has for its files: (element, style, weight, italic).
+#: The four places a family has for its files: (element, weight, italic).
 _SLOTS = (
-    ("embedRegular", "Regular", 400, False),
-    ("embedBold", "Bold", 700, False),
-    ("embedItalic", "Italic", 400, True),
-    ("embedBoldItalic", "Bold Italic", 700, True),
+    ("embedRegular", 400, False),
+    ("embedBold", 700, False),
+    ("embedItalic", 400, True),
+    ("embedBoldItalic", 700, True),
 )
 #: How an OOXML boolean attribute says true (ECMA-376 Part 1, 22.9.2.7 ST_OnOff).
 _TRUE = frozenset({"1", "true", "on"})
-_BOLD_FROM = 600  # a file at least this heavy goes in a bold place, a lighter one in a regular place
+_BOLD_FROM = 600  # a file at least this heavy is bold: semi-bold and heavier
+
+
+def _bold(weight: int) -> bool:
+    return weight >= _BOLD_FROM
+
+
+def style_name(weight: int, italic: bool) -> str:
+    """The style of an embedded file that only its weight and slant name: "Regular", "Bold", "Italic" or "Bold
+    Italic" (semi-bold and heavier read as bold). Word's four places and ODF's font faces say no more of a file."""
+    return " ".join(filter(None, ("Bold" if _bold(weight) else "", "Italic" if italic else ""))) or "Regular"
 
 
 @dataclass(frozen=True)
@@ -123,7 +133,7 @@ def _carried(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
     found: list[EmbeddedFont] = []
     for font in parse_xml(parts[table]).iter(_w("font")):
         family = (font.get(_w("name")) or "").strip()
-        for element, style, weight, italic in _SLOTS:
+        for element, weight, italic in _SLOTS:
             embed = font.find(_w(element))
             if embed is None or not family or len(found) >= MAX_EMBEDDED_FONTS:
                 continue
@@ -134,7 +144,7 @@ def _carried(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
             stored = parts[name]
             data = stored if key is None else _obfuscated(stored, key)
             subsetted = embed.get(_w("subsetted"), "").strip().lower() in _TRUE
-            found.append(EmbeddedFont(family, style, weight, italic, data, subsetted))
+            found.append(EmbeddedFont(family, style_name(weight, italic), weight, italic, data, subsetted))
     return tuple(found)
 
 
@@ -142,8 +152,8 @@ def _slots_for(files: Sequence[EmbeddedFont]) -> list[tuple[str, EmbeddedFont]]:
     """Which file of a family goes in which of Word's four places: for each, the file of its slant on its side of
     semi-bold nearest to its weight; a place no file fits stays empty."""
     chosen = []
-    for element, _style, weight, italic in _SLOTS:
-        fitting = [f for f in files if f.italic == italic and (f.weight >= _BOLD_FROM) == (weight >= _BOLD_FROM)]
+    for element, weight, italic in _SLOTS:
+        fitting = [f for f in files if f.italic == italic and _bold(f.weight) == _bold(weight)]
         if fitting:
             chosen.append((element, min(fitting, key=lambda f: abs(f.weight - weight))))
     return chosen

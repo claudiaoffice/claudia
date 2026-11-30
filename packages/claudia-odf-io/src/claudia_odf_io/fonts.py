@@ -15,7 +15,7 @@ from collections.abc import Iterable, Mapping
 
 from lxml import etree
 
-from claudia_opc_io import MAX_EMBEDDED_FONTS, EmbeddedFont, parse_xml, read_parts, write_parts
+from claudia_opc_io import MAX_EMBEDDED_FONTS, EmbeddedFont, parse_xml, read_parts, style_name, write_parts
 
 from .names import NS, qname
 from .package import read_manifest, update_manifest
@@ -69,11 +69,6 @@ def _weight(value: str | None) -> int:
     return int(text) if text.isdigit() else _WEIGHTS.get(text, 400)
 
 
-def _style_name(weight: int, italic: bool) -> str:
-    bold = "Bold" if weight >= 600 else ""  # noqa: PLR2004 - semi-bold and heavier read as bold
-    return " ".join(filter(None, (bold, "Italic" if italic else ""))) or "Regular"
-
-
 def _embedded(parts: Mapping[str, bytes]) -> list[EmbeddedFont]:
     if _MANIFEST not in parts:
         return []
@@ -95,7 +90,7 @@ def _embedded(parts: Mapping[str, bytes]) -> list[EmbeddedFont]:
                     "italic",
                     "oblique",
                 }
-                found[path] = EmbeddedFont(family, _style_name(weight, italic), weight, italic, parts[path])
+                found[path] = EmbeddedFont(family, style_name(weight, italic), weight, italic, parts[path])
     return list(found.values())
 
 
