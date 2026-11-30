@@ -116,8 +116,9 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     def check_font_file(ctx: Context, family: str, name: str, data: bytes) -> dict:
         """Add font…, first step (D1056): what the font file `data` (base64, as its own `name` calls it) is, and whether
         the document may keep it for `family`. Returns `{sha256, name, size, family, style, weight, italic, outlines,
-        embedding, problem, may_go_to}`: `embedding` what its maker allows (`installable`, `editable`,
-        `preview-and-print`, `restricted`), `problem` `null` or why not: `other-family` (a font of another family,
+        axes, embedding, problem, may_go_to}`: `axes` its variation axes (`{tag, min, default, max}`, none for a static
+        font), `embedding` what its maker allows (`installable`, `editable`, `preview-and-print`, `restricted`),
+        `problem` `null` or why not: `other-family` (a font of another family,
         `family` says which), `unreadable`, `forbids-embedding`, `preview-and-print`, `too-large` (over 8 MB) or
         `document-full` (the document would keep more than 24 MB; it may still go to the server); `may_go_to` lists
         where it may go: `document` (`add_font`), `server` (`add_font_to_server`), both or none. Changes nothing; a file

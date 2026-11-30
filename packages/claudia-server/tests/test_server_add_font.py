@@ -153,6 +153,14 @@ def test_a_file_that_would_fill_the_document_says_so_and_that_it_may_still_go_to
     assert (line["problem"], line["may_go_to"]) == ("document-full", ["server"])
 
 
+def test_the_check_says_the_weights_a_variable_font_covers(studio):
+    """So that Add font… can say which of a family's styles were not chosen: one variable file may cover Bold too."""
+    doc, fonts = asking_for_segoe(studio)
+    assert check(studio, doc, fonts, studio.font())["axes"] == []
+    variable = check(studio, doc, fonts, studio.font(style="Variable", axes=(("wght", 100, 400, 900),)))
+    assert variable["axes"] == [{"tag": "wght", "min": 100, "default": 400, "max": 900}]
+
+
 def test_the_check_says_where_each_file_may_go(studio):
     """The dialog sends what the server says may go where; it keeps no rule of its own (D1057)."""
     doc, fonts = asking_for_segoe(studio)

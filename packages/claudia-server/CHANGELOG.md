@@ -22,7 +22,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
   `keep_server` (D1053, D1055).
 - `fonts_in_document` rows have `on_server`; the answer has `imported_from`, `limits` (`{font, document}`) and
-  `keep_server.kept`; `check_font_file` answers `may_go_to`; `font_file` answers `stays_on_server`, and print and PDF
+  `keep_server.kept`; `check_font_file` answers `may_go_to` and `axes`; `font_file` answers `stays_on_server`, and print and PDF
   lay such a family out with another font (E3.13 review, D1059).
 
 ### Changed

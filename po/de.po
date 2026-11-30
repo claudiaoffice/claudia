@@ -1149,9 +1149,13 @@ msgstr "Schwarz"
 msgid "Blue"
 msgstr "Blau"
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Bold"
 msgstr "Fett"
+
+#: web/app/lib/add-font.ts
+msgid "Bold Italic"
+msgstr "Fett Kursiv"
 
 #: web/app/components/StyleSpec.vue
 msgid "Border"
@@ -3145,7 +3149,7 @@ msgstr "Sie zeigt {code}: {detail}"
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr "Er beendet sich zehn Minuten, nachdem sein letztes Fenster geschlossen wurde, von selbst. Oder beenden Sie seinen Python-Prozess (Systemüberwachung). Starten Sie dann erneut."
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr "Kursiv"
 
@@ -5108,6 +5112,10 @@ msgstr "Verweist auf"
 #: web/app/components/NameDefinePopover.vue
 msgid "Refers to {range}"
 msgstr "Verweist auf {range}"
+
+#: web/app/lib/add-font.ts
+msgid "Regular"
+msgstr "Normal"
 
 #: web/app/components/ProposalPopover.vue
 msgid "Reject"
@@ -12704,6 +12712,10 @@ msgstr "{styles} ({font}, andere Version)"
 #: web/app/lib/fonts-in-document.ts
 msgid "{styles} ({font}, missing)"
 msgstr "{styles} ({font}, fehlt)"
+
+#: web/app/lib/add-font.ts
+msgid "{styles} not chosen"
+msgstr "{styles} nicht gewählt"
 
 #: web/app/lib/cell-styles.ts
 msgid "{style} — {place}"

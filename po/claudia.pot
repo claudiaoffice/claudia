@@ -1149,8 +1149,12 @@ msgstr ""
 msgid "Blue"
 msgstr ""
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Bold"
+msgstr ""
+
+#: web/app/lib/add-font.ts
+msgid "Bold Italic"
 msgstr ""
 
 #: web/app/components/StyleSpec.vue
@@ -3145,7 +3149,7 @@ msgstr ""
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr ""
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr ""
 
@@ -5107,6 +5111,10 @@ msgstr ""
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Refers to {range}"
+msgstr ""
+
+#: web/app/lib/add-font.ts
+msgid "Regular"
 msgstr ""
 
 #: web/app/components/ProposalPopover.vue
@@ -12703,6 +12711,10 @@ msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{styles} ({font}, missing)"
+msgstr ""
+
+#: web/app/lib/add-font.ts
+msgid "{styles} not chosen"
 msgstr ""
 
 #: web/app/lib/cell-styles.ts
