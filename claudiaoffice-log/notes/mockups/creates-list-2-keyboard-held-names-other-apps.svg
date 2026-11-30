@@ -515,8 +515,8 @@
 <text x="900.0" y="1227.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">    the pointer it opens the list, selects nothing, and leaves an earlier selection alone.</text>
 <text x="900.0" y="1244.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">2  D1222 says to reach what lies under an object you move the one on top. It still holds for</text>
 <text x="900.0" y="1261.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">    the click; the list is the way for the right press, the keyboard and the Names panel.</text>
-<text x="900.0" y="1278.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">3  The count rule, and the background-sized exception (sheet 4, open point 2).</text>
-<text x="900.0" y="1295.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">4  What a drop may do, and holds (sheet 4, 5; here B).</text>
+<text x="900.0" y="1278.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">3  The count rule: more than one object or group under the pointer.</text>
+<text x="900.0" y="1295.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">4  What a drop may do (sheet 6) and holds (here, B).</text>
 <text x="900.0" y="1312.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">5  Front first in every list that shows a stack.</text>
 <text x="900.0" y="1329.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">6  computes and composes follow with the same list (D).</text>
 <rect x="62.0" y="1372.0" width="1636.0" height="130.0" rx="10" fill="#faf8fd" stroke="#d8d2e6" stroke-width="1"/>
@@ -559,9 +559,9 @@
 <text x="900.0" y="1719.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">out).</text>
 <text x="900.0" y="1744.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 A held object in the list</text>
 <text x="900.0" y="1761.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: it can be passed, not moved; no grip, its holder&#x27;s dot, and a notice (B).</text>
-<text x="900.0" y="1786.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 Front first or back first</text>
-<text x="900.0" y="1803.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: front first everywhere, so the top of the list is the top of the slide. The Names tree</text>
-<text x="900.0" y="1819.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">then changes its order.</text>
+<text x="900.0" y="1786.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 Front first or back first  To discuss from the code</text>
+<text x="900.0" y="1803.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">You want to decide this from the code, not from the sheets. Recommended meanwhile: front first</text>
+<text x="900.0" y="1819.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">everywhere; the Names tree would change its order if it is back first today (not checked).</text>
 <text x="900.0" y="1844.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 One component</text>
 <text x="900.0" y="1861.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one list component with two homes (the popover for the spot, the Names panel for the</text>
 <text x="900.0" y="1877.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">slide), written once for the web and once for GTK, like the other shared pieces.</text>

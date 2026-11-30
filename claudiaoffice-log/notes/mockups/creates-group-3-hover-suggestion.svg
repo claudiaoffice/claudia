@@ -1,0 +1,404 @@
+<svg viewBox="0 0 1760 1840" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">claudia creates — hold an object over another to be offered a group (E10.1)</title>
+<desc id="d">Dragging an object over another and keeping still fills a ring and opens an offer to group them; the same in the list; taking an object out of a group the same way; the cases and the rules.</desc>
+<rect width="1760" height="1840" fill="#f3f1ea"/>
+<defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — hold an object over another, and the offer to group them opens (E10.1)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, drawn. The group itself is as on the group sheets; renaming is sheet 7. Numbers (2 s, 6 px) are mine.</text>
+<rect x="40.0" y="96.0" width="1060.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · Drag one object over another and keep still: a ring fills, then the offer opens</text>
+<text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The pointer, not the dragged frame, decides what is &#x27;over&#x27;. Nothing is changed until she answers the offer.</text>
+<rect x="62.0" y="176.0" width="480.0" height="270.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="92.0" y="221.0" font-family="Fraunces, Georgia, serif" font-size="23.4" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="308.0" y="275.0" width="192.0" height="126.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.0" filter="url(#sh2)"/>
+<polygon points="327.2,383.4 381.0,327.9 413.6,358.2 446.2,312.8 488.5,383.4" fill="#b3a8e3"/>
+<circle cx="350.2" cy="307.8" r="11.34" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="96.2" cy="277.2" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="281.6" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="96.2" cy="302.4" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="306.8" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="96.2" cy="327.6" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="332.0" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<rect x="308.0" y="275.0" width="192.0" height="126.0" rx="0" fill="#5b4bc4" fill-opacity="0.10"/>
+<g>
+<rect x="308.0" y="275.0" width="192.0" height="126.0" fill="none" stroke="#5b4bc4" stroke-width="2.4" stroke-dasharray="6 3"/>
+</g>
+<rect x="308.0" y="257.0" width="56.5" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="336.3" y="269.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Picture 1</text>
+<g filter="url(#sh)">
+<g opacity="0.95">
+<ellipse cx="308.0" cy="368.0" rx="24.0" ry="24.0" fill="#d9ece8" stroke="#13917f" stroke-width="2.4"/>
+</g>
+</g>
+<circle cx="317.0" cy="362.0" r="15" fill="#ffffff" stroke="#d8d2e6" stroke-width="3.4"/>
+<path d="M317.0 347.0 A15 15 0 0 1 331.3 366.6" fill="none" stroke="#5b4bc4" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M317.0 362.0 L317.0 379.0 L321.5 375.0 L325.0 382.0 L327.5 381.0 L324.0 374.0 L330.0 374.0 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="570.0" y="176.0" width="480.0" height="270.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="600.0" y="221.0" font-family="Fraunces, Georgia, serif" font-size="23.4" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="816.0" y="275.0" width="192.0" height="126.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.0" filter="url(#sh2)"/>
+<polygon points="835.2,383.4 889.0,327.9 921.6,358.2 954.2,312.8 996.5,383.4" fill="#b3a8e3"/>
+<circle cx="858.2" cy="307.8" r="11.34" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="604.2" cy="277.2" r="1.95" fill="#f2a057"/>
+<text x="612.0" y="281.6" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="604.2" cy="302.4" r="1.95" fill="#f2a057"/>
+<text x="612.0" y="306.8" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="604.2" cy="327.6" r="1.95" fill="#f2a057"/>
+<text x="612.0" y="332.0" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<rect x="816.0" y="275.0" width="192.0" height="126.0" rx="0" fill="#5b4bc4" fill-opacity="0.10"/>
+<g>
+<rect x="816.0" y="275.0" width="192.0" height="126.0" fill="none" stroke="#5b4bc4" stroke-width="2.4" stroke-dasharray="6 3"/>
+</g>
+<rect x="816.0" y="257.0" width="56.5" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="844.3" y="269.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Picture 1</text>
+<rect x="792.0" y="275.0" width="216.0" height="126.0" rx="0" fill="none" stroke="#7a6cd0" stroke-width="2" stroke-dasharray="2 4"/>
+<g filter="url(#sh)">
+<g opacity="0.95">
+<ellipse cx="816.0" cy="368.0" rx="24.0" ry="24.0" fill="#d9ece8" stroke="#13917f" stroke-width="2.4"/>
+</g>
+</g>
+<circle cx="825.0" cy="362.0" r="15" fill="#ffffff" stroke="#d8d2e6" stroke-width="3.4"/>
+<circle cx="825.0" cy="362.0" r="15" fill="none" stroke="#5b4bc4" stroke-width="3.6"/>
+<path d="M825.0 362.0 L825.0 379.0 L829.5 375.0 L833.0 382.0 L835.5 381.0 L832.0 374.0 L838.0 374.0 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="847.0" y="304.0" width="236.0" height="149.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<polygon points="847.8,354.0 837.0,362.0 847.8,370.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="847.0" y="355.0" width="2" height="14" fill="#ffffff"/>
+<text x="863.0" y="330.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Group Circle 1 and Picture 1?</text>
+<text x="863.0" y="363.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Name</text>
+<rect x="903.0" y="349.0" width="164.0" height="26.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="913.0" y="366.3" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Group 3</text>
+<polygon points="1049.0,366.0 1050.0,362.4 1057.0,355.8 1059.2,358.0 1052.6,365.0" fill="none" stroke="#8d86a3" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="863.0" y="391.0" width="62.7" height="28.0" rx="7" fill="#5b4bc4"/>
+<text x="894.4" y="409.5" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group</text>
+<rect x="933.7" y="391.0" width="75.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="971.6" y="409.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<text x="863.0" y="437.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Enter groups · Esc dismisses</text>
+<circle cx="294.0" cy="265.0" r="9.5" fill="#5b4bc4"/>
+<text x="294.0" y="269.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<circle cx="293.0" cy="340.0" r="9.5" fill="#5b4bc4"/>
+<text x="293.0" y="344.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="1095.0" cy="320.0" r="9.5" fill="#5b4bc4"/>
+<text x="1095.0" y="324.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="778.0" cy="265.0" r="9.5" fill="#5b4bc4"/>
+<text x="778.0" y="269.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="62.0" y="462.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 · The circle is over the picture: the picture lights up</text>
+<text x="62.0" y="479.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">and the ring starts to fill.</text>
+<text x="570.0" y="462.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 · About two seconds later the ring is full and the offer opens,</text>
+<text x="570.0" y="479.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">with the dotted box the group would have.</text>
+<text x="62.0" y="500.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Moving on cancels it. Letting go places the circle there and nothing else; the offer stays until she answers it or presses Esc.</text>
+<rect x="1120.0" y="96.0" width="600.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1142.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · The offer, and what it does</text>
+<text x="1142.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">One answer is one command and one history line; Undo ungroups, the move before it is a line of its own.</text>
+<rect x="1142.0" y="170.0" width="300.0" height="149.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1158.0" y="196.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Group Circle 1 and Picture 1?</text>
+<text x="1158.0" y="229.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Name</text>
+<rect x="1198.0" y="215.0" width="228.0" height="26.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1208.0" y="232.3" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Group 3</text>
+<polygon points="1408.0,232.0 1409.0,228.4 1416.0,221.8 1418.2,224.0 1411.6,231.0" fill="none" stroke="#8d86a3" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1158.0" y="257.0" width="62.7" height="28.0" rx="7" fill="#5b4bc4"/>
+<text x="1189.4" y="275.5" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group</text>
+<rect x="1228.7" y="257.0" width="75.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1266.6" y="275.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<text x="1158.0" y="303.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Enter groups · Esc dismisses</text>
+<circle cx="1456.0" cy="200.0" r="9.5" fill="#5b4bc4"/>
+<text x="1456.0" y="204.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="1456.0" cy="244.0" r="9.5" fill="#5b4bc4"/>
+<text x="1456.0" y="248.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="1470.0" y="194.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The name is the next free</text>
+<text x="1470.0" y="209.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">one, “Group 3”. Click it to</text>
+<text x="1470.0" y="224.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">change it before grouping</text>
+<text x="1470.0" y="239.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">(sheet 7).</text>
+<text x="1470.0" y="262.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Enter or the button groups;</text>
+<text x="1470.0" y="277.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Esc, Not now or a click</text>
+<text x="1470.0" y="292.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">elsewhere leaves the two</text>
+<text x="1470.0" y="307.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">as they are.</text>
+<text x="1142.0" y="354.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">After “Group”</text>
+<rect x="1142.0" y="366.0" width="250.0" height="140.6" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="1157.6" y="389.4" font-family="Fraunces, Georgia, serif" font-size="12.1875" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="1270.1" y="417.6" width="100.0" height="65.6" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="2" filter="url(#sh2)"/>
+<polygon points="1280.1,474.0 1308.1,445.1 1325.1,460.9 1342.1,437.2 1364.1,474.0" fill="#b3a8e3"/>
+<circle cx="1292.1" cy="434.6" r="5.90625" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="1159.8" cy="418.7" r="1.015625" fill="#f2a057"/>
+<text x="1163.9" y="421.0" font-size="7.1875" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="1159.8" cy="431.8" r="1.015625" fill="#f2a057"/>
+<text x="1163.9" y="434.1" font-size="7.1875" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="1159.8" cy="444.9" r="1.015625" fill="#f2a057"/>
+<text x="1163.9" y="447.2" font-size="7.1875" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<ellipse cx="1310.8" cy="451.9" rx="12.5" ry="12.5" fill="#d9ece8" stroke="#13917f" stroke-width="1.6"/>
+</g>
+<g>
+<rect x="1257.6" y="417.6" width="112.5" height="65.6" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="1253.6" y="413.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1366.1" y="413.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1253.6" y="479.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1366.1" y="479.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1309.9" y="413.6" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1309.9" y="479.2" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1253.6" y="446.4" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="1366.1" y="446.4" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<line x1="1313.9" y1="417.6" x2="1313.9" y2="403.6" stroke="#5b4bc4" stroke-width="1.2"/>
+<circle cx="1313.9" cy="397.6" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<path d="M1311.3 396.6 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
+</g>
+<rect x="1257.6" y="399.6" width="54.2" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="1284.7" y="411.6" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 3</text>
+<text x="1414.0" y="392.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">tobi · Group objects</text>
+<text x="1414.0" y="407.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Circle 1, Picture 1 → Group 3</text>
+<text x="1414.0" y="436.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The group takes the place of its</text>
+<text x="1414.0" y="451.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">topmost member (group sheet 1, B).</text>
+<rect x="40.0" y="536.0" width="600.0" height="430.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="566.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · The same in the list: onto a row</text>
+<text x="62.0" y="584.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Between two rows a drop reorders; onto a row, held still, it offers a group.</text>
+<rect x="62.0" y="606.0" width="290.0" height="246.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="78.0" y="631.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 objects here</text>
+<text x="78.0" y="649.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Onto a row and hold: group</text>
+<line x1="72.0" y1="658.0" x2="342.0" y2="658.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="78.0" y="672.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="118.0" y1="669.0" x2="338.0" y2="669.0" stroke="#ebe7f3" stroke-width="1"/>
+<rect x="68.0" y="680.0" width="278.0" height="32.0" rx="6" fill="#faf8fd" stroke="#a89bde" stroke-width="1.2" stroke-dasharray="4 3"/>
+<circle cx="76.0" cy="691.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="691.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="696.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="696.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="701.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="701.0" r="1.15" fill="#8d86a3"/>
+<g opacity="0.55">
+<ellipse cx="124.0" cy="696.0" rx="10.1" ry="10.1" fill="#d9ece8" stroke="#13917f" stroke-width="1.5"/>
+</g>
+<text x="146.0" y="700.5" font-size="12.5" font-weight="500" fill="#8d86a3" text-anchor="start">Circle 1</text>
+<text x="336.0" y="700.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="76.0" cy="729.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="729.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="734.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="734.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="739.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="739.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="113.0" y="727.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="116.0" y="730.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="146.0" y="738.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="336.0" y="738.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="67.0" y="754.0" width="280.0" height="36.0" rx="6" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="2" fill-opacity="0.10" stroke-dasharray="5 3"/>
+<circle cx="76.0" cy="767.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="767.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="772.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="772.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="777.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="777.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="112.0,767.2 126.9,767.2 126.9,760.0 136.0,772.0 126.9,784.0 126.9,776.8 112.0,776.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="146.0" y="776.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="336.0" y="776.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="76.0" cy="805.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="805.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="810.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="810.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="815.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="815.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="112.0" y="798.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="114.4,818.2 121.1,808.1 125.2,813.4 129.3,805.7 134.1,818.2" fill="#b3a8e3"/>
+<circle cx="118.2" cy="804.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="146.0" y="814.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="336.0" y="814.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="118.0" y1="837.0" x2="338.0" y2="837.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="78.0" y="840.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<circle cx="212.0" cy="772.0" r="14" fill="#ffffff" stroke="#d8d2e6" stroke-width="3.4"/>
+<path d="M212.0 758.0 A14 14 0 1 1 200.7 780.2" fill="none" stroke="#5b4bc4" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M212 772 L212 789 L216.5 785 L220 792 L222.5 791 L219 784 L225 784 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="372.0" y="606.0" width="250.0" height="166.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<polygon points="372.8,764.0 362.0,772.0 372.8,780.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="372.0" y="765.0" width="2" height="14" fill="#ffffff"/>
+<text x="388.0" y="632.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Group Circle 1 and</text>
+<text x="388.0" y="649.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Arrow 2?</text>
+<text x="388.0" y="682.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Name</text>
+<rect x="428.0" y="668.0" width="178.0" height="26.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="438.0" y="685.3" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Group 3</text>
+<polygon points="588.0,685.0 589.0,681.4 596.0,674.8 598.2,677.0 591.6,684.0" fill="none" stroke="#8d86a3" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="388.0" y="710.0" width="62.7" height="28.0" rx="7" fill="#5b4bc4"/>
+<text x="419.4" y="728.5" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group</text>
+<rect x="458.7" y="710.0" width="75.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="496.6" y="728.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<text x="388.0" y="756.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Enter groups · Esc dismisses</text>
+<circle cx="54.0" cy="772.0" r="9.5" fill="#5b4bc4"/>
+<text x="54.0" y="776.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="62.0" y="880.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">One row, three zones</text>
+<rect x="62.0" y="890.0" width="290.0" height="44.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="62.0" y="890.0" width="290.0" height="11.0" rx="6" fill="#ebe7f3"/>
+<rect x="62.0" y="901.0" width="290.0" height="22.0" rx="0" fill="#5b4bc4" fill-opacity="0.12"/>
+<rect x="62.0" y="923.0" width="290.0" height="11.0" rx="6" fill="#ebe7f3"/>
+<text x="76.0" y="916.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="370.0" y="902.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">top quarter: lands before the row</text>
+<text x="370.0" y="917.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">middle half: onto it; held, the offer</text>
+<text x="370.0" y="932.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">bottom quarter: lands after the row</text>
+<circle cx="364.0" cy="912.0" r="9.5" fill="#5b4bc4"/>
+<text x="364.0" y="916.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<rect x="660.0" y="536.0" width="1060.0" height="430.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="682.0" y="566.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">D · Taking one out the same way: drag past the group&#x27;s edge and keep still</text>
+<text x="682.0" y="584.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Inside the group (Enter), the stamp is dragged out of the dotted edge. The offer says what happens to the group.</text>
+<rect x="682.0" y="602.0" width="480.0" height="26.0" rx="0" fill="#f1edfb" stroke="#a89bde" stroke-width="1"/>
+<text x="696.0" y="620.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Slide 4  ›</text>
+<rect x="756.0" y="606.0" width="62.0" height="18.0" rx="9" fill="#5b4bc4"/>
+<text x="787.0" y="619.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
+<text x="1150.0" y="620.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">Esc leaves the group</text>
+<rect x="682.0" y="630.0" width="480.0" height="270.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="0.3">
+<text x="712.0" y="675.0" font-family="Fraunces, Georgia, serif" font-size="23.4" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="928.0" y="729.0" width="192.0" height="126.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.0" filter="url(#sh2)"/>
+<polygon points="947.2,837.4 1001.0,781.9 1033.6,812.2 1066.2,766.8 1108.5,837.4" fill="#b3a8e3"/>
+<circle cx="970.2" cy="761.8" r="11.34" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<polygon points="952.0,736.2 1048.7,736.2 1048.7,720.0 1108.0,747.0 1048.7,774.0 1048.7,757.8 952.0,757.8" fill="#fdeedd" stroke="#f2a057" stroke-width="2.4" stroke-linejoin="round"/>
+</g>
+<rect x="928.0" y="720.0" width="192.0" height="135.0" rx="0" fill="none" stroke="#7a6cd0" stroke-width="2.2" stroke-dasharray="6 3"/>
+<g filter="url(#sh)">
+<g opacity="0.95" transform="rotate(-8 1069.0 664.5)">
+<rect x="1012.0" y="642.0" width="114.0" height="45.0" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="2.4"/>
+<rect x="1015.6" y="645.6" width="106.8" height="37.8" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8999999999999999"/>
+<text x="1069.0" y="674.4" font-family="Fraunces, Georgia, serif" font-size="26.099999999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+</g>
+<circle cx="1081.0" cy="669.0" r="15" fill="#ffffff" stroke="#d8d2e6" stroke-width="3.4"/>
+<path d="M1081.0 654.0 A15 15 0 1 1 1076.4 683.3" fill="none" stroke="#5b4bc4" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M1081.0 669.0 L1081.0 686.0 L1085.5 682.0 L1089.0 689.0 L1091.5 688.0 L1088.0 681.0 L1094.0 681.0 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1124.0" cy="718.0" r="9.5" fill="#5b4bc4"/>
+<text x="1124.0" y="722.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1190.0" y="616.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">A group of three: it stays a group of two</text>
+<rect x="1190.0" y="626.0" width="300.0" height="109.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1206.0" y="652.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Take Stamp 1 out of Group 1?</text>
+<rect x="1206.0" y="675.0" width="77.1" height="28.0" rx="7" fill="#5b4bc4"/>
+<text x="1244.5" y="693.5" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Take out</text>
+<rect x="1291.1" y="675.0" width="75.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1329.0" y="693.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<text x="1206.0" y="721.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Enter takes it out · Esc dismisses</text>
+<text x="1190.0" y="786.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">A group of two: it would be left with one</text>
+<rect x="1190.0" y="796.0" width="330.0" height="126.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1206.0" y="822.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Group 1 would have one member left.</text>
+<text x="1206.0" y="839.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Take Stamp 1 out and dissolve it?</text>
+<rect x="1206.0" y="862.0" width="155.5" height="28.0" rx="7" fill="#5b4bc4"/>
+<text x="1283.7" y="880.5" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Take out and dissolve</text>
+<rect x="1369.5" y="862.0" width="75.8" height="28.0" rx="7" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1407.4" y="880.5" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<text x="1206.0" y="908.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Arrow 2 and Stamp 1 keep their names and places</text>
+<rect x="40.0" y="986.0" width="1680.0" height="320.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1016.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">E · What is offered for what, and the rules</text>
+<circle cx="1696.0" cy="1008.0" r="9.5" fill="#5b4bc4"/>
+<text x="1696.0" y="1012.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">10</text>
+<text x="62.0" y="1048.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Dragged</text>
+<text x="232.0" y="1048.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Held over</text>
+<text x="452.0" y="1048.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">The offer (the first button is the main one)</text>
+<rect x="54.0" y="1059.0" width="880.0" height="28.0" rx="6" fill="#f6f4fb"/>
+<text x="62.0" y="1076.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">an object</text>
+<text x="232.0" y="1076.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">an object</text>
+<text x="452.0" y="1076.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Group Circle 1 and Picture 1?  [Group] [Not now]</text>
+<text x="62.0" y="1108.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">an object</text>
+<text x="232.0" y="1108.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">a group</text>
+<text x="452.0" y="1108.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Add Circle 1 to Group 1?  [Add] [New group of both] [Not now]</text>
+<rect x="54.0" y="1123.0" width="880.0" height="28.0" rx="6" fill="#f6f4fb"/>
+<text x="62.0" y="1140.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">a group</text>
+<text x="232.0" y="1140.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">an object</text>
+<text x="452.0" y="1140.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Add Picture 1 to Group 1?  [Add] [New group of both] [Not now]</text>
+<text x="62.0" y="1172.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">a group</text>
+<text x="232.0" y="1172.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">a group</text>
+<text x="452.0" y="1172.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Group Group 1 and Group 2?  [Group] [Not now]  (a group of two groups)</text>
+<rect x="54.0" y="1187.0" width="880.0" height="28.0" rx="6" fill="#f6f4fb"/>
+<text x="62.0" y="1204.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">several chosen</text>
+<text x="232.0" y="1204.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">an object</text>
+<text x="452.0" y="1204.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Group these 3 and Picture 1?  [Group] [Not now]</text>
+<text x="62.0" y="1236.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">a member, inside</text>
+<text x="232.0" y="1236.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">past the group&#x27;s edge</text>
+<text x="452.0" y="1236.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Take Stamp 1 out of Group 1?  [Take out] [Not now]</text>
+<rect x="54.0" y="1251.0" width="880.0" height="28.0" rx="6" fill="#f6f4fb"/>
+<text x="62.0" y="1268.0" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">a member of two</text>
+<text x="232.0" y="1268.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">past the group&#x27;s edge</text>
+<text x="452.0" y="1268.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Take Stamp 1 out and dissolve Group 1?  [Take out and dissolve] [Not now]</text>
+<text x="980.0" y="1048.0" font-size="11" font-weight="600" fill="#6e6880" text-anchor="start">Rules</text>
+<text x="980.0" y="1076.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Over: the pointer is inside the target&#x27;s outline, the top one if several lie there.</text>
+<text x="980.0" y="1097.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Dwell: about 2 s with the pointer within 6 px; moving further starts again; the ring shows it.</text>
+<text x="980.0" y="1118.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">A drop alone never changes who is in a group; only the offer&#x27;s button does.</text>
+<text x="980.0" y="1139.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The offer waits until it is answered: no time-out (BITV 2.2.1).</text>
+<text x="980.0" y="1160.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Not offered: a target held by someone else (its outline shows who), an object that</text>
+<text x="980.0" y="1181.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">follows a layout placeholder, and groups already 8 levels deep (a notice says why).</text>
+<text x="980.0" y="1202.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Always another way: choose both (Ctrl+click) and Group (Ctrl+Shift+Alt+2); in the</text>
+<text x="980.0" y="1223.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">group, Ungroup. The hover is a convenience, never the only way (BITV 2.1.1).</text>
+<text x="980.0" y="1244.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Can be switched off; where is not decided (Preferences).</text>
+<rect x="40.0" y="1326.0" width="1680.0" height="480.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1356.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean</text>
+<circle cx="72.0" cy="1380.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1384.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90.0" y="1384.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The target lights up (tint and dashed edge); a held or placeholder target does not.</text>
+<circle cx="72.0" cy="1404.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1408.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="90.0" y="1408.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The ring fills while the pointer rests: about two seconds.</text>
+<circle cx="72.0" cy="1428.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1432.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="90.0" y="1432.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The offer opens beside the pointer, with a tail to it.</text>
+<circle cx="72.0" cy="1452.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1456.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="90.0" y="1456.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The dotted box is the group the answer would make.</text>
+<circle cx="72.0" cy="1476.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1480.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="90.0" y="1480.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The name it would get; click it to change it (sheet 7).</text>
+<circle cx="72.0" cy="1500.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1504.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="90.0" y="1504.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Group answers; Not now, Esc or a click elsewhere leave things as they are.</text>
+<circle cx="72.0" cy="1524.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1528.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="90.0" y="1528.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">In the list, a drop onto the middle of a row and a hold offers the same.</text>
+<circle cx="72.0" cy="1548.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1552.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<text x="90.0" y="1552.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Top and bottom quarters of a row are a reorder, as on sheet 4.</text>
+<circle cx="72.0" cy="1572.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1576.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">9</text>
+<text x="90.0" y="1576.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Leaving a group: the dotted edge is the line that must be crossed.</text>
+<circle cx="72.0" cy="1596.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1600.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">10</text>
+<text x="90.0" y="1600.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">All the cases in one table.</text>
+<text x="900.0" y="1356.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, with a recommendation each</text>
+<text x="900.0" y="1384.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 How long?</text>
+<text x="900.0" y="1401.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">You said a few seconds. Recommended: 2 s, because the ring makes the wait visible and 3 s feels slow</text>
+<text x="900.0" y="1417.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">in use; one number in one place, easy to change.</text>
+<text x="900.0" y="1442.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 Pointer or frame</text>
+<text x="900.0" y="1459.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the pointer inside the target&#x27;s outline decides, so it is deliberate; a dragged frame</text>
+<text x="900.0" y="1475.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">that merely crosses another does not.</text>
+<text x="900.0" y="1500.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 After the release</text>
+<text x="900.0" y="1517.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the offer stays until it is answered, Esc or a click elsewhere; no time-out. The</text>
+<text x="900.0" y="1533.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">alternative, only while the button is down, is gone too fast.</text>
+<text x="900.0" y="1558.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 An object onto a group</text>
+<text x="900.0" y="1575.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: Add it to that group (groups stay flat), with New group of both as the second button.</text>
+<text x="900.0" y="1600.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 Dissolving</text>
+<text x="900.0" y="1617.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: taking out the second-last member dissolves the group, as in D; there is no group of</text>
+<text x="900.0" y="1633.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one.</text>
+<text x="900.0" y="1658.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 A member over an outside object</text>
+<text x="900.0" y="1675.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Not offered for now (it is two steps: take out, then group). Say if you want it.</text>
+<text x="900.0" y="1700.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 Switching it off</text>
+<text x="900.0" y="1717.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: yes, for people who rest a pointer without meaning it, and for tremor; the place in</text>
+<text x="900.0" y="1733.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Preferences is open.</text>
+<text x="900.0" y="1758.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">8 Several objects dragged</text>
+<text x="900.0" y="1775.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: allowed (Group these 3 and Picture 1?).</text>
+<text x="40.0" y="1826.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Dwell time, the 6 px and the ring are my proposals; hit testing as for a left press today, not checked against the code.</text>
+</svg>

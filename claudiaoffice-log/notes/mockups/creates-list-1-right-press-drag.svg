@@ -3,8 +3,8 @@
 <desc id="d">A right press where three or more objects lie opens a list of them, front first; rows are dragged to change the order; a right press on a row opens that object&#x27;s menu; groups are rows that open.</desc>
 <rect width="1760" height="1884" fill="#f3f1ea"/>
 <defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
-<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — a right press where three or more objects lie opens the list of them (E10.1)</text>
-<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, drawn: it replaces the stepping commands of sheet 1 (sheet 5, E). Held-by-others, the keyboard, the Names panel and the other two apps are sheet 5. Keys are proposals.</text>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — a right press where more than one object lies opens the list of them (E10.1)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, drawn: it replaces the stepping commands of sheet 1 (sheet 5, E). Held-by-others, the keyboard, the Names panel and the other two apps are sheet 5; holding an object over another to group it is sheet 6; names are sheet 7. Updated with your answers of the same day.</text>
 <rect x="40.0" y="96.0" width="1060.0" height="700.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · Right press where the stamp, the arrow and the picture lie: the list opens, not a menu</text>
 <text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The pointer is over all three. The list shows them front to back, with the pointer&#x27;s own spot as its corner. Nothing is selected yet; the earlier selection stays.</text>
@@ -270,28 +270,27 @@
 <line x1="1142.0" y1="604.0" x2="1698.0" y2="604.0" stroke="#ece8f4" stroke-width="1"/>
 <rect x="1142.0" y="610.0" width="58.0" height="38.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <rect x="1154.0" y="618.0" width="24.0" height="16.0" rx="3" fill="#e9e4f6" stroke="#b3a8e3" stroke-width="1.3"/>
-<rect x="1161.0" y="623.0" width="24.0" height="16.0" rx="3" fill="#fdeedd" stroke="#f2a057" stroke-width="1.3"/>
 <circle cx="1168.0" cy="630.0" r="3.2" fill="#1f1a33"/>
-<text x="1214.0" y="624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">One or two</text>
-<text x="1214.0" y="640.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The front one&#x27;s object menu (D1225); its Arrange entry</text>
-<text x="1214.0" y="655.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">holds Objects here…</text>
+<text x="1214.0" y="624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">One</text>
+<text x="1214.0" y="640.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">That object&#x27;s menu (D1225); its Arrange entry holds</text>
+<text x="1214.0" y="655.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">Objects here…</text>
 <line x1="1142.0" y1="660.0" x2="1698.0" y2="660.0" stroke="#ece8f4" stroke-width="1"/>
 <rect x="1142.0" y="666.0" width="58.0" height="38.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <rect x="1154.0" y="674.0" width="24.0" height="16.0" rx="3" fill="#e9e4f6" stroke="#b3a8e3" stroke-width="1.3"/>
 <rect x="1161.0" y="679.0" width="24.0" height="16.0" rx="3" fill="#fdeedd" stroke="#f2a057" stroke-width="1.3"/>
-<rect x="1168.0" y="684.0" width="24.0" height="16.0" rx="3" fill="#d9ece8" stroke="#13917f" stroke-width="1.3"/>
 <circle cx="1168.0" cy="686.0" r="3.2" fill="#1f1a33"/>
-<text x="1214.0" y="680.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Three or more</text>
-<text x="1214.0" y="696.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The list. Nothing is selected until a row is chosen.</text>
+<text x="1214.0" y="680.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Two or more</text>
+<text x="1214.0" y="696.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The list; a group counts once. Nothing is selected until a</text>
+<text x="1214.0" y="711.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">row is chosen.</text>
 <line x1="1142.0" y1="716.0" x2="1698.0" y2="716.0" stroke="#ece8f4" stroke-width="1"/>
 <rect x="1142.0" y="722.0" width="58.0" height="38.0" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<rect x="1145.0" y="725.0" width="52.0" height="32.0" rx="3" fill="#efeaf8" stroke="#cfc9e2" stroke-width="1"/>
 <rect x="1154.0" y="730.0" width="24.0" height="16.0" rx="3" fill="#e9e4f6" stroke="#b3a8e3" stroke-width="1.3"/>
 <rect x="1161.0" y="735.0" width="24.0" height="16.0" rx="3" fill="#fdeedd" stroke="#f2a057" stroke-width="1.3"/>
+<rect x="1168.0" y="740.0" width="24.0" height="16.0" rx="3" fill="#d9ece8" stroke="#13917f" stroke-width="1.3"/>
 <circle cx="1168.0" cy="742.0" r="3.2" fill="#1f1a33"/>
 <text x="1214.0" y="736.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Not counted</text>
-<text x="1214.0" y="752.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The layout&#x27;s objects, and an object as big as the slide (a</text>
-<text x="1214.0" y="767.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">background): the list still shows it.</text>
+<text x="1214.0" y="752.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The layout&#x27;s objects: they lie beneath the stack. Nothing</text>
+<text x="1214.0" y="767.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">else is left out, a picture that fills the slide included.</text>
 <rect x="40.0" y="816.0" width="1060.0" height="456.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="62.0" y="846.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · Right press on a row: that object&#x27;s menu. Ctrl+click chooses several</text>
 <text x="62.0" y="864.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The list stays open beside the menu. Left click on a row selects the object, holds it (D82) and closes the list.</text>
@@ -530,17 +529,17 @@
 <text x="1486.0" y="929.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start"></text>
 <text x="1486.0" y="944.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Above the group: the</text>
 <text x="1486.0" y="959.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">cursor says no. A drop</text>
-<text x="1486.0" y="974.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">never changes who is</text>
-<text x="1486.0" y="989.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">a member; Group and</text>
-<text x="1486.0" y="1004.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Ungroup do that</text>
-<text x="1486.0" y="1019.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">(sheet 2 of this round).</text>
+<text x="1486.0" y="974.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">only reorders. Joining or</text>
+<text x="1486.0" y="989.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">leaving a group is the</text>
+<text x="1486.0" y="1004.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">hold-to-group offer</text>
+<text x="1486.0" y="1019.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">(sheet 6).</text>
 <text x="1142.0" y="1182.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The pointer is over four things: the circle, the group (by its arrow and</text>
 <text x="1142.0" y="1197.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">stamp) and the picture. A group counts once.</text>
 <rect x="40.0" y="1292.0" width="1680.0" height="560.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="62.0" y="1322.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean</text>
 <circle cx="72.0" cy="1346.0" r="9.5" fill="#5b4bc4"/>
 <text x="72.0" y="1350.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
-<text x="90.0" y="1350.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Right press where three or more objects or groups lie: the list opens at the pointer instead of the object menu.</text>
+<text x="90.0" y="1350.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Right press where two or more objects or groups lie: the list opens at the pointer instead of the object menu.</text>
 <circle cx="72.0" cy="1370.0" r="9.5" fill="#5b4bc4"/>
 <text x="72.0" y="1374.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
 <text x="90.0" y="1374.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Count, a hint, FRONT and BACK. Esc or a press outside closes it and changes nothing.</text>
@@ -575,32 +574,28 @@
 <text x="62.0" y="1658.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Today a covered object is reached by moving the one on top of it (D1222), and &#x27;forward&#x27; and &#x27;backward&#x27; are</text>
 <text x="62.0" y="1676.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">stepped one place at a time. The list shows what lies here and lets you put it in the order you want in one move.</text>
 <text x="62.0" y="1694.0" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">It is the same list wherever it is opened (sheet 5): right press, keyboard, Names panel.</text>
-<text x="900.0" y="1322.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, with a recommendation each</text>
-<text x="900.0" y="1350.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 When does the list open?</text>
-<text x="900.0" y="1367.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: three or more objects or groups under the pointer, as you said; a group counts once.</text>
-<text x="900.0" y="1383.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">With one or two: the object menu, whose Arrange entry has Objects here… so the list is always one</text>
-<text x="900.0" y="1399.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">step away.</text>
-<text x="900.0" y="1424.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 A background-sized object</text>
-<text x="900.0" y="1441.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A picture that fills the slide lies under every point, so every right press would open the list.</text>
-<text x="900.0" y="1457.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: an object that covers 90 % of the slide or more is listed but not counted. (90 is my</text>
-<text x="900.0" y="1473.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">number.)</text>
-<text x="900.0" y="1498.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 The spot, or the whole slide?</text>
-<text x="900.0" y="1515.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the spot, with the foot switching to the whole slide. Dragging reuses only the places</text>
-<text x="900.0" y="1531.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">of the rows shown.</text>
-<text x="900.0" y="1556.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 Does the right press select?</text>
-<text x="900.0" y="1573.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: no. Nothing is selected until a row is chosen, and an earlier selection (and its hold)</text>
-<text x="900.0" y="1589.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">stays.</text>
-<text x="900.0" y="1614.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 What may a drop do?</text>
-<text x="900.0" y="1631.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: reorder only. Joining or leaving a group by drag is a later step (E10.34); Group and</text>
-<text x="900.0" y="1647.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Ungroup stay explicit.</text>
-<text x="900.0" y="1672.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 Choosing several rows</text>
-<text x="900.0" y="1689.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: yes (Ctrl+click, Shift+click), with the menu of several. It is the one way to group</text>
-<text x="900.0" y="1705.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">objects that lie over each other.</text>
-<text x="900.0" y="1730.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 The plain menu of the front object</text>
-<text x="900.0" y="1747.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one more right press on its row. No extra gesture to learn; the front row is the first</text>
-<text x="900.0" y="1763.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one.</text>
-<text x="900.0" y="1788.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">8 Where this changes a contract</text>
-<text x="900.0" y="1805.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Object interaction contract, &#x27;Right press on an object: selects it and opens the object menu&#x27;, and</text>
-<text x="900.0" y="1821.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">D1222&#x27;s &#x27;to reach what is under it, move the object&#x27;. Both need a new decision (sheet 5, E).</text>
+<text x="900.0" y="1322.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, and your answers of 2026-11-30</text>
+<text x="900.0" y="1350.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 When does the list open?  Answered</text>
+<text x="900.0" y="1367.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">More than one object or group under the pointer (n &gt; 1), a group counting once; with one, that</text>
+<text x="900.0" y="1383.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object&#x27;s menu, whose Arrange entry has Objects here…</text>
+<text x="900.0" y="1408.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 A background-sized object  Answered: no exception</text>
+<text x="900.0" y="1425.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A picture that fills the slide counts like any object: a right press where something lies on it</text>
+<text x="900.0" y="1441.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">opens the list; on the bare picture it is the picture&#x27;s menu.</text>
+<text x="900.0" y="1466.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 The spot, or the whole slide?</text>
+<text x="900.0" y="1483.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: the spot, with the foot switching to the whole slide. Dragging reuses only the places</text>
+<text x="900.0" y="1499.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">of the rows shown.</text>
+<text x="900.0" y="1524.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 Does the right press select?  Answered: no</text>
+<text x="900.0" y="1541.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Nothing is selected until a row is chosen; an earlier selection (and its hold) stays.</text>
+<text x="900.0" y="1566.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 What may a drop do?  Changed by your idea</text>
+<text x="900.0" y="1583.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A drop only reorders. Joining and leaving a group is the hold-to-group offer (sheet 6), which the</text>
+<text x="900.0" y="1599.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">drop itself never does.</text>
+<text x="900.0" y="1624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 Choosing several rows  Answered: yes</text>
+<text x="900.0" y="1641.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl+click, Shift+click, then the menu of several. Sheet 6 adds the hold-to-group way.</text>
+<text x="900.0" y="1666.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 The plain menu of the front object</text>
+<text x="900.0" y="1683.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one more right press on its row. No extra gesture to learn; the front row is the first</text>
+<text x="900.0" y="1699.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one.</text>
+<text x="900.0" y="1724.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">8 Where this changes a contract</text>
+<text x="900.0" y="1741.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Object interaction contract, &#x27;Right press on an object: selects it and opens the object menu&#x27;, and</text>
+<text x="900.0" y="1757.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">D1222&#x27;s &#x27;to reach what is under it, move the object&#x27;. Both need a new decision (sheet 5, E).</text>
 <text x="40.0" y="1874.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Hit test, thumbnails and hover outlines are drawn as for a left press today; not checked against the code.</text>
 </svg>

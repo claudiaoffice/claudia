@@ -9,6 +9,8 @@ ids are used.** The three sheets are in `notes/mockups/`:
 | `creates-group-1-select-group-inside.svg` | several objects at once, Group, working inside a group, groups in groups, Ungroup |
 | `creates-group-2-held-refused-other-apps.svg` | a group held by someone else, what is refused, computes and composes, the workbook rows, files and the ai |
 | `creates-list-1-right-press-drag.svg` | **second round, the owner's idea:** a right press where three or more objects lie opens a list of them; drag rows to restack; row menus; groups as rows |
+| `creates-group-3-hover-suggestion.svg` | **third round:** hold an object over another and an offer to group them opens (ring, offer, list version, taking one out of a group, the cases and rules) |
+| `creates-names-1-edit-the-name.svg` | **third round:** every shown name (chip on the frame, list row, crumb, the offer) is clickable and opens a field; rules and refusals as E1.13 |
 | `creates-list-2-keyboard-held-names-other-apps.svg` | the same list by keyboard, with an object held by someone else, in Tools ▸ Names…, in computes and composes; the Arrange menu that remains; the contracts that change |
 
 ## Second round, 2026-11-30: the list replaces the stepping commands
@@ -28,13 +30,13 @@ What the two new sheets add (recommendations in the open points on the sheets):
 
 | Topic | Proposal |
 |---|---|
-| Opens when | three or more objects or groups lie under the pointer, a group counting once; one or two: the object menu; none: the slide's menu |
-| Background | an object covering 90 % of the slide or more is listed but not counted (my number) |
+| Opens when | **more than one** object or group lies under the pointer (answered), a group counting once; one: that object's menu; none: the slide's menu |
+| Background | no exception (answered): a picture that fills the slide counts like any object |
 | Selection | the right press selects nothing; an earlier selection and its hold stay |
 | Rows | front first, FRONT and BACK marked; grip, small picture, name, kind; a hovered or focused row is outlined on the slide, also when covered |
-| Drag | reorders only; live preview on the slide, one command and one history line on release (D82), Esc puts back; reuses only the places of the rows shown, so an object that does not lie here keeps its place |
+| Drag | reorders only (joining a group is the hover offer, third round); live preview on the slide, one command and one history line on release (D82), Esc puts back; reuses only the places of the rows shown, so an object that does not lie here keeps its place |
 | Row menu | a right press on a row opens that object's usual menu (D1225); Ctrl+click or Shift+click chooses several rows, then the menu of several (Group…): the one way to group objects that lie over each other |
-| Groups | a group is a row that opens; members move only within it; a drop never changes who is a member (Group and Ungroup stay explicit) |
+| Groups | a group is a row that opens; members move only within it; a drop never changes who is a member (the hover offer, Group and Ungroup do) |
 | Held | a row held by someone else can be passed, not moved: no grip, the holder's dot, a notice |
 | Keyboard | Shift+F10 / menu key opens the list for the middle of the selected object; Format ▸ Arrange ▸ Objects here… always does (key Ctrl+Shift+Alt+4, a placeholder); ↑ ↓, Alt+↑ Alt+↓, Enter, Space, → ←, Home End, Esc |
 | Names panel | the same list component shows the whole slide in Tools ▸ Names…; front first there too, which changes today's order if it is back first (not checked) |
@@ -51,6 +53,35 @@ selection; a held object may be passed; the keyboard list is for the middle of t
 
 New decisions to write in the proposed range D1740–D1759 (still not reserved): the list and its count rule · background-sized
 objects · what a drop may do and holds · front first · keyboard · the two contract changes · computes and composes.
+
+## Third round, 2026-11-30: your answers, the hover offer, names you can click
+
+Answers to the questions after round two: **(1)** the list opens for **more than one** object or group (n > 1), not three; **(2)** no
+exception for background-sized objects; **(3)** a right press selects nothing; **(4)** Ctrl+click to choose rows is good, and groups should
+also be formed and dissolved by a **hover**: drag one object over another, hold, and an offer to group them opens; **(5)** front first or
+back first: to be discussed from the code (not done yet); **(6)** keys: no worry. Sheets 4 and 5 are updated for 1 to 3 and 6.
+New idea at the end: all objects have names, and a click on a name could open a field.
+
+`creates-group-3-hover-suggestion`: the pointer inside the target decides what is "over"; a ring fills while it rests (about 2 s, my number,
+6 px tolerance); the offer opens beside it with the name the group would get and a dotted box showing the group; it waits until answered (no
+time-out). **A drop alone never changes membership; only the offer's button does**, which keeps the drop-only-reorders rule of sheet 4.
+Cases: object on object → new group; object on group (or group on object) → Add to it, or New group of both; group on group → new group of
+both; several chosen on one → group of all; a member dragged past its group's edge → Take out, and a group of two dissolves (no group of
+one). In the list: a drop onto the middle of a row and a hold offers the same; the top and bottom quarters of a row are a reorder. Not
+offered: a target held by someone else, a placeholder-bound object, nesting deeper than 8. Always another way: Ctrl+click and Group,
+Ungroup. Can be switched off, place open. Not offered for now: a member over an *outside* object (take out, then group).
+
+`creates-names-1-edit-the-name`: names are the things of **E1.13** (one name space per document, cleaned and case-folded, 1 to 60 characters,
+`RenameThing` with an exact inverse, a refusal that says who has the name; that the dialog then stays open with her entry is an open point of
+E1.13 itself, which this sheet relies on). New: a **name chip** on the selected object's frame (top-left; today only my group mock draws one);
+the name text is the click zone in the chip, in a list row, in the group's crumb and in the offer; a pencil and an underline show it. Enter
+saves, Esc cancels, a click elsewhere saves if the name is fine; Tab goes to the next row's name in a list. **F2 renames in lists only: on a
+selected object F2 stays Edit text (D561)**; its keyboard route is Ctrl+Alt+D (D1317). A held object cannot be renamed. # references follow a rename
+(E5.20 stores the thing, not the text). Slide, sheet and chart tabs keep double-click and F2.
+
+**Assumptions for the patch notes:** 2 s and 6 px; the offer stays until answered; Group answers are one history line separate from the move;
+the refusal wording; the name chip as a new element; "Take out" dissolves a group of two. **Not checked:** the code of drag, hit testing and
+the Names panel; the key clashes; what E1.13's field in the object's properties looks like today.
 
 ## The ask and the owner's answers (first round)
 
