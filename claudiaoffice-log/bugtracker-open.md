@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (77)
+### Open (78)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -44,6 +44,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **new, open** (read) | 2026-11-30 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **new, open** (read) |  |  |
@@ -127,8 +128,9 @@ XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the set
 ## Performance
 
 ### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`).** `claudia_container/journal.py` `append` does `flush()` then `os.fsync()`
-synchronously (lines 210–211); `filestore.py` `_write` does the same for the plain store. The call path is
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
 `_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
 keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
 **Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
@@ -779,6 +781,18 @@ live model to the xlsx and ods patches, which both call `current.calc.recalculat
 recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
 translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
 person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
+
+### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
+**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
+only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
+`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
+`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
+other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
+is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
+in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
+**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
+to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
+and the answer must be checked against the revision before it is handed out.
 
 ## Found in batch 5 of the bug eater (2026-11-26)
 
