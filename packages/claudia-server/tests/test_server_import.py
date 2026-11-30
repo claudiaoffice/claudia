@@ -199,6 +199,26 @@ def test_a_patched_ods_download_carries_what_the_patch_itself_lost(monkeypatch):
         assert answer["losses"] == [{"kind": "stale-reference", "detail": "Sheet1", "count": 1}]
 
 
+def test_a_patched_pptx_download_carries_what_the_patch_itself_lost(monkeypatch):
+    """D1722: the pptx patch says what it could not keep (a flip of an object that was moved), as the others do."""
+    from claudia_creates import SlideModel
+
+    def patch(original, baseline, current, *, losses):
+        losses.add("flip")
+        return original
+
+    monkeypatch.setattr("claudia_server.creates.apply_edits_to_pptx", patch)
+    suite = Suite([Module(app_hub(MemoryProvider(SlideModel), SlideModel), _directory())])
+    with TestClient(create_app(suite)) as client:
+        token = upload(client, made("pptx"), name="deck.pptx").json()["upload"]
+        with client.websocket_connect("/api/creates/docs/deck/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            assert ws.receive_json()["ok"]
+            answer = request(ws, "export_office", {"format": "pptx"})["result"]
+        assert answer["patched"] is True
+        assert answer["losses"] == [{"kind": "flip", "detail": "", "count": 1}]
+
+
 def test_the_file_is_not_kept_when_the_person_says_so_and_the_download_is_written_anew():
     with workbook_server() as client:
         token = upload(client, with_extra_part(made("xlsx"))).json()["upload"]
