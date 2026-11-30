@@ -1338,9 +1338,10 @@ def _export_claudia(ctx, include_history):
     """File ▸ Export… ▸ Claudia, unencrypted (D1270): one zip anybody can read, with the document's content as
     `content.json` and, if an owner asks for it with `include_history`, the history (hidden side lines included) and
     the chat as `history.jsonl` and `chat.jsonl`: the chat she may read, not the private messages between other people
-    (SEC-24, D2008). No keys, no password hashes, no people. It is recorded in the
-    document (D1271) as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data
-    (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
+    (SEC-24, D2008). No keys, no password hashes, no people. It carries the fonts the document keeps that a style asks
+    for, and with the history those its checkpoints asked for (D1044, D1050). It is recorded in the document (D1271)
+    as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data (base64), parts}`;
+    `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
     if ctx.account.is_ai:
         raise RequestError("forbidden", msg("the ai does not export the document"))
     if include_history and ctx.account.role != "owner":
@@ -1355,6 +1356,7 @@ def _export_claudia(ctx, include_history):
 
         history = history_payloads(ctx.document.log)
         chat = chat_payloads(ctx.reader.chat(ctx.document.chat))  # what she may read of it (SEC-24, D2008)
+    fonts = ctx.document_fonts()
     data = write_export(
         model.app,
         model.state_schema,
@@ -1363,6 +1365,7 @@ def _export_claudia(ctx, include_history):
         exported_at=_now_text(),
         history=history,
         chat=chat,
+        fonts=() if fonts is None else fonts.files_to_carry(ctx.document, with_history=include_history),
     )
     return {
         "format": "claudia-unencrypted",

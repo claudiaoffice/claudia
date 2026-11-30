@@ -817,7 +817,7 @@
   "class": [
    "object"
   ],
-  "init": "(family: 'str', files: 'tuple[PinnedFile, ...]', kept: 'bool' = False) -> None",
+  "init": "(family: 'str', files: 'tuple[PinnedFile, ...]', kept: 'bool' = False, problem: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'FontPin'",
    "to_data": "(self) -> 'dict'"

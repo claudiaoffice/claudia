@@ -13,6 +13,8 @@ from .collection import Collection, CollectionRecord
 
 FONT_SUFFIXES = frozenset({".ttf", ".otf"})
 RESTRICTED_EMBEDDING = 0x0002  # OS/2 fsType: the font may not be embedded in documents
+PREVIEW_AND_PRINT_EMBEDDING = 0x0004  # OS/2 fsType: embedded, a document may be shown and printed but not edited
+EDITABLE_EMBEDDING = 0x0008  # OS/2 fsType: embedded, a document may be edited
 ITALIC_SELECTION = 0x01  # OS/2 fsSelection
 ITALIC_MAC_STYLE = 0x02  # head macStyle
 WILDCARDS = "*?"  # the engine setup hides files by name pattern, so a name must not contain these
@@ -83,6 +85,29 @@ class FontFile:
         }
 
 
+def _rights(fs_type: int) -> str:
+    if fs_type & RESTRICTED_EMBEDDING:
+        return "restricted"
+    if fs_type & EDITABLE_EMBEDDING:
+        return "editable"
+    if fs_type & PREVIEW_AND_PRINT_EMBEDDING:
+        return "preview-and-print"
+    return "installable"
+
+
+def embedding_rights(data: bytes) -> str:
+    """What a font's maker allows a document that embeds it (the OS/2 ``fsType``): ``installable`` (anything),
+    ``editable`` (the document may be edited), ``preview-and-print`` (it may only be shown and printed) or
+    ``restricted`` (it may not be embedded at all). Where a font sets several bits the least restrictive counts, as
+    OpenType says, except that the restricted bit always forbids: :func:`read_font` refuses such a font too.
+    :class:`FontProblem` (``not-a-font``) for bytes that are no font with an OS/2 table."""
+    try:
+        fs_type = int(TTFont(io.BytesIO(data), lazy=True)["OS/2"].fsType)
+    except Exception as error:  # noqa: BLE001 - fontTools raises many kinds of errors on damaged files
+        raise FontProblem(f"not a font that can be read ({error})", code="not-a-font") from error
+    return _rights(fs_type)
+
+
 def read_font(path: str | Path, collection: Collection) -> FontFile:
     """Read a font file of ``collection``; :class:`FontProblem` if it cannot be used.
 
@@ -126,7 +151,7 @@ def read_font_data(data: bytes, path: Path, record: CollectionRecord) -> FontFil
         raise FontProblem(f"{path.name}: not a font that can be read ({error})", code="not-a-font") from error
     if not family:
         raise FontProblem(f"{path.name}: the font has no family name", code="no-family")
-    if fs_type & RESTRICTED_EMBEDDING:
+    if _rights(fs_type) == "restricted":
         raise FontProblem(
             f"{path.name}: the font forbids embedding (OS/2 fsType {fs_type}), so it is not used",
             code="forbids-embedding",

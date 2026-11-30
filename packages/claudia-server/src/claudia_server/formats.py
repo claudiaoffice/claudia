@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from xml.etree import ElementTree
 
 from claudia_document_file import MAX_DESCRIPTION, MAX_TAGS, clean_details, read_export
-from claudia_opc_io import check_package
+from claudia_odf_io import odf_fonts
+from claudia_opc_io import EmbeddedFont, check_package, docx_fonts
 
 from .i18n import DEFAULT_LOCALE
 from .thing_names import name_unnamed_things
@@ -164,6 +165,10 @@ class Imported:
     losses: list[dict]
     history: list[bytes] | None = None
     chat: list[bytes] | None = None
+    carried: tuple[EmbeddedFont, ...] = ()
+    """The fonts an OpenDocument or Word file carries, as it names them (E3.13 slice j)."""
+    kept_fonts: tuple[bytes, ...] = ()
+    """The fonts a Claudia export carries: those its document kept (D1050)."""
 
 
 def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_schema: int | None = None) -> Imported:
@@ -179,7 +184,7 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
         exported = read_export(data)
         if state_schema is not None and exported.state_schema != state_schema:
             raise ValueError("the export was made by another version of Claudia and has another shape of state")
-        return Imported(exported.state, [], exported.history, exported.chat)
+        return Imported(exported.state, [], exported.history, exported.chat, kept_fonts=tuple(exported.fonts.values()))
     read, losses_of = _reader(fmt)
     check_package(data)
     model = read(data)
@@ -189,7 +194,14 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
         if losses_of is None
         else [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in losses_of(data)]
     )
-    return Imported(model.serialize(), losses)
+    return Imported(model.serialize(), losses, carried=_carried_fonts(fmt, data))
+
+
+def _carried_fonts(fmt: str, data: bytes) -> tuple[EmbeddedFont, ...]:
+    """The fonts a file carries: OpenDocument and Word files; an Excel or PowerPoint file's are not read yet."""
+    if fmt in ("odt", "ods", "odp"):
+        return odf_fonts(data)
+    return docx_fonts(data) if fmt == "docx" else ()
 
 
 # -- what a file says about itself ------------------------------------------------------------------------------------

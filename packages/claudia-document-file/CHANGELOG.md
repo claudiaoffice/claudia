@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- **Unencrypted export version 3** (`claudia-export 3`, D1050): `write_export(..., fonts=...)` writes the font files a
+  copy carries as `fonts/<sha256>` parts, listed in `export.json`; `ExportFile.fonts` gives them back by hash. Version 2
+  files are still read; a font that is not the file its hash names, or more than `MAX_FONTS` (256), is refused.
 - `crypto.warm_clock` (the clock warm login material expires on) and `crypto.warm_material_names()` (what it is filed
   under, never a password or a name), for tests and the threat model (CODE-106).
 

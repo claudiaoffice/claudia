@@ -518,3 +518,6 @@ Format ▸ Style with Ctrl+Shift+F. The story is E3.13 slices g–k; the design 
 
 Decisions: D1042 (pins and the five words), D1043 (pinned by the step that first asks), D1044 (kept fonts beside the
 history; downloads carry only what is asked for).
+Slice j (embedded fonts, import and export): D1048 (what a document may keep, the one door, imports keep what the
+server lacks, exports embed kept fonts), D1049 (a refused font is pinned with the reason), D1050 (the unencrypted
+export carries kept fonts, version 3).

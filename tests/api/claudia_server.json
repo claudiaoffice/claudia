@@ -333,7 +333,7 @@
   "class": [
    "object"
   ],
-  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>)",
+  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>)",
   "methods": {
    "ai_mode_of": "(self, user: 'str') -> 'str | None'",
    "answering": "(self) -> 'dict | None'",
@@ -371,6 +371,7 @@
    "find": "(self, uid: 'str') -> 'StoredInfo | None'",
    "housekeeping": "(self) -> 'None'",
    "is_loaded": "(self, doc_id: 'str') -> 'bool'",
+   "keep_fonts": "(self, doc_id: 'str', files: 'list[bytes]') -> 'None'",
    "keep_original": "(self, doc_id: 'str', data: 'bytes') -> 'bool'",
    "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "listing": "(self) -> 'list[dict]'",
