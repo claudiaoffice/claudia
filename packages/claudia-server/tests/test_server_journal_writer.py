@@ -27,7 +27,7 @@ from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS
 from claudia_server.protocol import NOT_SAVED_CLOSE
-from claudia_server.sealed import SealedDocuments
+from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
 
 ANN = Account("ann", "owner")
@@ -385,3 +385,131 @@ def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
         await hub.stop()
 
     asyncio.run(scenario())
+
+
+# --- 9. barriers -------------------------------------------------------------------------------------------------------
+
+
+def seen(document):
+    """What an acknowledged edit leaves: the revision the document is at and its content."""
+    return document.revision, list(document.model.items)
+
+
+def redact_latest(owner, hosted):
+    latest = hosted.document.log.steps_of(hosted.document.branch)[-1].rev.to_data()
+    owner.send("redact", {"revisions": [latest], "dependents": []})  # writes the journal anew
+
+
+def renew_keys(owner, _hosted):
+    owner.send("change_role", {"name": EDITOR, "role": "viewer"})  # renews the keys and replaces the journal
+    owner.send("change_role", {"name": EDITOR, "role": "editor"})
+
+
+def nothing_more(_owner, _hosted):
+    """Packing alone (every third change)."""
+
+
+@pytest.mark.parametrize("barrier", [nothing_more, redact_latest, renew_keys])
+def test_barriers_drain_first_and_every_acknowledged_edit_survives(tmp_path, monkeypatch, barrier):
+    """With ``pack_every=3`` and a slow sync, so that a barrier always finds records waiting: positions never go back,
+    no edit is told before its record is synced, and the document opens again with everything that was answered.
+    One barrier mixed in per run: a redaction or a renewal writes the journal anew from memory and would hide what an
+    earlier barrier lost."""
+    synced = []  # how many records each sync that returned held
+    queued_at: dict[str, int] = {}  # revision -> the position of its record
+    real_write, real_append = SealedStore.write_synced, SealedStore.append_entry
+
+    def slow_and_counted(self, frames):
+        time.sleep(0.02)  # work: a disk that needs a moment, so that records wait at every barrier
+        real_write(self, frames)
+        synced.append(len(frames))
+
+    def noted(self, entry):
+        real_append(self, entry)
+        queued_at[entry.rev.to_data()] = self.queue.position
+
+    monkeypatch.setattr(SealedStore, "write_synced", slow_and_counted)
+    monkeypatch.setattr(SealedStore, "append_entry", noted)
+    told_early = []
+
+    def watch(client):
+        """Every revision a frame tells of must be on disk when the frame is sent."""
+
+        def told(text):
+            frame = json.loads(text)
+            client.frames.append(frame)
+            revision = frame.get("data", {}).get("revision") or (frame.get("result") or {}).get("revision")
+            if queued_at.get(revision, 0) > sum(synced):
+                told_early.append(frame)
+
+        client.connection._send = told
+
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path, pack_every=3)
+        owner, editor = Client(hosted, Account(OWNER, "owner")), Client(hosted, Account(EDITOR, "editor"))
+        watch(owner)
+        watch(editor)
+        positions, values = [hosted.journal_position()], iter(range(1, 100))
+        for _ in range(3):  # each barrier meets a record that waits for its sync
+            for _ in range(4):
+                owner.send("apply", insert(next(values)))  # the third packs
+            barrier(owner, hosted)
+            positions.append(hosted.journal_position())
+        for request_id in range(1, owner._next + 1):
+            assert (await owner.answer(request_id))["ok"], owner.answered(request_id)
+        assert positions == sorted(positions), "a position never goes back, whatever the journal file went through"
+        assert told_early == []
+        expected = seen(hosted.document)
+        await hub.stop()
+        return expected
+
+    expected = asyncio.run(scenario())
+    again = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    assert again.verify("plan", Credentials(OWNER, OWNER_PW)) is not None
+    assert seen(again.open("plan")) == expected
+
+
+def test_the_plain_store_writes_what_is_queued_before_a_redaction_writes_its_journal_anew(tmp_path, monkeypatch):
+    real = os.fsync
+
+    def slow(fd):
+        time.sleep(0.02)  # work: a disk that needs a moment, so that a record waits for the redaction
+        real(fd)
+
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        hosted = await hub.open("plan", create=True)
+        ann = Client(hosted, ANN)
+        monkeypatch.setattr(os, "fsync", slow)
+        ann.send("apply", insert(1))
+        ann.send("apply", insert(2))
+        redact_latest(ann, hosted)
+        assert (await ann.answer(3))["ok"]
+        expected = seen(hosted.document)
+        await hub.stop()
+        return expected
+
+    expected = asyncio.run(scenario())
+    assert seen(FileProvider(tmp_path, ListModel).open("plan")) == expected
+
+
+def test_a_document_whose_only_edit_still_waits_for_its_sync_is_not_taken_for_empty(tmp_path, monkeypatch):
+    """Removing the only person of an empty document deletes it (a creation that failed); one with an edit, even an
+    edit not on disk yet, is kept."""
+    real = SealedStore.write_synced
+
+    def slow(self, frames):
+        time.sleep(0.02)  # work: a disk that needs a moment before anything is written
+        real(self, frames)
+
+    async def scenario():
+        store, hub, hosted = await sealed_world(tmp_path)
+        store.remove_user("plan", EDITOR)
+        monkeypatch.setattr(SealedStore, "write_synced", slow)
+        Client(hosted, Account(OWNER, "owner")).send("apply", insert(5))
+        with pytest.raises(ValueError):
+            store.remove_user("plan", OWNER)
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert (tmp_path / "docs" / "plan.claudia").exists()

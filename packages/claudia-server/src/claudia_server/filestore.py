@@ -101,6 +101,7 @@ class JournalStore:
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite``: the journal is written anew from the redacted log and chat and put in place of
         the old one all at once, so a crash leaves the old journal or the new one, never a mixture."""
+        self.queue.drain()  # a barrier (D2015): nothing queued may land in the journal written anew
         self.close()
         lines = [_line(kind, data) for kind, data in [*history_items(log), *chat_items(chat)]]
         write_atomically(self.path, b"".join(lines), durable=True)

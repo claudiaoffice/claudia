@@ -170,6 +170,7 @@ class SealedStore(JournalStore):
         """
         history = [record_bytes(kind, data) for kind, data in history_items(log)]
         chat_payloads = [record_bytes(kind, data) for kind, data in chat_items(chat)]
+        self.queue.drain()  # a barrier (D2015): nothing queued may land in the journal written anew
         try:
             self.writer = rewrite_journal(self.path, self.keys, self.writer, history=history, chat=chat_payloads)
         except BaseException:
@@ -431,6 +432,7 @@ class SealedDocuments:
             if target.role is Role.OWNER:
                 raise ValueError("an owner stays: ownership is handed over, not taken away")
             snapshot = _snapshot_of(held)
+            held.store.queue.drain()  # a barrier (D2015): the renewal reads the journal and replaces it
             try:
                 if role is None:
                     done = remove_person(path, held.keys, held.store.writer, target.name, snapshot=snapshot)
@@ -449,6 +451,10 @@ class SealedDocuments:
         return Account(target.name, (role or target.role).value)
 
     def _is_empty(self, doc_id: str, keys: Mapping[Part, bytes]) -> bool:
+        with self._lock:
+            held = self._open.get(doc_id)
+        if held is not None:
+            held.store.queue.drain()  # read what is queued too: never delete what might be somebody's work
         try:
             state = read_state(self._file(doc_id), keys)
         except (DocumentFileError, JournalError, OSError):
