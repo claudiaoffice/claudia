@@ -1,11 +1,11 @@
-"""An open suggestion added in claudia is written as a real OpenDocument tracked change -- a deletion and an
+"""An open proposal added in claudia is written as a real OpenDocument tracked change -- a deletion and an
 insertion in ``text:tracked-changes`` and their marks in the text -- that a reviewer accepts or rejects in
 LibreOffice (checked there by hand, see the implementation note). The paragraph then reads as the replacement; the
 deleted word is kept in the change, not in the text."""
 
 from __future__ import annotations
 
-from claudia_composes import Suggestion, TextModel, TextRange
+from claudia_composes import Proposal, TextModel, TextRange
 from claudia_opc_io import read_parts
 from claudia_test_documents.case import Case
 
@@ -15,7 +15,7 @@ def import_checks(model: TextModel) -> None:
 
 
 def modify(model: TextModel) -> TextModel:
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", TextRange("b1", 14, 22), "rejected", "approved", "tone")
     return model
 
 

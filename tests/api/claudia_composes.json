@@ -1,14 +1,14 @@
 {
  "version": "0.19.0",
- "AcceptSuggestion": {
+ "AcceptProposal": {
   "class": [
    "TextCommand"
   ],
-  "init": "(id: 'str', paragraph: 'str', start: 'int', end: 'int', replacement: 'str', suggested_by: 'str | None' = None) -> None",
+  "init": "(id: 'str', paragraph: 'str', start: 'int', end: 'int', replacement: 'str', proposed_by: 'str | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
    "follow": "(self, span: 'Span') -> 'Span'",
-   "from_data": "(data, registry) -> 'AcceptSuggestion'",
+   "from_data": "(data, registry) -> 'AcceptProposal'",
    "leaves": "(self)",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[Region, ...]'",
@@ -294,14 +294,22 @@
   },
   "properties": []
  },
- "ProposeSuggestion": {
+ "Proposal": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', author: 'str | None', anchor: 'TextRange', original: 'str', replacement: 'str | None', reason: 'str', state: 'str' = 'open') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Propose": {
   "class": [
    "Command"
   ],
   "init": "(id: 'str', paragraph: 'str', start: 'int', end: 'int', original: 'str', replacement: 'str | None', reason: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
-   "from_data": "(data, registry) -> 'ProposeSuggestion'",
+   "from_data": "(data, registry) -> 'Propose'",
    "redacted": "(self) -> 'Command'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
@@ -349,14 +357,14 @@
    "summary"
   ]
  },
- "ResolveSuggestion": {
+ "ResolveProposal": {
   "class": [
    "Command"
   ],
   "init": "(id: 'str', state: 'str', anchor: 'tuple[str, int, int] | None' = None) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
-   "from_data": "(data, registry) -> 'ResolveSuggestion'",
+   "from_data": "(data, registry) -> 'ResolveProposal'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
    "to_data": "(self) -> 'dict'"
@@ -531,14 +539,6 @@
    "summary"
   ]
  },
- "Suggestion": {
-  "class": [
-   "object"
-  ],
-  "init": "(id: 'str', author: 'str | None', anchor: 'TextRange', original: 'str', replacement: 'str | None', reason: 'str', state: 'str' = 'open') -> None",
-  "methods": {},
-  "properties": []
- },
  "TABLE_FRAME_STYLE": {
   "value": "'plain-box'"
  },
@@ -573,7 +573,7 @@
   ],
   "init": "(paragraphs: 'list[Paragraph] | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, page: 'PageSetup | None' = None, language: 'str | None' = None, lists: 'ListBook | None' = None, schemes: 'SchemeBook | None' = None)",
   "methods": {
-   "add_suggestion": "(self, suggestion: 'Suggestion') -> 'None'",
+   "add_proposal": "(self, proposal: 'Proposal') -> 'None'",
    "anchor_from_data": "(self, data: 'dict') -> 'ParagraphAnchor'",
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "carry_objects": "(self, source: 'str', target: 'str', *, shift: 'int') -> 'None'",
@@ -584,7 +584,7 @@
    "fields_of": "(self, paragraph_id: 'str') -> 'tuple[Field, ...]'",
    "fresh_id": "(self) -> 'str'",
    "fresh_ids": "(self, count: 'int') -> 'list[str]'",
-   "fresh_suggestion_id": "(self) -> 'str'",
+   "fresh_proposal_id": "(self) -> 'str'",
    "generated_of": "(self, paragraph_id: 'str') -> 'Generated | None'",
    "has_thing": "(self, thing_id: 'str') -> 'bool'",
    "heading_level": "(self, paragraph: 'Paragraph') -> 'int | None'",
@@ -592,7 +592,7 @@
    "index_of": "(self, paragraph_id: 'str') -> 'int'",
    "insert": "(self, paragraph_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'None'",
    "insert_text": "(self, paragraph_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'tuple[object, ...]'",
-   "is_outdated": "(self, suggestion: 'Suggestion') -> 'bool'",
+   "is_outdated": "(self, proposal: 'Proposal') -> 'bool'",
    "item_of": "(self, paragraph_id: 'str') -> 'ListItem | None'",
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
    "join": "(self, paragraph_id: 'str', into: 'str', at: 'int') -> 'Paragraph'",
@@ -600,16 +600,18 @@
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
    "may_change_holder": "(self, obj: 'TextObject', new: 'ParagraphAnchor') -> 'bool'",
    "move_objects": "(self, command: 'TextCommand') -> 'list[dict]'",
-   "move_suggestions": "(self, command: 'TextCommand') -> 'list[dict]'",
+   "move_proposals": "(self, command: 'TextCommand') -> 'list[dict]'",
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",
    "named_things": "(self)",
    "paragraph": "(self, paragraph_id: 'str') -> 'Paragraph'",
    "paragraph_kind": "(self, paragraph: 'Paragraph') -> 'str'",
    "place_regions": "(self, anchor: 'ParagraphAnchor') -> 'tuple[TextRange, ...]'",
+   "proposal": "(self, proposal_id: 'str') -> 'Proposal'",
+   "proposal_data": "(self, proposal: 'Proposal', *, with_state: 'bool' = False) -> 'dict'",
    "put_fields": "(self, paragraph_id: 'str', fields: 'tuple[Field, ...]') -> 'tuple[object, ...]'",
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'",
    "put_item": "(self, paragraph_id: 'str', item: 'ListItem | None') -> 'object'",
-   "put_suggestion": "(self, suggestion: 'Suggestion') -> 'None'",
+   "put_proposal": "(self, proposal: 'Proposal') -> 'None'",
    "reading_order": "(self) -> 'Iterator[Placed]'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
    "remove": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[str, list[Run], tuple[Field, ...]]'",
@@ -628,14 +630,12 @@
    "split": "(self, paragraph_id: 'str', offset: 'int', new_id: 'str', style: 'str', name: 'str' = '') -> 'None'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
    "style_uses": "(self) -> 'dict[str, int]'",
-   "suggestion": "(self, suggestion_id: 'str') -> 'Suggestion'",
-   "suggestion_data": "(self, suggestion: 'Suggestion', *, with_state: 'bool' = False) -> 'dict'",
    "text_moved": "(self, command: 'TextCommand') -> 'tuple[object, ...]'",
    "text_regions": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",
    "thing_name": "(self, thing_id: 'str') -> 'str'",
    "unnamed_things": "(self)",
-   "visible_suggestions": "(self) -> 'list[dict]'"
+   "visible_proposals": "(self) -> 'list[dict]'"
   },
   "properties": [
    "structure_version"

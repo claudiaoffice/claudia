@@ -88,7 +88,6 @@ from .errors import (
     N_,
     KernelError,
     MissingUpcaster,
-    ProposalOutdated,
     RedactionError,
     Refusal,
     RegionHeld,
@@ -100,6 +99,7 @@ from .errors import (
     UndoConflict,
     UndoRefused,
     UnknownCommand,
+    WhatIfProposalOutdated,
 )
 from .events import (
     BranchSwitched,
@@ -336,7 +336,7 @@ from .tables import (
     parse_number,
 )
 from .turning import SINE_MILLIONTHS, nudge_into, turned_extent
-from .what_if import Proposal, WhatIf
+from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
 
 __all__ = [
@@ -640,9 +640,9 @@ __all__ = [
     "SLOTS",
     "SlotTable",
     "Snapshot",
-    "ProposalOutdated",
+    "WhatIfProposalOutdated",
     "StaleEdit",
-    "Proposal",
+    "WhatIfProposal",
     "WhatIf",
     "UndoUnit",
     "StyleBook",

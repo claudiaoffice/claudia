@@ -225,7 +225,7 @@
     { id: "m.input.dead", title: "Dead keys and AltGr", manual: "In the single-line field and the editable block: ´ then e, ` then a, ^ then o, AltGr+E (€), AltGr+Q (@), AltGr+7 ({)." },
     { id: "m.input.ime", title: "Input method (Japanese or Chinese)", manual: "Type with an IME in both fields. The candidate window must appear next to the caret, composition must show inline, and Enter must not trigger anything while composing." },
     { id: "m.input.clip", title: "Clipboard", manual: "Copy text from another application into the editable block (plain and rich), copy out of it, use Ctrl/Cmd+C, V, X, A and the Edit menu." },
-    { id: "m.input.spell", title: "Spellcheck and context menu", manual: "Type a misspelled word in the editable block. Is it underlined? Does the right-click menu offer suggestions?" },
+    { id: "m.input.spell", title: "Spellcheck and context menu", manual: "Type a misspelled word in the editable block. Is it underlined? Does the right-click menu offer corrections?" },
     { id: "m.dnd", title: "Drag and drop of text", manual: "Select text in the block and drag it elsewhere in the block; drag text from another application into it." },
     { id: "m.a11y", title: "Screen reader", manual: "Orca, NVDA/Narrator or VoiceOver: does it read the fields, the buttons of this page and the menu? Are caret moves announced? Is the mock panel's toggle button announced as expanded or collapsed?" },
     { id: "m.window", title: "Window behaviour", manual: "Resize by dragging every edge and corner, maximise, restore, minimise, full screen, Windows 11 snap layouts (hover over maximise), GNOME tiling (Super+arrow), double-click on the title bar. Does the layout reflow?" },

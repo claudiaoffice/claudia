@@ -40,7 +40,7 @@ MAX_PARAGRAPH_TEXT = 20_000
 
 @dataclass(frozen=True)
 class Run:
-    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s suggestion if any."""
+    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s proposal if any."""
 
     length: int
     author: str | None

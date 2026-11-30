@@ -33,7 +33,7 @@ msgstr "[(àûtô-détéct ôn PÀTH)~~~~~~~~]"
 msgid "(blank)"
 msgstr "[(blànk)~~~]"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "(delete)"
 msgstr "[(délété)~~~]"
 
@@ -545,7 +545,7 @@ msgstr "[Àbôût {words} wôrds~~~~~~~~]"
 msgid "Above and below the object"
 msgstr "[Àbôvé ànd bélôw thé ôbjéct~~~~~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/SuggestionPopover.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/ProposalPopover.vue
 msgid "Accept"
 msgstr "[Àccépt~~]"
 
@@ -1901,7 +1901,7 @@ msgstr "[Dîménsîôns~~~~]"
 msgid "Discrete (values and weights)"
 msgstr "[Dîscrété (vàlûés ànd wéîghts)~~~~~~~~~~~~]"
 
-#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/SuggestionPopover.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/ProposalPopover.vue
 msgid "Dismiss"
 msgstr "[Dîsmîss~~~]"
 
@@ -3693,7 +3693,7 @@ msgstr "[Néw pîvôt tàblé~~~~~~]"
 msgid "New sheet"
 msgstr "[Néw shéét~~~~]"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr "[Néxt ({others})~~~~~~]"
 
@@ -4238,16 +4238,16 @@ msgid "Open a table, or start a new one. Everybody you invite works in the same 
 msgstr "[Ôpén à tàblé, ôr stàrt à néw ôné. Évérybôdy yôû învîté wôrks în thé sàmé tàblé, ànd sô dôés thé àî.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
-msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it suggests, you decide."
-msgstr "[Ôpén à téxt, ôr stàrt à néw ôné. Évérybôdy yôû învîté wrîtés în thé sàmé téxt, ànd sô dôés thé àî: ît sûggésts, yôû décîdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it proposes, you decide."
+msgstr "[Ôpén à téxt, ôr stàrt à néw ôné. Évérybôdy yôû învîté wrîtés în thé sàmé téxt, ànd sô dôés thé àî: ît prôpôsés, yôû décîdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
-msgid "Open suggestions are not in the file"
-msgstr "[Ôpén sûggéstîôns àré nôt în thé fîlé~~~~~~~~~~~~~~]"
+msgid "Open proposals are not in the file"
+msgstr "[Ôpén prôpôsàls àré nôt în thé fîlé~~~~~~~~~~~~~~]"
 
 #: web/app/components/TextWorkspace.vue
-msgid "Open the first suggestion"
-msgstr "[Ôpén thé fîrst sûggéstîôn~~~~~~~~~~]"
+msgid "Open the first proposal"
+msgstr "[Ôpén thé fîrst prôpôsàl~~~~~~~~~]"
 
 #: web/app/components/ImportDialog.vue
 msgid "Open the one here"
@@ -4693,6 +4693,26 @@ msgstr "[Prînt…~~]"
 msgid "Private on this computer"
 msgstr "[Prîvàté ôn thîs cômpûtér~~~~~~~~~~]"
 
+#: web/app/components/ProposalPopover.vue
+msgid "Proposal"
+msgstr "[Prôpôsàl~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "Proposals that no longer match their words"
+msgstr "[Prôpôsàls thàt nô lôngér màtch théîr wôrds~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose first"
+msgstr "[Prôpôsé fîrst~~~~~]"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose going back to the document as it was after this step"
+msgstr "[Prôpôsé gôîng bàck tô thé dôcûmént às ît wàs àftér thîs stép~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SidePanel.vue
+msgid "Propose going back to this checkpoint"
+msgstr "[Prôpôsé gôîng bàck tô thîs chéckpôînt~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AdminAi.vue
 msgid "Provider key"
 msgstr "[Prôvîdér kéy~~~~~]"
@@ -4937,7 +4957,7 @@ msgstr "[Référs tô~~~~]"
 msgid "Refers to {range}"
 msgstr "[Référs tô {range}~~~~~~~]"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "Reject"
 msgstr "[Réjéct~~]"
 
@@ -5985,26 +6005,6 @@ msgstr "[Stylés sàvéd às bôdy téxt: {names}~~~~~~~~~~~~~~]"
 msgid "Style…"
 msgstr "[Stylé…~~]"
 
-#: web/app/components/SidePanel.vue
-msgid "Suggest first"
-msgstr "[Sûggést fîrst~~~~~]"
-
-#: web/app/components/SidePanel.vue
-msgid "Suggest going back to the document as it was after this step"
-msgstr "[Sûggést gôîng bàck tô thé dôcûmént às ît wàs àftér thîs stép~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SidePanel.vue
-msgid "Suggest going back to this checkpoint"
-msgstr "[Sûggést gôîng bàck tô thîs chéckpôînt~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SuggestionPopover.vue
-msgid "Suggestion"
-msgstr "[Sûggéstîôn~~~~]"
-
-#: web/app/lib/export-losses.ts
-msgid "Suggestions that no longer match their words"
-msgstr "[Sûggéstîôns thàt nô lôngér màtch théîr wôrds~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Sum"
 msgstr "[Sûm~]"
@@ -7029,6 +7029,14 @@ msgstr "[Thé prôdûct ôf twô màtrîcés: thé fîrst mûst hàvé às màny
 msgid "The program that opens the file has to update the table to show them."
 msgstr "[Thé prôgràm thàt ôpéns thé fîlé hàs tô ûpdàté thé tàblé tô shôw thém.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/base-session.ts
+msgid "The proposal to go to {label} was declined."
+msgstr "[Thé prôpôsàl tô gô tô {label} wàs déclînéd.~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/base-session.ts
+msgid "The proposal to go to {label} was withdrawn."
+msgstr "[Thé prôpôsàl tô gô tô {label} wàs wîthdràwn.~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-core/src/claudia_core/palette.py
 msgid "The purpose of a colour role is one line of up to {limit} characters"
 msgstr "[Thé pûrpôsé ôf à côlôûr rôlé îs ôné lîné ôf ûp tô {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7281,14 +7289,6 @@ msgstr "[Thé stylé “{name}” îs în ûsé ànd cànnôt bé tàkén bàck~
 msgid "The style “{name}” uses the colour role(s) {names}, which this palette has not"
 msgstr "[Thé stylé “{name}” ûsés thé côlôûr rôlé(s) {names}, whîch thîs pàlétté hàs nôt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/base-session.ts
-msgid "The suggestion to go to {label} was declined."
-msgstr "[Thé sûggéstîôn tô gô tô {label} wàs déclînéd.~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/base-session.ts
-msgid "The suggestion to go to {label} was withdrawn."
-msgstr "[Thé sûggéstîôn tô gô tô {label} wàs wîthdràwn.~~~~~~~~~~~~~~~~~~]"
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The sum of a power series: each coefficient times x to a power that starts at n and grows by m."
 msgstr "[Thé sûm ôf à pôwér sérîés: éàch côéffîcîént tîmés x tô à pôwér thàt stàrts àt n ànd grôws by m.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7361,7 +7361,7 @@ msgstr "[Thé téxt în smàll léttérs.~~~~~~~~~~]"
 msgid "The text repeated a number of times."
 msgstr "[Thé téxt répéàtéd à nûmbér ôf tîmés.~~~~~~~~~~~~~~]"
 
-#: web/app/components/SuggestionPopover.vue
+#: web/app/components/ProposalPopover.vue
 msgid "The text under it changed. It cannot be accepted any more."
 msgstr "[Thé téxt ûndér ît chàngéd. Ît cànnôt bé àccéptéd àny môré.~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8270,8 +8270,8 @@ msgid "What regular payments (and a sum at the end) are worth today at a fixed r
 msgstr "[Whàt régûlàr pàyménts (ànd à sûm àt thé énd) àré wôrth tôdày àt à fîxéd ràté.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
-msgid "What silence at a suggestion's deadline means"
-msgstr "[Whàt sîléncé àt à sûggéstîôn's déàdlîné méàns~~~~~~~~~~~~~~~~~~]"
+msgid "What silence at a proposal's deadline means"
+msgstr "[Whàt sîléncé àt à prôpôsàl's déàdlîné méàns~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RedactionDialog.vue
 msgid "What this means"
@@ -8821,6 +8821,10 @@ msgstr "[à pàsswôrd îs néédéd~~~~~~~~]"
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "[à plànnéd tîmé îs à whôlé nûmbér ôf sécônds frôm 1 tô {limit}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/composes_words.py
+msgid "a proposal stays inside its paragraph; remark on new paragraphs instead"
+msgstr "[à prôpôsàl stàys însîdé îts pàràgràph; rémàrk ôn néw pàràgràphs înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a random number from the named distribution, for example RANDOM(\"normal\", 1000, 150). Without arguments it is RAND(). ``low`` and ``high`` cut the distribution (continuous ones only). Distributions: uniform, normal, lognormal, triangular, pert, exponential, weibull, beta, gamma, binomial, poisson, discrete."
 msgstr "[à ràndôm nûmbér frôm thé nàméd dîstrîbûtîôn, fôr éxàmplé RÀNDÔM(\"nôrmàl\", 1000, 150). Wîthôût àrgûménts ît îs RÀND(). ``lôw`` ànd ``hîgh`` cût thé dîstrîbûtîôn (côntînûôûs ônés ônly). Dîstrîbûtîôns: ûnîfôrm, nôrmàl, lôgnôrmàl, trîàngûlàr, pért, éxpônéntîàl, wéîbûll, bétà, gàmmà, bînômîàl, pôîssôn, dîscrété.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -8834,8 +8838,8 @@ msgid "a recovery key, a name and a new password are needed"
 msgstr "[à récôvéry kéy, à nàmé ànd à néw pàsswôrd àré néédéd~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py
-msgid "a remark suggests no change; dismiss it instead"
-msgstr "[à rémàrk sûggésts nô chàngé; dîsmîss ît înstéàd~~~~~~~~~~~~~~~~~~~]"
+msgid "a remark proposes no change; dismiss it instead"
+msgstr "[à rémàrk prôpôsés nô chàngé; dîsmîss ît înstéàd~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "a request must be a JSON object"
@@ -8876,10 +8880,6 @@ msgstr "[à slîdé nééds à nàmé~~~~~~~~]"
 #: web/app/components/SearchPanel.vue web/app/lib/search.ts
 msgid "a space"
 msgstr "[à spàcé~~~]"
-
-#: packages/claudia-server/src/claudia_server/composes_words.py
-msgid "a suggestion stays inside its paragraph; remark on new paragraphs instead"
-msgstr "[à sûggéstîôn stàys însîdé îts pàràgràph; rémàrk ôn néw pàràgràphs înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a summary (1 AVERAGE, 2 COUNT, 3 COUNTA, 4 MAX, 5 MIN, 6 PRODUCT, 7 STDEV, 8 STDEV.P, 9 SUM, 10 VAR, 11 VAR.P; add 100 to skip hidden rows) that leaves out other SUBTOTAL cells."
@@ -10190,8 +10190,8 @@ msgid "only an empty paragraph can become a table of contents"
 msgstr "[ônly àn émpty pàràgràph càn bécômé à tàblé ôf cônténts~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "only an open suggestion that proposes a change can be accepted"
-msgstr "[ônly àn ôpén sûggéstîôn thàt prôpôsés à chàngé càn bé àccéptéd~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "only an open proposal that proposes a change can be accepted"
+msgstr "[ônly àn ôpén prôpôsàl thàt prôpôsés à chàngé càn bé àccéptéd~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an owner may export the history and the chat"
@@ -10218,8 +10218,8 @@ msgid "only something that is drawn can be marked as decoration"
 msgstr "[ônly sôméthîng thàt îs dràwn càn bé màrkéd às décôràtîôn~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_words.py
-msgid "only the ai makes suggestions"
-msgstr "[ônly thé àî màkés sûggéstîôns~~~~~~~~~~~~]"
+msgid "only the ai makes proposals"
+msgstr "[ônly thé àî màkés prôpôsàls~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "only the branch taken is evaluated, so IF(B1=0, 0, A1/B1) never divides by zero."
@@ -10388,6 +10388,18 @@ msgstr "[prîntéd~~~]"
 #: web/app/lib/print/assets.ts
 msgid "printing needs a secure connection (https, or this computer)"
 msgstr "[prîntîng nééds à sécûré cônnéctîôn (https, ôr thîs cômpûtér)~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "proposal"
+msgstr "[prôpôsàl~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "proposals"
+msgstr "[prôpôsàls~~~~]"
+
+#: web/app/components/SidePanel.vue
+msgid "propose switching here"
+msgstr "[prôpôsé swîtchîng héré~~~~~~~~~]"
 
 #: web/app/components/TableMenu.vue
 msgid "purpose of {name}"
@@ -10677,18 +10689,6 @@ msgstr "[strûctûràl édît wôûld pûsh célls ôff thé shéét~~~~~~~~~~~~
 msgid "structure: axis must be \"row\" or \"col\""
 msgstr "[strûctûré: àxîs mûst bé \"rôw\" ôr \"côl\"~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SidePanel.vue
-msgid "suggest switching here"
-msgstr "[sûggést swîtchîng héré~~~~~~~~~]"
-
-#: web/app/components/TextWorkspace.vue
-msgid "suggestion"
-msgstr "[sûggéstîôn~~~~]"
-
-#: web/app/components/TextWorkspace.vue
-msgid "suggestions"
-msgstr "[sûggéstîôns~~~~]"
-
 #: web/app/lib/names.ts
 msgid "table · {rows} rows"
 msgstr "[tàblé · {rows} rôws~~~~~~~~]"
@@ -10758,32 +10758,32 @@ msgid "the ai does not print"
 msgstr "[thé àî dôés nôt prînt~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest restoring a checkpoint"
-msgstr "[thé àî dôés nôt sûggést réstôrîng à chéckpôînt~~~~~~~~~~~~~~~~~~]"
+msgid "the ai does not propose restoring a checkpoint"
+msgstr "[thé àî dôés nôt prôpôsé réstôrîng à chéckpôînt~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest restoring a step"
-msgstr "[thé àî dôés nôt sûggést réstôrîng à stép~~~~~~~~~~~~~~~~]"
+msgid "the ai does not propose restoring a step"
+msgstr "[thé àî dôés nôt prôpôsé réstôrîng à stép~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not suggest switching branches"
-msgstr "[thé àî dôés nôt sûggést swîtchîng brànchés~~~~~~~~~~~~~~~~~]"
+msgid "the ai does not propose switching branches"
+msgstr "[thé àî dôés nôt prôpôsé swîtchîng brànchés~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "the ai does not vote"
 msgstr "[thé àî dôés nôt vôté~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai does not withdraw suggestions"
-msgstr "[thé àî dôés nôt wîthdràw sûggéstîôns~~~~~~~~~~~~~~]"
+msgid "the ai does not withdraw proposals"
+msgstr "[thé àî dôés nôt wîthdràw prôpôsàls~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the ai is disabled for this server (it was started with --no-ai)"
 msgstr "[thé àî îs dîsàbléd fôr thîs sérvér (ît wàs stàrtéd wîth --nô-àî)~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/TextWorkspace.vue
-msgid "the ai suggests changes; you accept or reject each"
-msgstr "[thé àî sûggésts chàngés; yôû àccépt ôr réjéct éàch~~~~~~~~~~~~~~~~~~~~]"
+msgid "the ai proposes changes; you accept or reject each"
+msgstr "[thé àî prôpôsés chàngés; yôû àccépt ôr réjéct éàch~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the answer length must be at least 1"
@@ -11074,8 +11074,8 @@ msgid "the text"
 msgstr "[thé téxt~~~]"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "the text changed since this was suggested; look at it again"
-msgstr "[thé téxt chàngéd sîncé thîs wàs sûggéstéd; lôôk àt ît àgàîn~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "the text changed since this was proposed; look at it again"
+msgstr "[thé téxt chàngéd sîncé thîs wàs prôpôséd; lôôk àt ît àgàîn~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the text if the value is text, otherwise empty text."
@@ -11118,8 +11118,8 @@ msgid "there is already a number format called “{name}”"
 msgstr "[théré îs àlréàdy à nûmbér fôrmàt càlléd “{name}”~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
-msgid "there is an open suggestion; answer or withdraw it first"
-msgstr "[théré îs àn ôpén sûggéstîôn; ànswér ôr wîthdràw ît fîrst~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "there is an open proposal; answer or withdraw it first"
+msgstr "[théré îs àn ôpén prôpôsàl; ànswér ôr wîthdràw ît fîrst~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "there is no branch called {branch!r}"
@@ -11242,8 +11242,8 @@ msgid "this is not a file Claudia can open"
 msgstr "[thîs îs nôt à fîlé Clàûdîà càn ôpén~~~~~~~~~~~~~~]"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
-msgid "this is not the suggestion that is on the document"
-msgstr "[thîs îs nôt thé sûggéstîôn thàt îs ôn thé dôcûmént~~~~~~~~~~~~~~~~~~~~]"
+msgid "this is not the proposal that is on the document"
+msgstr "[thîs îs nôt thé prôpôsàl thàt îs ôn thé dôcûmént~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/NumberingDialog.vue
 msgid "this level"
@@ -11272,6 +11272,10 @@ msgstr "[thîs prévîéw îs gôné: stàrt ît àgàîn~~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/replay.py
 msgid "this preview is no longer kept; work the redaction out again"
 msgstr "[thîs prévîéw îs nô lôngér képt; wôrk thé rédàctîôn ôût àgàîn~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "this proposal is not open any more"
+msgstr "[thîs prôpôsàl îs nôt ôpén àny môré~~~~~~~~~~~~~~]"
 
 #: web/app/lib/names.ts
 msgid "this row"
@@ -11356,10 +11360,6 @@ msgstr "[thîs sérvér kééps îts dôcûménts în mémôry ànd cànnôt tà
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "this server's document model has no ai yet"
 msgstr "[thîs sérvér's dôcûmént môdél hàs nô àî yét~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/composes.py
-msgid "this suggestion is not open any more"
-msgstr "[thîs sûggéstîôn îs nôt ôpén àny môré~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this would also blank later changes by {names}; ask an owner"
@@ -11657,13 +11657,13 @@ msgstr "[{app} fôr thé Lînûx désktôp~~~~~~~~~~~]"
 msgid "{author} is writing here"
 msgstr "[{author} îs wrîtîng héré~~~~~~~~~~]"
 
-#: web/app/components/SuggestionPopover.vue
-msgid "{author} suggests"
-msgstr "[{author} sûggésts~~~~~~~]"
+#: web/app/components/ProposalPopover.vue
+msgid "{author} proposes"
+msgstr "[{author} prôpôsés~~~~~~~]"
 
 #: web/app/components/TextEditor.vue
-msgid "{author}, from a suggestion of {via}"
-msgstr "[{author}, frôm à sûggéstîôn ôf {via}~~~~~~~~~~~~~~]"
+msgid "{author}, from a proposal by {via}"
+msgstr "[{author}, frôm à prôpôsàl by {via}~~~~~~~~~~~~~~]"
 
 #: web/app/components/OutcomePopover.vue
 msgid "{below} of {total} outcomes, {percent} %"
@@ -12470,8 +12470,8 @@ msgid "{who} has been asked to take over {doc}. Until they accept, you are still
 msgstr "[{who} hàs béén àskéd tô tàké ôvér {doc}. Ûntîl théy àccépt, yôû àré stîll thé ôwnér. Yôû wîll bécômé àn édîtôr thé mômént théy dô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
-msgid "{who} suggests going to {line}."
-msgstr "[{who} sûggésts gôîng tô {line}.~~~~~~~~~~~~]"
+msgid "{who} proposes going to {line}."
+msgstr "[{who} prôpôsés gôîng tô {line}.~~~~~~~~~~~~]"
 
 #: web/app/lib/ai-provider.ts
 msgid "{who} switched Claude off for this document."

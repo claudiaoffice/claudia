@@ -1,8 +1,8 @@
-"""The text model: named paragraphs, who wrote each stretch, and the ai's open suggestions (E9.1, D62, D63).
+"""The text model: named paragraphs, who wrote each stretch, and the ai's open proposals (E9.1, D62, D63).
 
 A document is a list of paragraphs. Each has an id that is never reused, a style (by name: you mark text by what it is
-for, D62), its text and the runs that say who wrote what. Suggestions are proposals anchored to a stretch of text; they
-are state of the document like the paragraphs, but they change no text until somebody accepts them.
+for, D62), its text and the runs that say who wrote what. Proposals are changes the ai offers, anchored to a stretch of
+text; they are state of the document like the paragraphs, but they change no text until somebody accepts them.
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ from claudia_core import (
 )
 
 from .anchors import ParagraphAnchor
-from .events import FieldsPut, ItemChanged, ParagraphGenerated, SuggestionsChanged, TextChanged
+from .events import FieldsPut, ItemChanged, ParagraphGenerated, ProposalsChanged, TextChanged
 from .page import PageSetup
 from .region import TextRange
 from .spans import TextCommand
@@ -395,10 +395,10 @@ def next_style(styles: StyleBook, style_id: str) -> str:
 
 
 @dataclass(frozen=True)
-class Suggestion:
+class Proposal:
     """A proposal: replace ``original`` (the text at ``anchor`` when it was made) by ``replacement``.
 
-    ``replacement`` is ``None`` for a remark, which suggests no change. ``state`` is ``open``, ``accepted``,
+    ``replacement`` is ``None`` for a remark, which proposes no change. ``state`` is ``open``, ``accepted``,
     ``rejected``, ``dismissed`` (a remark) or ``withdrawn`` (the proposal was undone and does not exist any more)."""
 
     id: str
@@ -415,7 +415,7 @@ type TextObject = VisualObject[ParagraphAnchor]
 
 
 class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
-    """The paragraphs of a document, its suggestions and the objects floating over it."""
+    """The paragraphs of a document, its proposals and the objects floating over it."""
 
     app: ClassVar[str] = "composes"
     body_text_style: ClassVar[str] = DEFAULT_STYLE
@@ -465,7 +465,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self.lists: ListBook = lists if lists is not None else ListBook()
         #: How the lists are drawn (E9.22), part of the document; the built-in schemes to start with.
         self.schemes: SchemeBook = schemes if schemes is not None else SchemeBook()
-        self.suggestions: dict[str, Suggestion] = {}
+        self.proposals: dict[str, Proposal] = {}
         #: The names of paragraphs, by id (D554). A paragraph id is never given twice, so a name stays with its
         #: paragraph through every edit; one whose paragraph was joined away is kept, unused, until undo brings the
         #: paragraph back.
@@ -516,7 +516,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             "language": self.language,
             "lists": self.lists.to_data(),
             "schemes": self.schemes.to_data(),
-            "suggestions": [self.suggestion_data(s, with_state=True) for s in self.suggestions.values()],
+            "proposals": [self.proposal_data(s, with_state=True) for s in self.proposals.values()],
             **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "names": dict(self.paragraph_names),
@@ -541,8 +541,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         schemes = SchemeBook.from_data(state.get("schemes"))  # schema 12 and earlier: the built-in ones
         # schema 6 and earlier: no language
         model = cls(paragraphs, styles, palette, page, state.get("language"), lists, schemes)
-        for item in state.get("suggestions", []):
-            model.suggestions[item["id"]] = _suggestion_from_data(item)
+        for item in state.get("proposals", []):
+            model.proposals[item["id"]] = _proposal_from_data(item)
         model.restore_objects(state.get("objects", ()), state)  # schema 3 and earlier had no objects
         model.paragraph_names = dict(state.get("names", {}))  # schema 10 and earlier: no paragraph had a name
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
@@ -553,7 +553,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     def blank(self, parts: frozenset[str] | None) -> None:
         """Blank the paragraphs and objects named in ``parts`` (all of them for ``None``), for redacting an import
         (D723): every character becomes :data:`~claudia_core.FILLER`, so lengths, places and who wrote what stay; what
-        was written about a paragraph goes; the suggestions on a blanked paragraph lose their words and reasons.
+        was written about a paragraph goes; the proposals on a blanked paragraph lose their words and reasons.
         ``ValueError`` for a name that is neither."""
         paragraphs = {paragraph.id for paragraph in self.paragraphs}
         if parts is not None and (unknown := sorted(parts - paragraphs - set(self.objects))):
@@ -564,12 +564,12 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             paragraph.with_text(FILLER * len(paragraph.text), paragraph.runs) if paragraph.id in chosen else paragraph
             for paragraph in self.paragraphs
         ]
-        for key, suggestion in self.suggestions.items():
-            if suggestion.anchor.paragraph in chosen:
-                self.suggestions[key] = replace(
-                    suggestion,
-                    original=FILLER * len(suggestion.original),
-                    replacement=None if suggestion.replacement is None else FILLER * len(suggestion.replacement),
+        for key, proposal in self.proposals.items():
+            if proposal.anchor.paragraph in chosen:
+                self.proposals[key] = replace(
+                    proposal,
+                    original=FILLER * len(proposal.original),
+                    replacement=None if proposal.replacement is None else FILLER * len(proposal.replacement),
                     reason="",
                 )
         self.blank_objects(None if parts is None else parts & set(self.objects))
@@ -918,13 +918,13 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         return (TextRange(paragraph_id, start, end),)
 
     def text_moved(self, command: TextCommand) -> tuple[object, ...]:
-        """Let the open suggestions and the floating objects follow a text command (see
+        """Let the open proposals and the floating objects follow a text command (see
         :mod:`claudia_composes.anchors` for why an object's anchor follows the text here, where a sheet's is
         deliberately frozen); the events for those that moved."""
         events: list[object] = []
-        moved = self.move_suggestions(command)
+        moved = self.move_proposals(command)
         if moved:
-            events.append(SuggestionsChanged(tuple(moved)))
+            events.append(ProposalsChanged(tuple(moved)))
         holders = dict.fromkeys(obj["anchor"]["holder"] for obj in self.move_objects(command))
         events.extend(self.objects_changed(c, changed=tuple(self.objects_on(c))) for c in holders)
         return tuple(events)
@@ -1000,47 +1000,47 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """How many paragraphs have each style that is in use."""
         return dict(Counter(b.style for b in self.paragraphs))
 
-    def fresh_suggestion_id(self) -> str:
-        """An id for a new suggestion."""
+    def fresh_proposal_id(self) -> str:
+        """An id for a new proposal."""
         return f"s{self._last['s'] + 1}"
 
-    def suggestion(self, suggestion_id: str) -> Suggestion:
-        """The suggestion with this id; ``KeyError`` if there is none."""
+    def proposal(self, proposal_id: str) -> Proposal:
+        """The proposal with this id; ``KeyError`` if there is none."""
         try:
-            return self.suggestions[suggestion_id]
+            return self.proposals[proposal_id]
         except KeyError:
-            raise KeyError(f"no suggestion {suggestion_id!r}") from None
+            raise KeyError(f"no proposal {proposal_id!r}") from None
 
-    def is_outdated(self, suggestion: Suggestion) -> bool:
-        """Has the text under a suggestion changed since it was made? It then cannot be accepted any more."""
-        a = suggestion.anchor
+    def is_outdated(self, proposal: Proposal) -> bool:
+        """Has the text under a proposal changed since it was made? It then cannot be accepted any more."""
+        a = proposal.anchor
         try:
             current = self.paragraph(a.paragraph).text[a.start : a.end]
         except KeyError:
             return True
-        return current != suggestion.original
+        return current != proposal.original
 
-    def suggestion_data(self, suggestion: Suggestion, *, with_state: bool = False) -> dict:
-        """A suggestion as sent to clients (``with_state`` also keeps the ones that are over, for snapshots)."""
-        a = suggestion.anchor
+    def proposal_data(self, proposal: Proposal, *, with_state: bool = False) -> dict:
+        """A proposal as sent to clients (``with_state`` also keeps the ones that are over, for snapshots)."""
+        a = proposal.anchor
         data = {
-            "id": suggestion.id,
-            "author": suggestion.author,
+            "id": proposal.id,
+            "author": proposal.author,
             "paragraph": a.paragraph,
             "start": a.start,
             "end": a.end,
-            "original": suggestion.original,
-            "replacement": suggestion.replacement,
-            "reason": suggestion.reason,
-            "state": suggestion.state,
+            "original": proposal.original,
+            "replacement": proposal.replacement,
+            "reason": proposal.reason,
+            "state": proposal.state,
         }
         if not with_state:
-            data["outdated"] = self.is_outdated(suggestion)
+            data["outdated"] = self.is_outdated(proposal)
         return data
 
-    def visible_suggestions(self) -> list[dict]:
-        """The suggestions people may still act on, in the order they were made."""
-        return [self.suggestion_data(s) for s in self.suggestions.values() if s.state == "open"]
+    def visible_proposals(self) -> list[dict]:
+        """The proposals people may still act on, in the order they were made."""
+        return [self.proposal_data(s) for s in self.proposals.values() if s.state == "open"]
 
     # -- changing text (used by the commands) ------------------------------------
     def restyle(self, paragraph_id: str, style: str) -> None:
@@ -1160,32 +1160,32 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         if not fits(found.kind, SLOTS.slot("paragraph", "paragraph")):
             raise Refusal("“{name}” is a style of another kind and cannot be put on a paragraph", name=found.name)
 
-    # -- suggestions (used by the commands) --------------------------------------
-    def add_suggestion(self, suggestion: Suggestion) -> None:
-        """Add a new suggestion."""
-        if suggestion.id in self.suggestions:
-            raise ValueError(f"the suggestion {suggestion.id!r} exists already")
-        a = suggestion.anchor
+    # -- proposals (used by the commands) --------------------------------------
+    def add_proposal(self, proposal: Proposal) -> None:
+        """Add a new proposal."""
+        if proposal.id in self.proposals:
+            raise ValueError(f"the proposal {proposal.id!r} exists already")
+        a = proposal.anchor
         if not 0 <= a.start <= a.end <= len(self.paragraph(a.paragraph).text):
-            raise IndexError("a suggestion must lie inside the text")
-        self.suggestions[suggestion.id] = suggestion
-        self._note_id(suggestion.id)
+            raise IndexError("a proposal must lie inside the text")
+        self.proposals[proposal.id] = proposal
+        self._note_id(proposal.id)
 
-    def put_suggestion(self, suggestion: Suggestion) -> None:
-        """Replace a suggestion by a changed version of it."""
-        self.suggestions[suggestion.id] = suggestion
+    def put_proposal(self, proposal: Proposal) -> None:
+        """Replace a proposal by a changed version of it."""
+        self.proposals[proposal.id] = proposal
 
-    def move_suggestions(self, command: TextCommand) -> list[dict]:
-        """Let the open suggestions follow ``command``; returns the ones that moved, as sent to clients."""
+    def move_proposals(self, command: TextCommand) -> list[dict]:
+        """Let the open proposals follow ``command``; returns the ones that moved, as sent to clients."""
         moved = []
-        for suggestion in list(self.suggestions.values()):
-            if suggestion.state != "open":
+        for proposal in list(self.proposals.values()):
+            if proposal.state != "open":
                 continue
-            span = command.follow(suggestion.anchor.span)
-            if span != suggestion.anchor.span:
-                updated = replace(suggestion, anchor=TextRange(*span))
-                self.suggestions[suggestion.id] = updated
-                moved.append(self.suggestion_data(updated))
+            span = command.follow(proposal.anchor.span)
+            if span != proposal.anchor.span:
+                updated = replace(proposal, anchor=TextRange(*span))
+                self.proposals[proposal.id] = updated
+                moved.append(self.proposal_data(updated))
         return moved
 
     def _note_id(self, ident: str) -> None:
@@ -1199,8 +1199,8 @@ def _highest(ids) -> int:
     return max((int(m.group(1)) for i in ids if i.startswith("b") and (m := _NUMBERED.fullmatch(i))), default=0)
 
 
-def _suggestion_from_data(item: dict) -> Suggestion:
+def _proposal_from_data(item: dict) -> Proposal:
     anchor = TextRange(item["paragraph"], item["start"], item["end"])
-    return Suggestion(
+    return Proposal(
         item["id"], item["author"], anchor, item["original"], item["replacement"], item["reason"], item["state"]
     )

@@ -2,7 +2,7 @@
 
 Text is addressed by paragraph id and offset, and a paragraph that is split or joined keeps its identity through its
 id, so a command written for the old structure can follow later structural edits (``follow`` and ``breaks``).
-Typing, deleting, splitting, joining and styling are the ways people change a document; accepting a suggestion is an
+Typing, deleting, splitting, joining and styling are the ways people change a document; accepting a proposal is an
 ordinary edit by the person who accepts it (D63), made of the same steps.
 """
 
@@ -30,10 +30,10 @@ from .events import (
     PageSetupChanged,
     ParagraphsJoined,
     ParagraphSplit,
+    ProposalsChanged,
     StyleChanged,
-    SuggestionsChanged,
 )
-from .model import Suggestion, TextModel
+from .model import Proposal, TextModel
 from .region import TextRange
 from .runs import Run
 from .spans import Span, TextCommand
@@ -47,7 +47,7 @@ def _quote(text: str) -> str:
 
 
 def _moved(ctx: Context[TextModel], command: TextCommand) -> None:
-    """Let the open suggestions and the floating objects follow a text command, and tell the clients about those
+    """Let the open proposals and the floating objects follow a text command, and tell the clients about those
     that moved (:meth:`TextModel.text_moved`)."""
     for event in ctx.model.text_moved(command):
         ctx.emit(event)
@@ -276,14 +276,14 @@ class _SetLanguageAsFirstWritten(SetLanguage):
     kind: ClassVar[str] = "composes.SetLanguage"
 
 
-# ------------------------------------------------------------------------------ suggestions (D63)
+# ------------------------------------------------------------------------------ proposals (D63)
 @register
 @dataclass(frozen=True)
-class ProposeSuggestion(Command):
-    """Put a suggestion on the document: replace ``original`` (what is at ``start:end`` now) by ``replacement``,
-    or ``None`` for a remark that suggests no change. It changes no text and is nobody's undo step."""
+class Propose(Command):
+    """Put a proposal on the document: replace ``original`` (what is at ``start:end`` now) by ``replacement``,
+    or ``None`` for a remark that proposes no change. It changes no text and is nobody's undo step."""
 
-    kind: ClassVar[str] = "composes.ProposeSuggestion"
+    kind: ClassVar[str] = "composes.Propose"
     undoable = False
     id: str
     paragraph: str
@@ -295,16 +295,16 @@ class ProposeSuggestion(Command):
 
     @property
     def label(self) -> str:
-        return "Remark" if self.replacement is None else "Suggestion"
+        return "Remark" if self.replacement is None else "Proposal"
 
     @property
     def summary(self) -> str:
         if self.replacement is None:
             return f"remarks on {_quote(self.original)}"
-        return f"suggests {_quote(self.original)} → {_quote(self.replacement)}"
+        return f"proposes {_quote(self.original)} → {_quote(self.replacement)}"
 
     def apply(self, ctx: Context[TextModel]) -> Command:
-        suggestion = Suggestion(
+        proposal = Proposal(
             self.id,
             ctx.author,
             TextRange(self.paragraph, self.start, self.end),
@@ -312,9 +312,9 @@ class ProposeSuggestion(Command):
             self.replacement,
             self.reason,
         )
-        ctx.model.add_suggestion(suggestion)
-        ctx.emit(SuggestionsChanged((ctx.model.suggestion_data(suggestion),)))
-        return ResolveSuggestion(self.id, "withdrawn")
+        ctx.model.add_proposal(proposal)
+        ctx.emit(ProposalsChanged((ctx.model.proposal_data(proposal),)))
+        return ResolveProposal(self.id, "withdrawn")
 
     def to_data(self) -> dict:
         return {
@@ -328,7 +328,7 @@ class ProposeSuggestion(Command):
         }
 
     @classmethod
-    def from_data(cls, data, registry) -> ProposeSuggestion:
+    def from_data(cls, data, registry) -> Propose:
         return cls(
             data["id"],
             data["paragraph"],
@@ -349,42 +349,42 @@ class ProposeSuggestion(Command):
 
 @register
 @dataclass(frozen=True)
-class ResolveSuggestion(Command):
-    """Set the state of a suggestion: rejected, dismissed (a remark), accepted, open again, or withdrawn.
+class ResolveProposal(Command):
+    """Set the state of a proposal: rejected, dismissed (a remark), accepted, open again, or withdrawn.
 
-    ``anchor`` puts the suggestion back where it was (``[paragraph, start, end]``); the inverse of an accept uses it."""
+    ``anchor`` puts the proposal back where it was (``[paragraph, start, end]``); the inverse of an accept uses it."""
 
-    kind: ClassVar[str] = "composes.ResolveSuggestion"
+    kind: ClassVar[str] = "composes.ResolveProposal"
     id: str
     state: str
     anchor: tuple[str, int, int] | None = None
 
     @property
     def label(self) -> str:
-        return {"rejected": "Reject suggestion", "dismissed": "Dismiss remark", "accepted": "Accept suggestion"}.get(
-            self.state, "Suggestion"
+        return {"rejected": "Reject proposal", "dismissed": "Dismiss remark", "accepted": "Accept proposal"}.get(
+            self.state, "Proposal"
         )
 
     @property
     def summary(self) -> str:
         return {
-            "rejected": "rejected a suggestion",
+            "rejected": "rejected a proposal",
             "dismissed": "dismissed a remark",
-            "accepted": "accepted a suggestion",
-            "open": "reopened a suggestion",
-            "withdrawn": "withdrew a suggestion",
+            "accepted": "accepted a proposal",
+            "open": "reopened a proposal",
+            "withdrawn": "withdrew a proposal",
         }.get(self.state, self.label)
 
     def apply(self, ctx: Context[TextModel]) -> Command:
         model = ctx.model
-        old = model.suggestion(self.id)
+        old = model.proposal(self.id)
         if self.state not in ("open", "accepted", "rejected", "dismissed", "withdrawn"):
-            raise ValueError(f"no suggestion state {self.state!r}")
+            raise ValueError(f"no proposal state {self.state!r}")
         anchor = TextRange(*self.anchor) if self.anchor else old.anchor
         updated = replace(old, state=self.state, anchor=anchor)
-        model.put_suggestion(updated)
-        ctx.emit(SuggestionsChanged((model.suggestion_data(updated),)))
-        return ResolveSuggestion(self.id, old.state, old.anchor.span)
+        model.put_proposal(updated)
+        ctx.emit(ProposalsChanged((model.proposal_data(updated),)))
+        return ResolveProposal(self.id, old.state, old.anchor.span)
 
     def to_data(self) -> dict:
         data: dict = {"id": self.id, "state": self.state}
@@ -393,7 +393,7 @@ class ResolveSuggestion(Command):
         return data
 
     @classmethod
-    def from_data(cls, data, registry) -> ResolveSuggestion:
+    def from_data(cls, data, registry) -> ResolveProposal:
         anchor = data.get("anchor")
         return cls(data["id"], data["state"], None if anchor is None else (anchor[0], anchor[1], anchor[2]))
 
@@ -408,35 +408,35 @@ class ResolveSuggestion(Command):
 
 @register
 @dataclass(frozen=True)
-class AcceptSuggestion(TextCommand):
-    """Accept a suggestion: the person who runs this command replaces the text, and is its author; the suggestion's
+class AcceptProposal(TextCommand):
+    """Accept a proposal: the person who runs this command replaces the text, and is its author; the proposal's
     author is recorded as the one it came through (``via``). The command repeats what it does (final values) so that
-    cursors and zones can follow it without looking the suggestion up."""
+    cursors and zones can follow it without looking the proposal up."""
 
-    kind: ClassVar[str] = "composes.AcceptSuggestion"
+    kind: ClassVar[str] = "composes.AcceptProposal"
     id: str
     paragraph: str
     start: int
     end: int
     replacement: str
-    suggested_by: str | None = None
+    proposed_by: str | None = None
 
     @property
     def label(self) -> str:
-        return "Accept suggestion"
+        return "Accept proposal"
 
     @property
     def summary(self) -> str:
-        who = self.suggested_by or "somebody"
+        who = self.proposed_by or "somebody"
         what = f": {_quote(self.replacement)}" if self.replacement else " (a deletion)"
-        return f"accepted a suggestion by {who}{what}"
+        return f"accepted a proposal by {who}{what}"
 
     def _steps(self, by: str | None) -> list[Command]:
         steps: list[Command] = []
         if self.end > self.start:
             steps.append(DeleteText(self.paragraph, self.start, self.end - self.start))
         if self.replacement:
-            runs = (Run(len(self.replacement), by, self.suggested_by),)
+            runs = (Run(len(self.replacement), by, self.proposed_by),)
             steps.append(InsertText(self.paragraph, self.start, self.replacement, runs))
         return steps
 
@@ -445,20 +445,20 @@ class AcceptSuggestion(TextCommand):
 
     def apply(self, ctx: Context[TextModel]) -> Command:
         model = ctx.model
-        suggestion = model.suggestion(self.id)
-        anchor = suggestion.anchor
-        if suggestion.state != "open" or suggestion.replacement is None:
-            raise Refusal("only an open suggestion that proposes a change can be accepted")
-        if model.is_outdated(suggestion):
-            raise Refusal("the text changed since this was suggested; look at it again")
-        if (anchor.paragraph, anchor.start, anchor.end, suggestion.replacement) != (
+        proposal = model.proposal(self.id)
+        anchor = proposal.anchor
+        if proposal.state != "open" or proposal.replacement is None:
+            raise Refusal("only an open proposal that proposes a change can be accepted")
+        if model.is_outdated(proposal):
+            raise Refusal("the text changed since this was proposed; look at it again")
+        if (anchor.paragraph, anchor.start, anchor.end, proposal.replacement) != (
             self.paragraph,
             self.start,
             self.end,
             self.replacement,
         ):
-            raise Refusal("this is not the suggestion that is on the document")
-        steps = [ResolveSuggestion(self.id, "accepted"), *self._steps(ctx.author)]
+            raise Refusal("this is not the proposal that is on the document")
+        steps = [ResolveProposal(self.id, "accepted"), *self._steps(ctx.author)]
         inverses = [step.apply(ctx) for step in steps]
         return Batch(tuple(reversed(inverses)))
 
@@ -469,12 +469,12 @@ class AcceptSuggestion(TextCommand):
             "start": self.start,
             "end": self.end,
             "replacement": self.replacement,
-            "suggested_by": self.suggested_by,
+            "proposed_by": self.proposed_by,
         }
 
     @classmethod
-    def from_data(cls, data, registry) -> AcceptSuggestion:
-        return cls(data["id"], data["paragraph"], data["start"], data["end"], data["replacement"], data["suggested_by"])
+    def from_data(cls, data, registry) -> AcceptProposal:
+        return cls(data["id"], data["paragraph"], data["start"], data["end"], data["replacement"], data["proposed_by"])
 
     def regions(self, model) -> tuple[Region, ...]:
         return (TextRange(self.paragraph, self.start, max(self.end, self.start + 1)),)

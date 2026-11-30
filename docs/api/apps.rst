@@ -180,7 +180,7 @@ re-exported here (D917). ``ParagraphAnchor`` is documented with the rest of the 
 Import/export
 ~~~~~~~~~~~~~~
 
-A base docx export, with open suggestions written as native Word tracked changes (D135), and odt import, export and
+A base docx export, with open proposals written as native Word tracked changes (D135), and odt import, export and
 edit-and-reexport that keeps everything the text app does not model (D401):
 
 .. automodule:: claudia_composes_io

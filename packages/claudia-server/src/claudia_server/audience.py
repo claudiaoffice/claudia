@@ -83,7 +83,7 @@ EVENT_RULES: dict[str, Rule] = {
             "structure",
             "style",
             "styles",
-            "suggestions",
+            "proposals",
             "table",
             "tabs",
             "text",

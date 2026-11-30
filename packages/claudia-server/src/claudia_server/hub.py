@@ -657,7 +657,7 @@ class HostedDocument:
 
     def sweep(self) -> None:
         """Tell the others about locks that ran out (the kernel turns them into plain presence on its own), and
-        resolve an open restore/switch suggestion whose deadline has passed (E3.7)."""
+        resolve an open restore/switch proposal whose deadline has passed (E3.7)."""
         now_locked = {hold.owner for hold in self.document.presence.holds() if hold.expires is not None}
         for owner in sorted(self._locked - now_locked):
             hold = self.document.presence.of(owner)
@@ -672,7 +672,7 @@ class HostedDocument:
 
     # -- restoring and switching, with consent (E3.7) -----------------------------------
     def _apply_proposal(self, record: dict) -> None:
-        """Carry out an agreed suggestion (``RestoreCoordinator``'s ``apply``): call the kernel, and if the line
+        """Carry out an agreed proposal (``RestoreCoordinator``'s ``apply``): call the kernel, and if the line
         actually moved, remember what happened to the one left behind, for whoever was away when it did."""
         old = self.document.branch
         if record["kind"] == "restore" and record["revision"] is not None:

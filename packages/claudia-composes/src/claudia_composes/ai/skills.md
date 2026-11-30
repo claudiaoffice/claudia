@@ -15,10 +15,10 @@ Uses: replace_words
 ```
 
 ## Propose a rewrite
-Uses: suggest_words
-You may only propose: people accept or reject it. `find` is the words as written, `replacement` what you suggest (empty to propose deleting them), `reason` one short sentence. Leave `replacement` out to leave a remark.
+Uses: propose_words
+You may only propose: people accept or reject it. `find` is the words as written, `replacement` what you propose (empty to propose deleting them), `reason` one short sentence. Leave `replacement` out to leave a remark.
 ```commands
-[{"method": "suggest_words", "params": {"paragraph": "b3", "find": "in order to", "replacement": "to", "reason": "shorter"}}]
+[{"method": "propose_words", "params": {"paragraph": "b3", "find": "in order to", "replacement": "to", "reason": "shorter"}}]
 ```
 
 ## Apply a style

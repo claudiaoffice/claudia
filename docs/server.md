@@ -179,13 +179,13 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   pattern comes back as `error: {message, field, position}` so that a client can show it while a person types. Every
   place in an answer is `at`, the app's own description of it (a cell: `{sheet, row, col}`), and `leave` sends the
   same `at` back (`{at, match}`). One request searches for two seconds at most, inside a pattern too (`regex` with a
-  timeout, SEC-18): `timed_out` says it stopped, and `search_replace` then refuses rather than replace part of it. Texts (`--model claudia_composes:TextModel`) add `paragraphs`, `suggestions`,
+  timeout, SEC-18): `timed_out` says it stopped, and `search_replace` then refuses rather than replace part of it. Texts (`--model claudia_composes:TextModel`) add `paragraphs`, `proposals`,
   `replace_text` (a range replaced by text; line breaks start paragraphs; one request is one history step),
   `set_style`, the style methods `styles`, `change_style`, `deviate_style`, `rename_style`, `set_heading_level` and
   `check_css` (a style is CSS from the kernel's allow-list; a change either alters the style for all its uses or deviates
-  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `suggest` (ai only)
-  and `accept_suggestion` / `reject_suggestion`. The ai writes a text as it writes a sheet or a slide (D640):
-  for a person in *act* mode through `replace_text` and `set_style`, in *suggest* mode through `suggest`, and people
+  into a new style that waits for its name; a paragraph style may give a heading level, E9.22), `style_deletion`, `delete_style` and `hide_style` (D226, D785: a deletion is one undo step; `how` is `assign` (another style takes its place, looks change) or `rebase` (looks held, with a stand-in that waits for its name); built-in and template styles can only be hidden), `look` and `hold` (where my cursor is, and locking the ± n words around it), `propose` (ai only)
+  and `accept_proposal` / `reject_proposal`. The ai writes a text as it writes a sheet or a slide (D640):
+  for a person in *act* mode through `replace_text` and `set_style`, in *propose* mode through `propose`, and people
   accept (D262).
 * **Objects (D177, CODE-27).** The three apps answer the same methods for the objects on a sheet, a slide or in a
   text: `images`, `add_image`, `describe_object`, `move_object`, `resize_object`, `rotate_object`, `remove_object`,
@@ -226,8 +226,8 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
   shapes), `set_text`, `set_paragraph_style`, `move_object`, `resize_object` and `remove_object`, and it reads
   `slides`, `slide`, `shapes` and `styles` (`claudia_server.slide_lens`); in a text (E7.10, D680) for `replace_words`,
-  `add_paragraphs` and `set_style` when the asker chose *act* and `suggest_words` when she chose *suggest*, naming
-  paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `suggestions`
+  `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
+  paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
   (`claudia_server.document_lens`); it is told how in its prompt, built from
   the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.

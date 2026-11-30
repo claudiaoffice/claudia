@@ -24,7 +24,6 @@ from .commands import Redacted as RedactedCommand
 from .context import Context
 from .errors import (
     KernelError,
-    ProposalOutdated,
     RedactionError,
     RegionHeld,
     ReplayError,
@@ -32,6 +31,7 @@ from .errors import (
     StaleEdit,
     UndoConflict,
     UndoRefused,
+    WhatIfProposalOutdated,
 )
 from .events import (
     BranchSwitched,
@@ -55,7 +55,7 @@ from .region import Region, transform
 from .replay import replay, replay_collecting
 from .revision import Branch, Revision
 from .store import DocumentStore
-from .what_if import Proposal, WhatIf, places
+from .what_if import WhatIf, WhatIfProposal, places
 
 
 @dataclass(frozen=True)
@@ -484,18 +484,19 @@ class Document:
     # ------------------------------------------------------------------ what-ifs and proposals (D1308)
     def what_if(self, at: Revision | None = None, *, author: str | None = None) -> WhatIf:
         """A :class:`~claudia_core.WhatIf` that starts from the state now (or at ``at``, any revision on any line):
-        a private copy that remembers what it is asked to do, to be handed back as a :class:`~claudia_core.Proposal`.
+        a private copy that remembers what it is asked to do, to be handed back as a
+        :class:`~claudia_core.WhatIfProposal`.
         ``KernelError`` for a revision that does not exist."""
         return WhatIf(self, at, author)
 
-    def footprint(self, proposal: Proposal) -> tuple[Region, ...]:
+    def footprint(self, proposal: WhatIfProposal) -> tuple[Region, ...]:
         """The places ``proposal`` would change, read against the state it was made on."""
         return places(self.materialize(proposal.base), proposal.commands, self._clock(), proposal.author)
 
-    def apply_proposal(self, proposal: Proposal, *, author: str | None = None, via: str | None = None) -> Applied:
+    def apply_proposal(self, proposal: WhatIfProposal, *, author: str | None = None, via: str | None = None) -> Applied:
         """Carry out ``proposal`` on the document as one step by ``author`` (one entry, one undo step), tagged ``via``.
 
-        Refused with :class:`~claudia_core.ProposalOutdated`, and nothing changed, when a step after the one the
+        Refused with :class:`~claudia_core.WhatIfProposalOutdated`, and nothing changed, when a step after the one the
         proposal was made on touches a place it touches or moves one of them, or when that step is not on the line the
         document is on; never rebased (D263). A place somebody holds refuses it whole (``RegionHeld``). ``KernelError``
         for a proposal that does nothing."""
@@ -503,7 +504,7 @@ class Document:
             raise KernelError("a proposal that does nothing has nothing to carry out")
         base = proposal.base
         if base is not None and not self.log.on_path(base, self.revision):
-            raise ProposalOutdated(())
+            raise WhatIfProposalOutdated(())
         later = self.log.since(base, self.branch)
         if later:
             footprint = self.footprint(proposal)
@@ -523,7 +524,7 @@ class Document:
 
             replay(state, later, look)
             if conflicts:
-                raise ProposalOutdated(conflicts)
+                raise WhatIfProposalOutdated(conflicts)
         command = proposal.commands[0] if len(proposal.commands) == 1 else Batch(proposal.commands)
         return self.execute(command, author=author, via=via)
 

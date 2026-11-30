@@ -5,12 +5,12 @@
 from __future__ import annotations
 
 from claudia_composes.commands import (
-    AcceptSuggestion,
+    AcceptProposal,
     DeleteText,
     InsertText,
     JoinParagraphs,
-    ProposeSuggestion,
-    ResolveSuggestion,
+    Propose,
+    ResolveProposal,
     SetPageSetup,
     SetStyle,
     SplitParagraph,
@@ -73,22 +73,22 @@ def test_styling_a_paragraph_that_was_joined_into_another_is_refused():
     assert style.shifted_by(JoinParagraphs("d", "c", 5)) is style
 
 
-def test_a_resolved_suggestion_keeps_its_anchor_on_the_text_it_was_about():
-    resolved = ResolveSuggestion("s1", "accepted", ("b", 4, 6))
-    assert ResolveSuggestion.from_data(resolved.to_data(), None) == resolved
-    assert ResolveSuggestion.from_data({"id": "s1", "state": "open"}, None).anchor is None
-    assert resolved.shifted_by(InsertText("b", 0, "ab")) == ResolveSuggestion("s1", "accepted", ("b", 6, 8))
-    assert ResolveSuggestion("s1", "open").shifted_by(InsertText("b", 0, "ab")).anchor is None
+def test_a_resolved_proposal_keeps_its_anchor_on_the_text_it_was_about():
+    resolved = ResolveProposal("s1", "accepted", ("b", 4, 6))
+    assert ResolveProposal.from_data(resolved.to_data(), None) == resolved
+    assert ResolveProposal.from_data({"id": "s1", "state": "open"}, None).anchor is None
+    assert resolved.shifted_by(InsertText("b", 0, "ab")) == ResolveProposal("s1", "accepted", ("b", 6, 8))
+    assert ResolveProposal("s1", "open").shifted_by(InsertText("b", 0, "ab")).anchor is None
     assert resolved.stub() == {"id": "s1"}
 
 
-def test_what_a_suggestion_says_is_blanked_when_the_history_is_redacted():
-    proposed = ProposeSuggestion("s1", "b", 0, 3, "teh", "the", "spelling")
+def test_what_a_proposal_says_is_blanked_when_the_history_is_redacted():
+    proposed = Propose("s1", "b", 0, 3, "teh", "the", "spelling")
     blank = proposed.redacted()
     assert (blank.original, blank.replacement, blank.reason) == ("███", "███", "")
-    assert ProposeSuggestion("s2", "b", 0, 3, "foo", None, "why").redacted().replacement is None
+    assert Propose("s2", "b", 0, 3, "foo", None, "why").redacted().replacement is None
     assert proposed.stub() == {"id": "s1"}
-    accepted = AcceptSuggestion("s1", "b", 0, 3, "the")
+    accepted = AcceptProposal("s1", "b", 0, 3, "the")
     assert accepted.redacted().replacement == "███"
     assert accepted.stub() == {"id": "s1"}
     assert accepted.follow(("b", 5, 6)) == ("b", 5, 6)  # three characters out, three in
