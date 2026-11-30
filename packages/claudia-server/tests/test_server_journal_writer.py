@@ -20,7 +20,8 @@ from test_server_app import Peer
 from claudia_core.testing import Insert, ListModel
 from claudia_document_file import KdfParams
 from claudia_server import sealed as sealed_module
-from claudia_server.ai import Ai
+from claudia_server.ai import Ai, Call
+from claudia_server.ai_mode import ACT
 from claudia_server.app import _Live, create_app
 from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
@@ -744,5 +745,25 @@ def test_a_window_whose_socket_failed_while_sending_is_still_closed_with_its_cod
         live._hang_up(NOT_SAVED_CLOSE)
         await asyncio.wait_for(asyncio.gather(*live.background), DEADLINE)
         assert socket.closed_with == NOT_SAVED_CLOSE
+
+    asyncio.run(scenario())
+
+
+def test_the_ai_stops_its_plan_quietly_when_its_edit_cannot_be_saved(tmp_path, monkeypatch, caplog):
+    disk = FailsOnce(monkeypatch)
+
+    async def scenario():
+        _, hub, hosted = await sealed_world(tmp_path)
+        ai = Ai(ScriptedEngine(), pause=0, allowed_methods={"save_checkpoint"})
+        ai.attach(hosted)
+        disk.arm()
+        owner = Client(hosted, Account(OWNER, "owner"))
+        owner.send("apply", insert(5))
+        with pytest.raises(NotSaved):
+            hosted.journal.drain()  # the sync failed
+        stopped = ai._run(Call("save_checkpoint", {"label": "lost"}), OWNER, mode=ACT)
+        assert stopped is False, "the rest of the plan is dropped"
+        assert not [r for r in caplog.records if r.name == "claudia_server.ai" and r.levelname == "ERROR"]
+        await hub.stop()
 
     asyncio.run(scenario())

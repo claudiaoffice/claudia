@@ -261,6 +261,9 @@ class Ai:
         except RequestError as error:
             self._say(asker, f"I could not do that: {error.message}")
             return False
+        except NotSaved:
+            log.info("the ai's edit for %s was not saved; the rest of its plan is dropped", asker)  # D2013
+            return False
         return True
 
     def _call(self, method: str, params: dict, account: Account | None = None) -> Any:
