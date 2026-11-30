@@ -20,7 +20,7 @@ who cuts records off the end of the file; that needs the head record of the pack
 import os
 import struct
 import zlib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO, Self
@@ -135,7 +135,10 @@ class JournalWriter:
         self._keys = dict(keys)
         self._generation = generation
         self.seq = last_seq
-        """The number of the last record written (0 for none)."""
+        """The number of the last record sealed (0 for none)."""
+        self._durable_seq = last_seq
+        self.durable_end = handle.tell()
+        """Where the file ends after the last ``fsync`` that returned: everything before it is durable."""
 
     @property
     def generation(self) -> int:
@@ -180,6 +183,14 @@ class JournalWriter:
 
     def append(self, part: Part, payload: bytes) -> int:
         """Seal and write one record, and return only when it is on disk. Returns its number."""
+        frame = self.seal_record(part, payload)
+        self.write_synced([frame])
+        return self.seq
+
+    def seal_record(self, part: Part, payload: bytes) -> bytes:
+        """Seal one record and give it the next number; nothing is written. The bytes go to :meth:`write_synced`, in
+        the order they were sealed (PERF-02, D2011: sealing stays with the keys, writing may happen on another
+        thread)."""
         if len(payload) > MAX_RECORD_BYTES:
             raise ValueError(f"the record is too large ({len(payload)} bytes, at most {MAX_RECORD_BYTES})")
         key = self._keys.get(part)
@@ -189,11 +200,29 @@ class JournalWriter:
         part_byte = _PART_BYTE[part]
         sealed = seal(key, payload, _aad(self._doc_id, self._generation, part_byte, seq))
         body = bytes([part_byte]) + struct.pack(">Q", seq) + sealed
-        self._handle.write(struct.pack(">I", len(body)) + body + struct.pack(">I", zlib.crc32(body)))
+        self.seq = seq
+        return struct.pack(">I", len(body)) + body + struct.pack(">I", zlib.crc32(body))
+
+    def write_synced(self, frames: Sequence[bytes]) -> int:
+        """Write sealed records (from :meth:`seal_record`) and return only when they are on disk, with one ``fsync``
+        for all of them. Returns where the file ends now (:attr:`durable_end`)."""
+        self._handle.write(b"".join(frames))
         self._handle.flush()
         os.fsync(self._handle.fileno())  # the change did not happen unless it is on disk
-        self.seq = seq
-        return seq
+        self.durable_end = self._handle.tell()
+        if frames:
+            self._durable_seq = struct.unpack(">Q", frames[-1][5:13])[0]
+        return self.durable_end
+
+    def drop_unsynced(self) -> None:
+        """A write failed: cut the file back to :attr:`durable_end` and number on from the last durable record.
+        Records written but not synced are complete and readable, so they would come back after a restart if they were
+        left (D2013)."""
+        self._handle.truncate(self.durable_end)
+        self._handle.seek(self.durable_end)  # a new journal's handle is not in append mode (``create``)
+        self._handle.flush()
+        os.fsync(self._handle.fileno())
+        self.seq = self._durable_seq
 
     def close(self) -> None:
         """Let go of the file."""
