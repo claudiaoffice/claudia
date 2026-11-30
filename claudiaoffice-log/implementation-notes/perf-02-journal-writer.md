@@ -274,3 +274,7 @@ Playwright:
   pool, so a heavy formula call that finishes during the stop commits to a store that is closed. Proposed as CODE-116,
   size 3.
 - PROC-75, CODE-115, UX-101 wait for the owner's decision.
+
+**After the review fixes:** claudia-document-file 419 passed, claudia-core 1037, claudia-server 2308 (5 tests more), web
+unit tests 2199; `check_debt.py` "everything is clean" (the whole `tests/e2e` in Chromium included; coverage server
+94.9 %, document-file 95.7 %, core 95.2 %); E2E `@core` 159 passed, 94 skipped, 23 xfailed, 0 failed.
