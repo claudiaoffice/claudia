@@ -16,6 +16,12 @@ before it in the text already in place, puts its character, moved by its offset 
 it.** Print and the print preview do this as the editor does (`measureFloats`, D1068): the objects are placed one
 after the other in the order of their characters (paragraph, offset, id), and the text is settled again after each.
 
+**Where a character is, is where the editor measures it:** an object hangs from the top left of its character's
+letters (the line's top plus half its leading, where a browser's text starts), in print as on screen; print took the
+line's top, so every object printed a few points higher than Page view showed it. **Page view shows the text on the
+document's page**, as wide as the paper lies and with its margins, so that its lines break where print's do (it was
+a Letter page with an inch of margin whatever the page setup said).
+
 **The band an object keeps free is computed once**, by `bandOf` of `layout/src/flow/exclusions.ts`, and the editor
 uses it too, so the editor and print agree on where the band starts and ends (before, the editor's band of an
 *above and below* object started one gap lower).
