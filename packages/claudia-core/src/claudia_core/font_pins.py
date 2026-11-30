@@ -56,11 +56,15 @@ class PinnedFile:
 
 @dataclass(frozen=True)
 class FontPin:
-    """The files a document was written with for one family; ``kept`` when the document holds them itself."""
+    """The files a document was written with for one family; ``kept`` when the document holds them itself.
+    ``problem`` says why the document does not hold them although the file it was imported from carried them (D1049):
+    ``unreadable``, ``forbids-embedding``, ``preview-and-print``, ``too-large`` or ``document-full``; empty
+    otherwise."""
 
     family: str
     files: tuple[PinnedFile, ...]
     kept: bool = False
+    problem: str = ""
 
     @property
     def hashes(self) -> frozenset[str]:
@@ -69,13 +73,17 @@ class FontPin:
 
     def to_data(self) -> dict:
         """The plain-data form."""
-        return {"family": self.family, "files": [f.to_data() for f in self.files], "kept": self.kept}
+        data = {"family": self.family, "files": [f.to_data() for f in self.files], "kept": self.kept}
+        return data | ({"problem": self.problem} if self.problem else {})
 
     @classmethod
     def from_data(cls, data: dict) -> FontPin:
         """Inverse of :meth:`to_data`."""
         return cls(
-            str(data["family"]), tuple(PinnedFile.from_data(f) for f in data["files"]), bool(data.get("kept", False))
+            str(data["family"]),
+            tuple(PinnedFile.from_data(f) for f in data["files"]),
+            bool(data.get("kept", False)),
+            str(data.get("problem", "")),
         )
 
 

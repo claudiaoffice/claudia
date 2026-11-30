@@ -522,3 +522,7 @@ history; downloads carry only what is asked for).
 Slice h (the editors draw with the document's fonts): D1045 (the files reach a document's windows through its own
 connection, only those it pins or is shown with; `shown_with`), D1046 (editors and print preview draw with one file;
 one second of waiting, late fonts swap in once).
+
+Slice j (embedded fonts, import and export): D1048 (what a document may keep, the one door, imports keep what the
+server lacks, exports embed kept fonts), D1049 (a refused font is pinned with the reason), D1050 (the unencrypted
+export carries kept fonts, version 3).

@@ -27,5 +27,5 @@ a stand-in. **The document on the server never shrinks by itself**: it keeps eve
 `MAX_KEPT_FONTS_BYTES`); the file format itself does not judge fonts. Sealed documents (`--dir`) and documents in
 memory keep fonts; plain-file documents (`--plain-dir`, a development store) keep none.
 
-**Notes.** The unencrypted export (D1270) does not carry kept fonts yet; slice j of E3.13 adds them together with the
+**Notes.** The unencrypted export (D1270) carries the kept fonts since slice j of E3.13 (D1050), together with the
 fonts embedded in ODF and docx exports.

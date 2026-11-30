@@ -50,7 +50,7 @@
   "class": [
    "object"
   ],
-  "init": "(app: 'str', state_schema: 'int', state: 'dict', exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None) -> None",
+  "init": "(app: 'str', state_schema: 'int', state: 'dict', exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None, fonts: 'dict[str, bytes]' = <factory>) -> None",
   "methods": {},
   "properties": []
  },
@@ -465,7 +465,7 @@
   "function": "(password: str, name: str, doc_salt: bytes, params: claudia_document_file.crypto.KdfParams) -> None"
  },
  "write_export": {
-  "function": "(app: 'str', state_schema: 'int', state: 'dict', *, exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None) -> 'bytes'"
+  "function": "(app: 'str', state_schema: 'int', state: 'dict', *, exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None, fonts: 'Iterable[bytes]' = ()) -> 'bytes'"
  },
  "write_original": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], data: bytes) -> None"

@@ -1,5 +1,6 @@
-"""The fonts of one open document (E3.13 slices g, h and i; D1042, D1043, D1044, D1045): what it asks for, which files
-it was written with, whether it is shown with them here, and the files its windows draw with.
+"""The fonts of one open document (E3.13 slices g, h, i and j; D1042–D1045, D1048, D1049): what it asks for, which
+files it was written with, whether it is shown with them here, the files its windows draw with, and which fonts it may
+keep.
 
 The server holds fonts; a document keeps only those the server lacks, or that a person asks it to keep. Both come
 together here, for one document: the server's catalogue and the fonts the document keeps (read from its file). From
@@ -15,6 +16,13 @@ for every family the styles ask for what it is shown with, in one of five words:
 The windows draw a document with the very files it is shown with here (``shown_with``), and print with them too; they
 get them through the document's own connection (``font_file``), never through the server's public font routes, so a
 font this server keeps for its own people reaches the document's people and nobody else (D1045).
+
+A font comes into a document through one door, :meth:`DocumentFonts.keep`, which checks it against what may be kept
+(D1048) and says for each file it refuses why: ``unreadable`` (no font, or a damaged one), ``forbids-embedding``,
+``preview-and-print`` (its maker allows a document only to be shown and printed with it, not edited),
+``too-large`` (over :data:`~claudia_core.MAX_KEPT_FONT_BYTES`) or ``document-full`` (the document would keep more than
+:data:`~claudia_core.MAX_KEPT_FONTS_BYTES` in all). An import keeps the fonts its file carries this way, but not those
+of a family the server has (:meth:`DocumentFonts.keep_carried`).
 """
 
 from __future__ import annotations
@@ -22,20 +30,31 @@ from __future__ import annotations
 import base64
 import hashlib
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from claudia_core import Document, DocumentModel, FontPin, FontPins, PinnedFile
-from claudia_fonts import FontFile, FontProblem, read_font_data
+from claudia_core import (
+    MAX_KEPT_FONT_BYTES,
+    MAX_KEPT_FONTS_BYTES,
+    Document,
+    DocumentModel,
+    FontPin,
+    FontPins,
+    PinnedFile,
+)
+from claudia_fonts import FontFile, FontProblem, embedding_rights, read_font_data
 from claudia_fonts.collection import CollectionRecord
+from claudia_opc_io import EmbeddedFont
 
 from .i18n import msg
 from .protocol import Context, MethodTable, RequestError
 
 #: Where a font a document keeps comes from, for :func:`claudia_fonts.read_font_data`: the document, and nowhere else.
 _KEPT = CollectionRecord("This document", "", redistributable=False)
+#: What a font's maker must allow for a document people edit to carry it (OS/2 ``fsType``, D1048).
+_EDITABLE = frozenset({"installable", "editable"})
 
 
 @dataclass(frozen=True)
@@ -86,9 +105,15 @@ class DocumentFonts:
     administrator may add a font and a person may keep one while the document is open; the kept fonts are read once
     per file."""
 
-    def __init__(self, catalogue: Callable[[], Any], kept: Callable[[], Mapping[str, bytes]]) -> None:
+    def __init__(
+        self,
+        catalogue: Callable[[], Any],
+        kept: Callable[[], Mapping[str, bytes]],
+        store: Callable[[list[bytes]], object] = lambda _files: None,
+    ) -> None:
         self._catalogue = catalogue
         self._kept = kept
+        self._store = store  # keeps font files in the document's file; a store that keeps none ignores them
         self._read: dict[str, FontFile | None] = {}
 
     def attach(self, document: Document) -> None:
@@ -156,9 +181,10 @@ class DocumentFonts:
 
     def row(self, family: str, pin: FontPin | None) -> dict:
         """What ``family`` is shown with, as the Fonts… dialog lists it: `{family, status, written_with, here,
-        stand_in, shown_with}`. ``written_with`` is the pinned files (``null`` if none are), ``here`` the files there
-        are of the family, ``stand_in`` the family shown instead when it is not here, ``shown_with`` the files the
-        windows draw it with (none for a missing font)."""
+        stand_in, shown_with, problem}`. ``written_with`` is the pinned files (``null`` if none are), ``here`` the files
+        there are of the family, ``stand_in`` the family shown instead when it is not here, ``shown_with`` the files the
+        windows draw it with (none for a missing font), ``problem`` why the document does not keep the files its
+        imported file carried (``null`` if nothing was refused, D1049)."""
         kept, server = self._kept_of(family), self._server_of(family)
         shown = self._shown(family, pin, kept, server)
         return {
@@ -168,6 +194,7 @@ class DocumentFonts:
             "here": [_file_view(f) for f in (*kept.files, *server.files)],
             "stand_in": shown.stand_in,
             "shown_with": [_file_view(f) for f in shown.files],
+            "problem": pin.problem if pin is not None and pin.problem else None,
         }
 
     def rows(self, model: DocumentModel) -> list[dict]:
@@ -182,13 +209,80 @@ class DocumentFonts:
         models = [document.model]
         if with_history:
             models += [document.materialize(checkpoint.marks) for checkpoint in document.checkpoints]
+        return frozenset().union(*(self._carried_hashes(model) for model in models))
+
+    def _carried_hashes(self, model: DocumentModel) -> set[str]:
+        """The kept fonts the styles of ``model`` ask for: the pinned files, or the document's own of an unpinned
+        family."""
+        pins = getattr(model, "font_pins", FontPins())
         carried: set[str] = set()
-        for model in models:
-            pins = getattr(model, "font_pins", FontPins())
-            for need in model.requirements().fonts:
-                pin = pins.get(need.family)
-                carried |= pin.hashes if pin is not None else self._kept_of(need.family).hashes
-        return frozenset(carried)
+        for need in model.requirements().fonts:
+            pin = pins.get(need.family)
+            carried |= pin.hashes if pin is not None else self._kept_of(need.family).hashes
+        return carried
+
+    def files_to_carry(self, document: Document, *, with_history: bool) -> list[bytes]:
+        """The bytes of the kept fonts a copy carries (:meth:`to_carry`), for a copy that holds them itself."""
+        kept = self._kept()
+        return [kept[digest] for digest in sorted(self.to_carry(document, with_history=with_history)) if digest in kept]
+
+    def to_embed(self, model: DocumentModel) -> list[EmbeddedFont]:
+        """The kept fonts an ODF or Word export of ``model`` carries (D1044, D1048): those its styles ask for whose
+        maker lets a document people edit carry them, each under the family name the styles use. A stand-in is never
+        among them: it is no kept font."""
+        kept = self._kept()
+        wanted = self._carried_hashes(model)
+        return [
+            EmbeddedFont(need.family, font.style, font.weight, font.italic, kept[font.sha256])
+            for need in model.requirements().fonts
+            for font in self._kept_of(need.family).files
+            if font.sha256 in wanted and embedding_rights(kept[font.sha256]) in _EDITABLE
+        ]
+
+    # -- keeping ----------------------------------------------------------------------------------------------------
+    def keep(self, files: Sequence[bytes]) -> tuple[str | None, ...]:
+        """Keep font files in the document (D1048), and say for each file why it is not kept (``None``: kept, or kept
+        already). The one door for every font a document keeps: an import's and a person's."""
+        kept = self._kept()
+        room = MAX_KEPT_FONTS_BYTES - sum(len(data) for data in kept.values())
+        problems: list[str | None] = []
+        taken: dict[str, bytes] = {}
+        for data in files:
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in kept or digest in taken:
+                problems.append(None)
+                continue
+            problem = _problem_of(data)
+            if problem is None and len(data) > room:
+                problem = "document-full"
+            if problem is None:
+                taken[digest], room = data, room - len(data)
+            problems.append(problem)
+        if taken:
+            self._store(list(taken.values()))
+        return tuple(problems)
+
+    def keep_carried(self, state: dict, fonts: Iterable[EmbeddedFont]) -> dict:
+        """Keep the fonts an imported file carries, but not those of a family the server has (it is shown *as
+        written* from the server's files), and give ``state`` (what the import loads) with a pin for each family none
+        of whose files could be kept: a pin to the files it came with that says why (D1049), so Fonts… can tell."""
+        catalogue = self._catalogue()
+        wanted = [f for f in fonts if catalogue is None or not catalogue.fonts_of(f.family)]
+        problems = self.keep([f.data for f in wanted])
+        kept_families = {f.family.casefold() for f, problem in zip(wanted, problems, strict=True) if problem is None}
+        refused: dict[str, list[tuple[EmbeddedFont, str]]] = {}
+        for font, problem in zip(wanted, problems, strict=True):
+            if problem is not None and font.family.casefold() not in kept_families:
+                refused.setdefault(font.family, []).append((font, problem))
+        if not refused:
+            return state
+        pins = FontPins.from_data(state.get("font_pins", ()))
+        for family, files in refused.items():
+            pinned = tuple(
+                PinnedFile(hashlib.sha256(f.data).hexdigest(), f.style, f.weight, f.italic) for f, _ in files
+            )
+            pins.set(FontPin(family, pinned, problem=files[0][1]))
+        return {**state, **pins.state()}
 
     def font_file(self, model: DocumentModel, sha256: str) -> tuple[FontFile, bytes] | None:
         """The file with hash ``sha256`` and its bytes, if ``model`` pins it or is shown with it here (D1045), and it is
@@ -217,6 +311,18 @@ class DocumentFonts:
         return self._catalogue() is not None
 
 
+def _problem_of(data: bytes) -> str | None:
+    """Why a font file may not be kept in a document (D1048), ``None`` if it may. The size comes first: a file that is
+    too large is not read."""
+    if len(data) > MAX_KEPT_FONT_BYTES:
+        return "too-large"
+    try:
+        read_font_data(data, Path("kept.ttf"), _KEPT)
+    except FontProblem as problem:
+        return "forbids-embedding" if problem.code == "forbids-embedding" else "unreadable"
+    return None if embedding_rights(data) in _EDITABLE else "preview-and-print"
+
+
 def add_fonts_in_document_methods(table: MethodTable) -> None:
     """Add the methods of a document's fonts to an app's method table: the Fonts… dialog's list, and the files the
     windows draw with."""
@@ -224,12 +330,14 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     @table.method("fonts_in_document")
     def fonts_in_document(ctx: Context) -> dict:
         """Every font the document's styles ask for and what it is shown with here: `{checked, fonts}`, `fonts` a list
-        of `{family, status, written_with, here, stand_in, shown_with}`. `status` is `as-written` (the files it was
-        written with are here), `kept` (the document holds them itself), `other-version` (the family is here, other
-        files), `stand-in` (not here, `stand_in` has its widths) or `missing`. `written_with`, `here` and
-        `shown_with` (the files the windows draw the family with: its own, or its stand-in's) list files as
-        `{sha256, style, weight, italic}`. `checked` is false for a server that cannot say what it has (nothing is
-        listed then). A read for anybody, a viewer too; it changes nothing."""
+        of `{family, status, written_with, here, stand_in, shown_with, problem}`. `status` is `as-written` (the files it
+        was written with are here), `kept` (the document holds them itself), `other-version` (the family is here, other
+        files), `stand-in` (not here, `stand_in` has its widths) or `missing`. `written_with`, `here` and `shown_with`
+        (the files the windows draw the family with: its own, or its stand-in's) list files as `{sha256, style, weight,
+        italic}`. `problem` says why the document does not keep the font its imported file carried: `unreadable`,
+        `forbids-embedding`, `preview-and-print` (its maker allows only showing and printing), `too-large` (over 8 MB)
+        or `document-full` (over 24 MB in all); `null` otherwise. `checked` is false for a server that cannot say what
+        it has (nothing is listed then). A read for anybody, a viewer too; it changes nothing."""
         fonts = ctx.document_fonts()
         if fonts is None or not fonts.checked:
             return {"checked": False, "fonts": []}

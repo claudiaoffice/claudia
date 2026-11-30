@@ -2,12 +2,16 @@
 
 ::
 
-    format        "claudia-export 2", stored uncompressed and first, so tools can recognise the file
-    export.json   what the file is: the app, the schema of the state, who exported it and when, and the SHA-256 and
-                  size of every other part (integrity of the file, not its authenticity: anybody can write one)
-    content.json  the state of the document, as the app's own ``serialize()`` gives it
-    history.jsonl the history, one change per line, hidden side lines included      } only if an owner exported them
-    chat.jsonl    the chat, one message per line                                    }
+    format          "claudia-export 3", stored uncompressed and first, so tools can recognise the file
+    export.json     what the file is: the app, the schema of the state, who exported it and when, and the SHA-256 and
+                    size of every other part (integrity of the file, not its authenticity: anybody can write one)
+    content.json    the state of the document, as the app's own ``serialize()`` gives it
+    history.jsonl   the history, one change per line, hidden side lines included    } only if an owner exported them
+    chat.jsonl      the chat, one message per line                                  }
+    fonts/<sha256>  a font file the document keeps, named by its SHA-256 (D1044, D1050): those a style asks for, and
+                    with the history those its checkpoints asked for
+
+Version 3 added the fonts; a version 2 file (no fonts) is still read.
 
 There are no key slots, no password hashes, no list of people and no manifest: whoever has the file can read what it
 holds and nothing else. The reader is for a file from anybody: it checks the listing before it inflates anything and
@@ -22,17 +26,23 @@ import json
 import re
 import zipfile
 import zlib
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 
 from .file import DocumentFileError
 
-FORMAT_TEXT = "claudia-export 2"
-FORMAT_VERSION = 2
+FORMAT_TEXT = "claudia-export 3"
+FORMAT_VERSION = 3
+OLDEST_VERSION = 2
+"""The oldest version this reader reads: version 2 is version 3 without fonts."""
 MAX_PART_BYTES = 256 * 1024 * 1024
 """Largest a part may be once inflated. A hostile file cannot make the reader hold more than this per part."""
 MAX_RATIO = 200
 _RATIO_FROM = 1024 * 1024
 _PARTS = ("content.json", "history.jsonl", "chat.jsonl")
+_FONT = re.compile(r"fonts/([0-9a-f]{64})")
+MAX_FONTS = 256
+"""The most fonts an export may carry (a document keeps at most 24 MB of them, D1044)."""
 _MAX_INFO_BYTES = 64 * 1024
 
 
@@ -51,6 +61,8 @@ class ExportFile:
     exported_at: str
     history: list[bytes] | None = None
     chat: list[bytes] | None = None
+    fonts: dict[str, bytes] = field(default_factory=dict, repr=False)
+    """The font files the export carries, by SHA-256."""
 
 
 def _lines(payloads: list[bytes], what: str) -> bytes:
@@ -73,9 +85,11 @@ def write_export(
     exported_at: str,
     history: list[bytes] | None = None,
     chat: list[bytes] | None = None,
+    fonts: Iterable[bytes] = (),
 ) -> bytes:
-    """The bytes of an export. ``ValueError`` for a history or chat entry that is not one line of JSON, or an empty
-    exporter or time."""
+    """The bytes of an export, with ``fonts`` (the files of the fonts the document keeps that the copy carries) as
+    parts of their own. ``ValueError`` for a history or chat entry that is not one line of JSON, or an empty exporter or
+    time."""
     if not exporter or not exported_at:
         raise ValueError("an export says who made it and when")
     parts = {"content.json": json.dumps(state, separators=(",", ":"), ensure_ascii=False).encode()}
@@ -83,6 +97,8 @@ def write_export(
         parts["history.jsonl"] = _lines(history, "history")
     if chat is not None:
         parts["chat.jsonl"] = _lines(chat, "chat")
+    for font in fonts:
+        parts[f"fonts/{hashlib.sha256(font).hexdigest()}"] = font
     info = {
         "format": FORMAT_TEXT,
         "app": app,
@@ -132,8 +148,10 @@ def _check_listing(infos: list[zipfile.ZipInfo]) -> None:
     names = [info.filename for info in infos]
     if len(set(names)) != len(names):
         raise ExportRefused("the file has entries with the same name")
+    if sum(1 for name in names if _FONT.fullmatch(name)) > MAX_FONTS:
+        raise ExportRefused(f"the file carries more fonts than an export holds ({MAX_FONTS})")
     for info in infos:
-        if info.filename not in allowed:
+        if info.filename not in allowed and not _FONT.fullmatch(info.filename):
             raise ExportRefused(f"the file has an entry that no export has: {info.filename[:40]!r}")
         bomb = info.file_size > _RATIO_FROM and info.file_size > MAX_RATIO * max(info.compress_size, 1)
         if info.file_size > MAX_PART_BYTES or bomb:
@@ -155,32 +173,32 @@ def read_export(data: bytes) -> ExportFile:
         try:
             _check_listing(infos)
             declared = archive.read(infos[0]).decode("utf-8", "replace")
-            if declared != FORMAT_TEXT:
-                match = re.fullmatch(r"claudia-export (\d+)", declared)
-                if match and int(match.group(1)) > FORMAT_VERSION:
-                    raise ExportRefused("this export was written by a newer version of Claudia")
+            match = re.fullmatch(r"claudia-export (\d+)", declared)
+            if match is None or int(match.group(1)) < OLDEST_VERSION:
                 raise ExportRefused("this is not a Claudia export this version can read")
+            if int(match.group(1)) > FORMAT_VERSION:
+                raise ExportRefused("this export was written by a newer version of Claudia")
             by_name = {info.filename: info for info in infos}
             if "export.json" not in by_name or "content.json" not in by_name:
                 raise ExportRefused("the export is damaged: export.json or content.json is missing")
-            info = _info(_inflate(archive, by_name["export.json"], _MAX_INFO_BYTES))
+            info = _info(_inflate(archive, by_name["export.json"], _MAX_INFO_BYTES), declared)
             return _assemble(archive, by_name, info)
         except (zipfile.BadZipFile, OSError, EOFError, zlib.error) as error:
             raise ExportRefused("the export is damaged") from error
 
 
-def _info(raw: bytes) -> dict:
+def _info(raw: bytes, declared: str) -> dict:
     try:
         info = json.loads(raw)
         parts = info["parts"]
         valid = (
-            info["format"] == FORMAT_TEXT
+            info["format"] == declared
             and isinstance(info["app"], str)
             and isinstance(info["state_schema"], int)
             and isinstance(info["exporter"], str)
             and isinstance(info["exported_at"], str)
             and isinstance(parts, dict)
-            and set(parts) <= set(_PARTS)
+            and all(name in _PARTS or _FONT.fullmatch(name) for name in parts)
             and all(isinstance(p, dict) and isinstance(p.get("sha256"), str) for p in parts.values())
         )
     except (ValueError, KeyError, TypeError) as error:
@@ -191,16 +209,21 @@ def _info(raw: bytes) -> dict:
 
 
 def _assemble(archive: zipfile.ZipFile, by_name: dict[str, zipfile.ZipInfo], info: dict) -> ExportFile:
-    named, present = set(info["parts"]), {name for name in by_name if name in _PARTS}
+    named, present = set(info["parts"]), {name for name in by_name if name in _PARTS or _FONT.fullmatch(name)}
     if named != present:
         odd = sorted(named ^ present)[0]
         raise ExportRefused(f"{odd} is not in the file and in export.json alike")
     raw: dict[str, bytes] = {}
-    for name in _PARTS:
-        if name in by_name:
-            raw[name] = _inflate(archive, by_name[name], MAX_PART_BYTES)
-            if hashlib.sha256(raw[name]).hexdigest() != info["parts"][name]["sha256"]:
-                raise ExportRefused(f"{name} is not what export.json says: it was changed")
+    for name in sorted(present):
+        raw[name] = _inflate(archive, by_name[name], MAX_PART_BYTES)
+        if hashlib.sha256(raw[name]).hexdigest() != info["parts"][name]["sha256"]:
+            raise ExportRefused(f"{name} is not what export.json says: it was changed")
+    fonts = {}
+    for name in present:
+        if (font := _FONT.fullmatch(name)) is not None:
+            if hashlib.sha256(raw[name]).hexdigest() != font.group(1):
+                raise ExportRefused("a font of the export is not the file its name says")
+            fonts[font.group(1)] = raw[name]
     try:
         state = json.loads(raw["content.json"])
     except ValueError as error:
@@ -215,6 +238,7 @@ def _assemble(archive: zipfile.ZipFile, by_name: dict[str, zipfile.ZipInfo], inf
         info["exported_at"],
         _split(raw.get("history.jsonl"), "history.jsonl"),
         _split(raw.get("chat.jsonl"), "chat.jsonl"),
+        fonts,
     )
 
 

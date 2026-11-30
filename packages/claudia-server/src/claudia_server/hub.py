@@ -427,12 +427,13 @@ class HostedDocument:
         workers: WorkerPool | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
+        keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
     ):
         self.id = doc_id
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
         self.document = document
         # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
-        self._fonts = DocumentFonts(font_catalogue, kept_fonts)
+        self._fonts = DocumentFonts(font_catalogue, kept_fonts, keep_fonts)
         self._fonts.attach(document)
         self.renderings = renderings
         self.original = original  # the file the document was imported from, if it is kept (D439)
@@ -852,6 +853,13 @@ class Hub:
         read = getattr(self.provider, "kept_fonts", None)
         return read(doc_id) if read is not None else {}
 
+    def keep_fonts(self, doc_id: str, files: list[bytes]) -> None:
+        """Keep font files in a document (D1044), if its store keeps fonts; the checks are the caller's
+        (``DocumentFonts.keep``)."""
+        keep = getattr(self.provider, "keep_fonts", None)
+        if keep is not None:
+            keep(doc_id, files)
+
     def uid_of(self, doc_id: str) -> str | None:
         """The random id of a stored document (D533), if its store gives documents one."""
         read = getattr(self.provider, "uid_of", None)
@@ -984,6 +992,7 @@ class Hub:
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
                 kept_fonts=lambda: self.kept_fonts(doc_id),
+                keep_fonts=lambda files: self.keep_fonts(doc_id, files),
             )
             if self.ai_factory is not None:
                 self.ai_factory().attach(hosted)

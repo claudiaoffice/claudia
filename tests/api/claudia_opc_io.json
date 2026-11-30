@@ -27,6 +27,17 @@
  "EMU_PER_POINT": {
   "value": "12700"
  },
+ "EmbeddedFont": {
+  "class": [
+   "object"
+  ],
+  "init": "(family: 'str', style: 'str', weight: 'int', italic: 'bool', data: 'bytes') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "MAX_EMBEDDED_FONTS": {
+  "value": "64"
+ },
  "OwnedTest": {
   "function": "(*args, **kwargs)"
  },
@@ -81,6 +92,9 @@
  "custom_properties": {
   "function": "(parts: 'Mapping[str, bytes]') -> 'dict[str, str]'"
  },
+ "docx_fonts": {
+  "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+ },
  "is_decorative": {
   "function": "(properties: 'etree._Element | None') -> 'bool'"
  },
@@ -125,6 +139,9 @@
  },
  "utc_second": {
   "function": "(moment: 'str | None') -> 'str | None'"
+ },
+ "with_docx_fonts": {
+  "function": "(data: 'bytes', fonts: 'Iterable[EmbeddedFont]') -> 'bytes'"
  },
  "write_parts": {
   "function": "(parts: 'dict[str, bytes]') -> 'bytes'"

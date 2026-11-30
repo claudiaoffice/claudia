@@ -88,3 +88,68 @@ draws once, and does not change after); run in Chromium.
 **Could not be run here.** The desktop clients' windows (no WebKitGTK display, no Neutralino window in this
 container); Firefox (`@firefox`: Playwright's Firefox is not installed here); the `@extended` scenarios of
 `fonts-on-screen.feature` (not automated yet: they skip with their step).
+
+## Slice j: an imported document brings its fonts, and an export gives them back (D1048–D1050)
+
+**What.** The fonts an ODF (odt, ods, odp) or Word (docx) file carries are kept in the new document before its
+`core.Import` runs, so the import step pins them as *kept* (D1043); a family the server has is not kept (it is *as
+written* from the server). Exports to odt, ods, odp and docx carry the kept fonts a style asks for (D1044's rule) whose
+rights allow a document people edit to carry them, under the family name the styles use; a stand-in is never written.
+The unencrypted Claudia export carries the kept fonts as parts of their own, and importing it keeps them again.
+
+**Where.**
+
+* `claudia_fonts.embedding_rights(bytes)` (`installable`, `editable`, `preview-and-print`, `restricted`; the restricted
+  bit always forbids, as `read_font_data` has it, which now uses the same rule).
+* `claudia_opc_io.fonts`: `EmbeddedFont` (family, style, weight, slant as the file names them, bytes), `docx_fonts`
+  (reads `word/fonts/*.odttf` through the font table's relationships and de-obfuscates them with `w:fontKey`, ECMA-376
+  Part 1 §17.8.1), `with_docx_fonts` (writes them: Word's four places per family, the key made from the file's hash,
+  the `odttf` content type). At most `MAX_EMBEDDED_FONTS` (64) are read from a file; the package limits of SEC-15 apply.
+* `claudia_odf_io.fonts`: `odf_fonts` (parts a `style:font-face`'s `svg:font-face-uri` names in `styles.xml` or
+  `content.xml` and the manifest lists; weight and slant from LibreOffice's `loext:` attributes or the face's own) and
+  `with_odf_fonts` (`Fonts/<sha256>.ttf|otf`, listed in the manifest, a new font face in `styles.xml`).
+* `claudia_server.document_fonts.DocumentFonts`: `keep(files)`, the one door (slice k's Add font… uses it): per file
+  `None` or why not (`unreadable`, `forbids-embedding`, `preview-and-print`, `too-large`, `document-full`), the limits
+  `MAX_KEPT_FONT_BYTES` and `MAX_KEPT_FONTS_BYTES` enforced here; `keep_carried(state, fonts)` for an import (D1049:
+  a family none of whose files could be kept is pinned to them with `FontPin.problem`); `to_embed(model)` for office
+  exports; `files_to_carry` for the Claudia export. `fonts_in_document` rows have `problem` (`null` but for those).
+* `claudia_core.FontPin.problem` (written in the state only when set).
+* `formats.Imported.carried` / `kept_fonts`; `Gateway._import` keeps them; `Hub.keep_fonts` and `HostedDocument`'s
+  `keep_fonts` reach the store; `office_export.export_with_original` gives every ODF and docx export the fonts, whether
+  the kept original is patched or the file is written anew.
+* `claudia_document_file.export_file`: format `claudia-export 3` with `fonts/<sha256>` parts (D1050); version 2 is
+  still read; at most `MAX_FONTS` (256).
+
+**Tests.** `packages/claudia-server/tests/test_server_embedded_fonts.py` (seam 3, generated files: odt and docx carrying
+Source Serif 4 as LibreOffice and Word embed fonts, odp and ods, the five refusals, a font the server has, the round
+trips odt→odt and docx→docx with and without the kept original, a kept font in a new document and Calibri shown in
+Carlito, the Claudia export with and without history, and the sealed store), `packages/claudia-document-file/tests/
+test_export_file.py` (seam 2, the export's fonts and version 2), and the readers' and writers' own tests
+(`claudia-opc-io/tests/test_docx_fonts.py`, `claudia-odf-io/tests/test_odf_embedded_fonts.py`, `claudia-fonts`
+`test_fonts_font.py`), which the coverage floors of those packages need.
+
+**Used before delivery.** LibreOffice 24.2 (headless, `soffice --convert-to pdf`) laid out an odt and a docx written by
+`with_odf_fonts` / `with_docx_fonts` with a test font no system has: the PDFs use the embedded font (a control file
+without it does not). LibreOffice's own re-save of that odt (it embeds every font it uses, with `loext:` weights) is
+read by `odf_fonts` with the right families, weights and slants; a TrueType collection in it reads as `unreadable`.
+
+**Assumptions** (listed for the owner):
+
+* A family is judged as a whole: when some of its files were kept, the refused ones are not recorded; the `problem` is
+  that of the family's first refused file.
+* An import of a Claudia export keeps its fonts whether or not the server has the family (its pins say *kept*); a
+  font of it that is refused is not reported (the document it came from had accepted it).
+* A patched original (D441) keeps every font the file carried, also those no style asks for any more and those that
+  were refused: it is the person's own file, and only what Claudia changed is changed in it. A file written anew
+  carries only the kept fonts asked for.
+* Word's `w:embedTrueTypeFonts` setting is not written (it tells Word to embed fonts when it saves; LibreOffice uses
+  the embedded fonts without it). Whether Word shows them without it is not checked: Word is not at hand.
+* Subsetted fonts (`w:subsetted`, Word's "embed only the characters used") are kept like whole ones (see the question
+  in the report).
+* A store that keeps no fonts (`--plain-dir`) takes none in: the families read as *missing* without a reason.
+* The OS/2 bit "bitmap embedding only" (`0x0200`) and "no subsetting" (`0x0100`) are not looked at.
+
+**Not built / could not be run.** xlsx and pptx: no fonts read or written (as the spec says). The E2E scenarios of
+`fonts-imported-with-the-document.feature` need the Fonts… dialog (slice i) and the editors' fonts (slice h), which are
+not in this slice: not run. No real docx with embedded fonts was at hand: **the owner will supply one**, and the reader
+should then be tried on it (Word's own GUID keys and part names). Word itself could not be run.

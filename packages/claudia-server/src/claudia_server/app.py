@@ -459,8 +459,9 @@ class Gateway:
     ) -> dict:
         """Make the new document what the file holds: one ``core.Import`` entry, the file itself kept in the document
         unless the person said not to (D439), and the description and tags the person chose in its plain manifest. An
-        owner's export brings the history of the original as the import's note (D2005). Answers what the welcome says
-        about it."""
+        owner's export brings the history of the original as the import's note (D2005). The fonts the file carries are
+        kept before the import runs, so that it pins them as kept (D1043, D1048). Answers what the welcome says about
+        it."""
         upload, made = imported
         self.uploads.take(upload.token)
         keep = params.get("keep_original") is not False and upload.fmt != CLAUDIA_EXPORT  # an export is no original
@@ -468,7 +469,10 @@ class Gateway:
         kept = keep and await asyncio.to_thread(module.hub.keep_original, doc_id, upload.data)
         registry = type(hosted.document.model).registry
         original = await asyncio.to_thread(original_lines, made.history, made.chat, registry)
-        step = Import(upload.name, upload.fmt, made.state, sha256=digest, kept=kept, original=original)
+        fonts = hosted.document_fonts()
+        await asyncio.to_thread(fonts.keep, made.kept_fonts)  # an export's: kept by the document it was made of
+        state = await asyncio.to_thread(fonts.keep_carried, made.state, made.carried)
+        step = Import(upload.name, upload.fmt, state, sha256=digest, kept=kept, original=original)
         hosted.document.execute(step, author=author)
         described = details != ("", ()) and await asyncio.to_thread(module.hub.describe, doc_id, *details)
         return {"name": upload.name, "format": upload.fmt, "kept": kept, "losses": made.losses, "described": described}
