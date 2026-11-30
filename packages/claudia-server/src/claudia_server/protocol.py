@@ -107,7 +107,7 @@ ERROR_CODES = {
     "command_error": "the request was understood but rejected (bad index, unknown sheet...); nothing changed",
     "forbidden": "the account may not do this (read-only role)",
     "unauthorized": "missing or wrong credentials",
-    "not_found": "no such document",
+    "not_found": "no such document (for `font_file`: no such font file for this document)",
     "unavailable": "a server limit was reached (too many connections to the document)",
     "sealed": "the document is stored but nobody who holds all its keys has opened it since the server started; "
     "a viewer has to wait (and may try again) until an owner or editor has",

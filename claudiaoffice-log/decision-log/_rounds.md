@@ -518,3 +518,7 @@ Format ▸ Style with Ctrl+Shift+F. The story is E3.13 slices g–k; the design 
 
 Decisions: D1042 (pins and the five words), D1043 (pinned by the step that first asks), D1044 (kept fonts beside the
 history; downloads carry only what is asked for).
+
+Slice h (the editors draw with the document's fonts): D1045 (the files reach a document's windows through its own
+connection, only those it pins or is shown with; `shown_with`), D1046 (editors and print preview draw with one file;
+one second of waiting, late fonts swap in once).

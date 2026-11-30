@@ -11217,6 +11217,10 @@ msgstr "[thîs dôcûmént hàs nô pàlétté~~~~~~~~~~~]"
 msgid "this document has no styles"
 msgstr "[thîs dôcûmént hàs nô stylés~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts.py
+msgid "this document has no such font file"
+msgstr "[thîs dôcûmént hàs nô sûch fônt fîlé~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "this document has no table {id!r}"
 msgstr "[thîs dôcûmént hàs nô tàblé {îd!r}~~~~~~~~~~~~~]"
