@@ -672,8 +672,7 @@ class _Live:
         result = {**connection.welcome(), "created": self.created}
         if self.imported is not None:
             result["imported"] = self.imported
-        welcome = {"id": self.request_id, "ok": True, "result": result}
-        self.send(json.dumps(welcome, separators=(",", ":")))
+        connection.deliver({"id": self.request_id, "ok": True, "result": result})  # it tells the revision: gated
         pump = asyncio.create_task(self._pump())
         try:
             while not connection.broken:

@@ -1,0 +1,200 @@
+"""The journal is written off the event loop (PERF-02, D2010 to D2015).
+
+Every change of an open document is one journal record. The store seals it on the loop (the keys never leave the
+process) and hands the bytes to the document's :class:`JournalQueue`. A thread of the hub's journal pool takes the queue
+when it has bytes, writes everything queued, ``fsync``\\ s once and reports how far the journal is durable; records that
+arrive meanwhile form the next batch. There is no timer (D2011).
+
+Words: a queue's **position** is one more for every record queued and never resets (not the journal's own sequence
+number, which packing starts again); the **durable mark** is the highest position that is on disk. The hub holds every
+frame that carries content until the mark reaches it (the gate, ``hub.py``, D2010, D2012).
+
+**Inline mode.** Without a pool, or when the record is queued outside a running event loop (most tests, a store used on
+its own, ``Hub.sweep``), the record is written and synced at once, as before, the way ``hub.py`` and ``heavy_dispatch.py``
+fall back without a loop. A failed inline write raises, so the change did not happen.
+
+**Barriers** (D2015): a step that reads, swaps or replaces the journal file first calls :meth:`JournalQueue.drain`.
+
+**A failed sync** (D2013) fails its batch and everything queued after it: the store cuts the journal back to what was
+durable, the queue refuses every later record (:class:`NotSaved`) and tells its listeners, and the hub evicts the
+document.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import threading
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from typing import Protocol
+
+log = logging.getLogger(__name__)
+
+JOURNAL_THREADS = 4
+"""Threads of a hub's journal pool, shared by every document it holds (to be measured, see the implementation note)."""
+BOUND_RECORDS = 64
+BOUND_BYTES = 4 * 1024 * 1024
+"""The soft bound of a document's queue (D2014): past either, a writing request is refused before it is handled."""
+
+
+class NotSaved(OSError):
+    """The document's journal could not be written: this change, and every change since the last durable one, did not
+    happen on disk."""
+
+
+class JournalSink(Protocol):
+    """Where a queue writes: the store of one document."""
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """Write the records and return when they are on disk (one ``fsync``)."""
+
+    def drop_unsynced(self) -> None:
+        """A write failed: cut the journal back to the end of the last batch that was synced."""
+
+
+def journal_threads() -> ThreadPoolExecutor:
+    """The pool a hub writes its documents' journals with; its threads start with the first batch."""
+    return ThreadPoolExecutor(max_workers=JOURNAL_THREADS, thread_name_prefix="claudia-journal")
+
+
+class JournalQueue:
+    """The ordered queue of one document's journal records (see the module text)."""
+
+    def __init__(self, sink: JournalSink):
+        self._sink = sink
+        self._threads: ThreadPoolExecutor | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._state = threading.Condition()
+        self._waiting: list[tuple[int, bytes]] = []
+        self._writing = False
+        self._failed = False
+        self._pending_bytes = 0
+        self._durable = 0  # under ``_state``: the durable mark as the writing thread knows it
+        self.position = 0
+        """How many records were queued, ever (only the loop's thread changes it)."""
+        self._on_durable: list[Callable[[int], None]] = []
+        self._on_failure: list[Callable[[], None]] = []
+
+    # -- set up by the hub -----------------------------------------------------------------
+    def write_with(self, threads: ThreadPoolExecutor) -> None:
+        """Write batches on ``threads`` from now on, whenever a record is queued inside a running event loop."""
+        self._threads = threads
+
+    def on_durable(self, listener: Callable[[int], None]) -> None:
+        """Call ``listener(mark)`` on the loop each time the durable mark moves."""
+        self._on_durable.append(listener)
+
+    def on_failure(self, listener: Callable[[], None]) -> None:
+        """Call ``listener()`` on the loop once, when a sync has failed."""
+        self._on_failure.append(listener)
+
+    # -- the store ---------------------------------------------------------------------------
+    def submit(self, frame: bytes) -> None:
+        """Queue one sealed record. Inline (see the module text) it is on disk when this returns, or this raises.
+        :class:`NotSaved` once a sync has failed."""
+        loop = self._running_loop()
+        if loop is None:
+            self._write_inline(frame)
+            return
+        with self._state:
+            self._refuse_if_failed()
+            self.position += 1
+            self._waiting.append((self.position, frame))
+            self._pending_bytes += len(frame)
+            if self._writing:
+                return
+            self._writing = True
+        self._loop = loop
+        self._threads.submit(self._write_batches)  # type: ignore[union-attr]  # (_running_loop: not None)
+
+    def drain(self) -> None:
+        """Return when every record queued so far is on disk (a barrier, D2015). :class:`NotSaved` if a sync failed."""
+        with self._state:
+            self._state.wait_for(lambda: not self._writing)
+            self._refuse_if_failed()
+
+    def over_bound(self) -> bool:
+        """Is more waiting than the soft bound (D2014)? An empty queue is never over it."""
+        with self._state:
+            records = self.position - self._durable
+            return records >= BOUND_RECORDS or self._pending_bytes >= BOUND_BYTES
+
+    # -- inside --------------------------------------------------------------------------------
+    def _running_loop(self) -> asyncio.AbstractEventLoop | None:
+        if self._threads is None:
+            return None
+        try:
+            return asyncio.get_running_loop()
+        except RuntimeError:
+            return None
+
+    def _refuse_if_failed(self) -> None:
+        if self._failed:
+            raise NotSaved("the journal of this document could not be written")
+
+    def _write_inline(self, frame: bytes) -> None:
+        self.drain()  # whatever a loop queued before goes first
+        try:
+            self._sink.write_synced([frame])
+        except BaseException:
+            self._cut_back()
+            raise
+        with self._state:
+            self.position += 1
+            self._durable = self.position
+        self._tell_durable(self.position)
+
+    def _write_batches(self) -> None:
+        """On a thread of the pool: write what is waiting, one sync per batch, until nothing is."""
+        while True:
+            with self._state:
+                batch, self._waiting = self._waiting, []
+                if not batch:
+                    self._writing = False
+                    self._state.notify_all()
+                    return
+            try:
+                self._sink.write_synced([frame for _, frame in batch])
+            except BaseException:
+                self._fail()
+                return
+            mark = batch[-1][0]
+            with self._state:
+                self._durable = mark
+                self._pending_bytes -= sum(len(frame) for _, frame in batch)
+                self._state.notify_all()
+            self._post(self._tell_durable, mark)
+
+    def _fail(self) -> None:
+        log.exception("a journal sync failed; the changes since the last durable one were not saved")
+        self._cut_back()
+        with self._state:
+            self._failed = True
+            self._waiting.clear()
+            self._writing = False
+            self._state.notify_all()
+        self._post(self._tell_failure)
+
+    def _cut_back(self) -> None:
+        try:
+            self._sink.drop_unsynced()
+        except Exception:
+            log.exception("the journal could not be cut back to its last durable record")
+
+    def _post(self, callback: Callable, *args) -> None:
+        """Run ``callback`` on the loop the records came from, unless that loop is gone (shutdown)."""
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return
+        with contextlib.suppress(RuntimeError):  # closed between the look and the call
+            loop.call_soon_threadsafe(callback, *args)
+
+    def _tell_durable(self, mark: int) -> None:
+        for listener in list(self._on_durable):
+            listener(mark)
+
+    def _tell_failure(self) -> None:
+        for listener in list(self._on_failure):
+            listener()

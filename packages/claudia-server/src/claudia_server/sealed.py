@@ -151,8 +151,17 @@ class SealedStore(JournalStore):
         self.unpacked = 0
 
     def _write(self, kind: str, data) -> None:
-        self.writer.append(Part.CHAT if kind == "chat" else Part.HISTORY, record_bytes(kind, data))
+        part = Part.CHAT if kind == "chat" else Part.HISTORY
+        self.queue.submit(self.writer.seal_record(part, record_bytes(kind, data)))  # sealed here: keys stay (D2011)
         self.unpacked += 1
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """As ``JournalSink.write_synced``, with the writer of the journal on disk now (a barrier may have swapped it)."""
+        self.writer.write_synced(frames)
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        self.writer.drop_unsynced()
 
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite`` (D725, SEC-05): the blocks of the file are sealed anew from the redacted log and

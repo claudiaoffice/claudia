@@ -25,6 +25,7 @@ import json
 import logging
 import re
 import time
+from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
@@ -52,6 +53,7 @@ from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .heavy_dispatch import HeavyDispatcher
 from .i18n import localized, message_of, msg
+from .journal_queue import JournalQueue, journal_threads
 from .protocol import (
     DEFAULT_LOCALE,
     PROTOCOL_VERSION,
@@ -216,6 +218,33 @@ class MemoryProvider:
         return sorted(found, key=lambda info: (info.modified, info.id), reverse=True)
 
 
+_EPHEMERAL_EVENTS = frozenset({"joined", "left"})
+_EPHEMERAL_KINDS = frozenset({"presence", "typing"})
+
+
+def is_ephemeral(message: dict) -> bool:
+    """Does this frame carry nothing of an edit (D2010)? Then it passes the gate: who is here, where they are, who is
+    typing. Every answer waits, a ``ping`` too, because it tells the revision."""
+    event = message.get("event")
+    if event == "ephemeral":
+        return message["data"].get("kind") in _EPHEMERAL_KINDS
+    return event in _EPHEMERAL_EVENTS
+
+
+@dataclass(frozen=True)
+class _Held:
+    """A frame the gate holds: the journal position it waits for, and its text, already shaped for the person."""
+
+    stamp: int
+    text: str
+
+
+def journal_of(document: Document) -> JournalQueue | None:
+    """The queue a document's store writes its journal through, if it has one (a store in memory has none)."""
+    queue = getattr(document.store, "queue", None)
+    return queue if isinstance(queue, JournalQueue) else None
+
+
 class Connection:
     """One window of one person on one document."""
 
@@ -231,13 +260,15 @@ class Connection:
         self.broken = False  # sending failed (client gone or too slow): the transport should drop it
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
+        self._held: deque[_Held] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
         """Send one frame. A dead or slow client never breaks the edit that is being broadcast.
 
         A pushed event is shaped for this person's role first (D1261): a viewer gets the content, the names and presence
-        and nothing from the history or the chat."""
+        and nothing from the history or the chat. Then the gate (D2010, D2012): a frame that may carry an edit's content
+        waits, in order, until every edit queued before it is on disk; an ephemeral one goes at once."""
         if "event" in message:
             if self.removed:
                 return  # nothing of the document reaches a person who was taken out of it
@@ -246,7 +277,24 @@ class Connection:
                 return
             message = {**message, "data": shaped}
         try:
-            self._send(json.dumps(message, allow_nan=False, separators=(",", ":")))
+            text = json.dumps(message, allow_nan=False, separators=(",", ":"))
+        except Exception:
+            self.broken = True
+            return
+        if is_ephemeral(message):
+            self._send_now(text)
+            return
+        self._held.append(_Held(self.hosted.journal_position(), text))
+        self.release(self.hosted.durable_mark)
+
+    def release(self, mark: int) -> None:
+        """Send the held frames whose edits are all durable now (``mark``), in the order they were made."""
+        while self._held and self._held[0].stamp <= mark:
+            self._send_now(self._held.popleft().text)
+
+    def _send_now(self, text: str) -> None:
+        try:
+            self._send(text)
         except Exception:
             self.broken = True
 
@@ -439,6 +487,10 @@ class HostedDocument:
             if workers is not None and isinstance(document.model, WorkbookModel)
             else None
         )
+        self.journal = journal_of(document)
+        self.durable_mark = self.journal_position()  # what was queued before the document was hosted is on disk
+        if self.journal is not None:
+            self.journal.on_durable(self._durable)
         document.subscribe(self._on_event)
 
     # -- how a person wants the ai to treat her request (D262) --------------------------------
@@ -461,6 +513,16 @@ class HostedDocument:
         if not roles:
             return None
         return min(roles, key=ROLES.index)  # ROLES run from the strongest to the weakest
+
+    # -- the gate (D2010, D2012) -------------------------------------------------------------
+    def journal_position(self) -> int:
+        """How many journal records were queued so far: the stamp of a frame built now (0 without a journal)."""
+        return 0 if self.journal is None else self.journal.position
+
+    def _durable(self, mark: int) -> None:
+        self.durable_mark = mark
+        for connection in list(self.connections):
+            connection.release(mark)
 
     # -- people ------------------------------------------------------------------------
     def new_connection_id(self) -> int:
@@ -753,6 +815,7 @@ class Hub:
         self.limits = limits or Limits()
         self.allow_create = allow_create
         self.workers = WorkerPool(max_workers=max_workers, max_waiting=max_waiting)
+        self.journal_threads = journal_threads()  # write the journals of every document here (PERF-02, D2011)
         self._known: set[str] = (
             set()
         )  # the ids of the stored documents: found when first asked, and every one opened since
@@ -953,6 +1016,9 @@ class Hub:
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
             )
+            journal = journal_of(document)
+            if journal is not None:
+                journal.write_with(self.journal_threads)
             if self.ai_factory is not None:
                 self.ai_factory().attach(hosted)
             self._documents[doc_id] = hosted
@@ -1019,3 +1085,4 @@ class Hub:
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
         await self.workers.stop()
+        await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went
