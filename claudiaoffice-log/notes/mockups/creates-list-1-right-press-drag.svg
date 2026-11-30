@@ -4,7 +4,7 @@
 <rect width="1760" height="1884" fill="#f3f1ea"/>
 <defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
 <text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — a right press where more than one object lies opens the list of them (E10.1)</text>
-<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, drawn: it replaces the stepping commands of sheet 1 (sheet 5, E). Held-by-others, the keyboard, the Names panel and the other two apps are sheet 5; holding an object over another to group it is sheet 6; names are sheet 7. Updated with your answers of the same day.</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Your idea of 2026-11-30, drawn: it replaces the stepping commands of sheet 1 (sheet 5, E). Held-by-others, the keyboard, the Names panel and the other two apps are sheet 5; dragging a row onto another row to group them is sheet 6; names are sheet 7. Updated with your answers of the same day.</text>
 <rect x="40.0" y="96.0" width="1060.0" height="700.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · Right press where the stamp, the arrow and the picture lie: the list opens, not a menu</text>
 <text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The pointer is over all three. The list shows them front to back, with the pointer&#x27;s own spot as its corner. Nothing is selected yet; the earlier selection stays.</text>
@@ -292,8 +292,8 @@
 <text x="1214.0" y="752.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">The layout&#x27;s objects: they lie beneath the stack. Nothing</text>
 <text x="1214.0" y="767.0" font-size="11.2" font-weight="400" fill="#6e6880" text-anchor="start">else is left out, a picture that fills the slide included.</text>
 <rect x="40.0" y="816.0" width="1060.0" height="456.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
-<text x="62.0" y="846.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · Right press on a row: that object&#x27;s menu. Ctrl+click chooses several</text>
-<text x="62.0" y="864.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The list stays open beside the menu. Left click on a row selects the object, holds it (D82) and closes the list.</text>
+<text x="62.0" y="846.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · Right press on a row: that object&#x27;s menu. Shift+↑ ↓ or Ctrl+click choose several</text>
+<text x="62.0" y="864.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">The list stays open beside the menu. Left click on a row selects the object, holds it (D82) and closes the list. Grouping by dragging one row onto another is sheet 6.</text>
 <text x="62.0" y="900.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">One row</text>
 <rect x="62.0" y="910.0" width="262.0" height="244.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
 <text x="78.0" y="935.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
@@ -365,10 +365,10 @@
 <text x="540.0" y="1243.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Del</text>
 <circle cx="556.0" cy="1011.0" r="9.5" fill="#5b4bc4"/>
 <text x="556.0" y="1015.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">9</text>
-<text x="580.0" y="900.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Two rows chosen</text>
+<text x="580.0" y="900.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Two rows chosen (keyboard and fallback way; the drag way is sheet 6)</text>
 <rect x="580.0" y="910.0" width="262.0" height="244.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
 <text x="596.0" y="935.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
-<text x="596.0" y="953.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl+click or Shift+click chooses</text>
+<text x="596.0" y="953.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Shift+↑ ↓, Space or Ctrl+click chooses</text>
 <line x1="590.0" y1="962.0" x2="832.0" y2="962.0" stroke="#e3dfee" stroke-width="1"/>
 <text x="596.0" y="976.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
 <line x1="636.0" y1="973.0" x2="828.0" y2="973.0" stroke="#ebe7f3" stroke-width="1"/>
@@ -589,13 +589,14 @@
 <text x="900.0" y="1566.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 What may a drop do?  Changed by your idea</text>
 <text x="900.0" y="1583.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A drop only reorders. Joining and leaving a group is the hold-to-group offer (sheet 6), which the</text>
 <text x="900.0" y="1599.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">drop itself never does.</text>
-<text x="900.0" y="1624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 Choosing several rows  Answered: yes</text>
-<text x="900.0" y="1641.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl+click, Shift+click, then the menu of several. Sheet 6 adds the hold-to-group way.</text>
-<text x="900.0" y="1666.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 The plain menu of the front object</text>
-<text x="900.0" y="1683.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one more right press on its row. No extra gesture to learn; the front row is the first</text>
-<text x="900.0" y="1699.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one.</text>
-<text x="900.0" y="1724.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">8 Where this changes a contract</text>
-<text x="900.0" y="1741.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Object interaction contract, &#x27;Right press on an object: selects it and opens the object menu&#x27;, and</text>
-<text x="900.0" y="1757.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">D1222&#x27;s &#x27;to reach what is under it, move the object&#x27;. Both need a new decision (sheet 5, E).</text>
+<text x="900.0" y="1624.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">6 Choosing several rows  Answered, then changed</text>
+<text x="900.0" y="1641.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Now secondary: the main way to group is dragging a row onto another row and holding (sheet 6).</text>
+<text x="900.0" y="1657.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Choosing rows stays as the keyboard and fallback way.</text>
+<text x="900.0" y="1682.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">7 The plain menu of the front object</text>
+<text x="900.0" y="1699.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one more right press on its row. No extra gesture to learn; the front row is the first</text>
+<text x="900.0" y="1715.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">one.</text>
+<text x="900.0" y="1740.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">8 Where this changes a contract</text>
+<text x="900.0" y="1757.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Object interaction contract, &#x27;Right press on an object: selects it and opens the object menu&#x27;, and</text>
+<text x="900.0" y="1773.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">D1222&#x27;s &#x27;to reach what is under it, move the object&#x27;. Both need a new decision (sheet 5, E).</text>
 <text x="40.0" y="1874.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Hit test, thumbnails and hover outlines are drawn as for a left press today; not checked against the code.</text>
 </svg>

@@ -9,7 +9,7 @@ ids are used.** The three sheets are in `notes/mockups/`:
 | `creates-group-1-select-group-inside.svg` | several objects at once, Group, working inside a group, groups in groups, Ungroup |
 | `creates-group-2-held-refused-other-apps.svg` | a group held by someone else, what is refused, computes and composes, the workbook rows, files and the ai |
 | `creates-list-1-right-press-drag.svg` | **second round, the owner's idea:** a right press where three or more objects lie opens a list of them; drag rows to restack; row menus; groups as rows |
-| `creates-group-3-hover-suggestion.svg` | **third round:** hold an object over another and an offer to group them opens (ring, offer, list version, taking one out of a group, the cases and rules) |
+| `creates-group-3-hover-suggestion.svg` | **third round:** in the objects list, drag a row between rows to reorder, hold it over another row to be offered a group, drag it left out of a group to take it out; the cases and rules |
 | `creates-names-1-edit-the-name.svg` | **third round:** every shown name (chip on the frame, list row, crumb, the offer) is clickable and opens a field; rules and refusals as E1.13 |
 | `creates-list-2-keyboard-held-names-other-apps.svg` | the same list by keyboard, with an object held by someone else, in Tools ▸ Names…, in computes and composes; the Arrange menu that remains; the contracts that change |
 
@@ -58,18 +58,23 @@ objects · what a drop may do and holds · front first · keyboard · the two co
 
 Answers to the questions after round two: **(1)** the list opens for **more than one** object or group (n > 1), not three; **(2)** no
 exception for background-sized objects; **(3)** a right press selects nothing; **(4)** Ctrl+click to choose rows is good, and groups should
-also be formed and dissolved by a **hover**: drag one object over another, hold, and an offer to group them opens; **(5)** front first or
+also be formed and dissolved by a **hover**, which turned out to mean: in the objects list, drag a row over another row and hold; **(5)** front first or
 back first: to be discussed from the code (not done yet); **(6)** keys: no worry. Sheets 4 and 5 are updated for 1 to 3 and 6.
 New idea at the end: all objects have names, and a click on a name could open a field.
 
-`creates-group-3-hover-suggestion`: the pointer inside the target decides what is "over"; a ring fills while it rests (about 2 s, my number,
-6 px tolerance); the offer opens beside it with the name the group would get and a dotted box showing the group; it waits until answered (no
-time-out). **A drop alone never changes membership; only the offer's button does**, which keeps the drop-only-reorders rule of sheet 4.
-Cases: object on object → new group; object on group (or group on object) → Add to it, or New group of both; group on group → new group of
-both; several chosen on one → group of all; a member dragged past its group's edge → Take out, and a group of two dissolves (no group of
-one). In the list: a drop onto the middle of a row and a hold offers the same; the top and bottom quarters of a row are a reorder. Not
-offered: a target held by someone else, a placeholder-bound object, nesting deeper than 8. Always another way: Ctrl+click and Group,
-Ungroup. Can be switched off, place open. Not offered for now: a member over an *outside* object (take out, then group).
+**Correction, same day:** I first drew the hover on the slide's objects. You meant the **objects list** (the popover of sheet 4): select a
+row and drag it; between rows it reorders, held over another row it opens a grouping offer. The sheet is redrawn that way and my first
+drawing is replaced; the slide itself keeps plain moves (nothing waits there).
+
+`creates-group-3-hover-suggestion`: rows do not shuffle during a drag; a line shows where a drop lands (top and bottom quarter of a row),
+the middle half of a row is a target that lights up; the pointer resting there fills a ring (about 2 s, my number; 6 px tolerance), then
+the offer opens beside the row with the name the group would get, while the slide outlines both objects and the group's dotted box. The
+offer waits until answered (no time-out). **A drop alone never changes membership; only the offer's button does.** Cases: object on object
+→ new group; object on a group's row (or a group on an object) → Add to it, or New group of both; group on group → group of both; an object
+on a member's row → a group inside that group. Inside a group the drop line is indented (reorder only); a member dragged left, below its
+group (as in an outline) and held → Take out, and a group of two dissolves (no group of one). Not offered: a row held by someone else, a
+placeholder-bound object, nesting deeper than 8. Another way without a pointer (BITV 2.1.1): choose rows (Shift+↑↓, Space, Ctrl+click),
+then Group; Alt+↑↓ reorders; Ungroup. Ctrl+click on rows is now only that fallback (open point 6). Can be switched off, place open.
 
 `creates-names-1-edit-the-name`: names are the things of **E1.13** (one name space per document, cleaned and case-folded, 1 to 60 characters,
 `RenameThing` with an exact inverse, a refusal that says who has the name; that the dialog then stays open with her entry is an open point of
@@ -79,8 +84,8 @@ saves, Esc cancels, a click elsewhere saves if the name is fine; Tab goes to the
 selected object F2 stays Edit text (D561)**; its keyboard route is Ctrl+Alt+D (D1317). A held object cannot be renamed. # references follow a rename
 (E5.20 stores the thing, not the text). Slide, sheet and chart tabs keep double-click and F2.
 
-**Assumptions for the patch notes:** 2 s and 6 px; the offer stays until answered; Group answers are one history line separate from the move;
-the refusal wording; the name chip as a new element; "Take out" dissolves a group of two. **Not checked:** the code of drag, hit testing and
+**Assumptions for the patch notes:** 2 s and 6 px; the zones of a row; the offer stays until answered; Group answers are one history line separate from the move;
+the refusal wording; the name chip as a new element (kept by you); "Take out" dissolves a group of two. **Not checked:** the code of drag, hit testing and
 the Names panel; the key clashes; what E1.13's field in the object's properties looks like today.
 
 ## The ask and the owner's answers (first round)
