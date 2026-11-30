@@ -14,9 +14,12 @@ import threading
 import time
 
 import pytest
+from starlette.testclient import TestClient
+from test_server_app import Peer
 
 from claudia_core.testing import ListModel
-from claudia_server.auth import Account
+from claudia_server.app import create_app
+from claudia_server.auth import Account, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 
@@ -158,3 +161,70 @@ def test_the_others_hear_of_an_edit_after_its_sync_in_order_and_presence_at_once
         await hub.stop()
 
     asyncio.run(scenario())
+
+
+# --- 4. one sync per batch ---------------------------------------------------------------------------------------------
+
+
+def test_edits_queued_during_one_sync_are_written_with_the_next_one(tmp_path, latch):
+    """Five edits: the first starts a sync, the four sent while it runs share the second."""
+
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        ann = Client(await hub.open("plan", create=True), ANN)
+        latch.arm()
+        ann.send("apply", insert(1))
+        await latch.holding()
+        for value in (2, 3, 4, 5):
+            ann.send("apply", insert(value))
+        latch.go.set()
+        assert all([(await ann.answer(n))["ok"] for n in range(1, 6)])
+        assert latch.calls == 2
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+# --- 5. reads and the welcome wait for what they show ------------------------------------------------------------------
+
+
+def test_a_read_waits_for_the_edit_before_it_and_does_not_wait_without_one(tmp_path, latch):
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel))
+        hosted = await hub.open("plan", create=True)
+        ann, ben = Client(hosted, ANN), Client(hosted, BEN)
+        latch.arm()
+        ann.send("apply", insert(5))
+        await latch.holding()
+        asked = ben.send("ping")
+        await settle()
+        assert ben.answered(asked) is None, "Ben would see a revision that is not on disk"
+        latch.go.set()
+        assert (await ben.answer(asked))["result"]["revision"] == "main:1"
+        again = ben.send("ping")
+        assert ben.answered(again) is not None, "nothing pending: answered at once"
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+def test_a_window_that_opens_while_an_edit_is_not_on_disk_is_welcomed_after_it(tmp_path, latch):
+    hub = Hub(FileProvider(tmp_path, ListModel))
+    with TestClient(create_app(hub, ScryptDirectory(cost=2**4))) as client:
+        windows = [Peer(client, create=True)]
+        welcomed = threading.Event()
+        opening = threading.Thread(target=lambda: (windows.append(Peer(client)), welcomed.set()))
+        try:
+            latch.arm()
+            windows[0].socket.send_text(json.dumps({"id": 2, "method": "apply", "params": insert(5)}))
+            assert latch.entered.wait(DEADLINE)
+            opening.start()
+            early = welcomed.wait(0.2)  # must not happen: a welcome that tells a revision not on disk
+            latch.go.set()
+            opening.join(DEADLINE)
+            assert not early, "welcomed before the edit was on disk"
+            assert windows[1].hello["result"]["revision"] == "main:1"
+        finally:
+            latch.go.set()
+            for peer in windows:
+                peer.close()
