@@ -11,8 +11,8 @@ people, the user-defined properties
 package    new_package, update_manifest, problems -- a package from its parts, its manifest changed, and a check
 language   default_style_xml, read_language, patch_language -- the language of a file, in its default style
 report     Loss, LossLog, unwritten_changes -- what could not be kept, as a list, and what a writer left out
-transform  inches, pixels, transform_of, turned_box, angle_of -- lengths of the format, how a drawing object is turned;
-           own_box, turned_in_place, place_on -- where a kept file's drawing is, and turned in place (D1724)
+transform  inches, pixels, transform_of, turned_box, angle_of, own_box, turned_in_place, place_on -- lengths of the
+format, how a drawing object is turned, where a kept file's drawing is, and turned in place (D1724)
 lists      list_style, level_style, read_levels -- the levels of a numbering scheme as list styles say them (E9.22)
 boxes      BoxLook, look_of, is_written, held_box, box_element, default_name, graphic_properties -- text boxes, shapes
 in a file: their look, and their OpenDocument elements (D465, D1479)
