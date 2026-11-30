@@ -288,12 +288,12 @@ class WithFontPins(Batch):
         return self.commands[0].summary
 
     @property
-    def undoable(self) -> bool:  # type: ignore[override]
+    def undoable(self) -> bool:  # type: ignore[override]  # a property for Command's class attribute, as in Batch
         return self.commands[0].undoable
 
     def shifted_by(self, other: Command) -> Command | None:
         shifted = Batch.shifted_by(self, other)
-        return None if shifted is None else WithFontPins(shifted.commands, self.name)  # type: ignore[attr-defined]
+        return WithFontPins(shifted.commands, self.name) if isinstance(shifted, Batch) else None
 
     def redacted(self) -> Command:
         return WithFontPins(tuple(c.redacted() for c in self.commands), self.name)
