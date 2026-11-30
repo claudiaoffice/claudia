@@ -179,11 +179,12 @@ Feature: What I turned on the screen is what the page and the PDF show, in every
       | 30°   |
       | 90°   |
 
-  @extended @app:computes
+  @extended @app:computes @unit:layout/tests/computes.test.ts
   Scenario: The printed part of a sheet holds what a turned object covers
     # D1706: the printed part and the page cuts count the box that holds a turned object, as they count an upright
     # object of that size; the rows it reaches are worked out in the step code from the picture's size. A box that
-    # reaches above row 1 or left of column A is cut at the sheet's edge, with no note (owner, 2026-11-30).
+    # reaches above row 1 or left of column A is cut at the sheet's edge, with no note (owner, 2026-11-30). The used
+    # range and the page cuts are the layout library's: its tests check this, no browser is needed.
     Given a sheet with numbers in A1 to D20 and a picture on C18 turned by 45°, whose corners reach row 24 when turned
     When I open File ▸ Print…
     Then the printed part reaches row 24, as it would for an upright picture that tall
