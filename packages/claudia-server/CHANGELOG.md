@@ -22,8 +22,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - Packing, a redaction's rewrite, key renewal, release and the sealed copy write what is queued first (D2015).
 
 ### Added
-- Two error codes: `busy`, a writing request refused before it is handled while the document's queue holds 64 records
-  or 4 MiB (D2014, `MethodTable.writes`, `HostedDocument.journal_full`), and `not_saved`, an answer whose edit could
+- Two error codes: `busy`, a writing request refused before it is handled while the document's queue holds more than
+  64 records or 4 MiB (D2014, `MethodTable.writes`, `HostedDocument.journal_full`), and `not_saved`, an answer whose edit could
   not be written (D2013).
 - `protocol.NOT_SAVED_CLOSE` (4507): when a sync fails, the journal is cut back to its last synced record, every held
   answer is refused with `not_saved`, every window is closed with 4507 (the apps connect again) and the document is

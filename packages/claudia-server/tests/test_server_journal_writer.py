@@ -356,11 +356,13 @@ def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_on
         await latch.holding()
         for value in range(1, BOUND_RECORDS):
             busy.send("apply", insert(value))
+        at_the_bound = busy.send("apply", insert(BOUND_RECORDS))  # 64 wait: at the bound, not over it
         refused = busy.send("apply", insert(99))
         assert 99 not in busy_doc.document.model.items, "refused before it was handled"
         asked = busy.send("ping")
         elsewhere = calm.send("apply", insert(7))
         latch.go.set()
+        assert (await busy.answer(at_the_bound))["ok"]
         answer = await busy.answer(refused)
         assert answer["error"]["code"] == "busy" and "try again" in answer["error"]["message"]
         assert (await busy.answer(asked))["ok"], "a request that writes nothing is not refused"

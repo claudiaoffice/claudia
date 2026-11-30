@@ -120,7 +120,7 @@ class JournalQueue:
         """Is more waiting than the soft bound (D2014)? An empty queue is never over it."""
         with self._state:
             records = self.position - self._durable
-            return records >= BOUND_RECORDS or self._pending_bytes >= BOUND_BYTES
+            return records > BOUND_RECORDS or self._pending_bytes > BOUND_BYTES
 
     # -- inside --------------------------------------------------------------------------------
     def _running_loop(self) -> asyncio.AbstractEventLoop | None:
