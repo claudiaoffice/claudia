@@ -67,6 +67,10 @@ class JournalStore:
     def _write(self, kind: str, data) -> None:
         self.queue.submit(_line(kind, data))
 
+    def drain(self) -> None:
+        """A barrier (D2015): return when every record queued so far is on disk; ``NotSaved`` if a sync failed."""
+        self.queue.drain()
+
     def _file(self) -> BinaryIO:
         handle = self._handle
         if handle is None or handle.closed:
@@ -101,7 +105,7 @@ class JournalStore:
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite``: the journal is written anew from the redacted log and chat and put in place of
         the old one all at once, so a crash leaves the old journal or the new one, never a mixture."""
-        self.queue.drain()  # a barrier (D2015): nothing queued may land in the journal written anew
+        self.drain()  # nothing queued may land in the journal written anew
         self.close()
         lines = [_line(kind, data) for kind, data in [*history_items(log), *chat_items(chat)]]
         write_atomically(self.path, b"".join(lines), durable=True)
@@ -290,7 +294,7 @@ class FileProvider:
         if store is None:
             return
         try:
-            store.queue.drain()
+            store.drain()
         finally:
             store.close()
 
