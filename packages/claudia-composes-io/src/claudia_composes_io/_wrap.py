@@ -22,8 +22,9 @@ from collections.abc import Mapping
 from lxml import etree
 
 from claudia_composes import DEFAULT_WRAP_GAP, MAX_WRAP_GAP, ParagraphAnchor
+from claudia_core import VisualObject, frame_changed
 from claudia_odf_io import NS
-from claudia_odf_io.transform import transform_of, turned_box
+from claudia_odf_io.transform import own_box, place_on, transform_of, turned_in_place
 from claudia_opc_io import EMU_PER_PIXEL
 
 _NS_WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
@@ -248,17 +249,29 @@ def odf_place(element: etree._Element, w: int, h: int, rotation: int, *, dx: int
 def odf_offset_of(element: etree._Element, properties: Mapping[str, str]) -> tuple[int, int]:
     """``(dx, dy)`` of a frame or a shape: its top left corner (before it is turned) from its character and its line.
     A place measured from anything else (the paragraph, the page) is not one of ours, and reads as none."""
-    width, height = (_length_px(element.get(f"{{{NS['svg']}}}{name}")) for name in ("width", "height"))
-    transform = element.get(f"{{{NS['draw']}}}transform")
-    if transform:
-        turned = turned_box(transform, width / _PX * _CM, height / _PX * _CM)
-        x, y = (0.0, 0.0) if turned is None else (turned[1] / _CM * _PX, turned[2] / _CM * _PX)
-    else:
-        x, y = (_length_px(element.get(f"{{{NS['svg']}}}{name}")) for name in ("x", "y"))
+    own = own_box(element)
+    x, y = ((own.x or 0.0) / _CM * _PX, (own.y or 0.0) / _CM * _PX) if own.angle is not None else (0.0, 0.0)
     horizontal = (properties.get("style:horizontal-pos"), properties.get("style:horizontal-rel"))
     vertical = (properties.get("style:vertical-pos"), properties.get("style:vertical-rel"))
     from_char, from_line = horizontal == ("from-left", "char"), vertical == ("from-top", "line")
     return (round(x) if from_char else 0), (-round(y) if from_line else 0)
+
+
+def odf_reframe(element: etree._Element, before: VisualObject, after: VisualObject, wraps: WrapStyles) -> None:
+    """Give ``element`` (a copy of a frame or a shape of a kept file) what the person changed of its frame and its
+    wrapping from ``before`` to ``after`` (D1720): a move puts it where claudia holds it, measured from its character
+    and line (D1067); a turn or a new size alone keeps the corner it has in the file, so it turns about the centre it
+    has there, whatever its place is measured from, and keeps its style (D1724)."""
+    change = frame_changed(before, after)
+    anchor, body = after.anchor, after.body
+    wrapped = (anchor.wrap, anchor.gap) != (before.anchor.wrap, before.anchor.gap)
+    if wrapped or change.moved:
+        wraps.give(element, anchor, wrap=wrapped, position=change.moved)
+    if change.moved:
+        odf_place(element, body.w, body.h, body.rotation, dx=anchor.dx, dy=anchor.dy)
+    elif change.resized or change.turned:
+        size = (body.w / _PX * _CM, body.h / _PX * _CM) if change.resized else None
+        place_on(element, turned_in_place(element, body.rotation, size))
 
 
 def odf_wrap_style_xml(
@@ -313,6 +326,7 @@ __all__ = [
     "odf_name",
     "odf_offset_of",
     "odf_place",
+    "odf_reframe",
     "odf_wrap_of",
     "odf_wrap_style_xml",
 ]
