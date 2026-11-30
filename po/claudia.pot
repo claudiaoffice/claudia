@@ -313,6 +313,10 @@ msgstr ""
 msgid "A document keeps the cost it was made with: each person’s key is sealed under their own password, so nobody can make it harder for them afterwards."
 msgstr ""
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "A document’s history names this server by it, for example “Segoe UI was added to Studio server”; without a name it says “this server”."
+msgstr ""
+
 #: web/app/lib/admin-fonts.ts
 msgid "A file name with * or ? cannot be used; rename the file."
 msgstr ""
@@ -3745,6 +3749,10 @@ msgstr ""
 msgid "Name of the style"
 msgstr ""
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Name of this server"
+msgstr ""
+
 #: web/app/components/DocumentFrame.vue
 msgid "Name of this state (you can leave it empty)"
 msgstr ""
@@ -3755,6 +3763,10 @@ msgstr ""
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Name these cells"
+msgstr ""
+
+#: web/app/components/AdminShell.vue
+msgid "Name this server…"
 msgstr ""
 
 #: web/app/components/FirstAdminSetup.vue
@@ -8105,6 +8117,10 @@ msgstr ""
 msgid "This server has no folder to add fonts to."
 msgstr ""
 
+#: web/app/lib/server-name.ts
+msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
+msgstr ""
+
 #: web/app/components/AiConsentDialog.vue
 msgid "This server has no remote AI, so nothing in this document leaves it. An administrator can add Claude in the server settings. Then the owner can allow it here."
 msgstr ""
@@ -9689,6 +9705,10 @@ msgstr ""
 msgid "e raised to a power."
 msgstr ""
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "e.g. Studio server"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "each change is [row, column, text or null]"
 msgstr ""
@@ -10861,10 +10881,6 @@ msgstr ""
 msgid "send"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
-msgid "server: the name of the server is missing"
-msgstr ""
-
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "set_cells: at most {limit} cells at a time"
 msgstr ""
@@ -11243,6 +11259,10 @@ msgstr ""
 
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the name must be one line of at most {limit} characters"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py

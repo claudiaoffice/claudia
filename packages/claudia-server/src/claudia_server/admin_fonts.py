@@ -78,9 +78,15 @@ class ServerFonts:
     collection of their own, for this server's people only (*This server*, D1041), through the same check and add as
     Server settings ▸ Fonts."""
 
-    def __init__(self, sessions: AdminSessions, service: FontService) -> None:
+    def __init__(self, sessions: AdminSessions, service: FontService, name: Callable[[], str | None]) -> None:
         self._sessions = sessions
         self._service = service
+        self._name = name
+
+    def name(self) -> str:
+        """The server as a document's history names it: its own name, or "this server" while it has none (D1060;
+        never a name made from an account, D151). History lines are English, like every other step's."""
+        return self._name() or "this server"
 
     def administrator(self, token: str) -> str | None:
         """The administrator ``token`` signs in, ``None`` if it signs in nobody."""

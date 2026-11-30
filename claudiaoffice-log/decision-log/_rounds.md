@@ -537,3 +537,6 @@ Slice k (Add font… and Add to server…): D1056 (Add font… checks first; onl
 sign-in, which the server checks; shown to every editor, supersedes D1320's rule of hiding it), D1058 (a kept font
 moves to the server as This server; a pin that is not kept shows none of the document's copies), D1059 (a This-server
 font never leaves with a document, not even inside its kept original).
+
+Owner's answers of 2026-11-30 (after the review): D1060 (a server has a name of its own, given in Server settings; a
+history line names the server by it or says "this server", never an account's name; changes D1057's history line).

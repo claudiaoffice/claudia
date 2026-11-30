@@ -48,7 +48,7 @@ class Studio:
         self.sessions = AdminSessions()
         self.token = self.sessions.issue("root")
         self.hub = Hub(self.store, methods=composes_methods, font_catalogue=lambda: self.fonts.catalogue)
-        self.hub.server_fonts = ServerFonts(self.sessions, self.fonts)
+        self.hub.server_fonts = ServerFonts(self.sessions, self.fonts, lambda: "Studio server")
         self.docs = tmp_path / "docs"
 
 
@@ -66,7 +66,7 @@ def importing(studio, data, name):
 
 def moved(ws, studio):
     """Add to server… on the line of Source Serif 4, signed in as the administrator."""
-    params = {"family": SERIF, "admin": studio.token, "server": "Studio server"}
+    params = {"family": SERIF, "admin": studio.token}
     answer = request(ws, "add_font_to_server", params | {"licence": "Embedded in Letter.docx; licence not stated"})
     assert answer["ok"], answer
     assert row(ws, SERIF)["status"] == "as-written"

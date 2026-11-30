@@ -48,6 +48,7 @@ class Studio:
         )
         self.sessions = AdminSessions()
         self.admin_token = self.sessions.issue("root")
+        self.name: str | None = "Studio server"
         self.kept: dict[str, bytes] = {}
         self.files = tmp_path / "files"
         self.files.mkdir()
@@ -76,7 +77,7 @@ def call(studio, doc, fonts, name, params=None, account=BEN):
         account,
         Limits(),
         document_fonts=lambda: fonts,
-        server_fonts=lambda: ServerFonts(studio.sessions, studio.service),
+        server_fonts=lambda: ServerFonts(studio.sessions, studio.service, lambda: studio.name),
     )
     return composes_methods.dispatch(ctx, name, params)
 
@@ -254,7 +255,7 @@ def test_a_missing_font_is_not_screen_only(studio):
 
 # -- Add font… ▸ Add to Studio server ----------------------------------------------------------------------------------
 def to_server(studio, doc, fonts, family=SEGOE, files=None, token=None, account=BEN) -> dict:
-    params = {"family": family, "admin": studio.admin_token if token is None else token, "server": "Studio server"}
+    params = {"family": family, "admin": studio.admin_token if token is None else token}
     params["licence"] = "Added for the document report; licence not stated"
     if files is not None:
         params["files"] = files
@@ -275,6 +276,23 @@ def test_with_a_sign_in_the_font_goes_to_the_server_and_the_document_pins_it(stu
     last = history(studio, doc, fonts)[-1]
     assert (last["author"], last["summary"]) == ("ben", "Segoe UI was added to Studio server")
     assert "root" not in json.dumps(last), "the history names the person, never the administrator account"
+
+
+def test_a_server_without_a_name_of_its_own_is_this_server_in_the_history(studio):
+    """Owner, 2026-11-30 (D1060): never a name made from an account ("root's server", D151)."""
+    studio.name = None
+    doc, fonts = asking_for_segoe(studio)
+    to_server(studio, doc, fonts, files=[check(studio, doc, fonts, studio.font())["sha256"]])
+    assert history(studio, doc, fonts)[-1]["summary"] == "Segoe UI was added to this server"
+
+
+def test_the_history_names_the_server_by_its_own_name_not_by_what_a_page_sends(studio):
+    doc, fonts = asking_for_segoe(studio)
+    held = check(studio, doc, fonts, studio.font())["sha256"]
+    params = {"family": SEGOE, "admin": studio.admin_token, "licence": "", "files": [held], "server": "root's server"}
+    with pytest.raises(RequestError) as caught:
+        call(studio, doc, fonts, "add_font_to_server", params)
+    assert caught.value.code == "bad_request"
 
 
 @pytest.mark.parametrize("token", ["", "admin", "not-a-token"])
@@ -309,7 +327,7 @@ def test_a_viewer_cannot_add_to_the_server_even_with_a_sign_in(studio):
 def test_a_server_without_its_settings_takes_no_fonts_from_a_document(studio):
     doc, fonts = asking_for_segoe(studio)
     ctx = Context(doc, BEN, Limits(), document_fonts=lambda: fonts)
-    params = {"family": SEGOE, "admin": studio.admin_token, "server": "Studio", "licence": "x", "files": []}
+    params = {"family": SEGOE, "admin": studio.admin_token, "licence": "x", "files": []}
     with pytest.raises(RequestError) as caught:
         composes_methods.dispatch(ctx, "add_font_to_server", params)
     assert caught.value.code == "command_error"

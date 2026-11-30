@@ -313,6 +313,10 @@ msgstr "Ein Dokument hat höchstens {count} Schlagwörter."
 msgid "A document keeps the cost it was made with: each person’s key is sealed under their own password, so nobody can make it harder for them afterwards."
 msgstr "Ein Dokument behält den Aufwand, mit dem es angelegt wurde: Der Schlüssel jeder Person ist unter deren eigenem Passwort versiegelt, daher kann ihn niemand nachträglich für sie erschweren."
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "A document’s history names this server by it, for example “Segoe UI was added to Studio server”; without a name it says “this server”."
+msgstr "Der Verlauf eines Dokuments nennt diesen Server bei diesem Namen, etwa „Segoe UI was added to Studio server“; ohne Namen steht dort „this server“."
+
 #: web/app/lib/admin-fonts.ts
 msgid "A file name with * or ? cannot be used; rename the file."
 msgstr "Ein Dateiname mit * oder ? geht nicht; benennen Sie die Datei um."
@@ -3745,6 +3749,10 @@ msgstr "Name des neuen Schemas"
 msgid "Name of the style"
 msgstr "Name des Formats"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Name of this server"
+msgstr "Name dieses Servers"
+
 #: web/app/components/DocumentFrame.vue
 msgid "Name of this state (you can leave it empty)"
 msgstr "Name dieses Stands (darf leer bleiben)"
@@ -3756,6 +3764,10 @@ msgstr "Benennen Sie Zellen mit einer Kopfzeile, um sie abzufragen."
 #: web/app/components/NameDefinePopover.vue
 msgid "Name these cells"
 msgstr "Diese Zellen benennen"
+
+#: web/app/components/AdminShell.vue
+msgid "Name this server…"
+msgstr "Diesen Server benennen…"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Name yourself as this server's administrator"
@@ -8105,6 +8117,10 @@ msgstr "Dieser Server hat keinen Zugangsschlüssel, also zählen alle, die ihn e
 msgid "This server has no folder to add fonts to."
 msgstr "Dieser Server hat keinen Ordner, in den Schriften kommen könnten."
 
+#: web/app/lib/server-name.ts
+msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
+msgstr "Dieser Server hat noch keinen Namen. Der Verlauf eines Dokuments nennt ihn „this server“, bis ein Administrator ihm einen Namen gibt."
+
 #: web/app/components/AiConsentDialog.vue
 msgid "This server has no remote AI, so nothing in this document leaves it. An administrator can add Claude in the server settings. Then the owner can allow it here."
 msgstr "Dieser Server hat keine KI in der Ferne, daher verlässt nichts aus diesem Dokument den Server. Eine Administratorin oder ein Administrator kann Claude in den Servereinstellungen hinzufügen. Dann kann die Eigentümerin oder der Eigentümer es hier erlauben."
@@ -9689,6 +9705,10 @@ msgstr "doppelte Unterstreichungen"
 msgid "e raised to a power."
 msgstr "e hoch einer Potenz."
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "e.g. Studio server"
+msgstr "z. B. Studio-Server"
+
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "each change is [row, column, text or null]"
 msgstr "Jede Änderung ist [Zeile, Spalte, Text oder null]"
@@ -10861,10 +10881,6 @@ msgstr "ein Objekt auswählen (Kolleginnen und Kollegen können es nicht ändern
 msgid "send"
 msgstr "senden"
 
-#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
-msgid "server: the name of the server is missing"
-msgstr "server: der Name des Servers fehlt"
-
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "set_cells: at most {limit} cells at a time"
 msgstr "set_cells: Höchstens {limit} Zellen auf einmal"
@@ -11244,6 +11260,10 @@ msgstr "Die Ränder lassen weniger als 10 mm für den Inhalt"
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
 msgstr "der Mittelwert der Werte"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the name must be one line of at most {limit} characters"
+msgstr "der Name muss eine Zeile mit höchstens {limit} Zeichen sein"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "the new style would look just like “{name}”"

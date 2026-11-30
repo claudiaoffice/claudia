@@ -818,7 +818,7 @@ def create_app(
     if admin is not None:
         if admin.fonts is not None:
             for module in suite:
-                module.hub.server_fonts = ServerFonts(admin.sessions, admin.fonts)
+                module.hub.server_fonts = ServerFonts(admin.sessions, admin.fonts, lambda: admin.settings.name)
         app.include_router(
             admin_router(
                 suite,

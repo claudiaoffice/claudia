@@ -134,28 +134,23 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         (`command_error` otherwise, and for a file that is no longer held)."""
         return _apply(ctx, _fonts(ctx).keep_step(ctx.document.model, family, files), base)
 
-    @table.method(
-        "add_font_to_server", "family:str admin:str server:str licence:str files:list? base:revision?", write=True
-    )
-    def add_font_to_server(
-        ctx: Context, family: str, admin: str, server: str, licence: str, files: list | None, base
-    ) -> dict:
+    @table.method("add_font_to_server", "family:str admin:str licence:str files:list? base:revision?", write=True)
+    def add_font_to_server(ctx: Context, family: str, admin: str, licence: str, files: list | None, base) -> dict:
         """Add font… ▸ Add to <server>, and Add to server… on a kept font (D1057, D1058). `admin` is the token of an
         administrator's sign-in to this server's settings (D153): without a valid one the answer is `unauthorized` and
         nothing changes, whoever asks (a name in a document is never an administrator, D151). The files
         `check_font_file` checked (`files`), or with no `files` the files the document keeps of `family`, go to the
         server as a collection for its own people only (*This server*) with `licence` in words, and the document pins
-        `family` to the server's files, not kept, in a step whose history line names the person and `server` ("Segoe
-        UI was added to Studio server"). The server's side is not undone with the step. `command_error` for a family
-        Add font… is not for, a font that is not kept, or fonts the server cannot take."""
+        `family` to the server's files, not kept, in a step whose history line names the person and the server by its
+        own name ("Segoe UI was added to Studio server"), or "this server" while it has none (D1060). The server's side
+        is not undone with the step. `command_error` for a family Add font… is not for, a font that is not kept, or
+        fonts the server cannot take."""
         adder = ctx.server_fonts()
         if adder is None:
             raise RequestError("command_error", msg("this server takes no fonts from a document"))
         signed_in = adder.administrator(admin)
         if signed_in is None:
             raise RequestError("unauthorized", msg("sign in as an administrator first"))
-        if not server.strip():
-            raise RequestError("bad_request", msg("server: the name of the server is missing"))
         fonts = _fonts(ctx)
         model = ctx.document.model
         going = fonts.kept_to_server(model, family) if files is None else fonts.checked_to_server(model, family, files)
@@ -163,7 +158,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
             adder.add(going.files, family=going.family, licence=licence, admin=signed_in)
         except AddRefused as exc:
             raise RequestError("command_error", message_of(exc)) from exc
-        return _apply(ctx, fonts.on_server_step(going, server.strip()), base)
+        return _apply(ctx, fonts.on_server_step(going, adder.name()), base)
 
     @table.method("font_file", "sha256:str")
     def font_file(ctx: Context, sha256: str) -> dict:

@@ -313,6 +313,10 @@ msgstr "[À dôcûmént hàs àt môst {count} tàgs.~~~~~~~~~~~~~~]"
 msgid "A document keeps the cost it was made with: each person’s key is sealed under their own password, so nobody can make it harder for them afterwards."
 msgstr "[À dôcûmént kééps thé côst ît wàs màdé wîth: éàch pérsôn’s kéy îs séàléd ûndér théîr ôwn pàsswôrd, sô nôbôdy càn màké ît hàrdér fôr thém àftérwàrds.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "A document’s history names this server by it, for example “Segoe UI was added to Studio server”; without a name it says “this server”."
+msgstr "[À dôcûmént’s hîstôry nàmés thîs sérvér by ît, fôr éxàmplé “Ségôé ÛÎ wàs àddéd tô Stûdîô sérvér”; wîthôût à nàmé ît sàys “thîs sérvér”.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/admin-fonts.ts
 msgid "A file name with * or ? cannot be used; rename the file."
 msgstr "[À fîlé nàmé wîth * ôr ? cànnôt bé ûséd; rénàmé thé fîlé.~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3745,6 +3749,10 @@ msgstr "[Nàmé ôf thé néw schémé~~~~~~~~~]"
 msgid "Name of the style"
 msgstr "[Nàmé ôf thé stylé~~~~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Name of this server"
+msgstr "[Nàmé ôf thîs sérvér~~~~~~~~]"
+
 #: web/app/components/DocumentFrame.vue
 msgid "Name of this state (you can leave it empty)"
 msgstr "[Nàmé ôf thîs stàté (yôû càn léàvé ît émpty)~~~~~~~~~~~~~~~~~]"
@@ -3756,6 +3764,10 @@ msgstr "[Nàmé sômé célls wîth à héàdér rôw tô qûéry thém.~~~~~~~~
 #: web/app/components/NameDefinePopover.vue
 msgid "Name these cells"
 msgstr "[Nàmé thésé célls~~~~~~]"
+
+#: web/app/components/AdminShell.vue
+msgid "Name this server…"
+msgstr "[Nàmé thîs sérvér…~~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Name yourself as this server's administrator"
@@ -8105,6 +8117,10 @@ msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn r
 msgid "This server has no folder to add fonts to."
 msgstr "[Thîs sérvér hàs nô fôldér tô àdd fônts tô.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/server-name.ts
+msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
+msgstr "[Thîs sérvér hàs nô nàmé yét. À dôcûmént’s hîstôry càlls ît “thîs sérvér” ûntîl àn àdmînîstràtôr nàmés ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "This server has no remote AI, so nothing in this document leaves it. An administrator can add Claude in the server settings. Then the owner can allow it here."
 msgstr "[Thîs sérvér hàs nô rémôté ÀÎ, sô nôthîng în thîs dôcûmént léàvés ît. Àn àdmînîstràtôr càn àdd Clàûdé în thé sérvér séttîngs. Thén thé ôwnér càn àllôw ît héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9689,6 +9705,10 @@ msgstr "[dôûblé ûndérlînés~~~~~~~]"
 msgid "e raised to a power."
 msgstr "[é ràîséd tô à pôwér.~~~~~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "e.g. Studio server"
+msgstr "[é.g. Stûdîô sérvér~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "each change is [row, column, text or null]"
 msgstr "[éàch chàngé îs [rôw, côlûmn, téxt ôr nûll]~~~~~~~~~~~~~~~~~]"
@@ -10861,10 +10881,6 @@ msgstr "[séléct àn ôbjéct (côlléàgûés cànnôt chàngé ît whîlé y�
 msgid "send"
 msgstr "[sénd~~]"
 
-#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
-msgid "server: the name of the server is missing"
-msgstr "[sérvér: thé nàmé ôf thé sérvér îs mîssîng~~~~~~~~~~~~~~~~]"
-
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "set_cells: at most {limit} cells at a time"
 msgstr "[sét_célls: àt môst {limit} célls àt à tîmé~~~~~~~~~~~~~~~~~]"
@@ -11244,6 +11260,10 @@ msgstr "[thé màrgîns léàvé léss thàn 10 mm fôr thé côntént~~~~~~~~~~
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
 msgstr "[thé méàn ôf thé vàlûés~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the name must be one line of at most {limit} characters"
+msgstr "[thé nàmé mûst bé ôné lîné ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "the new style would look just like “{name}”"

@@ -17,7 +17,7 @@ from claudia_server.admin_start import ResetNote, load_reset_note
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.server_settings import ServerSettings
+from claudia_server.server_settings import ServerSettings, load_settings
 from claudia_server.setup_code import SetupCode, read_code, write_code
 
 PASSWORD = "correct horse battery"
@@ -315,6 +315,30 @@ def test_max_documents_takes_effect_on_the_live_hub_and_is_saved(tmp_path):
         assert response.json()["max_documents"] == 20
         assert response.json()["changed"]["max_documents"]["by"] == "tobi"
     assert hub.max_documents == 20
+
+
+def test_the_server_gets_a_name_of_its_own_from_an_administrator_and_keeps_it(tmp_path):
+    """D1060: unnamed until an administrator names it; a blank name takes it away again."""
+    app, _, _ = serve(state_dir=tmp_path)
+    with TestClient(app) as client:
+        token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
+            "token"
+        ]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert client.get("/api/admin/settings", headers=headers).json()["name"] is None
+        named = client.put("/api/admin/settings/name", headers=headers, json={"name": "  Studio server "})
+        assert (named.status_code, named.json()["name"]) == (200, "Studio server")
+        assert named.json()["changed"]["name"]["by"] == "tobi"
+        for bad in (7, "two\nlines", "x" * 81):
+            assert client.put("/api/admin/settings/name", headers=headers, json={"name": bad}).status_code == 400
+        assert client.put("/api/admin/settings/name", json={"name": "Mine"}).status_code == 401
+    assert load_settings(tmp_path, default_max_documents=1).name == "Studio server"
+    with TestClient(app) as client:
+        token = client.post("/api/admin/login", json={"name": "tobi", "password": PASSWORD}).json()["token"]
+        cleared = client.put(
+            "/api/admin/settings/name", headers={"Authorization": f"Bearer {token}"}, json={"name": " "}
+        )
+        assert cleared.json()["name"] is None
 
 
 def test_max_documents_rejects_nonsense(tmp_path):

@@ -1,4 +1,4 @@
-"""The server's own settings: the access secret, the document cap, the AI model and the LaTeX installation.
+"""The server's own settings: its name, the access secret, the document cap, the AI model and the LaTeX installation.
 
 These belong to the server, never to a document (``admin.py`` explains why that is a different thing from D20 and
 D35). They are kept in memory while the server runs and written to ``settings.json`` under the server's state
@@ -133,6 +133,9 @@ class ServerSettings:
     document, and nothing here is kept per document."""
 
     max_documents: int
+    name: str | None = None
+    """The server's own name, which an administrator gives it (D1060): a document's history names the server by it,
+    and says "this server" while it has none. Never made from an account's name (D151)."""
     access_secret: str | None = None
     ai: AiSettings = field(default_factory=AiSettings)
     typeset: TypesetSettings = field(default_factory=TypesetSettings)
@@ -148,6 +151,7 @@ class ServerSettings:
         """Everything a settings page may see: never the access secret itself, only whether one is set."""
         return {
             "max_documents": self.max_documents,
+            "name": self.name,
             "access_secret_set": self.access_secret is not None,
             "ai": self.ai.public(),
             "typeset": asdict(self.typeset),
@@ -161,6 +165,7 @@ class ServerSettings:
         file (see module docstring); never sent to a client as this."""
         return {
             "max_documents": self.max_documents,
+            "name": self.name,
             "access_secret": self.access_secret,
             "ai": asdict(self.ai),
             "typeset": asdict(self.typeset),
@@ -174,6 +179,7 @@ class ServerSettings:
         """The settings of :meth:`dump`."""
         settings = cls(
             max_documents=int(data["max_documents"]),
+            name=data.get("name"),
             access_secret=data.get("access_secret"),
             ai=AiSettings.load(data.get("ai", {})),
             typeset=TypesetSettings(**data.get("typeset", {})),

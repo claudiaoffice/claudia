@@ -27,7 +27,9 @@ to the server's fonts only for a tab signed in to the server's settings (D1051 h
   it (`admin_fonts.ServerFonts`, the same `add_collection` as Server settings ▸ Fonts, one change of the catalogue at
   a time from either side).
 * **The document pins the server's files** (not kept; the line says *As written*) in one step whose history line
-  names the **person** in the document and the server as the page names it: "Segoe UI was added to Studio server".
+  names the **person** in the document and the server by its own name: "Segoe UI was added to Studio server", or
+  "this server" while it has none (D1060, owner 2026-11-30; it was the name the page gives the server, which for a
+  server nobody named is made from its first administrator's account).
   The administrator's account is never named by the step. Undo takes the pin back; the server keeps the font.
 
 **Where.** `admin_fonts.ServerFonts`, set on every app's hub by `create_app` for a server with its settings
