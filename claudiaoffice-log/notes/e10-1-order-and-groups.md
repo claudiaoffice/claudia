@@ -8,8 +8,51 @@ ids are used.** The three sheets are in `notes/mockups/`:
 | `creates-order-1-arrange.svg` | Arrange in the object menu and in Format; one step of the stack; reaching a covered object by keyboard |
 | `creates-group-1-select-group-inside.svg` | several objects at once, Group, working inside a group, groups in groups, Ungroup |
 | `creates-group-2-held-refused-other-apps.svg` | a group held by someone else, what is refused, computes and composes, the workbook rows, files and the ai |
+| `creates-list-1-right-press-drag.svg` | **second round, the owner's idea:** a right press where three or more objects lie opens a list of them; drag rows to restack; row menus; groups as rows |
+| `creates-list-2-keyboard-held-names-other-apps.svg` | the same list by keyboard, with an object held by someone else, in Tools ▸ Names…, in computes and composes; the Arrange menu that remains; the contracts that change |
 
-## The ask and the owner's answers
+## Second round, 2026-11-30: the list replaces the stepping commands
+
+> "What you've mocked is basically the same that libreoffice and powerpoint operate today (especially the send-one-back etc.).
+> This sucks bad. If a user right-clicks on a spot where n > 2 objects or groups of objects are located under, a menu similar
+> to the one shown on panel D opens instead of the usual context menu for the object at the top of the stack. It lists in
+> z-order all objects and groups, and the user can move these items up and down the z order by dragging them in order within
+> the dialog. If she clicks on one of them right, the usual context menu for that object or group opens."
+
+**Where this leaves the first round:** Bring forward and Send backward, and sheet 1's panel C (one step passes the next
+overlapping object) with its open point 1, fall away. Bring to front and Send to back stay as one-press commands; a new entry
+**Objects here…** opens the list from the menu. The group sheets stay as drawn, except that Arrange in their menus now reads
+Bring to front · Send to back · Objects here…. Everything below is a proposal; nothing is decided or coded.
+
+What the two new sheets add (recommendations in the open points on the sheets):
+
+| Topic | Proposal |
+|---|---|
+| Opens when | three or more objects or groups lie under the pointer, a group counting once; one or two: the object menu; none: the slide's menu |
+| Background | an object covering 90 % of the slide or more is listed but not counted (my number) |
+| Selection | the right press selects nothing; an earlier selection and its hold stay |
+| Rows | front first, FRONT and BACK marked; grip, small picture, name, kind; a hovered or focused row is outlined on the slide, also when covered |
+| Drag | reorders only; live preview on the slide, one command and one history line on release (D82), Esc puts back; reuses only the places of the rows shown, so an object that does not lie here keeps its place |
+| Row menu | a right press on a row opens that object's usual menu (D1225); Ctrl+click or Shift+click chooses several rows, then the menu of several (Group…): the one way to group objects that lie over each other |
+| Groups | a group is a row that opens; members move only within it; a drop never changes who is a member (Group and Ungroup stay explicit) |
+| Held | a row held by someone else can be passed, not moved: no grip, the holder's dot, a notice |
+| Keyboard | Shift+F10 / menu key opens the list for the middle of the selected object; Format ▸ Arrange ▸ Objects here… always does (key Ctrl+Shift+Alt+4, a placeholder); ↑ ↓, Alt+↑ Alt+↓, Enter, Space, → ←, Home End, Esc |
+| Names panel | the same list component shows the whole slide in Tools ▸ Names…; front first there too, which changes today's order if it is back first (not checked) |
+| Other apps | computes and composes use the same list; only floating objects are rows, text and cells never are; in composes the info column shows the wrap, so an object behind the text can be taken without Ctrl |
+| Contracts | the object interaction contract's row *Right press on an object* and D1222's *to reach what is under it, move the object* need a new decision each; D1063 stays for the old gesture |
+
+**BITV:** every drag has a keyboard twin (Alt+↑ / Alt+↓), the new place is announced, focus ring, drop line and outlines are the iris
+#5b4bc4 (5.9:1 on white); anna's dot is 4.2:1. WCAG 2.2's 2.5.7 (dragging needs a single-pointer alternative) is not part of the
+standard BITV follows as far as I know; Bring to front / Send to back are the one-click alternative anyway. No divergence.
+
+**Not checked:** how creates hit-tests today (the sheets assume as for a left press), whether the Names tree exists in the form drawn,
+and the key-clash check for Ctrl+Shift+Alt+4. **Assumptions for the patch notes:** the 90 % rule; the right press keeps the earlier
+selection; a held object may be passed; the keyboard list is for the middle of the selected object.
+
+New decisions to write in the proposed range D1740–D1759 (still not reserved): the list and its count rule · background-sized
+objects · what a drop may do and holds · front first · keyboard · the two contract changes · computes and composes.
+
+## The ask and the owner's answers (first round)
 
 > "I'd like to mock the missing parts of E10.1 - the z-order edits and grouping of objects in creates."
 
