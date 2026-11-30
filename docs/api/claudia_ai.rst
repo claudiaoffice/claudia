@@ -40,3 +40,17 @@ A provider other than the local model (E7.11):
 .. autoclass:: claudia_ai.ClaudeModel
 .. autoclass:: claudia_ai.claude.Transport
 .. autoclass:: claudia_ai.claude.Response
+
+Further names
+-------------
+
+The rest of what ``claudia_ai.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_ai.claude``
+
+.. autoclass:: claudia_ai.FailureReason
+.. autoexception:: claudia_ai.ProviderError
+
+.. rubric:: ``claudia_ai.model``
+
+.. autoexception:: claudia_ai.ModelTimeout

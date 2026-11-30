@@ -80,3 +80,22 @@ hyphenation patterns as well.
 .. autofunction:: claudia_fonts.read_lock
 .. autofunction:: claudia_fonts.collection_folders
 .. autoclass:: claudia_fonts.LockedCollection
+
+Further names
+-------------
+
+The rest of what ``claudia_fonts.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_fonts.catalogue``
+
+.. autodata:: claudia_fonts.CLOSENESS
+.. autodata:: claudia_fonts.DEFAULT_GENERICS
+.. autodata:: claudia_fonts.Closeness
+
+.. rubric:: ``claudia_fonts.starter``
+
+.. autofunction:: claudia_fonts.builtin_folder
+
+.. rubric:: ``claudia_fonts.webfonts``
+
+.. autofunction:: claudia_fonts.to_woff2

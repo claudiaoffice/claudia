@@ -137,6 +137,74 @@ Types that appear in the signatures above:
 .. autoclass:: claudia_computes.refs.StructuralEdit
 .. autoclass:: claudia_computes.model.Sheet
 
+Further names
+~~~~~~~~~~~~~
+
+The rest of what ``claudia_computes.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_computes``
+
+.. autodata:: claudia_computes.OBJECT_KINDS
+
+.. rubric:: ``claudia_computes.cellstyles``
+
+.. autodata:: claudia_computes.CELL_SLOTS
+.. autodata:: claudia_computes.DEFAULT_CELL_STYLE
+.. autodata:: claudia_computes.LAYERS
+.. autodata:: claudia_computes.MAX_STYLE_RANGES
+
+.. rubric:: ``claudia_computes.charts``
+
+.. autodata:: claudia_computes.CHART_KINDS
+
+.. rubric:: ``claudia_computes.commands``
+
+.. autoclass:: claudia_computes.SetPrintPage
+.. autoclass:: claudia_computes.SetSheetPrint
+.. autoclass:: claudia_computes.ApplyCalculated
+.. autoclass:: claudia_computes.ResizeLines
+
+.. rubric:: ``claudia_computes.entry``
+
+.. autofunction:: claudia_computes.parse_input
+
+.. rubric:: ``claudia_computes.events``
+
+.. autoclass:: claudia_computes.NamesChanged
+
+.. rubric:: ``claudia_computes.functions.help``
+
+.. autofunction:: claudia_computes.translatable_texts
+
+.. rubric:: ``claudia_computes.model``
+
+.. autodata:: claudia_computes.Content
+.. autofunction:: claudia_computes.content_of
+.. autodata:: claudia_computes.MAX_OBJECTS_PER_SHEET
+.. autodata:: claudia_computes.MIN_OBJECT_SIZE
+
+.. rubric:: ``claudia_computes.names``
+
+.. autodata:: claudia_computes.PURPOSES
+
+.. rubric:: ``claudia_computes.numformats``
+
+.. autoclass:: claudia_computes.NumberFormat
+.. autoclass:: claudia_computes.NumberFormatBook
+
+.. rubric:: ``claudia_computes.printing``
+
+.. autodata:: claudia_computes.MAX_PERCENT
+.. autodata:: claudia_computes.MIN_PERCENT
+
+.. rubric:: ``claudia_computes.refs``
+
+.. autofunction:: claudia_computes.column_name
+.. autoclass:: claudia_computes.DeleteCols
+.. autoclass:: claudia_computes.InsertCols
+.. autofunction:: claudia_computes.parse_range_ref
+.. autoexception:: claudia_computes.RefParseError
+
 Import/export
 ~~~~~~~~~~~~~~
 
