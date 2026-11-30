@@ -43,7 +43,17 @@ from ._boxes import authorship_lost, box_names, box_styles, words_css, written_b
 from ._charts import WrittenChart, written_charts
 from ._pictures import WrittenPicture, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
-from ._read_back import FileObject, FileTabs, file_tabs_of, found_objects, held_of, hold, lost_looks, still_lost
+from ._read_back import (
+    FileObject,
+    FileTabs,
+    file_tabs_of,
+    found_objects,
+    held_of,
+    hold,
+    lost_looks,
+    lost_turns,
+    still_lost,
+)
 from ._unwritten import FRESH_ONLY, XLSX_WRITTEN, in_order, workbook_unwritten_changes
 from .cell_looks import (
     Dressing,
@@ -348,6 +358,8 @@ def xlsx_import_losses(xlsx_bytes: bytes) -> tuple[Loss, ...]:
     tabs, held = _held_in(package, sheets, file_charts(package))
     if looks := lost_looks(held, tabs):
         losses.add("look", count=looks)
+    if turns := lost_turns(held):
+        losses.add("turn", count=turns)
     for part, read in reads:
         for loss in read.lost.result():
             count = still_lost(loss.kind, loss.detail, loss.count, held, part.sheet_id)

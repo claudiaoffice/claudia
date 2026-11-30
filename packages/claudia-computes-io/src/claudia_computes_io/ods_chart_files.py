@@ -18,7 +18,7 @@ from lxml import etree
 
 from claudia_computes import MAX_OBJECTS_PER_SHEET, SheetId
 from claudia_core.assets import MAX_ALT_CHARS
-from claudia_odf_io import CM_PER_INCH, CM_PER_PIXEL, NS, description_of, inches, local_name, pixels, qname, turned_box
+from claudia_odf_io import CM_PER_PIXEL, NS, description_of, local_name, own_box, qname
 
 from ._charts import FileChart as SharedFileChart
 from ._placed import cell_at
@@ -59,13 +59,13 @@ def _is_alone(frame: etree._Element, table: etree._Element) -> bool:
 def frame_corner(frame: etree._Element) -> tuple[float, float]:
     """Where the corner of a frame is, in pixels from the corner of its sheet: its ``svg:x`` and ``svg:y``, or for a
     turned one the corner of its box before the turn, to a hundredth of a pixel."""
-    transform = frame.get(qname("draw:transform"))
-    if transform:
-        width, height = (inches(frame.get(qname(f"svg:{side}"))) or 0.0 for side in ("width", "height"))
-        turned = turned_box(transform, width * CM_PER_INCH, height * CM_PER_INCH)
-        if turned is not None:
-            return round(turned[1] / CM_PER_PIXEL, 2), round(turned[2] / CM_PER_PIXEL, 2)
-    return round(pixels(frame.get(qname("svg:x"))) or 0.0, 2), round(pixels(frame.get(qname("svg:y"))) or 0.0, 2)
+    own = own_box(frame)
+    return round((own.x or 0.0) / CM_PER_PIXEL, 2), round((own.y or 0.0) / CM_PER_PIXEL, 2)
+
+
+def frame_turn(frame: etree._Element) -> int:
+    """The whole degrees (clockwise) the ``draw:transform`` of a frame turns it by; 0 for none."""
+    return round(own_box(frame).angle or 0.0) % 360
 
 
 @dataclass(frozen=True)
@@ -136,6 +136,7 @@ def file_charts(tables: Sequence[_Table], parts: Mapping[str, bytes], drawn: Seq
             name=drawing_name(frame),
             frame=frame,
             folder=folder,
+            turn=frame_turn(frame),
         )
         part = parts.get(f"{folder}/content.xml")
         read = None if part is None else read_chart(part, resolve)
