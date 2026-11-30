@@ -28,12 +28,12 @@
       }
     },
     {
-      "id": "docx-tracked-change-suggestion",
+      "id": "docx-tracked-change-proposal",
       "format": "docx",
-      "feature": "tracked-change-suggestion",
-      "source": "docx/tracked-change-suggestion/source.docx",
-      "spec": "docx/tracked-change-suggestion/spec.py",
-      "summary": "An open suggestion added in claudia re-exports as a real Word tracked change (w:ins/w:del); docx_to_text cannot reimport one, so the check reads the exported XML directly.",
+      "feature": "tracked-change-proposal",
+      "source": "docx/tracked-change-proposal/source.docx",
+      "spec": "docx/tracked-change-proposal/spec.py",
+      "summary": "An open proposal added in claudia re-exports as a real Word tracked change (w:ins/w:del); docx_to_text cannot reimport one, so the check reads the exported XML directly.",
       "backlog": "E9.5",
       "tags": [
         "tier1",
@@ -414,12 +414,12 @@
       }
     },
     {
-      "id": "odt-tracked-change-suggestion",
+      "id": "odt-tracked-change-proposal",
       "format": "odt",
-      "feature": "tracked-change-suggestion",
-      "source": "odt/tracked-change-suggestion/source.odt",
-      "spec": "odt/tracked-change-suggestion/spec.py",
-      "summary": "An open suggestion added in claudia is exported as a real OpenDocument tracked change (text:deletion/text:insertion, with the marks in the text and the date LibreOffice needs); the paragraph then reads as the replacement.",
+      "feature": "tracked-change-proposal",
+      "source": "odt/tracked-change-proposal/source.odt",
+      "spec": "odt/tracked-change-proposal/spec.py",
+      "summary": "An open proposal added in claudia is exported as a real OpenDocument tracked change (text:deletion/text:insertion, with the marks in the text and the date LibreOffice needs); the paragraph then reads as the replacement.",
       "backlog": "E9.5",
       "tags": [
         "tier1",

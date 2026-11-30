@@ -77,8 +77,8 @@ it has). Apply saves and measures again. The page says that a document keeps the
 * The grid, a formula bar, undo/redo (per author, refused when a colleague wrote the same cell after you).
 * A panel docked on the right with the **history** (every command: who, what, when) and the **chat**; `@name`
   mentions people, `@ai` asks the ai.
-  Above the chat box a switch, **Act at once | Suggest first**, says how the ai treats *your* requests in *this*
-  document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *suggest* until
+  Above the chat box a switch, **Act at once | Propose first**, says how the ai treats *your* requests in *this*
+  document (D262). It is kept in the browser (`lib/ai-mode.ts`, one key per server and document), is *propose* until
   you choose, and goes with every chat message as `ai_mode`; a colleague can choose differently.
 * Presence: other people's cursors and locks are outlined with their colour and name.
 * File ▸ Save makes a checkpoint; File ▸ Share lets an owner add people (`add_user`), change an editor to "only look" and back (`change_role`), remove a person (`remove_person`; both renew keys and ask first, D1263) and make a new recovery key (`new_recovery_key`). A new document shows its recovery key once, before it opens (`created` in the answer to `hello`); "I forgot my password" on the start page comes in with it (`hello` with `recovery_key`).
@@ -125,12 +125,12 @@ the paragraphs, the events that change them, where a caret or zone goes when som
   page itself. Everything goes through `replace_text` (a range, which may span paragraphs, replaced by text).
 * **Colleagues**: their caret with their name and the ± 3 words around it (D11), which are locked for everybody else
   while they write there. Your own zone is held the same way.
-* **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a suggestion is
+* **Who wrote what** (View ▸ Show who wrote what): runs coloured by author; text that came from a proposal is
   dotted and says whose it was.
-* **The ai suggests** in texts (D262: both modes suggest here for now). `@ai review this text` (or `check this
-  paragraph`) makes suggestions; they are marked in the text, and clicking a mark opens it: what would change and why,
+* **The ai proposes** in texts (D262: both modes propose here for now). `@ai review this text` (or `check this
+  paragraph`) makes proposals; they are marked in the text, and clicking a mark opens it: what would change and why,
   with Accept and Reject (or Dismiss for a remark). The count in the bottom bar opens the first one. Accepting is an
-  ordinary edit by the accepter. A suggestion whose text changed cannot be accepted any more.
+  ordinary edit by the accepter. A proposal whose text changed cannot be accepted any more.
 * Flow and Page views, Save as Markdown (current text only).
 
 Known gaps: bold/italic and lists, windowing of very long texts (the whole text is loaded), an exact page layout

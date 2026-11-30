@@ -34,7 +34,7 @@ test-documents/
         spec.py
   odt/
     heading-styles/         (and beyond-claudia/table, beyond-claudia/image: written by LibreOffice, checked in;
-      source.odt             rich-paragraph, tracked-change-suggestion, lists-and-sections: made by the script)
+      source.odt             rich-paragraph, tracked-change-proposal, lists-and-sections: made by the script)
       spec.py
   odp/                      (shapes-and-text, beyond-claudia/table, beyond-claudia/image: written by LibreOffice;
     ...                      groups-notes-transitions: made by the script)

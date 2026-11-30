@@ -6,6 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — the glossary's word is **proposal** (E1.18, D1439): `Suggestion` is `Proposal`, `ProposeSuggestion`,
+  `AcceptSuggestion` and `ResolveSuggestion` are `Propose`, `AcceptProposal` and `ResolveProposal`, the event
+  `SuggestionsChanged` is `ProposalsChanged` (its type `proposals`), `TextModel.suggestions` is `.proposals`, and every
+  name with `suggestion` in it says `proposal`. Stored names change with them (the state key `proposals`, the field
+  `proposed_by`), without an upgrade of older documents (pre-release, D1430).
 - **Breaking** — `TextObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
 

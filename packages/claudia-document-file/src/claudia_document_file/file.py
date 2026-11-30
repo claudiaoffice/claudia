@@ -1348,7 +1348,7 @@ def read_consent(path: Path, keys: Mapping[Part, bytes]) -> list[ConsentRecord]:
 def record_consent(path: Path, keys: Mapping[Part, bytes], record: ConsentRecord) -> None:
     """Add ``record`` to the owners' consent and write the file. It is not a command: no revision, no undo step, and the
     journal is not touched. Needs the content key (``PermissionError``); that only an owner may do it is the server's
-    rule (see :mod:`consent`).
+    rule (see the module ``claudia_document_file.consent``).
 
     ``ValueError`` if the record is not a sound one; nothing changes then."""
     payload = record.to_bytes()

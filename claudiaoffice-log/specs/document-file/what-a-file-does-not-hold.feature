@@ -17,10 +17,10 @@ Feature: The Export dialog says what a file in another format does not hold
   @core @app:composes
   Scenario: Each kind of thing the file does not hold is said once, with how many
     Given a new composes document "plan" in which I am Ann, an owner
-    And the text has two remarks and three open suggestions
+    And the text has two remarks and three open proposals
     When I export it as "Word document (.docx)"
     Then the dialog says the line "Remarks are not in the file (2)" once
-    And the line "Open suggestions are not in the file (3)" once
+    And the line "Open proposals are not in the file (3)" once
     And under it "Accept or reject them first to have the words you want in the file."
 
   @extended @app:computes

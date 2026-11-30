@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (77)
+### Open (93)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -46,7 +46,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
-| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **new, open** (read) |  |  |
+| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
 | UX-68 | P2 | UX / computes | A sheet or a chart tab (after E6.31: a slide) cannot be deleted: nothing in the menus or the tab strip reaches `RemoveSheet` or `remove_chart` | **new, open** (read; size 2) | 2026-11-22 |  |
 | UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | open (scenario `@pending:UX-69`) | 2026-11-22 |  |
 | UX-71 | P2 | UX / computes | Text on a workbook's slide is drawn in the workbook's Body text (13 px), tiny on a 1600-unit slide | **needs decision** (measured; size 2) | 2026-11-22 |  |
@@ -58,6 +58,12 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
+| UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
+| CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
+| CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
+| CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
+| CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
+| CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -110,6 +116,16 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
 | PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
+| CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **new, open** (measured) | 2026-11-30 |  |
+| CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **new, open** (read) | 2026-11-30 |  |
+| CODE-122 | P3 | computes I/O | ods: a turn alone puts a kept picture back at its cell's corner (xlsx keeps the file's offset) | **new, open** (read) | 2026-11-30 |  |
+| CODE-123 | P3 | creates I/O | pptx: empty title or body placeholders, which are not read in, can count as a `turn` loss | **new, open** (read) | 2026-11-30 |  |
+| CODE-124 | P3 | creates I/O | odp leaves out a turned object that sticks out of the slide (`off-slide-object`) where pptx nudges it in | **new, open** (read) | 2026-11-30 |  |
+| CODE-125 | P3 | creates I/O | pptx: a flipped text box or shape comes in upright and unflipped, and no loss says so | **new, open** (read) | 2026-11-30 |  |
+| CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **new, open** (read) | 2026-11-30 |  |
+| CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
+| CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
+| CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
 
@@ -185,6 +201,15 @@ History filter row (All / Conversation / Changes) is not built yet. **Fix.** Tab
 suggestions become a section inside "History & Chat" (or a third tab only in composes, by decision); undo/redo in the
 same place in all three bars, mock-up first (`notes/mockups/`).
 
+### UX-101 · While I edit a text box, its words are drawn smaller and paler · P2 · size 2 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium): a text box shows "Turned text box words"
+in its paragraph style (12 pt in composes, the slide's scaled size in creates); a double press opens the editor in
+place, and the same words are drawn at about half the size in creates and smaller in composes, in a grey; Enter
+shows them at their size again. The same upright and turned, so not about turning. **Read:** the editor is
+`ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
+paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
+and of a shape have the same size, face and colour while they are edited as when they are shown.
+
 ## Process and code
 
 ### CODE-03 · README is out of date · P3 · open
@@ -240,6 +265,121 @@ arguments) at `claudia_shell_gtk/files.py:39`, `claudia_shell_gtk/window.py:157`
 `scripts/api_surface.py`, `scripts/odf_libreoffice_check.py` and `scripts/run_test_documents.py`. None of it is from
 the CODE-108 work. **Acceptance:** both commands finish without a finding; where a positional signature is meant, the
 rule is switched off for that line with a reason.
+
+### CODE-114 · The web client has no plural forms · P3 · size 2 · open
+**Read** 2026-11-30 on `main` (found in the review of E1.18's proposal slice, D1439). `createTranslator`
+(`web/app/lib/i18n.ts`) has no plural function, so the web client chooses between two texts by `n === 1` in about 35
+places: the bottom bar of composes (`TextWorkspace.vue`: words, paragraphs, proposals), `noun-phrases.ts`, `print/`,
+`admin-fonts.ts`, `AdminFonts.vue`, `AddFontsDialog.vue`, `PivotPanel.vue`, `SqlEditor.vue`, `SearchPanel.vue`,
+`login-wait.ts` and others (`git grep -nE "=== 1 \? t\(" web/app`). The coding standards ask for plural forms. English and
+German have two forms, so nothing is wrong today; a language with more (Polish, Czech, Russian, Arabic) cannot be
+translated right, and the bottom bar's lone "word"/"words" are not even counted texts. **Fix:** a plural lookup in
+`createTranslator` fed by the `.po` file's `msgid_plural` and `Plural-Forms` (`extract_i18n.py`, `po_to_json.py`), then
+the places moved to it. **Acceptance:** a unit test with a three-form language picks the right form for 1, 2 and 5;
+`git grep` finds no `=== 1 ? t(` in `web/app`.
+
+### CODE-115 · Composes print drops the shapes and pictures made in the editor · P2 · size 1 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium, server with its fonts): in a new text, a
+rectangle (Insert ▸ Shape) and a picture (Insert ▸ Image…), each in its own paragraph, show in the Flow and Page views;
+File ▸ Print… notes "An object cannot be printed: its outline is missing" and "…: its picture is missing", the shape is
+not printed and the picture is printed as an empty dashed box (`drawObject`, `layout/src/apps/objects.ts`). The same
+with nothing turned. **Read:** `TextSession.printExtras` (`web/app/lib/text-session.ts`) turns every failed or
+unexpected answer of `shapes` and `images` into an empty list (`.catch(() => [])`); which of the two comes back
+without the object's outline or picture was not traced. **Acceptance:** a text with a rectangle and a picture made in
+the editor prints both, with no note, in the preview and in the PDF.
+
+### CODE-116 · Composes print places floating objects elsewhere than the editor · P2 · size 2 · open
+**Measured** 2026-11-30, same run as CODE-115: a text box, a shape, a picture and a container inserted in paragraphs
+2 to 5 (wrap "above and below", the default for a new object) stand each above its own paragraph in the Flow and the
+Page view; in the preview and the PDF the words of paragraphs 2 to 5 run on without a gap, and one gap after the first
+paragraph holds what is drawn of them. The cause was not read (`standing` and the wrap passes of
+`layout/src/apps/composes.ts`). **Acceptance:** the four objects stand at the same place on the page in Page view, in
+the preview and in the PDF, within a tolerance of 2 pt.
+
+### CODE-117 · A container never prints in a text or on a sheet · P2 · size 2 · open
+**Measured** 2026-11-30, same run: a LaTeX container drawn on screen in composes and in computes is missing from the
+preview and the PDF, turned or not, and no note says so (in creates it prints). **Read:** `drawObject` leaves out a
+container without `image` on purpose (D390); creates passes the container's picture
+(`slideObjectsOf`, `pictureOf(containers[…])` in `web/app/lib/print/sheet-document.ts`), but the sheet's
+`picturesOf` passes only `pointer(o, 'image')`, which a container does not have; composes was not traced.
+**Acceptance:** a drawn container prints as its picture in all three apps; one that has no picture yet gets a note.
+
+### CODE-118 · Sheet print cuts a turned object at its unturned frame · P3 · size 3 · open
+**Measured** 2026-11-30, same run: a picture on a sheet turned by 30° prints with the corner that hangs below its
+unturned frame cut off flat, in the preview and in the PDF. **Read:** `layout/src/apps/computes.ts` tests whether an
+object reaches the printed part with its unturned `rect`, and the main part the objects are cut at does not take a
+turned object's bounding box into account. **Acceptance:** a picture turned by 30° and one turned by 90° print whole,
+and the page cuts and the print area count their bounding box (as composes' wrap does, D1226).
+
+### CODE-119 · pptx: an object read upright loses the file's turn when it is patched · P2 · size 2 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): an object whose turn
+cannot lie on the slide is read upright (`_turned_place`, `claudia_creates_io/pptx.py`; the import reports `turn`).
+When the person later changes it (its words, say), the patch of the kept file writes `shape.rotation = body.rotation`
+(`_patch_shape`), that is 0, and the file's turn is gone without an export loss. **Acceptance (E10.32 rule: a kept
+file's turn and place change only when the person changed them in claudia):** such an object, given new words and
+exported to its kept pptx, keeps the file's `rot`.
+
+### CODE-120 · odt: turning a file's frame placed from the paragraph or the page makes it jump · P2 · size 2 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): the patch of a turned frame or box
+(`_odt_pictures.py`, `_odt_boxes.py`) places it with `odf_place(..., dx, dy)`, and `odf_offset_of` (`_wrap.py`) reads
+a place measured from anything but the character and the line as 0, 0, so a file's frame placed from the paragraph or
+the page moves when it is turned. A box turned back upright does not get the file's `svg:x`/`svg:y` back (a picture
+does). **Acceptance:** a frame and a box placed from the paragraph and from the page, turned by 30° and back to 0° in
+claudia, stand where the file had them, measured in LibreOffice.
+
+### CODE-121 · docx: kept drawings without `a:xfrm` are not turned; turned drawings wrap round the unturned frame · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `restyle` (`_docx_boxes.py`,
+`_docx_pictures.py`) sets `rot` only where the drawing has an `a:xfrm`, so a turn of such a kept drawing is not
+written and nothing says so. Fresh and patched turned drawings are written with `<wp:effectExtent l="0" t="0" r="0"
+b="0"/>`, so Word wraps the words round the unturned frame, not the bounding box (D1226). **Acceptance:** a kept
+drawing without `a:xfrm` turned in claudia is turned in the file; a turned drawing's `effectExtent` covers its
+bounding box.
+
+### CODE-122 · ods: a turn alone puts a kept picture back at its cell's corner · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_change` in `ods_picture_patch.py`
+counts a turn as a change of place and writes the place from the model's anchor (`place_of`), which drops the file's
+own offset in the cell; the xlsx patch keeps it (`xlsx_picture_patch.py`). **Acceptance:** a picture of a kept ods,
+placed off its cell's corner, turned by 30° in claudia, keeps its offset in the file.
+
+### CODE-123 · pptx: empty placeholders can count as a `turn` loss · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): in `pptx_import_losses`
+(`pptx.py`), a title or body placeholder with no words is not read in, but falls through to `_cannot_turn`, so a turned
+empty placeholder that would not fit is reported as `turn`. **Acceptance:** a deck whose only turned object is an
+empty placeholder reports no `turn` loss.
+
+### CODE-124 · odp leaves out a turned object that sticks out of the slide · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_box` in `odp.py` returns
+`"off-slide"` for a turned object whose outline is not on the slide, and the object is not read in; pptx moves it the
+least that brings it in (`nudge_into`, D1022) and reads it upright with `turn` only when it can never fit. **Owner,
+2026-11-30:** odp does as pptx does. **Acceptance:** the same deck as odp and as pptx comes in with the same objects at
+the same places and turns.
+
+### CODE-125 · pptx: a flipped text box or shape comes in unflipped, with no loss · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_classify` (`pptx.py`) takes a
+text box or shape without looking at `flipH`/`flipV` (a picture is refused when flipped, `turn_of` in
+`claudia_opc_io/drawingml.py`). **Owner, 2026-11-30:** claudia has no flip; a flipped object comes in upright with a
+`flip` loss, and a kept file keeps its flip unless the object is changed. **Acceptance:** a flipped triangle reads
+with a `flip` loss; exported to its kept file unchanged, it is still flipped.
+
+### CODE-126 · xlsx, ods: a turned chart comes in upright, with no loss · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): a chart's turn in the file is
+not read (`file_object` in `claudia_computes_io/_charts.py` makes the chart's body without one) and no import loss
+says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright with a `turn` loss, and a kept file
+keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
+on import and keep the turn in the kept file.
+
+### CODE-127 · The import loss codes have no words, and the Open dialog shows only a count · P3 · size 2 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats): the words of a loss code are made by
+`lossLines` (`web/app/lib/export-losses.ts`), which only the Export dialog uses; `OpenDialog.vue` adds up the import
+losses into one number. The import codes `turn` (pptx), `rotated-object`, `off-slide-object`, `unfit-object`,
+`unplaced-object` (odp) and `overhanging-object` have no words anywhere; `look:rotation` has words that nothing shows on
+import. **Owner, 2026-11-30:** loss reporting gets its own fixes, outside E10.31 and E10.32. **Acceptance:** every
+import loss code has words in English, German and the pseudolocale, and a person sees them when a file is opened.
+
+### CODE-128 · A stale docstring for composes' `objects` method · P3 · size 3 · open
+**Read** 2026-11-30 on `main` at `b49fe65` (rotation trace): `_objects` in `claudia_server/composes.py` says an
+object's anchor is `container: <paragraph id>`; the anchor's key is `holder` (`claudia_composes/anchors.py`).
+**Acceptance:** the docstring names `holder`.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -470,13 +610,17 @@ The table menu of the workbook has *Height / width…* and *Insert / delete ▸*
 for them. Not part of the object work (`notes/object-interaction-contract.md`, open point 2). **Acceptance.** A header
 click selects the row or column and opens the menu of the workbook; the entries do what computes' do.
 
-### UX-51 · The words go round the unturned frame of a turned object · P2 · new, open (read)
+### UX-51 · The words go round the unturned frame of a turned object · P2 · size 2 · open (measured 2026-11-30)
 D1226: in composes the wrap (D1061) of a turned object uses the box that holds the turned frame. Not built (D1228 says so:
 nothing was turned on screen before). Since patch 10 Format ▸ Rotate works in composes, so a turned picture or box lets
 words run into its corners, and Page view and print do the same. **Fix.** The layout takes the bounding box of
 the turned frame (`layout/`), the editor draws the same. **Acceptance.** Turn a wrapped picture by 45° and by 90°: no line
 of words enters the turned box in the editor, in Page view and in print, and the DOCX/ODT export writes the wrap of the box.
 An exact outline for the wrap is a later story (D1226).
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey): a text box and a square shape turned by 30° lie over the
+lines above and below them, a picture turned by 90° over the start of the next paragraph, the same in the Flow view,
+the Page view and the PDF: both take the unturned frame (`exclusionsOn` in `layout/src/apps/composes.ts`,
+`web/app/lib/wrap-flow.ts`).
 
 ### UX-52 · A dropped object snaps to a cell border in computes · P3 · needs decision
 The anchor of an object in computes is a cell (D1230): during the drag the frame follows the pointer, on release the object

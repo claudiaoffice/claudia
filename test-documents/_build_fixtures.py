@@ -93,7 +93,7 @@ def build_docx_page_and_styles() -> bytes:
     return _bytes(document)
 
 
-def build_tracked_change_suggestion() -> bytes:
+def build_tracked_change_proposal() -> bytes:
     document = docx.Document()
     document.add_paragraph("The committee rejected the proposal.")
     return _bytes(document)
@@ -365,7 +365,7 @@ def build_odt_rich_paragraph() -> bytes:
     )
 
 
-def build_odt_tracked_change_suggestion() -> bytes:
+def build_odt_tracked_change_proposal() -> bytes:
     return _odt('<text:p text:style-name="Standard">The committee rejected the proposal.</text:p>')
 
 
@@ -1075,7 +1075,7 @@ def build_odt_boxes() -> bytes:
 
 FIXTURES = {
     "docx/heading-styles/source.docx": build_heading_styles,
-    "docx/tracked-change-suggestion/source.docx": build_tracked_change_suggestion,
+    "docx/tracked-change-proposal/source.docx": build_tracked_change_proposal,
     "docx/beyond-claudia/table/source.docx": build_beyond_claudia_table,
     "docx/beyond-claudia/image/source.docx": build_beyond_claudia_image,
     "pptx/shapes-and-text/source.pptx": build_shapes_and_text,
@@ -1083,7 +1083,7 @@ FIXTURES = {
     "pptx/beyond-claudia/image/source.pptx": build_pptx_beyond_claudia_image,
     "pptx/picture-and-language/source.pptx": build_pptx_picture_and_language,
     "odt/rich-paragraph/source.odt": build_odt_rich_paragraph,
-    "odt/tracked-change-suggestion/source.odt": build_odt_tracked_change_suggestion,
+    "odt/tracked-change-proposal/source.odt": build_odt_tracked_change_proposal,
     "odt/lists-and-sections/source.odt": build_odt_lists_and_sections,
     "odt/lists/source.odt": build_odt_lists,
     "docx/lists/source.docx": build_docx_lists,

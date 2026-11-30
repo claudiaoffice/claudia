@@ -1,7 +1,7 @@
 # What a person gets when she asks @ai and Claude is the server's AI provider (E7.11, D32, D261, D262, D264, D266)
 # Mock-up: notes/mockups/ai-provider-4-chat-panel.svg (also a page of penpot/claudia.penpot).
 #
-# The point of the story: a person asks @ai for support, suggestions and actions the same way she would ask a local model,
+# The point of the story: a person asks @ai for support, proposals and actions the same way she would ask a local model,
 # and Claude acts the same way. So most scenarios are the local model's ones with another answerer; what is new is who may
 # be asked and what the chat says about who answered. The fake Anthropic stands in for Anthropic (server/claude-as-ai-provider.feature).
 #
@@ -102,8 +102,8 @@ Feature: @ai answers with Claude only where both the administrator and the owner
       | presentation |
 
   @extended
-  Scenario: Suggest mode treats Claude as it treats the local model
-    Given I chose "Suggest first" in the panel
+  Scenario: Propose mode treats Claude as it treats the local model
+    Given I chose "Propose first" in the panel
     And the fake Anthropic asks to put "52" in C7
     When I write "@ai fix B7" in the chat
     Then C7 is empty

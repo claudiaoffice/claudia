@@ -22,7 +22,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from claudia_core import Command, Document, KernelError, ProposalOutdated, Revision, WhatIf
+from claudia_core import Command, Document, KernelError, Revision, WhatIf, WhatIfProposalOutdated
 
 from .audience import HISTORY, may_read
 from .i18n import message_of, msg
@@ -208,7 +208,7 @@ def add_what_if_methods(table: MethodTable) -> None:
         idea = desk.get(ctx.user, token)
         try:
             applied = ctx.document.apply_proposal(idea.proposal(), author=ctx.user, via=via)
-        except ProposalOutdated as exc:
+        except WhatIfProposalOutdated as exc:
             reason = msg("the document has changed where this preview acts since it was made")
             conflicts = [r.to_data() for r in exc.conflicts]  # type: ignore[attr-defined]
             return {"applied": False, "reason": reason, "conflicts": conflicts}

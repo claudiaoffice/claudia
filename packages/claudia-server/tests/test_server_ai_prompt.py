@@ -83,7 +83,7 @@ def test_the_requests_shown_to_the_model_are_written_as_json_in_every_app(app):
 
 # -- the persona and the skills (E7.2)
 # A viewer cannot write in the chat at all (it needs the editor role), so the person who "may only look" is an editor in
-# suggest mode in an app where nothing can be proposed yet (computes, creates).
+# propose mode in an app where nothing can be proposed yet (computes, creates).
 TITLES = {app: [skill.title for skill in load_guidance(model).skills] for app, (model, _) in APPS.items()}
 
 
@@ -101,7 +101,7 @@ def test_an_owner_who_may_change_things_is_given_every_skill_of_the_app(app):
 
 @pytest.mark.parametrize("app", ["computes", "creates"])
 def test_a_person_who_may_only_look_is_taught_no_skill_for_changing_but_still_who_the_ai_is(app):
-    text = system_message(app, BEN, "suggest")
+    text = system_message(app, BEN, "propose")
     assert "can only look" in text and "Requests that change" not in text
     assert [title for title in TITLES[app] if f"{title}:" in text] == []
     assert load_guidance(APPS[app][0]).persona in text
@@ -113,14 +113,14 @@ def test_an_app_is_not_taught_the_skills_of_another(app):
     assert [t for other, titles in TITLES.items() if other != app for t in titles if f"\n{t}:" in text] == []
 
 
-def test_in_suggest_mode_a_text_is_taught_to_propose_and_not_to_rewrite():
-    text = system_message("composes", mode="suggest")
+def test_in_propose_mode_a_text_is_taught_to_propose_and_not_to_rewrite():
+    text = system_message("composes", mode="propose")
     assert "Propose a rewrite:" in text and "\nRewrite a passage:" not in text
 
 
 @pytest.mark.parametrize("app", APPS)
 def test_the_help_is_offered_as_a_way_to_look_in_every_app_to_an_owner_and_to_somebody_who_may_only_look(app):
-    for who, mode in ((ANN, "act"), (BEN, "suggest")):
+    for who, mode in ((ANN, "act"), (BEN, "propose")):
         text = system_message(app, who, mode)
         looks = text.split("Requests that only look", 1)[1].split("Requests that change", 1)[0]
         assert "help_search(" in looks and "help_topic(" in looks
@@ -148,7 +148,7 @@ def test_the_help_is_read_from_the_topic_and_is_not_fenced_as_data():
         seen_after["said"] = person.said()
         seen_after["text"] = [p["text"] for p in person.request("read_paragraphs")["result"]["paragraphs"]]
 
-    model = asked("composes", "@ai how do I change how a heading looks?", FakeModel(answer), BEN, "suggest", then=check)
+    model = asked("composes", "@ai how do I change how a heading looks?", FakeModel(answer), BEN, "propose", then=check)
     assert seen_after == {"said": ["Insert it from the menu."], "text": [""]}, (
         "the answer came, the text did not change"
     )

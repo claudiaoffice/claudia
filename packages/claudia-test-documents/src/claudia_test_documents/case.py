@@ -35,7 +35,7 @@ class Case:
     (part of the same round-trip stage as ``after_checks``, not ``preserve`` -- it is checking what the edit
     itself produced, not what should have been left alone) -- for a feature the model layer cannot see back out
     again, such as a tracked change: ``docx_to_text`` never reimports one (python-docx's own ``paragraph.text``
-    already skips it), so the only way to confirm a suggestion was written as a real ``w:ins``/``w:del`` pair is
+    already skips it), so the only way to confirm a proposal was written as a real ``w:ins``/``w:del`` pair is
     to look at the exported XML directly, not at the reimported model. ``visual``: opts into the Tier 3
     rendered-appearance check when the runner is asked to run it (``--visual``); left ``False`` for every case
     so far, since none of them has a property that is only checkable by looking at it (see the implementation

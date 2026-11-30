@@ -59,15 +59,15 @@ _ENGINES: dict[str, Callable[[], Engine]] = {
 # none, so an ai for it can write nothing until somebody decides what it may do.
 MODEL_METHODS = {
     "computes": ("set_cells", "add_sheet", "structure", "resize_lines", "search_replace"),
-    # D640: as in the other apps, the words and the paragraph styles; ``suggest`` for what it can only remark on. D681:
-    # a model quotes words instead (``replace_words``, ``suggest_words``) and adds paragraphs; ``replace_text`` and
-    # ``suggest`` (offsets) are the stand-in's and never described to a model (``NOT_FOR_A_MODEL``).
+    # D640: as in the other apps, the words and the paragraph styles; ``propose`` for what it can only remark on. D681:
+    # a model quotes words instead (``replace_words``, ``propose_words``) and adds paragraphs; ``replace_text`` and
+    # ``propose`` (offsets) are the stand-in's and never described to a model (``NOT_FOR_A_MODEL``).
     # E9.32: tables, by the ids of their rows and columns; a change of a box is ``replace_words`` with the box's id.
     "composes": (
-        "suggest",
+        "propose",
         "replace_text",
         "set_style",
-        "suggest_words",
+        "propose_words",
         "replace_words",
         "add_paragraphs",
         *TABLE_METHODS,
@@ -85,11 +85,11 @@ MODEL_METHODS = {
         "remove_object",
     ),
 }
-# What it may write for a person who chose *suggest* (D262). Composes' suggestions *are* its suggest mode; computes and
+# What it may write for a person who chose *propose* (D262). Composes' proposals *are* its propose mode; computes and
 # creates have no way to propose yet (E7.8), so there it may write nothing until a person switches to *act*.
-SUGGEST_METHODS = {"computes": (), "composes": ("suggest", "suggest_words"), "creates": ()}
+PROPOSE_METHODS = {"computes": (), "composes": ("propose", "propose_words"), "creates": ()}
 # Methods of the allow-list a model is not told about: they take character offsets, which a model cannot count (D681).
-NOT_FOR_A_MODEL = {"composes": ("suggest", "replace_text")}
+NOT_FOR_A_MODEL = {"composes": ("propose", "replace_text")}
 # The apps whose documents the model can be shown and its changes reported on (E7.5): without a lens there is no
 # model-driven AI for an app, and its stand-in (if it has one) answers instead.
 _LENSES: dict[str, Lens] = {"computes": WorkbookLens(), "composes": DocumentLens(), "creates": SlideLens()}
@@ -120,8 +120,8 @@ def stand_in_ai_for(model_cls: type[DocumentModel]) -> Callable[[], Ai] | None:
         return None
     engine = engine_class()
     allowed = MODEL_METHODS.get(model_cls.app, ())
-    proposes = SUGGEST_METHODS.get(model_cls.app, ())
-    return lambda: Ai(engine, allowed_methods=allowed, suggest_methods=proposes)
+    proposes = PROPOSE_METHODS.get(model_cls.app, ())
+    return lambda: Ai(engine, allowed_methods=allowed, propose_methods=proposes)
 
 
 def _model_parts(model_cls: type[DocumentModel], budget: Budget | None) -> tuple[ModelParts, tuple[str, ...]] | None:
@@ -154,12 +154,12 @@ def model_ai_for(
     if found is None:
         return None
     parts, names = found
-    proposes = SUGGEST_METHODS.get(model_cls.app, ())
+    proposes = PROPOSE_METHODS.get(model_cls.app, ())
     return lambda: Ai(
         ModelEngine(runner, parts.tools, parts.lens, budget=parts.budget, guidance=parts.guidance),
         max_waiting=max_waiting,
         allowed_methods=names,
-        suggest_methods=proposes,
+        propose_methods=proposes,
     )
 
 
@@ -176,12 +176,12 @@ def routed_ai_for(
     if engine_class is None and found is None:
         return None
     parts, names = found if found is not None else (None, MODEL_METHODS.get(model_cls.app, ()))
-    proposes = SUGGEST_METHODS.get(model_cls.app, ())
+    proposes = PROPOSE_METHODS.get(model_cls.app, ())
     return lambda: Ai(
         AiRouter(desk, engine_class() if engine_class else None, parts),
         max_waiting=max_waiting,
         allowed_methods=names,
-        suggest_methods=proposes,
+        propose_methods=proposes,
     )
 
 

@@ -66,7 +66,7 @@ INSTALL_OPENVINO = ("sync", "--locked", "--inexact", "--package", "claudia-serve
 # What a person does in the browser, per app.
 WHAT_TO_DO = {
     "computes": "tables: sheets, cells, formulas",
-    "composes": "text: paragraphs, styles, suggestions",
+    "composes": "text: paragraphs, styles, proposals",
     "creates": "presentations: slides, text boxes, shapes",
 }
 

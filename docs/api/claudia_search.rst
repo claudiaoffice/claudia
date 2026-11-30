@@ -64,3 +64,12 @@ Planning a replacement
 .. autoclass:: claudia_search.Skip
    :members:
 .. autodata:: claudia_search.Refusal
+
+Further names
+-------------
+
+The rest of what ``claudia_search.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_search.engine``
+
+.. autofunction:: claudia_search.apply_edits

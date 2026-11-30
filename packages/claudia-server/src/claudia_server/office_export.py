@@ -75,7 +75,7 @@ def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
 def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
     """When a document was made and last changed, and by whom, from the log of the line ``branch`` (the active one
     when none): the first entry made it, the last changed it (D411). An empty log knows neither. The text app's
-    ``export_info`` also dates its suggestions; the others have nothing else to date."""
+    ``export_info`` also dates its proposals; the others have nothing else to date."""
     path = log.path(log.head(branch if branch is not None else log.active))
     if not path:
         return DocumentInfo()

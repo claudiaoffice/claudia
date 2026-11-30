@@ -43,7 +43,7 @@ class Guidance:
 
     def skills_for(self, offered: Collection[str]) -> str:
         """The skills whose requests are all in ``offered``, in the order of the file, under one heading; empty when
-        there is none. A request that is not offered to this asker (a viewer, a person who chose *suggest*) takes its
+        there is none. A request that is not offered to this asker (a viewer, a person who chose *propose*) takes its
         skill away: telling a model how to use it only invites a refused request."""
         usable = [skill for skill in self.skills if set(skill.uses) <= set(offered)]
         if not usable:

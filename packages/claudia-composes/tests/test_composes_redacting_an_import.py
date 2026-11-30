@@ -48,15 +48,15 @@ def test_a_part_the_text_does_not_have_is_named():
     assert "b9" in str(caught.value)
 
 
-def test_a_suggestion_on_a_blanked_paragraph_loses_its_words_and_its_reason():
-    from claudia_composes.model import Suggestion
+def test_a_proposal_on_a_blanked_paragraph_loses_its_words_and_its_reason():
+    from claudia_composes.model import Proposal
     from claudia_composes.region import TextRange
 
     model = TextModel.empty()
     model.paragraphs = [model.paragraphs[0].with_text("Our pin is 4711", model.paragraphs[0].runs)]
-    model.suggestions["s1"] = Suggestion("s1", "ben", TextRange("b1", 11, 15), "4711", "0815", "the new one")
-    model.suggestions["s2"] = Suggestion("s2", "ben", TextRange("b1", 0, 3), "Our", None, "a remark")
+    model.proposals["s1"] = Proposal("s1", "ben", TextRange("b1", 11, 15), "4711", "0815", "the new one")
+    model.proposals["s2"] = Proposal("s2", "ben", TextRange("b1", 0, 3), "Our", None, "a remark")
     model.blank(None)
-    first, second = model.suggestions["s1"], model.suggestions["s2"]
+    first, second = model.proposals["s1"], model.proposals["s2"]
     assert (first.original, first.replacement, first.reason) == (FILLER * 4, FILLER * 4, "")
     assert (second.original, second.replacement) == (FILLER * 3, None)

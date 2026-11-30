@@ -14,6 +14,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
   `keep_server` (D1053, D1055).
 
+### Changed
+- **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
+  `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
+  `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or
+  `"propose"`. In the code: `restore.Proposal` is `RestoreProposal`, `ai_mode.SUGGEST` is `PROPOSE`,
+  `apps.SUGGEST_METHODS` is `PROPOSE_METHODS`, `Ai(suggest_methods=)` is `Ai(propose_methods=)`. The stand-in still
+  reviews when asked with "suggest", and now with "propose" too.
+
 ## [0.47.0] - 2026-11-28
 
 ### Changed

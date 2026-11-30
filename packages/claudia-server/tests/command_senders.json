@@ -1,8 +1,8 @@
 {
- "composes.AcceptSuggestion": "person",
+ "composes.AcceptProposal": "person",
  "composes.JoinParagraphs": "person",
- "composes.ProposeSuggestion": "person",
- "composes.ResolveSuggestion": "person",
+ "composes.Propose": "person",
+ "composes.ResolveProposal": "person",
  "composes.SetLanguage": "person",
  "composes.SetObjectWrap": "person",
  "composes.SetPageSetup": "person",

@@ -16,7 +16,7 @@ from claudia_odf_io import NOT_WRITTEN, Loss
 
 #: A converter that writes the words and nothing else: every other facet that changes is a loss (the converters of
 #: today write all the facets of a text but its floating objects, so these tests stand one in for the others).
-TEXT_ONLY = frozenset({"paragraphs", "suggestions"})
+TEXT_ONLY = frozenset({"paragraphs", "proposals"})
 
 
 def a_text(**changes) -> TextModel:
