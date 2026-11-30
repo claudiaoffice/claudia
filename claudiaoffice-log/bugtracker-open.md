@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (91)
+### Open (92)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -58,6 +58,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
+| UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
 | CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
 | CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
@@ -198,6 +199,15 @@ to the middle of the panel; in computes and creates they are at the top. Undo/re
 History filter row (All / Conversation / Changes) is not built yet. **Fix.** Tabs always at the top; composes'
 suggestions become a section inside "History & Chat" (or a third tab only in composes, by decision); undo/redo in the
 same place in all three bars, mock-up first (`notes/mockups/`).
+
+### UX-101 · While I edit a text box, its words are drawn smaller and paler · P2 · size 2 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium): a text box shows "Turned text box words"
+in its paragraph style (12 pt in composes, the slide's scaled size in creates); a double press opens the editor in
+place, and the same words are drawn at about half the size in creates and smaller in composes, in a grey; Enter
+shows them at their size again. The same upright and turned, so not about turning. **Read:** the editor is
+`ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
+paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
+and of a shape have the same size, face and colour while they are edited as when they are shown.
 
 ## Process and code
 
