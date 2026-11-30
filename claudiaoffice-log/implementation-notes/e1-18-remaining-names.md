@@ -179,6 +179,7 @@ screenshot's file name. The guard of the phrases needs no list of allowed uses (
 kept uses of §6 says "suggestion" or one of the phrases, and a test shows it. Not changed: the bottom bar's plural
 by `=== 1` (coding standards: "use … plural forms"; older than this slice, reported as a bug below), the one-letter `(s) =>` of the proposal filters.
 
-**Seen and not changed:** the web's base session has `state.proposal` (the one open restore proposal) and the text
-session now has `state.proposals` (composes' proposals): two notions one letter apart. Renaming the first to
-`restoreProposal` would say what it is; asked of the owner.
+**After the merge (2026-11-30):** the web's base session had `state.proposal` (the one open restore proposal) next
+to the text session's `state.proposals`; the owner chose `state.restoreProposal` (D1440, test first: the session test's
+four expectations, red at the first commit). The welcome's wire key `proposal` is unchanged. The plural found in the
+review is CODE-114, logged by the owner's choice; it is wider than the bottom bar (about 35 places, size 2).
