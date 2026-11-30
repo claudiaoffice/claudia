@@ -359,6 +359,21 @@ for every parameter) are `slides`, `slide`, `shapes`, `images`, `styles`, `add_s
 `move_object`, `resize_object`, `set_text`, `set_snap` and `remove_object`, plus the core ones. A selection is the
 region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `lock`.
 
+* **Speaker notes and planned times (D342, D343).** `set_slide_notes` (`slide`, `notes`: Markdown, `""` clears) and
+  `set_slide_time` (`slide`, `seconds`: a whole number from 1 to 86400, `null` clears). `slides` answers each slide's
+  `seconds` and `has_notes`; `slide` answers its `notes` and `seconds`. The state events are `slide_notes` and
+  `slide_time`.
+* **Printing (D917).** `print_setup` answers `{layout, page}`, and `set_print_setup` takes the same (`setup`); `layout`
+  is `slides` or one of `handouts-2`, `-3`, `-4`, `-6`, `-9`. The language is the kernel's `language` and
+  `set_language`, as in a text. The state event is `print_setup`.
+* **Agenda (E9.31).** `insert_agenda` (`slide`) puts a text box on a slide whose words are the titles of all slides
+  with their numbers, derived, so it follows every new, retitled or moved slide. Its options are those of
+  `set_contents`; `contents` answers every agenda of the document.
+* **Lists, numbering and references in text boxes (E9.21, E9.22), the same as in a text.** `lists`, `make_list`,
+  `indent_item`, `continue_list` and `list_start` for the lists; `new_scheme`, `change_scheme`, `reset_scheme` and
+  `remove_scheme` for the numbering schemes; `number_headings` for numbered slide titles; `reference_targets`,
+  `insert_reference`, `fields` and `set_field` for references; `set_contents` for an agenda's options.
+
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an
 object is its own step in the document's history, independent of moving, resizing or editing it.
