@@ -204,7 +204,7 @@ fonts-imported-with-the-document (the last tagged `@io:` with the slice j test).
 * The Replace… list comes from `GET /api/fonts` (fonts that may go anywhere, and This-server fonts for the server's
   own people) plus the document's kept fonts; "same widths" is said only of a stand-in's own family.
 * History lines are English, like every other history summary.
-* The E2E world: the report is imported from a generated .docx; the importer drops the file's own styles (CODE-129
+* The E2E world: the report is imported from a generated .docx; the importer drops the file's own styles (CODE-138
   in the bug tracker), so the step adds the Footer style through the document's connection; Liberation Serif is made
   *another version* by an administrator adding a newer file after the import.
 
@@ -400,8 +400,8 @@ refused, needs a sign-in, kept on disk, cleared), `server-name.test.ts` (the not
 nobody named is "this server" in the history, and Server settings asks to name it" (@extended); the @core history
 scenario now names the server "Studio server" in its Background through the settings route and checks the literal line.
 
-**Bugs logged:** CODE-129 (docx import drops the file's own paragraph styles, so their fonts never reach Fonts…; the
-reference "CODE-111" in slice i's assumptions was a proposed id and now says CODE-129) and CODE-130 (slice k's
+**Bugs logged:** CODE-138 (docx import drops the file's own paragraph styles, so their fonts never reach Fonts…; the
+reference "CODE-111" in slice i's assumptions was a proposed id and now says CODE-138) and CODE-139 (slice k's
 technical debt above: the catalogue reload of Add to server… on the request path).
 
 **Assumptions** (listed for the owner):
@@ -442,3 +442,8 @@ technical debt above: the catalogue reload of Add to server… on the request pa
 * The desktop shells' own entries keep D1623's words: her own server is "Private on this computer", and the computer's
   shared service "Shared on this computer" (unless a person renamed it), even once that server has a name of its own.
 * The note in Server settings starts in lower case, as the shared string does in Fonts… and Add font….
+
+**The bug ids of 2026-11-30 are CODE-138 and CODE-139** (merge of `backlog`, 2026-12-01): the rotation work had logged
+its own CODE-129 to CODE-134 meanwhile, so this branch's CODE-129 (docx import drops the file's own paragraph styles)
+is CODE-138 and its CODE-130 (the catalogue reload of Add to server…) is CODE-139; commit `8160acf`'s message still
+says the old ids.
