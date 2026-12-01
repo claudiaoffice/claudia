@@ -14,11 +14,12 @@ superseded-by: []
 **Settled by the owner on 2026-12-01 (grilling Q21, Q25, Q26).** The owner asked for a way to delete fonts from the
 server for real. *Remove collection…* already deletes the collection's folder; from now on it also deletes the WOFF2
 copies the server made of its files for browsers, which until now stayed in the server's cache for ever (a cached
-copy is deleted only if no other font collection still has a file with the same hash). This holds for every removal,
+copy is deleted only if no other font collection still has a file with the same hash; an assumption of the
+board's round, to be confirmed by the owner). This holds for every removal,
 not only for got fonts.
 
 The confirmation states in words what is deleted from the disk (the font files and their copies for browsers) and
-which documents open now will show a stand-in or a missing font; the safe button has the focus (as board
+how many documents open now ask for its fonts and will show a stand-in or a missing font instead (a count, never their titles: the settings page does not tell which documents are on the server, D1804); the safe button has the focus (as board
 `fonts-8-manage-files` for one file). What browsers already loaded stays in their own caches; the server cannot reach
 it.
 
