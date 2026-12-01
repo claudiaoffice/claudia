@@ -1,0 +1,125 @@
+<svg viewBox="0 0 1640 960" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect x="0" y="0" width="1640" height="960" rx="0" fill="#f3f1ea"/>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — fonts inside the document: where each piece goes (E3.13 g–k), proposed 2026-11-30</text>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">iris = new · teal = changed · grey = kept as it is. Boxes are packages; each line is a class, function or file.</text>
+<rect x="40" y="96" width="360" height="258" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="56" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-core (the kernel)</text>
+<rect x="54" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontPins: family → files by hash and axes</text>
+<rect x="54" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontStatus: the five statuses of the dialog</text>
+<rect x="54" y="184" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">KeepPolicy: limits (8 MB, 24 MB), may a font be kept</text>
+<rect x="54" y="208" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">StyleBook.font_usage(): family → styles that set or inherit it</text>
+<rect x="54" y="232" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">commands: ReplaceFont · UseThisVersion · KeepFonts</text>
+<rect x="54" y="256" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="70" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">style commands pin a family they newly ask for</text>
+<rect x="54" y="280" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="70" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontRequirement + manifest check: compare by hash</text>
+<rect x="54" y="304" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="70" y="318" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">DefineAsset (images stay assets; fonts are not)</text>
+<text x="56" y="344" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Pins are small state in the history; file bytes never are.</text>
+<rect x="40" y="410" width="360" height="140" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="56" y="438" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-fonts (the catalogue)</text>
+<rect x="54" y="450" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="464" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">embedding_rights(bytes): the fsType answer</text>
+<rect x="54" y="474" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="488" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Catalogue.with_kept(files): this document's overlay</text>
+<rect x="54" y="498" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="70" y="512" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Resolution → FontStatus (closeness stays)</text>
+<rect x="54" y="522" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="70" y="536" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Catalogue.resolve, may_go, collections (D1041)</text>
+<rect x="440" y="96" width="360" height="186" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="456" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-document-file (the sealed file)</text>
+<rect x="454" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="470" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">font parts content/fonts/&lt;sha256&gt;, content key</text>
+<rect x="454" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="470" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">reader limits for them (count, size, ratio)</text>
+<rect x="454" y="184" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="470" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">export_file: drop fonts no style asks for</text>
+<rect x="454" y="208" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="470" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">…with history: keep fonts of named checkpoints</text>
+<rect x="454" y="232" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="470" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">history and chat parts, key slots, roles</text>
+<text x="456" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Viewers hold the content key, so they get kept fonts.</text>
+<rect x="440" y="316" width="360" height="188" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="456" y="344" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">importers and exporters</text>
+<rect x="454" y="356" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="470" y="370" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">claudia-odf-io: embedded fonts (Fonts/, svg:font-face-uri)</text>
+<rect x="454" y="380" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="470" y="394" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">claudia-opc-io: docx word/fonts/*.odttf, un-obfuscated</text>
+<rect x="454" y="404" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="470" y="418" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">odt / odp / ods importers: keep what the file carries</text>
+<rect x="454" y="428" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="470" y="442" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">docx importer likewise; xlsx and pptx unchanged</text>
+<rect x="454" y="452" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="470" y="466" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">odt / odp / ods / docx exporters: embed kept fonts</text>
+<rect x="454" y="476" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="470" y="490" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">stand-ins are never written (CODE-42)</text>
+<rect x="840" y="96" width="360" height="234" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="856" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server</text>
+<rect x="854" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="870" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">method fonts_in_document: rows, statuses, sentence data</text>
+<rect x="854" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="870" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">method font_file(sha256): pinned hashes, to people in</text>
+<rect x="854" y="184" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="870" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">method add_kept_font · replace_font · keep_fonts</text>
+<rect x="854" y="208" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="870" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">move to server: reuses admin_fonts check and add</text>
+<rect x="854" y="232" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="870" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">font_report → the notice's data only</text>
+<rect x="854" y="256" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="870" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">/api/fonts routes: fonts that may go anywhere</text>
+<rect x="854" y="280" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="870" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">admin sign-in and sessions (D151, D153)</text>
+<text x="856" y="320" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">No new public route: This-server fonts never leave through one.</text>
+<rect x="840" y="392" width="360" height="92" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="856" y="420" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">layout/ (TypeScript library)</text>
+<rect x="854" y="432" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="870" y="446" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontSet.add(bytes, hash): the document's own files</text>
+<rect x="854" y="456" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="870" y="470" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">resolve, closeness, print, PDF</text>
+<rect x="1240" y="96" width="360" height="236" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1256" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">web/app (all three apps, all desktop windows)</text>
+<rect x="1254" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="1270" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontsDialog.vue · FontRow · UsedByList</text>
+<rect x="1254" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="1270" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">AddFontDialog.vue · ReplaceFontDialog.vue</text>
+<rect x="1254" y="184" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="1270" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontNotice.vue (replaces FontReportBanner)</text>
+<rect x="1254" y="208" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="1270" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">lib/fonts-in-document.ts: statuses, the one sentence</text>
+<rect x="1254" y="232" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="1270" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">lib/document-fonts.ts: load into FontFace, 1 s wait</text>
+<rect x="1254" y="256" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">AddFontsDialog: split the check from the destination</text>
+<rect x="1254" y="280" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">admin sign-in prompt, usable inside a dialog</text>
+<rect x="1254" y="304" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="318" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Workspace · TextWorkspace · SlideWorkspace: format.fonts</text>
+<rect x="1240" y="440" width="360" height="164" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1256" y="468" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">menus and clients</text>
+<rect x="1254" y="480" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="494" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">claudia_menus manifest: format.fonts, Ctrl+Shift+F</text>
+<rect x="1254" y="504" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="518" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">claudia-menus.xlsx: the entry and its Fits-when</text>
+<rect x="1254" y="528" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="542" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">generated: menus.generated.ts, Neutralino menu.*.json</text>
+<rect x="1254" y="552" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="1270" y="566" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GTK menu XML and the .po catalogue</text>
+<rect x="1254" y="576" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="1270" y="590" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">shell contract v1: format.fonts is a page action</text>
+<rect x="40" y="700" width="1560" height="230" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="732" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="#1f1a33" text-anchor="start">How a font reaches the screen, and how it leaves</text>
+<text x="62" y="760" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#5b4bc4" text-anchor="start">Opening</text>
+<text x="220" y="760" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The server resolves each pinned family against its catalogue and the document's kept files; the page asks font_file(sha256) for the files it needs, over the document's own connection, loads them as FontFace, waits at most 1 s, then</text>
+<text x="220" y="777" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">draws and swaps once.</text>
+<text x="62" y="804" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#5b4bc4" text-anchor="start">Pinning</text>
+<text x="220" y="804" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A style command that asks for a new family pins that family's files in the same command. Nothing else touches the file bytes: AddKeptFont stores them as a font part; the history carries the hash.</text>
+<text x="62" y="831" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#5b4bc4" text-anchor="start">Where it lives</text>
+<text x="220" y="831" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">KeepPolicy decides: an Anywhere font may be kept, a This-server font never, an added font if its fsType allows, never beyond 8 MB a file or 24 MB a document. The checkbox and a missing font ask it.</text>
+<text x="62" y="858" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#5b4bc4" text-anchor="start">Leaving</text>
+<text x="220" y="858" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A download or an export asks the document file for a copy: fonts no style asks for are left out, with history the fonts of named checkpoints stay. Office exports embed kept fonts where the embedding bits allow.</text>
+</svg>

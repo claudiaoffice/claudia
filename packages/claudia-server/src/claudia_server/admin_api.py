@@ -84,6 +84,8 @@ class AiRefused(ValueError):
 
 
 APPROVAL_SENTENCE = msg("Document content is sent to Anthropic when someone asks @ai.")
+MAX_SERVER_NAME = 80
+"""The longest name a server may be given (D1060): it goes into history lines and onto the settings pages."""
 TEST_QUESTION = [{"role": "user", "content": "Answer with the single word: ok."}]
 
 
@@ -289,13 +291,15 @@ def _identity_routes(
 
         ``administrator`` is the earliest-added administrator's name, or ``null`` if there is none yet — a hint a
         client can turn into a friendly label ("<name>'s server") before anyone has signed in to this server in
-        this browser; it carries no authority and nothing here requires a session."""
+        this browser; it carries no authority and nothing here requires a session. ``name`` is the server's own name
+        (D1060), or ``null`` while nobody named it: the label the pages prefer to the administrator's (D168)."""
         needs = needs_administrator(context.exposed, len(context.admins))
         first = context.admins.list_admins()
         return {
             "needs_administrator": needs,
             "exposed": context.exposed,
             "administrator": first[0].name if first else None,
+            "name": context.settings.name,
             "setup_code": not first and context.setup_code is not None,
         }
 
@@ -444,6 +448,25 @@ def _ai_state(context: AdminContext) -> dict:
             "when": failure.when,
         }
     return {"answering": desk.answering_now().to_data(), "last_error": last_error}
+
+
+def _name_route(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+    """The server's own name (D1060)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.put("/settings/name")
+    async def set_name(admin: Signedin, body: JsonBody):
+        """The server's own name (D1060), one line of at most ``MAX_SERVER_NAME`` characters; a blank one takes it
+        away, and a document's history says "this server" again."""
+        value = body.get("name")
+        if not isinstance(value, str) or len(value.strip()) > MAX_SERVER_NAME or not value.strip().isprintable():
+            raise HTTPException(
+                400, msg("the name must be one line of at most {limit} characters", limit=MAX_SERVER_NAME)
+            )
+        context.settings.name = value.strip() or None
+        context.settings.note_changed("name", admin)
+        save_settings(context.state_dir, context.settings)
+        return settings_view(context)
 
 
 def _settings_routes(
@@ -617,6 +640,7 @@ def admin_router(
     _identity_routes(router, context, require_admin, throttle, address_of)
     _admin_routes(router, context, require_admin)
     _settings_routes(router, suite, set_access_secret, context, require_admin)
+    _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     if context.fonts is not None:
         font_admin_routes(router, context.fonts, require_admin, lambda: context.settings.access_secret is not None)

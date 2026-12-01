@@ -44,6 +44,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Style ▸ Apply… | Ctrl+Alt+A |  |
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
+| Format | Style ▸ Fonts… | Ctrl+Shift+F |  |
 | Format | List ▸ Bulleted List | Ctrl+Shift+8 |  |
 | Format | List ▸ Numbered List | Ctrl+Shift+7 |  |
 | Format | List ▸ Continue Previous List | Ctrl+Shift+Alt+P |  |
@@ -111,6 +112,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ Clear | Ctrl+Shift+Alt+K |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
+| Format | Style ▸ Fonts… | Ctrl+Shift+F |  |
 | Format | List ▸ Bulleted List | Ctrl+Shift+8 |  |
 | Format | List ▸ Numbered List | Ctrl+Shift+7 |  |
 | Format | List ▸ Continue Previous List | Ctrl+Shift+Alt+P |  |
@@ -182,6 +184,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Style ▸ Apply… | Ctrl+Alt+A |  |
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
+| Format | Style ▸ Fonts… | Ctrl+Shift+F |  |
 | Format | List ▸ Bulleted List | Ctrl+Shift+8 |  |
 | Format | List ▸ Numbered List | Ctrl+Shift+7 |  |
 | Format | List ▸ Continue Previous List | Ctrl+Shift+Alt+P |  |

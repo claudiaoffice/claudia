@@ -150,6 +150,16 @@ written as a plain zip that Claudia reads back (D1270, D1272).
 .. autoclass:: claudia_document_file.ExportFile
 .. autoexception:: claudia_document_file.ExportRefused
 
+Kept fonts
+----------
+
+The font files a document keeps itself (E3.13, D1043): beside the history in the document file, so a download can
+leave out the fonts nobody asks for any more.
+
+.. autofunction:: claudia_document_file.keep_fonts
+.. autofunction:: claudia_document_file.read_fonts
+.. autofunction:: claudia_document_file.drop_fonts
+
 Further names
 -------------
 

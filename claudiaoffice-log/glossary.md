@@ -305,6 +305,22 @@ _avoid_: colour role, swatch
 A named set of styles together with the palette they refer to, which can exist without a document.
 _avoid_: skin, look
 
+**Stand-in font**
+The font a document is shown in while the font it asks for is not here. The document keeps asking for its own font; the stand-in is temporary and is never written into the document or into an export. A stand-in with the same letter widths keeps the line breaks, but not the look.
+_avoid_: substitute, replacement, fallback
+
+**Missing font**
+A font a document asks for that is not here and for which no stand-in with the same letter widths exists. It is shown in a stand-in anyway, so lines and pages may break differently from how the document was written.
+_avoid_: unavailable font
+
+**As written**
+The state of a font the document asks for when the very font file it was written with is here.
+_avoid_: installed, available
+
+**Kept font**
+A font file stored inside the document, so that it is shown the same on any server. A font that may only stay on one server is never kept.
+_avoid_: embedded font (that is what an office file does when it is written), bundled font
+
 **Template**
 A named combination of layouts and a theme, made for a purpose; a new presentation starts as a copy of it and keeps no link to it.
 _avoid_: master, POTX, design

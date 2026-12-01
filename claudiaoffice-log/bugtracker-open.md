@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (104)
+### Open (113)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -44,6 +44,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **new, open** (read) | 2026-11-30 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
@@ -59,7 +60,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (reported; not yet reproduced; size 2) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (measured in Chromium; size 2; open points decided 2026-12-01) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -70,6 +71,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
+| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -120,7 +123,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
-| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
+| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1); since 2026-12-01 eleven more (E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3, E9.32) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
 | CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **new, open** (measured) | 2026-11-30 |  |
 | CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **new, open** (read) | 2026-11-30 |  |
@@ -135,8 +138,14 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
 | CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **new, open** (read; to be fixed on `e10-1-order-and-groups`) | 2026-12-01 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
+| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
+| UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
+| PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
+| CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
+| CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
+| UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -151,11 +160,21 @@ An administrator is trusted, but with SEC-12 that is anyone, and even without it
 "run this binary on every formula". **Fix.** Accept the setting only after the program answers `--version` with an
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
 
+### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · open
+**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
+"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
+Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
+(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
+`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
+updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
+the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
+
 ## Performance
 
 ### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`).** `claudia_container/journal.py` `append` does `flush()` then `os.fsync()`
-synchronously (lines 210–211); `filestore.py` `_write` does the same for the plain store. The call path is
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
 `_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
 keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
 **Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
@@ -224,7 +243,7 @@ and of a shape have the same size, face and colour while they are edited as when
 ## Process and code
 
 ### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · open
-**Reported** by the owner 2026-12-01 (not yet reproduced or read in code; to be measured first). **Seen:** when a
+**Reported** by the owner 2026-12-01. **Seen:** when a
 container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
 put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
 **Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
@@ -241,7 +260,22 @@ paragraph**; (3) a text is **not required to end with an empty paragraph**: none
 added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
 caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
 
-**Open points to decide** (proposed defaults, the owner vetoes): (a) *Same paragraph* means the words that follow an
+**Measured** 2026-12-01 in Chromium (a throw-away probe against the real server and web app; Firefox not run):
+- *Container, text box, shape* (they float, *above and below* by default, D1061): in an **empty last paragraph** the
+  paragraph's only line, a `<br>`, fits beside the full-width float (it sits at the float's right edge, 0 px wide),
+  and the caret is put before the float, so the caret is drawn at the top-left corner of the object, under it. The
+  float hangs out of the text (the text ends at its paragraph, about 100 px above the bottom of a container), so a
+  click below the object lands outside the text and does nothing, and a click on the paragraph hits the object. Ctrl+End
+  and typing work blind: the words appear below the object. In a **paragraph with words**, the object is drawn at the
+  top of the line it hangs from and that line's words go below it; Ctrl+End and typing there work.
+- *Table of contents*: at the end of the text there is no way past it. Ctrl+End and the arrow keys stop in its title
+  ("Contents"), the typed words land there, and a click below it does nothing.
+- *Table*: Ctrl+End passes it (D1331), as specified.
+- *Picture*: not measured (the probe's file chooser did not open); it is drawn by the same object layer as the text box.
+
+**Decided** by the owner 2026-12-01: open points (a) to (d) below, as proposed.
+
+**Open points** (proposed defaults, accepted by the owner 2026-12-01): (a) *Same paragraph* means the words that follow an
 object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
 very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
 character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
@@ -306,6 +340,9 @@ the eight stories the test of its key risk carries the `must not break` mark (or
 **Stopgap 2026-11-29** (to get `main`'s CI green after E3.12): the eight are listed in `NOT_MARKED_YET`, in a block of their
 own. The rule is not met for them until the owner names the test of each key risk and the mark goes on; then the
 block goes.
+**Update 2026-12-01** (measured on branch `e10-1-order-and-groups` after merging `main`): eleven more stories are `done`
+since the Taiga sync and have no mark either: E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3 and
+E9.32. They are not in `NOT_MARKED_YET`, so the test is red again for every branch. Same acceptance.
 
 ### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
 **Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
@@ -495,6 +532,67 @@ not about an object. **Acceptance:** those notes get a sentence of their own, tr
 is expected; the rerun passed, and the script types its own document. A flaky test is a size-2 bug (coding
 standards). **Acceptance:** the script waits for what it checks instead of for time, and passes when two runs share the
 machine.
+
+### UX-105 · Every notice goes away after 6 seconds, also "Your last edit was not saved" · P3 · size 3 · open
+**Read** 2026-12-01 while building PERF-02 (`web/app/lib/base-session.ts`, the notice of close code 4507): every notice of
+the web app, and so of both desktop shells, is taken away after 6 seconds, the new warning that an edit was not saved
+too. It is announced through the live region, but a person who looks away loses it. BITV 2.2.1 (timing adjustable): a
+warning about lost work stays until it is dismissed. **Acceptance:** a warning stays until the person closes it (button
+and Escape); an information notice may still go; a vitest test and the `not-saved.feature` scenario check it.
+
+### PROC-76 · The e2e notice recorder misses a notice that replaces one still on screen · P3 · size 3 · open
+**Measured** 2026-12-01 while building PERF-02: `tests/e2e` records a notice when the `.toast` element appears; a second
+notice that replaces the first one in the same element is never recorded. So the step "I am told …" of
+`not-saved.feature` accepts the server's refusal *or* the 4507 notice, and only a vitest test checks the notice itself.
+**Acceptance:** the recorder records every text the element shows; the step then asks for the notice.
+
+### CODE-140 · The plain store writes again after it was let go · P3 · size 3 · open
+**Read** 2026-12-01 while building PERF-02 (`claudia_server/filestore.py`, `JournalStore`): `close()` closes the journal,
+but the next write opens it again, so a `Document` still held somewhere after `FileProvider.release` writes to the file
+behind the provider's back (before PERF-02 too). The sealed store refuses instead. **Acceptance:** a write after `close`
+is refused as in the sealed store; a test through `FileProvider`. A shared base for both stores (the review's A11,
+`notes` of PERF-02) belongs here if it stays simple.
+
+### CODE-141 · `Hub.stop` lets the documents go before it stops the worker pool · P3 · size 3 · open
+**Read** 2026-12-01 in the review of PERF-02 (`claudia_server/hub.py`, `Hub.stop`): the documents are released (packed,
+their journals closed) before `workers.stop()`, so a heavy formula result that finishes during the stop is committed to
+a closed store; the write fails, nothing was acknowledged, and the result is recalculated after the restart (before
+PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
+test with a heavy job that ends during the stop.
+
+### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
+
+### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,
+`RestackObject.summary`): the entry reads "Brought an object to the front: 3 → 1 of 3". D1741 asks for an entry that
+names the object, "Bring to front: Back, 3 → 1 of 3". A summary is made from the command alone; to name the object, the
+command has to carry the name it had then, and a redaction has to take that name out again. The owner kept the wording
+for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
+(summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
+redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -1038,6 +1136,18 @@ live model to the xlsx and ods patches, which both call `current.calc.recalculat
 recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
 translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
 person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
+
+### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
+**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
+only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
+`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
+`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
+other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
+is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
+in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
+**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
+to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
+and the answer must be checked against the revision before it is handed out.
 
 ## Found in batch 5 of the bug eater (2026-11-26)
 

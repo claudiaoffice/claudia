@@ -39,7 +39,7 @@ import re
 import threading
 import time
 import unicodedata
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,12 +66,14 @@ from claudia_document_file import (
     forget_original,
     format_recovery_key,
     journal_path,
+    keep_fonts,
     leave_document,
     new_recovery_key,
     pack_journal,
     parse_recovery_key,
     read_audit,
     read_consent,
+    read_fonts,
     read_manifest,
     read_original,
     read_people,
@@ -151,8 +153,18 @@ class SealedStore(JournalStore):
         self.unpacked = 0
 
     def _write(self, kind: str, data) -> None:
-        self.writer.append(Part.CHAT if kind == "chat" else Part.HISTORY, record_bytes(kind, data))
+        part = Part.CHAT if kind == "chat" else Part.HISTORY
+        self.queue.submit(self.writer.seal_record(part, record_bytes(kind, data)))  # sealed here: keys stay (D2011)
         self.unpacked += 1
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """As ``JournalSink.write_synced``, with the writer of the journal as it is now (a barrier may have swapped
+        it)."""
+        self.writer.write_synced(frames)
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        self.writer.drop_unsynced()
 
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite`` (D725, SEC-05): the blocks of the file are sealed anew from the redacted log and
@@ -161,6 +173,7 @@ class SealedStore(JournalStore):
         """
         history = [record_bytes(kind, data) for kind, data in history_items(log)]
         chat_payloads = [record_bytes(kind, data) for kind, data in chat_items(chat)]
+        self.drain()  # nothing queued may land in the journal written anew
         try:
             self.writer = rewrite_journal(self.path, self.keys, self.writer, history=history, chat=chat_payloads)
         except BaseException:
@@ -190,6 +203,7 @@ class _Held:
     keys: dict[Part, bytes] = field(repr=False)  # secrets: never in a log line or a traceback (SEC-23)
     store: SealedStore
     document: Document | None = None
+    fonts: dict[str, bytes] | None = field(default=None, repr=False)  # the kept fonts, once read (D1044)
 
 
 def _items(payloads: Iterable[bytes], what: str) -> list[tuple[str, object]]:
@@ -422,6 +436,7 @@ class SealedDocuments:
             if target.role is Role.OWNER:
                 raise ValueError("an owner stays: ownership is handed over, not taken away")
             snapshot = _snapshot_of(held)
+            held.store.drain()  # the renewal reads the journal and replaces it
             try:
                 if role is None:
                     done = remove_person(path, held.keys, held.store.writer, target.name, snapshot=snapshot)
@@ -440,6 +455,10 @@ class SealedDocuments:
         return Account(target.name, (role or target.role).value)
 
     def _is_empty(self, doc_id: str, keys: Mapping[Part, bytes]) -> bool:
+        with self._lock:
+            held = self._open.get(doc_id)
+        if held is not None:
+            held.store.drain()  # read what is queued too: never delete what might be somebody's work
         try:
             state = read_state(self._file(doc_id), keys)
         except (DocumentFileError, JournalError, OSError):
@@ -554,18 +573,49 @@ class SealedDocuments:
             set_details(path, unlocked.keys, description, tags)
         return True
 
-    def sealed_copy(self, doc_id: str, name: str, password: str) -> bytes | None:
+    def sealed_copy(
+        self, doc_id: str, name: str, password: str, *, fonts: Collection[str] | None = None, original: bool = True
+    ) -> bytes | None:
         """The document as a sealed file for ``name`` to keep (D110; see ``claudia_document_file.sealed_copy`` for what
         each role gets). An open document is packed first, so the file holds what has been said so far, and has a
-        fresh snapshot for a viewer's copy. ``None`` for a wrong name or password."""
+        fresh snapshot for a viewer's copy. ``fonts`` names the kept fonts the copy carries (``None``: all of them,
+        D1044); without ``original`` it leaves out the kept original (D1059). ``None`` for a wrong name or password."""
         with self._lock:
             held = self._open.get(doc_id)
         if held is not None:
             self._pack(doc_id, held)
         try:
-            return sealed_copy(self._file(doc_id), name, password)
+            return sealed_copy(self._file(doc_id), name, password, fonts=fonts, original=original)
         except (DocumentFileError, OSError) as error:
             raise ValueError(f"the document cannot be copied: {error}") from error
+
+    # -- the fonts a document keeps (D1044) ------------------------------------------------------------------
+    def keep_fonts(self, doc_id: str, files: Iterable[bytes]) -> tuple[str, ...]:
+        """Seal font files into the open document's file and return their hashes. Limits are the caller's."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                raise DocumentSealed(_SEALED)
+            given = list(files)
+            hashes = keep_fonts(self._file(doc_id), held.keys, given)
+            if held.fonts is not None:
+                held.fonts.update(zip(hashes, given, strict=True))
+            return hashes
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts the open document keeps, by hash; none when it is not open. A file whose fonts do not open is
+        logged and keeps none: the document is shown with stand-ins rather than not at all."""
+        with self._lock:
+            held = self._open.get(doc_id)
+            if held is None:
+                return {}
+            if held.fonts is None:
+                try:
+                    held.fonts = read_fonts(self._file(doc_id), held.keys)
+                except DocumentFileError:
+                    log.exception("the kept fonts of %s do not open", doc_id)
+                    held.fonts = {}
+            return dict(held.fonts)
 
     # -- what left the document (D1271) -------------------------------------------------------
     def record_audit(self, doc_id: str, record: AuditRecord) -> None:
@@ -679,7 +729,9 @@ class SealedDocuments:
 
     def _pack(self, doc_id: str, held: _Held) -> None:
         """Fold the journal of an open document into its file and leave a snapshot. A failure is logged and loses
-        nothing (the journal has it all); the next try comes after another ``pack_every`` changes."""
+        nothing (the journal has it all); the next try comes after another ``pack_every`` changes. What is queued for
+        the journal is written first (D2015); if that fails the document is lost (D2013) and nothing is packed."""
+        held.store.drain()
         try:
             held.store.writer = pack_journal(self._file(doc_id), held.keys, held.store.writer, _snapshot_of(held))
         except Exception:
@@ -707,7 +759,7 @@ class SealedDocuments:
         if held is None:
             return
         try:
-            if held.store.unpacked:
+            if held.store.unpacked:  # whatever was queued is counted here; packing writes it first (D2015)
                 self._pack(doc_id, held)
         finally:
             with contextlib.suppress(OSError):

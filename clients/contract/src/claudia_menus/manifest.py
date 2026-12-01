@@ -687,7 +687,8 @@ def _contents(label: str, tooltip: str) -> Action:
 
 
 def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str]) -> Menu:
-    """Style ▸, List ▸ and Palette…, one shape in every app (D300). Computes adds Style ▸ Clear. ``headings`` is what
+    """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
+    anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
     went to Edit, Rotate and Wrap Text to the object's context menu (D1602)."""
     clear = (
@@ -716,6 +717,13 @@ def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[s
                 "List, rename, delete and hide the styles of this document",
                 key="<Primary><Alt><Shift>a",
                 fits=EDITORS,
+            ),
+            _page(
+                "format.fonts",
+                "Fonts…",
+                "The fonts the styles of this document ask for, and whether it looks as it was written",
+                key="<Primary><Shift>f",
+                fits=ANYONE,
             ),
         ),
     )

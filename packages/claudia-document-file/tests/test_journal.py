@@ -237,3 +237,55 @@ def test_a_part_without_a_key_cannot_be_written(path):
     with pytest.raises(ValueError, match="chat"):
         writer.append(Part.CHAT, b"x")
     writer.close()
+
+
+# --- sealed on one thread, written on another (PERF-02, D2011) ------------------------------------------------------
+
+
+def test_records_sealed_first_and_written_later_in_one_batch_read_back_in_order(path, keys):
+    writer = JournalWriter.create(path, DOC, keys)
+    frames = [writer.seal_record(part, payload) for part, payload in ITEMS]
+    assert writer.seq == len(ITEMS), "the numbers are given when a record is sealed"
+    writer.write_synced(frames)
+    writer.close()
+    assert [(r.seq, r.part, r.payload) for r in read_journal(path, DOC, keys)] == [
+        (i + 1, part, payload) for i, (part, payload) in enumerate(ITEMS)
+    ]
+
+
+def test_one_batch_is_one_sync(path, keys, monkeypatch):
+    writer = JournalWriter.create(path, DOC, keys)
+    frames = [writer.seal_record(part, payload) for part, payload in ITEMS]
+    calls = []
+    real = os.fsync
+    monkeypatch.setattr(journal_module.os, "fsync", lambda fd: (calls.append(fd), real(fd))[1])
+    writer.write_synced(frames)
+    assert len(calls) == 1
+    writer.close()
+
+
+def test_a_batch_that_was_not_synced_is_dropped_and_its_numbers_are_used_again(path, keys, monkeypatch):
+    writer = JournalWriter.create(path, DOC, keys)
+    writer.write_synced([writer.seal_record(Part.HISTORY, b"kept")])
+    lost = [writer.seal_record(Part.HISTORY, b"lost"), writer.seal_record(Part.CHAT, b"lost too")]
+    real = os.fsync
+
+    def failing(fd):
+        raise OSError("the disk said no")
+
+    monkeypatch.setattr(journal_module.os, "fsync", failing)
+    with pytest.raises(OSError, match="said no"):
+        writer.write_synced(lost)
+    monkeypatch.setattr(journal_module.os, "fsync", real)
+    writer.drop_unsynced()
+    assert writer.append(Part.HISTORY, b"after") == 2
+    writer.close()
+    assert [(r.seq, r.payload) for r in read_journal(path, DOC, keys)] == [(1, b"kept"), (2, b"after")]
+
+
+def test_append_is_sealing_and_writing_in_a_row(path, keys):
+    writer = JournalWriter.create(path, DOC, keys)
+    writer.append(Part.HISTORY, b"one")
+    end = writer.durable_end
+    assert end == path.stat().st_size
+    writer.close()

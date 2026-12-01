@@ -15,7 +15,8 @@ transform  inches, pixels, transform_of, turned_box, angle_of -- lengths of the 
 lists      list_style, level_style, read_levels -- the levels of a numbering scheme as list styles say them (E9.22)
 boxes      BoxLook, look_of, is_written, held_box, box_element, default_name, graphic_properties -- text boxes, shapes
 in a file: their look, and their OpenDocument elements (D465, D1479)
-fonts      font_faces, font_of -- the font faces of a file and the font a style's text properties name (E3.13)
+fonts      font_faces, font_of, odf_fonts, with_odf_fonts -- the font faces of a file, the font a style's text
+properties name, and the font files a package carries (E3.13)
 """
 
 from ._version import __version__
@@ -37,7 +38,7 @@ from .boxes import (
     outline_element,
     put_words,
 )
-from .fonts import font_faces, font_of
+from .fonts import font_faces, font_of, odf_fonts, with_odf_fonts
 from .language import (
     NO_LANGUAGE,
     default_style_xml,
@@ -128,6 +129,8 @@ __all__ = [
     "detach",
     "font_faces",
     "font_of",
+    "odf_fonts",
+    "with_odf_fonts",
     "description_of",
     "encode_style_name",
     "frames_of",

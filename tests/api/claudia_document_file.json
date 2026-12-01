@@ -50,7 +50,7 @@
   "class": [
    "object"
   ],
-  "init": "(app: 'str', state_schema: 'int', state: 'dict', exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None) -> None",
+  "init": "(app: 'str', state_schema: 'int', state: 'dict', exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None, fonts: 'dict[str, bytes]' = <factory>) -> None",
   "methods": {},
   "properties": []
  },
@@ -98,8 +98,11 @@
    "append": "(self, part: claudia_document_file.slots.Part, payload: bytes) -> int",
    "close": "(self) -> None",
    "create": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], generation: int = 0) -> Self",
+   "drop_unsynced": "(self) -> None",
    "open": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> Self",
-   "replace": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], generation: int) -> Self"
+   "replace": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], generation: int) -> Self",
+   "seal_record": "(self, part: claudia_document_file.slots.Part, payload: bytes) -> bytes",
+   "write_synced": "(self, frames: collections.abc.Sequence[bytes]) -> None"
   },
   "properties": [
    "generation"
@@ -311,6 +314,9 @@
  "derive_recovery_material": {
   "function": "(recovery_key: bytes) -> claudia_document_file.crypto.LoginMaterial"
  },
+ "drop_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], *, keep: collections.abc.Collection[str]) -> None"
+ },
  "forget_original": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> None"
  },
@@ -331,6 +337,9 @@
  },
  "journal_path": {
   "function": "(path: pathlib.Path) -> pathlib.Path"
+ },
+ "keep_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], files: collections.abc.Iterable[bytes]) -> tuple[str, ...]"
  },
  "leave_document": {
   "function": "(path: pathlib.Path, name: str, password: str) -> bool"
@@ -383,6 +392,9 @@
  "read_export": {
   "function": "(data: 'bytes') -> 'ExportFile'"
  },
+ "read_fonts": {
+  "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> dict[str, bytes]"
+ },
  "read_journal": {
   "function": "(path: pathlib.Path, doc_id: str, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes]) -> list[claudia_document_file.journal.JournalRecord]"
  },
@@ -432,7 +444,7 @@
   "function": "(public: bytes, plaintext: bytes, aad: bytes) -> bytes"
  },
  "sealed_copy": {
-  "function": "(path: pathlib.Path, name: str, password: str) -> bytes | None"
+  "function": "(path: pathlib.Path, name: str, password: str, *, fonts: collections.abc.Collection[str] | None = None, original: bool = True) -> bytes | None"
  },
  "set_details": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], description: str, tags: collections.abc.Sequence[str]) -> None"
@@ -456,7 +468,7 @@
   "function": "(password: str, name: str, doc_salt: bytes, params: claudia_document_file.crypto.KdfParams) -> None"
  },
  "write_export": {
-  "function": "(app: 'str', state_schema: 'int', state: 'dict', *, exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None) -> 'bytes'"
+  "function": "(app: 'str', state_schema: 'int', state: 'dict', *, exporter: 'str', exported_at: 'str', history: 'list[bytes] | None' = None, chat: 'list[bytes] | None' = None, fonts: 'Iterable[bytes]' = ()) -> 'bytes'"
  },
  "write_original": {
   "function": "(path: pathlib.Path, keys: collections.abc.Mapping[claudia_document_file.slots.Part, bytes], data: bytes) -> None"

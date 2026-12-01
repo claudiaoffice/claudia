@@ -5,6 +5,29 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Removed
+- **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
+  `fonts_in_document` (E3.13 slice i, D1051).
+
+### Added
+- `fonts_in_document` in every app: every font the styles ask for and what it is shown with here, in five words
+  (E3.13 slice g, D1042); a step that first asks for a font pins its files (D1043); documents keep fonts beside their
+  history, and a download carries only those a style or checkpoint asks for (D1044).
+- `font_file` in every app: the files a document is drawn with, for its own people only (E3.13 slice h, D1045, D1046).
+- Imports keep the fonts an odt, odp, ods or docx file carries, refusals say why (`problem` in the rows); exports embed
+  kept fonts; the unencrypted Claudia export is format 3 and carries them (E3.13 slice j, D1048–D1050).
+- `check_font_file`, `add_font` and `add_font_to_server` in every app: Add font… and Add to server…; a font of a
+  *This server* collection never leaves with a download or an export (E3.13 slice k, D1056–D1059).
+- `replace_font`, `use_this_version` and `keep_server_fonts` in every app (E3.13 slice i, D1052–D1054);
+  `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
+  `keep_server` (D1053, D1055).
+- `fonts_in_document` rows have `on_server`; the answer has `imported_from`, `limits` (`{font, document}`) and
+  `keep_server.kept`; `check_font_file` answers `may_go_to` and `axes`; `font_file` answers `stays_on_server`, and print and PDF
+  lay such a family out with another font (E3.13 review, D1059).
+- A server has a name of its own: `PUT /api/admin/settings/name`, `name` in `/api/admin/settings` and in the public
+  `/api/admin/status`; a history line names the server by it, or says "this server" (D1060); the pages' label of a
+  server prefers it (D168).
+
 ### Changed
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
   `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
@@ -12,6 +35,27 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `"propose"`. In the code: `restore.Proposal` is `RestoreProposal`, `ai_mode.SUGGEST` is `PROPOSE`,
   `apps.SUGGEST_METHODS` is `PROPOSE_METHODS`, `Ai(suggest_methods=)` is `Ai(propose_methods=)`. The stand-in still
   reviews when asked with "suggest", and now with "propose" too.
+- The journal is written off the event loop (PERF-02, D2010–D2015): a slow disk under one document no longer stalls
+  every other document of the server. Each store seals its records on the loop and hands them to the document's
+  `journal_queue.JournalQueue`; a thread of the hub's journal pool (`Hub.journal_threads`, 4 threads) writes what
+  waits with one `fsync` per batch. Without a running event loop a record is written inline, as before.
+- Nothing that carries an edit's content leaves the server before the edit is on disk (D2010, D2012): every answer, a
+  `ping` too, every event but presence, typing, `joined` and `left`, and the welcome wait, per connection and in
+  order, for the edits queued before them. `Connection.release`, `HostedDocument.journal_position`.
+- Packing, a redaction's rewrite, key renewal, release and the sealed copy write what is queued first (D2015).
+
+### Added
+- Two error codes: `busy`, a writing request refused before it is handled while the document's queue holds more than
+  64 records or 4 MiB (D2014, `MethodTable.writes`, `HostedDocument.journal_full`), and `not_saved`, an answer whose
+  edit could not be written (D2013).
+- `protocol.NOT_SAVED_CLOSE` (4507): when a sync fails, the journal is cut back to its last synced record, every held
+  answer is refused with `not_saved`, every window is closed with 4507 (the apps connect again) and the document is
+  evicted without packing (D2013). `HostedDocument.connect(..., hang_up=)` and `Connection(..., hang_up=)` close a
+  window with a code; `Connection.not_saved`, `HostedDocument.not_saved`; `journal_queue.NotSaved`.
+
+### Fixed
+- A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
+  although the change had been refused. The journal is now cut back first (both stores).
 
 ## [0.47.0] - 2026-11-28
 
