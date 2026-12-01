@@ -3869,6 +3869,10 @@ msgstr "[Nôt sét~~~]"
 msgid "Not usable {n}"
 msgstr "[Nôt ûsàblé {n}~~~~~~]"
 
+#: web/app/lib/fits/conditions.ts
+msgid "Not while the print preview is open."
+msgstr "[Nôt whîlé thé prînt prévîéw îs ôpén.~~~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "Notes"
 msgstr "[Nôtés~~]"
@@ -6489,6 +6493,10 @@ msgstr "[Thé dôcûmént chàngés nôw: thé màrkéd plàcés shôw fîllér 
 msgid "The document does not hold the image, so the file shows nothing there."
 msgstr "[Thé dôcûmént dôés nôt hôld thé îmàgé, sô thé fîlé shôws nôthîng théré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/PrintPreview.vue
+msgid "The document has changed since you opened this preview. Close and reopen to see it."
+msgstr "[Thé dôcûmént hàs chàngéd sîncé yôû ôpénéd thîs prévîéw. Clôsé ànd réôpén tô séé ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/protocol.ts
 msgid "The document is full, or the connection was too slow."
 msgstr "[Thé dôcûmént îs fûll, ôr thé cônnéctîôn wàs tôô slôw.~~~~~~~~~~~~~~~~~~~~~]"
@@ -9037,6 +9045,10 @@ msgstr "[àll tàgs~~~]"
 msgid "alpha"
 msgstr "[àlphà~~]"
 
+#: web/app/lib/fits/conditions.ts
+msgid "also in the print preview"
+msgstr "[àlsô în thé prînt prévîéw~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "alternatives with names, typed as {name1: value1, ...}."
 msgstr "[àltérnàtîvés wîth nàmés, typéd às {nàmé1: vàlûé1, ...}.~~~~~~~~~~~~~~~~~~~~~~]"
@@ -10100,6 +10112,10 @@ msgstr "[nôt fôr yôû~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
 msgstr "[nôt héré~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "not in the print preview"
+msgstr "[nôt în thé prînt prévîéw~~~~~~~~~~]"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not now"
