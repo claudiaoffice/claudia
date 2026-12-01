@@ -30,6 +30,6 @@ never merged).
 - Round-trip losses found: editing one word in a paragraph of a kept `.docx` rewrites all its runs and drops their
   language and no-proof marks without reporting a loss (`.odt` keeps them); a style change drops the style's language
   in both formats; `zxx` (D454) conflates "unknown" with "don't check"; a fresh `.docx` states East Asian/complex
-  languages as English and claims spelling was already checked. The losses were reported to the owner as bugs.
+  languages as English and claims spelling was already checked. Logged as CODE-145, CODE-146 and CODE-147.
 - Open: whether Word re-checks a file marked as checked; how LibreOffice converts `w:noProof` and `zxx` (needs the
   real programs); no test document has run-level language or a no-proof range yet.

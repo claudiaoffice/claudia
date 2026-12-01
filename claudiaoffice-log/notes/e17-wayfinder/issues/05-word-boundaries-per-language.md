@@ -32,4 +32,4 @@ Findings: branch `research/e17-05-word-boundaries`, file
 - The repo splits words four different ways today, none of them UAX #29 or language-aware (layout line breaking,
   the server's cursor zone, search's whole-word, the client's Ctrl+Backspace). Server and client only disagree if the
   client works out words itself instead of taking positions from the server.
-- Found on the way: the client's Ctrl+Backspace/Delete splits words at ü, ö, ß (reported to the owner as a bug).
+- Found on the way: the client's Ctrl+Backspace/Delete splits words at ü, ö, ß (logged as UX-111).
