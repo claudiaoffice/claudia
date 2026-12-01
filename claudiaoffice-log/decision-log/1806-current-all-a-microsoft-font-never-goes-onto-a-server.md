@@ -18,8 +18,11 @@ their embedding bits allow (D1048).
 * **Recognised by a shipped list:** the families Microsoft supplies with Windows and Office (Calibri, Cambria, Candara,
   Consolas, Constantia, Corbel, Segoe UI, Aptos, Arial, Times New Roman, Courier New, Georgia, Verdana, Tahoma,
   Trebuchet MS, …), each matched by family name **and** by the font's own fields: OS/2 vendor `MS  ` or a copyright or
-  trademark naming Microsoft (for those made by Monotype for Microsoft: the Microsoft trademark). A font of the same
-  name from someone else (Liberation's, a free clone) is not refused.
+  trademark naming Microsoft; for the families Monotype made for Windows (Arial, Times New Roman, Courier New, …),
+  whose files name only Monotype (vendor `TMC ` or `MONO`), a Monotype copyright. A font of the same name from someone
+  else (a free clone) is not refused. **Known limit:** a copy of Arial an organisation bought from Monotype with a
+  server licence is refused too; the way round is a font collection an operator puts in a `--fonts` folder, which the
+  check does not touch.
 * **Refused for the server in words**, in every way onto it: Add font… ▸ *Add to <server>* (D1057), *Add to server…*
   on a Kept row (D1058), Server settings ▸ Fonts ▸ Add fonts… and Add files…: "Calibri comes with Windows or Office;
   its licence lets it travel inside a document, not onto a server." Nothing is added. The page may hide *Add to
