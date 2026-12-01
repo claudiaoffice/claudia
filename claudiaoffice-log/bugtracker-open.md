@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (105)
+### Open (110)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -44,6 +44,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **new, open** (read) | 2026-11-30 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
@@ -138,6 +139,10 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
+| UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
+| PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
+| CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
+| CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 
 ## Security
 
@@ -155,8 +160,9 @@ XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the set
 ## Performance
 
 ### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`).** `claudia_container/journal.py` `append` does `flush()` then `os.fsync()`
-synchronously (lines 210–211); `filestore.py` `_write` does the same for the plain store. The call path is
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
 `_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
 keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
 **Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
@@ -523,6 +529,33 @@ not about an object. **Acceptance:** those notes get a sentence of their own, tr
 is expected; the rerun passed, and the script types its own document. A flaky test is a size-2 bug (coding
 standards). **Acceptance:** the script waits for what it checks instead of for time, and passes when two runs share the
 machine.
+
+### UX-105 · Every notice goes away after 6 seconds, also "Your last edit was not saved" · P3 · size 3 · open
+**Read** 2026-12-01 while building PERF-02 (`web/app/lib/base-session.ts`, the notice of close code 4507): every notice of
+the web app, and so of both desktop shells, is taken away after 6 seconds, the new warning that an edit was not saved
+too. It is announced through the live region, but a person who looks away loses it. BITV 2.2.1 (timing adjustable): a
+warning about lost work stays until it is dismissed. **Acceptance:** a warning stays until the person closes it (button
+and Escape); an information notice may still go; a vitest test and the `not-saved.feature` scenario check it.
+
+### PROC-76 · The e2e notice recorder misses a notice that replaces one still on screen · P3 · size 3 · open
+**Measured** 2026-12-01 while building PERF-02: `tests/e2e` records a notice when the `.toast` element appears; a second
+notice that replaces the first one in the same element is never recorded. So the step "I am told …" of
+`not-saved.feature` accepts the server's refusal *or* the 4507 notice, and only a vitest test checks the notice itself.
+**Acceptance:** the recorder records every text the element shows; the step then asks for the notice.
+
+### CODE-140 · The plain store writes again after it was let go · P3 · size 3 · open
+**Read** 2026-12-01 while building PERF-02 (`claudia_server/filestore.py`, `JournalStore`): `close()` closes the journal,
+but the next write opens it again, so a `Document` still held somewhere after `FileProvider.release` writes to the file
+behind the provider's back (before PERF-02 too). The sealed store refuses instead. **Acceptance:** a write after `close`
+is refused as in the sealed store; a test through `FileProvider`. A shared base for both stores (the review's A11,
+`notes` of PERF-02) belongs here if it stays simple.
+
+### CODE-141 · `Hub.stop` lets the documents go before it stops the worker pool · P3 · size 3 · open
+**Read** 2026-12-01 in the review of PERF-02 (`claudia_server/hub.py`, `Hub.stop`): the documents are released (packed,
+their journals closed) before `workers.stop()`, so a heavy formula result that finishes during the stop is committed to
+a closed store; the write fails, nothing was acknowledged, and the result is recalculated after the restart (before
+PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
+test with a heavy job that ends during the stop.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -1066,6 +1099,18 @@ live model to the xlsx and ods patches, which both call `current.calc.recalculat
 recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
 translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
 person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
+
+### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
+**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
+only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
+`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
+`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
+other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
+is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
+in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
+**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
+to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
+and the answer must be checked against the revision before it is handed out.
 
 ## Found in batch 5 of the bug eater (2026-11-26)
 
