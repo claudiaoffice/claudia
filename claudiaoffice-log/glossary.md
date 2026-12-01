@@ -379,6 +379,23 @@ _avoid_: key (alone: a key opens a document, see Key slot), hotkey, accelerator,
 Said of a menu entry that is shown but cannot be used right now.
 _avoid_: disabled, inactive, insensitive
 
+### Window types
+
+**Modal dialog**
+Modal, movable, stays on top within the app window. Design: claudia
+
+**Floating panel**
+Non-modal, movable, stays above its document. Design: claudia.
+
+**Docked panel**
+Non-modal, attached to an edge of the window. Design: claudia
+
+**Native dialog**
+Window made by a desktop client through Neutralino or GTK.
+Design: native OS
+Example: File picking dialogs for import from disk.
+
+
 ### The ai at work
 
 **Action**
