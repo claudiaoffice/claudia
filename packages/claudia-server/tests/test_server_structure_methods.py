@@ -273,3 +273,18 @@ def test_a_reference_in_a_text_box_to_a_slide_title_shows_its_words_or_its_slide
     call(deck, "set_field", {"paragraph": deck.ids["a"], "index": 0, "show": "page"})
     assert call(deck, "fields")["fields"][deck.ids["a"]] == [{"text": "2", "state": "ok"}]
     assert any(t["id"] == deck.ids["t2"] and t["kind"] == "heading" for t in call(deck, "reference_targets"))
+
+
+# ------------------------------------------------------------------------- the end of the text (UX-104, D1780)
+def test_a_paragraph_is_made_after_a_table_of_contents_that_ends_the_text(paper):
+    last = call(paper, "paragraphs")["paragraphs"][-1]["id"]
+    made = call(paper, "insert_contents", {"paragraph": last})["paragraph"]
+    new = call(paper, "add_paragraph_after", {"paragraph": made})["paragraph"]
+    paragraphs = call(paper, "paragraphs")["paragraphs"]
+    assert [b["id"] for b in paragraphs][-2:] == [made, new]
+    assert paragraphs[-2]["generated"]["kind"] == "toc", "the table of contents is still one"
+    assert "generated" not in paragraphs[-1] and paragraphs[-1]["text"] == "", "the new paragraph is one to write in"
+    call(paper, "replace_text", {"paragraph": new, "start": 0, "end_paragraph": new, "end": 0, "text": "Next"})
+    call(paper, "undo")
+    call(paper, "undo")
+    assert call(paper, "paragraphs")["paragraphs"][-1]["id"] == made, "one step made it, one undo takes it back"

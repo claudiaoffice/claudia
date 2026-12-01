@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (253)
+### Fixed (254)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -129,9 +129,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
 | CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
-| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 on `ux-103-print-preview-menus`, waiting for the owner's acceptance (D1760–D1762) | 2026-12-01 | 2026-12-01 |
-| CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 on `ux-103-print-preview-menus`, waiting for the owner's acceptance | 2026-12-01 | 2026-12-01 |
-| UX-108 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 on `ux-103-print-preview-menus`, waiting for the owner's acceptance | 2026-12-01 | 2026-12-01 |
+| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) (D1760–D1762) | 2026-12-01 | 2026-12-01 |
+| CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -279,6 +279,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | DOC-05 | P3 | Docs | The docs build of the gate failed: Sphinx could not resolve `T` and `asset_store.Asset` in `AssetStore[T: Asset]` | **fixed** on `architecture-improvements` | 2026-11-21 | 2026-11-21 |
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
+| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 
 ---
 
@@ -3019,37 +3020,37 @@ with. **Acceptance:** the advisories are resolved by updates or overrides, or ea
 reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
 **Closed 2026-12-01** (owner): the same advisories as SEC-32, logged on `backlog` the same day; SEC-32 stays open for them.
 
-## UX-103 and the two bugs found on its way (CODE-144, UX-108) (branch `ux-103-print-preview-menus`): fixed 2026-12-01, waiting for the owner's acceptance
+### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · fixed
+**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
+"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
+Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
+(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
+`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
+updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
+the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
+**Fixed 2026-12-01** (on `main`, to make its CI green after the merge of `fonts-in-document`, as the owner asked): `npm audit fix` in `web` moved the lockfile to cross-spawn 7.1.2 and glob 14.0.7, no change to `package.json`; `scripts/check_npm_audit.py` is green, the web lints, type-checks, passes its 2255 tests and builds.
+
+## UX-103 and the two bugs found on its way (CODE-144, UX-110) (branch `ux-103-print-preview-menus`): fixed 2026-12-01, accepted by the owner the same day
 
 ### UX-103 · The print preview did not narrow the menus: "Insert text box" and every other edit still ran · P2 · size 2 · fixed
 **Reported** by the owner 2026-12-01. **Seen:** with File ▸ Print… open (the preview takes the place of the document,
-D906), the menu bar still offers the whole document's menus, among them Insert ▸ Text box, and choosing one executes
-it. **Read:** `PrintPreview.vue` is mounted over the workspace while `printing` is set (`usePrint`, in `Workspace.vue`,
-`TextWorkspace.vue`, `SlideWorkspace.vue`). The workspaces already use `printing` to switch off typing, Replace and
-the toolbars, but no menu code in the web app reads it; the menus of the Linux, Windows and macOS clients were not
-looked at, nor whether the shortcuts of the menu entries are live in the preview.
+D906), the menu bar still offered the whole document's menus, among them Insert ▸ Text box, and choosing one ran it;
+another person's changes also reached the open preview.
 
-**Expected** (the owner's request, 2026-12-01). The preview shows the document as it was when user A opened it. What A
-does in the menus while it is open must not change the document: only the actions that belong to looking at pages
-(print, download PDF, page setup, zoom, close the preview) and to leaving the document stay. The menu **shrinks dynamically to the relevant entries** while the preview is open and grows back when it
-closes. Another collaborator B may keep editing in her client; **A's preview stays frozen** at the state it was opened
-in and does not follow B's changes (no re-layout from the live document), until A closes and opens it again.
+**Expected** (agreed with the owner 2026-12-01; spec `specs/menus/print-preview.feature`, decisions D1760–D1762).
+While A's preview is open:
+- **Menus** (all apps; web, Linux, Windows, macOS): only File ▸ Print…, Close and Quit, View ▸ Dark mode, all of
+  Preferences and all of Help stay. Every other entry is left out; a menu with nothing left is one greyed line
+  (D1603). The reason is its own (`preview`), not "you can only look". Closing the preview restores the whole menu.
+- **Other ways in:** the key of a removed entry does nothing and says why; paste, drag and drop, object gestures,
+  history restore and accepting AI proposals change nothing. Chat messages may still be sent.
+- **Frozen pages:** the preview shows the document as it was when A opened it; B's edits do not reach it, and a note
+  says "The document has changed since you opened this preview. Close and reopen to see it." Print and Download PDF
+  write what the preview shows. A's page setup and language still go to the document for everybody (D917).
 
-**Acceptance** (to write first, `@core`, in `specs/`): (1) with the preview open, the menu bar has no entry that
-changes the content (insert, delete, format, paste, cut, undo, redo, …), in each of the three apps, in the web
-app and in the Linux, Windows and macOS clients alike (behaviours and shortcuts are kept in `claudia-menus.xlsx`); (2) the
-shortcuts of the removed entries do nothing and are not sent to the server; (3) A opens the preview, B inserts a text
-box, A's pages still show the old state, and the new box appears after A closes and reopens the preview; (4) closing
-the preview restores the full menu. **Related:** UX-69 (a viewer's silent greyed entries; the same menu-state
-mechanism may serve both, and a viewer must not be able to run an edit from the preview either); D904 and D917 (how a
-document prints is itself a step in the history, for everybody).
-
-**Assumptions to confirm:** the entries are *removed*, not greyed, as the owner asked, so a screen reader sees only
-what works (no BITV divergence expected); the page setup of the preview stays allowed although D917 makes it a history
-step for everybody, because it belongs to printing, not to the content. Proposed priority P2, size 2.
-**Fixed 2026-12-01** (branch `ux-103-print-preview-menus`, waiting for the owner's acceptance; D1760–D1762; note
-`implementation-notes/print-preview-menus-and-frozen-pages.md`): as agreed. Why it escaped: **spec gap**: no scenario
-used the menus while the preview was open.
+**Fixed 2026-12-01**, accepted by the owner the same day (branch `ux-103-print-preview-menus`; note
+`implementation-notes/print-preview-menus-and-frozen-pages.md`). Why it escaped: **spec gap**: no scenario used the
+menus while the preview was open.
 
 ### CODE-144 · Cells typed since a sheet was loaded did not print · P2 · size 2 · fixed
 *Logged as CODE-138 on `ux-103-print-preview-menus`; renumbered at the merge of `main` (2026-12-01), where CODE-138 was taken.*
@@ -3065,8 +3066,8 @@ something is taken away (the next load of the sheets does). **Acceptance:** `pri
 (`[must not break: CODE-138]`) and the computes scenario of `print-preview.feature`. Why it escaped: **missing test**: no
 test printed cells typed in the same window.
 
-### UX-108 · Escape in an open menu closed the print preview as well · P3 · size 3 · fixed
-*Logged as UX-105 on `ux-103-print-preview-menus`; renumbered at the merge of `main` (2026-12-01), where UX-105 was taken.*
+### UX-110 · Escape in an open menu closed the print preview as well · P3 · size 3 · fixed
+*Logged as UX-105 on `ux-103-print-preview-menus`; renumbered at the merges of `main` (2026-12-01), where UX-105 and then UX-108 were taken.*
 **Measured** 2026-12-01: with the print preview open, Insert's menu opened and Escape pressed, the menu and the preview
 both closed. **Cause:** the preview listens for Escape on the window in the capture phase, before the menu bar or a
 context menu sees the key. **Fixed 2026-12-01:** the preview leaves Escape alone while a menu is open

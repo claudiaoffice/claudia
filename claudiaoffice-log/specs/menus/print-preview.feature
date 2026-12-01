@@ -38,7 +38,7 @@ Feature: In the print preview I can only print, and what I see does not change u
     Then the pages go to print
 
   @extended @app:composes
-  Scenario: Escape closes an open menu first, and the preview only after (UX-108)
+  Scenario: Escape closes an open menu first, and the preview only after (UX-110)
     Given I am the owner of a text
     And I have opened the print preview
     When I open the Insert menu and press Escape

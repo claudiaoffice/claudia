@@ -53,7 +53,7 @@ generated again.
 
 * **CODE-144** — `web/app/lib/session.ts`: a `cells` event grows its sheet's size (`SheetInfo.rows`, `cols`), which
   printing reads; a new sheet printed nothing until it was opened again. Test: `print-sheets.test.ts`.
-* **UX-108** — `web/app/components/PrintPreview.vue`: the preview leaves Escape to an open menu (it listens on the window
+* **UX-110** — `web/app/components/PrintPreview.vue`: the preview leaves Escape to an open menu (it listens on the window
   in the capture phase, before the menu). Scenario: "Escape closes an open menu first, and the preview only after".
 
 ## What I left as it was

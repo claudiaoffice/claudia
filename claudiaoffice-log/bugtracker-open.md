@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (113)
+### Open (115)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -60,7 +60,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (measured in Chromium; size 2; open points decided 2026-12-01) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **in progress** (branch `ux-104-end-of-text`, D1780–D1785; measured in Chromium; size 2) | 2026-12-01 |  |
+| UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **new, open** (measured; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -72,7 +73,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
-| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -146,6 +146,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
+| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
+| UX-109 | P3 | UX / composes | A click elsewhere while the paragraph after a table or a table of contents is still being made: when the server answers, the caret jumps into the new paragraph | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -159,15 +161,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 An administrator is trusted, but with SEC-12 that is anyone, and even without it a stolen admin session becomes
 "run this binary on every formula". **Fix.** Accept the setting only after the program answers `--version` with an
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
-
-### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · open
-**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
-"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
-Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
-(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
-`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
-updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
-the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
 
 ## Performance
 
@@ -1185,3 +1178,29 @@ lastModifiedBy, modified) passes through; for odt, `update_meta` with an empty i
 original file's metadata, not Claudia's history, so SEC-26 (D2008) does not cover it. **Decision** (owner): does a
 viewer's export of a kept file keep the original's own who and when, or say none of it, as for a document made here?
 
+## Found while fixing UX-104 (2026-12-01; branch `ux-104-end-of-text`)
+
+### UX-107 · An empty container is lost on export · P3 · size 3 · open
+**Measured** (Chromium, the real server): a LaTeX container inserted and left empty, then File ▸ Manage ▸ Export… as
+odt and as docx; each file, opened as a new document, has the words and no object. Not read further: whether the
+export leaves it out on purpose (nothing drawn yet) and whether the export's report of losses says so. **Acceptance:**
+the two `@pending:UX-107` rows of "A text that ends with a <kind> still ends with it after saving as <format> …"
+(`invariants/objects-in-composes.feature`) pass, or the owner decides that an empty container is left out and the file's
+report says so.
+
+### UX-108 · Typing at an object's place carries the object along · P2 · size 2 · open
+**Measured** 2026-12-01 in Chromium (the "use it before delivery" journey of UX-104): a LaTeX container inserted into
+an empty last paragraph hangs from its place 0; Ctrl+End and typing "Below the formula." put the words at that place,
+and the object's place moves along behind them, so the container moves right by the width of the words as they come
+(the object is drawn at the place it hangs from, D1023). D1780 says the words typed there go on *after* the object's
+place. The same holds wherever words are typed at the place an object hangs from. **Acceptance:** a scenario in
+`invariants/objects-in-composes.feature`, for every kind that floats: typing at the end of the paragraph an object hangs
+from leaves the object where it was on the page, and the words follow its place; to decide first with the owner: what
+typing at an object's place in the *middle* of words does (today: the same, the object goes along).
+
+### UX-109 · The caret jumps into a paragraph made after a click elsewhere · P3 · size 3 · open
+**Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
+new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
+jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
+`add_paragraph_after`). The same path serves a table. **Acceptance:** a scenario: a click elsewhere while the paragraph
+is being made keeps the caret where the click put it, and the paragraph is still made once.
