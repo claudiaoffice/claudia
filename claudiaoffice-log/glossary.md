@@ -246,16 +246,28 @@ Anything in a document that has a name, unique in that document, by which a user
 _avoid_: entity, element, item
 
 **Object**
-A text box, shape, image, chart, container or table placed in a page, a slide or a sheet; every object is a thing.
+A text box, shape, image, chart, container, table or object group placed in a page, a slide or a sheet; every object is a thing.
 _avoid_: element, figure, shape (for objects of other kinds)
 
 **Holder**
-The slide, layout, sheet or paragraph that an object is at.
+The slide, layout, sheet, paragraph or object group that an object is at.
 _avoid_: container, parent, owner
 
 **Object layer**
 The invisible layer of a page, a slide, a layout or a sheet that floating objects sit on, the same in all three apps.
 _avoid_: canvas, overlay, drawing layer
+
+**Object stack**
+The objects of an object layer, or of an object group, in the order in which they lie over one another, front first. The text of a page and the cells of a sheet lie beneath it.
+_avoid_: z-order, layers, depth
+
+**Object group**
+Two or more objects put together so that they move, scale, are held and are copied as one. It is itself an object, and so a thing, with a name of its own. Its objects are its members, which keep their own names and their own stack inside it; it can be a member of another group.
+_avoid_: container (an object kind of its own), bundle, set
+
+**Turning angle**
+The angle, in whole degrees, by which an object is turned about its centre; a chart and a table have none, and neither has an object group that holds one.
+_avoid_: rotation, angle (on its own), turn (for the angle)
 
 **Chart**
 A picture drawn from a document's data, specified by its data, kind and titles; an object on a sheet or a slide.
@@ -378,6 +390,23 @@ _avoid_: key (alone: a key opens a document, see Key slot), hotkey, accelerator,
 **Greyed**
 Said of a menu entry that is shown but cannot be used right now.
 _avoid_: disabled, inactive, insensitive
+
+### Window types
+
+**Modal dialog**
+Modal, movable, stays on top within the app window. Design: claudia
+
+**Floating panel**
+Non-modal, movable, stays above its document. Design: claudia.
+
+**Docked panel**
+Non-modal, attached to an edge of the window. Design: claudia
+
+**Native dialog**
+Window made by a desktop client through Neutralino or GTK.
+Design: native OS
+Example: File picking dialogs for import from disk.
+
 
 ### The ai at work
 

@@ -265,15 +265,15 @@ Playwright:
   truncate, `fsync`). The only home both packages share is `claudia_file_writer`'s public, versioned API, for three
   lines each, and the plain store is the demo's stand-in for the document file ("not the real thing"). Not worth an
   API. *`SealedStore` inherits `JournalStore`'s handle, `_file` and `_durable_end` and uses none of them* (refused
-  bequest): splitting a base class out of `JournalStore` touches every use of both stores; it belongs with CODE-115 if
+  bequest): splitting a base class out of `JournalStore` touches every use of both stores; it belongs with CODE-140 if
   the owner wants that fixed.
 - *A12, said here:* when the hub's pool is already shut down (the server is stopping) a record queued by the loop is
   written on the loop's own thread, synchronously, rather than lost or left waiting. `tests/e2e/disk/sitecustomize.py`
   finds a journal by the name `/proc/self/fd/<fd>` links to, so the failing disk works on Linux only (said in the file).
 - *Pre-existing, not fixed (the coordinator's finding):* `Hub.stop` releases the documents before it stops the worker
-  pool, so a heavy formula call that finishes during the stop commits to a store that is closed. Proposed as CODE-116,
+  pool, so a heavy formula call that finishes during the stop commits to a store that is closed. Logged as CODE-141,
   size 3.
-- PROC-75, CODE-115, UX-101 wait for the owner's decision.
+- Logged 2026-12-01 by the owner's decision: UX-104, PROC-76, CODE-140, CODE-141 (the ids proposed first, UX-101, PROC-75, CODE-115 and CODE-116, had been taken on `main` meanwhile).
 
 **After the review fixes:** claudia-document-file 419 passed, claudia-core 1037, claudia-server 2308 (5 tests more), web
 unit tests 2199; `check_debt.py` "everything is clean" (the whole `tests/e2e` in Chromium included; coverage server

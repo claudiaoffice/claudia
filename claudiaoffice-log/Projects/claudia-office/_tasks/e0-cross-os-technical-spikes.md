@@ -21,7 +21,7 @@ updatedAt: "2026-11-17T18:00:00.000Z"
 Project: [[claudia-office|claudia-office]]
 
 ## Subtasks
-- [ ] [[e0.1-libadwaita-window-on-linux-windows-and|E0.1 libadwaita window on Linux (Windows and macOS: fallback evidence)]]
+- [x] [[e0.1-libadwaita-window-on-linux-windows-and|E0.1 libadwaita window on Linux (Windows and macOS: fallback evidence)]]
 - [ ] [[e0.2-embedded-server-and-worker-processes-in|E0.2 Embedded server and worker processes in the bundle]]
 - [ ] [[e0.3-shells-gtk-with-webkitgtk-6-0|E0.3 Shells: GTK with WebKitGTK 6.0 and Neutralino]]
 - [ ] [[e0.4-typesetting-service-spike|E0.4 Typesetting service spike]]
