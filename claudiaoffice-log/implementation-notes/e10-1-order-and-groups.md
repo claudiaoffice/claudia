@@ -123,12 +123,12 @@ step 5.
 **Spec.** `specs/creates/stack-order.feature` is bound: `tests/e2e/specs/test_stack_order.py` drives the six scenarios
 of this step; the two file scenarios are `@io:` `packages/claudia-creates-io/tests/test_stack_order_files.py`
 (pptx and odp, both ways). The others skip until their steps (5 and later) are built. Two changes to the approved text,
-for the owner to confirm:
+both confirmed by the owner on 2026-12-01:
 
 - *The history entry* reads "Brought an object to the front: 3 → 1 of 3", not "Bring to front: Back, 3 → 1 of 3". A
   command's summary is made from the command alone; to name the object it would have to carry the name as it was, and
   a redaction would then have to take it out. D1741 left the exact words to the first test; it does ask that the
-  entry names the object, so this is a deviation until the owner decides.
+  entry names the object. The owner kept this wording for now (2026-12-01); UX-106 is the divergence.
 - *A file from another program* has a triangle over a circle, not a star: a star is none of claudia's three shapes and
   is kept as beyond-claudia content, so it is no object in the stack.
 
@@ -150,4 +150,4 @@ automated yet, none failed). Not run: Firefox (the `@firefox` tag of the first s
 show the same web app), PowerPoint and LibreOffice themselves.
 
 The e2e helper `Person.notices()` misses a notice that comes while another is still shown, because the page reuses
-the notice's box; the step reads the boxes shown as well (reported as a bug).
+the notice's box; the step reads the boxes shown as well (PROC-76). The two root failures are PROC-74 and SEC-32.

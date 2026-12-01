@@ -2,7 +2,7 @@
 # notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1740 to D1744, D1753.
 # Bound 2026-12-01 (step 2 of the build order): the star of the last scenario became a triangle, because a star is not
 # one of claudia's shapes and stays beyond-claudia content; the history entry is the command's own summary, which names
-# no object (both in implementation-notes/e10-1-order-and-groups.md, for the owner to confirm).
+# no object (UX-106). Both confirmed by the owner 2026-12-01.
 Feature: I put an object in front of or behind the others, and see and change the order of what lies at a spot
   The objects of a slide lie over one another in one order, the object stack, front first. Bring to front and Send to
   back change it in one press. Where more than one object lies under the pointer, a right press lists them, front
