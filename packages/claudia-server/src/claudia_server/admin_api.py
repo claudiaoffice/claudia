@@ -291,13 +291,15 @@ def _identity_routes(
 
         ``administrator`` is the earliest-added administrator's name, or ``null`` if there is none yet — a hint a
         client can turn into a friendly label ("<name>'s server") before anyone has signed in to this server in
-        this browser; it carries no authority and nothing here requires a session."""
+        this browser; it carries no authority and nothing here requires a session. ``name`` is the server's own name
+        (D1060), or ``null`` while nobody named it: the label the pages prefer to the administrator's (D168)."""
         needs = needs_administrator(context.exposed, len(context.admins))
         first = context.admins.list_admins()
         return {
             "needs_administrator": needs,
             "exposed": context.exposed,
             "administrator": first[0].name if first else None,
+            "name": context.settings.name,
             "setup_code": not first and context.setup_code is not None,
         }
 

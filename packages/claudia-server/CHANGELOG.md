@@ -24,6 +24,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `fonts_in_document` rows have `on_server`; the answer has `imported_from`, `limits` (`{font, document}`) and
   `keep_server.kept`; `check_font_file` answers `may_go_to` and `axes`; `font_file` answers `stays_on_server`, and print and PDF
   lay such a family out with another font (E3.13 review, D1059).
+- A server has a name of its own: `PUT /api/admin/settings/name`, `name` in `/api/admin/settings` and in the public
+  `/api/admin/status`; a history line names the server by it, or says "this server" (D1060); the pages' label of a
+  server prefers it (D168).
 
 ### Changed
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,

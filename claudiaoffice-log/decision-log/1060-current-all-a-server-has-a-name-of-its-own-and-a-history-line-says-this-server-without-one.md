@@ -31,3 +31,8 @@ sidebar, "Add to <server>" in Add font…): those are labels in one browser, nev
 **Notes.** History lines are English, like every other step's summary, so a German administrator's server is "this
 server" in them too; the settings pages say so in German. D168 had chosen against a name the server keeps (it needed
 new state on the server); the history needs one that is the server's, not a browser's.
+
+**2026-12-01 (owner):** the pages' label of a server (the TopBar indicator, the Open dialog's sidebar, the settings'
+sidebar, and in Fonts… the line under the title, "Fonts on <server>…", "Add to <server>" and the sign-in sentences)
+now prefers this name too, once the server has one; a person's own rename of a bookmark still wins (D168's notes).
+The name is still the only one a history line uses.

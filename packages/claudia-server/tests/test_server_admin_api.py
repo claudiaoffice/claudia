@@ -53,6 +53,7 @@ def test_status_says_an_administrator_is_needed_only_when_exposed_and_none_exist
             "needs_administrator": True,
             "exposed": True,
             "administrator": None,
+            "name": None,
             "setup_code": True,
         }
 
@@ -62,6 +63,7 @@ def test_status_says_an_administrator_is_needed_only_when_exposed_and_none_exist
             "needs_administrator": False,
             "exposed": False,
             "administrator": None,
+            "name": None,
             "setup_code": True,
         }
 
@@ -329,6 +331,7 @@ def test_the_server_gets_a_name_of_its_own_from_an_administrator_and_keeps_it(tm
         named = client.put("/api/admin/settings/name", headers=headers, json={"name": "  Studio server "})
         assert (named.status_code, named.json()["name"]) == (200, "Studio server")
         assert named.json()["changed"]["name"]["by"] == "tobi"
+        assert client.get("/api/admin/status").json()["name"] == "Studio server"  # public: the pages' label (D168)
         for bad in (7, "two\nlines", "x" * 81):
             assert client.put("/api/admin/settings/name", headers=headers, json={"name": bad}).status_code == 400
         assert client.put("/api/admin/settings/name", json={"name": "Mine"}).status_code == 401
@@ -339,6 +342,7 @@ def test_the_server_gets_a_name_of_its_own_from_an_administrator_and_keeps_it(tm
             "/api/admin/settings/name", headers={"Authorization": f"Bearer {token}"}, json={"name": " "}
         )
         assert cleared.json()["name"] is None
+        assert client.get("/api/admin/status").json()["name"] is None
 
 
 def test_max_documents_rejects_nonsense(tmp_path):
