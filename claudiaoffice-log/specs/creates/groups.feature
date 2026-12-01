@@ -197,7 +197,7 @@ Feature: I choose several objects, put them together as a group and take the gro
   Scenario: A copied group is pasted whole, with names of its own
     Given "Head" and "Body" are a group "Group 1"
     When I select "Group 1", copy it and paste it
-    Then a second group lies on the slide in front of everything, with two members that look like "Head" and "Body"
+    Then a second group lies on the slide in front of everything, one step of the grid lower and to the right, with two members that look like "Head" and "Body"
     And they are called "Group 2", "Shape 1" and "Shape 2", the first free names of their kinds
     And the history has one entry for the paste
 

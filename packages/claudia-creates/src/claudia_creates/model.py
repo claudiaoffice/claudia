@@ -46,6 +46,8 @@ from claudia_core import (
     new_registry,
 )
 from claudia_core.slides import (
+    SLIDE_HEIGHT,
+    SLIDE_WIDTH,
     Slide,
     SlideAnchor,
     Slides,
@@ -53,6 +55,7 @@ from claudia_core.slides import (
     room_on_slide,
     turned_on_slide,
 )
+from claudia_core.turning import nudge_into
 
 from .printing import PrintSetup
 from .styles import builtin_styles
@@ -102,6 +105,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     :class:`~claudia_core.ObjectModel`."""
 
     app: ClassVar[str] = "creates"
+    #: A paste over its original moves one step of the slide's grid (E10.15) right and down (D1757).
+    paste_step: ClassVar[int] = 50
     name_taken: ClassVar[Mapping[str, str]] = {
         **ObjectModel.name_taken,
         "slide": N_("There is already a slide called “{name}”"),
@@ -256,6 +261,11 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def anchor_at(self, like: SlideAnchor, x: int, y: int) -> SlideAnchor:
         """The corner ``(x, y)`` on the slide of ``like``."""
         return SlideAnchor(like.slide, x, y)
+
+    def kept_in(self, anchor: SlideAnchor, body: ObjectBody) -> SlideAnchor:
+        """The corner nearest ``anchor`` at which ``body``'s outline is wholly on the slide."""
+        corner = nudge_into(anchor.x, anchor.y, body.w, body.h, body.rotation, SLIDE_WIDTH, SLIDE_HEIGHT)
+        return anchor if corner is None else SlideAnchor(anchor.slide, *corner)
 
     def turned_anchor(self, obj: SlideObject, rotation: int) -> SlideAnchor:
         """The nearest place for ``obj`` at which turned to ``rotation`` its outline is on the slide."""

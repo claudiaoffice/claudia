@@ -430,6 +430,9 @@ class ObjectModel[A: Anchor]:
     max_objects_per_holder: ClassVar[int] = MAX_OBJECTS_PER_HOLDER
     #: The smallest an object may be, in the app's own units.
     min_object_size: ClassVar[int] = MIN_OBJECT_SIZE
+    #: How far a paste that would cover an object at the same corner is shifted right and down, again and again until
+    #: nothing lies there (D1757); 0 for an app whose holders are not planes, where a paste stays where it was copied.
+    paste_step: ClassVar[int] = 0
     #: The style whose letters are "the body text" a new picture is at least as tall as (D1332).
     body_text_style: ClassVar[str] = "body-text"
     #: The kinds of object this app offers (a subset of ``OBJECT_KINDS``).
@@ -576,6 +579,29 @@ class ObjectModel[A: Anchor]:
     def anchor_at(self, like: A, x: int, y: int) -> A:
         """An anchor on the same holder as ``like``, with the corner at ``(x, y)`` of its plane."""
         raise Refusal("Objects cannot be grouped here yet.")
+
+    def kept_in(self, anchor: A, body: ObjectBody) -> A:
+        """The anchor nearest ``anchor`` at which ``body`` lies wholly on its holder. An app whose holders are planes
+        says so; this one has nothing to keep in."""
+        del body
+        return anchor
+
+    def paste_anchors(self, placed: Sequence[tuple[A, ObjectBody]]) -> list[A]:
+        """Where pasted objects land on their holder (D1757): where they were copied from, shifted together by
+        ``paste_step`` right and down as often as one of them would lie with its corner on an object's corner there,
+        each kept on the holder."""
+        anchors = [anchor for anchor, _body in placed]
+        if not self.paste_step or not anchors:
+            return anchors
+        taken = {self.corner_of(obj) for obj in self.objects_on(anchors[0].holder)}
+        corners = [self.point_of(anchor) for anchor in anchors]
+        shift = 0
+        while any((x + shift, y + shift) in taken for x, y in corners):
+            shift += self.paste_step
+        return [
+            self.kept_in(self.anchor_at(anchor, x + shift, y + shift), body)
+            for (anchor, body), (x, y) in zip(placed, corners, strict=True)
+        ]
 
     def corner_of(self, obj: VisualObject[A]) -> tuple[int, int]:
         """Where an object's corner is in its holder's plane: its group's, or the app's."""

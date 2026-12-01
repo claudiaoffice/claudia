@@ -922,6 +922,33 @@ def test_each_pasted_object_gets_a_name_of_its_own_kind(deck):
     assert not model.get_object(pasted_lone).body.name.startswith("Group")
 
 
+def _corner(doc, object_id):
+    anchor = doc.model.get_object(object_id).anchor
+    return anchor.x, anchor.y
+
+
+def test_a_paste_over_its_original_is_shifted_one_grid_step_each_time(deck):
+    box = add_text(deck, x=100, y=100)
+    first = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    second = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    assert _corner(deck, first) == (150, 150)
+    assert _corner(deck, second) == (200, 200)
+
+
+def test_a_paste_where_nothing_lies_keeps_its_place(deck):
+    box = add_text(deck, x=100, y=100)
+    copied = _tree(deck, box)
+    call(deck, "remove_object", {"id": box})
+    pasted = call(deck, "paste_objects", {"objects": [copied], "holder": "s1"})["objects"][0]
+    assert _corner(deck, pasted) == (100, 100)
+
+
+def test_a_shifted_paste_stays_on_the_slide(deck):
+    box = add_text(deck, x=1200, y=780)  # 400 by 120: it touches the right and the bottom edge
+    pasted = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    assert _corner(deck, pasted) == (1200, 780)
+
+
 @pytest.mark.parametrize("objects", [[], ["o1"], [{"object": {}}]])
 def test_a_paste_needs_objects_as_they_were_sent(deck, objects):
     with pytest.raises(RequestError) as caught:

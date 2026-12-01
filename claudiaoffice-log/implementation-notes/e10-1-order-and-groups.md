@@ -298,5 +298,5 @@ Firefox, the desktop clients, the documentation build.
   size 24 in a shape with a line 2 wide, which no step of the slide sets yet; the core tests check the scaling.
 - The chart scenarios need a chart on a slide of creates.
 - Found on the way: Esc that closes the Name & describe dialog opened on the slide also reaches the slide, which lets go
-  of the selection or comes out of a group (proposed UX-111, also on main; the paste scenario works round it).
+  of the selection or comes out of a group (UX-112, also on main; the paste scenario works round it).
 

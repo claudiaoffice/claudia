@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from claudia_core import (
     MAX_SELECTION,
@@ -376,17 +377,19 @@ def _add_paste_method(table: MethodTable, *, model_of: Callable[[Context], Objec
             new_ids[str(data.get("id"))] = fresh_id("o", taken | set(new_ids.values()))
         kinds = [str(data.get("kind")) for data in everything]
         name_of = dict(zip((str(data.get("id")) for data in everything), default_names(ctx, kinds), strict=True))
+        roots = [_renewed(root, new_ids, name_of[str(root.get("id"))]) for root, _members in trees]
+        placed = [(_read_anchor(model, {**anchor, "holder": holder}), body) for body, anchor in roots]
+        anchors = model.paste_anchors(placed)
         steps = []
-        for root, members in reversed(trees):  # the back one first, each put in front: they keep their order
-            body, anchor = _renewed(root, new_ids, name_of[str(root.get("id"))])
-            anchor["holder"] = holder
+        # the back one first, each put in front: they keep their order
+        for (_root, members), (body, _), anchor in reversed(list(zip(trees, roots, anchors, strict=True))):
             inside = []
             for member in members:
                 member_body, member_anchor = _renewed(member, new_ids, name_of[str(member.get("id"))])
                 held_by = str(member_anchor.get("holder"))
                 member_anchor["holder"] = new_ids.get(held_by, held_by)
                 inside.append({**member_body.to_data(), "anchor": member_anchor})
-            steps.append(AddObject(body, anchor, 0, tuple(inside)))
+            steps.append(AddObject(body, anchor.to_data(), 0, tuple(inside)))
         pasted = [new_ids[str(root.get("id"))] for root, _members in trees]
         return done(ctx, Batch(tuple(steps), "Paste"), base, objects=pasted)
 
@@ -433,6 +436,14 @@ def _renewed(data: dict, new_ids: dict[str, str], name: str) -> tuple[ObjectBody
     if not isinstance(anchor, dict):
         raise RequestError("bad_request", msg("a pasted object is an object as the document sends it"))
     return body, dict(anchor)
+
+
+def _read_anchor(model: Any, data: dict) -> Any:
+    """A pasted object's anchor, or ``bad_request``."""
+    try:
+        return model.read_anchor(data)
+    except (KeyError, TypeError, ValueError) as error:
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it")) from error
 
 
 def _several(items: object) -> list:
