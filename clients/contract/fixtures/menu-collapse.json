@@ -9,6 +9,7 @@
     { "name": "two sections left out next to each other", "sections": [["a"], ["~b"], ["~c"], ["d"]], "drawn": ["a", "-", "d"] },
     { "name": "a submenu keeps what is left in it", "sections": [["a", { "submenu": "S", "items": ["x", "~y"] }]], "drawn": ["a", { "submenu": "S", "items": ["x"] }] },
     { "name": "a submenu with nothing left goes, and its section with it", "sections": [["a"], [{ "submenu": "S", "items": ["~x", "~y"] }]], "drawn": ["a"] },
-    { "name": "nothing left at all", "sections": [["~a"], ["~b"]], "drawn": [] }
+    { "name": "nothing left at all", "sections": [["~a"], ["~b"]], "drawn": [] },
+    { "name": "the File menu while the print preview is open (UX-103, D1760): Print, Close and Quit, a line between each", "sections": [["~New", { "submenu": "Open", "items": ["~Document", "~Import"] }], ["~Download"], ["Print"], [{ "submenu": "Manage", "items": ["~Share", "~Password", "~Export", "~My role"] }], ["Close"], ["Quit"]], "drawn": ["Print", "-", "Close", "-", "Quit"] }
   ]
 }
