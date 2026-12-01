@@ -1,7 +1,7 @@
 # The reader contract
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 01, 05
 Map: [E17 Writing tools](../map.md)
 
