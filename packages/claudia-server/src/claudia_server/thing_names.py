@@ -79,6 +79,18 @@ def paragraph_label(ctx: Context) -> str:
     return localized(_KIND_LABELS["paragraph"], ctx.locale)
 
 
+def default_names(ctx: Context, kinds: list[str]) -> list[str]:
+    """The first free ``"<label> <n>"`` for each of several new things, in this order, none the same (a paste,
+    D1751)."""
+    taken = list(_model(ctx).names_in_use())
+    names = []
+    for kind in kinds:
+        name = free_name(localized(_label_of(kind), ctx.locale), taken)
+        taken.append(name)
+        names.append(name)
+    return names
+
+
 def default_name(ctx: Context, kind: str) -> str:
     """The first free ``"<label> <n>"`` for a new thing of ``kind``, said in the language of the connection."""
     label = localized(_label_of(kind), ctx.locale)

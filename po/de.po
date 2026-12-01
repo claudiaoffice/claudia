@@ -2749,7 +2749,7 @@ msgstr "Gitter"
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "Gruppe"
 
@@ -4325,7 +4325,7 @@ msgstr "Nur ein Diagramm auf einem Blatt lässt sich auf eine Folie verschieben.
 msgid "Only a group can be ungrouped."
 msgstr "Nur eine Gruppe lässt sich auflösen."
 
-#: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "Nur ein Bild kann ausgeschnitten oder kopiert werden."
 
@@ -6073,7 +6073,7 @@ msgstr "Vorerst überspringen"
 msgid "Skipped {where}"
 msgstr "{where} übersprungen"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
 msgid "Slide"
 msgstr "Folie"
 
@@ -9204,6 +9204,14 @@ msgstr "Ein Absatz hat höchstens {limit} Zeichen"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "a password is needed"
 msgstr "Ein Passwort wird gebraucht"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object and the members it holds"
+msgstr "ein eingefügtes Objekt ist ein Objekt mit den Objekten, die es enthält"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object as the document sends it"
+msgstr "ein eingefügtes Objekt ist ein Objekt, wie das Dokument es sendet"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"

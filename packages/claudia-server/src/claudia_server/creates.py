@@ -31,6 +31,7 @@ from claudia_creates_io import (
 
 from claudia_core import (
     AddObject,
+    GroupAnchor,
     ObjectBody,
     PageSetupError,
     SetSnap,
@@ -79,9 +80,11 @@ def _set_snap(ctx, *, id, snap, base):
     return done(ctx, SetSnap(id, snap), base)
 
 
-def _on_slide(_deck: SlideModel, held: SlideAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
+def _on_slide(_deck: SlideModel, held: SlideAnchor | GroupAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
     """Where an object of a presentation is: its top left corner on a slide. A new one names its slide; a moved one
-    stays on its own."""
+    stays on its own, and a member of a group in its group's plane (D1746)."""
+    if isinstance(held, GroupAnchor):
+        return GroupAnchor(held.group, x, y).to_data()
     return SlideAnchor(slide if held is None else held.slide, x, y).to_data()
 
 

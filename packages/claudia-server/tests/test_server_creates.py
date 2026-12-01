@@ -872,3 +872,65 @@ def test_a_viewer_cannot_group_or_ungroup(deck):
         with pytest.raises(RequestError) as caught:
             call(deck, method, params, account=VERA)
         assert caught.value.code == "forbidden"
+
+
+# -- cut, copy and paste of any object (E10.34, D1751) ------------------------------------------------------------
+def _tree(doc, object_id):
+    """What a client copies: the object as it was sent, and what it holds (members in walk order)."""
+    model = doc.model
+    return {
+        "object": model.get_object(object_id).to_data(),
+        "members": [model.get_object(m).to_data() for m in model.walk(object_id)],
+    }
+
+
+def test_a_copied_group_is_pasted_whole_in_front_with_free_generic_names(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    other = add_text(deck, x=900)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, group)], "holder": "s1"})
+    (pasted,) = answer["objects"]
+    model = deck.model
+    assert pasted != group and model.is_group(pasted)
+    assert [o.id for o in model.objects_on("s1")] == [pasted, other, group], "in front of everything"
+    members = model.stack_of(pasted)
+    assert len(members) == 2 and not set(members) & {back, front}
+    names = {model.get_object(i).body.name for i in (pasted, *members)}
+    assert "Group 2" in names and not names & {model.get_object(i).body.name for i in (group, back, front)}
+    for member in members:
+        assert model.get_object(member).body.paragraph.id == member
+    assert deck.history_for("ann").undo_label == "Paste"
+    deck.undo("ann")
+    assert [o.id for o in model.objects_on("s1")] == [other, group]
+
+
+def test_several_copied_objects_are_pasted_in_their_order(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, front), _tree(deck, back)], "holder": "s1"})
+    first, second = answer["objects"]
+    assert [o.id for o in deck.model.objects_on("s1")][:2] == [first, second]
+
+
+def test_each_pasted_object_gets_a_name_of_its_own_kind(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    lone = add_text(deck, x=900)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, group), _tree(deck, lone)], "holder": "s1"})
+    pasted_group, pasted_lone = answer["objects"]
+    model = deck.model
+    assert model.get_object(pasted_group).body.name.startswith("Group")
+    assert not model.get_object(pasted_lone).body.name.startswith("Group")
+
+
+@pytest.mark.parametrize("objects", [[], ["o1"], [{"object": {}}]])
+def test_a_paste_needs_objects_as_they_were_sent(deck, objects):
+    with pytest.raises(RequestError) as caught:
+        call(deck, "paste_objects", {"objects": objects, "holder": "s1"})
+    assert caught.value.code in ("bad_request", "command_error")
+
+
+def test_a_viewer_cannot_paste(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"}, account=VERA)
+    assert caught.value.code == "forbidden"

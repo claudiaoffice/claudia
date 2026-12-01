@@ -75,6 +75,24 @@ def _body_of(data: dict) -> dict:
     return {name: value for name, value in data.items() if name != "anchor"}
 
 
+def _refit_data(refit: tuple[tuple[str, dict, int, int], ...]) -> list:
+    return [[object_id, dict(anchor), w, h] for object_id, anchor, w, h in refit]
+
+
+def _refit_from(data: Any) -> tuple[tuple[str, dict, int, int], ...]:
+    return tuple((item[0], dict(item[1]), item[2], item[3]) for item in data)
+
+
+def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[tuple[str, dict, int, int], ...]) -> None:
+    """Tell views of every object whose frame changed, holder by holder."""
+    by_holder: dict[str, list] = {}
+    for object_id, *_ in frames:
+        obj = model.get_object(object_id)
+        by_holder.setdefault(obj.holder, []).append(obj)
+    for holder, changed in by_holder.items():
+        ctx.emit(model.objects_changed(holder, changed=tuple(changed)))
+
+
 def _touches(other: Command, object_id: str) -> bool:
     return _target(other) == object_id
 
@@ -249,6 +267,9 @@ class MoveObject(Command):
     #: ``None``: in front.
     #: Set by the inverse of such a move, so that undo puts the object back at its place; written only when set.
     at: int | None = None
+    #: The frames the move changes besides the object's own (id, anchor, width, height): a member's move refits the
+    #: groups around it, and its fellow members move with their group's corner (D1746). Written only when set.
+    refit: tuple[tuple[str, dict, int, int], ...] = ()
 
     @property
     def label(self) -> str:
@@ -261,6 +282,10 @@ class MoveObject(Command):
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
         old = model.get_object(self.id)
+        if self.refit:
+            before = model.reframe(((self.id, self.anchor, old.body.w, old.body.h), *self.refit))
+            _emit_frames(ctx, model, before)
+            return MoveObject(self.id, before[0][1], refit=before[1:])
         new = replace(old, anchor=_anchor_of(ctx, self.anchor))
         if new.holder == old.holder:
             model.replace_object(new)
@@ -275,11 +300,13 @@ class MoveObject(Command):
         data: dict = {"id": self.id, "anchor": dict(self.anchor)}
         if self.at is not None:
             data["at"] = self.at
+        if self.refit:
+            data["refit"] = _refit_data(self.refit)
         return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> MoveObject:
-        return cls(data["id"], dict(data["anchor"]), data.get("at"))
+        return cls(data["id"], dict(data["anchor"]), data.get("at"), _refit_from(data.get("refit", ())))
 
     def regions(self, model: object) -> tuple[Region, ...]:
         if not isinstance(model, ObjectModel):
@@ -287,7 +314,7 @@ class MoveObject(Command):
         own = tuple(model.selection_of(self.id))
         if self.id not in model.objects:
             return own
-        anchor = model.anchor_from_data(dict(self.anchor))
+        anchor = model.read_anchor(dict(self.anchor))
         if anchor.holder == model.get_object(self.id).holder:
             return own
         return own + tuple(model.place_regions(anchor))  # into a paragraph a colleague holds: refused (D1351)
@@ -309,6 +336,9 @@ class ResizeObject(Command):
     anchor: dict
     w: int
     h: int
+    #: The frames the resize changes besides the object's own (id, anchor, width, height): the members of a group that
+    #: is scaled, or the groups around a member, refitted (D1746). Written only when set.
+    refit: tuple[tuple[str, dict, int, int], ...] = ()
 
     @property
     def label(self) -> str:
@@ -321,17 +351,25 @@ class ResizeObject(Command):
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
         old = model.get_object(self.id)
+        if self.refit:
+            before = model.reframe(((self.id, self.anchor, self.w, self.h), *self.refit))
+            _emit_frames(ctx, model, before)
+            _id, anchor, w, h = before[0]
+            return ResizeObject(self.id, anchor, w, h, before[1:])
         new = replace(old, anchor=_anchor_of(ctx, self.anchor)).with_body(w=self.w, h=self.h)
         model.replace_object(new)
         ctx.emit(model.objects_changed(new.holder, changed=(new,)))
         return ResizeObject(self.id, old.anchor.to_data(), old.body.w, old.body.h)
 
     def to_data(self) -> dict:
-        return {"id": self.id, "anchor": dict(self.anchor), "w": self.w, "h": self.h}
+        data: dict = {"id": self.id, "anchor": dict(self.anchor), "w": self.w, "h": self.h}
+        if self.refit:
+            data["refit"] = _refit_data(self.refit)
+        return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> ResizeObject:
-        return cls(data["id"], dict(data["anchor"]), data["w"], data["h"])
+        return cls(data["id"], dict(data["anchor"]), data["w"], data["h"], _refit_from(data.get("refit", ())))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
@@ -515,6 +553,8 @@ class RotateObject(Command):
     id: str
     rotation: int
     anchor: dict | None = None
+    #: A member's turn refits the groups around it (id, anchor, width, height), D1746. Written only when set.
+    refit: tuple[tuple[str, dict, int, int], ...] = ()
 
     @property
     def label(self) -> str:
@@ -527,6 +567,11 @@ class RotateObject(Command):
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
         old = model.get_object(self.id)
+        if self.refit:
+            own = (self.id, self.anchor or old.anchor.to_data(), old.body.w, old.body.h)
+            before = model.reframe((own, *self.refit), (self.id, self.rotation))
+            _emit_frames(ctx, model, before)
+            return RotateObject(self.id, old.body.rotation, before[0][1], before[1:])
         new = old.with_body(rotation=self.rotation)
         if self.anchor is not None:
             new = replace(new, anchor=_anchor_of(ctx, self.anchor))
@@ -538,12 +583,15 @@ class RotateObject(Command):
         data: dict[str, Any] = {"id": self.id, "rotation": self.rotation}
         if self.anchor is not None:
             data["anchor"] = dict(self.anchor)
+        if self.refit:
+            data["refit"] = _refit_data(self.refit)
         return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> RotateObject:
         anchor = data.get("anchor")
-        return cls(data["id"], data["rotation"], None if anchor is None else dict(anchor))
+        refit = _refit_from(data.get("refit", ()))
+        return cls(data["id"], data["rotation"], None if anchor is None else dict(anchor), refit)
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()

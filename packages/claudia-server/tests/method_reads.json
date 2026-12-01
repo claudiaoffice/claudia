@@ -109,6 +109,7 @@
  "page": "content",
  "palette": "content",
  "read_paragraphs": "content",
+ "paste_objects": "content",
  "peek_branch": "history",
  "peek_revision": "history",
  "ping": "content",

@@ -180,3 +180,76 @@ def test_a_group_in_a_group_is_not_taken_away_when_that_would_leave_one(three):
     with pytest.raises(Refusal, match="at least two"):
         three.execute(RemoveObject("g1"), author="ana")
     assert ids(three, "g2") == ["g1", "arm"]
+
+
+# -- inside a group: the refit (D1746) ---------------------------------------------------------------------------
+def frame(doc, object_id):
+    o = doc.model.get_object(object_id)
+    return (o.anchor.x, o.anchor.y, o.body.w, o.body.h)
+
+
+def test_a_member_moved_out_past_the_frame_grows_the_group_and_the_others_stay_put(three):
+    """g1 is 100..600 x 100..400 on the slide; head lies at (200, 100) in it."""
+    group(three, "head", "body")
+    three.execute(three.model.member_command("head", 400, 150), author="ana")
+    assert frame(three, "g1") == (100, 100, 700, 350), "the group grows to the right and down"
+    assert frame(three, "body") == (0, 0, 300, 200), "body stays where it is on the slide"
+    assert frame(three, "head")[:2] == (400, 150)
+    three.undo("ana")
+    assert frame(three, "g1") == (100, 100, 500, 300) and frame(three, "head")[:2] == (200, 100)
+
+
+def test_a_member_moved_up_and_left_moves_the_group_corner_not_the_others(three):
+    group(three, "head", "body")
+    three.execute(three.model.member_command("body", -50, -40), author="ana")
+    assert frame(three, "g1")[:2] == (50, 60)
+    assert frame(three, "body")[:2] == (0, 0)
+    assert frame(three, "head")[:2] == (250, 140), "head stays at (300, 200) on the slide"
+
+
+def test_a_member_of_a_turned_group_moved_leaves_the_others_where_they_lie(three):
+    group(three, "head", "body")
+    three.execute(three.model.turn_command("g1", 90), author="ana")
+    before = three.model.drawn_on(SLIDE)
+    where = {o.id: (o.anchor.x, o.anchor.y) for o in before}
+    three.execute(three.model.member_command("head", 300, 100), author="ana")
+    after = {o.id: (o.anchor.x, o.anchor.y) for o in three.model.drawn_on(SLIDE)}
+    assert abs(after["body"][0] - where["body"][0]) <= 1 and abs(after["body"][1] - where["body"][1]) <= 1
+
+
+def test_scaling_a_group_scales_the_frames_and_places_of_its_members(three):
+    group(three, "head", "body")
+    three.execute(three.model.scale_command("g1", 100, 100, 1000, 600), author="ana")
+    assert frame(three, "g1") == (100, 100, 1000, 600)
+    assert frame(three, "head") == (400, 200, 600, 400)
+    assert frame(three, "body") == (0, 0, 600, 400)
+    three.undo("ana")
+    assert frame(three, "head") == (200, 100, 300, 200)
+
+
+def test_a_member_taken_away_leaves_its_group_fitted(three):
+    put(three, text_box("leg", x=150, y=450, w=100, h=100))
+    group(three, "head", "body", "leg")
+    three.execute(three.model.remove_command("leg"), author="ana")
+    assert frame(three, "g1") == (100, 100, 500, 300)
+    three.undo("ana")
+    assert ids(three, "g1") == ["leg", "head", "body"] and frame(three, "g1") == (100, 100, 500, 450)
+
+
+def test_when_the_second_last_member_goes_the_group_goes_too(three):
+    group(three, "head", "body")
+    three.execute(three.model.remove_command("head"), author="ana")
+    assert ids(three) == ["body", "arm"] and "g1" not in three.model.objects
+    assert frame(three, "body") == (100, 100, 300, 200)
+    three.undo("ana")
+    assert ids(three) == ["g1", "arm"] and ids(three, "g1") == ["head", "body"]
+
+
+def test_a_member_turned_refits_its_group_and_turns_back_exactly(three):
+    group(three, "head", "body")
+    three.execute(three.model.turn_command("head", 90), author="ana")
+    g = frame(three, "g1")
+    assert three.model.get_object("head").body.rotation == 90
+    assert g[3] > 300, "head's turned outline is taller than the group was"
+    three.undo("ana")
+    assert frame(three, "g1") == (100, 100, 500, 300) and three.model.get_object("head").body.rotation == 0

@@ -178,7 +178,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None) -> None",
+  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
@@ -343,7 +343,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int') -> None",
+  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
@@ -378,7 +378,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None) -> None",
+  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",

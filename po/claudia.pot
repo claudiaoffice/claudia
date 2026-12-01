@@ -2749,7 +2749,7 @@ msgstr ""
 msgid "Gridlines"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Group"
 msgstr ""
 
@@ -4325,7 +4325,7 @@ msgstr ""
 msgid "Only a group can be ungrouped."
 msgstr ""
 
-#: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr ""
 
@@ -6073,7 +6073,7 @@ msgstr ""
 msgid "Skipped {where}"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
 msgid "Slide"
 msgstr ""
 
@@ -9203,6 +9203,14 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "a password is needed"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object and the members it holds"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object as the document sends it"
 msgstr ""
 
 #: packages/claudia-creates/src/claudia_creates/model.py

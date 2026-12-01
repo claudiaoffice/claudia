@@ -35,6 +35,12 @@ While the major version is 0, a minor version may break the API; every break is 
   `can_turn_object`, and the seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
   `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
   the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
+- A group always fits its members (E10.34, D1746, D1751): `MoveObject`, `ResizeObject` and `RotateObject` carry the
+  `refit` of the groups around the object (written only when there is one, so older logs read as before), and on
+  `ObjectModel` `member_command` (a member moved or resized in its group's plane), `turn_member_command`,
+  `scale_command` (a group's members scaled with it), `remove_command` (a member taken away refits its group, and the
+  group goes when one member would be left), `frame_in_holder`, and `reframe`, which sets several frames as one
+  checked step. `object_groups` gains `refitted` and `scaled`.
 - `ObjectModel.arrange_command(object_ids, to)` (E10.34, D1745): several objects brought to the `"front"` of their
   stacks or sent to the `"back"`, in the order they lie in among themselves, as one command (a `Batch` of
   `RestackObject`s for several, `None` where they lie already).

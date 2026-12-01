@@ -20,12 +20,13 @@ from claudia_core import (
     Batch,
     DefineAsset,
     DescribeObject,
+    GroupAnchor,
     ImageImport,
     MoveObject,
     ObjectBody,
     ObjectModel,
-    RemoveObject,
     ResizeObject,
+    VisualObject,
     decode_image,
     new_object_size,
 )
@@ -35,7 +36,7 @@ from claudia_core.clock import utc_now
 from .i18n import msg
 from .images import image_bytes, picture_words
 from .protocol import Context, MethodTable, RequestError
-from .thing_names import default_name
+from .thing_names import default_name, default_names
 from .wire import current_revision, done, fresh_id
 
 IMAGE_STYLE = "plain-image"
@@ -181,8 +182,11 @@ def add_object_methods(
 
     def move_object(ctx: Context, *, id, base, **where) -> dict:  # noqa: A002
         model = model_of(ctx)
-        anchor = placement.anchor(model, model.get_object(id).anchor, **where)
-        return done(ctx, MoveObject(id, anchor), base)
+        held = model.get_object(id).anchor
+        if isinstance(held, GroupAnchor):  # a member: its place in its group, which is refitted (D1746)
+            anchor = placement.anchor(model, held, **where)
+            return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
+        return done(ctx, MoveObject(id, placement.anchor(model, held, **where)), base)
 
     table.method("move_object", spec("id:str", placement.move, "base:revision?"), write=True)(
         _documented(move_object, say("move_object", "Move an object; its size stays."))
@@ -192,6 +196,11 @@ def add_object_methods(
         model = model_of(ctx)
         held = model.get_object(id).anchor
         anchor = placement.anchor(model, held, **frame) if placement.frame else held.to_data()
+        if isinstance(held, GroupAnchor):  # a member: its group is refitted (D1746)
+            return done(ctx, model.member_command(id, anchor["x"], anchor["y"], w, h), base)
+        if model.is_group(id):  # a group: its members scale with it (D1746)
+            x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
+            return done(ctx, model.scale_command(id, x, y, w, h), base)
         return done(ctx, ResizeObject(id, anchor, w, h), base)
 
     table.method("resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?"), write=True)(
@@ -237,7 +246,7 @@ def add_object_methods(
     )
 
     def remove_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
-        return done(ctx, RemoveObject(id), base)
+        return done(ctx, model_of(ctx).remove_command(id), base)
 
     table.method("remove_object", "id:str base:revision?", write=True)(
         _documented(
@@ -250,6 +259,7 @@ def add_object_methods(
     )
     _add_several_methods(table, model_of=model_of, placement=placement)
     _add_group_methods(table, model_of=model_of, placement=placement)
+    _add_paste_method(table, model_of=model_of, placement=placement)
 
 
 def _add_several_methods(
@@ -281,7 +291,8 @@ def _add_several_methods(
 
     def remove_objects(ctx: Context, *, ids, base) -> dict:
         chosen = _ids(ids)
-        steps = tuple(RemoveObject(object_id) for object_id in chosen)
+        model = model_of(ctx)
+        steps = tuple(model.remove_command(object_id) for object_id in chosen)
         return done(ctx, steps[0] if len(steps) == 1 else Batch(steps, f"Removed {len(steps)} objects"), base)
 
     table.method("remove_objects", "ids:list base:revision?", write=True)(
@@ -349,6 +360,79 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
             ),
         )
     )
+
+
+def _add_paste_method(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
+    """Paste (E10.34, D1751): objects copied, a group with what it holds, put back whole as new objects."""
+    say = placement.help
+
+    def paste_objects(ctx: Context, *, objects, holder, base) -> dict:
+        model = model_of(ctx)
+        trees = [_tree(item) for item in _several(objects)]
+        everything = [data for root, members in trees for data in (root, *members)]
+        taken = set(model.objects)
+        new_ids: dict[str, str] = {}
+        for data in everything:
+            new_ids[str(data.get("id"))] = fresh_id("o", taken | set(new_ids.values()))
+        kinds = [str(data.get("kind")) for data in everything]
+        name_of = dict(zip((str(data.get("id")) for data in everything), default_names(ctx, kinds), strict=True))
+        steps = []
+        for root, members in reversed(trees):  # the back one first, each put in front: they keep their order
+            body, anchor = _renewed(root, new_ids, name_of[str(root.get("id"))])
+            anchor["holder"] = holder
+            inside = []
+            for member in members:
+                member_body, member_anchor = _renewed(member, new_ids, name_of[str(member.get("id"))])
+                held_by = str(member_anchor.get("holder"))
+                member_anchor["holder"] = new_ids.get(held_by, held_by)
+                inside.append({**member_body.to_data(), "anchor": member_anchor})
+            steps.append(AddObject(body, anchor, 0, tuple(inside)))
+        pasted = [new_ids[str(root.get("id"))] for root, _members in trees]
+        return done(ctx, Batch(tuple(steps), "Paste"), base, objects=pasted)
+
+    table.method("paste_objects", "objects:list holder:str base:revision?", write=True)(
+        _documented(
+            paste_objects,
+            say(
+                "paste_objects",
+                "Put copied objects on `holder` (a slide, a sheet) in front of everything, in their order, in one "
+                "step: each of `objects` is `{object, members}`, an object as `slide` sends it and, for a group, "
+                "what it holds in the order the group lists it. Everything gets a new id and the first free "
+                'generic name ("Group 2", "Shape 4"). Answers with the new ids as `objects`.',
+            ),
+        )
+    )
+
+
+def _tree(item: object) -> tuple[dict, list[dict]]:
+    """An object copied and what it holds, as a paste sends them; ``bad_request`` for anything else."""
+    if (
+        not isinstance(item, dict)
+        or not isinstance(item.get("object"), dict)
+        or not isinstance(item.get("members", []), list)
+    ):
+        raise RequestError("bad_request", msg("a pasted object is an object and the members it holds"))
+    members = item.get("members", [])
+    if not all(isinstance(m, dict) for m in members):
+        raise RequestError("bad_request", msg("a pasted object is an object and the members it holds"))
+    return item["object"], members
+
+
+def _renewed(data: dict, new_ids: dict[str, str], name: str) -> tuple[ObjectBody, dict]:
+    """A copied object's body with its new id and name (its words' paragraph has the object's id), and its anchor."""
+    fields = {key: value for key, value in data.items() if key != "anchor"}
+    new_id = new_ids[str(data.get("id"))]
+    paragraph = fields.get("paragraph")
+    if isinstance(paragraph, dict):
+        fields["paragraph"] = {**paragraph, "id": new_id}
+    try:
+        body = ObjectBody.from_data({**fields, "id": new_id, "name": name})
+    except (KeyError, TypeError, ValueError) as error:
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it")) from error
+    anchor = data.get("anchor")
+    if not isinstance(anchor, dict):
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it"))
+    return body, dict(anchor)
 
 
 def _several(items: object) -> list:

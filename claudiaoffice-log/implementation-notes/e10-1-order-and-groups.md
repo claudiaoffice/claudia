@@ -231,12 +231,7 @@ shapes of the step files now lie an inch lower, so that a group of them can turn
 
 ### Not yet (the rest of step 4)
 
-- Enter goes inside a group (the veil and the bar), and what a member then does: a move or a resize with the refit of
-  the group (D1746), Take out, a member taken away leaving one (the group goes; today it is refused: "A group keeps
-  at least two objects; ungroup it first.").
-- Scaling a group: it shows no handles yet, and the server refuses nothing because nothing asks.
-- Cut, Copy and Paste of any object and of several (D1751).
-- The chart scenarios need a chart on a slide of creates.
+See step 4, second part, below.
 
 ### Assumptions
 
@@ -252,3 +247,55 @@ Run: every Python package and the root `tests/`, the web unit tests, the type ch
 whole gate green); in Chromium the scenarios of `groups.feature` and `stack-order.feature` (21 passed) and the whole
 `@core` suite (187 passed, 23 expected failures, 110 skipped, none failed). Not run: Firefox, the desktop clients,
 `web/e2e/objects.cjs` (it gives groups a row that says why it makes none), the documentation build.
+
+## Step 4, second part: inside a group, the refit, scaling, Cut, Copy and Paste (E10.34, D1746, D1751)
+
+**Core.** A group always fits its members (D1746). A member is moved or resized in its group's upright plane
+(`member_command`, `turn_member_command`); `_refit` then works out from the innermost group outward the frame each
+group around it needs (`object_groups.refitted`: an upright group's corner moves by the box's, a turned one keeps the
+centre of the box turned with it, so nothing on the page moves), and the members' places in a refitted group are
+shifted with it. `MoveObject`, `ResizeObject` and `RotateObject` carry these `refit` frames, so undo and a replay set
+exactly what was set. `ObjectModel.reframe` sets the object and every refitted frame at once, checks them all, and puts
+everything back if a check fails. `scale_command(group, x, y, w, h)` scales the members' places and sizes with the
+group's frame (`object_groups.scaled`), nested groups too; the words keep their size and the lines their width.
+`remove_command(id)` is what Delete does: a member taken away refits its group; when one member would be left, the
+group goes and the last member lies on the holder where it was (an Ungroup and the removal, one step).
+
+**Server.** `move_object` and `resize_object` of a member go through `member_command`; `resize_object` of a group
+scales it. `remove_object` and `remove_objects` use `remove_command`. `paste_objects(objects, holder)` (D1751) takes
+the trees the web copied (`{object, members}`), gives every object a new id and the first free name of its kind
+(`thing_names.default_names`, "Group 2", "Shape 3"), and puts them in front of everything in their order, as one step
+"Paste".
+
+**Web.** Enter (or a double press) on a selected group goes inside it: the member pressed, else its front one, is
+selected, the rest of the slide is veiled, and a bar under the slide says the way in ("Opening ▸ Group 1"); Esc comes
+out one group at a time, and a group that goes (ungrouped, undone) is left. A member drawn in its place on the page is
+moved, resized and turned in its group's plane (`groups.ts`: `pagePlace`, `intoGroupPlane`, `childIn`). A selected
+group shows its handles and is scaled by them. Cut and Copy are offered for every object (the object's menu and Edit),
+also for several; the clipboard holds the trees (`ClippedObjects`), and Paste puts them on the slide shown and selects
+them.
+
+**Spec.** In `groups.feature` four more scenarios run: Enter goes inside a group (and Esc out), a copied group is
+pasted whole with names of its own, and Cut and Copy for a shape, a text box, a picture and a group.
+
+### Assumptions
+
+- A pasted object lies where the copied one lay (on the same slide over it); it is not shifted. To be confirmed.
+- Inside a group a press on another member selects it alone; several members inside a group cannot be selected yet
+  (the objects list of step 5 is where that may come).
+- Several members moved together (the arrow keys on a selection inside a group) are not refitted by the server; a
+  selection inside a group is one member until then.
+
+### What could not be run
+
+Run: the whole gate (every Python package, the web unit tests, ruff, mypy, vulture, eslint, the catalogs and menus);
+in Chromium the scenarios of `groups.feature` and `stack-order.feature`, and the whole `@core` suite (188 passed, 23
+expected failures, 109 skipped, none failed); a look at a pasted group and at the bar inside it (screenshots). Not run:
+Firefox, the desktop clients, the documentation build.
+
+- "Scaling a group scales the frames and places, not the words or the lines" stays unbound: its Given needs words of
+  size 24 in a shape with a line 2 wide, which no step of the slide sets yet; the core tests check the scaling.
+- The chart scenarios need a chart on a slide of creates.
+- Found on the way: Esc that closes the Name & describe dialog opened on the slide also reaches the slide, which lets go
+  of the selection or comes out of a group (proposed UX-107, also on main; the paste scenario works round it).
+

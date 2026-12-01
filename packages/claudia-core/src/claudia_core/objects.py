@@ -41,7 +41,18 @@ from .facets import SLOTS, fits
 from .fields import FIELD_CHAR, Field
 from .generated import Generated
 from .names import clean_name, name_key, name_problem
-from .object_groups import GROUP, MAX_GROUP_DEPTH, Frame, GroupAnchor, box_around, into_group, out_of_group, outline_box
+from .object_groups import (
+    GROUP,
+    MAX_GROUP_DEPTH,
+    Frame,
+    GroupAnchor,
+    box_around,
+    into_group,
+    out_of_group,
+    outline_box,
+    refitted,
+    scaled,
+)
 from .object_stacks import ObjectStacks
 from .paragraphs import ListItem, Paragraph, Run
 from .shapes import ShapeDefinition
@@ -536,6 +547,8 @@ class ObjectModel[A: Anchor]:
             why = _GROUP_NOT_TURNED[stiff] if obj.body.kind == GROUP else _NOT_TURNED[stiff]
             raise Refusal(why)
         turned = rotation % 360
+        if isinstance(obj.anchor, GroupAnchor):
+            return self.turn_member_command(object_id, turned)
         anchor = self.turned_anchor(obj, turned)
         from .object_commands import RotateObject  # (the commands are built on this module)
 
@@ -1359,6 +1372,145 @@ class ObjectModel[A: Anchor]:
         return GroupObjects(
             body, self.anchor_like(objects[0], box.x, box.y).to_data(), stack.index(objects[0].id), members
         )
+
+    # -- a member's frame, and a group's (D1746): the group always fits its members --------------------------------
+    def frame_in_holder(self, object_id: str) -> Frame:
+        """An object's (unturned) frame in its holder's plane."""
+        obj = self.objects[object_id]
+        return Frame(*self.corner_of(obj), obj.body.w, obj.body.h)
+
+    def _refit(self, changed: dict[str, Frame], turns: Mapping[str, int] | None = None) -> dict[str, Frame]:
+        """``changed`` with the groups around the changed objects refitted, outward from the innermost, so that each
+        fits its members again; the members of a refitted group move with its corner. Frames are in each object's
+        holder's plane."""
+        frames = dict(changed)
+        turned = dict(turns or {})
+        holders = {self.objects[object_id].holder for object_id in changed}
+        while holders:
+            group_id = holders.pop()
+            if not self.is_group(group_id):
+                continue
+            members = self.stacks.stack_of(group_id)
+            mine = {m: frames.get(m) or self.frame_in_holder(m) for m in members}
+            box = box_around(
+                [outline_box(f.x, f.y, f.w, f.h, turned.get(m, self.objects[m].body.rotation)) for m, f in mine.items()]
+            )
+            group = self.objects[group_id]
+            at = frames.get(group_id) or self.frame_in_holder(group_id)
+            if box == Frame(0, 0, at.w, at.h):
+                continue
+            for m, f in mine.items():
+                frames[m] = Frame(f.x - box.x, f.y - box.y, f.w, f.h)
+            frames[group_id] = refitted(at, group.body.rotation, box)
+            holders.add(group.holder)
+        return frames
+
+    def _frames_command(self, object_id: str, frames: dict[str, Frame], *, resize: bool) -> Command:
+        """A move or a resize of ``object_id`` that carries the frames it changes besides its own (the ``refit``)."""
+        from .object_commands import MoveObject, ResizeObject  # (the commands are built on this module)
+
+        def anchor_of(other: str, frame: Frame) -> dict:
+            return self.anchor_like(self.objects[other], frame.x, frame.y).to_data()
+
+        refit = tuple((other, anchor_of(other, f), f.w, f.h) for other, f in frames.items() if other != object_id)
+        own = frames[object_id]
+        if resize:
+            return ResizeObject(object_id, anchor_of(object_id, own), own.w, own.h, refit)
+        return MoveObject(object_id, anchor_of(object_id, own), refit=refit)
+
+    def turn_member_command(self, object_id: str, rotation: int) -> RotateObject:
+        """The turn of a member of a group to ``rotation`` degrees relative to its group: the groups around it are
+        refitted in the same step, so that its turned outline lies in them (D1746)."""
+        from .object_commands import RotateObject  # (the commands are built on this module)
+
+        turned = rotation % 360
+        frames = self._refit({object_id: self.frame_in_holder(object_id)}, {object_id: turned})
+        own = frames.pop(object_id)
+        anchor = self.anchor_like(self.objects[object_id], own.x, own.y).to_data()
+        refit = tuple(
+            (other, self.anchor_like(self.objects[other], f.x, f.y).to_data(), f.w, f.h) for other, f in frames.items()
+        )
+        return RotateObject(object_id, turned, anchor, refit)
+
+    def member_command(self, object_id: str, x: int, y: int, w: int | None = None, h: int | None = None) -> Command:
+        """The move (or with ``w`` and ``h`` the resize) of a member of a group to ``(x, y)`` of its group's plane; the
+        groups around it are refitted in the same step (D1746)."""
+        obj = self.get_object(object_id)
+        if not self.is_group(obj.holder):
+            raise ValueError("only a member of a group is placed in its group's plane")
+        size = (obj.body.w, obj.body.h) if w is None or h is None else (w, h)
+        frames = self._refit({object_id: Frame(x, y, *size)})
+        return self._frames_command(object_id, frames, resize=w is not None)
+
+    def scale_command(self, group_id: str, x: int, y: int, w: int, h: int) -> Command:
+        """The resize of a group to ``w`` by ``h`` at ``(x, y)`` of its holder's plane: the frames and places of its
+        members scale with it, not the size of their words or the width of their lines (D1746). A group that holds an
+        object keeping its proportions keeps its own (``ValueError`` otherwise, as such an object would)."""
+        group = self.get_object(group_id)
+        if group.body.kind != GROUP:
+            raise ValueError("only a group is scaled with its members")
+        sx, sy = w / group.body.w, h / group.body.h
+        frames: dict[str, Frame] = {group_id: Frame(x, y, w, h)}
+        for member in self.walk(group_id):
+            frames[member] = scaled(self.frame_in_holder(member), sx, sy)
+        return self._frames_command(group_id, self._refit(frames), resize=True)
+
+    def remove_command(self, object_id: str) -> Command:
+        """The command that takes an object away: a group with its members; a member with the refit of its group, and
+        when that would leave the group one object, the group goes too (D1746)."""
+        from .object_commands import RemoveObject, ResizeObject  # (the commands are built on this module)
+
+        obj = self.get_object(object_id)
+        holder = obj.holder
+        if not self.is_group(holder):
+            return RemoveObject(object_id)
+        others = [m for m in self.stacks.stack_of(holder) if m != object_id]
+        if len(others) == 1:
+            return Batch((self.ungroup_command(holder), RemoveObject(object_id)), "Remove object")
+        group = self.objects[holder]
+        placed = {m: self.frame_in_holder(m) for m in others}
+        box = box_around([outline_box(f.x, f.y, f.w, f.h, self.objects[m].body.rotation) for m, f in placed.items()])
+        frames = {m: Frame(f.x - box.x, f.y - box.y, f.w, f.h) for m, f in placed.items()}
+        frames[holder] = refitted(self.frame_in_holder(holder), group.body.rotation, box)
+        frames.update(self._refit({holder: frames[holder]}))  # and the groups around it
+        refit = self._frames_command(holder, frames, resize=True)
+        assert isinstance(refit, ResizeObject)
+        return Batch((RemoveObject(object_id), refit), "Remove object")
+
+    def reframe(
+        self, frames: Sequence[tuple[str, dict, int, int]], turn: tuple[str, int] | None = None
+    ) -> tuple[tuple[str, dict, int, int], ...]:
+        """Give these objects new frames all at once (id, anchor, width, height), each in its own holder, and ``turn``
+        one of them to an angle, and check them together; returns the frames they had, for the inverse. All or
+        nothing."""
+        old = tuple(
+            (
+                object_id,
+                self.objects[object_id].anchor.to_data(),
+                self.objects[object_id].body.w,
+                self.objects[object_id].body.h,
+            )
+            for object_id, *_ in frames
+        )
+        new = []
+        for object_id, anchor, w, h in frames:
+            obj = self.get_object(object_id)
+            moved = replace(obj, anchor=self.read_anchor(anchor)).with_body(w=w, h=h)
+            if turn is not None and turn[0] == object_id:
+                moved = moved.with_body(rotation=turn[1])
+            if moved.holder != obj.holder:
+                raise ValueError("an object cannot change its holder")
+            new.append(moved)
+        before = {o.id: self.objects[o.id] for o in new}
+        for moved in new:
+            self.objects[moved.id] = moved
+        try:
+            for moved in new:
+                self.check_object(moved)
+        except BaseException:
+            self.objects.update(before)
+            raise
+        return old
 
     def ungroup_command(self, group_id: str) -> UngroupObject:
         """The command that lets one group go (Format ▸ Ungroup): its members take its place in its holder, in their

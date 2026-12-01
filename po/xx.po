@@ -2749,7 +2749,7 @@ msgstr "[Grîd~~]"
 msgid "Gridlines"
 msgstr "[Grîdlînés~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "[Grôûp~~]"
 
@@ -4325,7 +4325,7 @@ msgstr "[Ônly à chàrt ôn à shéét môvés tô à slîdé.~~~~~~~~~~~~~~~~]
 msgid "Only a group can be ungrouped."
 msgstr "[Ônly à grôûp càn bé ûngrôûpéd.~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "[Ônly à pîctûré càn bé cût ôr côpîéd.~~~~~~~~~~~~~~]"
 
@@ -6073,7 +6073,7 @@ msgstr "[Skîp fôr nôw~~~~~]"
 msgid "Skipped {where}"
 msgstr "[Skîppéd {where}~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
 msgid "Slide"
 msgstr "[Slîdé~~]"
 
@@ -9204,6 +9204,14 @@ msgstr "[à pàràgràph hôlds téxt ôf àt môst {limit} chàràctérs~~~~~~~
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "a password is needed"
 msgstr "[à pàsswôrd îs néédéd~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object and the members it holds"
+msgstr "[à pàstéd ôbjéct îs àn ôbjéct ànd thé mémbérs ît hôlds~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object as the document sends it"
+msgstr "[à pàstéd ôbjéct îs àn ôbjéct às thé dôcûmént sénds ît~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"

@@ -103,3 +103,23 @@ def out_of_group(member: Frame, rotation: int, group: Frame, turn: int) -> tuple
     cx = group.x + group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
     cy = group.y + group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
     return round(cx - member.w / 2), round(cy - member.h / 2), (rotation + turn) % 360
+
+
+def refitted(group: Frame, rotation: int, box: Frame) -> Frame:
+    """The frame of a group (``group`` in its holder, turned ``rotation``) that fits its members again, whose outlines
+    take up ``box`` of its upright frame: the members stay where they are on the page. A turned group turns about
+    another centre, so its corner is rounded to whole units (the group can move by half a unit at most, its members
+    never against each other)."""
+    if not rotation:
+        return Frame(group.x + box.x, group.y + box.y, box.w, box.h)
+    dx = box.x + box.w / 2 - group.w / 2
+    dy = box.y + box.h / 2 - group.h / 2
+    radians = math.radians(rotation)
+    cx = group.x + group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
+    cy = group.y + group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
+    return Frame(round(cx - box.w / 2), round(cy - box.h / 2), box.w, box.h)
+
+
+def scaled(frame: Frame, sx: float, sy: float) -> Frame:
+    """A member's frame in a group scaled by ``sx`` and ``sy``: its place and size, whole units, never below 1."""
+    return Frame(round(frame.x * sx), round(frame.y * sy), max(1, round(frame.w * sx)), max(1, round(frame.h * sy)))
