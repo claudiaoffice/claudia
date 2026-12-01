@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (112)
+### Open (113)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -61,7 +61,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
 | UX-103 | P2 | UX / print, all apps | In the print preview the menus still offer every action, also those that change the document ("Insert text box"), and choosing one runs it | **new, open** (read; size 2) | 2026-12-01 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (measured in Chromium; size 2; open points decided 2026-12-01) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **in progress** (branch `ux-104-end-of-text`, D1780–D1785; measured in Chromium; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -145,6 +145,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
+| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
 
 ## Security
 
@@ -1186,3 +1187,12 @@ lastModifiedBy, modified) passes through; for odt, `update_meta` with an empty i
 original file's metadata, not Claudia's history, so SEC-26 (D2008) does not cover it. **Decision** (owner): does a
 viewer's export of a kept file keep the original's own who and when, or say none of it, as for a document made here?
 
+## Found while fixing UX-104 (2026-12-01; branch `ux-104-end-of-text`)
+
+### UX-107 · An empty container is lost on export · P3 · size 3 · open
+**Measured** (Chromium, the real server): a LaTeX container inserted and left empty, then File ▸ Manage ▸ Export… as
+odt and as docx; each file, opened as a new document, has the words and no object. Not read further: whether the
+export leaves it out on purpose (nothing drawn yet) and whether the export's report of losses says so. **Acceptance:**
+the two `@pending:UX-107` rows of "A text that ends with a <kind> still ends with it after saving as <format> …"
+(`invariants/objects-in-composes.feature`) pass, or the owner decides that an empty container is left out and the file's
+report says so.
