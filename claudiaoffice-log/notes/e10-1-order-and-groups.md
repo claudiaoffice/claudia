@@ -128,9 +128,15 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
 - **Alignment is not part of this work:** only stack order and grouping. The alignment mock-ups of 2026-11-16 stay a separate request.
 - **Cut and Copy work for any object,** shapes and text boxes included (settles the contradiction between the menus workbook's "images only"
   and E10.13): E10.34 changes the workbook's rows for one object, several and a group when it is built. The workbook is not changed now.
-- **Front first** in the objects list, decided after the pros and cons (a click's object is row 1, up means toward the viewer, the layout's objects lie at
-  the bottom, as in other design tools). Tab and Select next / previous object keep the model's back-to-front order; the status line's "n of total from
-  the back" would be reworded to count from the front (proposal, not agreed). The Names panel lists front first too (it changes today's order if that is back first; not checked).
+- **Front first in everything that shows or steps through the stack** (decided after the pros and cons: a click's object is row 1, up means toward the
+  viewer, the layout's objects lie at the bottom, as in other design tools; and the owner does not want Tab and Select next on a different model from
+  the list): the objects list, the Names panel, Tab, Select next / previous object (next = toward the back; the first press with nothing selected takes
+  the front-most), the status line ("2 of 4 from the front") and the history's places ("3 → 1 of 4"). The model keeps back to front underneath. Mock-ups
+  redrawn accordingly (sheets 1, 2, 4, 5, 7). Checked in the code: `cycleObject` (`web/app/lib/descriptions.ts`) steps through the ids it is given, so
+  only its callers change; today it is called by `SheetGrid.stepObject` in computes, in model order, so computes' Ctrl+Alt+PgDn changes direction with
+  this work (E10.33 says so); creates has no Select next yet. The contract row for Tab / Select next in `object-interaction-contract.md` and the
+  menus workbook's description are updated when it is built. Not changed, proposed: the text order of search results and of what the AI reads
+  (`search.py`, `object_texts.py`: objects back to front), which is reading order, not the stack (your call).
 - **Still open:** the glossary terms Stack, Group and Member (each needs approval).
 
 ## The ask and the owner's answers (first round)
