@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (120)
+### Open (123)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -73,6 +73,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
+| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -150,9 +151,11 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
 | CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
 | CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
-| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
 | UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
+| CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **new, open** (read; size 3; E3.17) | 2026-12-01 |  |
+| CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **new, open** (read; size 3; E3.17) | 2026-12-01 |  |
+| UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 
 ## Security
 
@@ -538,6 +541,33 @@ command has to carry the name it had then, and a redaction has to take that name
 for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
 (summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
 redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
+
+## Found while grilling E3.17 (2026-12-01)
+
+Logged by the owner's word of 2026-12-01, in the grilling of E3.17 (one office format interface; import and export on
+the worker pool). CODE-149 and CODE-150 are fixed by E3.17; UX-113 is left out of it on purpose.
+
+### CODE-149 · A kept docx, xlsx or pptx is patched without the document's dates and authors · P3 · size 3 · open
+**Read** (2026-12-01): `apply_edits_to_odt`, `apply_edits_to_ods` and `apply_edits_to_odp` take `info` (who made and
+last changed the document, and when, from `Reader.log`, D411, D2008); `apply_edits_to_docx`, `apply_edits_to_xlsx` and
+`apply_edits_to_pptx` take none, so a patched Word, Excel or PowerPoint file keeps whatever its original said. Not
+measured whether that shows anything a reader's role may not read (it is the original's, not the history's).
+**Acceptance:** the six formats are given the same export job; a kept docx, xlsx and pptx are dated and authored as a
+fresh one is, and a viewer's carry no creator, changer or date from the history (as SEC-26 asks of the fresh files).
+
+### CODE-150 · An export can miss the words typed last · P3 · size 3 · open
+**Read** (2026-12-01): composes sends typed words in batches through its job queue (`TextSession.run`, `sendPending`);
+`exportOffice` uses `attempt`, which does not wait in that queue, so `export_office` can reach the server before the
+last words do. **Acceptance (first test):** words typed and not yet sent are in the exported file; a word typed while the
+file is being made does not wait for the export.
+
+### UX-113 · An export to another office format shows no progress · P3 · size 2 · open
+**Asked for** by the owner (2026-12-01): once exports run on the worker pool (E3.17) a large file is made for as long as
+it takes (no time limit), and the Export dialog shows only a busy button and the sentence that the file is saved when it
+is ready. The dialog needs a progress bar. Not part of E3.17. Open for the design: what the converters can report
+(paragraphs, cells, slides written), how often it is sent, and how it is said to a screen reader (BITV 4.1.3).
+**Acceptance:** while an export to docx, odt, xlsx, ods, pptx or odp is being made, the Export dialog shows how far it is,
+and a screen reader is told without being flooded.
 
 ## Round of 2026-11-13 at `cfa2d91`
 

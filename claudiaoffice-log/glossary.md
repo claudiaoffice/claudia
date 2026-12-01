@@ -197,6 +197,14 @@ _German_: Export-Log (the owner's word, 2026-11-24; the English "export log" sta
 The file an imported document was made from, kept sealed inside the document if the person chose to keep it.
 _avoid_: source file, attachment
 
+**Import**
+Making a new document from a file of another program (Word, Excel, PowerPoint, OpenDocument); the person may keep the file as the document's original.
+_avoid_: open (a file), convert, upload
+
+**Loss**
+Something of a document that a file in another format cannot hold, said to the person when she imports or exports, so that nothing goes silently.
+_avoid_: warning, dropped content, lost data
+
 **Scrapbook**
 A person's own place beside a document for notes, sources and images, each linked to one or more places in the document; what is in it are her private notes.
 _avoid_: binder, notebook, parking lot
