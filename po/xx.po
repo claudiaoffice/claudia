@@ -5933,10 +5933,6 @@ msgstr "[Shôw thé téxt às pàgés înstéàd ôf à flôwîng téxt~~~~~~~~~
 msgid "Shown now. Choose it again, or Esc, to see all documents."
 msgstr "[Shôwn nôw. Chôôsé ît àgàîn, ôr Ésc, tô séé àll dôcûménts.~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/admin-fonts.ts
-msgid "Shown on screen; print and PDF cannot use its outlines yet and use a stand-in."
-msgstr "[Shôwn ôn scréén; prînt ànd PDF cànnôt ûsé îts ôûtlînés yét ànd ûsé à stànd-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/ContentsDialog.vue web/app/components/NumberingDialog.vue
 msgid "Shows"
 msgstr "[Shôws~~]"

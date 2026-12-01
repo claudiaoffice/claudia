@@ -5933,10 +5933,6 @@ msgstr "Den Text als Seiten statt als Fließtext anzeigen"
 msgid "Shown now. Choose it again, or Esc, to see all documents."
 msgstr "Wird gerade angezeigt. Wählen Sie sie noch einmal oder drücken Sie Esc, um alle Dokumente zu sehen."
 
-#: web/app/lib/admin-fonts.ts
-msgid "Shown on screen; print and PDF cannot use its outlines yet and use a stand-in."
-msgstr "Auf dem Bildschirm zu sehen; Druck und PDF können ihre Umrisse noch nicht nutzen und nehmen einen Ersatz."
-
 #: web/app/components/ContentsDialog.vue web/app/components/NumberingDialog.vue
 msgid "Shows"
 msgstr "Zeigt"

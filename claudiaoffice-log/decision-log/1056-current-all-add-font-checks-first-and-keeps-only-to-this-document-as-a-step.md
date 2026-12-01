@@ -41,5 +41,8 @@ screen; printed in a stand-in until Claudia can print this kind of font", and th
 files are all CFF says the same (`fonts_in_document` rows: `screen_only`). A family that also has a TrueType file is
 printed with that file. Nothing was refused before this; only the words are new.
 
+**2026-12-01 (owner):** Server settings ▸ Fonts says the same words under an accepted CFF file in its Add fonts… check
+(one string, `screenOnlyWords` in `web/app/lib/fonts-in-document.ts`), instead of its older note.
+
 **Supersedes D1306 in part** (owner, 2026-11-30; with D1051): the way to get a missing font is Add font… and Add
 to server… in Fonts…, not D1306's one-click offer.

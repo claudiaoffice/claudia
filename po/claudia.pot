@@ -5933,10 +5933,6 @@ msgstr ""
 msgid "Shown now. Choose it again, or Esc, to see all documents."
 msgstr ""
 
-#: web/app/lib/admin-fonts.ts
-msgid "Shown on screen; print and PDF cannot use its outlines yet and use a stand-in."
-msgstr ""
-
 #: web/app/components/ContentsDialog.vue web/app/components/NumberingDialog.vue
 msgid "Shows"
 msgstr ""
