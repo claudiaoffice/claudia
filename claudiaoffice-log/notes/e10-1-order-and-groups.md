@@ -59,7 +59,7 @@ objects · what a drop may do and holds · front first · keyboard · the two co
 Answers to the questions after round two: **(1)** the list opens for **more than one** object or group (n > 1), not three; **(2)** no
 exception for background-sized objects; **(3)** a right press selects nothing; **(4)** Ctrl+click to choose rows is good, and groups should
 also be formed and dissolved by a **hover**, which turned out to mean: in the objects list, drag a row over another row and hold; **(5)** front first or
-back first: to be discussed from the code (not done yet); **(6)** keys: no worry. Sheets 4 and 5 are updated for 1 to 3 and 6.
+back first: decided on 2026-12-01, front first; **(6)** keys: no worry. Sheets 4 and 5 are updated for 1 to 3 and 6.
 New idea at the end: all objects have names, and a click on a name could open a field.
 
 **Correction, same day:** I first drew the hover on the slide's objects. You meant the **objects list** (the popover of sheet 4): select a
@@ -128,7 +128,10 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
 - **Alignment is not part of this work:** only stack order and grouping. The alignment mock-ups of 2026-11-16 stay a separate request.
 - **Cut and Copy work for any object,** shapes and text boxes included (settles the contradiction between the menus workbook's "images only"
   and E10.13): E10.34 changes the workbook's rows for one object, several and a group when it is built. The workbook is not changed now.
-- **Still open:** front first or back first in the list (from the code); the glossary terms Stack, Group and Member (each needs approval).
+- **Front first** in the objects list, decided after the pros and cons (a click's object is row 1, up means toward the viewer, the layout's objects lie at
+  the bottom, as in other design tools). Tab and Select next / previous object keep the model's back-to-front order; the status line's "n of total from
+  the back" would be reworded to count from the front (proposal, not agreed). The Names panel lists front first too (it changes today's order if that is back first; not checked).
+- **Still open:** the glossary terms Stack, Group and Member (each needs approval).
 
 ## The ask and the owner's answers (first round)
 
