@@ -35,6 +35,8 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
+
 ## Not yet specified
 
 - The writing tools' UI in computes (cell text) and creates (text boxes).
