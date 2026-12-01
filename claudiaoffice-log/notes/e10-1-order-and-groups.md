@@ -139,7 +139,16 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
   menus workbook's description are updated when it is built. Not changed, proposed: the text order of search results and of what the AI reads
   (`search.py`, `object_texts.py`: objects back to front), which is reading order, not the stack (your call).
 - **No flip for search and the AI:** the text order of search results and of what the AI reads stays back to front.
-- **Still open:** the glossary terms Stack, Group and Member (each needs approval).
+- **A group turns only if every member can turn** (approved 2026-12-01, after your point that charts cannot be rotated): a chart and a table do not turn
+  (D1021, D1224), so a group that holds one, at any depth, has no turn handle; Rotate and Rotate by… are not offered (D1600); the turn key says
+  "A group with a chart does not turn." (a table: "…with a table…"); the server refuses the same. A turned group cannot take a chart or a table: the
+  drop is refused with the notice "A turned group cannot hold a chart." (my wording; turn it upright first). Grouping a chart with a turned object is
+  allowed, the group starts upright; the handle returns when the chart leaves. Drawn in sheet 3, panel F. **Left open for the architecture step:** how
+  the group's angle relates to its members' angles (a stored angle on the group that members follow, or a turn applied to each member's frame); the
+  rule above holds either way.
+- **Glossary, approved 2026-12-01 and written to `glossary.md`:** Object stack (new), Object group (new), Object (edited: now lists object group),
+  Turning angle (edited: "…and neither has an object group that holds one"). "Member" is not a separate term; Holder, Thing and Object layer are
+  unchanged; menu words stay Group and Ungroup.
 
 ## The ask and the owner's answers (first round)
 
@@ -201,15 +210,13 @@ and their selection · the group as an object (name, place, hold, history) · in
 of a group · placeholders and layouts · the menu rows and keys · the other two apps · pptx and odp groups. Suggested range
 **D1740–D1759** (free in `ranges.md` as of `backlog` 9e4241e; D1700–D1739 are the rotation work's), branch **`e10-1-order-and-groups`**. Neither is reserved yet: coding does not start until you say so.
 
-## Proposed glossary terms (not written; each needs your approval)
+## Glossary terms (approved by the owner 2026-12-01, written to `glossary.md`)
 
-**Stack**: The order in which the objects of a slide lie over one another, from back to front; text and cells always lie beneath it. _avoid_: z-order, layers, depth
+**Object stack**: The objects of an object layer, or of an object group, in the order in which they lie over one another, front first. The text of a page and the cells of a sheet lie beneath it. _avoid_: z-order, layers, depth
 
-**Group**: An object that holds other objects, its members, so that they move, turn, scale and are held as one; it has a name like any object and can itself be a member of a group. _avoid_: container (a container is already a LaTeX, Mermaid or Typst object), bundle
+**Object group**: Two or more objects put together so that they move, scale, are held and are copied as one. It is itself an object, and so a thing, with a name of its own. Its objects are its members, which keep their own names and their own stack inside it; it can be a member of another group. _avoid_: container (an object kind of its own), bundle, set
 
-**Member**: An object that belongs to a group. _avoid_: child, item
-
-"Selection" is not proposed: the glossary has no entry for it today and a person already says "selected".
+**Object** (edited) now reads "A text box, shape, image, chart, container, table or object group …"; **Turning angle** (edited) adds "and neither has an object group that holds one". Where this note says "stack" or "group" it means these two terms.
 
 ## Keys and the menus workbook
 
