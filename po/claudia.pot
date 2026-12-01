@@ -12205,6 +12205,10 @@ msgstr ""
 msgid "{doc} on {host}"
 msgstr ""
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{family} comes with Windows or Office; its licence lets it travel inside a document, not onto a server."
+msgstr ""
+
 #: web/app/components/PivotMembersDialog.vue
 msgid "{field} has more different members than can be listed here, so the filter keeps them all."
 msgstr ""

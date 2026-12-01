@@ -31,5 +31,12 @@ their embedding bits allow (D1048).
 * **Not chosen:** asking an administrator to confirm a licence for every other font whose licence is not stated (b, c).
   D1058's "licence not stated" stays as it is.
 
-**Narrows D1057 and D1058.** The list lives beside the list of font sources in `claudia-fonts` (D1801) and is checked
-by a test against the font fields it names.
+**Narrows D1057 and D1058.**
+
+**Where (built 2026-12-01, CODE-148).** `claudia_fonts.windows` (`FAMILIES`, `VENDORS`, `MAKERS`,
+`comes_with_windows`), checked by `check_files`, which every way onto the server passes (`add_collection`), as the
+left-out code `comes-with-windows`; `document_fonts.adding.server_problem_of`, sent as `server_problem` with Add font…'s
+check (and `may_go_to` without `server`) and with each row of `fonts_in_document`; web `serverRefusal`
+(`lib/add-font.ts`), `comesWithWindowsWords` (`lib/fonts-in-document.ts`, one string for Add font… and Server settings ▸
+Fonts), `rowActions` (no Add to server… on such a row). Tests: `test_fonts_adding.py`, `test_server_add_font.py`, the
+web tests of the three modules, and the @core scenario in `specs/fonts/fonts-add-and-move.feature`.

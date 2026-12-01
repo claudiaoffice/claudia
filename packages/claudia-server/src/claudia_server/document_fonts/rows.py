@@ -6,16 +6,18 @@ from __future__ import annotations
 from claudia_core import DocumentModel, FontPin, FontPins, FontUse, Import, StyleBook
 from claudia_core.stand_ins import fall_backs
 
+from .adding import server_problem_of
 from .here import Here, file_view
 from .words import FontStatus
 
 
 def rows(here: Here, model: DocumentModel) -> list[dict]:
     """A row for every family the document's styles ask for, by name (:func:`_row`), with the styles that use it
-    (``used_by``, :meth:`~claudia_core.StyleBook.font_usage`), whether this server has the family (``on_server``) and
+    (``used_by``, :meth:`~claudia_core.StyleBook.font_usage`), whether this server has the family (``on_server``),
     whether it stays on this server (``stays_on_server``: a font of a *This server* collection, which the document
-    never keeps, D1041) and, for a missing font, the font of its style's list that it is drawn in (``stand_in``; its
-    widths differ)."""
+    never keeps, D1041), why the files the document keeps of it may not go to the server (``server_problem``: one
+    Windows or Office supplies, D1806; ``null`` if they may) and, for a missing font, the font of its style's list that
+    it is drawn in (``stand_in``; its widths differ)."""
     pins = model.font_pins
     book: StyleBook = model.styles  # type: ignore[attr-defined]  # every app's model has styles
     usage = book.font_usage()
@@ -27,6 +29,10 @@ def rows(here: Here, model: DocumentModel) -> list[dict]:
         server = here.server_of(need.family).files
         row["on_server"] = bool(server)
         row["stays_on_server"] = bool(server) and not any(here.may_go(f) for f in server)
+        kept, _ = here.of(need.family, pins.get(need.family))
+        row["server_problem"] = next(
+            (why for f in kept.files if (why := server_problem_of(f.family, here.data(f))) is not None), None
+        )
         if row["status"] == FontStatus.MISSING and uses:
             row["stand_in"] = _fallback(here, book, next(use.style for use in uses if use.sets))
         found.append(row)

@@ -200,6 +200,9 @@
  "collection_folders": {
   "function": "(path: 'str | Path') -> 'list[Path]'"
  },
+ "comes_with_windows": {
+  "function": "(family: 'str', data: 'bytes') -> 'bool'"
+ },
  "embedding_rights": {
   "function": "(data: 'bytes') -> 'str'"
  },

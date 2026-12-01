@@ -8,11 +8,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from claudia_core import MAX_KEPT_FONTS_BYTES, DocumentModel, Refusal
-from claudia_fonts import FontFile
+from claudia_fonts import FontFile, comes_with_windows
 
 from .here import Here
 from .keeping import Look, look, room
-from .words import MAY_GO_TO_SERVER, FontStatus, Problem, may_go_to
+from .words import MAY_GO_TO_SERVER, FontStatus, Problem, ServerProblem, may_go_to
 
 
 @dataclass(frozen=True)
@@ -70,12 +70,14 @@ def _problem_for(family: str, seen: Look, digest: str, size: int, here: Here, le
 
 def check(here: Here, held: Held, family: str, name: str, data: bytes) -> dict:
     """Add font…'s check of one file for ``family`` (D1056): `{sha256, name, size, family, style, weight, italic,
-    outlines, axes, problem, may_go_to}`; ``problem`` is ``None`` when the document may keep it, else why
-    not; ``may_go_to`` where it may go (``words.may_go_to``). Changes nothing: a font of ``family`` is only held a
+    outlines, axes, problem, server_problem, may_go_to}`; ``problem`` is ``None`` when the document may keep it, else
+    why not; ``server_problem`` why it may not go to the server although the document may keep it (D1806), or
+    ``None``; ``may_go_to`` where it may go (``words.may_go_to``). Changes nothing: a font of ``family`` is only held a
     while, for the second step."""
     seen = look(data)
     digest = hashlib.sha256(data).hexdigest()
     problem = _problem_for(family, seen, digest, len(data), here, room(here.kept))
+    server_problem = server_problem_of(seen.family, data) if seen.font is not None else None
     if problem in MAY_GO_TO_SERVER:
         held.hold(digest, Checked(name, data, seen))
     font = seen.font
@@ -90,8 +92,14 @@ def check(here: Here, held: Held, family: str, name: str, data: bytes) -> dict:
         "outlines": None if font is None else font.outlines,
         "axes": [] if font is None else [axis.to_data() for axis in font.axes],
         "problem": problem,
-        "may_go_to": may_go_to(problem),
+        "server_problem": server_problem,
+        "may_go_to": may_go_to(problem, server_problem),
     }
+
+
+def server_problem_of(family: str | None, data: bytes) -> ServerProblem | None:
+    """Why a font a document may keep may not go to the server (D1806), ``None`` if it may."""
+    return ServerProblem.COMES_WITH_WINDOWS if family and comes_with_windows(family, data) else None
 
 
 def chosen(

@@ -23,6 +23,7 @@ from .font import Axis, FontFile, FontProblem, embedding_rights, read_font, read
 from .fontconfig import JobFonts, write_fontconfig
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
+from .windows import comes_with_windows
 
 __all__ = [
     "CLOSENESS",
@@ -53,6 +54,7 @@ __all__ = [
     "add_collection",
     "builtin_folder",
     "check_files",
+    "comes_with_windows",
     "collection_folders",
     "embedding_rights",
     "fetch",

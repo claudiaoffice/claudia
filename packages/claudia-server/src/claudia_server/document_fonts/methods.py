@@ -61,7 +61,9 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         `null` otherwise. `used_by` lists every style that resolves to the family, hidden ones too, as `{style, name,
         sets, based_on}`: `sets` when the style names the font itself, else `based_on` names the style it inherits from.
         `on_server` is true when this server has the family; `stays_on_server` is true for a font of a *This server*
-        collection, which the document never keeps. `came_with` names the file the document was imported from for a kept
+        collection, which the document never keeps. `server_problem` is `comes-with-windows` when the files the
+        document keeps of the family may not go to the server (Windows or Office supplies them, D1806), `null`
+        otherwise. `came_with` names the file the document was imported from for a kept
         font that file carried, `null` otherwise. `keep_server` is `{on, cost, kept}`: whether the document also keeps
         the fonts this server has, how many bytes turning it on would add, and how many bytes it keeps of the fonts its
         styles ask for. `imported_from` names the file the document was imported from (`null` for one that was not).
@@ -117,12 +119,14 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     def check_font_file(ctx: Context, family: str, name: str, data: bytes) -> dict:
         """Add font…, first step (D1056): what the font file `data` (base64, as its own `name` calls it) is, and whether
         the document may keep it for `family`. Returns `{sha256, name, size, family, style, weight, italic, outlines,
-        axes, problem, may_go_to}`: `axes` its variation axes (`{tag, min, default, max}`, none for a static font),
-        `problem` `null` or why not: `other-family` (a font of another family, `family` says which), `unreadable`,
-        `forbids-embedding`, `preview-and-print`, `too-large` (over 8 MB) or `document-full` (the document would keep
-        more than 24 MB; it may still go to the server); `may_go_to` lists where it may go: `document` (`add_font`),
-        `server` (`add_font_to_server`), both or none. Changes nothing; a file of the family is held a while for
-        `add_font` or `add_font_to_server`, by its `sha256`. Editors and owners."""
+        axes, problem, server_problem, may_go_to}`: `axes` its variation axes (`{tag, min, default, max}`, none for a
+        static font), `problem` `null` or why not: `other-family` (a font of another family, `family` says which),
+        `unreadable`, `forbids-embedding`, `preview-and-print`, `too-large` (over 8 MB) or `document-full` (the
+        document would keep more than 24 MB; it may still go to the server); `server_problem` `comes-with-windows` for a
+        font Windows or Office supplies, which the document may keep and the server may not take (D1806), else `null`;
+        `may_go_to` lists where it may go: `document` (`add_font`), `server` (`add_font_to_server`), both or none.
+        Changes nothing; a file of the family is held a while for `add_font` or `add_font_to_server`, by its `sha256`.
+        Editors and owners."""
         return _fonts(ctx).check(family, name, data)
 
     @table.method("add_font", "family:str files:list base:revision?", write=True)
