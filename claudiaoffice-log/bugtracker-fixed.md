@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (254)
+### Fixed (255)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -280,6 +280,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
+| SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout` | **fixed** 2026-12-01 (ws 8.23.1; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 
 ---
 
@@ -3074,3 +3075,14 @@ context menu sees the key. **Fixed 2026-12-01:** the preview leaves Escape alone
 (`PrintPreview.vue`); the next Escape closes it. **Acceptance:** the scenario "Escape closes an open menu first, and the
 preview only after (UX-105)" of `print-preview.feature`. Why it escaped: **spec gap**: no scenario used a menu inside
 the preview before UX-103.
+
+## CI on `main` after UX-104 (2026-12-01)
+
+### SEC-33 · `npm audit` fails the gate: ws in the web and the Neutralino client, minimatch in the layout · P2 · size 3 · fixed
+**Measured** 2026-12-01 on CI (`main` at `e32948bd`, job "Python (windows-latest)", `scripts/check_npm_audit.py`): new
+advisories, not from a change of ours: ws 8.0.0 to 8.22.2 (high, GHSA-37g9-w4hg-h9qr, memory exhaustion through
+automatic pong replies) in `web` (through `@nuxt/devtools`) and `clients/neutralino` (a direct dependency), and minimatch
+7.0.0 to 11.0.7 (moderate, GHSA-c859-jr93-m5j4, `escape()` output) in `layout` through TypeDoc. **Fixed:** `npm audit
+fix` takes ws to 8.23.1 in both lockfiles; minimatch cannot be overridden (TypeDoc 0.28.20, the latest, calls
+`matchOne`, which minimatch 11 lacks: tried, the docs build fails), and TypeDoc never calls `escape()`, so the advisory
+is in `[[tool.claudia.npm-audit-allow]]` of `pyproject.toml` with that reason, next to GHSA-g3hv-75wg-m249.
