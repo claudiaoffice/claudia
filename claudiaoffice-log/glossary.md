@@ -395,8 +395,7 @@ _avoid_: ping, address
 A writing tool a person switches on for herself that reads her text along with her (for spelling, readability, prose,
 or alternative words) in the text's language, and leaves glosses; it changes nothing in the document, and only she
 sees what it leaves.
-_avoid_: checker, annotator, lens; "reader" for a person reading a document (say "a person reading"); "style" for the
-prose reader (a Style is a named look)
+_avoid_: checker, annotator, lens; "style" for the prose reader (a Style is a named look)
 
 **Gloss**
 What a reader leaves at a word or several words in a row: a short note, sometimes with alternatives; she takes an
