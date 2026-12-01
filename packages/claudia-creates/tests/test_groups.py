@@ -172,3 +172,11 @@ def test_the_commands_go_through_the_log_as_they_are(three):
     three.execute(command, author="ana")
     ungroup = three.model.ungroup_command("g1")
     assert UngroupObject.from_data(ungroup.to_data(), core_commands) == ungroup
+
+
+def test_a_group_in_a_group_is_not_taken_away_when_that_would_leave_one(three):
+    group(three, "head", "body")
+    group(three, "g1", "arm", group_id="g2", name="Group 2")
+    with pytest.raises(Refusal, match="at least two"):
+        three.execute(RemoveObject("g1"), author="ana")
+    assert ids(three, "g2") == ["g1", "arm"]

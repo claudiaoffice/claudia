@@ -1214,6 +1214,9 @@ class ObjectModel[A: Anchor]:
     def delete_tree(self, object_id: str) -> tuple[VisualObject[A], int, tuple[VisualObject[A], ...]]:
         """Take an object away with everything in it: returns it, its place, and its members as ``walk`` gives them,
         which ``insert_tree`` puts back."""
+        holder = self.get_object(object_id).holder
+        if self.is_group(holder) and len(self._on[holder]) <= 2:
+            raise Refusal("A group keeps at least two objects; ungroup it first.")
         members = tuple(self.objects[member] for member in self.walk(object_id))
         for member in reversed(members):
             _key, _place = self.stacks.take(member.id)

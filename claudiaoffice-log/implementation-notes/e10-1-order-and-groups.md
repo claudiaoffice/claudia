@@ -248,4 +248,7 @@ shapes of the step files now lie an inch lower, so that a group of them can turn
 
 ### What could not be run
 
-See the commit of this part.
+Run: every Python package and the root `tests/`, the web unit tests, the type check, ruff, mypy, vulture and eslint (the
+whole gate green); in Chromium the scenarios of `groups.feature` and `stack-order.feature` (21 passed) and the whole
+`@core` suite (187 passed, 23 expected failures, 110 skipped, none failed). Not run: Firefox, the desktop clients,
+`web/e2e/objects.cjs` (it gives groups a row that says why it makes none), the documentation build.
