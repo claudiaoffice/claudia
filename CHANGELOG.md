@@ -35,6 +35,12 @@ While the major version is 0, a minor version may break the API; every break is 
   `can_turn_object`, and the seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
   `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
   the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
+- `ObjectModel.reorder_command(rows, fixed=())` (E10.33, D1742): objects of one stack put in a new order using only the
+  places they have among themselves, an object in `fixed` (held by a colleague) keeping its own; one `Batch` of
+  `RestackObject`s, none of which moves a fixed object. The server's `reorder_objects` uses it.
+- `ObjectModel.paste_anchors`, `kept_in` and `paste_step` (D1757): a paste over its original is shifted by
+  `paste_step` (creates: 50 units, one grid step) right and down, again for each copy there, each object kept on its
+  holder.
 - A group always fits its members (E10.34, D1746, D1751): `MoveObject`, `ResizeObject` and `RotateObject` carry the
   `refit` of the groups around the object (written only when there is one, so older logs read as before), and on
   `ObjectModel` `member_command` (a member moved or resized in its group's plane), `turn_member_command`,

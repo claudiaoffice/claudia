@@ -3,6 +3,9 @@
 # Bound 2026-12-01 (step 2 of the build order): the star of the last scenario became a triangle, because a star is not
 # one of claudia's shapes and stays beyond-claudia content; the history entry is the command's own summary, which names
 # no object (UX-106). Both confirmed by the owner 2026-12-01.
+# Step 5 (2026-12-01): "A right press on a single object opens its menu" pressed "Front", whose Arrange cannot hold Bring
+# to front (it is in front already, and an entry that changes nothing is not shown, the outline below); it presses
+# "Middle", whose Arrange holds all three. To be confirmed by the owner.
 Feature: I put an object in front of or behind the others, and see and change the order of what lies at a spot
   The objects of a slide lie over one another in one order, the object stack, front first. Bring to front and Send to
   back change it in one press. Where more than one object lies under the pointer, a right press lists them, front
@@ -75,8 +78,8 @@ Feature: I put an object in front of or behind the others, and see and change th
 
   @extended
   Scenario: A right press on a single object opens its menu
-    When I press the right button on a part of "Front" that covers nothing
-    Then the object's menu of "Front" opens
+    When I press the right button on a part of "Middle" that covers nothing
+    Then the object's menu of "Middle" opens
     And its Arrange holds Bring to front, Send to back and Objects here…
 
   @extended

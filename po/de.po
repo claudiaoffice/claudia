@@ -1381,7 +1381,7 @@ msgstr "Ändern…"
 msgid "Characters from the middle of the text: where to start (from 1) and how many."
 msgstr "Zeichen aus der Mitte des Textes: wo es beginnt (ab 1) und wie viele."
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Chart"
 msgstr "Diagramm"
 
@@ -1541,6 +1541,10 @@ msgstr "Claudia Creates schließen"
 msgid "Close Replace"
 msgstr "Ersetzen schließen"
 
+#: web/app/components/ObjectsList.vue
+msgid "Close the group"
+msgstr "Gruppe zuklappen"
+
 #: web/app/components/PivotPanel.vue
 msgid "Close the pivot table panel"
 msgstr "Die PivotTable-Leiste schließen"
@@ -1669,7 +1673,7 @@ msgstr "Verbindungsdetails"
 msgid "Connection to {label}: {word}. Show details."
 msgstr "Verbindung zu {label}: {word}. Details anzeigen."
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
 msgid "Container"
 msgstr "Container"
 
@@ -2625,6 +2629,14 @@ msgstr "Aus dem Link, den Sie geöffnet haben."
 msgid "From the styles it is based on"
 msgstr "Aus den Formaten, auf denen es beruht"
 
+#: web/app/components/ObjectsList.vue
+msgid "Front first"
+msgstr "Vorderstes zuerst"
+
+#: web/app/components/ObjectsList.vue
+msgid "Front first · drag to reorder · right press for the menu"
+msgstr "Vorderstes zuerst · ziehen zum Umordnen · rechte Maustaste für das Menü"
+
 #: web/app/components/ImagePropertiesDialog.vue
 msgid "GIF (animated)"
 msgstr "GIF (animiert)"
@@ -3446,6 +3458,10 @@ msgid "List marks"
 msgstr "Aufzählungszeichen"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "List the objects that lie where the one you have selected lies, front first, to change their order"
+msgstr "Die Objekte auflisten, die dort liegen, wo das ausgewählte liegt, das vorderste zuerst, um ihre Reihenfolge zu ändern"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "List, rename, delete and hide the styles of this document"
 msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblenden"
 
@@ -4265,6 +4281,10 @@ msgstr "Objekt auf Folie {n}"
 msgid "Objects"
 msgstr "Objekte"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Objects Here…"
+msgstr "Objekte hier…"
+
 #: web/app/lib/export-losses.ts
 msgid "Objects added to a file that was imported"
 msgstr "Objekte, die einer importierten Datei hinzugefügt wurden"
@@ -4272,6 +4292,10 @@ msgstr "Objekte, die einer importierten Datei hinzugefügt wurden"
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "Objects cannot be grouped here yet."
 msgstr "Hier lassen sich Objekte noch nicht gruppieren."
+
+#: web/app/components/ObjectsList.vue
+msgid "Objects here"
+msgstr "Objekte hier"
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Off by default. Only the owner can change it."
@@ -4312,6 +4336,10 @@ msgstr "Auf {server}"
 #: web/app/lib/search.ts
 msgid "One match"
 msgstr "Ein Treffer"
+
+#: web/app/components/ObjectsList.vue
+msgid "One object here"
+msgstr "Ein Objekt hier"
 
 #: web/app/components/SearchPanel.vue
 msgid "One step in the history. Undo brings it back."
@@ -4480,6 +4508,10 @@ msgstr "Offene Vorschläge sind nicht in der Datei"
 #: web/app/components/TextWorkspace.vue
 msgid "Open the first proposal"
 msgstr "Ersten Vorschlag öffnen"
+
+#: web/app/components/ObjectsList.vue
+msgid "Open the group"
+msgstr "Gruppe aufklappen"
 
 #: web/app/components/ImportDialog.vue
 msgid "Open the one here"
@@ -4741,7 +4773,7 @@ msgstr "Auswählen, was geschwärzt wird"
 msgid "Picked to redact: {n}"
 msgstr "Zum Schwärzen ausgewählt: {n}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
 msgid "Picture"
 msgstr "Bild"
 
@@ -5785,6 +5817,10 @@ msgstr "Wählen Sie zuerst mehr als eine Zelle der Tabelle aus."
 msgid "Select none"
 msgstr "Keine auswählen"
 
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt aus."
+
 #: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
 msgid "Select one object for this."
 msgstr "Wählen Sie dafür ein einzelnes Objekt aus."
@@ -5873,7 +5909,7 @@ msgstr "Breite festlegen"
 msgid "Setup code"
 msgstr "Einrichtungscode"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Shape"
 msgstr "Form"
 
@@ -6036,6 +6072,10 @@ msgstr "Den Verweis anzeigen als: Text"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the text as pages instead of a flowing text"
 msgstr "Den Text als Seiten statt als Fließtext anzeigen"
+
+#: web/app/components/ObjectsList.vue
+msgid "Show the whole slide ({count})"
+msgstr "Die ganze Folie zeigen ({count})"
 
 #: web/app/components/OpenDialog.vue
 msgid "Shown now. Choose it again, or Esc, to see all documents."
@@ -6389,7 +6429,7 @@ msgstr "Tab / Umschalt + Tab"
 msgid "Tab menu"
 msgstr "Registermenü"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/SidePanel.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue
 msgid "Table"
 msgstr "Tabelle"
 
@@ -6509,7 +6549,7 @@ msgstr "Text nach Ebene {level}"
 msgid "Text before level {level}"
 msgstr "Text vor Ebene {level}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
 msgid "Text box"
 msgstr "Textfeld"
 
@@ -9553,6 +9593,10 @@ msgstr "Publikumsansicht"
 msgid "authorship colours"
 msgstr "Autorenfarben"
 
+#: web/app/components/ObjectsList.vue
+msgid "back"
+msgstr "hinten"
+
 #: web/app/lib/style-deletion.ts
 msgid "background"
 msgstr "Hintergrund"
@@ -10025,6 +10069,10 @@ msgstr "von"
 msgid "from the file"
 msgstr "aus der Datei"
 
+#: web/app/components/ObjectsList.vue
+msgid "front"
+msgstr "vorne"
+
 #: web/app/components/PresentShow.vue
 msgid "full screen"
 msgstr "Vollbild"
@@ -10056,6 +10104,10 @@ msgstr "Überschrift"
 #: web/app/components/PrintPreview.vue
 msgid "height in millimetres"
 msgstr "Höhe in Millimetern"
+
+#: web/app/components/ObjectsList.vue
+msgid "held by {user}"
+msgstr "gehalten von {user}"
 
 #: web/app/components/StyleMenu.vue
 msgid "here"
@@ -12070,6 +12122,10 @@ msgid "when cells are selected"
 msgstr "wenn Zellen ausgewählt sind"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when one object is selected"
+msgstr "wenn ein einzelnes Objekt ausgewählt ist"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when several boxes of a table are selected"
 msgstr "wenn mehrere Felder einer Tabelle ausgewählt sind"
 
@@ -12320,6 +12376,14 @@ msgstr "{count} Treffer in {cells} Zellen"
 #: web/app/lib/noun-phrases.ts
 msgid "{count} objects"
 msgstr "{count} Objekte"
+
+#: web/app/components/ObjectsList.vue
+msgid "{count} objects here"
+msgstr "{count} Objekte hier"
+
+#: web/app/components/ObjectsList.vue
+msgid "{count} objects on this slide"
+msgstr "{count} Objekte auf dieser Folie"
 
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "{count} of {max} characters"
@@ -12724,6 +12788,18 @@ msgstr "{name} liest den Verlauf, der den Eigentümern und Bearbeitenden des Dok
 #: web/app/components/SheetGrid.vue
 msgid "{name} · {purpose} — change what this column is for"
 msgstr "{name} · {purpose} – ändern, wofür diese Spalte gedacht ist"
+
+#: web/app/components/ObjectsList.vue
+msgid "{name}, {kind}"
+msgstr "{name}, {kind}"
+
+#: web/app/components/ObjectsList.vue
+msgid "{name}, {kind}, held by {user}"
+msgstr "{name}, {kind}, gehalten von {user}"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name}, {place} of {of} from the front"
+msgstr "{name}, {place} von {of} von vorne"
 
 #: web/app/components/Workspace.vue
 msgid "{name}: {role}"

@@ -325,6 +325,28 @@ def _add_several_methods(
         )
     )
 
+    def reorder_objects(ctx: Context, *, ids, base) -> dict:
+        model = model_of(ctx)
+        rows = _ids(ids)
+        # a row a colleague holds can be passed, not moved (D1742): it keeps its place
+        held = [i for i in rows if ctx.document.presence.conflicts(ctx.user, list(model.selection_of(i)))]
+        command = model.reorder_command(rows, held)
+        if command is None:
+            return {"revision": current_revision(ctx)}  # they lie in this order already: no step
+        return done(ctx, command, base)
+
+    table.method("reorder_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            reorder_objects,
+            say(
+                "reorder_objects",
+                "Put objects of one stack in this order, front first, as one step: they take the places they have "
+                "among themselves, so an object not named keeps its place, and so does one a colleague holds (the "
+                "Objects here list). The order they lie in already is no step.",
+            ),
+        )
+    )
+
 
 def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
     """Groups (E10.34, D1746, D1747): ``group_objects`` and ``ungroup_object``, one command and one entry each."""

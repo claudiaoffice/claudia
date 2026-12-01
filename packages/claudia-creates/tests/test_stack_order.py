@@ -3,6 +3,8 @@
 The stack is front first (D1740): place 0 is the front. Three shapes are put on the slide one after another, so the
 last one lies in front."""
 
+import itertools
+
 import pytest
 from conftest import SLIDE, put, reopen, text_box
 
@@ -98,3 +100,69 @@ def test_one_object_is_arranged_as_it_always_was(four):
 def test_arrange_knows_only_front_and_back(four):
     with pytest.raises(ValueError, match="front or back"):
         four.model.arrange_command(["c"], "up")
+
+
+# ------------------------------------------------------------- the rows of the Objects here list (D1742)
+@pytest.mark.parametrize(
+    ("rows", "fixed", "after"),
+    [
+        # "b" and "d" lie at the spot; "d" dragged above "b": only their two places are used, "a" and "c" stay
+        (["d", "b"], (), ["a", "d", "c", "b"]),
+        (["d", "a", "b"], (), ["d", "a", "c", "b"]),
+        # a row a colleague holds keeps its place; the others fill the places left, in the order given
+        (["d", "a", "b"], ("b",), ["d", "b", "c", "a"]),
+        (["c", "a", "b", "d"], ("a",), ["a", "c", "b", "d"]),
+    ],
+)
+def test_rows_put_in_a_new_order_reuse_only_their_own_places(four, rows, fixed, after):
+    """D1742: dragging rows of the list reuses the places of the rows shown; an object not listed keeps its place."""
+    command = four.model.reorder_command(rows, fixed)
+    four.execute(command, author="ana")
+    assert ids(four) == after
+    four.undo("ana")
+    assert ids(four) == ["a", "b", "c", "d"]
+
+
+def test_rows_in_the_order_they_lie_are_no_command(four):
+    assert four.model.reorder_command(["a", "c", "d"]) is None
+    assert four.model.reorder_command(["d", "c"], ("d", "c")) is None
+
+
+def test_a_held_object_is_never_moved_by_a_reorder(four):
+    """Every step of the command moves an object that is free: the held one keeps its place at every step."""
+    command = four.model.reorder_command(["d", "a", "b", "c"], ("b",))
+    moved = {step.id for step in getattr(command, "commands", (command,))}
+    assert "b" not in moved
+
+
+def test_the_rows_are_of_one_stack(doc):
+    for name in ("back", "front"):
+        put(doc, text_box(name))
+    group = doc.model.group_command(["back", "front"], "g")
+    doc.execute(group, author="ana")
+    put(doc, text_box("other"))
+    with pytest.raises(ValueError, match="one stack"):
+        doc.model.reorder_command(["other", "back"])
+
+
+def test_a_reorder_is_one_entry_in_the_history(four):
+    command = four.model.reorder_command(["d", "b"])
+    assert command.summary == "Changed the order of 2 objects"
+
+
+def test_every_order_of_the_rows_is_reached_and_nothing_fixed_moves(four):
+    """All 24 orders of four rows, with none or one of them held: the stack ends as the rows say, the held one where it
+    lay, and an undo gives the stack back."""
+    start = ids(four)
+    for rows in itertools.permutations(start):
+        for fixed in [(), *((one,) for one in start)]:
+            command = four.model.reorder_command(rows, fixed)
+            if command is None:
+                continue
+            assert not {step.id for step in command.commands} & set(fixed)
+            four.execute(command, author="ana")
+            after = ids(four)
+            assert [o for o in after if o not in fixed] == [o for o in rows if o not in fixed]
+            assert all(after.index(o) == start.index(o) for o in fixed)
+            four.undo("ana")
+            assert ids(four) == start

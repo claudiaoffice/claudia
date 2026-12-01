@@ -141,6 +141,7 @@
  "rename_thing": "content",
  "container_types": "content",
  "containers": "content",
+ "reorder_objects": "content",
  "replace_font": "content",
  "replace_palette": "content",
  "replace_text": "content",

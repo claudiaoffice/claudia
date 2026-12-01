@@ -300,3 +300,68 @@ Firefox, the desktop clients, the documentation build.
 - Found on the way: Esc that closes the Name & describe dialog opened on the slide also reaches the slide, which lets go
   of the selection or comes out of a group (UX-112, also on main; the paste scenario works round it).
 
+## After step 4: the paste is shifted (D1757), the chart scenarios leave E10.1, UX-112
+
+The owner's answers of 2026-12-01: a paste is shifted; the chart scenarios stay out of E10.1; UX-111 is logged (as
+**UX-112**, since UX-111 was taken on `backlog` meanwhile). `paste_objects` now places what is pasted with
+`ObjectModel.paste_anchors`: everything pasted together moves `paste_step` right and down (creates: 50 units, one step of
+the grid) as often as one of its corners would lie on an object's corner there, each object kept on the slide
+(`kept_in`, `nudge_into`); an app whose holders are not planes keeps the place (`paste_step` 0). The paste scenario checks
+the shift. `groups.feature` says why its four chart scenarios stay unbound.
+
+**Assumption:** one grid step (50 units) is the shift; the owner said "shift", not how far.
+
+## Step 5: the Objects here list (E10.33, D1742, D1744)
+
+**Core and server.** `ObjectModel.reorder_command(rows, fixed)` puts the rows of one stack in a new order using only
+their own places, so an object not listed keeps its place, and so does one in `fixed`; the others fill the places left
+in the order given. It is one `Batch` ("Changed the order of 2 objects") of `RestackObject`s that never moves a fixed
+object: every object that changes place goes to the back first, so what stays lies in front in its own order, and each
+then goes, front to back, to its place. An exhaustive test runs all 24 orders of four rows with none or one held. The
+server's `reorder_objects(ids)` fixes what a colleague holds (`presence.conflicts` on `selection_of`).
+
+**Web.** `lib/objects-list.ts` holds the sums the list shows before anything is sent: what lies at a spot
+(`rowsHere`, a group counted once, inside a group its members), the rows with opened groups (`listRows`), a row moved
+(`movedRow`) and the whole stack it gives (`reordered`, the server's rule). `ObjectsList.vue` knows nothing of slides:
+rows front first between FRONT and BACK, a grip, a glyph of the kind, the name and the kind, a held row with its
+holder's colour and no grip, a group row that opens (▸ ▾, → ←), a switch for the whole slide. A drag shows a line where
+the row lands and asks the page to draw the order it gives (`preview`); letting go sends one `reorder_objects`, Esc puts
+it back and the list stays (`Popover`'s new `keepOnEscape`). A left press on a row selects its object (a member inside
+its groups) and closes the list; a right press opens that object's menu over it; Ctrl or Shift and a press, Space and
+Shift+↑ ↓ choose rows, whose menu is the menu of several. ↑ ↓ Home End move the focus, which the slide outlines
+(`listed-outline`, drawn over what covers it); Alt+↑ ↓ moves the focused row one place, one step each, and a status
+message says "Middle, 1 of 3 from the front". In `SlideCanvas.vue` a right press where more than one object lies opens
+the list and selects nothing; Shift+F10 or the menu key on a selected object does what a right press at its middle
+does; Format ▸ Arrange ▸ Objects here… (Ctrl+Shift+Alt+4, new fit condition "selection: an object") and the object
+menu's Arrange open it. The object interaction contract's right press row says so.
+
+**Spec.** In `stack-order.feature` eleven more scenarios run: the list at a right press, a single object's menu, the
+picture as large as the slide, dragging a row, Esc while dragging, only the listed objects change places, a row's
+outline, a left and a right press on a row, a held row passed, and the list by keyboard. "A right press on a single
+object opens its menu" pressed "Front", whose Arrange cannot hold Bring to front (an entry that changes nothing is not
+shown, the scenario outline above it): it presses "Middle" now, **to be confirmed by the owner**. Steps that opened an
+object's menu by a right press where more objects lie (Send to back in the object's menu, Cut and Copy for a kind) press
+where the object lies alone, or the object's row in the list.
+
+### Assumptions
+
+- A row shows a glyph of its object's kind, not a small picture of it (the mock-up draws pictures).
+- The list opened by Shift+F10 or Objects here… is for the middle of the selected object's frame as the window shows it.
+- Objects here… is offered for one selected object, to viewers too (they look and select; their rows have no grip).
+- A press on a row that does not move more than 4 px is a press, not a drag.
+- Opening a group's row lists all its members, not only those at the spot (they are its stack).
+
+### Not in this step
+
+- Edit ▸ Select next / previous object, Tab through the objects, and computes' Ctrl+Alt+PgDn from the front, the
+  remaining E10.33 scenarios: they need new menu rows (see the question in the report).
+- The drop on the middle of a row that forms a group, and Take out (step 6); names in the rows (step 7).
+
+### What could not be run
+
+Run: the whole gate (every package, the web unit tests, ruff, mypy, vulture, eslint, the catalogs and menus); in
+Chromium the scenarios of `stack-order.feature` (18 passed, 8 skipped: not yet bound or checked in `claudia-creates-io`)
+and `groups.feature`; a look at the list with an opened group and a row moved by Alt+↓. Not run: Firefox, the desktop
+clients, the documentation build, a screen reader (the tree's roles and the status message are read from the markup
+only).
+

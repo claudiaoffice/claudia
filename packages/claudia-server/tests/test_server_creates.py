@@ -922,6 +922,27 @@ def test_each_pasted_object_gets_a_name_of_its_own_kind(deck):
     assert not model.get_object(pasted_lone).body.name.startswith("Group")
 
 
+def test_rows_of_the_objects_list_are_put_in_order_and_a_held_one_keeps_its_place(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=100) for n in (1, 2, 3))
+    deck.lock("ben", deck.model.selection_of(middle), 30)
+    call(deck, "reorder_objects", {"ids": [back, front, middle]})
+    assert [o.id for o in deck.model.objects_on("s1")] == [back, middle, front]
+    assert deck.history_for("ann").undo_label == "Changed the order of 2 objects"
+
+
+def test_rows_already_in_order_are_no_step(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    revision = call(deck, "reorder_objects", {"ids": [front, back]})["revision"]
+    assert revision == str(deck.revision) and deck.history_for("ann").undo_label != "Changed the order of 2 objects"
+
+
+def test_a_viewer_cannot_reorder(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "reorder_objects", {"ids": [back, front]}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
 def _corner(doc, object_id):
     anchor = doc.model.get_object(object_id).anchor
     return anchor.x, anchor.y

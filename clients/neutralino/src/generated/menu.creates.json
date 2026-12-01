@@ -105,6 +105,20 @@
                 "label": "Send to Back",
                 "role": null,
                 "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>4"
+                ],
+                "checkable": false,
+                "fits": "role: anyone \u00b7 selection: an object",
+                "id": "format.objects-here",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Objects Here\u2026",
+                "role": null,
+                "start": false
               }
             ],
             "label": "Arrange"
@@ -1213,6 +1227,20 @@
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Send to Back",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>4"
+                ],
+                "checkable": false,
+                "fits": "role: anyone \u00b7 selection: an object",
+                "id": "format.objects-here",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Objects Here\u2026",
                 "role": null,
                 "start": false
               }

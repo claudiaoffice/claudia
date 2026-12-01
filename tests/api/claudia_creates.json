@@ -464,6 +464,7 @@
    "insert_slide": "(self, slide: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '') -> 'None'",
    "item_of": "(self, paragraph_id: 'str') -> 'ListItem | None'",
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
+   "kept_in": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'SlideAnchor'",
    "labels": "(self) -> 'dict[str, Label]'",
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
    "named_things": "(self)",

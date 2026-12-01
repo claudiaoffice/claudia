@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, Self, TypeIs, runtime_checkable
 
@@ -1365,6 +1365,45 @@ class ObjectModel[A: Anchor]:
         count = len(dict.fromkeys(object_ids))
         name = f"Brought {count} objects to the front" if to == "front" else f"Sent {count} objects to the back"
         return Batch(tuple(steps), name)
+
+    def reorder_command(self, rows: Sequence[str], fixed: Collection[str] = ()) -> Command | None:
+        """The command that puts the objects ``rows`` of one stack in this order, front first, using only the places
+        they have among themselves, so that an object not in ``rows`` keeps its place (the Objects here list, D1742).
+        An object in ``fixed`` (one a colleague holds) keeps its place, and the others fill the places left in the
+        order given. One ``Batch`` named for the history, whose every step moves an object not fixed; ``None`` when
+        nothing changes. ``ValueError`` when the rows are not of one stack."""
+        rows = list(dict.fromkeys(rows))
+        layers = {self.key_of(self.get_object(object_id).holder) for object_id in rows}
+        if len(layers) != 1:
+            raise ValueError("the rows to put in order are of one stack")
+        stack = list(self.stacks.stack_of(layers.pop()))
+        places = sorted(stack.index(object_id) for object_id in rows)
+        target = list(stack)
+        free = [object_id for object_id in rows if object_id not in fixed]
+        for place in places:
+            if stack[place] not in fixed:
+                target[place] = free.pop(0)
+        if target == stack:
+            return None
+        from .object_commands import RestackObject  # (the commands are built on this module)
+
+        movers = [object_id for place, object_id in enumerate(target) if stack[place] != object_id]
+        steps: list[RestackObject] = []
+
+        def move(object_id: str, place: int) -> None:
+            was = stack.index(object_id)
+            if was != place:
+                stack.insert(place, stack.pop(was))
+                steps.append(RestackObject(object_id, place, was, len(stack)))
+
+        # every object that changes place goes to the back first, so what stays lies in front in its own order; then
+        # each goes, front to back, to its place: nothing that stays is ever moved (a held one would be refused)
+        for object_id in movers:
+            move(object_id, len(stack) - 1)
+        for place, object_id in enumerate(target):
+            if object_id in movers:
+                move(object_id, place)
+        return Batch(tuple(steps), f"Changed the order of {len(movers)} objects")
 
     # -- groups (D1746, D1747) -----------------------------------------------------
     def group_command(self, object_ids: Sequence[str], group_id: str, name: str = "") -> GroupObjects:
