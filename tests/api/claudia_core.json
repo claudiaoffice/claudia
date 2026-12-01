@@ -1339,6 +1339,7 @@
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "can_turn": "(self, body: 'ObjectBody') -> 'bool'",
+   "carry_object": "(self, obj: 'VisualObject[A]') -> 'None'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartDefinition'",
    "check_anchor": "(self, anchor: 'A', body: 'ObjectBody') -> 'None'",
    "check_entry_edit": "(self, paragraph_id: 'str') -> 'None'",
@@ -1356,6 +1357,8 @@
    "insert_object_text": "(self, object_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'ObjectsChanged'",
    "insert_text": "(self, paragraph_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'tuple[object, ...]'",
    "is_entry": "(self, paragraph_id: 'str') -> 'bool'",
+   "layer_of": "(self, holder: 'str') -> 'str'",
+   "layer_painting_order": "(self, layer: 'str') -> 'list[VisualObject[A]]'",
    "least_new_size": "(self) -> 'int'",
    "may_change_holder": "(self, obj: 'VisualObject[A]', new: 'A') -> 'bool'",
    "name_holder": "(self, thing_id: 'str', name: 'str', ignoring: 'tuple[str, ...]' = ()) -> 'tuple[str, str] | None'",
@@ -1370,6 +1373,7 @@
    "objects_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "objects_to_data": "(self) -> 'list[dict]'",
    "open_holder": "(self, holder: 'str') -> 'None'",
+   "painting_order": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "picture_of": "(self, body: 'ObjectBody') -> 'str | None'",
    "place_regions": "(self, anchor: 'A') -> 'tuple[Any, ...]'",
    "put_entry_words": "(self, paragraph_id: 'str', words: 'Paragraph') -> 'None'",
@@ -1417,6 +1421,22 @@
    "overlaps": "(self, other: 'object') -> 'bool'",
    "to_data": "(self) -> 'dict'",
    "transformed": "(self, command: 'Command') -> 'ObjectSet | None'"
+  },
+  "properties": []
+ },
+ "ObjectStacks": {
+  "class": [
+   "object"
+  ],
+  "init": "() -> 'None'",
+  "methods": {
+   "close": "(self, key: 'str') -> 'None'",
+   "move": "(self, object_id: 'str', key: 'str', at: 'int') -> 'tuple[str, int]'",
+   "open": "(self, key: 'str') -> 'None'",
+   "place_of": "(self, object_id: 'str') -> 'tuple[str, int]'",
+   "put": "(self, object_id: 'str', key: 'str', at: 'int' = 0) -> 'None'",
+   "stack_of": "(self, key: 'str') -> 'tuple[str, ...]'",
+   "take": "(self, object_id: 'str') -> 'tuple[str, int]'"
   },
   "properties": []
  },

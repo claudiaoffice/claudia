@@ -1,0 +1,76 @@
+# Stack order and groups of objects (E10.33 to E10.35, CODE-136; D1740–D1755)
+
+Branch `e10-1-order-and-groups`. The design is in `notes/e10-1-order-and-groups.md`, the architecture in
+`notes/e10-1-architecture.md`, the decisions are D1740 to D1755. This note says what was built, step by step, in the
+order of the architecture's build plan.
+
+## Step 1: one module keeps every object stack, front first (D1740, D1753, D1754), and CODE-136
+
+```
+claudia_core.object_stacks   ObjectStacks: open, close, stack_of, put, take, move, place_of     front first
+claudia_core.objects         ObjectModel.stacks, layer_of, painting_order, layer_painting_order,
+                             carry_object; ObjectsChanged.layer, its order the layer's
+claudia_composes.model       TEXT_LAYER, layer_of: one stack for the whole text
+claudia_server.composes      objects: the text's objects back to front (the one in front last)
+web lib/objects.ts           stackOrder, paintingOrder, TEXT_LAYER; ObjectsEvent.layer
+```
+
+**The model.** `ObjectModel` no longer keeps a list per holder. `ObjectStacks` keeps one stack per object layer, front
+first; `ObjectModel` keeps which objects are at which holder (`_on`) and asks `layer_of(holder)` which stack they lie
+in. On a slide and a sheet that is the holder itself, so nothing changes there but the direction. A text answers
+`TEXT_LAYER` for every paragraph: its objects lie in one stack, and a paragraph is only what an object hangs from. An
+object that a text edit carries to another paragraph keeps its place in the stack (`carry_object`); so does one moved
+there by a person (`rehang_object`). Composes' two direct writes to the old `_stack` are gone.
+
+**The order at the edges.** The model, the file, events and snapshots are front first. What paints or writes an office
+file wants the other direction, so it asks for it by name: `painting_order(holder)` and `layer_painting_order(layer)`
+give the objects back to front. The pptx, odp, xlsx and ods writers and the composes `objects` method use them. The
+readers needed no change: they read a file back to front and put each object in front, which ends front first.
+
+**What is read follows the stack** (D1740): search, `object_texts`, the AI's slide view and creates' reading order are
+front first, so the items of one list spread over several boxes of a slide are counted from the front box to the back
+one.
+
+**The event.** `ObjectsChanged` carries `layer`, the key of the stack, and `order` is that stack front first. On a slide
+or a sheet nothing differs but the direction; in a text every event carries the whole text's order, which is what the
+web needs to draw it.
+
+**The web.** `stackOrder(order, objects)` is the stack as it is (front first), `paintingOrder` the same reversed. The
+sessions' `slideObjects` and `sheetObjects` keep their promise "the one in front last" by painting order; the reading
+order of creates, `objectsIn` of composes and computes' Select next object (Ctrl+Alt+PgDn) take the stack as it is, so
+the next object is the one behind. The base session keeps `order` by layer.
+
+**CODE-136.** Composes drew its objects in the order the client happened to learn them, so after a reload, or for a
+colleague, an object of an earlier paragraph lay under one of a later paragraph whatever their order. The text session
+now keeps the text's one stack (from the `objects` answer and from every event) and `TextObjectLayer` paints it back to
+front. `specs/composes/objects-in-order.feature` is bound (`tests/e2e/specs/test_objects_in_order.py`); its two `@core`
+scenarios fail on the code before this work (the picture is drawn over the text box put in after it) and pass with it.
+Its two `@extended` scenarios (moving an object's anchor, joining paragraphs) are not automated in the browser; the model
+tests `test_an_object_moved_to_another_paragraph_keeps_its_place_in_the_stack` and
+`test_joining_two_paragraphs_keeps_the_order_of_their_objects` check the same.
+
+### Tests that changed and why
+
+The behaviour changed by decision, so tests that stated the old direction were turned, never loosened:
+
+- *Model order* (creates, computes, composes, server): expectations written back to front are now front first.
+- *File order* (creates-io, computes-io, the catalogue's specs in `test-documents/`, `scripts/odf_libreoffice_check.py`):
+  where a test means "as the file lists them" it now says `painting_order`; three bullet tests now list the file's own
+  order. A pptx reader names shapes by file order, so one test now finds the box it changes by its words.
+- *Fixtures* whose meaning was "read in this order" (the list deck of `test_creates_lists.py`, the deck of
+  `test_server_structure_methods.py`) put their boxes in so that they still read in that order.
+- *Web*: test events carry `layer`, and fake servers list objects front first, as the real one does.
+- Two pptx tests that indexed the second object of a slide would have pointed at the title and passed by accident; they
+  now say `painting_order`.
+
+### Assumptions
+
+- `TEXT_LAYER` is `"*text"`: an id starts with a letter, so it can never be a paragraph's.
+- A text keeps one stack for the whole document; headers and footers (not built) will need a decision of their own.
+
+### What could not be run
+
+The Python suites of every touched package, the root `tests/`, the web unit tests, the type check, ruff, mypy and eslint
+were run. The browser: the CODE-136 scenarios in Chromium; the whole `@core` suite in Chromium (160 passed, 23 expected
+failures of `@pending` scenarios, 94 skipped for steps not automated yet, none failed). Not run: Firefox, the desktop clients (they show the same web app), and the files in PowerPoint and
+LibreOffice beyond what `scripts/odf_libreoffice_check.py` checks.

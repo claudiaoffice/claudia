@@ -414,6 +414,10 @@ class Proposal:
 type TextObject = VisualObject[ParagraphAnchor]
 
 
+#: The key of the text's one object stack (D1754). An id begins with a letter, so it is never a paragraph's.
+TEXT_LAYER = "*text"
+
+
 class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     """The paragraphs of a document, its proposals and the objects floating over it."""
 
@@ -594,6 +598,11 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """The paragraphs objects may hang from, in order."""
         return [paragraph.id for paragraph in self.paragraphs]
 
+    def layer_of(self, holder: str) -> str:  # noqa: ARG002 - every paragraph shares the one layer
+        """The text has one object stack for all its paragraphs (D1754); a paragraph is only what an object hangs
+        from."""
+        return TEXT_LAYER
+
     def anchor_from_data(self, data: dict) -> ParagraphAnchor:
         """Read a paragraph anchor; ``ValueError`` if the data is not one."""
         return ParagraphAnchor.from_data(data)
@@ -633,14 +642,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             span = command.follow(obj.anchor.span)
             if span == obj.anchor.span:
                 continue
-            placed = obj.anchor.followed(span)
-            was, now = obj.holder, placed.holder
-            self.objects[obj.id] = replace(obj, anchor=placed)
-            if was != now:  # the paragraph went away, or the anchor crossed into another one
-                self._stack.setdefault(now, []).append(obj.id)
-                if obj.id in self._stack.get(was, []):
-                    self._stack[was].remove(obj.id)
-                self.paragraph_order += 1
+            self.carry_object(replace(obj, anchor=obj.anchor.followed(span)))
             moved.append(self.objects[obj.id].to_data())
         return moved
 
@@ -1144,12 +1146,9 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
 
         Used by :meth:`join`: a paragraph that is joined into the one before it takes its objects with it rather
         than leaving them anchored to something that no longer exists."""
-        for object_id in list(self._stack.get(source, ())):
+        for object_id in self.stack_of(source):
             obj = self.objects[object_id]
-            self.objects[object_id] = replace(obj, anchor=obj.anchor.carried_to(target, shift))
-            self._stack.setdefault(target, []).append(object_id)
-            self._stack[source].remove(object_id)
-            self.paragraph_order += 1
+            self.carry_object(replace(obj, anchor=obj.anchor.carried_to(target, shift)))
 
     def check_style(self, style: str) -> None:
         """``ValueError`` unless the document has a style with this id that fits a paragraph: a composes paragraph

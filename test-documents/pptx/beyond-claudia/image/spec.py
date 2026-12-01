@@ -10,8 +10,8 @@ from claudia_test_documents.case import Case
 
 
 def import_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [("text", "Photo attached.")]
-    assert [(o.body.kind, o.body.description) for o in model.objects_on("s2")] == [("image", "image.png")]
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [("text", "Photo attached.")]
+    assert [(o.body.kind, o.body.description) for o in model.painting_order("s2")] == [("image", "image.png")]
 
 
 def modify(model: SlideModel) -> SlideModel:
@@ -22,8 +22,10 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [("text", "Photo attached below.")]
-    assert [(o.body.kind, o.body.description) for o in model.objects_on("s2")] == [("image", "image.png")]
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [
+        ("text", "Photo attached below.")
+    ]
+    assert [(o.body.kind, o.body.description) for o in model.painting_order("s2")] == [("image", "image.png")]
 
 
 CASE = Case(

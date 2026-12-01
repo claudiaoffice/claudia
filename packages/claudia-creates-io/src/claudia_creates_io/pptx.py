@@ -402,7 +402,7 @@ def slides_to_pptx(model: SlideModel, *, rasterise: Rasterise | None = None, inf
             slide.background.fill.fore_color.rgb = RGBColor(*background)
         if model.notes_of(slide_id):
             _write_notes(slide, model.notes_of(slide_id))
-        for obj in model.objects_on(slide_id):
+        for obj in model.painting_order(slide_id):  # a slide's shape tree lists its shapes back to front
             body, anchor = obj.body, obj.anchor
             box = (
                 Emu(round(anchor.x * scale_x)),
@@ -826,7 +826,7 @@ def apply_edits_to_pptx(original_bytes: bytes, baseline: SlideModel, current: Sl
             _call_slide(prs.slides[slide_number], current.thing_name(slide_id))
             touched_parts.add(_slide_part(members, slide_number))
         shape_indices = _modeled_shape_indices(prs.slides[slide_number])
-        for position, object_id in enumerate(obj.id for obj in baseline.objects_on(slide_id)):
+        for position, object_id in enumerate(obj.id for obj in baseline.painting_order(slide_id)):
             before, after = baseline_by_id[object_id], current_by_id[object_id]
             same_words = words_of(baseline, before.body) == words_of(
                 current, after.body

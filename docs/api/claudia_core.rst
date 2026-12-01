@@ -253,6 +253,7 @@ An object is a shared body and a per-app anchor; everything but the anchor is wr
 .. autoclass:: claudia_core.Anchor
 .. autoclass:: claudia_core.ObjectModel
 .. autoclass:: claudia_core.ObjectSet
+.. autoclass:: claudia_core.ObjectStacks
 .. autoclass:: claudia_core.ObjectsChanged
 .. autoclass:: claudia_core.ChartDefinition
 

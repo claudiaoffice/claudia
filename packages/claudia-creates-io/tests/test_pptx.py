@@ -838,7 +838,7 @@ def _title_and_content_deck(title: str = "Quarterly", body: str = "First point\n
 
 def test_a_title_and_content_slide_imports_its_title_and_body_in_their_places():
     model = pptx_to_slides(_title_and_content_deck())
-    title, body = model.objects_on("s1")
+    title, body = model.painting_order("s1")
     assert (title.body.paragraph.text, body.body.paragraph.text) == ("Quarterly", "First point\nSecond point")
     # the layout's places, on the default 4:3 slide: 457200, 274638, 8229600 x 1143000 and 457200, 1600200, ...
     assert (title.anchor.x, title.anchor.y, title.body.w, title.body.h) == (80, 36, 1440, 150)
@@ -850,7 +850,7 @@ def test_a_title_and_content_slide_imports_its_title_and_body_in_their_places():
 
 def test_the_body_of_a_title_and_content_slide_has_the_bullet_of_its_master():
     model = pptx_to_slides(_title_and_content_deck())
-    title, body = model.objects_on("s1")
+    title, body = model.painting_order("s1")
     assert title.body.paragraph.item is None  # the master's titles have none
     assert model.labels()[body.body.paragraph.id].marker == "•"
 
@@ -868,22 +868,22 @@ def test_placeholders_with_words_are_no_import_loss_and_empty_ones_are_nothing()
 def test_an_edited_title_is_patched_into_its_placeholder():
     data = _title_and_content_deck()
     baseline = pptx_to_slides(data)
-    title = baseline.objects_on("s1")[0]
+    title = baseline.painting_order("s1")[0]
     current = pptx_to_slides(data)
     current.replace_object(title.with_body(paragraph=title.body.paragraph.with_text("Q4", ()).written_by("ana")))
     patched = apply_edits_to_pptx(data, baseline, current)
     shape = pptx.Presentation(BytesIO(patched)).slides[0].shapes[0]
     assert shape.is_placeholder and shape.text_frame.text == "Q4"
     again = pptx_to_slides(patched)
-    assert [o.body.paragraph.text for o in again.objects_on("s1")] == ["Q4", "First point\nSecond point"]
-    assert again.objects_on("s1")[1].body.paragraph.item is not None
+    assert [o.body.paragraph.text for o in again.painting_order("s1")] == ["Q4", "First point\nSecond point"]
+    assert again.painting_order("s1")[1].body.paragraph.item is not None, "the body keeps its bullet"
 
 
 def test_a_body_whose_bullet_was_taken_away_is_patched_without_the_masters_bullet():
     data = _title_and_content_deck()
     baseline = pptx_to_slides(data)
-    body = baseline.objects_on("s1")[1]
+    body = baseline.painting_order("s1")[1]
     current = pptx_to_slides(data)
     current.replace_object(body.with_body(paragraph=body.body.paragraph.with_item(None)))
     again = pptx_to_slides(apply_edits_to_pptx(data, baseline, current))
-    assert again.objects_on("s1")[1].body.paragraph.item is None
+    assert again.painting_order("s1")[1].body.paragraph.item is None

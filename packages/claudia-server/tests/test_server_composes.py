@@ -737,3 +737,16 @@ def test_the_ai_as_deployed_does_not_turn_objects_in_a_text(paper):
     with pytest.raises(RequestError) as caught:
         call(paper, "rotate_object", {"id": "o1", "rotation": 10}, AI_AS_DEPLOYED)
     assert caught.value.code in {"forbidden", "command_error"}
+
+
+def test_the_floating_objects_of_all_paragraphs_are_listed_back_to_front_as_the_texts_one_stack_has_them(paper):
+    """CODE-136, D1754: the one in front is listed last, wherever it hangs, so print and the editor draw it on top."""
+    from claudia_composes import ParagraphAnchor, SplitParagraph
+    from claudia_core import ObjectBody, VisualObject, paragraph_for
+
+    type_(paper, "first second")
+    paper.execute(SplitParagraph("b1", 6, "b2", "body"), author="ann")
+    for object_id, paragraph in (("behind", "b2"), ("front", "b1")):
+        body = ObjectBody(object_id, "text", 200, 80, "plain-box", paragraph_for(object_id, "body", "a note"))
+        paper.model.insert_object(VisualObject(body, ParagraphAnchor(paragraph, 0)))
+    assert [o["id"] for o in call(paper, "objects", account=VERA)["objects"]] == ["behind", "front"]

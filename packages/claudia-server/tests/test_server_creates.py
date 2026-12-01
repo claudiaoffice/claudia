@@ -220,7 +220,7 @@ def test_an_object_is_removed_and_comes_back_on_undo(deck):
     call(deck, "remove_object", {"id": first})
     assert [o["id"] for o in objects(deck)] == [second]
     deck.undo("ann")
-    assert [o["id"] for o in objects(deck)] == [first, second], "it is back where it was in the stacking order"
+    assert [o["id"] for o in objects(deck)] == [second, first], "it is back where it was in the stack, front first"
 
 
 def test_moving_something_that_is_not_there_is_an_error_not_a_crash(deck):
@@ -380,9 +380,10 @@ def test_a_presentation_comes_back_after_a_restart_with_its_shapes_and_order(tmp
     before = {"objects": objects(deck), "shapes": call(deck, "shapes")["document"], "slides": call(deck, "slides")}
 
     back = FileProvider(tmp_path, SlideModel).open("talk")
-    assert objects(back) == before["objects"] and [o["id"] for o in objects(back)] == [text, circle]
+    assert objects(back) == before["objects"] and [o["id"] for o in objects(back)] == [circle, text]
     assert call(back, "shapes")["document"] == before["shapes"] and call(back, "slides") == before["slides"]
-    assert objects(back)[0]["anchor"]["x"] == 30 and objects(back)[0]["paragraph"]["text"] == "Agenda"
+    agenda = objects(back)[1]  # behind the circle, which came later
+    assert agenda["anchor"]["x"] == 30 and agenda["paragraph"]["text"] == "Agenda"
 
 
 # -- images (E10.8): add_image, the plain-image style, and the source path ---------------------

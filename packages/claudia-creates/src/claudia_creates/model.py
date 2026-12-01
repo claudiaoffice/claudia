@@ -300,7 +300,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # -- the shared text structure (step C): the presentation as a ParagraphHost ---------
     def reading_order(self) -> Iterator[Placed]:
         """The words of the objects in the order they are read: slide by slide, on each slide in stacking order,
-        bottom first (as PowerPoint reads a slide to a screen reader; the owner's decision of 2026-11-16). The place a
+        front first (D1740; a screen reader, the ai and the counting of lists all read it so). The place a
         reader finds them at is the slide's number."""
         for number, slide in enumerate(self.order, start=1):
             for obj in self.objects_on(slide):

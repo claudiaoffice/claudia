@@ -10,7 +10,7 @@ from claudia_test_documents.case import Case
 
 
 def import_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.objects_on("s1")] == [
+    assert [(o.body.kind, o.body.paragraph.text, o.body.shape) for o in model.painting_order("s1")] == [
         ("text", "Quarterly plan", None),
         ("shape", "Goal", "circle"),
     ]
@@ -24,7 +24,7 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [o.body.paragraph.text for o in model.objects_on("s1")] == ["Quarterly plan (draft)", "Goal"]
+    assert [o.body.paragraph.text for o in model.painting_order("s1")] == ["Quarterly plan (draft)", "Goal"]
 
 
 def everything_else_is_untouched(original: bytes, edited: bytes) -> None:

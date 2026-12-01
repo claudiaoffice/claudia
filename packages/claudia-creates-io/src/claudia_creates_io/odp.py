@@ -1094,7 +1094,7 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
         if background:
             page.set(_q("draw", "style-name"), writer.looks.page(background))
         page.set(_q("draw", "master-page-name"), "Default")
-        for obj in model.objects_on(slide_id):
+        for obj in model.painting_order(slide_id):  # a page lists its frames back to front
             element = writer.object(obj)
             if element is not None:
                 page.append(element)
@@ -1225,7 +1225,7 @@ class _Patch:
         if list(self.baseline.order) != _slide_ids(self.slides):
             raise UnsupportedEdit("the baseline is not the deck this file holds")
         for slide in self.slides:
-            if list(self.baseline.stack_of(slide.id)) != [obj.id for obj in slide.objects]:
+            if [obj.id for obj in self.baseline.painting_order(slide.id)] != [obj.id for obj in slide.objects]:
                 raise UnsupportedEdit("the baseline is not the deck this file holds")
         kept = [slide_id for slide_id in self.current.order if slide_id in self.by_id]
         if kept != [slide_id for slide_id in self.baseline.order if slide_id in set(kept)]:
@@ -1298,7 +1298,7 @@ class _Patch:
                 self._patch_slide(slide)
                 previous = slide.element
                 continue
-            objects = self.current.objects_on(slide_id)
+            objects = self.current.painting_order(slide_id)
             if not objects and not self.slides and not self.current.notes_of(slide_id):
                 continue  # the one empty slide of a deck with no pages is not a page
             self._new_slide(slide_id, objects, previous)
@@ -1322,7 +1322,7 @@ class _Patch:
                 self.changed = True
         after: etree._Element | None = None  # the element the next new object goes behind
         first = slide.objects[0].element if slide.objects else None
-        for object_id in self.current.stack_of(slide.id):
+        for object_id in (obj.id for obj in self.current.painting_order(slide.id)):
             kept = self.found.get(object_id)
             if kept is not None and object_id in self.baseline.objects:
                 self._patch_object(kept, self.baseline.objects[object_id], self.current.objects[object_id], slide)

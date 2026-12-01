@@ -38,8 +38,8 @@ class ObjectText:
 
 def object_texts(model: ObjectModel, holders: Iterable[str], sources: Iterable[str] = SOURCES) -> Iterator[ObjectText]:
     """The texts the objects of these holders have, holder by holder (in the order given) and object by
-    object (back to front, as the model stacks them); an empty text is not offered. ``ValueError`` for a source that
-    does not exist."""
+    object (front first, as the model stacks them, D1740); an empty text is not offered. ``ValueError`` for a source
+    that does not exist."""
     wanted = set(sources)
     unknown = wanted - set(SOURCES)
     if unknown:

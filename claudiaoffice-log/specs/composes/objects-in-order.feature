@@ -1,6 +1,5 @@
 # Objects that overlap in a text lie in the order of the text's object stack (CODE-136; one stack for the whole text,
 # owner 2026-12-01). Reviewed by the owner 2026-12-01, every proposal accepted; decision D1754.
-@draft
 Feature: Objects that overlap in a text lie the same way for everybody and after a reload
   A text keeps one object stack for all its objects, whatever paragraph they hang from. What lies in front of it is
   drawn in front, for every person who has the text open and after a reload.

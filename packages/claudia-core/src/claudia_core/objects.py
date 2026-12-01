@@ -41,6 +41,7 @@ from .facets import SLOTS, fits
 from .fields import FIELD_CHAR, Field, plain
 from .generated import Generated
 from .names import clean_name, name_key, name_problem
+from .object_stacks import ObjectStacks
 from .paragraphs import ListItem, Paragraph, Run
 from .shapes import ShapeDefinition
 from .tables import FILLER, TableDef, parse_entry_id
@@ -393,13 +394,15 @@ class ThingDescribed:
 @dataclass(frozen=True)
 class ObjectsChanged:
     """Objects of one holder changed. ``changed`` are their new state (added or altered), ``removed`` their
-    ids, and ``order`` is the stacking order of the whole holder afterwards (bottom first), so a view needs
-    no query."""
+    ids, ``layer`` the key of the object stack the holder's objects lie in (the holder itself on a slide or a sheet,
+    the whole text in composes, D1754), and ``order`` that stack afterwards, front first (D1740), so a view needs no
+    query."""
 
     holder: str
     changed: tuple[VisualObject, ...]
     removed: tuple[str, ...]
     order: tuple[str, ...]
+    layer: str
 
     def to_data(self) -> dict:
         """The plain-data form of the event, the same for everyone it is sent to."""
@@ -409,6 +412,7 @@ class ObjectsChanged:
             "changed": [obj.to_data() for obj in self.changed],
             "removed": list(self.removed),
             "order": list(self.order),
+            "layer": self.layer,
         }
 
 
@@ -427,7 +431,9 @@ class ObjectModel[A: Anchor]:
       among its ``object_kinds`` (an app that does not need raise the default ``NotImplementedError``).
     * ``styles`` — a :class:`~claudia_core.StyleBook`, which ``check_object`` looks a style up in.
 
-    The stacking order is per holder, bottom first; the last object is in front."""
+    Objects lie over one another in an object stack, front first (D1740), kept by :class:`ObjectStacks` (D1753). Which
+    stack a holder's objects lie in is ``layer_of(holder)``: the holder itself, unless the app says otherwise (a text
+    keeps one stack for all its paragraphs, D1754)."""
 
     #: How many objects one slide, sheet or paragraph may hold.
     max_objects_per_holder: ClassVar[int] = MAX_OBJECTS_PER_HOLDER
@@ -453,7 +459,11 @@ class ObjectModel[A: Anchor]:
         self.objects: dict[str, VisualObject[A]] = {}
         #: What the objects show and the document keeps once, kind by kind (D1431).
         self.assets: dict[str, AssetStore] = {kind.name: AssetStore(kind, self) for kind in ASSET_KINDS}
-        self._stack: dict[str, list[str]] = {}  # holder id -> object ids, bottom first
+        #: Every object stack of the document, front first (D1740, D1753).
+        self.stacks = ObjectStacks()
+        self._on: dict[
+            str, list[str]
+        ] = {}  # holder id -> the ids of the objects at it; a key for every holder there is
         #: Changes whenever the objects' paragraphs may be read in another order or be another list item. An object
         #: came, went or moved to another holder, or its paragraph's item or style changed; typing in an object
         #: does not count. Part of what a ``ParagraphHost`` reports as its ``structure_version``.
@@ -557,23 +567,48 @@ class ObjectModel[A: Anchor]:
         return obj.anchor
 
     # -- the stack ---------------------------------------------------------------
+    def layer_of(self, holder: str) -> str:
+        """The key of the object stack the objects of ``holder`` lie in: the holder itself (a slide, a sheet). An app
+        whose holders share one object layer says so (a text, D1754)."""
+        return holder
+
     def open_holder(self, holder: str) -> None:
         """Make room for a holder's objects (called when a slide, sheet or paragraph appears)."""
-        self._stack.setdefault(holder, [])
+        self._on.setdefault(holder, [])
+        self.stacks.open(self.layer_of(holder))
 
     def close_holder(self, holder: str) -> None:
         """Forget a holder; refused while it still holds objects."""
-        if self._stack.get(holder):
+        if self._on.get(holder):
             raise ValueError(f"{holder!r} still has objects; remove them first")
-        self._stack.pop(holder, None)
+        self._on.pop(holder, None)
+        if self.layer_of(holder) == holder:
+            self.stacks.close(holder)
 
     def objects_on(self, holder: str) -> list[VisualObject[A]]:
-        """The objects of a holder, bottom first (the last one is in front)."""
-        return [self.objects[object_id] for object_id in self._stack.get(holder, [])]
+        """The objects of a holder, front first (D1740)."""
+        return [self.objects[object_id] for object_id in self.stack_of(holder)]
+
+    def painting_order(self, holder: str) -> list[VisualObject[A]]:
+        """The objects of a holder back to front: the order a painter draws them in, so that what lies in front is
+        drawn last, and the order office files list them in (pptx, odp, xlsx, ods)."""
+        return self.objects_on(holder)[::-1]
+
+    def layer_painting_order(self, layer: str) -> list[VisualObject[A]]:
+        """Every object of an object layer back to front, whatever holder it is at: how a painter draws a text, whose
+        paragraphs share one layer (D1754)."""
+        return [self.objects[object_id] for object_id in reversed(self.stacks.stack_of(layer))]
 
     def stack_of(self, holder: str) -> tuple[str, ...]:
-        """The stacking order of a holder, bottom first."""
-        return tuple(self._stack.get(holder, ()))
+        """The objects of a holder in the order they lie, front first (D1740): its stack, or its part of the stack of
+        the layer it shares with other holders."""
+        layer = self.layer_of(holder)
+        if layer == holder:
+            return self.stacks.stack_of(holder)
+        here = self._on.get(holder)
+        if not here:
+            return ()
+        return tuple(object_id for object_id in self.stacks.stack_of(layer) if object_id in here)
 
     # -- reading -----------------------------------------------------------------
     def get_object(self, object_id: str) -> VisualObject[A]:
@@ -888,8 +923,8 @@ class ObjectModel[A: Anchor]:
         body = obj.body
         if not isinstance(body.id, str) or not _ID.fullmatch(body.id):
             raise ValueError(f"object id {body.id!r}: lower-case letters, digits, '-' and '_', starting with a letter")
-        if obj.holder not in self._stack:
-            # ``_stack`` has a key for every holder that exists (``open_holder``/``close_holder``), so
+        if obj.holder not in self._on:
+            # ``_on`` has a key for every holder that exists (``open_holder``/``close_holder``), so
             # this is O(1). Asking ``holders()`` instead would walk every paragraph of a text on every check.
             raise ValueError(f"unknown holder {obj.holder!r}")
         if body.kind not in self.object_kinds:
@@ -1007,28 +1042,27 @@ class ObjectModel[A: Anchor]:
 
     # -- changing (used by the commands) -----------------------------------------
     def insert_object(self, obj: VisualObject[A], at: int | None = None, *, shared_names: bool = True) -> None:
-        """Add a checked object on top of its holder, or at stacking place ``at``."""
+        """Add a checked object in front of the others of its layer, or at place ``at`` of its stack (0 is the
+        front)."""
         if obj.id in self.objects:
             raise ValueError(f"object {obj.id!r} exists already")
         self.check_object(obj, shared_names=shared_names)
-        stack = self._stack[obj.holder]
-        if len(stack) >= self.max_objects_per_holder:
+        here = self._on[obj.holder]
+        if len(here) >= self.max_objects_per_holder:
             raise Refusal(
                 "a holder has at most {limit} objects",
                 limit=self.max_objects_per_holder,
             )
-        if at is not None and not 0 <= at <= len(stack):
-            raise ValueError(f"there is no stacking place {at} among {len(stack)} objects")
-        stack.insert(len(stack) if at is None else at, obj.id)
+        self.stacks.put(obj.id, self.layer_of(obj.holder), 0 if at is None else at)
+        here.append(obj.id)
         self.objects[obj.id] = obj
         self.paragraph_order += 1
 
     def delete_object(self, object_id: str) -> tuple[VisualObject[A], int]:
-        """Take an object away; returns it and the stacking place it had."""
+        """Take an object away; returns it and the place it had in its stack."""
         obj = self.get_object(object_id)
-        stack = self._stack[obj.holder]
-        place = stack.index(object_id)
-        del stack[place]
+        _layer, place = self.stacks.take(object_id)
+        self._on[obj.holder].remove(object_id)
         del self.objects[object_id]
         self.paragraph_order += 1
         return obj, place
@@ -1052,6 +1086,19 @@ class ObjectModel[A: Anchor]:
             self.paragraph_order += 1
         return old
 
+    def carry_object(self, obj: VisualObject[A]) -> None:
+        """Put the version of an object that the app's own rules carried elsewhere (its paragraph was joined away, an
+        edit moved its anchor into another paragraph): it keeps its place in the stack, which must be the same layer.
+        Nothing is checked: the app moved it by its own rules, not a person (D1754)."""
+        old = self.get_object(obj.id)
+        if obj.holder != old.holder:
+            if self.layer_of(obj.holder) != self.layer_of(old.holder):
+                raise ValueError("an object is carried only within its object layer")
+            self._on[old.holder].remove(obj.id)
+            self._on.setdefault(obj.holder, []).append(obj.id)
+            self.paragraph_order += 1
+        self.objects[obj.id] = obj
+
     def may_change_holder(self, obj: VisualObject[A], new: A) -> bool:  # noqa: ARG002 - an app that allows it looks
         """May a move take the object ``obj``, where it is now, to the other holder ``new`` puts it on (D1351, A4 of
         E6.31)? Not by default: on a slide or a sheet a move to another holder would make it another object for
@@ -1060,26 +1107,31 @@ class ObjectModel[A: Anchor]:
         return False
 
     def rehang_object(self, obj: VisualObject[A], at: int | None = None) -> int:
-        """Put a changed (checked) version of an object that exists into another holder (D1351): out of the old
-        stack, into the new one at ``at`` (on top when ``None``). Returns the place it had in the old stack, which
-        the inverse of the move gives back. ``ValueError`` where the app keeps its objects in their holder."""
+        """Put a changed (checked) version of an object that exists into another holder (D1351). In the same layer it
+        keeps its place in the stack (a text, D1754); into another layer it goes to place ``at`` of that stack (the
+        front when ``None``). Returns the place it had, which the inverse of the move gives back. ``ValueError`` where
+        the app keeps its objects in their holder."""
         old = self.get_object(obj.id)
         if obj.holder == old.holder:
             self.replace_object(obj)
-            return self._stack[old.holder].index(obj.id)
+            return self.stacks.place_of(obj.id)[1]
         if not self.may_change_holder(old, obj.anchor):
             raise ValueError("an object cannot change its holder")
         self.check_object(obj)
-        stack = self._stack.setdefault(obj.holder, [])
-        if len(stack) >= self.max_objects_per_holder:
+        here = self._on[obj.holder]
+        if len(here) >= self.max_objects_per_holder:
             raise Refusal(
                 "a holder has at most {limit} objects",
                 limit=self.max_objects_per_holder,
             )
-        was = self._stack[old.holder]
-        place = was.index(obj.id)
-        del was[place]
-        stack.insert(len(stack) if at is None else max(0, min(at, len(stack))), obj.id)
+        layer = self.layer_of(obj.holder)
+        if layer == self.layer_of(old.holder):
+            place = self.stacks.place_of(obj.id)[1]
+        else:
+            room = len(self.stacks.stack_of(layer))
+            _was, place = self.stacks.move(obj.id, layer, 0 if at is None else max(0, min(at, room)))
+        self._on[old.holder].remove(obj.id)
+        here.append(obj.id)
         self.objects[obj.id] = obj
         self.paragraph_order += 1
         return place
@@ -1096,13 +1148,16 @@ class ObjectModel[A: Anchor]:
         changed: tuple[VisualObject[A], ...] = (),
         removed: tuple[str, ...] = (),
     ) -> ObjectsChanged:
-        """The event that tells views what happened on ``holder``, with its stacking order as it is now."""
-        return ObjectsChanged(holder, changed, removed, self.stack_of(holder))
+        """The event that tells views what happened on ``holder``, with the order of its object stack as it is now."""
+        layer = self.layer_of(holder)
+        return ObjectsChanged(holder, changed, removed, self.stacks.stack_of(layer), layer)
 
     # -- serialization helpers ---------------------------------------------------
     def objects_to_data(self) -> list[dict]:
-        """Every object, holder by holder in stacking order: what ``serialize`` stores."""
-        return [obj.to_data() for holder in self.holders() for obj in self.objects_on(holder)]
+        """Every object, layer by layer, each layer's front first: what ``serialize`` stores, and the order
+        ``restore_objects`` rebuilds the stacks from."""
+        layers = dict.fromkeys(self.layer_of(holder) for holder in self.holders())
+        return [self.objects[object_id].to_data() for layer in layers for object_id in self.stacks.stack_of(layer)]
 
     def assets_to_data(self) -> dict[str, list[dict]]:
         """Every asset, kind by kind (``images``, ``shapes``, ...): what ``serialize`` stores beside the objects."""
@@ -1117,7 +1172,10 @@ class ObjectModel[A: Anchor]:
         for data in objects:
             obj = VisualObject.from_data(data, self.anchor_from_data)
             self.objects[obj.id] = obj
-            self._stack.setdefault(obj.holder, []).append(obj.id)
+            layer = self.layer_of(obj.holder)
+            self.stacks.open(layer)
+            self.stacks.put(obj.id, layer, len(self.stacks.stack_of(layer)))
+            self._on.setdefault(obj.holder, []).append(obj.id)
         self.paragraph_order += 1
 
 
