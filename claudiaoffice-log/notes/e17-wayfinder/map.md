@@ -1,0 +1,53 @@
+# Map: E17 Writing tools
+
+Label: wayfinder:map
+Epic: [[e17-writing-tools|E17 Writing tools]]
+Charted: 2026-12-01 · branch `e17-wayfinder`
+
+Tickets live in `issues/` next to this file, one file per ticket, with `Type:`, `Status:` (open / claimed /
+resolved / out-of-scope) and `Blocked by:` lines at the top. A ticket is unblocked when every ticket it names is
+resolved; the frontier is the open, unblocked tickets, first by number.
+
+## Destination
+
+E17 as a build-ready epic: its stories refined (scope, acceptance, the decisions they rest on), the shared writing-tool
+architecture decided and in the decision log, the glossary terms approved, and the menu and UI placement agreed, so
+each story can enter the normal per-story process (mocks, class diagram, Gherkin) with no open question about the
+epic as a whole.
+
+## Notes
+
+- Process: tickets are decisions, not build work. Grilling tickets call the grilling and domain-modeling skills;
+  research tickets the research skill; prototype tickets the prototype skill. Glossary changes need the owner's
+  approval (`claudiaoffice-log/glossary.md`); decisions go to `decision-log/` with an id from a reserved range.
+- Infrastructure is shared by the three apps; every tool is built for composes first, and its UI is designed so
+  computes (cell text) and creates (text boxes) can take it up later with the same menus.
+- Languages: German and English for the destination; the design must take any further language, including one that
+  writes words without spaces between them (Chinese was the owner's example; no research into Chinese itself).
+- The tools run on the server that hosts the document. No call to an outside service while a person writes:
+  dictionaries, classifiers and rule sets are fetched only when an administrator installs or updates them.
+- No ai in this work, but every tool must be reachable through one server interface so the ai can use it later
+  (the action catalog of E7.12).
+- Licences matter: pick sources and libraries that fit Claudia's GPL-near licensing (chosen per component).
+- BITV: marks must not rely on colour alone; say when a design diverges from the standard.
+
+## Decisions so far
+
+<!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
+
+## Not yet specified
+
+- The writing tools' UI in computes (cell text) and creates (text boxes).
+- Install size: how dictionaries and models ship with the Docker image, the .deb, .pkg and Windows installers, and
+  how an administrator adds a language.
+- A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
+  formula, style rules).
+- Style checker flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
+- How the ai reaches the tools (kept possible, see Notes).
+
+## Out of scope
+
+- The ai using the writing tools or acting as one (only kept possible).
+- Grammar checking beyond style rules.
+- Translation.
+- Hyphenation: already E9.27.
