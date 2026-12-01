@@ -486,3 +486,33 @@ second `[role=status]`, the naming notice of D1060, makes its locator ambiguous;
 - **`admin-fonts` script.** The status it reads is the fonts page's own (`.fonts-page [role=status]`), no longer the
   first status on the screen, which is the shell's naming notice (D1060). The product's roles are unchanged. Passed;
   shots 1–5 seen, the last one the remove confirmation.
+
+## The owner's requests of 2026-12-01 (third round)
+
+- **The CFF sentence stays lower case in Fonts…' column "Laid out with"** (owner, 2026-12-01: the answer to the
+  question of the second round's item 3). Add font… and Server settings ▸ Fonts keep it capitalised where it starts a
+  line of its own (`atStart`).
+1. **UX-107: Add font… shows the CFF note as a note, not as a refusal** (proposed as UX-106, which `backlog` took
+   meanwhile for the restack history entry; fixed in this work, so not in the tracker). `checkVerdict` in
+   `lib/add-font.ts` now answers `{ok, words, why, note}`: `why` is a refusal's reason and the way on (red), `note`
+   what else to know of an accepted file (drawn like the dialog's other notes, `--muted`, 12 px). `AddFontDialog.vue`
+   works out each line's verdict once (`checked`). Tests: `add-font.test.ts`; the E2E step of the CFF scenario reads
+   the note by `data-testid=add-font-note` and checks that its colour is the description line's and that the line has
+   no refusal. Seen: the dialog with SegoeUI-Black.otf (the note grey under the description) and with
+   SegoeUI-Light.ttf (the refusal red), shots taken for the occasion.
+2. **The mock-up `notes/mockups/fonts-9-add-font.svg` says "✓ may be kept"**, as the product does; its `.png`
+   rendered again with `rsvg-convert -w 2100 -h 1652` (the size it had). Its annotation 4 still names "CFF outlines"
+   among the refusals (D1056's notes accept them since 2026-11-30): left as it is, a question to the owner.
+3. **CODE-143: `check_font_file` no longer sends `embedding`** (no client read it since item 2 of the second round).
+   Gone from the answer (`document_fonts/adding.py`), its docstrings (`methods.py`), the server's `Look` (`rights`,
+   used only for it; the refusal still comes from `embedding_rights`) and the page's `FontFileCheck`. The generated
+   protocol fixtures and the API snapshots carry no answer shapes: regenerated, no change. Test:
+   `test_server_add_font.py` (the answer has no `embedding`).
+4. **A must-not-break exemption may use a plain hyphen**: `**Must not break:** none - <reason>` counts like the em and
+   en dash forms (`tests/test_must_not_break.py`, with a test case; the wording in `coding-standards.md` §2, the test's
+   docstring and `claudiaoffice-log/README.md`).
+
+**Ids.** `backlog` logged SEC-32 for the same `npm audit` advisories (cross-spawn, glob) that this branch logged as
+CODE-142: one of the two is a duplicate (a question to the owner).
+
+**Could not be run here.** Firefox; the desktop clients' windows (no display).
