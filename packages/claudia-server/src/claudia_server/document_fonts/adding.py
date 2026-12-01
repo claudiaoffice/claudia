@@ -70,7 +70,7 @@ def _problem_for(family: str, seen: Look, digest: str, size: int, here: Here, le
 
 def check(here: Here, held: Held, family: str, name: str, data: bytes) -> dict:
     """Add font…'s check of one file for ``family`` (D1056): `{sha256, name, size, family, style, weight, italic,
-    outlines, axes, embedding, problem, may_go_to}`; ``problem`` is ``None`` when the document may keep it, else why
+    outlines, axes, problem, may_go_to}`; ``problem`` is ``None`` when the document may keep it, else why
     not; ``may_go_to`` where it may go (``words.may_go_to``). Changes nothing: a font of ``family`` is only held a
     while, for the second step."""
     seen = look(data)
@@ -89,7 +89,6 @@ def check(here: Here, held: Held, family: str, name: str, data: bytes) -> dict:
         "italic": None if font is None else font.italic,
         "outlines": None if font is None else font.outlines,
         "axes": [] if font is None else [axis.to_data() for axis in font.axes],
-        "embedding": seen.rights,
         "problem": problem,
         "may_go_to": may_go_to(problem),
     }

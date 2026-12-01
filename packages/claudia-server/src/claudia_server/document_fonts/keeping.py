@@ -31,22 +31,21 @@ class Look:
     font: FontFile | None
     family: str | None
     style: str | None
-    rights: str | None
     problem: Problem | None
 
 
 def look(data: bytes) -> Look:
     """Read a font file a document is given (D1048). The size comes first: a file that is too large is not read."""
     if len(data) > MAX_KEPT_FONT_BYTES:
-        return Look(None, None, None, None, Problem.TOO_LARGE)
+        return Look(None, None, None, Problem.TOO_LARGE)
     try:
         font = read_font_data(data, Path("kept.ttf"), KEPT)
     except FontProblem as problem:
         if problem.code == Problem.FORBIDS_EMBEDDING:
-            return Look(None, problem.family, problem.style, "restricted", Problem.FORBIDS_EMBEDDING)
-        return Look(None, None, None, None, Problem.UNREADABLE)
-    rights = embedding_rights(data)
-    return Look(font, font.family, font.style, rights, None if rights in _EDITABLE else Problem.PREVIEW_AND_PRINT)
+            return Look(None, problem.family, problem.style, Problem.FORBIDS_EMBEDDING)
+        return Look(None, None, None, Problem.UNREADABLE)
+    editable = embedding_rights(data) in _EDITABLE
+    return Look(font, font.family, font.style, None if editable else Problem.PREVIEW_AND_PRINT)
 
 
 def room(kept: Mapping[str, bytes]) -> int:

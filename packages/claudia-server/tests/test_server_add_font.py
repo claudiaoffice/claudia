@@ -121,7 +121,8 @@ def test_add_font_checks_each_file_and_changes_nothing(studio):
         (SEGOE, "Bold", len(bold), None),
     ]
     assert lines[0]["name"] == "SegoeUI.ttf" and lines[0]["sha256"] == digest(regular)
-    assert lines[0]["embedding"] == "installable" and lines[0]["outlines"] == "truetype"
+    assert lines[0]["outlines"] == "truetype"
+    assert "embedding" not in lines[0]  # no client reads it (CODE-143)
     assert len(history(studio, doc, fonts)) == before
     assert studio.kept == {} and row(studio, doc, fonts)["status"] == "missing"
 
