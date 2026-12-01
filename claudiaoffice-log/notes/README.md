@@ -43,6 +43,7 @@ renumbering table), `bugtracker.md` (SEC/PERF/UX/CODE/PROC/DOC items) and `qa-re
 | `menu-audit.md` | Menu audit, phase 1: the workbook `claudia-menus.xlsx` against the menus of all three apps on web and desktop; how `scripts/menu_capture.py` and `scripts/menu_audit.py` make the workbook's Diagnosis sheet, the picture, the bugs found, what could not be run | 2026-11-25 |
 | `menus-that-fit.md` | Menus that show only what fits (D1600–D1606): the words of "fits when" per reason, the trial of hiding against greying, what follows for the build, next steps | 2026-11-25 |
 | `menus-architecture.md` | Menus architecture (E5.23, E5.24), a proposal: one definition, judged in the page, drawn by every client; the class diagram, the seams to test, the order of work, the decisions for the owner | 2026-11-25 |
+| `e17-wayfinder/` | The wayfinder map for E17 Writing tools: `map.md` (destination, notes, decisions so far, fog, out of scope) and one file per decision ticket in `issues/`; research findings stay on throwaway `research/e17-…` branches, which each ticket points to | 2026-12-01 |
 
 ## Three documents were deliberately not copied
 
