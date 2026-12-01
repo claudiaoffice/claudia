@@ -198,14 +198,14 @@ def _grid(cells: list | None, rows: int | None, cols: int | None) -> tuple[int, 
 
 
 #: The steps that make room for a new table at an anchor, and the anchor it then takes (see ``add_table_methods``).
-MakeRoom = Callable[[ObjectModel, dict], tuple[tuple[Command, ...], dict]]
+type MakeRoom[M: ObjectModel] = Callable[[M, dict], tuple[tuple[Command, ...], dict]]
 
 
 def _no_room_needed(_model: ObjectModel, anchor: dict) -> tuple[tuple[Command, ...], dict]:
     return (), anchor
 
 
-def _add(model_of: Callable[[Context], ObjectModel], placement: Placement, make_room: MakeRoom):
+def _add[M: ObjectModel](model_of: Callable[[Context], M], placement: Placement, make_room: MakeRoom[M]):
     def add_table(ctx: Context, *, rows, cols, cells, header_rows, look, w, base, **where):
         """Put a table where the person points. Say its size with `rows` and `cols` (at most 100 and 10), or just
         give the words as `cells`, a list of rows each a list of texts, and the table is as big as they are (more
@@ -458,12 +458,12 @@ def _try(make, *args):
         raise _refused(error) from None
 
 
-def add_table_methods(
+def add_table_methods[M: ObjectModel](
     table: MethodTable,
     *,
-    model_of: Callable[[Context], ObjectModel],
+    model_of: Callable[[Context], M],
     placement: Placement,
-    make_room: MakeRoom = _no_room_needed,
+    make_room: MakeRoom[M] = _no_room_needed,
 ) -> None:
     """Register ``tables`` and the methods that change tables on ``table``. ``placement`` says where an app puts an
     object (the same one :func:`~claudia_server.object_methods.add_object_methods` takes); ``make_room`` gives the

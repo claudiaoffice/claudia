@@ -587,7 +587,8 @@ def test_a_table_put_into_an_empty_paragraph_takes_its_place(paper):
     add(paper, paragraph=empty, offset=0)
     assert [b.id for b in paper.model.paragraphs] == ["b1", second], "the empty paragraph is used up"
     (table,) = paper.model.objects_on(second)
-    assert (table.body.kind, table.anchor.offset) == ("table", len("Our beds.")), "it hangs from the end of the one before"
+    hangs = (table.body.kind, table.anchor.offset)
+    assert hangs == ("table", len("Our beds.")), "it hangs from the end of the one before"
 
 
 def test_a_table_that_used_up_an_empty_paragraph_is_one_step_and_undo_gives_the_paragraph_back(paper):
