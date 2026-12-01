@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (119)
+### Open (120)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -152,6 +152,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
 | CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -1242,3 +1243,11 @@ English, the style's size changed and the file exported, still say the style is 
 letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
 Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
 "Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
+
+### UX-112 · Esc that closes a dialog on the slide also reaches the slide · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.34 step 4 (branch `e10-1-order-and-groups`): with a group selected,
+Ctrl+Alt+D opens Name & describe…; Esc closes it, and the group is no longer selected; inside a group the same Esc also
+leaves the group. The dialog is rendered inside the slide's element (`SlideCanvas.vue`), so the native `<dialog>`'s Esc
+bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
+element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
+slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
