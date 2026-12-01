@@ -54,5 +54,5 @@ generated again.
 ## What I left as it was
 
 * The note uses the preview's `.note` style (a light pill), as the other notes of the preview do.
-* Esc with a menu open in the preview closes the preview too (UX-104 in the patch notes): the preview listens on the
+* Esc with a menu open in the preview closes the preview too (UX-105 in the patch notes): the preview listens on the
   window in the capture phase. The steps close a menu with its title.
