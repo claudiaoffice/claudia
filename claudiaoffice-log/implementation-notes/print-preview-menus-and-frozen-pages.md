@@ -47,12 +47,15 @@ generated again.
   definitions of the three apps), `use-menus.test.ts`, `print-preview-session.test.ts` (the request path),
   `print-slides.test.ts` and `print-sheets.test.ts` (the frozen sources), `print-slides.test.ts`'s `usePrint`.
 * Shells: the new collapse case in `tests/test_menu_collapse.py` and `clients/neutralino/tests/menu-actions.test.ts`.
-* End to end: the 14 scenarios of the feature, in Chromium. 13 pass. The computes one fails for an older reason
-  (CODE-138 in the patch notes): cells typed since a sheet was made in this window do not print until it is opened again.
-  With a reopen added to its first step it passes, so the freeze of a workbook works; that reopen is not committed.
+* End to end: the 15 scenarios of the feature, in Chromium, all pass.
+
+## Two bugs fixed on the way
+
+* **CODE-138** — `web/app/lib/session.ts`: a `cells` event grows its sheet's size (`SheetInfo.rows`, `cols`), which
+  printing reads; a new sheet printed nothing until it was opened again. Test: `print-sheets.test.ts`.
+* **UX-105** — `web/app/components/PrintPreview.vue`: the preview leaves Escape to an open menu (it listens on the window
+  in the capture phase, before the menu). Scenario: "Escape closes an open menu first, and the preview only after".
 
 ## What I left as it was
 
 * The note uses the preview's `.note` style (a light pill), as the other notes of the preview do.
-* Esc with a menu open in the preview closes the preview too (UX-105 in the patch notes): the preview listens on the
-  window in the capture phase. The steps close a menu with its title.
