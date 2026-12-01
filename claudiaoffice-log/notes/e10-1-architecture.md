@@ -35,9 +35,10 @@ note answers *where in the code*. Everything below was found by reading the code
   built that way; menu rows, gestures, the list and the office files of composes and computes are later stories.
 - **CODE-136 is fixed in this work; CODE-137** (the names of things and the words of an object out of `ObjectModel`) is
   logged in `bugtracker-open.md`.
-- **Composes' stack** stays open for the composes story; see *Composes' stack* below.
+- **Composes' stack:** one stack for the whole text (owner, 2026-12-01, after the explanation below). It is built in step 1,
+  because the fix of CODE-136 needs an order across paragraphs; the rest of composes waits for its story.
 
-## Composes' stack (open, for the composes story)
+## Composes' stack (decided: one per text)
 
 One stack for the whole text is an *order*, not what the objects list shows. The list shows what lies under the pointer, and
 its whole-view switch what lies on the page shown, so a right press never lists the objects of the whole document. What one
@@ -46,8 +47,7 @@ objects meet on a new page, which one is in front is already known, and Bring to
 come to lie over". With one stack per paragraph, the order between paragraphs would have to be a fixed rule (for example the
 later paragraph's objects in front), and Bring to front could only pass the objects of the same paragraph. The office files
 lean the same way: docx keeps a document-wide `relativeHeight`; odt's `draw:z-index` is per page. In the file, one stack is
-nothing more than the order in which the text's objects are written. Recommended: one stack per text; decided when composes
-gets the stack.
+nothing more than the order in which the text's objects are written. Decided: one stack per text.
 
 ## What the code looks like today
 
@@ -125,7 +125,7 @@ class ObjectStacks:
 - `ObjectModel` keeps `objects_on`, `stack_of` and `walk` for its callers and answers them from `ObjectStacks`; composes' direct
   writes to `_stack` become `move`.
 - **Which key a top-level object's stack has** is the app's: `layer_of(holder)`. Creates and computes: the slide or sheet itself.
-  Composes: see *Composes' stack*.
+  Composes: the whole text, one key for all its paragraphs.
 
 **Candidate 2, in this work: the commands out of `objects.py`** into `object_commands.py`. This adds no depth by itself; it
 gives the three new commands and the changed ones a file of readable size. Imports from `claudia_core` stay as they are.
@@ -330,7 +330,8 @@ the group as a holder. One history line per command (D82).
 
 ## Questions
 
-All six questions of the first revision are answered (see the two *Settled* sections); composes' stack waits for its story.
+All questions are answered (see the two *Settled* sections). Next: the scenarios in `specs/creates/stack-order.feature`,
+`groups.feature`, `object-names.feature` and `specs/composes/objects-in-order.feature`, each with its review file.
 
 ## Bugs found while reading (size 1 huge to 3 small): fix or log?
 
