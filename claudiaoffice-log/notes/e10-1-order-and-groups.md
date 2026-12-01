@@ -132,7 +132,7 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
 - **Front first in everything that shows or steps through the stack** (decided after the pros and cons: a click's object is row 1, up means toward the
   viewer, the layout's objects lie at the bottom, as in other design tools; and the owner does not want Tab and Select next on a different model from
   the list): the objects list, the Names panel, Tab, Select next / previous object (next = toward the back; the first press with nothing selected takes
-  the front-most), the status line ("2 of 4 from the front") and the history's places ("3 → 1 of 4"). The model keeps back to front underneath. Mock-ups
+  the front-most), the status line ("2 of 4 from the front") and the history's places ("3 → 1 of 4"). ~~The model keeps back to front underneath.~~ *Corrected in the first review of the architecture (2026-12-01): the model is front first too.* Mock-ups
   redrawn accordingly (sheets 1, 2, 4, 5, 7). Checked in the code: `cycleObject` (`web/app/lib/descriptions.ts`) steps through the ids it is given, so
   only its callers change; today it is called by `SheetGrid.stepObject` in computes, in model order, so computes' Ctrl+Alt+PgDn changes direction with
   this work (E10.33 says so); creates has no Select next yet. The contract row for Tab / Select next in `object-interaction-contract.md` and the
