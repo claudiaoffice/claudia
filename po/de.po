@@ -5493,6 +5493,10 @@ msgstr "Die Seiten ansehen und drucken"
 msgid "Seed of the random numbers"
 msgstr "Startwert der Zufallszahlen"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select All Objects"
+msgstr "Alle Objekte auswählen"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr "Wählen Sie zuerst eine Zelle aus."
@@ -5510,14 +5514,6 @@ msgid "Select all"
 msgstr "Alle auswählen"
 
 #: web/app/lib/fits/conditions.ts
-msgid "Select an object on the grid first."
-msgstr "Wählen Sie zuerst ein Objekt am Raster aus."
-
-#: web/app/lib/fits/conditions.ts
-msgid "Select an object that can turn first."
-msgstr "Wählen Sie zuerst ein Objekt aus, das sich drehen lässt."
-
-#: web/app/lib/fits/conditions.ts
 msgid "Select an object with something behind it first."
 msgstr "Wählen Sie zuerst ein Objekt aus, hinter dem etwas liegt."
 
@@ -5525,13 +5521,13 @@ msgstr "Wählen Sie zuerst ein Objekt aus, hinter dem etwas liegt."
 msgid "Select an object with something in front of it first."
 msgstr "Wählen Sie zuerst ein Objekt aus, vor dem etwas liegt."
 
-#: web/app/lib/fits/conditions.ts
-msgid "Select an object with words in it first."
-msgstr "Wählen Sie zuerst ein Objekt mit Text darin aus."
-
 #: web/app/components/Workspace.vue
 msgid "Select cells or an object to style them"
 msgstr "Wählen Sie Zellen oder ein Objekt aus, um sie zu formatieren"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select every object on the slide, to move, delete or arrange them together; in words, all the words"
+msgstr "Alle Objekte der Folie auswählen, um sie zusammen zu verschieben, zu löschen oder anzuordnen; im Text den ganzen Text"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select more than one cell of the table first."
@@ -5540,6 +5536,22 @@ msgstr "Wählen Sie zuerst mehr als eine Zelle der Tabelle aus."
 #: web/app/components/PivotMembersDialog.vue
 msgid "Select none"
 msgstr "Keine auswählen"
+
+#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+msgid "Select one object for this."
+msgstr "Wählen Sie dafür ein einzelnes Objekt aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object on the grid first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt am Raster aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object that can turn first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt aus, das sich drehen lässt."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object with words in it first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt mit Text aus."
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
@@ -7173,6 +7185,14 @@ msgstr "Der Sekans eines Winkels im Bogenmaß (1 / COS)."
 msgid "The second, 0 to 59, of a time."
 msgstr "Die Sekunde, 0 bis 59, einer Uhrzeit."
 
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already at the back"
+msgstr "Die ausgewählten Objekte liegen schon ganz hinten"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already in front"
+msgstr "Die ausgewählten Objekte liegen schon ganz vorn"
+
 #: web/app/lib/admin-api.ts web/app/lib/open.ts
 msgid "The server answered with an error ({status})."
 msgstr "Der Server hat mit einem Fehler geantwortet ({status})."
@@ -7512,6 +7532,10 @@ msgstr "Zur „)“ bei Zeichen {position} fehlt die „(“. Es wird nichts ers
 #: web/app/lib/search.ts
 msgid "The “[” at character {position} has no “]”. Nothing is replaced."
 msgstr "Zur „[“ bei Zeichen {position} fehlt die „]“. Es wird nichts ersetzt."
+
+#: web/app/lib/fits/conditions.ts
+msgid "There are no objects here."
+msgstr "Hier gibt es keine Objekte."
 
 #: web/app/lib/fits/conditions.ts
 msgid "There are no random numbers here."
@@ -9093,6 +9117,10 @@ msgstr "ein Bild hat keine Wörter"
 msgid "an image is at most {megabytes} MB"
 msgstr "Ein Bild ist höchstens {megabytes} MB groß"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an object is named by its id"
+msgstr "Ein Objekt wird mit seiner ID genannt"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "an object on a sheet is placed with row and col"
 msgstr "Ein Objekt auf einem Blatt wird mit row und col platziert"
@@ -9949,6 +9977,10 @@ msgstr "{name} verschieben"
 msgid "name"
 msgstr "Name"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "name one to {limit} objects"
+msgstr "Nennen Sie ein bis {limit} Objekte"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "name the sheet or the slide the object goes on"
 msgstr "Nenne das Blatt oder die Folie, auf die das Objekt kommt"
@@ -10180,6 +10212,10 @@ msgstr "Objekt"
 #: web/app/lib/export-losses.ts
 msgid "objects"
 msgstr "Objekte"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "objects go to the front or the back"
+msgstr "Objekte kommen nach vorn oder nach hinten"
 
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "objects must be a list of at most {limit} object ids"
@@ -11598,6 +11634,10 @@ msgid "when the server has {tool}"
 msgstr "wenn der Server {tool} hat"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when there are objects here"
+msgstr "wenn es hier Objekte gibt"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when there are random numbers"
 msgstr "wenn es Zufallszahlen gibt"
 
@@ -12152,6 +12192,10 @@ msgstr "{name} liegt schon ganz hinten"
 #: web/app/components/SlideWorkspace.vue
 msgid "{name} is already in front"
 msgstr "{name} liegt schon ganz vorn"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is held by {user} and is not selected."
+msgstr "{name} wird von {user} gehalten und ist nicht ausgewählt."
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."

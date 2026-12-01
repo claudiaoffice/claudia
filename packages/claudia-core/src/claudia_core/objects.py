@@ -28,13 +28,13 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, Self, TypeIs, runtime_checkable
 
 from .asset_store import ASSET_KINDS, IMAGE, AssetKind, AssetStore
 from .assets import MAX_ALT_CHARS, ImageAsset, ImageImport
-from .commands import Command
+from .commands import Batch, Command
 from .containers import ContainerDefinition
 from .errors import N_, Refusal
 from .facets import SLOTS, fits
@@ -1092,6 +1092,38 @@ class ObjectModel[A: Anchor]:
         from .object_commands import RestackObject  # (the commands are built on this module)
 
         return RestackObject(object_id, place, was, len(stack))
+
+    def arrange_command(self, object_ids: Sequence[str], to: str) -> Command | None:
+        """The command that brings these objects to the ``"front"`` of their stacks or sends them to the ``"back"``,
+        in the order they lie in among themselves (D1745): one :class:`RestackObject` for one object, one ``Batch`` of
+        them for several. ``None`` when they lie there already."""
+        if to not in ("front", "back"):
+            raise ValueError(f"an object goes to the front or back, not {to!r}")
+        by_layer: dict[str, list[str]] = {}
+        for object_id in dict.fromkeys(object_ids):
+            by_layer.setdefault(self.layer_of(self.get_object(object_id).holder), []).append(object_id)
+        from .object_commands import RestackObject  # (the commands are built on this module)
+
+        steps: list[RestackObject] = []
+        for layer, chosen in by_layer.items():
+            stack = list(self.stacks.stack_of(layer))
+            ordered = sorted(chosen, key=stack.index)
+            rest = [object_id for object_id in stack if object_id not in chosen]
+            if (ordered + rest if to == "front" else rest + ordered) == stack:
+                continue
+            end = len(stack) - 1
+            # the back-most first to the front (or the front-most first to the back), so they end up as they lay
+            for object_id in reversed(ordered) if to == "front" else ordered:
+                was, place = stack.index(object_id), 0 if to == "front" else end
+                stack.insert(place, stack.pop(was))
+                steps.append(RestackObject(object_id, place, was, len(stack)))
+        if not steps:
+            return None
+        if len(steps) == 1:
+            return steps[0]
+        count = len(dict.fromkeys(object_ids))
+        name = f"Brought {count} objects to the front" if to == "front" else f"Sent {count} objects to the back"
+        return Batch(tuple(steps), name)
 
     def restack_object(self, object_id: str, place: int) -> int:
         """Put an object at ``place`` of its stack (0 is the front); returns the place it had, which the inverse gives

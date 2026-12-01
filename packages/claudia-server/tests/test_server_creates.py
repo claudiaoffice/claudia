@@ -777,3 +777,61 @@ def test_a_viewer_cannot_change_the_order(deck):
     with pytest.raises(RequestError) as caught:
         call(deck, "restack_object", {"id": back, "place": 0}, account=VERA)
     assert caught.value.code == "forbidden"
+
+
+# -- several objects at once (E10.34, D1745) ---------------------------------------------------------------------
+def test_several_objects_move_as_one_step(deck):
+    one, two = add_text(deck, x=0, y=0), add_text(deck, x=700, y=0)
+    call(deck, "move_objects", {"moves": [{"id": one, "x": 100, "y": 50}, {"id": two, "x": 800, "y": 50}]})
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((100, 50), (800, 50))
+    assert deck.history_for("ann").undo_label == "Moved 2 objects"
+    deck.undo("ann")
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((0, 0), (700, 0))
+
+
+def test_a_move_of_several_that_cannot_all_be_done_changes_nothing(deck):
+    one, two = add_text(deck, x=0, y=0), add_text(deck, x=700, y=0)
+    with pytest.raises(RequestError):
+        call(deck, "move_objects", {"moves": [{"id": one, "x": 100, "y": 50}, {"id": two, "x": 99999, "y": 0}]})
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((0, 0), (700, 0))
+
+
+@pytest.mark.parametrize("moves", [[], ["o1"], [{"x": 1, "y": 1}]])
+def test_a_move_of_several_needs_an_id_and_a_place_for_each(deck, moves):
+    with pytest.raises(RequestError) as caught:
+        call(deck, "move_objects", {"moves": moves})
+    assert caught.value.code == "bad_request"
+
+
+def test_several_objects_are_removed_as_one_step_and_come_back_in_their_order(deck):
+    back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    call(deck, "remove_objects", {"ids": [front, back]})
+    assert [o["id"] for o in objects(deck)] == [middle]
+    assert deck.history_for("ann").undo_label == "Removed 2 objects"
+    deck.undo("ann")
+    assert [o["id"] for o in objects(deck)] == [front, middle, back]
+
+
+def test_several_objects_are_brought_to_the_front_together(deck):
+    back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    call(deck, "restack_objects", {"ids": [back, middle], "to": "front"})
+    assert [o["id"] for o in objects(deck)] == [middle, back, front]
+    assert deck.history_for("ann").undo_label == "Brought 2 objects to the front"
+
+
+def test_several_objects_that_lie_there_already_are_no_step(deck):
+    _back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    before = call(deck, "slide", {"slide": "s1"})["revision"]
+    assert call(deck, "restack_objects", {"ids": [front, middle], "to": "front"})["revision"] == before
+
+
+def test_a_viewer_cannot_move_remove_or_arrange_several(deck):
+    one, two = add_text(deck), add_text(deck, x=700)
+    for method, params in (
+        ("move_objects", {"moves": [{"id": one, "x": 5, "y": 5}]}),
+        ("remove_objects", {"ids": [one, two]}),
+        ("restack_objects", {"ids": [one], "to": "front"}),
+    ):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"

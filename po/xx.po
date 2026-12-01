@@ -5493,6 +5493,10 @@ msgstr "[Séé thé pàgés ànd prînt thém~~~~~~~~~~~]"
 msgid "Seed of the random numbers"
 msgstr "[Sééd ôf thé ràndôm nûmbérs~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select All Objects"
+msgstr "[Séléct Àll Ôbjécts~~~~~~~]"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr "[Séléct à céll fîrst.~~~~~~~~]"
@@ -5510,14 +5514,6 @@ msgid "Select all"
 msgstr "[Séléct àll~~~~]"
 
 #: web/app/lib/fits/conditions.ts
-msgid "Select an object on the grid first."
-msgstr "[Séléct àn ôbjéct ôn thé grîd fîrst.~~~~~~~~~~~~~~]"
-
-#: web/app/lib/fits/conditions.ts
-msgid "Select an object that can turn first."
-msgstr "[Séléct àn ôbjéct thàt càn tûrn fîrst.~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/fits/conditions.ts
 msgid "Select an object with something behind it first."
 msgstr "[Séléct àn ôbjéct wîth sôméthîng béhînd ît fîrst.~~~~~~~~~~~~~~~~~~~]"
 
@@ -5525,13 +5521,13 @@ msgstr "[Séléct àn ôbjéct wîth sôméthîng béhînd ît fîrst.~~~~~~~~~~
 msgid "Select an object with something in front of it first."
 msgstr "[Séléct àn ôbjéct wîth sôméthîng în frônt ôf ît fîrst.~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/fits/conditions.ts
-msgid "Select an object with words in it first."
-msgstr "[Séléct àn ôbjéct wîth wôrds în ît fîrst.~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/Workspace.vue
 msgid "Select cells or an object to style them"
 msgstr "[Séléct célls ôr àn ôbjéct tô stylé thém~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select every object on the slide, to move, delete or arrange them together; in words, all the words"
+msgstr "[Séléct évéry ôbjéct ôn thé slîdé, tô môvé, délété ôr àrràngé thém tôgéthér; în wôrds, àll thé wôrds~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select more than one cell of the table first."
@@ -5540,6 +5536,22 @@ msgstr "[Séléct môré thàn ôné céll ôf thé tàblé fîrst.~~~~~~~~~~~~~
 #: web/app/components/PivotMembersDialog.vue
 msgid "Select none"
 msgstr "[Séléct nôné~~~~]"
+
+#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+msgid "Select one object for this."
+msgstr "[Séléct ôné ôbjéct fôr thîs.~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object on the grid first."
+msgstr "[Séléct ôné ôbjéct ôn thé grîd fîrst.~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object that can turn first."
+msgstr "[Séléct ôné ôbjéct thàt càn tûrn fîrst.~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object with words in it first."
+msgstr "[Séléct ôné ôbjéct wîth wôrds în ît fîrst.~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
@@ -7173,6 +7185,14 @@ msgstr "[Thé sécànt ôf àn ànglé în ràdîàns (1 / CÔS).~~~~~~~~~~~~~~~
 msgid "The second, 0 to 59, of a time."
 msgstr "[Thé sécônd, 0 tô 59, ôf à tîmé.~~~~~~~~~~~~]"
 
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already at the back"
+msgstr "[Thé séléctéd ôbjécts àré àlréàdy àt thé bàck~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already in front"
+msgstr "[Thé séléctéd ôbjécts àré àlréàdy în frônt~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/admin-api.ts web/app/lib/open.ts
 msgid "The server answered with an error ({status})."
 msgstr "[Thé sérvér ànswéréd wîth àn érrôr ({status}).~~~~~~~~~~~~~~~~~~]"
@@ -7512,6 +7532,10 @@ msgstr "[Thé “)” àt chàràctér {position} hàs nô “(”. Nôthîng î
 #: web/app/lib/search.ts
 msgid "The “[” at character {position} has no “]”. Nothing is replaced."
 msgstr "[Thé “[” àt chàràctér {position} hàs nô “]”. Nôthîng îs réplàcéd.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "There are no objects here."
+msgstr "[Théré àré nô ôbjécts héré.~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "There are no random numbers here."
@@ -9093,6 +9117,10 @@ msgstr "[àn îmàgé càrrîés nô téxt~~~~~~~~~~]"
 msgid "an image is at most {megabytes} MB"
 msgstr "[àn îmàgé îs àt môst {megabytes} MB~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an object is named by its id"
+msgstr "[àn ôbjéct îs nàméd by îts îd~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "an object on a sheet is placed with row and col"
 msgstr "[àn ôbjéct ôn à shéét îs plàcéd wîth rôw ànd côl~~~~~~~~~~~~~~~~~~~]"
@@ -9949,6 +9977,10 @@ msgstr "[môvé {name}~~~~]"
 msgid "name"
 msgstr "[nàmé~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "name one to {limit} objects"
+msgstr "[nàmé ôné tô {limit} ôbjécts~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "name the sheet or the slide the object goes on"
 msgstr "[nàmé thé shéét ôr thé slîdé thé ôbjéct gôés ôn~~~~~~~~~~~~~~~~~~]"
@@ -10180,6 +10212,10 @@ msgstr "[ôbjéct~~]"
 #: web/app/lib/export-losses.ts
 msgid "objects"
 msgstr "[ôbjécts~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "objects go to the front or the back"
+msgstr "[ôbjécts gô tô thé frônt ôr thé bàck~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "objects must be a list of at most {limit} object ids"
@@ -11598,6 +11634,10 @@ msgid "when the server has {tool}"
 msgstr "[whén thé sérvér hàs {tool}~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when there are objects here"
+msgstr "[whén théré àré ôbjécts héré~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when there are random numbers"
 msgstr "[whén théré àré ràndôm nûmbérs~~~~~~~~~~~~]"
 
@@ -12152,6 +12192,10 @@ msgstr "[{name} îs àlréàdy àt thé bàck~~~~~~~~~~~~]"
 #: web/app/components/SlideWorkspace.vue
 msgid "{name} is already in front"
 msgstr "[{name} îs àlréàdy în frônt~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is held by {user} and is not selected."
+msgstr "[{name} îs héld by {user} ànd îs nôt séléctéd.~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."

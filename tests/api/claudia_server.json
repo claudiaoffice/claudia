@@ -490,6 +490,7 @@
   "init": "() -> 'None'",
   "methods": {
    "bind": "(self, entry: 'Method', raw: 'Any', limits: 'Limits') -> 'dict[str, Any]'",
+   "bound": "(self, name: 'str', raw: 'Any', limits: 'Limits') -> 'dict[str, Any]'",
    "describe": "(self, limits: 'Limits | None' = None) -> 'dict'",
    "dispatch": "(self, ctx: 'Context', name: 'Any', params: 'Any') -> 'Any'",
    "extended": "(self) -> 'MethodTable'",

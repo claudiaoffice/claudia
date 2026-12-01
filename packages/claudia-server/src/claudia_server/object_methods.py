@@ -15,6 +15,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from claudia_core import (
+    MAX_SELECTION,
     AddObject,
     Batch,
     DefineAsset,
@@ -31,8 +32,9 @@ from claudia_core import (
 from claudia_core.asset_store import IMAGE
 from claudia_core.clock import utc_now
 
+from .i18n import msg
 from .images import image_bytes, picture_words
-from .protocol import Context, MethodTable
+from .protocol import Context, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import current_revision, done, fresh_id
 
@@ -78,7 +80,8 @@ def add_object_methods(
     placement: Placement,
 ) -> None:
     """Register ``images``, ``add_image``, ``describe_object``, ``move_object``, ``resize_object``, ``rotate_object``,
-    ``restack_object`` and ``remove_object`` on ``table``, and the ``image`` parameter kind they take."""
+    ``restack_object`` and ``remove_object`` on ``table``, the methods for several objects at once, and the ``image``
+    parameter kind they take."""
     table.kind("image")(image_bytes)
     say = placement.help
 
@@ -245,6 +248,84 @@ def add_object_methods(
             ),
         )
     )
+    _add_several_methods(table, model_of=model_of, placement=placement)
+
+
+def _add_several_methods(
+    table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement
+) -> None:
+    """Several objects at once (E10.34, D1745), one command and one entry each: ``move_objects``, ``remove_objects``
+    and ``restack_objects``."""
+    say = placement.help
+
+    def move_objects(ctx: Context, *, moves, base) -> dict:
+        model = model_of(ctx)
+        steps = []
+        for move in _several(moves):
+            words = table.bound("move_object", move, ctx.limits)  # each as move_object takes it, its base left out
+            object_id, _base = words.pop("id"), words.pop("base")
+            steps.append(MoveObject(object_id, placement.anchor(model, model.get_object(object_id).anchor, **words)))
+        return done(ctx, steps[0] if len(steps) == 1 else Batch(tuple(steps), f"Moved {len(steps)} objects"), base)
+
+    table.method("move_objects", "moves:list base:revision?", write=True)(
+        _documented(
+            move_objects,
+            say(
+                "move_objects",
+                "Move several objects as one step: `moves` holds, for each, its `id` and its new place in the words "
+                "of `move_object` (without `base`). All of them move, or none.",
+            ),
+        )
+    )
+
+    def remove_objects(ctx: Context, *, ids, base) -> dict:
+        chosen = _ids(ids)
+        steps = tuple(RemoveObject(object_id) for object_id in chosen)
+        return done(ctx, steps[0] if len(steps) == 1 else Batch(steps, f"Removed {len(steps)} objects"), base)
+
+    table.method("remove_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            remove_objects,
+            say(
+                "remove_objects",
+                "Take several objects away as one step. Undo brings each back in its place of the stacking order.",
+            ),
+        )
+    )
+
+    def restack_objects(ctx: Context, *, ids, to, base) -> dict:
+        if to not in ("front", "back"):
+            raise RequestError("bad_request", msg("objects go to the front or the back"))
+        command = model_of(ctx).arrange_command(_ids(ids), to)
+        if command is None:
+            return {"revision": current_revision(ctx)}  # they lie there already: no step
+        return done(ctx, command, base)
+
+    table.method("restack_objects", "ids:list to:str base:revision?", write=True)(
+        _documented(
+            restack_objects,
+            say(
+                "restack_objects",
+                'Bring several objects to the front of their stack (`to` "front") or send them to the back ("back"), '
+                "in the order they lie in among themselves, as one step. Where they lie already is no step.",
+            ),
+        )
+    )
+
+
+def _several(items: object) -> list:
+    """A list of one to ``MAX_SELECTION`` items, or ``bad_request``."""
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_SELECTION:
+        raise RequestError("bad_request", msg("name one to {limit} objects", limit=MAX_SELECTION))
+    return items
+
+
+def _ids(ids: object) -> list[str]:
+    """Object ids, each once, in the order given."""
+    chosen = _several(ids)
+    if not all(isinstance(object_id, str) for object_id in chosen):
+        raise RequestError("bad_request", msg("an object is named by its id"))
+    return list(dict.fromkeys(chosen))
 
 
 __all__ = ["Placement", "add_object_methods", "spec"]

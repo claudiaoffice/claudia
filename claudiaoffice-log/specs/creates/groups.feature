@@ -1,6 +1,7 @@
 # Several objects at once, and groups of objects (E10.34; the design is in notes/e10-1-order-and-groups.md and
 # notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1745 to D1751, D1755.
-@draft
+# Bound 2026-12-01 (step 3 of the build order, several objects at once): tests/e2e/specs/test_groups.py. The scenarios
+# of groups skip until their steps are built (step 4 and later).
 Feature: I choose several objects, put them together as a group and take the group apart again
   A group is an object made of other objects, its members. It moves, turns, scales, is held and is copied as one, it
   has a name of its own, and it can be a member of another group. Several objects can be chosen at once, and a group is

@@ -151,3 +151,45 @@ show the same web app), PowerPoint and LibreOffice themselves.
 
 The e2e helper `Person.notices()` misses a notice that comes while another is still shown, because the page reuses
 the notice's box; the step reads the boxes shown as well (PROC-76). The two root failures are PROC-74 and SEC-32.
+
+## Step 3: several objects at once (E10.34, D1745, D1756)
+
+**Core.** `ObjectModel.arrange_command(ids, "front" | "back")` brings several objects to the front of their stacks or
+sends them to the back in the order they lie in among themselves: one `RestackObject` for one, a `Batch` of them for
+several ("Brought 2 objects to the front"), `None` where they lie already.
+
+**Server.** Three methods next to their one-object kin, each one command and one history entry: `move_objects(moves)`
+(each move checked as a request to `move_object` would be, through the new `MethodTable.bound`; all of them move or
+none), `remove_objects(ids)` and `restack_objects(ids, to)`. At most `MAX_SELECTION` (64) objects, as a hold.
+
+**Web.** The selection lives in `SlideActions` (`slide-host.ts`), which creates and computes share for a slide:
+`selection: string[]`, and `selected` the one object when exactly one is chosen, both set in one place (`choose`).
+`BaseSession.lockObjects` holds them as one hold, one region per holder. On the slide (`SlideCanvas.vue`): Shift and a
+press adds an object or takes it out again; a press on an object of the selection drags them all (the box around their
+outlines, `turning.ts`' `outlineBox` and `boxAround`, stays on the slide); a frame drawn on the empty slide selects what
+lies wholly inside it (`liesWithin`); Delete and the arrows act on all; each selected object shows its frame without
+handles. Edit ▸ Select All Objects (Ctrl+A, `edit.select-all-objects`, workbook row 101): while words are being written,
+the words. Select all and a frame leave out what a colleague holds and say so. Arrange takes the selection as a block.
+What acts on one object is not offered, or says "Select one object for this." (D1756).
+
+**Spec.** `specs/creates/groups.feature` is bound by `tests/e2e/specs/test_groups.py`: five scenarios of several
+objects run; "Several objects cannot be scaled or turned until they are a group" waits for Group (its second step), the
+group scenarios for step 4 and later. The slide helpers both step files use moved into `tests/e2e/specs/slide_objects.py`.
+
+### Assumptions
+
+- A Shift and a press on a selected object takes it out of the selection (D1756).
+- Several objects moved together leave the grid alone; each keeps its own offset from it (D1756).
+- A slide in computes gets the same selection, since one canvas draws a slide in both apps (D1473); computes has no
+  Select All Objects entry yet.
+- Cut and Copy of several objects come with D1751 (step 4); until then they do what they did (pictures only).
+- Ctrl+A in the words of a text box selects the words with the browser's own `selectAll`: tried by hand in Chromium
+  (a throwaway step file), no scenario checks it.
+
+### What could not be run
+
+Run: every Python package and the root `tests/` (failing only PROC-74 and SEC-32, as before), the web unit tests, the
+type check, ruff, mypy, vulture and eslint; in Chromium the five scenarios of this step with the seven of step 2, and
+the whole `@core` suite (166 passed, 23 expected failures, 114 skipped, none failed). Not run: Firefox (the `@firefox`
+tag of the Shift-and-press scenario), the desktop clients, a slide in computes with several objects (same canvas, not
+driven).

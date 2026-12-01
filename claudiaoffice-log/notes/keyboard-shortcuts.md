@@ -168,6 +168,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
+| Edit | Select All Objects | Ctrl+A |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
 | Insert | Agenda | Ctrl+Shift+Alt+I |  |
 | Insert | Image… | Ctrl+Alt+I |  |

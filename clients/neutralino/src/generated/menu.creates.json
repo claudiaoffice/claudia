@@ -767,6 +767,20 @@
             "label": "Rename Slide\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary>a"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-all-objects",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select All Objects",
+            "role": null,
+            "start": false
           }
         ]
       ],

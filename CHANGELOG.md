@@ -26,6 +26,9 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `ObjectModel.arrange_command(object_ids, to)` (E10.34, D1745): several objects brought to the `"front"` of their
+  stacks or sent to the `"back"`, in the order they lie in among themselves, as one command (a `Batch` of
+  `RestackObject`s for several, `None` where they lie already).
 - `RestackObject` and `ObjectModel.restack_command(object_id, place)` / `restack_object(object_id, place)` (E10.33,
   D1741): one command puts an object at another place of its stack, counted from the front; a place it already has is
   no command (`None`), a place outside the stack a `ValueError`.

@@ -1336,6 +1336,7 @@
   "init": "() -> 'None'",
   "methods": {
    "anchor_from_data": "(self, data: 'dict') -> 'A'",
+   "arrange_command": "(self, object_ids: 'Sequence[str]', to: 'str') -> 'Command | None'",
    "assets_to_data": "(self) -> 'dict[str, list[dict]]'",
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",

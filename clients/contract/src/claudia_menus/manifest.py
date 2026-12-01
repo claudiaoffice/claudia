@@ -1437,6 +1437,13 @@ def creates() -> Manifest:
                 key="<Primary><Shift>F11",
                 fits=EDITORS,
             ),
+            _page(
+                "edit.select-all-objects",
+                "Select All Objects",
+                "Select every object on the slide, to move, delete or arrange them together; in words, all the words",
+                key="<Primary>a",
+                fits=f"{ANYONE} · document: has objects here",
+            ),
         ),
     )
     insert = Menu(
