@@ -20,7 +20,8 @@ server's entry in `~/.claude.json`. Commit `sync-state.json` together with the f
 
 Differential twice over:
 
-1. Only items whose `modified_date` moved since the last sync are fetched.
+1. Only items whose `modified_date` moved since the last sync are fetched, and stories whose status in the listing is
+   not the one of the last sync: a drag on the kanban board changes the status without moving `modified_date`.
 2. Of those, only the fields that changed in Taiga are written. `sync-state.json` keeps a fingerprint of every field
    as it was at the last sync. A field changed in Taiga only is written; a field changed in the repo only is left
    alone; a field changed on both sides is reported as a **CONFLICT** and left alone (`--theirs` takes Taiga's).
@@ -48,6 +49,22 @@ Differential twice over:
 Not synced by a pull, but reported: a story moved to another epic or renumbered in Taiga (do it by hand, the E-number
 and the epic belong together), a changed issue ID, anything deleted in Taiga (the repo keeps it). Comments,
 assignees and attachments stay in Taiga.
+
+## Statuses
+
+The owner uses Taiga's board to show what is being worked on right now (decided 2026-12-01):
+
+| Taiga | Backlog file | Meaning |
+|---|---|---|
+| New | `todo` | not started |
+| Ready | `todo` | parked: started or not, nobody works on it now; `progress` keeps what was done |
+| In progress | `in-progress` | an agent works on it now |
+| Ready for test | `review` | waits for the owner's acceptance |
+| Done / Archived | `done` / `cancelled` | |
+
+So a story moved from In progress to Ready becomes `todo` in the repo with its progress unchanged, and an agent that
+takes up a story sets it to `in-progress` (and Taiga to In progress). New and Ready are both `todo`, so the sync never
+sees a difference between them, and a `todo` story stays in whichever of the two columns it is.
 
 ## Push (repo → Taiga)
 

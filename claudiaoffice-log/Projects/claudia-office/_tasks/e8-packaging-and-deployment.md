@@ -31,7 +31,7 @@ This epic also should remind us to really clean up the README and make it appeal
 Project: [[claudia-office|claudia-office]]
 
 ## Subtasks
-- [ ] [[e8.1-desktop-installers|E8.1 Desktop installers]]
+- [x] [[e8.1-desktop-installers|E8.1 Desktop installers]]
 - [ ] [[e8.2-install-profiles|E8.2 Install profiles]]
 - [ ] [[e8.3-server-images|E8.3 Server images]]
 - [ ] [[e8.4-ci-on-three-oses|E8.4 CI on three OSes]]
