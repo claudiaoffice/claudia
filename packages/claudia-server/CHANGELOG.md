@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- `add_table` in composes: a table put into an empty paragraph takes its place (UX-104, D1785): the paragraph before
+  takes the empty one in and the table hangs from its end, in the one history entry "Add table"; undo gives the empty
+  paragraph back. An empty first paragraph, one after a table of contents and one something hangs from stay.
+  `add_table_methods` takes `make_room` for this (default: nothing to make room for).
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
   `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
   `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or

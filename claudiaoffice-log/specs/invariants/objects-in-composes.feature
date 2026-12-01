@@ -168,7 +168,8 @@ Feature: Every object in a composes text behaves like an object
   # settled that for tables only (reason: spec gap, this file had the table only). A kind that floats hangs from the
   # last paragraph and the words after it go on in that paragraph, below it; a table and a table of contents stand in
   # the flow, and a paragraph is made after them when the caret is asked to go there (D1331). The rows of these
-  # Examples are every kind a person can insert in composes, not only the pilot's table.
+  # Examples are every kind a person can insert in composes, not only the pilot's table; a chart and an object group
+  # cannot be inserted in composes, so they have no row (question 1 of the UX-104 review, the owner 2026-12-01).
 
   @core @firefox
   Rule: Whatever ends the text, I can go on writing after it (D1331, widened by D1780 to D1784)
@@ -246,6 +247,7 @@ Feature: Every object in a composes text behaves like an object
       Then the text reads <then>
       And the <kind> is where it was on the page
       And "More" is shown below "Next"
+      And the history has one entry for the new paragraph
 
       Examples:
         | kind              | then                                                               |
@@ -253,6 +255,22 @@ Feature: Every object in a composes text behaves like an object
         | LaTeX container   | "Before", "AfterNext", "More"                                      |
         | table             | "Before", "After", the table, "Next", "More"                       |
         | table of contents | "Before", "After", "Contents", the table of contents, "Next", "More" |
+
+    Scenario Outline: Enter right at the end of the paragraph a <kind> hangs from keeps the <kind> where it is (D1781)
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, then Enter, and type "More"
+      Then the text reads "Before", "After", "More"
+      And the <kind> is where it was on the page
+      And "More" is shown below the <kind>, in a paragraph of its own
+      And the history has one entry for the new paragraph
+
+      Examples:
+        | kind            |
+        | text box        |
+        | rectangle       |
+        | picture         |
+        | LaTeX container |
 
     Scenario Outline: Enter in an empty last paragraph that holds a <kind> keeps the <kind> where it is
       Given the text has an empty paragraph after "After", the last of the text
@@ -298,16 +316,17 @@ Feature: Every object in a composes text behaves like an object
       Given my caret is at the end of "After"
       And I have inserted a <kind> there
       And I have pressed Esc, then Ctrl+End, Enter, and typed "Next"
-      When I undo until the <kind> is the last thing in the text again
+      When I undo <steps> times
       Then nothing comes after the <kind> in the text
       And the <kind> is where it was on the page
 
+      # the steps: the words, the paragraph Enter made, and after a table or a table of contents the paragraph made there
       Examples:
-        | kind              |
-        | text box          |
-        | LaTeX container   |
-        | table             |
-        | table of contents |
+        | kind              | steps |
+        | text box          | 2     |
+        | LaTeX container   | 2     |
+        | table             | 3     |
+        | table of contents | 3     |
 
     Scenario: The right arrow at the end of the title of a table of contents that ends the text goes past it
       Given my caret is at the end of "After"

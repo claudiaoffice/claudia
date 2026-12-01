@@ -237,7 +237,7 @@ Feature: Tables in a composes text (E9.32)
       And my caret is in that empty paragraph
       When I insert a table of 2 columns and 2 rows with a header
       Then the text reads "Before", "After", the table
-      And the history shows one entry for adding the table
+      And the history shows one entry for adding the table, and none for joining paragraphs
 
     Scenario: Undo gives the empty paragraph back
       Given the text has an empty paragraph after "After", the last of the text

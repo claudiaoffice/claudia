@@ -13,7 +13,7 @@ superseded-by: []
 
 **Decided 2026-12-01** (the owner, questions 3 and 7 of the UX-104 review).
 
-A table of contents is a block the caret steps over. Around it the keys do what D1330 says for a table, as far as a
+A table of contents is something the caret steps over. Around it the keys do what D1330 says for a table, as far as a
 table of contents has no boxes:
 
 - the down arrow on the last line, and the right arrow at the end, of the paragraph before a table of contents that

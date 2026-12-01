@@ -27,19 +27,19 @@ classDiagram
   direction LR
   class TextPath {
     <<web/app/lib/text-path.ts (was table-path.ts)>>
-    +PathParagraph: id, length, tables[], block
+    +PathParagraph: id, length, tables[], contents
     +Landing: table | text | new
     +pastTable(paragraphs, object, side) Landing
     +tableBelow(paragraphs, paragraph) string
     +tableAbove(paragraphs, paragraph) string
     +endOfText(paragraphs) Landing  «new: replaces endsWithTable»
-    +pastBlock(paragraphs, paragraph, key) Landing  «new: the down arrow (and the right arrow, if review Q7 is ok) and Backspace at a table of contents»
+    +pastContents(paragraphs, paragraph) Landing  «new: the down arrow (and the right arrow, if review Q7 is ok) and Backspace at a table of contents»
   }
   class TextEditor {
     <<web/app/components/TextEditor.vue>>
-    -path() PathParagraph[]  «+ block: paragraph.generated»
+    -path() PathParagraph[]  «+ contents: paragraph.generated»
     -land(Landing)
-    -leadsThroughTable(KeyboardEvent)  «renamed leadsPastBlocks; Ctrl+End → land(endOfText)»
+    -leadsThroughTable(KeyboardEvent)  «renamed leadsPastObjects; Ctrl+End → land(endOfText)»
     -writeAtEnd()  «was writeAfterTables»
     -endRoom: px  «new: below the lowest object, measured with the floats»
     -domPoint(pos)  «an empty paragraph: after its floats»
@@ -68,7 +68,7 @@ classDiagram
 **Where and why.**
 
 - `table-path.ts` becomes `text-path.ts`: it already *is* the path of the caret through a text (pure functions,
-  unit-tested without a browser). A table of contents joins it as a `block` paragraph; `endOfText` replaces
+  unit-tested without a browser). A table of contents joins it as `contents`; `endOfText` replaces
   `endsWithTable`. Keeping the decisions here, not in the 1263-line component, is what makes them testable.
 - `TextEditor.vue` only measures and draws: the strip after the text (renamed from `after-tables`, shown for every
   editable text, as tall as needed to lie below the lowest object, measured in the same pass as the floats,

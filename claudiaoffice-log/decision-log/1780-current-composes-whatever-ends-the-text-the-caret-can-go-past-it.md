@@ -28,7 +28,10 @@ kind of object a person can put in a text:
   below the end of the text (D1782).
 - No paragraph is kept at the end for its own sake (D1331's reason holds for every kind): a text may end with any
   object, and nothing is added at the end by inserting an object, by import or by export.
-- A reader goes to the end too, but nothing is made for her.
+- Nothing is made for a reader: she has no caret in the words (the text does not take her keyboard), so her
+  Ctrl+End only scrolls, as the browser does.
+- An object just inserted from a menu takes the keyboard (nothing had it: the menu entry had), so that Esc leads back
+  to the words and the keys above work at once.
 
 **How.** `web/app/lib/text-path.ts` (was `table-path.ts`) holds the path of the caret through the text; a table
-of contents is a *block* paragraph on it, and `endOfText` says where the end is.
+of contents is on it as `contents`, and `endOfText` says where the end is.

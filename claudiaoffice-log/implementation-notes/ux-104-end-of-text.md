@@ -20,10 +20,11 @@ gap**: the invariants had the table only.
 ## What changed
 
 **Web.**
-- `lib/text-path.ts` (was `table-path.ts`): a table of contents is a `block` on the path; `endOfText` (replaces
-  `endsWithTable`), `pastBlock` (the down and right arrows before a table of contents that ends the text) and
-  `backPastBlock` (Backspace after one joins nothing). Unit-tested in `web/tests/text-path.test.ts`.
-- `TextEditor.vue`: `leadsPastBlocks` (was `leadsThroughTable`) sends Ctrl+End to `endOfText` for every text, after
+- `lib/text-path.ts` (was `table-path.ts`): a table of contents is `contents` on the path; `endOfText` (replaces
+  `endsWithTable`), `pastContents` (the down and right arrows before a table of
+  contents that ends the text, when no table hangs from that paragraph) and `backPastContents` (Backspace after one
+  joins nothing). Unit-tested in `web/tests/text-path.test.ts`.
+- `TextEditor.vue`: `leadsPastObjects` (was `leadsThroughTable`) sends Ctrl+End to `endOfText` for every text, after
   the words typed just now are sent; `landingFor` holds the arrow and Backspace rules. The strip below the text
   (`data-testid=after-end`, was `after-tables`) is there for every text a person may write in, and `measureEnd`
   pushes it below the lowest object of the layer. An empty paragraph with a float gets a 1 px `line-holder`, and
