@@ -153,7 +153,8 @@ jobs:
   e2e:
     name: End to end (Chromium)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 30 was 25 minutes of work on 2026-12-01; UX-104's scenarios for every kind took it past 30 (PROC-77)
+    timeout-minutes: 45
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:

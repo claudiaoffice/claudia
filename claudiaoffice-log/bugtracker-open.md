@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (115)
+### Open (116)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -67,6 +67,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **new, open** (measured) | 2026-11-30 |  |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
+| PROC-77 | P2 | Process / CI | The Chromium E2E job ran out of its 30 minutes on `main` after UX-104 (about 25 minutes before); its limit is 45 minutes now, the suite needs to get faster | **new, open** (measured on CI; limit raised) | 2026-12-01 |  |
 | CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
 | CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
@@ -1206,3 +1207,11 @@ jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` pu
 `a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
 before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
 caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
+
+### PROC-77 · The Chromium E2E job outgrew its 30 minutes · P2 · size 2 · open
+**Measured** 2026-12-01 on CI: the job "End to end (Chromium)" (`./run-e2e.sh regression`) took 24 min 50 s on `main`
+before UX-104 (its pytest part 22 min 23 s for 323 scenarios), and was cancelled at 30 minutes after UX-104 added about
+60 scenarios (every kind at the end of the text). The limit in `.github/workflows/ci.yml` is 45 minutes now, so `main` is
+green, but every new spec file makes the job longer and a red build takes as long to see. **Acceptance:** the job is
+under 25 minutes again with every scenario still run, for example by running the spec files on two runners or in
+parallel processes (each with its own servers), and the limit goes back down. To decide with the owner: which way.
