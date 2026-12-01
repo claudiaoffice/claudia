@@ -722,7 +722,7 @@
               "<Primary>p"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "file.print",
             "key_macos": null,
             "key_owner": "page",
@@ -815,7 +815,7 @@
               "<Primary><Alt>w"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "file.close",
             "key_macos": null,
             "key_owner": "page",
@@ -831,7 +831,7 @@
               "<Primary>q"
             ],
             "checkable": false,
-            "fits": "client: desktop only",
+            "fits": "client: desktop only \u00b7 preview: also in the print preview",
             "id": "file.quit",
             "key_macos": null,
             "key_owner": "shell",
@@ -1400,7 +1400,7 @@
               "<Primary><Alt><Shift>d"
             ],
             "checkable": true,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "view.dark",
             "key_macos": null,
             "key_owner": "page",
@@ -1472,7 +1472,7 @@
               "<Primary>question"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "config.shortcuts",
             "key_macos": null,
             "key_owner": "page",
@@ -1486,7 +1486,7 @@
               "<Primary><Shift><Alt>e"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "config.ai",
             "key_macos": null,
             "key_owner": "page",
@@ -1500,7 +1500,7 @@
               {
                 "accelerators": [],
                 "checkable": true,
-                "fits": "role: anyone",
+                "fits": "role: anyone \u00b7 preview: also in the print preview",
                 "id": "config.language.en",
                 "key_macos": null,
                 "key_owner": "page",
@@ -1512,7 +1512,7 @@
               {
                 "accelerators": [],
                 "checkable": true,
-                "fits": "role: anyone",
+                "fits": "role: anyone \u00b7 preview: also in the print preview",
                 "id": "config.language.de",
                 "key_macos": null,
                 "key_owner": "page",
@@ -1537,7 +1537,7 @@
               "<Primary>F1"
             ],
             "checkable": false,
-            "fits": "ai: the ai can really answer",
+            "fits": "ai: the ai can really answer \u00b7 preview: also in the print preview",
             "id": "tools.ask",
             "key_macos": null,
             "key_owner": "page",
@@ -1551,7 +1551,7 @@
               "F1"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.how-to",
             "key_macos": null,
             "key_owner": "page",
@@ -1565,7 +1565,7 @@
               "<Shift>F1"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.docs",
             "key_macos": null,
             "key_owner": "page",
@@ -1579,7 +1579,7 @@
               "<Primary><Shift>F1"
             ],
             "checkable": false,
-            "fits": "role: anyone",
+            "fits": "role: anyone \u00b7 preview: also in the print preview",
             "id": "help.about",
             "key_macos": null,
             "key_owner": "shell",
