@@ -4021,6 +4021,10 @@ msgstr ""
 msgid "Not usable {n}"
 msgstr ""
 
+#: web/app/lib/fits/conditions.ts
+msgid "Not while the print preview is open."
+msgstr ""
+
 #: web/app/components/PresentShow.vue
 msgid "Notes"
 msgstr ""
@@ -6689,6 +6693,10 @@ msgstr ""
 msgid "The document does not hold the image, so the file shows nothing there."
 msgstr ""
 
+#: web/app/components/PrintPreview.vue
+msgid "The document has changed since you opened this preview. Close and reopen to see it."
+msgstr ""
+
 #: web/app/lib/protocol.ts
 msgid "The document is full, or the connection was too slow."
 msgstr ""
@@ -9297,6 +9305,10 @@ msgstr ""
 msgid "alpha"
 msgstr ""
 
+#: web/app/lib/fits/conditions.ts
+msgid "also in the print preview"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "alternatives with names, typed as {name1: value1, ...}."
 msgstr ""
@@ -10407,6 +10419,10 @@ msgstr ""
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "not in the print preview"
 msgstr ""
 
 #: web/app/lib/menus/assemble.ts

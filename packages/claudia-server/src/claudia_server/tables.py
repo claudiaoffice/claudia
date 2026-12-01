@@ -30,6 +30,7 @@ from claudia_core import (
     Batch,
     Column,
     ColumnSpec,
+    Command,
     DefineTable,
     DeleteColumns,
     DeleteRows,
@@ -196,7 +197,15 @@ def _grid(cells: list | None, rows: int | None, cols: int | None) -> tuple[int, 
     return rows, cols, cells
 
 
-def _add(model_of: Callable[[Context], ObjectModel], placement: Placement):
+#: The steps that make room for a new table at an anchor, and the anchor it then takes (see ``add_table_methods``).
+type MakeRoom[M: ObjectModel] = Callable[[M, dict], tuple[tuple[Command, ...], dict]]
+
+
+def _no_room_needed(_model: ObjectModel, anchor: dict) -> tuple[tuple[Command, ...], dict]:
+    return (), anchor
+
+
+def _add[M: ObjectModel](model_of: Callable[[Context], M], placement: Placement, make_room: MakeRoom[M]):
     def add_table(ctx: Context, *, rows, cols, cells, header_rows, look, w, base, **where):
         """Put a table where the person points. Say its size with `rows` and `cols` (at most 100 and 10), or just
         give the words as `cells`, a list of rows each a list of texts, and the table is as big as they are (more
@@ -205,7 +214,7 @@ def _add(model_of: Callable[[Context], ObjectModel], placement: Placement):
         (`rules` if left out), `w` the nominal width in CSS pixels. The new table has the ids `r1`.. and `c1`..; a
         table is shown by an object that has a name of its own. Returns `{object, table, revision}`."""
         model = model_of(ctx)
-        anchor = placement.anchor(model, None, **where)
+        room, anchor = make_room(model, placement.anchor(model, None, **where))
         rows, cols, cells = _grid(cells, rows, cols)
         table_id = fresh_id("t", model.tables)
         options = {} if look is None else {"look": look}
@@ -223,7 +232,7 @@ def _add(model_of: Callable[[Context], ObjectModel], placement: Placement):
             raise _refused(error) from None
         object_id = fresh_id("o", model.objects)
         body = table_body(object_id, definition, default_name(ctx, "table"), width=w)
-        command = Batch((DefineTable(definition.to_data()), AddObject(body, anchor)), name="Add table")
+        command = Batch((*room, DefineTable(definition.to_data()), AddObject(body, anchor)), name="Add table")
         return done(ctx, command, base, object=object_id, table=table_id)
 
     return add_table
@@ -449,21 +458,23 @@ def _try(make, *args):
         raise _refused(error) from None
 
 
-def add_table_methods(
+def add_table_methods[M: ObjectModel](
     table: MethodTable,
     *,
-    model_of: Callable[[Context], ObjectModel],
+    model_of: Callable[[Context], M],
     placement: Placement,
+    make_room: MakeRoom[M] = _no_room_needed,
 ) -> None:
     """Register ``tables`` and the methods that change tables on ``table``. ``placement`` says where an app puts an
-    object (the same one :func:`~claudia_server.object_methods.add_object_methods` takes); an app that has no
-    tables simply does not call this."""
+    object (the same one :func:`~claudia_server.object_methods.add_object_methods` takes); ``make_room`` gives the
+    steps that go before a new table in the same history entry, and the anchor it takes then (composes: an empty
+    paragraph is used up, D1785). An app that has no tables simply does not call this."""
     table.method("tables")(_tables(model_of))
     table.method(
         "add_table",
         f"{placement.new} rows:int? cols:int? cells:list? header_rows:int=1 look:str? w:int? base:revision?",
         write=True,
-    )(_add(model_of, placement))
+    )(_add(model_of, placement, make_room))
     table.method("remove_table", "id:str base:revision?", write=True)(_remove(model_of))
     table.method("set_entries", "table:str changes:list base:revision?", write=True)(_set_entries(model_of))
     table.method("insert_rows", "table:str count:int=1 after:str? before:str? base:revision?", write=True)(

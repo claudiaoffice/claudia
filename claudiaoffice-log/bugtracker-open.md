@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (113)
+### Open (115)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -60,8 +60,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offer every action, also those that change the document ("Insert text box"), and choosing one runs it | **new, open** (read; size 2) | 2026-12-01 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (measured in Chromium; size 2; open points decided 2026-12-01) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **in progress** (branch `ux-104-end-of-text`, D1780–D1785; measured in Chromium; size 2) | 2026-12-01 |  |
+| UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **new, open** (measured; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -146,6 +146,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
+| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
+| UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -230,33 +232,6 @@ shows them at their size again. The same upright and turned, so not about turnin
 `ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
 paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
 and of a shape have the same size, face and colour while they are edited as when they are shown.
-
-### UX-103 · The print preview does not narrow the menus: "Insert text box" and every other edit still run · P2 · size 2 · open
-**Reported** by the owner 2026-12-01. **Seen:** with File ▸ Print… open (the preview takes the place of the document,
-D906), the menu bar still offers the whole document's menus, among them Insert ▸ Text box, and choosing one executes
-it. **Read:** `PrintPreview.vue` is mounted over the workspace while `printing` is set (`usePrint`, in `Workspace.vue`,
-`TextWorkspace.vue`, `SlideWorkspace.vue`). The workspaces already use `printing` to switch off typing, Replace and
-the toolbars, but no menu code in the web app reads it; the menus of the Linux, Windows and macOS clients were not
-looked at, nor whether the shortcuts of the menu entries are live in the preview.
-
-**Expected** (the owner's request, 2026-12-01). The preview shows the document as it was when user A opened it. What A
-does in the menus while it is open must not change the document: only the actions that belong to looking at pages
-(print, download PDF, page setup, zoom, close the preview) and to leaving the document stay. The menu **shrinks dynamically to the relevant entries** while the preview is open and grows back when it
-closes. Another collaborator B may keep editing in her client; **A's preview stays frozen** at the state it was opened
-in and does not follow B's changes (no re-layout from the live document), until A closes and opens it again.
-
-**Acceptance** (to write first, `@core`, in `specs/`): (1) with the preview open, the menu bar has no entry that
-changes the content (insert, delete, format, paste, cut, undo, redo, …), in each of the three apps, in the web
-app and in the Linux, Windows and macOS clients alike (behaviours and shortcuts are kept in `claudia-menus.xlsx`); (2) the
-shortcuts of the removed entries do nothing and are not sent to the server; (3) A opens the preview, B inserts a text
-box, A's pages still show the old state, and the new box appears after A closes and reopens the preview; (4) closing
-the preview restores the full menu. **Related:** UX-69 (a viewer's silent greyed entries; the same menu-state
-mechanism may serve both, and a viewer must not be able to run an edit from the preview either); D904 and D917 (how a
-document prints is itself a step in the history, for everybody).
-
-**Assumptions to confirm:** the entries are *removed*, not greyed, as the owner asked, so a screen reader sees only
-what works (no BITV divergence expected); the page setup of the preview stays allowed although D917 makes it a history
-step for everybody, because it belongs to printing, not to the content. Proposed priority P2, size 2.
 
 ## Process and code
 
@@ -1203,3 +1178,31 @@ lastModifiedBy, modified) passes through; for odt, `update_meta` with an empty i
 original file's metadata, not Claudia's history, so SEC-26 (D2008) does not cover it. **Decision** (owner): does a
 viewer's export of a kept file keep the original's own who and when, or say none of it, as for a document made here?
 
+## Found while fixing UX-104 (2026-12-01; branch `ux-104-end-of-text`)
+
+### UX-107 · An empty container is lost on export · P3 · size 3 · open
+**Measured** (Chromium, the real server): a LaTeX container inserted and left empty, then File ▸ Manage ▸ Export… as
+odt and as docx; each file, opened as a new document, has the words and no object. Not read further: whether the
+export leaves it out on purpose (nothing drawn yet) and whether the export's report of losses says so. **Acceptance:**
+the two `@pending:UX-107` rows of "A text that ends with a <kind> still ends with it after saving as <format> …"
+(`invariants/objects-in-composes.feature`) pass, or the owner decides that an empty container is left out and the file's
+report says so.
+
+### UX-108 · Typing at an object's place carries the object along · P2 · size 2 · open
+**Measured** 2026-12-01 in Chromium (the "use it before delivery" journey of UX-104): a LaTeX container inserted into
+an empty last paragraph hangs from its place 0; Ctrl+End and typing "Below the formula." put the words at that place,
+and the object's place moves along behind them, so the container moves right by the width of the words as they come
+(the object is drawn at the place it hangs from, D1023). D1780 says the words typed there go on *after* the object's
+place. The same holds wherever words are typed at the place an object hangs from. **Acceptance:** a scenario in
+`invariants/objects-in-composes.feature`, for every kind that floats: typing at the end of the paragraph an object hangs
+from leaves the object where it was on the page, and the words follow its place; to decide first with the owner: what
+typing at an object's place in the *middle* of words does (today: the same, the object goes along).
+
+### UX-109 · The caret jumps into a paragraph made after a click elsewhere · P3 · size 3 · open
+**Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
+new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
+jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
+`add_paragraph_after`). The same path serves a table. **Also seen** in Firefox on CI (2026-12-01, `main` at
+`a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
+before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
+caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.

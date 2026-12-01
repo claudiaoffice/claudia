@@ -389,6 +389,9 @@ CELLS = f"{EDITORS} · selection: a cell or range"
 # what is selected, or the paragraph the cursor is in: what a style is for (a caret is not "something", D1601; D1654)
 HERE = f"{EDITORS} · selection: something, or the cursor in a text"
 LIST_ITEM = f"{EDITORS} · selection: a list item"
+# What stays while the print preview is open (UX-103, D1760): only what belongs to printing, leaving and the window.
+IN_PREVIEW = "preview: also in the print preview"
+ANYONE_IN_PREVIEW = f"{ANYONE} · {IN_PREVIEW}"
 
 # --------------------------------------------------------------------------------------------- shared across apps
 # The menus follow the workbook ``claudiaoffice-log/notes/claudia-menus.xlsx`` (D1605): its rows, groups, words,
@@ -547,7 +550,7 @@ def _file_menu(*, title: str) -> Menu:
                     fits=ANYONE,
                 ),
             ),
-            (_page("file.print", "Print…", "See the pages and print them", key="<Primary>p", fits=ANYONE),),
+            (_page("file.print", "Print…", "See the pages and print them", key="<Primary>p", fits=ANYONE_IN_PREVIEW),),
             (
                 Submenu(
                     "Manage",
@@ -590,8 +593,20 @@ def _file_menu(*, title: str) -> Menu:
                     ),
                 ),
             ),
-            (_page("file.close", "Close", "Back to the list of documents", key="<Primary><Alt>w", fits=ANYONE),),
-            (_shell("file.quit", "Quit", f"Close {title}", key="<Primary>q", fits="client: desktop only"),),
+            (
+                _page(
+                    "file.close",
+                    "Close",
+                    "Back to the list of documents",
+                    key="<Primary><Alt>w",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
+            ),
+            (
+                _shell(
+                    "file.quit", "Quit", f"Close {title}", key="<Primary>q", fits=f"client: desktop only · {IN_PREVIEW}"
+                ),
+            ),
         ),
     )
 
@@ -833,7 +848,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     "Follow or override the system's light/dark setting",
                     key="<Primary><Alt><Shift>d",
                     checkable=True,
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 *own,
             ),
@@ -871,19 +886,19 @@ def _preferences_menu() -> Menu:
                     "Shortcuts",
                     "The keyboard shortcuts of this app, and when each fits",
                     key="<Primary>question",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 _page(
                     "config.ai",
                     "AI…",
                     "Who may answer @ai in this document, and what is sent to Anthropic if Claude does (E7.11)",
                     key="<Primary><Shift><Alt>e",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
                 Submenu(
                     "App Language",
                     tuple(
-                        _page(f"config.language.{tag}", label, "", checkable=True, fits=ANYONE)
+                        _page(f"config.language.{tag}", label, "", checkable=True, fits=ANYONE_IN_PREVIEW)
                         for tag, label in LANGUAGES
                     ),
                 ),
@@ -899,16 +914,28 @@ def _help_menu() -> Menu:
         "Help",
         (
             (
-                _here(ASK, fits="ai: the ai can really answer"),
-                _page("help.how-to", "How Do I…?", "Answers to what people often want to do", key="F1", fits=ANYONE),
+                _here(ASK, fits=f"ai: the ai can really answer · {IN_PREVIEW}"),
+                _page(
+                    "help.how-to",
+                    "How Do I…?",
+                    "Answers to what people often want to do",
+                    key="F1",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
                 _page(
                     "help.docs",
                     "Documentation",
                     "Every function and feature, to look up",
                     key="<Shift>F1",
-                    fits=ANYONE,
+                    fits=ANYONE_IN_PREVIEW,
                 ),
-                _shell("help.about", "About", "Version, authors and licence", key="<Primary><Shift>F1", fits=ANYONE),
+                _shell(
+                    "help.about",
+                    "About",
+                    "Version, authors and licence",
+                    key="<Primary><Shift>F1",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
             ),
         ),
     )

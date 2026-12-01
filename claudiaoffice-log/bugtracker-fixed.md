@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (251)
+### Fixed (254)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -129,6 +129,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
 | CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
+| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) (D1760–D1762) | 2026-12-01 | 2026-12-01 |
+| CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3026,3 +3029,48 @@ Windows when spawning batch files), reached through eslint and through nuxt's de
 updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
 the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
 **Fixed 2026-12-01** (on `main`, to make its CI green after the merge of `fonts-in-document`, as the owner asked): `npm audit fix` in `web` moved the lockfile to cross-spawn 7.1.2 and glob 14.0.7, no change to `package.json`; `scripts/check_npm_audit.py` is green, the web lints, type-checks, passes its 2255 tests and builds.
+
+## UX-103 and the two bugs found on its way (CODE-144, UX-110) (branch `ux-103-print-preview-menus`): fixed 2026-12-01, accepted by the owner the same day
+
+### UX-103 · The print preview did not narrow the menus: "Insert text box" and every other edit still ran · P2 · size 2 · fixed
+**Reported** by the owner 2026-12-01. **Seen:** with File ▸ Print… open (the preview takes the place of the document,
+D906), the menu bar still offered the whole document's menus, among them Insert ▸ Text box, and choosing one ran it;
+another person's changes also reached the open preview.
+
+**Expected** (agreed with the owner 2026-12-01; spec `specs/menus/print-preview.feature`, decisions D1760–D1762).
+While A's preview is open:
+- **Menus** (all apps; web, Linux, Windows, macOS): only File ▸ Print…, Close and Quit, View ▸ Dark mode, all of
+  Preferences and all of Help stay. Every other entry is left out; a menu with nothing left is one greyed line
+  (D1603). The reason is its own (`preview`), not "you can only look". Closing the preview restores the whole menu.
+- **Other ways in:** the key of a removed entry does nothing and says why; paste, drag and drop, object gestures,
+  history restore and accepting AI proposals change nothing. Chat messages may still be sent.
+- **Frozen pages:** the preview shows the document as it was when A opened it; B's edits do not reach it, and a note
+  says "The document has changed since you opened this preview. Close and reopen to see it." Print and Download PDF
+  write what the preview shows. A's page setup and language still go to the document for everybody (D917).
+
+**Fixed 2026-12-01**, accepted by the owner the same day (branch `ux-103-print-preview-menus`; note
+`implementation-notes/print-preview-menus-and-frozen-pages.md`). Why it escaped: **spec gap**: no scenario used the
+menus while the preview was open.
+
+### CODE-144 · Cells typed since a sheet was loaded did not print · P2 · size 2 · fixed
+*Logged as CODE-138 on `ux-103-print-preview-menus`; renumbered at the merge of `main` (2026-12-01), where CODE-138 was taken.*
+**Measured** 2026-12-01 (the computes scenario of `specs/menus/print-preview.feature`): in a new sheet, Ann typed "1"
+in A1 and "Hello" in B2; File ▸ Print… said 'Sheet: "Sheet1" has nothing to print.' and showed an empty page. After the
+document was opened again, both printed. **Cause:** printing loads and prints a sheet up to its size (`SheetInfo.rows`,
+`cols`), which the session took from the sheets list when it loaded; a `cells` event filled the cells but never grew
+the size. A new sheet (size 0) printed nothing; cells typed beyond a sheet's old size were left out.
+The same when rows or columns were put into what a sheet holds: the cells moved out past its size (found by the code
+review). **Fixed 2026-12-01:** a `cells` event grows its sheet's size to the cells it fills, and a `structure` event
+that puts rows or columns inside the sheet grows it by as many (`session.ts`, `growSheet`); neither shrinks it when
+something is taken away (the next load of the sheets does). **Acceptance:** `print-sheets.test.ts`
+(`[must not break: CODE-138]`) and the computes scenario of `print-preview.feature`. Why it escaped: **missing test**: no
+test printed cells typed in the same window.
+
+### UX-110 · Escape in an open menu closed the print preview as well · P3 · size 3 · fixed
+*Logged as UX-105 on `ux-103-print-preview-menus`; renumbered at the merges of `main` (2026-12-01), where UX-105 and then UX-108 were taken.*
+**Measured** 2026-12-01: with the print preview open, Insert's menu opened and Escape pressed, the menu and the preview
+both closed. **Cause:** the preview listens for Escape on the window in the capture phase, before the menu bar or a
+context menu sees the key. **Fixed 2026-12-01:** the preview leaves Escape alone while a menu is open
+(`PrintPreview.vue`); the next Escape closes it. **Acceptance:** the scenario "Escape closes an open menu first, and the
+preview only after (UX-105)" of `print-preview.feature`. Why it escaped: **spec gap**: no scenario used a menu inside
+the preview before UX-103.
