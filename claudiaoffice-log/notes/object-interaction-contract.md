@@ -52,7 +52,7 @@ columns that differs from creates is a bug or a stated adaptation.
 | Arrow keys | Nudge the object (Shift: larger steps; the exact steps are for the shared module to fix). In composes up/down hang it from the previous or next paragraph, left/right change the offset by 10, with Shift by 1 (D1390) | built | **missing** | partly |
 | `Esc` | Drops a drag or a turn in progress; otherwise deselects; in a table cell it leaves the table for the text (D1224) | built | deselects | deselects |
 | Press elsewhere | Deselects | built | built | built |
-| `Tab`, Edit ▸ Select Next Object, Ctrl+Alt+PageUp/Down | Steps through the objects of the page, sheet or slide, so everything above works without a pointer (BITV) | to be checked | PageUp/Down only | Select Next Object |
+| `Tab`, Edit ▸ Select Next / Previous Object, Ctrl+Alt+PageDown / PageUp | Steps through the objects of the page, sheet or slide, front first, so everything above works without a pointer (BITV); next goes toward the back and wraps round (D1740). Tab only where Tab is not the words' or the cells' key: it leaves the slide after the last object (2.1.2) | built, Tab too; inside a group its members | built (the entries since E10.33) | built (the entries since E10.33) |
 
 "Elsewhere" for a keyboard user means the same: nothing in this table needs a pointer.
 

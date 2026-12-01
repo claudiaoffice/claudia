@@ -3909,10 +3909,6 @@ msgstr ""
 msgid "Next ({others})"
 msgstr ""
 
-#: web/app/components/Workspace.vue
-msgid "Next Object"
-msgstr ""
-
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr ""
@@ -4925,10 +4921,6 @@ msgstr ""
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr ""
 
-#: web/app/components/Workspace.vue
-msgid "Previous Object"
-msgstr ""
-
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr ""
@@ -5773,6 +5765,14 @@ msgstr ""
 msgid "Select All Objects"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Next Object"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Previous Object"
+msgstr ""
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr ""
@@ -5839,6 +5839,14 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object behind the one selected; with none selected, the one in front"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object in front of the one selected; with none selected, the one at the back"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
@@ -12959,6 +12967,10 @@ msgstr ""
 
 #: web/app/components/ImportDialog.vue
 msgid "{place} already holds this document, as {id}. It cannot be added a second time: open the one that is here."
+msgstr ""
+
+#: web/app/lib/objects-list.ts
+msgid "{place} of {of} from the front"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

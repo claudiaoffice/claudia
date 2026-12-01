@@ -3909,10 +3909,6 @@ msgstr "Neues Blatt"
 msgid "Next ({others})"
 msgstr "Weiter ({others})"
 
-#: web/app/components/Workspace.vue
-msgid "Next Object"
-msgstr "Nächstes Objekt"
-
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr "Nächster Teil des Fensters"
@@ -4925,10 +4921,6 @@ msgstr "Vorschau"
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr "Vorschau der Schwärzung: die markierten Stellen, wie sie danach wären. Noch hat sich nichts geändert."
 
-#: web/app/components/Workspace.vue
-msgid "Previous Object"
-msgstr "Vorheriges Objekt"
-
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr "Vorheriger Teil des Fensters"
@@ -5773,6 +5765,14 @@ msgstr "Startwert der Zufallszahlen"
 msgid "Select All Objects"
 msgstr "Alle Objekte auswählen"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Next Object"
+msgstr "Nächstes Objekt auswählen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Previous Object"
+msgstr "Vorheriges Objekt auswählen"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr "Wählen Sie zuerst eine Zelle aus."
@@ -5840,6 +5840,14 @@ msgstr "Wählen Sie zuerst ein einzelnes Objekt mit Text aus."
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
 msgstr "Wählen Sie zuerst etwas aus."
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object behind the one selected; with none selected, the one in front"
+msgstr "Das Objekt hinter dem ausgewählten auswählen; ist keines ausgewählt, das vorderste"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object in front of the one selected; with none selected, the one at the back"
+msgstr "Das Objekt vor dem ausgewählten auswählen; ist keines ausgewählt, das hinterste"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select two or more objects first."
@@ -12960,6 +12968,10 @@ msgstr "{place} hat schon ein Dokument namens {id}. Ein Name kann sich nicht än
 #: web/app/components/ImportDialog.vue
 msgid "{place} already holds this document, as {id}. It cannot be added a second time: open the one that is here."
 msgstr "{place} enthält dieses Dokument bereits, als {id}. Es kann nicht ein zweites Mal hinzugefügt werden: Öffnen Sie das vorhandene."
+
+#: web/app/lib/objects-list.ts
+msgid "{place} of {of} from the front"
+msgstr "{place} von {of} von vorne"
 
 #: web/app/components/OpenDialog.vue
 msgid "{place} · {count}"

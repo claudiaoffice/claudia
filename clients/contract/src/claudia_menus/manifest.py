@@ -654,9 +654,28 @@ def _file_menu(*, title: str) -> Menu:
     )
 
 
+# Step through the objects where I am, front first (D1740, D1743): how an object is reached without a pointer, the same
+# entries and keys in every app (the owner, 2026-12-01). Next goes toward the back and wraps round.
+SELECT_NEXT_OBJECT = _page(
+    "edit.select-next-object",
+    "Select Next Object",
+    "Select the object behind the one selected; with none selected, the one in front",
+    key="<Primary><Alt>Page_Down",
+    fits=f"{ANYONE} · document: has objects here",
+)
+SELECT_PREVIOUS_OBJECT = _page(
+    "edit.select-previous-object",
+    "Select Previous Object",
+    "Select the object in front of the one selected; with none selected, the one at the back",
+    key="<Primary><Alt>Page_Up",
+    fits=f"{ANYONE} · document: has objects here",
+)
+
+
 def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
-    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``). What adds something
-    went to Insert; Search and Replace… to Tools; Reference in Chat and Go to Target to the context menus (D1607)."""
+    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``) · Select Next and
+    Previous Object. What adds something went to Insert; Search and Replace… to Tools; Reference in Chat and Go to
+    Target to the context menus (D1607)."""
     copy, cut, paste, plain = _clipboard(native=native)
     return Menu(
         "Edit",
@@ -664,6 +683,7 @@ def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
             (UNDO, REDO),
             (copy, cut, paste, Submenu("Paste As", (plain,))),
             (DESCRIBE, *own),
+            (SELECT_NEXT_OBJECT, SELECT_PREVIOUS_OBJECT),
         ),
     )
 

@@ -355,8 +355,6 @@ where the object lies alone, or the object's row in the list.
 
 ### Not in this step
 
-- Edit ▸ Select next / previous object, Tab through the objects, and computes' Ctrl+Alt+PgDn from the front, the
-  remaining E10.33 scenarios: they need new menu rows (see the question in the report).
 - The drop on the middle of a row that forms a group, and Take out (step 6); names in the rows (step 7).
 
 ### What could not be run
@@ -366,4 +364,28 @@ Chromium the scenarios of `stack-order.feature` (18 passed, 8 skipped: not yet b
 and `groups.feature`; a look at the list with an opened group and a row moved by Alt+↓. Not run: Firefox, the desktop
 clients, the documentation build, a screen reader (the tree's roles and the status message are read from the markup
 only).
+
+## Step 5, second part: Select next / previous object in all three apps (E10.33, D1740, D1743)
+
+The owner, 2026-12-01: Edit ▸ Select Next / Previous Object goes in all three apps. The workbook had planned both rows
+since D1614 (group 4 of Edit, Ctrl+Alt+PageDown / PageUp); they are built now and leave the test's "not built yet".
+The manifest's `_edit_menu` holds them for every app, offered where objects are ("document: has objects here", now a
+fact in composes and computes too). Next goes toward the back, from the front with nothing selected, and wraps round
+(`cycleObject`). **Creates:** `SlideCanvas.stepObject` walks the stack I am in (the slide, or the group gone inside);
+Tab and Shift+Tab walk the same way and leave the slide after the last object, so the keyboard is not trapped (BITV
+2.1.2). **Composes:** the text's one stack, an object behind the text included, brought into view. **Computes:** the
+two keys that had no entry (`view.nextObject`) are these entries now, for the sheet or the slide shown. The status line
+of all three says where the selected object lies, "2 of 4 from the front" (`placeSaid`). The Windows menus now show
+Home, End, PageUp and PageDown keys (they showed no key for Bring to front either).
+
+**Spec.** In `stack-order.feature` three more scenarios run (Select next object, Tab, computes' Ctrl+Alt+Page Down);
+`objects-in-order.feature` (composes) gets one **proposed** scenario, for the owner's review: Select next object walks
+the text's objects from the front, and the status line says where.
+
+### Assumptions
+
+- Tab steps through the objects only in creates: in a text and on a sheet Tab is the words' and the cells' key.
+- Tab after the back-most object (Shift+Tab before the front-most) lets the keys leave the slide; the object stays
+  selected. The menu entries wrap round, as D1740 says.
+- The status line shows the place of one selected object only, not of several.
 

@@ -3909,10 +3909,6 @@ msgstr "[Néw shéét~~~~]"
 msgid "Next ({others})"
 msgstr "[Néxt ({others})~~~~~~]"
 
-#: web/app/components/Workspace.vue
-msgid "Next Object"
-msgstr "[Néxt Ôbjéct~~~~]"
-
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr "[Néxt Pàrt ôf thé Wîndôw~~~~~~~~~]"
@@ -4925,10 +4921,6 @@ msgstr "[Prévîéw~~~]"
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr "[Prévîéw ôf thé rédàctîôn: thé màrkéd plàcés às théy wôûld bé. Nôthîng hàs chàngéd yét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
-msgid "Previous Object"
-msgstr "[Prévîôûs Ôbjéct~~~~~~]"
-
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr "[Prévîôûs Pàrt ôf thé Wîndôw~~~~~~~~~~~]"
@@ -5773,6 +5765,14 @@ msgstr "[Sééd ôf thé ràndôm nûmbérs~~~~~~~~~~]"
 msgid "Select All Objects"
 msgstr "[Séléct Àll Ôbjécts~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Next Object"
+msgstr "[Séléct Néxt Ôbjéct~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Previous Object"
+msgstr "[Séléct Prévîôûs Ôbjéct~~~~~~~~~]"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr "[Séléct à céll fîrst.~~~~~~~~]"
@@ -5840,6 +5840,14 @@ msgstr "[Séléct ôné ôbjéct wîth wôrds în ît fîrst.~~~~~~~~~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
 msgstr "[Séléct sôméthîng fîrst.~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object behind the one selected; with none selected, the one in front"
+msgstr "[Séléct thé ôbjéct béhînd thé ôné séléctéd; wîth nôné séléctéd, thé ôné în frônt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object in front of the one selected; with none selected, the one at the back"
+msgstr "[Séléct thé ôbjéct în frônt ôf thé ôné séléctéd; wîth nôné séléctéd, thé ôné àt thé bàck~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select two or more objects first."
@@ -12960,6 +12968,10 @@ msgstr "[{place} àlréàdy hôlds à dôcûmént càlléd {id}. À nàmé cànn
 #: web/app/components/ImportDialog.vue
 msgid "{place} already holds this document, as {id}. It cannot be added a second time: open the one that is here."
 msgstr "[{place} àlréàdy hôlds thîs dôcûmént, às {id}. Ît cànnôt bé àddéd à sécônd tîmé: ôpén thé ôné thàt îs héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/objects-list.ts
+msgid "{place} of {of} from the front"
+msgstr "[{place} ôf {of} frôm thé frônt~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "{place} · {count}"
