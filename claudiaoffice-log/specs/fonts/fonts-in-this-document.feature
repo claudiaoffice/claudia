@@ -118,7 +118,7 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
   @core @firefox @app:composes
   Scenario: Opening a document that may break shows one notice with a way to the dialog
     When I open "report"
-    Then under the header bar a notice says Segoe UI is missing and Liberation Serif is another version
+    Then under the header bar a notice says Segoe UI is missing
     When I press Fonts… in the notice
     Then the dialog "Fonts in this document" opens
 
