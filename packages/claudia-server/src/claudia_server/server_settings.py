@@ -134,8 +134,9 @@ class ServerSettings:
 
     max_documents: int
     name: str | None = None
-    """The server's own name, which an administrator gives it (D1060): a document's history names the server by it,
-    and says "this server" while it has none. Never made from an account's name (D151)."""
+    """The server's own name, which an administrator gives it (D1060). A document's history names the server by it,
+    and says "this server" while it has none; the pages' label prefers it (D168). Never made from an account's name
+    (D151)."""
     access_secret: str | None = None
     ai: AiSettings = field(default_factory=AiSettings)
     typeset: TypesetSettings = field(default_factory=TypesetSettings)
