@@ -681,7 +681,21 @@ def _set_wrap(ctx, *, id, wrap, gap, base):  # noqa: A002 - the wire name
     return done(ctx, SetObjectWrap(id, anchor.wrap, anchor.gap), base)
 
 
-add_table_methods(composes_methods, model_of=_text, placement=IN_TEXT)
+def _table_takes_empty_paragraph(model: TextModel, anchor: dict) -> tuple[tuple[Command, ...], dict]:
+    """A table put into an empty paragraph takes its place: the paragraph before takes the empty one in, and the table
+    hangs from its end (D1785). An empty first paragraph stays, as does one after a table of contents or one that
+    something hangs from: a table needs a paragraph of words to hang from."""
+    ids = [paragraph.id for paragraph in model.paragraphs]
+    at = ids.index(anchor["holder"]) if anchor["holder"] in ids else 0
+    empty = model.paragraphs[at]
+    before = model.paragraphs[at - 1] if at > 0 else None
+    if before is None or empty.text or model.objects_on(empty.id) or before.generated is not None:
+        return (), anchor
+    end = len(before.text)
+    return (JoinParagraphs(empty.id, before.id, end),), {**anchor, "holder": before.id, "offset": end}
+
+
+add_table_methods(composes_methods, model_of=_text, placement=IN_TEXT, make_room=_table_takes_empty_paragraph)
 
 
 def composes_methods_with(library: ShapeLibrary) -> MethodTable:
