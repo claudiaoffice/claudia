@@ -3043,8 +3043,10 @@ in A1 and "Hello" in B2; File ▸ Print… said 'Sheet: "Sheet1" has nothing to 
 document was opened again, both printed. **Cause:** printing loads and prints a sheet up to its size (`SheetInfo.rows`,
 `cols`), which the session took from the sheets list when it loaded; a `cells` event filled the cells but never grew
 the size. A new sheet (size 0) printed nothing; cells typed beyond a sheet's old size were left out.
-**Fixed 2026-12-01:** a `cells` event grows its sheet's size to the cells it fills (`session.ts`); it does not shrink it
-when cells are taken away (the next load of the sheets does). **Acceptance:** `print-sheets.test.ts`
+The same when rows or columns were put into what a sheet holds: the cells moved out past its size (found by the code
+review). **Fixed 2026-12-01:** a `cells` event grows its sheet's size to the cells it fills, and a `structure` event
+that puts rows or columns inside the sheet grows it by as many (`session.ts`, `growSheet`); neither shrinks it when
+something is taken away (the next load of the sheets does). **Acceptance:** `print-sheets.test.ts`
 (`[must not break: CODE-138]`) and the computes scenario of `print-preview.feature`. Why it escaped: **missing test**: no
 test printed cells typed in the same window.
 
