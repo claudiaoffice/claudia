@@ -321,6 +321,14 @@ _avoid_: installed, available
 A font file stored inside the document, so that it is shown the same on any server. A font that may only stay on one server is never kept.
 _avoid_: embedded font (that is what an office file does when it is written), bundled font
 
+**Font collection**
+A group of font files added to a server together, with one licence record that says who may receive them.
+_avoid_: font set, font package, font library
+
+**Font source**
+A place on the internet where Claudia knows an open font can be got, always in the same version, checked when it arrives. A person *gets* a font from a font source for the server, with one click, when a document asks for it.
+_avoid_: font provider, download site; and for the verb: download, fetch, install
+
 **Template**
 A named combination of layouts and a theme, made for a purpose; a new presentation starts as a copy of it and keeps no link to it.
 _avoid_: master, POTX, design
