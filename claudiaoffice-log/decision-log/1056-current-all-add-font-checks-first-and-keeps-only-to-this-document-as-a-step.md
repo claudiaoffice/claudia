@@ -44,5 +44,12 @@ printed with that file. Nothing was refused before this; only the words are new.
 **2026-12-01 (owner):** Server settings ▸ Fonts says the same words under an accepted CFF file in its Add fonts… check
 (one string, `screenOnlyWords` in `web/app/lib/fonts-in-document.ts`), instead of its older note.
 
+**2026-12-01 (owner):** where the CFF words start a line or a sentence, their first letter is capitalised: "Shown on
+screen; printed in a stand-in …" in Add font…'s check and under the file in Server settings ▸ Fonts. It is still one
+translated string; `atStart` (`web/app/lib/fonts-in-document.ts`) capitalises its first letter when it is shown, in
+German too. Add font…'s check says only "✓ may be kept", without the embedding rights in brackets; a refusal keeps its
+reason in words. In Fonts…, the words stay in lower case among the other lower-case lines of the column "Laid out
+with" (to be confirmed by the owner).
+
 **Supersedes D1306 in part** (owner, 2026-11-30; with D1051): the way to get a missing font is Add font… and Add
 to server… in Fonts…, not D1306's one-click offer.

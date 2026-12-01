@@ -36,3 +36,7 @@ new state on the server); the history needs one that is the server's, not a brow
 sidebar, and in Fonts… the line under the title, "Fonts on <server>…", "Add to <server>" and the sign-in sentences)
 now prefers this name too, once the server has one; a person's own rename of a bookmark still wins (D168's notes).
 The name is still the only one a history line uses.
+
+**2026-12-01 (owner, answer to a question of the review):** the desktop's shared service keeps the label "Shared on
+this computer" (D1623) even when that server has a name of its own; the name is preferred for every other server's
+label (`named` in `web/app/lib/server-bookmarks.ts` already does so). A history line still uses the name.
