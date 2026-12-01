@@ -13086,8 +13086,8 @@ msgid "◆ saved: {label}"
 msgstr "[◆ sàvéd: {label}~~~~~~]"
 
 #: web/app/lib/add-font.ts
-msgid "✓ may be kept (embedding: {rights})"
-msgstr "[✓ mày bé képt (émbéddîng: {rights})~~~~~~~~~~~~~~]"
+msgid "✓ may be kept"
+msgstr "[✓ mày bé képt~~~~~]"
 
 #: web/app/lib/add-font.ts
 msgid "✗ is {other}, not {family}"

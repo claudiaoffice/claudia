@@ -13086,7 +13086,7 @@ msgid "◆ saved: {label}"
 msgstr ""
 
 #: web/app/lib/add-font.ts
-msgid "✓ may be kept (embedding: {rights})"
+msgid "✓ may be kept"
 msgstr ""
 
 #: web/app/lib/add-font.ts

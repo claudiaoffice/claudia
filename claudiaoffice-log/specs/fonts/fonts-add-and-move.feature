@@ -86,7 +86,7 @@ Feature: I can get the real font, for my document or for my server, and the serv
   @extended @firefox @app:composes
   Scenario: A font with CFF outlines (.otf) may be kept, and the dialogs say that print uses a stand-in for it
     When I choose the file "SegoeUI-Black.otf" for Segoe UI
-    Then the check says "may be kept" and "shown on screen; printed in a stand-in until Claudia can print this kind of font"
+    Then the check says "may be kept" and "Shown on screen; printed in a stand-in until Claudia can print this kind of font"
     When I add it only to this document
     Then Segoe UI says "✓ Kept"
     And its line says "shown on screen; printed in a stand-in until Claudia can print this kind of font"
