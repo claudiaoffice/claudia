@@ -36,6 +36,7 @@ epic as a whole.
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
 - [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
+- [Language detection libraries](issues/02-language-detection-libraries.md): lingua-py (Apache-2.0, ~170 MB) is the one fit; every detector is weak on a single word, so neighbours and dictionaries must carry E17.2
 
 ## Not yet specified
 
