@@ -190,6 +190,9 @@ group scenarios for step 4 and later. The slide helpers both step files use move
 
 Run: every Python package and the root `tests/` (failing only PROC-74 and SEC-32, as before), the web unit tests, the
 type check, ruff, mypy, vulture and eslint; in Chromium the five scenarios of this step with the seven of step 2, and
-the whole `@core` suite (166 passed, 23 expected failures, 114 skipped, none failed). Not run: Firefox (the `@firefox`
+the whole `@core` suite (166 passed, 23 expected failures, 114 skipped, none failed). After merging `main` (E3.13):
+181 passed, one failed, "Send to back, and undo": the right press 6 pixels from the corner of the selected "Front" met
+its resize handle. The shapes are now pressed 18 pixels in (`slide_objects.INSET`); the two step files then ran three
+times, 12 passed each time. Not run: Firefox (the `@firefox`
 tag of the Shift-and-press scenario), the desktop clients, a slide in computes with several objects (same canvas, not
 driven).
