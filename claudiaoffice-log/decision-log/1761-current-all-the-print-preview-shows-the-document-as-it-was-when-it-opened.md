@@ -33,4 +33,7 @@ its chart pictures; her sheet setups are put on the copy each time. `moved()` co
 **Notes.** Agreed with the owner 2026-12-01 (UX-103). A workbook choice first made after B's change (the whole workbook,
 asked for only after B typed) is laid out from the session as it is then: the copy is taken when it is first needed,
 not of every sheet when the preview opens, which would load every cell of a large workbook for a preview that may
-show one sheet.
+show one sheet. In composes, the text's objects (text
+boxes, shapes, pictures) are fetched once, right after the freeze (`prepare`), as before: a change of another person
+in that moment can reach the pages, and the preview then says the document moved. The copy is let go when the
+preview closes (`thaw()`).
