@@ -571,3 +571,38 @@ def test_a_paragraph_after_needs_a_paragraph_of_the_text_and_the_right_to_write(
     with pytest.raises(RequestError) as refused:
         call(paper, "add_paragraph_after", {"paragraph": "b1"}, Account("vera", "viewer"))
     assert refused.value.code == "forbidden"
+
+
+# ------------------------------------------------------------------- a table in an empty paragraph (D1785, UX-104)
+def empty_last_paragraph(doc) -> str:
+    """Enter at the end of "Our beds.": an empty paragraph that ends the text. Its id."""
+    second = doc.model.paragraphs[1].id
+    end = len("Our beds.")
+    call(doc, "replace_text", {"paragraph": second, "start": end, "end_paragraph": second, "end": end, "text": "\n"})
+    return doc.model.paragraphs[2].id
+
+
+def test_a_table_put_into_an_empty_paragraph_takes_its_place(paper):
+    second, empty = paper.model.paragraphs[1].id, empty_last_paragraph(paper)
+    add(paper, paragraph=empty, offset=0)
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second], "the empty paragraph is used up"
+    (table,) = paper.model.objects_on(second)
+    assert (table.body.kind, table.anchor.offset) == ("table", len("Our beds.")), "it hangs from the end of the one before"
+
+
+def test_a_table_that_used_up_an_empty_paragraph_is_one_step_and_undo_gives_the_paragraph_back(paper):
+    second, empty = paper.model.paragraphs[1].id, empty_last_paragraph(paper)
+    add(paper, paragraph=empty, offset=0)
+    paper.undo("ann")
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second, empty]
+    assert paper.model.paragraph(empty).text == "" and not paper.model.tables
+    paper.redo("ann")
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second]
+    assert [o.body.kind for o in paper.model.objects_on(second)] == ["table"]
+
+
+def test_an_empty_first_paragraph_stays_a_table_needs_one_to_hang_from():
+    d = Document(TextModel(), store=MemoryStore())
+    add(d, paragraph="b1", offset=0)
+    assert [b.id for b in d.model.paragraphs] == ["b1"]
+    assert [o.body.kind for o in d.model.objects_on("b1")] == ["table"]

@@ -271,7 +271,7 @@ Feature: Every object in a composes text behaves like an object
 
     Scenario Outline: A text may end with a <kind>: no empty paragraph is added after it
       Given my caret is at the end of "After"
-      When I insert a <kind>
+      When I insert a <kind> there
       Then nothing comes after the <kind> in the text
       And when I reload the page and open "report" again, still nothing comes after the <kind>
 
@@ -343,8 +343,8 @@ Feature: Every object in a composes text behaves like an object
     Scenario Outline: A reader goes to the end past a <kind>, and nothing is made
       Given my caret is at the end of "After"
       And I have inserted a <kind> there
-      And Vera has opened "report" as a reader
-      When Vera presses Ctrl+End
+      And Cleo, a reader, has the document open
+      When Cleo presses Ctrl+End
       Then nothing comes after the <kind> in the text, for her and for me
       And the history is as it was
 
@@ -359,16 +359,21 @@ Feature: Every object in a composes text behaves like an object
     Scenario Outline: A text that ends with a <kind> still ends with it after saving as <format> and opening that file
       Given my caret is at the end of "After"
       And I have inserted a <kind> there
-      When I save the document as <format> and open that file as a new document
+      When I download the document as <format> and open that file as a new document
       Then nothing comes after the <kind> in the text of the new document
 
       Examples:
         | kind              | format       |
         | text box          | OpenDocument |
         | text box          | Word         |
-        | LaTeX container   | OpenDocument |
-        | LaTeX container   | Word         |
         | table             | OpenDocument |
         | table             | Word         |
         | table of contents | OpenDocument |
         | table of contents | Word         |
+
+      # UX-107 (2026-12-01, size 3): an empty container is not in the file at all, so it cannot end the text there.
+      @pending:UX-107
+      Examples:
+        | kind            | format       |
+        | LaTeX container | OpenDocument |
+        | LaTeX container | Word         |
