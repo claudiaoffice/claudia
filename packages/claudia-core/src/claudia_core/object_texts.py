@@ -16,7 +16,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from .commands import Command
-from .objects import DescribeObject, ObjectModel, SetParagraph
+from .object_commands import DescribeObject, SetParagraph
+from .objects import ObjectModel
 from .paragraphs import replace_spans
 
 #: What a text of an object is: the words of a text box, the label of any other object, or the description.

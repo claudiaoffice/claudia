@@ -185,25 +185,11 @@ from .manifest import (
 from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
 from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
-from .object_stacks import ObjectStacks
-from .object_texts import ObjectText, edit_object_text, object_texts
-from .objects import (
-    ASPECT_TOLERANCE,
-    FILLER,
-    MAX_OBJECTS_PER_HOLDER,
-    MAX_SELECTION,
-    MIN_OBJECT_SIZE,
-    OBJECT_KINDS,
+from .object_commands import (
     AddObject,
-    Anchor,
-    ChartDefinition,
     DescribeObject,
     DescribeThing,
     MoveObject,
-    ObjectBody,
-    ObjectModel,
-    ObjectsChanged,
-    ObjectSet,
     RemoveObject,
     RenameThing,
     ResizeObject,
@@ -213,6 +199,22 @@ from .objects import (
     SetParagraphStyle,
     SetSnap,
     SetText,
+)
+from .object_stacks import ObjectStacks
+from .object_texts import ObjectText, edit_object_text, object_texts
+from .objects import (
+    ASPECT_TOLERANCE,
+    FILLER,
+    MAX_OBJECTS_PER_HOLDER,
+    MAX_SELECTION,
+    MIN_OBJECT_SIZE,
+    OBJECT_KINDS,
+    Anchor,
+    ChartDefinition,
+    ObjectBody,
+    ObjectModel,
+    ObjectsChanged,
+    ObjectSet,
     ThingDescribed,
     ThingRenamed,
     VisualObject,

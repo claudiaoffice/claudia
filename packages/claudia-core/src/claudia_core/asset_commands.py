@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, ClassVar
 
 from .asset_store import TABLE, AssetKind, AssetsChanged, AssetStore, asset_kind
 from .commands import Command, CommandRegistry, core_commands
-from .objects import AddObject, object_model_of
+from .object_commands import AddObject, object_model_of
 
 if TYPE_CHECKING:
     from .context import Context

@@ -63,6 +63,15 @@ of old object bodies (`_LEGACY_SETS`, `_LEGACY_POINTERS`, `_from_legacy`), the `
 old forms; `test_object_ref.py` now checks that they are refused. `RenameThing.legacy_names` stays: it is about names
 shared with named ranges (D552), not about objects.
 
+### The commands have a module of their own (D1753)
+
+The object commands moved from `objects.py` to `claudia_core/object_commands.py` (`objects.py`: 1944 → 1175 lines; the
+commands: 804). `claudia_core` exports the same names, so no import outside the package changed but two inside it
+(`asset_commands`, `object_texts`). The model builds four commands itself (`turn_command`, `rename_command`,
+`restyle_users`) and a selection checks for `RemoveObject`; those import from `object_commands` where they are used,
+since the commands are built on the model. The checks of an object move into a module of their own in step 4, with the
+checks of a group: moving them now, with nothing new to hold, would only be churn.
+
 ### Tests that changed and why
 
 The behaviour changed by decision, so tests that stated the old direction were turned, never loosened:
