@@ -72,7 +72,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
-| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -138,6 +138,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
 | CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **new, open** (read; to be fixed on `e10-1-order-and-groups`) | 2026-12-01 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
+| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
@@ -159,15 +160,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 An administrator is trusted, but with SEC-12 that is anyone, and even without it a stolen admin session becomes
 "run this binary on every formula". **Fix.** Accept the setting only after the program answers `--version` with an
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
-
-### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · open
-**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
-"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
-Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
-(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
-`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
-updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
-the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
 
 ## Performance
 
@@ -586,6 +578,31 @@ their journals closed) before `workers.stop()`, so a heavy formula result that f
 a closed store; the write fails, nothing was acknowledged, and the result is recalculated after the restart (before
 PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
 test with a heavy job that ends during the stop.
+
+### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
 
 ### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
 **Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,

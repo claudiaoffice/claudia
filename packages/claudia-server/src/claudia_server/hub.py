@@ -21,12 +21,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import logging
 import re
 import time
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -51,6 +52,7 @@ from claudia_render import RenderFailed, ToolUnavailable
 from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
+from .document_fonts import DocumentFonts
 from .heavy_dispatch import HeavyDispatcher
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
@@ -73,6 +75,7 @@ from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, WorkerPool
 if TYPE_CHECKING:
     from claudia_core import ContainerDefinition
 
+    from .admin_fonts import ServerFonts
     from .ai import Ai
     from .containers import RenderDesk
 
@@ -171,6 +174,7 @@ class MemoryProvider:
         self._stored: dict[str, tuple[CommandLog, MemoryStore]] = {}
         self._created: dict[str, str] = {}
         self._originals: dict[str, bytes] = {}
+        self._fonts: dict[str, dict[str, bytes]] = {}
 
     @property
     def app(self) -> str:
@@ -208,6 +212,20 @@ class MemoryProvider:
     def original(self, doc_id: str) -> bytes | None:
         """The file the document was imported from, if it is kept."""
         return self._originals.get(doc_id)
+
+    def keep_fonts(self, doc_id: str, files: Iterable[bytes]) -> tuple[str, ...]:
+        """Keep font files in the document (D1044) and return their hashes."""
+        kept = self._fonts.setdefault(doc_id, {})
+        hashes = []
+        for data in files:
+            digest = hashlib.sha256(data).hexdigest()
+            kept.setdefault(digest, data)
+            hashes.append(digest)
+        return tuple(hashes)
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts the document keeps, by hash."""
+        return dict(self._fonts.get(doc_id, {}))
 
     def documents(self) -> list[StoredInfo]:
         """Every stored document, the most recently changed first."""
@@ -433,6 +451,8 @@ class Connection:
                 hosted.consent,
                 hosted.answering,
                 hosted.offers_claude,
+                hosted.document_fonts,
+                hosted.server_fonts,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -492,10 +512,17 @@ class HostedDocument:
         uid: Callable[[], str | None] = lambda: None,
         workers: WorkerPool | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
+        kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
+        keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
+        server_fonts: Callable[[], ServerFonts | None] = lambda: None,
     ):
         self.id = doc_id
+        self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
         self.document = document
+        # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
+        self._fonts = DocumentFonts(font_catalogue, kept_fonts, keep_fonts)
+        self._fonts.attach(document)
         self.renderings = renderings
         self.original = original  # the file the document was imported from, if it is kept (D439)
         self.uid = uid  # the document's random id, for the client to keep in a link (D533); never shown to a person
@@ -623,6 +650,10 @@ class HostedDocument:
         for connection in list(self.connections):
             if connection is not skip:
                 connection.deliver(message)
+
+    def document_fonts(self) -> DocumentFonts:
+        """The server's fonts and those this document keeps (D1042)."""
+        return self._fonts
 
     def answering(self) -> dict | None:
         """Who answers ``@ai`` here now (``Via.to_data``), for the windows' badge; ``None`` without an ai."""
@@ -864,6 +895,8 @@ class Hub:
         font_catalogue: Callable[[], Any] = lambda: None,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
+        # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
+        self.server_fonts: ServerFonts | None = None
         self.provider = provider
         self.renderings = renderings  # what makes containers (D395); ``None``: this server makes none
         self.methods = methods
@@ -938,6 +971,18 @@ class Hub:
         """The file the document was imported from, if its store keeps one (D439)."""
         read = getattr(self.provider, "original", None)
         return read(doc_id) if read is not None else None
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts a document keeps itself (D1044), by hash; none if its store keeps no fonts."""
+        read = getattr(self.provider, "kept_fonts", None)
+        return read(doc_id) if read is not None else {}
+
+    def keep_fonts(self, doc_id: str, files: list[bytes]) -> None:
+        """Keep font files in a document (D1044), if its store keeps fonts; the checks are the caller's
+        (``DocumentFonts.keep``)."""
+        keep = getattr(self.provider, "keep_fonts", None)
+        if keep is not None:
+            keep(doc_id, files)
 
     def uid_of(self, doc_id: str) -> str | None:
         """The random id of a stored document (D533), if its store gives documents one."""
@@ -1070,6 +1115,9 @@ class Hub:
                 uid=lambda: self.uid_of(doc_id),
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
+                kept_fonts=lambda: self.kept_fonts(doc_id),
+                keep_fonts=lambda files: self.keep_fonts(doc_id, files),
+                server_fonts=lambda: self.server_fonts,
             )
             journal = journal_of(document)
             if journal is not None:

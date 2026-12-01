@@ -212,6 +212,7 @@ Every format package shares the Open Packaging Conventions mechanics of ``claudi
 
 .. automodule:: claudia_opc_io
    :members:
+.. autodata:: claudia_opc_io.MAX_EMBEDDED_FONTS
 
 and the OpenDocument formats (odt, ods, odp) share ``claudia_odf_io``: a package from its parts, a part edited
 by splicing bytes so that everything outside the edit stays the original's, the text of one paragraph changed in
