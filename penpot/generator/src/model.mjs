@@ -76,7 +76,9 @@ export const text = (name, content, o = {}) => new Node('text', name, { content,
 // --- measuring text --------------------------------------------------------------------------------------------
 
 async function measureText(n, width) {
-  const spec = { ...fontSpecOf(n.style), ...(n.italic ? { style: 'italic' } : {}) }
+  // `font`: a font spec of its own ({ family, fontId, size, weight, style, lh, ls, transform }), for text that is not
+  // in one of the text styles (the SVG mock-ups brought in as layers, src/svg-import.mjs)
+  const spec = { ...(n.font ?? fontSpecOf(n.style)), ...(n.italic ? { style: 'italic' } : {}) }
   const m = await ctx().measurer.text(spec, n.content, width)
   const lh = spec.lh === 'normal' ? m.lineHeight : spec.lh * spec.size
   // the height of the glyph box (the font's own line height), which Penpot keeps as `height` of a position-data line
@@ -361,6 +363,8 @@ function fillsOf(f, rect) {
     return { fills: [fill1(c.hex, c.opacity)], token: f }
   }
   if (f.raw) return { fills: [fill1(f.raw, f.opacity ?? 1)] }
+  // a picture added to the file with addFileMedia: { image: { id, width, height, mtype, name } }
+  if (f.image) return { fills: [{ fillImage: { ...f.image, keepAspectRatio: true }, fillOpacity: 1 }] }
   if (f.gradient) return { fills: [{ fillColorGradient: f.gradient }] }
   throw new Error('model: unknown fill')
 }
@@ -542,9 +546,9 @@ function textParams(n, parent) {
       textTransform: leaf.textTransform,
     }
   })
-  tokens.typography = `type.${n.style}`
+  if (!n.font) tokens.typography = `type.${n.style}`
   if (!n.color?.raw) tokens.fill = n.color
-  p.appliedTokens = tokens
+  if (Object.keys(tokens).length) p.appliedTokens = tokens
   return p
 }
 

@@ -140,6 +140,16 @@ export const TYPE = {
   'chart-title': { font: 'ui', size: 14, weight: 'medium', lh: 'normal', note: 'the title of a chart (Plotly in ChartView.vue)' },
 }
 
+/** Adds text styles to the scale, for a file of its own (build-fonts.mjs): the main file's build never calls this, so
+ *  its text styles, tokens and ids stay as they are. */
+export function extendScale({ type = {} } = {}) {
+  for (const [name, t] of Object.entries(type)) {
+    if (TYPE[name]) throw new Error(`extendScale: the text style ${name} exists already`)
+    TYPE[name] = t
+    if (!FONT_SIZES.includes(t.size)) FONT_SIZES.push(t.size)
+  }
+}
+
 /** Text styles and radii added for the workspace (E6.31). The Foundations page leaves them out and the page "Workspace
  * foundations" shows them: Foundations is built before the dialogs, and one more sample there would move the ids of
  * every shape made after it, which the owner's hand-corrected file keeps (tools/extend.py). */
@@ -165,7 +175,7 @@ export function buildTokens({ cssFile, lineHeightOf }) {
   // core colours: everything that does not move with the scheme or the app
   const coreColors = {}
   for (const [name, value] of Object.entries(light)) {
-    if (NOT_COLORS.includes(name) || SCHEME_COLORS.includes(name) || APP_COLORS.includes(name)) continue
+    if (NOT_COLORS.includes(name) || name.startsWith('shadow-') || SCHEME_COLORS.includes(name) || APP_COLORS.includes(name)) continue
     coreColors[name] = evalColor(value, light)
   }
   // creates' darker apricot is only ever written as a literal in its app override
