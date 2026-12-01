@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (113)
+### Open (115)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -74,6 +74,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **new, open** (measured) | 2026-12-01 |  |
+| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -124,7 +125,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
-| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1) | **new, open** (measured) | 2026-11-29 |  |
+| PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1); since 2026-12-01 eleven more (E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3, E9.32) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
 | CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **new, open** (measured) | 2026-11-30 |  |
 | CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **new, open** (read) | 2026-11-30 |  |
@@ -146,6 +147,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
+| UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -159,6 +161,15 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 An administrator is trusted, but with SEC-12 that is anyone, and even without it a stolen admin session becomes
 "run this binary on every formula". **Fix.** Accept the setting only after the program answers `--version` with an
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
+
+### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · open
+**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
+"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
+Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
+(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
+`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
+updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
+the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
 
 ## Performance
 
@@ -343,6 +354,9 @@ the eight stories the test of its key risk carries the `must not break` mark (or
 **Stopgap 2026-11-29** (to get `main`'s CI green after E3.12): the eight are listed in `NOT_MARKED_YET`, in a block of their
 own. The rule is not met for them until the owner names the test of each key risk and the mark goes on; then the
 block goes.
+**Update 2026-12-01** (measured on branch `e10-1-order-and-groups` after merging `main`): eleven more stories are `done`
+since the Taiga sync and have no mark either: E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3 and
+E9.32. They are not in `NOT_MARKED_YET`, so the test is red again for every branch. Same acceptance.
 
 ### CODE-113 · ruff reports errors in the Linux client and three unformatted scripts · P3 · size 3 · open
 **Measured** 2026-11-29 on `main`: `ruff check clients/linux` finds four errors, `PLR0917` (more than five positional
@@ -594,6 +608,14 @@ reports cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m, command injection on W
 advisory database, not from a change of ours; the debt gate's `npm audit` check fails on every branch until it is dealt
 with. **Acceptance:** the advisories are resolved by updates or overrides, or each is recorded as not reachable with a
 reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
+### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,
+`RestackObject.summary`): the entry reads "Brought an object to the front: 3 → 1 of 3". D1741 asks for an entry that
+names the object, "Bring to front: Back, 3 → 1 of 3". A summary is made from the command alone; to name the object, the
+command has to carry the name it had then, and a redaction has to take that name out again. The owner kept the wording
+for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
+(summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
+redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
