@@ -1,12 +1,12 @@
 ---
 id: D1320
 title: "Get, on the banner of a missing font, goes to Server settings ▸ Fonts"
-status: current
+status: superseded
 applies-to: all
 date: 2026-11-19
 round: "E1 core, closing out the open stories (branch e1-core)"
 supersedes: []
-superseded-by: []
+superseded-by: [D1051, D1057]
 ---
 
 # D1320 · Get, on the banner of a missing font, goes to Server settings ▸ Fonts

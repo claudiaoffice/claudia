@@ -200,6 +200,9 @@
  "collection_folders": {
   "function": "(path: 'str | Path') -> 'list[Path]'"
  },
+ "embedding_rights": {
+  "function": "(data: 'bytes') -> 'str'"
+ },
  "fetch": {
   "function": "(target: 'str | Path', collections: 'Iterable[LockedCollection] | None' = None, *, download: 'Callable[[str], bytes] | None' = None, report: 'Callable[[str], None]' = <function <lambda>>) -> 'list[Path]'"
  },
@@ -208,6 +211,9 @@
  },
  "read_font": {
   "function": "(path: 'str | Path', collection: 'Collection') -> 'FontFile'"
+ },
+ "read_font_data": {
+  "function": "(data: 'bytes', path: 'Path', record: 'CollectionRecord') -> 'FontFile'"
  },
  "read_lock": {
   "function": "(text: 'str | None' = None) -> 'tuple[LockedCollection, ...]'"

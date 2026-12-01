@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (249)
+### Fixed (250)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -275,6 +275,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | DOC-04 | P3 | Docs | `docs/versioning.md` said the protocol version is "now 1"; the code says 2 | **fixed** 2026-11-19, with a test that compares them |  | 2026-11-19 |
 | DOC-05 | P3 | Docs | The docs build of the gate failed: Sphinx could not resolve `T` and `asset_store.Asset` in `AssetStore[T: Asset]` | **fixed** on `architecture-improvements` | 2026-11-21 | 2026-11-21 |
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
+| CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
 
 ---
 
@@ -3001,3 +3002,16 @@ place a person picks from the page's list, so "Private on this computer" (also a
 through it too: only the window's first start shows it directly. Unknown apps of a newer suite are ignored; a list that
 cannot be read, or names no app this client knows, is still "not a Claudia server". Why it escaped: **spec gap**: the
 shared-place scenarios said the place is listed, none said it opens (new: `shared-place.feature`, three scenarios).
+
+## E3.13 fonts in the document (branch `fonts-in-document`)
+
+### CODE-142 · `npm audit` in web reports new advisories for cross-spawn and glob · P2 · size 2 · wontfix
+*Logged as CODE-140 on `fonts-in-document`; renumbered at the merge of `main` (2026-12-01), where CODE-140 was taken.*
+**Measured** 2026-12-01 on `fonts-in-document` (found while running `scripts/check_debt.py`): `npm audit` in `web`
+reports cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m, command injection on Windows when spawning batch files; via
+`eslint` and `@nuxt/devtools` → `execa`) and glob 14.0.4 (moderate, GHSA-qxr8-q827-836c, `ignore` patterns lack the
+`braceExpandMax` limit; via `nitropack` → `@vercel/nft`). `web/package-lock.json` is unchanged, so they come from the
+advisory database, not from a change of ours; the debt gate's `npm audit` check fails on every branch until it is dealt
+with. **Acceptance:** the advisories are resolved by updates or overrides, or each is recorded as not reachable with a
+reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
+**Closed 2026-12-01** (owner): the same advisories as SEC-32, logged on `backlog` the same day; SEC-32 stays open for them.

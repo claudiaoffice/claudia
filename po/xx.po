@@ -21,6 +21,10 @@ msgstr "[#SPÎLL! — thé résûlt dôés nôt fît~~~~~~~~~~~~~]"
 msgid "#SQL! — the query did not run"
 msgstr "[#SQL! — thé qûéry dîd nôt rûn~~~~~~~~~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "(+{size})"
+msgstr "[(+{size})~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "(All)"
 msgstr "[(Àll)~~]"
@@ -133,6 +137,10 @@ msgstr "[1 fôr à pôsîtîvé nûmbér, -1 fôr à négàtîvé ôné, 0 fôr 
 msgid "1 object"
 msgstr "[1 ôbjéct~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "1 of {total} fonts is not as written: {said}."
+msgstr "[1 ôf {total} fônts îs nôt às wrîttén: {said}.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/audit.ts web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "1 page"
 msgstr "[1 pàgé~~]"
@@ -156,6 +164,10 @@ msgstr "[1 slîdé ôn {pages}~~~~~~~]"
 #: web/app/lib/style-deletion.ts
 msgid "1 style"
 msgstr "[1 stylé~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "1 style."
+msgstr "[1 stylé.~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "1,000 a year for 10 years"
@@ -300,6 +312,10 @@ msgstr "[À dôcûmént hàs àt môst {count} tàgs.~~~~~~~~~~~~~~]"
 #: web/app/components/AdminSecurity.vue
 msgid "A document keeps the cost it was made with: each person’s key is sealed under their own password, so nobody can make it harder for them afterwards."
 msgstr "[À dôcûmént kééps thé côst ît wàs màdé wîth: éàch pérsôn’s kéy îs séàléd ûndér théîr ôwn pàsswôrd, sô nôbôdy càn màké ît hàrdér fôr thém àftérwàrds.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "A document’s history names this server by it, for example “Segoe UI was added to Studio server”; without a name it says “this server”."
+msgstr "[À dôcûmént’s hîstôry nàmés thîs sérvér by ît, fôr éxàmplé “Ségôé ÛÎ wàs àddéd tô Stûdîô sérvér”; wîthôût à nàmé ît sàys “thîs sérvér”.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "A file name with * or ? cannot be used; rename the file."
@@ -573,6 +589,10 @@ msgstr "[Àccéss sécrét~~~~~]"
 msgid "Act at once"
 msgstr "[Àct àt ôncé~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "Actions"
+msgstr "[Àctîôns~~~]"
+
 #: web/app/components/AdminAccessDocuments.vue
 msgid "Add"
 msgstr "[Àdd~]"
@@ -592,6 +612,10 @@ msgstr "[Àdd à chàrt ôf thé séléctéd célls~~~~~~~~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Add a condition"
 msgstr "[Àdd à côndîtîôn~~~~~~]"
+
+#: web/app/components/AddFontDialog.vue
+msgid "Add a font for {font}"
+msgstr "[Àdd à fônt fôr {font}~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Add a new sheet to the document"
@@ -621,6 +645,10 @@ msgstr "[Àdd à téxt bôx tô thé téxt~~~~~~~~~~]"
 msgid "Add cells"
 msgstr "[Àdd célls~~~~]"
 
+#: web/app/components/AddFontDialog.vue
+msgid "Add font"
+msgstr "[Àdd fônt~~~]"
+
 #: web/app/components/AddFontsDialog.vue
 msgid "Add fonts to {server}"
 msgstr "[Àdd fônts tô {server}~~~~~~~~]"
@@ -629,7 +657,11 @@ msgstr "[Àdd fônts tô {server}~~~~~~~~]"
 msgid "Add fonts…"
 msgstr "[Àdd fônts…~~~~]"
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/FontsDialog.vue
+msgid "Add font…"
+msgstr "[Àdd fônt…~~~~]"
+
+#: web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue
 msgid "Add more files…"
 msgstr "[Àdd môré fîlés…~~~~~~]"
 
@@ -640,6 +672,22 @@ msgstr "[Àdd pérsôn~~~~]"
 #: web/app/components/DetailsFields.vue
 msgid "Add tags, e.g. finance, 2027"
 msgstr "[Àdd tàgs, é.g. fînàncé, 2027~~~~~~~~~~~]"
+
+#: web/app/components/MoveFontDialog.vue
+msgid "Add to server"
+msgstr "[Àdd tô sérvér~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Add to server…"
+msgstr "[Àdd tô sérvér…~~~~~~]"
+
+#: web/app/components/AddFontDialog.vue
+msgid "Add to {server}"
+msgstr "[Àdd tô {server}~~~~~~]"
+
+#: web/app/components/MoveFontDialog.vue
+msgid "Add {font} to {server}?"
+msgstr "[Àdd {font} tô {server}?~~~~~~~~~]"
 
 #: web/app/components/AddFontsDialog.vue
 msgid "Add {n} fonts"
@@ -657,6 +705,10 @@ msgstr "[Àddéd by {by}, {date}.~~~~~~~~~]"
 msgid "Added in the server settings."
 msgstr "[Àddéd în thé sérvér séttîngs.~~~~~~~~~~~~]"
 
+#: web/app/lib/add-font.ts
+msgid "Added to the document “{document}”; licence not stated"
+msgstr "[Àddéd tô thé dôcûmént “{document}”; lîcéncé nôt stàtéd~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AdminAccessDocuments.vue
 msgid "Added {when}"
 msgstr "[Àddéd {when}~~~~~]"
@@ -672,6 +724,10 @@ msgstr "[Àdds thé nûmbérs ôf thé sûm ràngé whérévér àll crîtérî�
 #: web/app/lib/admin-fonts.ts
 msgid "Adds {fonts} in {families} to {server}. From now on every document here that asks for {names} is laid out, shown and printed with them."
 msgstr "[Àdds {fonts} în {families} tô {server}. Frôm nôw ôn évéry dôcûmént héré thàt àsks fôr {names} îs làîd ôût, shôwn ànd prîntéd wîth thém.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminSignIn.vue
+msgid "Administrator name"
+msgstr "[Àdmînîstràtôr nàmé~~~~~~~]"
 
 #: web/app/components/AdminAccessDocuments.vue
 msgid "Administrator since {when}"
@@ -757,6 +813,10 @@ msgstr "[Àll slîdés~~~~]"
 msgid "All {n}"
 msgstr "[Àll {n}~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "All {n} fonts are as written."
+msgstr "[Àll {n} fônts àré às wrîttén.~~~~~~~~~~~~]"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "Allow Claude to answer @ai in this document"
 msgstr "[Àllôw Clàûdé tô ànswér @àî în thîs dôcûmént~~~~~~~~~~~~~~~~~]"
@@ -768,6 +828,10 @@ msgstr "[Àllôwéd by {who}, {time} · fôr Clàûdé (Ànthrôpîc)~~~~~~~~~~~
 #: web/app/components/DetailsFields.vue
 msgid "Already used on {place}"
 msgstr "[Àlréàdy ûséd ôn {place}~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Also keep the fonts this server has"
+msgstr "[Àlsô kéép thé fônts thîs sérvér hàs~~~~~~~~~~~~~~]"
 
 #: web/app/lib/shortcuts.ts
 msgid "Alt"
@@ -917,6 +981,10 @@ msgstr "[Àrrôws~~]"
 msgid "Arrows, Tab, Enter"
 msgstr "[Àrrôws, Tàb, Éntér~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "As written"
+msgstr "[Às wrîttén~~~~]"
+
 #: web/app/lib/heading-level.ts
 msgid "As “{name}”: {level}"
 msgstr "[Às “{name}”: {level}~~~~~~~~]"
@@ -932,10 +1000,6 @@ msgstr "[Àscéndîng~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Ask ai…"
 msgstr "[Àsk àî…~~~]"
-
-#: web/app/components/FontReportBanner.vue
-msgid "Ask an administrator to add it."
-msgstr "[Àsk àn àdmînîstràtôr tô àdd ît.~~~~~~~~~~~~]"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Ask an owner"
@@ -1089,9 +1153,13 @@ msgstr "[Blàck~~]"
 msgid "Blue"
 msgstr "[Blûé~~]"
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Bold"
 msgstr "[Bôld~~]"
+
+#: web/app/lib/add-font.ts
+msgid "Bold Italic"
+msgstr "[Bôld Îtàlîc~~~~]"
 
 #: web/app/components/StyleSpec.vue
 msgid "Border"
@@ -1165,7 +1233,7 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
@@ -1257,9 +1325,17 @@ msgstr "[Chàngé yôûr pàsswôrd~~~~~~~~]"
 msgid "Change {user} to “only look”?"
 msgstr "[Chàngé {user} tô “ônly lôôk”?~~~~~~~~~~~~]"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Changes 1 style ({styles}). One step in the history; undo brings {font} back."
+msgstr "[Chàngés 1 stylé ({styles}). Ôné stép în thé hîstôry; ûndô brîngs {font} bàck.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "Changes since you started: {n}"
 msgstr "[Chàngés sîncé yôû stàrtéd: {n}~~~~~~~~~~~~]"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
+msgstr "[Chàngés {n} stylés ({styles}). Ôné stép în thé hîstôry; ûndô brîngs {font} bàck.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotPanel.vue
 msgid "Change…"
@@ -1293,7 +1369,7 @@ msgstr "[Chàt~~]"
 msgid "Check files"
 msgstr "[Chéck fîlés~~~~]"
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue
 msgid "Checking the files…"
 msgstr "[Chéckîng thé fîlés…~~~~~~~~]"
 
@@ -1325,7 +1401,7 @@ msgstr "[Chôôsé à stylé fôr thé séléctîôn, éàch dràwn în îts ôw
 msgid "Choose a style…"
 msgstr "[Chôôsé à stylé…~~~~~~]"
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue
 msgid "Choose files…"
 msgstr "[Chôôsé fîlés…~~~~~]"
 
@@ -1409,7 +1485,7 @@ msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé t
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "[Clîck {what} în thé dôcûmént tô pîck thém · {n} pîckéd~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "[Clôsé~~]"
 
@@ -1901,7 +1977,7 @@ msgstr "[Dîménsîôns~~~~]"
 msgid "Discrete (values and weights)"
 msgstr "[Dîscrété (vàlûés ànd wéîghts)~~~~~~~~~~~~]"
 
-#: web/app/components/AdminAccessDocuments.vue web/app/components/FontReportBanner.vue web/app/components/ProposalPopover.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/FontNotice.vue web/app/components/ProposalPopover.vue
 msgid "Dismiss"
 msgstr "[Dîsmîss~~~]"
 
@@ -2065,6 +2141,10 @@ msgstr "[Édît…~~]"
 msgid "Elapsed"
 msgstr "[Élàpséd~~~]"
 
+#: web/app/lib/add-font.ts
+msgid "Embedded in {file}; licence not stated"
+msgstr "[Émbéddéd în {file}; lîcéncé nôt stàtéd~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/containers.ts
 msgid "Empty {type} container: double-click to write"
 msgstr "[Émpty {type} côntàînér: dôûblé-clîck tô wrîté~~~~~~~~~~~~~~~~~~]"
@@ -2105,6 +2185,10 @@ msgstr "[Éntér: néxt màtch · Shîft+Éntér: prévîôûs · Ésc: clôsé~
 msgid "Esc lets go of this"
 msgstr "[Ésc léts gô ôf thîs~~~~~~~~]"
 
+#: web/app/components/AddFontDialog.vue
+msgid "Every document on this server can use it. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. Needs the server administrator’s sign-in."
+msgstr "[Évéry dôcûmént ôn thîs sérvér càn ûsé ît. Ônly thîs sérvér’s péôplé récéîvé ît; îts fîlé névér léàvés wîth à dôwnlôàd ôr àn éxpôrt, ànd à PDF càrrîés ônly thé léttérs ît ûsés. Nééds thé sérvér àdmînîstràtôr’s sîgn-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Every function and feature, to look up"
 msgstr "[Évéry fûnctîôn ànd féàtûré, tô lôôk ûp~~~~~~~~~~~~~~~]"
@@ -2128,6 +2212,10 @@ msgstr "[Évérybôdy àgrééd: nôw àt {label}.~~~~~~~~~~~~~]"
 #: web/app/components/RedactionDialog.vue
 msgid "Everybody sees that you redacted something, how much and when, never what it held. How long each piece was stays visible."
 msgstr "[Évérybôdy séés thàt yôû rédàctéd sôméthîng, hôw mûch ànd whén, névér whàt ît héld. Hôw lông éàch pîécé wàs stàys vîsîblé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/MoveFontDialog.vue
+msgid "Everyone using {server} will find it under Server settings ▸ Fonts. Only this server’s people receive it; its file never leaves with a download or an export, and a PDF carries only the letters it uses. This document stops keeping it."
+msgstr "[Évéryôné ûsîng {server} wîll fînd ît ûndér Sérvér séttîngs ▸ Fônts. Ônly thîs sérvér’s péôplé récéîvé ît; îts fîlé névér léàvés wîth à dôwnlôàd ôr àn éxpôrt, ànd à PDF càrrîés ônly thé léttérs ît ûsés. Thîs dôcûmént stôps kéépîng ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ImageImportDialog.vue
 msgid "Everyone who can open this document sees it."
@@ -2209,7 +2297,7 @@ msgstr "[F6 / Shîft + F6~~~~~~]"
 msgid "Families"
 msgstr "[Fàmîlîés~~~]"
 
-#: web/app/components/AdminFonts.vue
+#: web/app/components/AdminFonts.vue web/app/components/FontsDialog.vue
 msgid "Family"
 msgstr "[Fàmîly~~]"
 
@@ -2413,6 +2501,26 @@ msgstr "[Fônts~~]"
 msgid "Fonts added. Documents laid out from now on use them, and so do LaTeX formulas."
 msgstr "[Fônts àddéd. Dôcûménts làîd ôût frôm nôw ôn ûsé thém, ànd sô dô LàTéX fôrmûlàs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "Fonts in this document"
+msgstr "[Fônts în thîs dôcûmént~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Fonts on {server}…"
+msgstr "[Fônts ôn {server}…~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "Fonts this server lacks are always kept."
+msgstr "[Fônts thîs sérvér làcks àré àlwàys képt.~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "Fonts this server lacks are always kept: {fonts} ({size}, sealed with the document)."
+msgstr "[Fônts thîs sérvér làcks àré àlwàys képt: {fonts} ({size}, séàléd wîth thé dôcûmént).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/FontNotice.vue
+msgid "Fonts…"
+msgstr "[Fônts…~~]"
+
 #: web/app/components/NamesDialog.vue
 msgid "For"
 msgstr "[Fôr~]"
@@ -2500,10 +2608,6 @@ msgstr "[Gàp…~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Generate…"
 msgstr "[Généràté…~~~~]"
-
-#: web/app/components/FontReportBanner.vue
-msgid "Get"
-msgstr "[Gét~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Get back in"
@@ -2913,6 +3017,10 @@ msgstr "[În thé flôw: thé tàblé tàkés îts ôwn plàcé àftér îts pà
 msgid "In the server's log where it started, or in admin/setup-code in its state folder. A restart of the server makes a new code."
 msgstr "[În thé sérvér's lôg whéré ît stàrtéd, ôr în àdmîn/sétûp-côdé în îts stàté fôldér. À réstàrt ôf thé sérvér màkés à néw côdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "In this document"
+msgstr "[În thîs dôcûmént~~~~~~]"
+
 #: web/app/components/PaletteDialog.vue
 msgid "In this document now:"
 msgstr "[În thîs dôcûmént nôw:~~~~~~~~]"
@@ -3025,6 +3133,10 @@ msgstr "[Înstàllàtîôn~~~~~]"
 msgid "Iris"
 msgstr "[Îrîs~~]"
 
+#: web/app/lib/add-font.ts
+msgid "It can still be added to the server."
+msgstr "[Ît càn stîll bé àddéd tô thé sérvér.~~~~~~~~~~~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "It fills nothing yet."
 msgstr "[Ît fîlls nôthîng yét.~~~~~~~~]"
@@ -3041,7 +3153,7 @@ msgstr "[Ît shôws {code}: {detail}~~~~~~~~~~]"
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr "[Ît stôps by îtsélf tén mînûtés àftér îts làst wîndôw hàs clôséd. Ôr énd îts pythôn prôcéss (Systém Mônîtôr). Thén stàrt àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/StyleSpec.vue
+#: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr "[Îtàlîc~~]"
 
@@ -3056,6 +3168,14 @@ msgstr "[Îts céll wàs wrîttén ôvér, sô ît shôws nôthîng. Délété �
 #: web/app/lib/export-losses.ts
 msgid "Its code is “{code}”."
 msgstr "[Îts côdé îs “{code}”.~~~~~~~~]"
+
+#: web/app/lib/add-font.ts
+msgid "Its licence allows preview and print only, so neither this document nor the server can use it. {family} stays as it is."
+msgstr "[Îts lîcéncé àllôws prévîéw ànd prînt ônly, sô néîthér thîs dôcûmént nôr thé sérvér càn ûsé ît. {family} stàys às ît îs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/add-font.ts
+msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
+msgstr "[Îts màkér fôrbîds pûttîng ît întô dôcûménts, sô néîthér thîs dôcûmént nôr thé sérvér càn ûsé ît. {family} stàys às ît îs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Joins texts, numbers and TRUE/FALSE into one text (one value each: CONCAT takes ranges)."
@@ -3109,6 +3229,10 @@ msgstr "[Kéép thîs sérvér lôcàl fôr nôw~~~~~~~~~~~~]"
 msgid "Keep {what} in the redaction"
 msgstr "[Kéép {what} în thé rédàctîôn~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "Kept"
+msgstr "[Képt~~]"
+
 #: web/app/components/SearchPanel.vue
 msgid "Kept as"
 msgstr "[Képt às~~~]"
@@ -3136,6 +3260,10 @@ msgstr "[LàTéX~~]"
 #: web/app/components/SlideWorkspace.vue web/app/lib/object-style-host.ts
 msgid "Label"
 msgstr "[Làbél~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Laid out with"
+msgstr "[Làîd ôût wîth~~~~~]"
 
 #: web/app/components/PrintPreview.vue
 msgid "Landscape"
@@ -3241,6 +3369,10 @@ msgstr "[Lévéls~~]"
 msgid "Levels level {level} shows"
 msgstr "[Lévéls lévél {level} shôws~~~~~~~~~~]"
 
+#: web/app/components/MoveFontDialog.vue
+msgid "Licence, in words (the administrator can change it later)"
+msgstr "[Lîcéncé, în wôrds (thé àdmînîstràtôr càn chàngé ît làtér)~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AddFontsDialog.vue
 msgid "Licence, in your words"
 msgstr "[Lîcéncé, în yôûr wôrds~~~~~~~~~]"
@@ -3304,6 +3436,10 @@ msgstr "[Lôôk àt thé dôcûmént às ît wàs, stép by stép (thé môûsé
 #: web/app/components/SearchPanel.vue
 msgid "Look in"
 msgstr "[Lôôk în~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Looking at the fonts…"
+msgstr "[Lôôkîng àt thé fônts…~~~~~~~~]"
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "Looking up what deleting it does…"
@@ -3481,6 +3617,10 @@ msgstr "[Mîné ànd thé côlléctîôns àré képt în thîs brôwsér.~~~~~~
 msgid "Mine · opened before"
 msgstr "[Mîné · ôpénéd béfôré~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "Missing"
+msgstr "[Mîssîng~~~]"
+
 #: web/app/lib/palette.ts
 msgid "Mist"
 msgstr "[Mîst~~]"
@@ -3609,6 +3749,10 @@ msgstr "[Nàmé ôf thé néw schémé~~~~~~~~~]"
 msgid "Name of the style"
 msgstr "[Nàmé ôf thé stylé~~~~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Name of this server"
+msgstr "[Nàmé ôf thîs sérvér~~~~~~~~]"
+
 #: web/app/components/DocumentFrame.vue
 msgid "Name of this state (you can leave it empty)"
 msgstr "[Nàmé ôf thîs stàté (yôû càn léàvé ît émpty)~~~~~~~~~~~~~~~~~]"
@@ -3620,6 +3764,10 @@ msgstr "[Nàmé sômé célls wîth à héàdér rôw tô qûéry thém.~~~~~~~~
 #: web/app/components/NameDefinePopover.vue
 msgid "Name these cells"
 msgstr "[Nàmé thésé célls~~~~~~]"
+
+#: web/app/components/AdminShell.vue
+msgid "Name this server…"
+msgstr "[Nàmé thîs sérvér…~~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Name yourself as this server's administrator"
@@ -3777,6 +3925,10 @@ msgstr "[Nô shéll àccéss, nô nétwôrk, nô fîlés ôûtsîdé thé jôb �
 msgid "No style gives a heading level here."
 msgstr "[Nô stylé gîvés à héàdîng lévél héré.~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/styles.py
+msgid "No style sets the font “{family}”"
+msgstr "[Nô stylé séts thé fônt “{family}”~~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "No time planned"
 msgstr "[Nô tîmé plànnéd~~~~~~]"
@@ -3920,6 +4072,10 @@ msgstr "[Nôthîng îs réplàcéd.~~~~~~~~]"
 #: web/app/components/OpenDialog.vue
 msgid "Nothing opened yet from this browser."
 msgstr "[Nôthîng ôpénéd yét frôm thîs brôwsér.~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AddFontDialog.vue
+msgid "Nothing to add: no file passed the check."
+msgstr "[Nôthîng tô àdd: nô fîlé pàsséd thé chéck.~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing to do with the file: {why}"
@@ -4093,6 +4249,10 @@ msgstr "[Ôn thîs shéét àt~~~~~~]"
 msgid "On this slide"
 msgstr "[Ôn thîs slîdé~~~~~]"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "On {server}"
+msgstr "[Ôn {server}~~~~]"
+
 #: web/app/lib/search.ts
 msgid "One match"
 msgstr "[Ôné màtch~~~~]"
@@ -4189,6 +4349,10 @@ msgstr "[Ônly thé ôwnér càn chàngé thîs: {owner}.~~~~~~~~~~~~~~~~]"
 msgid "Only the {unnamed} waiting for a name"
 msgstr "[Ônly thé {unnamed} wàîtîng fôr à nàmé~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AddFontDialog.vue
+msgid "Only to this document"
+msgstr "[Ônly tô thîs dôcûmént~~~~~~~~]"
+
 #: web/app/components/RedactionDialog.vue
 msgid "Only what I pick: {what}"
 msgstr "[Ônly whàt Î pîck: {what}~~~~~~~~~~]"
@@ -4265,7 +4429,7 @@ msgstr "[ÔpénDôcûmént spréàdshéét (.ôds)~~~~~~~~~~~~]"
 msgid "OpenDocument text (.odt)"
 msgstr "[ÔpénDôcûmént téxt (.ôdt)~~~~~~~~~~]"
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/add-font.ts web/app/lib/admin-fonts.ts
 msgid "OpenType (CFF)"
 msgstr "[ÔpénTypé (CFF)~~~~~~]"
 
@@ -4312,6 +4476,10 @@ msgstr "[Ôthér àrgûménts àré hàndéd tô GTK.~~~~~~~~~~~~~~]"
 #: web/app/components/ShortcutsDialog.vue
 msgid "Other keys"
 msgstr "[Ôthér kéys~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "Other version"
+msgstr "[Ôthér vérsîôn~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Outcomes of This Cell…"
@@ -4421,7 +4589,7 @@ msgstr "[Pàrt ôf thé résûlt ôf thé qûéry în {cell}~~~~~~~~~~~~~~~~]"
 msgid "Parts of charts"
 msgstr "[Pàrts ôf chàrts~~~~~~]"
 
-#: web/app/components/AdminLogin.vue web/app/components/FirstAdminSetup.vue web/app/components/ImportDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/AdminLogin.vue web/app/components/AdminSignIn.vue web/app/components/FirstAdminSetup.vue web/app/components/ImportDialog.vue web/app/components/OpenDialog.vue
 msgid "Password"
 msgstr "[Pàsswôrd~~~]"
 
@@ -4957,6 +5125,10 @@ msgstr "[Référs tô~~~~]"
 msgid "Refers to {range}"
 msgstr "[Référs tô {range}~~~~~~~]"
 
+#: web/app/lib/add-font.ts
+msgid "Regular"
+msgstr "[Régûlàr~~~]"
+
 #: web/app/components/ProposalPopover.vue
 msgid "Reject"
 msgstr "[Réjéct~~]"
@@ -5093,7 +5265,7 @@ msgstr "[Rénàmé…~~~]"
 msgid "Renewing the keys…"
 msgstr "[Rénéwîng thé kéys…~~~~~~~]"
 
-#: web/app/components/AdminAi.vue web/app/lib/shortcuts.ts
+#: web/app/components/AdminAi.vue web/app/components/ReplaceFontDialog.vue web/app/lib/shortcuts.ts
 msgid "Replace"
 msgstr "[Réplàcé~~~]"
 
@@ -5116,6 +5288,10 @@ msgstr "[Réplàcé wîth~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Replace with…"
 msgstr "[Réplàcé wîth…~~~~~]"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Replace {font} with…"
+msgstr "[Réplàcé {font} wîth…~~~~~~~~]"
 
 #: web/app/components/SearchPanel.vue
 msgid "Replace {where}"
@@ -5152,6 +5328,14 @@ msgstr "[Réplàcés ôld téxt by néw téxt (àll ôf ît, ôr ônly thé n-th
 #: web/app/lib/admin-fonts.ts
 msgid "Replaces {family} {style} from {collection}, for every document on this server."
 msgstr "[Réplàcés {family} {style} frôm {collection}, fôr évéry dôcûmént ôn thîs sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Replace…"
+msgstr "[Réplàcé…~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Replace… would change {styles}; the rest follow."
+msgstr "[Réplàcé… wôûld chàngé {styles}; thé rést fôllôw.~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "Replay"
@@ -5457,6 +5641,10 @@ msgstr "[Séàrch héàdîngs, îtéms ànd nàméd thîngs~~~~~~~~~~~~~~~~]"
 msgid "Search help…"
 msgstr "[Séàrch hélp…~~~~~]"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "Search, or type a name that is not here"
+msgstr "[Séàrch, ôr typé à nàmé thàt îs nôt héré~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/SearchPanel.vue
 msgid "Searching…"
 msgstr "[Séàrchîng…~~~~]"
@@ -5745,10 +5933,6 @@ msgstr "[Shôw thé téxt às pàgés înstéàd ôf à flôwîng téxt~~~~~~~~~
 msgid "Shown now. Choose it again, or Esc, to see all documents."
 msgstr "[Shôwn nôw. Chôôsé ît àgàîn, ôr Ésc, tô séé àll dôcûménts.~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/admin-fonts.ts
-msgid "Shown on screen; print and PDF cannot use its outlines yet and use a stand-in."
-msgstr "[Shôwn ôn scréén; prînt ànd PDF cànnôt ûsé îts ôûtlînés yét ànd ûsé à stànd-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/ContentsDialog.vue web/app/components/NumberingDialog.vue
 msgid "Shows"
 msgstr "[Shôws~~]"
@@ -5764,6 +5948,10 @@ msgstr "[Sîgn în tô {label}~~~~~~~]"
 #: web/app/components/AdminShell.vue
 msgid "Sign out"
 msgstr "[Sîgn ôût~~~]"
+
+#: web/app/components/AdminSignIn.vue
+msgid "Signed in as {name} ✓"
+msgstr "[Sîgnéd în às {name} ✓~~~~~~~~]"
 
 #: web/app/components/AdminShell.vue
 msgid "Signed in as {signedInAs}"
@@ -5905,6 +6093,10 @@ msgstr "[Splît Céll~~~~]"
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr "[Splîts à téxt întô côlûmns àt thé côlûmn délîmîtérs ànd întô rôws àt thé rôw délîmîtérs (éàch mày bé sévéràl în à ràngé). îgnôré_émpty TRÛÉ drôps émpty pîécés, màtch_môdé 1 îgnôrés càsé; shôrtér rôws àré fîlléd wîth pàd_wîth (#N/À).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "Stand-in"
+msgstr "[Stànd-în~~~]"
+
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
 msgstr "[Stànd-îns {n}~~~~~]"
@@ -5940,6 +6132,10 @@ msgstr "[Stàrt ôvér~~~~]"
 #: clients/linux/src/claudia_shell_gtk/window.py
 msgid "Starting {app}…"
 msgstr "[Stàrtîng {app}…~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Status"
+msgstr "[Stàtûs~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "Step {at} of {total}"
@@ -6232,6 +6428,10 @@ msgstr "[Thàt cànnôt bé dôné în thîs tàblé.~~~~~~~~~~~~~~]"
 #: web/app/components/DocumentFrame.vue
 msgid "That cannot be pointed at yet."
 msgstr "[Thàt cànnôt bé pôîntéd àt yét.~~~~~~~~~~~~]"
+
+#: web/app/components/AdminSignIn.vue
+msgid "That did not work: {reason}. Nothing was added."
+msgstr "[Thàt dîd nôt wôrk: {reason}. Nôthîng wàs àddéd.~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "That document exists already — or the name or password is not acceptable. Try Open."
@@ -6561,6 +6761,10 @@ msgstr "[Thé fîlé wàs wrîttén ànéw, nôt chàngéd în plàcé~~~~~~~~~~
 msgid "The file will not be protected by a password."
 msgstr "[Thé fîlé wîll nôt bé prôtéctéd by à pàsswôrd.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AddFontDialog.vue
+msgid "The files, checked"
+msgstr "[Thé fîlés, chéckéd~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The first characters of the text (one unless a number is given)."
 msgstr "[Thé fîrst chàràctérs ôf thé téxt (ôné ûnléss à nûmbér îs gîvén).~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -6588,6 +6792,14 @@ msgstr "[Thé fônt hàs nô fàmîly nàmé.~~~~~~~~~~~]"
 #: web/app/components/AdminFonts.vue
 msgid "The fonts every document on this server is laid out, shown and printed with."
 msgstr "[Thé fônts évéry dôcûmént ôn thîs sérvér îs làîd ôût, shôwn ànd prîntéd wîth.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "The fonts the styles of this document ask for"
+msgstr "[Thé fônts thé stylés ôf thîs dôcûmént àsk fôr~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "The fonts the styles of this document ask for, and whether it looks as it was written"
+msgstr "[Thé fônts thé stylés ôf thîs dôcûmént àsk fôr, ànd whéthér ît lôôks às ît wàs wrîttén~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "The format cannot hold all of what these charts show or how they are turned."
@@ -7289,6 +7501,10 @@ msgstr "[Thé stylé “{name}” îs în ûsé ànd cànnôt bé tàkén bàck~
 msgid "The style “{name}” uses the colour role(s) {names}, which this palette has not"
 msgstr "[Thé stylé “{name}” ûsés thé côlôûr rôlé(s) {names}, whîch thîs pàlétté hàs nôt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "The styles that use {font}"
+msgstr "[Thé stylés thàt ûsé {font}~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The sum of a power series: each coefficient times x to a power that starts at n and grows by m."
 msgstr "[Thé sûm ôf à pôwér sérîés: éàch côéffîcîént tîmés x tô à pôwér thàt stàrts àt n ànd grôws by m.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7729,13 +7945,9 @@ msgstr "[Thîs dôcûmént hàs nô shéét yét.~~~~~~~~~~~~]"
 msgid "This document is on this server already, as “{id}”. It cannot be added a second time."
 msgstr "[Thîs dôcûmént îs ôn thîs sérvér àlréàdy, às “{id}”. Ît cànnôt bé àddéd à sécônd tîmé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/font-report.ts
-msgid "This document uses a font this server does not have: {list}. It is shown in a stand-in."
-msgstr "[Thîs dôcûmént ûsés à fônt thîs sérvér dôés nôt hàvé: {list}. Ît îs shôwn în à stànd-în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/font-report.ts
-msgid "This document uses fonts this server does not have: {list}. They are shown in stand-ins."
-msgstr "[Thîs dôcûmént ûsés fônts thîs sérvér dôés nôt hàvé: {list}. Théy àré shôwn în stànd-îns.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+#: web/app/lib/fonts-in-document.ts
+msgid "This document may break differently: {fonts}."
+msgstr "[Thîs dôcûmént mày bréàk dîfféréntly: {fonts}.~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/base-session.ts
 msgid "This document was deleted by its owner."
@@ -7785,6 +7997,10 @@ msgstr "[Thîs îs thé ônly wày bàck întô {doc} fôr sômébôdy whô hàs
 msgid "This is the style of what you selected"
 msgstr "[Thîs îs thé stylé ôf whàt yôû séléctéd~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/add-font.ts
+msgid "This line asks for {family}. To use {other} for it, choose Replace… instead; that changes the font of the styles that ask for {family}."
+msgstr "[Thîs lîné àsks fôr {family}. Tô ûsé {other} fôr ît, chôôsé Réplàcé… înstéàd; thàt chàngés thé fônt ôf thé stylés thàt àsk fôr {family}.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "This number must be greater than zero."
 msgstr "[Thîs nûmbér mûst bé gréàtér thàn zérô.~~~~~~~~~~~~~~~]"
@@ -7792,6 +8008,10 @@ msgstr "[Thîs nûmbér mûst bé gréàtér thàn zérô.~~~~~~~~~~~~~~~]"
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
 msgstr "[Thîs ôbjéct ônly~~~~~~]"
+
+#: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue
+msgid "This page cannot sign in to {server}: open its settings from its own address."
+msgstr "[Thîs pàgé cànnôt sîgn în tô {server}: ôpén îts séttîngs frôm îts ôwn àddréss.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
@@ -7869,6 +8089,10 @@ msgstr "[Thîs séctîôn~~~~~]"
 msgid "This server"
 msgstr "[Thîs sérvér~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "This server cannot say which fonts it has."
+msgstr "[Thîs sérvér cànnôt sày whîch fônts ît hàs.~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "This server does not keep the owner’s choice about Claude."
 msgstr "[Thîs sérvér dôés nôt kéép thé ôwnér’s chôîcé àbôût Clàûdé.~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7888,6 +8112,10 @@ msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn r
 #: web/app/components/AdminFonts.vue
 msgid "This server has no folder to add fonts to."
 msgstr "[Thîs sérvér hàs nô fôldér tô àdd fônts tô.~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/server-name.ts
+msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
+msgstr "[Thîs sérvér hàs nô nàmé yét. À dôcûmént’s hîstôry càlls ît “thîs sérvér” ûntîl àn àdmînîstràtôr nàmés ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AiConsentDialog.vue
 msgid "This server has no remote AI, so nothing in this document leaves it. An administrator can add Claude in the server settings. Then the owner can allow it here."
@@ -7925,6 +8153,10 @@ msgstr "[Thîs slîdé~~~~]"
 msgid "This style is called “{name}”. Give it a name that says what it is for?"
 msgstr "[Thîs stylé îs càlléd “{name}”. Gîvé ît à nàmé thàt sàys whàt ît îs fôr?~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminSignIn.vue
+msgid "This tab is not signed in to {server}’s settings."
+msgstr "[Thîs tàb îs nôt sîgnéd în tô {server}’s séttîngs.~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "This text box only"
 msgstr "[Thîs téxt bôx ônly~~~~~~~]"
@@ -7940,6 +8172,10 @@ msgstr "[Thîs wôrkbôôk hàs nô tàblé ôr qûéry résûlt yét: séléct 
 #: web/app/components/RedactionDialog.vue
 msgid "This would also blank work by {names}"
 msgstr "[Thîs wôûld àlsô blànk wôrk by {names}~~~~~~~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Tick this so the document looks the same on any server. A font that may only stay on this server is never kept."
+msgstr "[Tîck thîs sô thé dôcûmént lôôks thé sàmé ôn àny sérvér. À fônt thàt mày ônly stày ôn thîs sérvér îs névér képt.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PresentShow.vue
 msgid "Time"
@@ -8013,9 +8249,13 @@ msgstr "[Trîànglé~~~]"
 msgid "Triangular"
 msgstr "[Trîàngûlàr~~~~]"
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/add-font.ts web/app/lib/admin-fonts.ts
 msgid "TrueType"
 msgstr "[TrûéTypé~~~]"
+
+#: web/app/components/AddFontDialog.vue
+msgid "TrueType or OpenType files of {font}. Nothing changes before you press Add font."
+msgstr "[TrûéTypé ôr ÔpénTypé fîlés ôf {font}. Nôthîng chàngés béfôré yôû préss Àdd fônt.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SlideNotes.vue
 msgid "Try 2 for two minutes, 2:30 or 90s."
@@ -8121,6 +8361,10 @@ msgstr "[Ûsé ànôthér côdé~~~~~~]"
 msgid "Use https:// — plain http is only allowed for this computer."
 msgstr "[Ûsé https:// — plàîn http îs ônly àllôwéd fôr thîs cômpûtér.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/FontsDialog.vue
+msgid "Use this version"
+msgstr "[Ûsé thîs vérsîôn~~~~~~]"
+
 #: web/app/components/StyleColorPicker.vue
 msgid "Use {name} instead"
 msgstr "[Ûsé {name} înstéàd~~~~~~~]"
@@ -8128,6 +8372,10 @@ msgstr "[Ûsé {name} înstéàd~~~~~~~]"
 #: web/app/components/ResultNote.vue web/app/components/SqlEditor.vue
 msgid "Use {right}"
 msgstr "[Ûsé {right}~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "Used by"
+msgstr "[Ûséd by~~~]"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Used by {lists} lists and the styles {styles}. A change renumbers them for everybody, as one step in the history."
@@ -8320,6 +8568,10 @@ msgstr "[Whén Î àsk thé àî, în thîs dôcûmént:~~~~~~~~~~~~~~]"
 #: web/app/components/StyleSpec.vue
 msgid "Where a change goes"
 msgstr "[Whéré à chàngé gôés~~~~~~~~]"
+
+#: web/app/components/AddFontDialog.vue
+msgid "Where should it go?"
+msgstr "[Whéré shôûld ît gô?~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Where the straight line that fits the known y and x values best crosses the y axis (x = 0)."
@@ -8721,6 +8973,10 @@ msgstr "[à fîlé bécômés à néw dôcûmént: héllô nééds créàté~~~~
 msgid "a file is no longer held; choose it again"
 msgstr "[à fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
+msgid "a font file is no longer held; choose it again"
+msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a grid of random numbers (1 row, 1 column, from 0 to 1 and not whole numbers unless said otherwise). With whole TRUE the numbers are whole, from min to max."
 msgstr "[à grîd ôf ràndôm nûmbérs (1 rôw, 1 côlûmn, frôm 0 tô 1 ànd nôt whôlé nûmbérs ûnléss sàîd ôthérwîsé). Wîth whôlé TRÛÉ thé nûmbérs àré whôlé, frôm mîn tô màx.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9085,6 +9341,10 @@ msgstr "[ànîmàtîôns~~~~]"
 msgid "ann"
 msgstr "[ànn~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "another file here than the one it was written with"
+msgstr "[ànôthér fîlé héré thàn thé ôné ît wàs wrîttén wîth~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/ai-provider.ts
 msgid "answered by {name}"
 msgstr "[ànswéréd by {name}~~~~~~~]"
@@ -9144,6 +9404,10 @@ msgstr "[àûthôrshîp côlôûrs~~~~~~~]"
 #: web/app/lib/style-deletion.ts
 msgid "background"
 msgstr "[bàckgrôûnd~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "based on {style}"
+msgstr "[bàséd ôn {style}~~~~~~]"
 
 #: web/app/components/DocumentFrame.vue
 msgid "before the review"
@@ -9257,6 +9521,10 @@ msgstr "[chàt: {text}~~~~~]"
 msgid "chat_log: limit must be from 1 to {limit}"
 msgstr "[chàt_lôg: lîmît mûst bé frôm 1 tô {limit}~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
+msgid "choose a font file first"
+msgstr "[chôôsé à fônt fîlé fîrst~~~~~~~~~~]"
+
 #: web/app/components/SidePanel.vue
 msgid "close"
 msgstr "[clôsé~~]"
@@ -9328,6 +9596,10 @@ msgstr "[côntént ànd hîstôry~~~~~~~~]"
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "copy, cut and paste, also from and to other programs"
 msgstr "[côpy, cût ànd pàsté, àlsô frôm ànd tô ôthér prôgràms~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "could not be read"
+msgstr "[côûld nôt bé réàd~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "count is from 1 to {limit} columns"
@@ -9432,6 +9704,10 @@ msgstr "[dôûblé ûndérlînés~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "e raised to a power."
 msgstr "[é ràîséd tô à pôwér.~~~~~~~~]"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "e.g. Studio server"
+msgstr "[é.g. Stûdîô sérvér~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "each change is [row, column, text or null]"
@@ -9565,6 +9841,10 @@ msgstr "[fônt {hash}… îs nôt în thé sérvér's càtàlôgûé~~~~~~~~~~~~
 msgid "footnotes"
 msgstr "[fôôtnôtés~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "forbids being embedded"
+msgstr "[fôrbîds béîng émbéddéd~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "formatting"
 msgstr "[fôrmàttîng~~~~]"
@@ -9669,6 +9949,10 @@ msgstr "[îd mûst bé àn întégér ôr à shôrt strîng~~~~~~~~~~~~~~~~]"
 msgid "image"
 msgstr "[îmàgé~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "imported from {file}"
+msgstr "[împôrtéd frôm {file}~~~~~~~~]"
+
 #: web/app/components/ContentsDialog.vue
 msgid "in Page view, print and PDF"
 msgstr "[în Pàgé vîéw, prînt ànd PDF~~~~~~~~~~~]"
@@ -9749,9 +10033,25 @@ msgstr "[jûst nôw~~~]"
 msgid "keep and go down / keep and go right / cancel"
 msgstr "[kéép ànd gô dôwn / kéép ànd gô rîght / càncél~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AddFontDialog.vue
+msgid "kept inside it ({size}); it goes along when the document is downloaded"
+msgstr "[képt însîdé ît ({size}); ît gôés àlông whén thé dôcûmént îs dôwnlôàdéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "kept · other widths"
+msgstr "[képt · ôthér wîdths~~~~~~~~]"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "kept · same widths"
+msgstr "[képt · sàmé wîdths~~~~~~~]"
+
 #: web/app/components/SearchPanel.vue
 msgid "label"
 msgstr "[làbél~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "laid out with the fonts of {server}"
+msgstr "[làîd ôût wîth thé fônts ôf {server}~~~~~~~~~~~~~~]"
 
 #: web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "landscape"
@@ -9844,6 +10144,10 @@ msgstr "[lôw~]"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "max_documents must be a whole number of at least 1"
 msgstr "[màx_dôcûménts mûst bé à whôlé nûmbér ôf àt léàst 1~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "may only be shown and printed"
+msgstr "[mày ônly bé shôwn ànd prîntéd~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "may_go must be anywhere or this-server"
@@ -10129,6 +10433,10 @@ msgstr "[nôtés~~]"
 msgid "notes are at most {limit} characters"
 msgstr "[nôtés àré àt môst {limit} chàràctérs~~~~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "nothing here has its widths"
+msgstr "[nôthîng héré hàs îts wîdths~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "number formats"
 msgstr "[nûmbér fôrmàts~~~~~~]"
@@ -10276,6 +10584,10 @@ msgstr "[ôr drôp thém héré: TrûéTypé, ÔpénTypé, ôr à .zîp ôf thé
 #: web/app/lib/style-deletion.ts
 msgid "other settings"
 msgstr "[ôthér séttîngs~~~~~~]"
+
+#: web/app/components/ReplaceFontDialog.vue
+msgid "other widths"
+msgstr "[ôthér wîdths~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "outcome_table: combine must be \"all\" or \"pair\""
@@ -10525,6 +10837,10 @@ msgstr "[rôws: àt môst ôné rôw fîéld în thîs vérsîôn~~~~~~~~~~~~~~~
 msgid "ruby text"
 msgstr "[rûby téxt~~~~]"
 
+#: web/app/components/ReplaceFontDialog.vue
+msgid "same widths"
+msgstr "[sàmé wîdths~~~~]"
+
 #: web/app/lib/audit.ts
 msgid "saved a PDF"
 msgstr "[sàvéd à PDF~~~~]"
@@ -10581,6 +10897,10 @@ msgstr "[sét_célls: înpût mûst bé téxt ôf àt môst {limit} chàràctér
 msgid "set_restore_policy: policy must be one of {policies}"
 msgstr "[sét_réstôré_pôlîcy: pôlîcy mûst bé ôné ôf {policies}~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "sets {font}"
+msgstr "[séts {font}~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "several values for one input. The cell shows the first; everything that depends on the cell is calculated for each of them (see Tools > Alternatives). Typed as {value1, value2, ...}."
 msgstr "[sévéràl vàlûés fôr ôné înpût. Thé céll shôws thé fîrst; évérythîng thàt dépénds ôn thé céll îs càlcûlàtéd fôr éàch ôf thém (séé Tôôls > Àltérnàtîvés). Typéd às {vàlûé1, vàlûé2, ...}.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -10601,11 +10921,15 @@ msgstr "[shééts, céll ràngés, chàrts ànd ôbjécts~~~~~~~~~~~~~~~~]"
 msgid "show must be one of {shows}"
 msgstr "[shôw mûst bé ôné ôf {shows}~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "shown on screen; printed in a stand-in until Claudia can print this kind of font"
+msgstr "[shôwn ôn scréén; prîntéd în à stànd-în ûntîl Clàûdîà càn prînt thîs kînd ôf fônt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "shrink to fit"
 msgstr "[shrînk tô fît~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/admin_api.py
+#: packages/claudia-server/src/claudia_server/admin_api.py packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "sign in as an administrator first"
 msgstr "[sîgn în às àn àdmînîstràtôr fîrst~~~~~~~~~~~~~]"
 
@@ -10849,6 +11173,10 @@ msgstr "[thé dîsk îs bûsy, try àgàîn în à mômént~~~~~~~~~~~~~~~~]"
 msgid "the document has changed where this preview acts since it was made"
 msgstr "[thé dôcûmént hàs chàngéd whéré thîs prévîéw àcts sîncé ît wàs màdé~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "the document keeps {size} of fonts already"
+msgstr "[thé dôcûmént kééps {size} ôf fônts àlréàdy~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PrintPreview.vue
 msgid "the document's own"
 msgstr "[thé dôcûmént's ôwn~~~~~~~]"
@@ -10865,6 +11193,10 @@ msgstr "[thé énd ôf thé céll~~~~~~~~]"
 msgid "the end of the text"
 msgstr "[thé énd ôf thé téxt~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "the file carried only the letters it used, not the whole font"
+msgstr "[thé fîlé càrrîéd ônly thé léttérs ît ûséd, nôt thé whôlé fônt~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "the file is larger than {mb} MB"
 msgstr "[thé fîlé îs làrgér thàn {mb} MB~~~~~~~~~~~~]"
@@ -10872,6 +11204,10 @@ msgstr "[thé fîlé îs làrgér thàn {mb} MB~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the file is no longer here: choose it again"
 msgstr "[thé fîlé îs nô lôngér héré: chôôsé ît àgàîn~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the file kept in this document"
+msgstr "[thé fîlé képt în thîs dôcûmént~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the first message must be hello with params"
@@ -10928,6 +11264,10 @@ msgstr "[thé màrgîns léàvé léss thàn 10 mm fôr thé côntént~~~~~~~~~~
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
 msgstr "[thé méàn ôf thé vàlûés~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the name must be one line of at most {limit} characters"
+msgstr "[thé nàmé mûst bé ôné lîné ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "the new style would look just like “{name}”"
@@ -11008,6 +11348,14 @@ msgstr "[thé rôw nûmbér ôf thé référéncé, ôr ôf thîs céll.~~~~~~~~
 #: web/app/lib/names.ts
 msgid "the rows without the header"
 msgstr "[thé rôws wîthôût thé héàdér~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the same file, from the server"
+msgstr "[thé sàmé fîlé, frôm thé sérvér~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "the same file, from the server; it may only stay on this server"
+msgstr "[thé sàmé fîlé, frôm thé sérvér; ît mày ônly stày ôn thîs sérvér~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/printing.py
 msgid "the scale is between {min_percent} % and {max_percent} %"
@@ -11221,9 +11569,13 @@ msgstr "[thîs dôcûmént hàs nô nàmé “{source}” tô dràw à chàrt fr
 msgid "this document has no palette"
 msgstr "[thîs dôcûmént hàs nô pàlétté~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py packages/claudia-server/src/claudia_server/style_targets.py packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no styles"
 msgstr "[thîs dôcûmént hàs nô stylés~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
+msgid "this document has no such font file"
+msgstr "[thîs dôcûmént hàs nô sûch fônt fîlé~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/tables.py
 msgid "this document has no table {id!r}"
@@ -11301,9 +11653,17 @@ msgstr "[thîs sérvér àlréàdy hàs àn àdmînîstràtôr; sîgn în tô à
 msgid "this server cannot keep the owner's consent, so Claude is not allowed"
 msgstr "[thîs sérvér cànnôt kéép thé ôwnér's cônsént, sô Clàûdé îs nôt àllôwéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
+msgid "this server cannot say which fonts it has"
+msgstr "[thîs sérvér cànnôt sày whîch fônts ît hàs~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not change roles"
 msgstr "[thîs sérvér dôés nôt chàngé rôlés~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "this server does not have it"
+msgstr "[thîs sérvér dôés nôt hàvé ît~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/suite.py
 msgid "this server does not host {app}"
@@ -11365,6 +11725,10 @@ msgstr "[thîs sérvér hôlds {limit} dôcûménts, thé môst ît mày hôld~~
 msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "[thîs sérvér kééps îts dôcûménts în mémôry ànd cànnôt tàké în à fîlé~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
+msgid "this server takes no fonts from a document"
+msgstr "[thîs sérvér tàkés nô fônts frôm à dôcûmént~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "this server's document model has no ai yet"
 msgstr "[thîs sérvér's dôcûmént môdél hàs nô àî yét~~~~~~~~~~~~~~~~~]"
@@ -11392,6 +11756,10 @@ msgstr "[tôbî~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "today's date as a day number (the time of day is left out)."
 msgstr "[tôdày's dàté às à dày nûmbér (thé tîmé ôf dày îs léft ôût).~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "too large to keep"
+msgstr "[tôô làrgé tô kéép~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "too many files are waiting to be opened; try again in a few minutes"
@@ -11877,9 +12245,29 @@ msgstr "[{first} ôr {next}~~~~~~~]"
 msgid "{first}, then {next}"
 msgstr "[{first}, thén {next}~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is another version"
+msgstr "[{font} îs ànôthér vérsîôn~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is drawn in {stand_in}, which has the same widths, so the lines break the same"
+msgstr "[{font} îs dràwn în {stand_in}, whîch hàs thé sàmé wîdths, sô thé lînés bréàk thé sàmé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font} is missing"
+msgstr "[{font} îs mîssîng~~~~~~~]"
+
 #: web/app/lib/admin-fonts.ts
 msgid "{font} is not used: the file forbids embedding (fsType {fsType}), so no PDF could carry it."
 msgstr "[{font} îs nôt ûséd: thé fîlé fôrbîds émbéddîng (fsTypé {fsType}), sô nô PDF côûld càrry ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: same widths, same breaks"
+msgstr "[{font}: sàmé wîdths, sàmé bréàks~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: widths differ"
+msgstr "[{font}: wîdths dîffér~~~~~~~~]"
 
 #: web/app/components/PaletteDialog.vue
 msgid "{foreground} on {background}"
@@ -12005,6 +12393,10 @@ msgstr "[{line}'s héîght, în pîxéls~~~~~~~~~~]"
 msgid "{line}'s width, in pixels"
 msgstr "[{line}'s wîdth, în pîxéls~~~~~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{list} may break differently"
+msgstr "[{list} mày bréàk dîfféréntly~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "{method} cannot be asked for a preview"
 msgstr "[{method} cànnôt bé àskéd fôr à prévîéw~~~~~~~~~~~~~~~]"
@@ -12053,9 +12445,9 @@ msgstr "[{method}: {why}~~~~~~]"
 msgid "{names} ({count})"
 msgstr "[{names} ({count})~~~~~~~]"
 
-#: web/app/lib/font-report.ts
-msgid "{names} and {n} more"
-msgstr "[{names} ànd {n} môré~~~~~~~~]"
+#: web/app/lib/fonts-in-document.ts
+msgid "{names}, + {n}"
+msgstr "[{names}, + {n}~~~~~~]"
 
 #: web/app/lib/redaction.ts
 msgid "{names}: I redacted some of your work in the history of this document."
@@ -12145,6 +12537,10 @@ msgstr "[{name}: {role}~~~~~~]"
 msgid "{n} / {total}"
 msgstr "[{n} / {total}~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{n} MB"
+msgstr "[{n} MB~~]"
+
 #: web/app/components/FollowPill.vue
 msgid "{n} calculation"
 msgstr "[{n} càlcûlàtîôn~~~~~~]"
@@ -12213,6 +12609,10 @@ msgstr "[{n} ôf {count}~~~~~~]"
 msgid "{n} of {total}"
 msgstr "[{n} ôf {total}~~~~~~]"
 
+#: web/app/lib/fonts-in-document.ts
+msgid "{n} of {total} fonts are not as written: {said}."
+msgstr "[{n} ôf {total} fônts àré nôt às wrîttén: {said}.~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "{n} of {total} slides"
 msgstr "[{n} ôf {total} slîdés~~~~~~~~]"
@@ -12244,6 +12644,10 @@ msgstr "[{n} sàmplés~~~~]"
 #: web/app/components/OutcomePopover.vue
 msgid "{n} samples were drawn, there are too many combinations to run all."
 msgstr "[{n} sàmplés wéré dràwn, théré àré tôô màny cômbînàtîôns tô rûn àll.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/FontsDialog.vue
+msgid "{n} styles."
+msgstr "[{n} stylés.~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "{n} things to point at. Use the arrow keys, then Enter."
@@ -12321,9 +12725,29 @@ msgstr "[{revision} îs nôt pàrt ôf thé dôcûmént's cûrrént lîné; rél
 msgid "{row}, {column}"
 msgstr "[{row}, {column}~~~~~~]"
 
+#: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue
+msgid "{server} did not take this sign-in; sign in again. Nothing was added."
+msgstr "[{server} dîd nôt tàké thîs sîgn-în; sîgn în àgàîn. Nôthîng wàs àddéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/print/sheet.ts
 msgid "{sheets} and {slides}"
 msgstr "[{sheets} ànd {slides}~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{shown}; not kept: {why}"
+msgstr "[{shown}; nôt képt: {why}~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{styles} ({font}, another version)"
+msgstr "[{styles} ({font}, ànôthér vérsîôn)~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{styles} ({font}, missing)"
+msgstr "[{styles} ({font}, mîssîng)~~~~~~~~~~]"
+
+#: web/app/lib/add-font.ts
+msgid "{styles} not chosen"
+msgstr "[{styles} nôt chôsén~~~~~~~~]"
 
 #: web/app/lib/cell-styles.ts
 msgid "{style} — {place}"
@@ -12513,9 +12937,37 @@ msgstr "[— à tàblé: {structured}, {sql}~~~~~~~~~~~~]"
 msgid "— other sheets can have a name of their own"
 msgstr "[— ôthér shééts càn hàvé à nàmé ôf théîr ôwn~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
+msgid "“{family}” cannot be kept in the document; check the files again"
+msgstr "[“{family}” cànnôt bé képt în thé dôcûmént; chéck thé fîlés àgàîn~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/styles.py
+msgid "“{family}” cannot be replaced by “{by}”"
+msgstr "[“{family}” cànnôt bé réplàcéd by “{by}”~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
+msgid "“{family}” is not kept in this document"
+msgstr "[“{family}” îs nôt képt în thîs dôcûmént~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
+msgid "“{family}” is not missing here; Add font… is for a font that is not here"
+msgstr "[“{family}” îs nôt mîssîng héré; Àdd fônt… îs fôr à fônt thàt îs nôt héré~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
+msgid "“{family}” is not on this server"
+msgstr "[“{family}” îs nôt ôn thîs sérvér~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
+msgid "“{family}” is not shown in another version"
+msgstr "[“{family}” îs nôt shôwn în ànôthér vérsîôn~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/pivot.py
 msgid "“{field}” is in two places: a field is in rows, columns or filters, not in more"
 msgstr "[“{field}” îs în twô plàcés: à fîéld îs în rôws, côlûmns ôr fîltérs, nôt în môré~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/adding.py
+msgid "“{file}” cannot be added; check it again"
+msgstr "[“{file}” cànnôt bé àddéd; chéck ît àgàîn~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/styles.py
 msgid "“{name}” and “{other}” are styles of different kinds: a style can only be taken over by one of the same kind"
@@ -12644,3 +13096,11 @@ msgstr "[▷ gô héré~~~~]"
 #: web/app/components/SidePanel.vue
 msgid "◆ saved: {label}"
 msgstr "[◆ sàvéd: {label}~~~~~~]"
+
+#: web/app/lib/add-font.ts
+msgid "✓ may be kept"
+msgstr "[✓ mày bé képt~~~~~]"
+
+#: web/app/lib/add-font.ts
+msgid "✗ is {other}, not {family}"
+msgstr "[✗ îs {other}, nôt {family}~~~~~~~~~~]"

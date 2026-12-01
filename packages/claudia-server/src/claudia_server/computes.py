@@ -139,7 +139,7 @@ from claudia_creates import ShapeLibrary
 
 from .computes_search import add_search_methods
 from .containers import add_container_methods
-from .font_report import add_font_report_method
+from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg, translate
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_with_original, office_export
@@ -205,7 +205,7 @@ add_style_methods(computes_methods, targets=(OBJECTS, _CellTargets()))
 add_name_methods(computes_methods)
 add_replay_methods(computes_methods)
 add_what_if_methods(computes_methods)
-add_font_report_method(computes_methods)
+add_fonts_in_document_methods(computes_methods)
 
 
 def _workbook(ctx: Context) -> WorkbookModel:

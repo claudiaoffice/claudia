@@ -44,6 +44,8 @@ Fonts
 .. autoclass:: claudia_fonts.Axis
    :members:
 .. autofunction:: claudia_fonts.read_font
+.. autofunction:: claudia_fonts.read_font_data
+.. autofunction:: claudia_fonts.embedding_rights
 
 The catalogue
 -------------

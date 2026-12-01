@@ -23,6 +23,7 @@ from claudia_core import (
     Context,
     DocumentModel,
     Field,
+    FontPins,
     FontRequirement,
     Generated,
     Label,
@@ -512,6 +513,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             "paragraphs": [b.to_data() for b in self.paragraphs],
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             "page": self.page.to_data(),
             "language": self.language,
             "lists": self.lists.to_data(),
@@ -547,6 +549,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         model.paragraph_names = dict(state.get("names", {}))  # schema 10 and earlier: no paragraph had a name
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
         model._last = dict(state.get("last", model._last))
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # with the objects in: the clients learn the labels with the document
         return model
 

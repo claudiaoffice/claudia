@@ -452,6 +452,27 @@ reaches a browser is always literal.
 .. autofunction:: claudia_core.plan_delete_style
 .. autofunction:: claudia_core.assign_changes_look
 .. autofunction:: claudia_core.held_look
+.. autoclass:: claudia_core.FontUse
+.. autofunction:: claudia_core.plan_replace_font
+
+Fonts in the document
+---------------------
+
+Which font files a document was written with, and the fonts it keeps itself (E3.13, D1042, D1043). The step that first
+asks for a family pins it, inside that same step; a kept font's bytes are in the document file, beside the history.
+
+.. autodata:: claudia_core.MAX_KEPT_FONT_BYTES
+.. autodata:: claudia_core.MAX_KEPT_FONTS_BYTES
+.. autoclass:: claudia_core.PinnedFile
+.. autoclass:: claudia_core.FontPin
+.. autoclass:: claudia_core.FontPins
+.. autoclass:: claudia_core.FontPinsChanged
+.. autoclass:: claudia_core.FontPinner
+.. autoclass:: claudia_core.PinFonts
+.. autoclass:: claudia_core.KeepFont
+.. autoclass:: claudia_core.KeepServerFonts
+.. autoclass:: claudia_core.WithFontPins
+.. autofunction:: claudia_core.pins_wanted
 
 Facets, kinds and slots
 -----------------------

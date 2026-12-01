@@ -20,7 +20,10 @@ claude.ai project context.
 piece of work touches; the epic file lists its stories.
 
 **A story's file.** The front matter is dotpm's; the body is the story, then `**Acceptance:**`, `**Notes:**` and
-`**Status evidence:**` paragraphs, then `Parent: [[…]]`.
+`**Status evidence:**` paragraphs, then `Parent: [[…]]`. A story the owner closes without a test that must not break
+(coding standards §2) says so in its body, before `Parent:`, in a line of its own: `**Must not break:** none — <reason>`
+(an em dash, an en dash or a plain hyphen; the reason is required; `tests/test_must_not_break.py` checks it). The body
+is the story's description in Taiga, so the line is kept by a pull and a push alike.
 
 | Front-matter field | Meaning |
 |---|---|

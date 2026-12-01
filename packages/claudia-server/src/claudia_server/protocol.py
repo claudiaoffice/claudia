@@ -74,6 +74,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
+from .office_export import original_may_go
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -107,7 +108,7 @@ ERROR_CODES = {
     "command_error": "the request was understood but rejected (bad index, unknown sheet...); nothing changed",
     "forbidden": "the account may not do this (read-only role)",
     "unauthorized": "missing or wrong credentials",
-    "not_found": "no such document",
+    "not_found": "no such document (for `font_file`: no such font file for this document)",
     "unavailable": "a server limit was reached (too many connections to the document)",
     "sealed": "the document is stored but nobody who holds all its keys has opened it since the server started; "
     "a viewer has to wait (and may try again) until an owner or editor has",
@@ -340,6 +341,11 @@ class Context:
     answering: Callable[[], dict | None] = field(default=lambda: None)
     # Whether this server has a remote AI provider the owners could allow (E7.11).
     offers_claude: Callable[[], bool] = field(default=lambda: False)
+    # The server's fonts and the fonts this document keeps, as a ``document_fonts.DocumentFonts`` (D1042), or ``None``.
+    document_fonts: Callable[[], Any] = field(default=lambda: None)
+    # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
+    # (D1057), or ``None`` for a server without its settings.
+    server_fonts: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:
@@ -1349,9 +1355,10 @@ def _export_claudia(ctx, include_history):
     """File ▸ Export… ▸ Claudia, unencrypted (D1270): one zip anybody can read, with the document's content as
     `content.json` and, if an owner asks for it with `include_history`, the history (hidden side lines included) and
     the chat as `history.jsonl` and `chat.jsonl`: the chat she may read, not the private messages between other people
-    (SEC-24, D2008). No keys, no password hashes, no people. It is recorded in the
-    document (D1271) as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data
-    (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
+    (SEC-24, D2008). No keys, no password hashes, no people. It carries the fonts the document keeps that a style asks
+    for, and with the history those its checkpoints asked for (D1044, D1050). It is recorded in the document (D1271)
+    as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data (base64), parts}`;
+    `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
     if ctx.account.is_ai:
         raise RequestError("forbidden", msg("the ai does not export the document"))
     if include_history and ctx.account.role != "owner":
@@ -1366,6 +1373,11 @@ def _export_claudia(ctx, include_history):
 
         history = history_payloads(ctx.document.log)
         chat = chat_payloads(ctx.reader.chat(ctx.document.chat))  # what she may read of it (SEC-24, D2008)
+    fonts = ctx.document_fonts()
+    carried: list[bytes] = []
+    if fonts is not None:
+        hashes = fonts.to_carry_with_history(ctx.document) if include_history else fonts.to_carry(ctx.document)
+        carried = fonts.files_of(hashes)
     data = write_export(
         model.app,
         model.state_schema,
@@ -1374,6 +1386,7 @@ def _export_claudia(ctx, include_history):
         exported_at=_now_text(),
         history=history,
         chat=chat,
+        fonts=carried,
     )
     return {
         "format": "claudia-unencrypted",
@@ -1478,11 +1491,17 @@ def _download_claudia(ctx, password):
     live document. You confirm it is really you with your own current password: it is also what finds your slot.
     Returns `{format: "claudia", filename, content_type, data (base64), parts}` with `parts` naming what the file
     holds (`content`, and for an owner or an editor `history` and `chat`); `unauthorized` if the password is wrong;
-    `unavailable` on a server that keeps no Claudia files."""
+    `unavailable` on a server that keeps no Claudia files. The file carries the fonts the document keeps that a style
+    asks for, and with the history those its checkpoints asked for; the others are left out (D1044)."""
     if not isinstance(ctx.directory, SealedCopyDirectory):
         raise RequestError("unavailable", msg("this server does not keep documents as files you can download"))
+    fonts = ctx.document_fonts()
+    carried = None
+    if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
+        viewer = ctx.account.role == "viewer"
+        carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
     try:
-        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password)
+        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
     except ValueError as error:
         raise RequestError("command_error", message_of(error)) from error
     if data is None:

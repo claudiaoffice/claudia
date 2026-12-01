@@ -8,17 +8,24 @@ The mark names the story whose risk the test covers, in the form of the place th
 
 A story that was done before the rule stands in ``NOT_MARKED_YET``. The list only shrinks: a story that gets its mark is
 taken off it, and a story that is done from now on comes with its mark.
+
+The owner may close a story without such a test on purpose. The story's body then says so, with the reason, in a line
+of its own: ``**Must not break:** none — <reason>`` (an em dash, an en dash or a plain hyphen). The body is the story's
+description in Taiga too, so the exemption is seen and kept on both sides. A story is exempt or marked, never both, and
+an exemption without a reason does not count.
 """
 
 import ast
 import re
 from pathlib import Path
 
-from test_backlog import STORY_ID, tasks, unquoted
+from test_backlog import STORY_ID, TASKS, front_matter, unquoted
 
 ROOT = Path(__file__).resolve().parent.parent
 GHERKIN_TAG = re.compile(r"@must-not-break:(E\d+(?:\.\d+)?)\b")
 VITEST_TITLE = re.compile(r"\[must not break: (E\d+(?:\.\d+)?)\]")
+EXEMPTION = re.compile(r"^\*\*Must not break:\*\* none\b(.*)$", re.M)
+REASON = re.compile(r"\s*[—–-]\s*(\S.*)")
 
 #: Done before the rule of 2026-11-25 (and the eight of PROC-74); the owner says which test covers each one's key risk.
 NOT_MARKED_YET = frozenset(
@@ -110,13 +117,38 @@ def marks() -> list[tuple[str, str]]:
     return found
 
 
+def story_files() -> dict[str, Path]:
+    """The backlog's story files by their E-number."""
+    found = {}
+    for path in sorted(TASKS.glob("*.md")):
+        number = STORY_ID.match(unquoted(front_matter(path).get("title", "")))
+        if number:
+            found[number.group(0)] = path
+    return found
+
+
 def stories() -> dict[str, str]:
     """The backlog's stories by their E-number, with their status."""
+    return {story: unquoted(front_matter(path).get("status", "")) for story, path in story_files().items()}
+
+
+def exemption(body: str) -> str | None:
+    """The reason a story's body gives for closing it without a test that must not break: ``None`` where the body
+    claims no exemption, ``""`` where it claims one without a reason."""
+    claim = EXEMPTION.search(body)
+    if not claim:
+        return None
+    reason = REASON.fullmatch(claim.group(1).rstrip())
+    return reason.group(1) if reason else ""
+
+
+def exemptions() -> dict[str, str]:
+    """The stories whose body claims an exemption, with its reason (``""`` where it has none)."""
     found = {}
-    for fields in tasks().values():
-        number = STORY_ID.match(unquoted(fields.get("title", "")))
-        if number:
-            found[number.group(0)] = unquoted(fields.get("status", ""))
+    for story, path in story_files().items():
+        reason = exemption(path.read_text(encoding="utf-8").split("\n---\n", 1)[1])
+        if reason is not None:
+            found[story] = reason
     return found
 
 
@@ -128,12 +160,38 @@ def test_every_mark_names_a_story_of_the_backlog():
 def test_every_story_that_is_done_has_a_test_that_must_not_break():
     marked = {story for story, _ in marks()}
     done = {story for story, status in stories().items() if status == "done"}
-    assert sorted(done - marked - NOT_MARKED_YET) == [], "mark the test of each story's key risk (coding standards §2)"
+    exempt = {story for story, reason in exemptions().items() if reason}
+    assert sorted(done - marked - NOT_MARKED_YET - exempt) == [], (
+        "mark the test of each story's key risk, or exempt the story with its reason (coding standards §2)"
+    )
+
+
+def test_an_exemption_gives_its_reason():
+    assert sorted(story for story, reason in exemptions().items() if not reason) == [], (
+        "write the reason after the dash: **Must not break:** none — <reason>"
+    )
+
+
+def test_a_story_is_exempt_or_marked_not_both():
+    marked = {story for story, _ in marks()}
+    assert sorted(set(exemptions()) & marked) == [], (
+        "a story with a marked test is not exempt: drop its **Must not break:** none line, or the mark"
+    )
 
 
 def test_the_list_of_stories_not_marked_yet_only_shrinks():
     marked = {story for story, _ in marks()}
     assert sorted(NOT_MARKED_YET & marked) == [], "these have their mark now: take them off NOT_MARKED_YET"
+
+
+def test_the_exemption_line_is_read():
+    assert exemption("Story.\n\n**Must not break:** none — a spike, nothing ships\n") == "a spike, nothing ships"
+    assert exemption("**Must not break:** none – closed on purpose") == "closed on purpose"
+    assert exemption("**Must not break:** none - typed with a plain hyphen") == "typed with a plain hyphen"
+    assert exemption("**Must not break:** none") == ""
+    assert exemption("**Must not break:** none — ") == ""
+    assert exemption("**Acceptance:** none — of this") is None
+    assert exemption("Story without the line.") is None
 
 
 def test_the_three_forms_are_found(tmp_path):

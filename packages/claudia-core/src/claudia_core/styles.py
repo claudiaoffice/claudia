@@ -24,7 +24,7 @@ from .css import INITIAL_CSS, resolve_css, validate_css
 from .css import _split_families as split_families
 from .errors import N_, Refusal
 from .facets import check_kind
-from .stand_ins import GENERIC_ALIASES
+from .stand_ins import GENERIC_ALIASES, css_name
 
 if TYPE_CHECKING:
     from .context import Context
@@ -150,6 +150,21 @@ class StyleDef:
         )
 
 
+@dataclass(frozen=True)
+class FontUse:
+    """A style that resolves to a font: ``sets`` when the style names it itself, else it inherits it."""
+
+    style: str
+    sets: bool
+
+
+def _first_family(css: Mapping[str, str]) -> str:
+    """The font a ``font-family`` asks for: its first family, unquoted, or ``""`` for none or a generic family."""
+    first = split_families(css.get("font-family", ""))[:1]
+    name = first[0].strip("'\"").strip() if first else ""
+    return "" if name.lower() in GENERIC_ALIASES else name
+
+
 def _clean_name(name: str) -> str:
     text = " ".join(name.split()) if "\n" not in name and "\r" not in name else ""
     if not text or len(text) > _MAX_NAME or not text.isprintable():
@@ -180,13 +195,23 @@ class StyleBook:
     def font_families(self) -> tuple[str, ...]:
         """The fonts the styles ask for by name, each once, sorted: the first family of every ``font-family`` that is
         not a generic one. Later families of a list are fall-backs, not requirements (E1.9, D1306)."""
-        found: dict[str, str] = {}
+        return tuple(sorted(self.font_usage(), key=str.casefold))
+
+    def font_usage(self) -> dict[str, tuple[FontUse, ...]]:
+        """Every style that resolves to each font the styles ask for (E3.13, Fonts… ▸ Used by): the styles that set it
+        and those that only inherit it, hidden ones too, in the book's order. A font is named as the first style that
+        sets it writes it, and found whatever its letters' case. Only a paragraph style can hold a font (D312), so in a
+        workbook or a presentation these are the styles of cells, text boxes and shapes."""
+        names: dict[str, str] = {}
         for style in self._styles.values():
-            first = split_families(style.css.get("font-family", ""))[:1]
-            name = first[0].strip("'\"").strip() if first else ""
-            if name and name.lower() not in GENERIC_ALIASES:
-                found.setdefault(name.casefold(), name)
-        return tuple(sorted(found.values(), key=str.casefold))
+            if name := _first_family(style.css):
+                names.setdefault(name.casefold(), name)
+        found: dict[str, list[FontUse]] = {}
+        for style in self._styles.values():
+            name = _first_family(self.computed(style.id))
+            if name:
+                found.setdefault(names[name.casefold()], []).append(FontUse(style.id, "font-family" in style.css))
+        return {name: tuple(uses) for name, uses in found.items()}
 
     def __len__(self) -> int:
         return len(self._styles)
@@ -1101,3 +1126,26 @@ def _restyler(restyle: object) -> Callable[[str, str], list[Command]]:
     if not callable(restyle):
         raise TypeError("The app cannot move what has the style to another style")
     return restyle
+
+
+def plan_replace_font(book: StyleBook, family: str, by: str) -> Batch:
+    """Format ▸ Style ▸ Fonts… ▸ Replace… (E3.13, D1052): every style that sets ``family`` asks for ``by`` instead, as
+    one step that is undone as one. Only the first family of a style's list changes (the later ones stay its
+    fall-backs), and only in the styles that set it: those based on them follow without a change of their own. ``by``
+    may be a font that is not here (it is then missing); the document asks for it from now on, and exports name it."""
+    wanted = family.strip().casefold()
+    name = by.strip().strip("'\"").strip()
+    setters = [
+        use.style for found, uses in book.font_usage().items() if found.casefold() == wanted for use in uses if use.sets
+    ]
+    if not setters:
+        raise Refusal("No style sets the font “{family}”", family=family)
+    if not name or name.casefold() == wanted:
+        raise Refusal("“{family}” cannot be replaced by “{by}”", family=family, by=by)
+    steps = []
+    for style_id in setters:
+        families = split_families(book.get(style_id).css["font-family"])
+        value = ", ".join([css_name(name), *families[1:]])
+        steps.append(ChangeStyle(style_id, {"font-family": validate_css({"font-family": value})["font-family"]}))
+    count = f"{len(steps)} style" if len(steps) == 1 else f"{len(steps)} styles"
+    return Batch(tuple(steps), f"{_first_family(book.get(setters[0]).css)} replaced by {name} in {count}")

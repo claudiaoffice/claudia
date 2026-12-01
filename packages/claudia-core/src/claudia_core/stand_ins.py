@@ -97,14 +97,26 @@ def css_family(name: str) -> str:
     plain = name.strip().strip("'\"").strip()
     low = plain.casefold()
     generic = "serif" if low in SERIF_FONTS else "monospace" if low in MONOSPACE_FONTS else "sans-serif"
-    named = plain if _IDENTIFIER.fullmatch(plain) else f"'{plain}'"
-    return f"{named}, {generic}"
+    return f"{css_name(plain)}, {generic}"
+
+
+def css_name(name: str) -> str:
+    """A font's name as one family of a CSS ``font-family``: as it is when CSS takes it so, else quoted."""
+    plain = name.strip().strip("'\"").strip()
+    return plain if _IDENTIFIER.fullmatch(plain) else f"'{plain}'"
 
 
 def generic_font(name: str) -> str | None:
     """The font a generic family name (any case) is shown with; ``None`` for a name that is not one."""
     family = GENERIC_ALIASES.get(name.strip().casefold())
     return GENERIC_FONTS[family] if family else None
+
+
+def fall_backs(css_family: str) -> tuple[str, ...]:
+    """The fonts a CSS ``font-family`` list falls back to after its first family, in order: each family unquoted, a
+    generic one as the font it is shown with."""
+    names = (part.strip().strip("'\"").strip() for part in css_family.split(",")[1:])
+    return tuple(generic_font(name) or name for name in names if name)
 
 
 def file_font(css_family: str) -> str | None:

@@ -215,6 +215,9 @@
  "odf_date": {
   "function": "(moment: 'str') -> 'str'"
  },
+ "odf_fonts": {
+  "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+ },
  "odf_properties": {
   "function": "(element: 'etree._Element', graphics: 'Mapping[str, etree._Element]') -> 'dict[str, str]'"
  },
@@ -289,6 +292,9 @@
  },
  "user_defined": {
   "function": "(meta_xml: 'bytes') -> 'dict[str, str]'"
+ },
+ "with_odf_fonts": {
+  "function": "(data: 'bytes', fonts: 'Iterable[EmbeddedFont]') -> 'bytes'"
  },
  "xml_safe": {
   "function": "(text: 'str') -> 'str'"
