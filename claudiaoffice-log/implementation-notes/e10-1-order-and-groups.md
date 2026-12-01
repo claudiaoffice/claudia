@@ -389,3 +389,9 @@ the text's objects from the front, and the status line says where.
   selected. The menu entries wrap round, as D1740 says.
 - The status line shows the place of one selected object only, not of several.
 
+### What could not be run
+
+Run: the whole gate except `npm audit` (the `tar` advisory of 2026-12-01, proposed SEC-34, also on `main`); in Chromium
+the stepping scenarios of `stack-order.feature` and the proposed one of `objects-in-order.feature`, and the whole `@core`
+suite after merging `main` (251 passed, 23 expected failures, 105 skipped, none failed); a look at the status line of
+composes. Not run: Firefox, the desktop clients (the Windows menu's key names are unit-tested), the documentation build.
