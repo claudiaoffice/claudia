@@ -148,6 +148,9 @@ Feature: I choose several objects, put them together as a group and take the gro
     When I turn "Group 1" back to 0°
     Then "Head" and "Body" lie exactly where they lay before, "Body" at 10°
 
+  # The next four scenarios wait for a chart (or a table) on a slide of creates, which E10.1 does not bring: they stay out
+  # of E10.1 (owner, 2026-12-01) and unbound until a story puts charts on slides. The rule itself is built and tested
+  # in the core (`can_turn_object`, `stiff_kind`).
   @core
   Scenario: A group with a chart does not turn
     Given a chart "Sales" and "Head" are a group "Group 1"
