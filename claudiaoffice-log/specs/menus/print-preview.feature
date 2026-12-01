@@ -37,6 +37,15 @@ Feature: In the print preview I can only print, and what I see does not change u
     When I choose File ▸ Print…
     Then the pages go to print
 
+  @extended @app:composes
+  Scenario: Escape closes an open menu first, and the preview only after (UX-105)
+    Given I am the owner of a text
+    And I have opened the print preview
+    When I open the Insert menu and press Escape
+    Then no menu is open and the preview is still open
+    When I press Escape again
+    Then the preview is closed
+
   # -- keys and other ways in -----------------------------------------------------------------------------
   @core @firefox @app:creates
   Scenario: The key of an entry that is gone does nothing, and says why
