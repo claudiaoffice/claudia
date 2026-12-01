@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (104)
+### Open (105)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -60,6 +60,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
 | UX-103 | P2 | UX / print, all apps | In the print preview the menus still offer every action, also those that change the document ("Insert text box"), and choosing one runs it | **new, open** (read; size 2) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (reported; not yet reproduced; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -249,6 +250,44 @@ what works (no BITV divergence expected); the page setup of the preview stays al
 step for everybody, because it belongs to printing, not to the content. Proposed priority P2, size 2.
 
 ## Process and code
+
+### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · open
+**Reported** by the owner 2026-12-01 (not yet reproduced or read in code; to be measured first). **Seen:** when a
+container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
+put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
+**Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
+write") and settled for tables only by D1330 (arrow keys lead out of a table) and D1331 (an empty paragraph is made
+after a table when the caret is asked to go there: down arrow, a click below, Ctrl+End). Nothing says the other kinds
+of object were looked at; `invariants/objects-in-composes.feature` still has the table as its only row ("the pilot has
+the table only"), which is why this got through (reason: **spec gap**).
+
+**Expected** (the owner's request, 2026-12-01). For **every kind of object** a composes text can hold (text box, shape,
+image, chart, container, table, object group, table of contents, and any kind added later): (1) when the object is the
+last thing in the text, the caret can be taken past it by the keyboard (arrow keys, End, Ctrl+End) and by a click in
+the space below it; (2) there the person can **write on in the same paragraph**, or press **Enter to start a new
+paragraph**; (3) a text is **not required to end with an empty paragraph**: none is kept for its own sake, and none is
+added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
+caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
+
+**Open points to decide** (proposed defaults, the owner vetoes): (a) *Same paragraph* means the words that follow an
+object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
+very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
+character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
+so the object stays where it is and the new paragraph comes after it. Proposed: yes, for every kind. (c) If a person
+goes to the end, types nothing and moves away again, the made paragraph stays like any other empty paragraph (D1331).
+Proposed: unchanged. (d) Backspace at the start of the paragraph after an object does not join it above the object
+(D1330 for tables). Proposed: the same for every kind.
+
+**Acceptance** (to write first, `@core @firefox`, in `specs/invariants/objects-in-composes.feature`): a Rule "An object
+at the end of the text: I can still go on writing after it" with an `Examples` table of every kind; scenarios: down
+arrow / Ctrl+End / a click below puts the caret after the object; typing there continues in the same paragraph; Enter
+there makes a new paragraph with one history entry ("New paragraph"), and undo removes it with the object where it was;
+a text that ends with the object has no empty paragraph after it until the caret is asked to go there, also after a
+reload and after an export and import round trip; the keyboard alone reaches it (BITV 2.1.1). Red first for the
+container, then for each other kind; the kinds that already pass stay as a guard. **Related:** D1330, D1331,
+`composes/tables.feature` (B5), UX-91 (Firefox: the down arrow into a table fails; the end-of-text rule is tagged
+`@firefox`, so expect the same caret-rectangle trap in `onEdgeLine`, `TextEditor.vue`), D1023 and D1351 (where an
+object hangs).
 
 ### CODE-03 · README is out of date · P3 · open
 Not re-checked in this round.
