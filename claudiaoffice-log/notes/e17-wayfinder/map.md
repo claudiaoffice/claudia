@@ -35,6 +35,7 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [Who sees the glosses?](issues/07-who-sees-the-marks.md): glosses are never stored and only she sees them; each reader's on/off is kept per person per document like AI mode, all off at first; no document-wide setting
 - [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Readers (Lektor) that leave Glosses (Randglosse) with Alternatives, private to the person; prose reader instead of style checker; View ▸ Writing ▸ …
 
 - [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
@@ -60,3 +61,5 @@ epic as a whole.
 - Grammar checking beyond style rules.
 - Translation.
 - Hyphenation: already E9.27.
+- The vault: a person's own data across documents and servers (habits, preferences, the documents she opened). Its own
+  effort; readers keep their on/off per person per document until then (see Who sees the glosses?).
