@@ -147,7 +147,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 | UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
-| UX-109 | P3 | UX / composes | A click elsewhere while the paragraph after a table or a table of contents is still being made: when the server answers, the caret jumps into the new paragraph | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
+| UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -1202,5 +1202,7 @@ typing at an object's place in the *middle* of words does (today: the same, the 
 **Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
 new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
 jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
-`add_paragraph_after`). The same path serves a table. **Acceptance:** a scenario: a click elsewhere while the paragraph
-is being made keeps the caret where the click put it, and the paragraph is still made once.
+`add_paragraph_after`). The same path serves a table. **Also seen** in Firefox on CI (2026-12-01, `main` at
+`a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
+before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
+caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
