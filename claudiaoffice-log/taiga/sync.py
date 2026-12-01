@@ -232,6 +232,13 @@ class Run:
 
     # ------------------------------------------------------------------ the commands
 
+    def moved_on_board(self, kind: str, x: dict, entry: dict | None) -> bool:
+        """A drag on Taiga's kanban board changes a story's status without moving its ``modified_date``, so a story
+        whose status (from the listing) differs from the last sync counts as changed too."""
+        if kind == "userstories" and entry is not None and x.get("status") in self.t.us_status:
+            return fingerprint(bl.fields_of(self.t.story_view(x))["status"]) != entry["h"].get("status")
+        return False
+
     def pull(self) -> None:
         items = self.state["items"]
         kinds = ([("epics", "epic"), ("userstories", "us")] if self.want("backlog") else []) + \
@@ -239,7 +246,8 @@ class Run:
         for kind, tag in kinds:
             listing = self.t.listing(kind)
             seen = set()
-            changed = [x for x in listing if items.get(f"{tag}:{x['id']}", {}).get("modified") != x["modified_date"]]
+            changed = [x for x in listing if items.get(f"{tag}:{x['id']}", {}).get("modified") != x["modified_date"]
+                       or self.moved_on_board(kind, x, items.get(f"{tag}:{x['id']}"))]
             print(f"{kind}: {len(listing)} in Taiga, {len(changed)} changed since the last sync", flush=True)
             for x in sorted(changed, key=lambda x: x["ref"]):
                 key = f"{tag}:{x['id']}"
