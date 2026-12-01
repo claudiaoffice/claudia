@@ -1,7 +1,7 @@
 # Dictionary and thesaurus sources
 
 Type: research
-Status: open
+Status: claimed
 Blocked by:
 Map: [E17 Writing tools](../map.md)
 

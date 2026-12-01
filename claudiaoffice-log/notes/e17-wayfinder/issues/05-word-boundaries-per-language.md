@@ -1,7 +1,7 @@
 # Word boundaries per language
 
 Type: research
-Status: open
+Status: claimed
 Blocked by:
 Map: [E17 Writing tools](../map.md)
 

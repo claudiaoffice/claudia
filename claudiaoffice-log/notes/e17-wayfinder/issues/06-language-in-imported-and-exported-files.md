@@ -1,7 +1,7 @@
 # Language in imported and exported files
 
 Type: research
-Status: open
+Status: claimed
 Blocked by:
 Map: [E17 Writing tools](../map.md)
 

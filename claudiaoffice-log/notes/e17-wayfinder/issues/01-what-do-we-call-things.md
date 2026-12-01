@@ -1,7 +1,7 @@
 # What do we call things?
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by:
 Map: [E17 Writing tools](../map.md)
 
