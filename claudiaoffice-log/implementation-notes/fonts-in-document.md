@@ -473,3 +473,16 @@ ran without GTK), and an E2E of the server's name as the pages' label (no scenar
 **Could not be run here.** Firefox; the desktop clients' windows (no display). Server settings ▸ Fonts was not seen
 with a CFF file: the `admin-fonts` script's sample has none, and the script itself fails before its last shots (a
 second `[role=status]`, the naming notice of D1060, makes its locator ambiguous; reported as a bug).
+
+## Merge of `main` (PERF-02, 2026-12-01)
+
+- **Ids.** `main` logged CODE-140 and CODE-141 (PERF-02's review) and UX-104 (the caret after an object), so this
+  branch's CODE-140 (`npm audit`) is now **CODE-142**. The `admin-fonts` locator bug reported above was proposed as
+  UX-104, which `main` had taken meanwhile; it was fixed at once and not logged (the next free id would be UX-106).
+- **`hub.py`.** Both kept: `main`'s journal queue (the gate's held frames, `write_with` and `on_failure` when a document
+  is hosted) and the font wiring of `HostedDocument` (`kept_fonts`, `keep_fonts`, `server_fonts`). The two do not
+  touch: kept fonts are written into the document file under its write lock, not into the journal, and the pinning
+  step that names them goes through the journal queue like any other step, so its answer waits for the sync (D2010).
+- **`admin-fonts` script.** The status it reads is the fonts page's own (`.fonts-page [role=status]`), no longer the
+  first status on the screen, which is the shell's naming notice (D1060). The product's roles are unchanged. Passed;
+  shots 1–5 seen, the last one the remove confirmation.
