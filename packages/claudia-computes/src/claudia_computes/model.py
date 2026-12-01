@@ -27,6 +27,7 @@ from claudia_core import (
     Command,
     CommandRegistry,
     DocumentModel,
+    FontPins,
     FontRequirement,
     ObjectBody,
     ObjectModel,
@@ -537,6 +538,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             "sheet_ids_used": sorted(self.sheet_ids_used),
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "names": self.names.to_data(),
@@ -579,6 +581,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             model.print_page = PageSetup.from_data(state["print_page"])
         model.sheet_print = {key: SheetPrintSetup.from_data(item) for key, item in state.get("sheet_print", {}).items()}
         model.language = state.get("language")
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.calculate_loaded()
         return model
 

@@ -20,12 +20,16 @@ Adding is check first, then add, and nothing on the server changes before the se
 
 Every answer but the check and the upload is the whole page (``GET /api/admin/fonts``), so the page never works out a
 change itself. ``format`` rises when a field changes meaning or goes away.
+
+A document's window adds to the server too (E3.13 slice k, D1057): :class:`ServerFonts` is the same check-and-add for
+Add font… ▸ Add to <server> and Add to server…, for the holder of an administrator's sign-in only.
 """
 
 import asyncio
 import secrets
+import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated
 
@@ -45,6 +49,7 @@ from claudia_fonts import (
 from claudia_fonts import rename_collection as rename_in_record
 from claudia_fonts.adding import MAX_BYTES, MAX_FILES
 
+from .admin_sessions import AdminSessions
 from .fonts import FontService, Origin
 from .i18n import message_of, msg
 from .uploads import file_name, read_body
@@ -56,8 +61,56 @@ HOLD_SECONDS = 30 * 60
 SHIPPED_ID = "shipped"
 SHIPPED_NAME = "Shipped with Claudia"
 JsonBody = Annotated[dict, Body()]
-#: One change of a catalogue at a time (a server has one).
-_CHANGING = asyncio.Lock()
+#: One change of a catalogue at a time (a server has one), from the settings or from a document.
+_CHANGING = threading.Lock()
+
+
+def _change(service: FontService, change: Callable[[], object]) -> None:
+    """Make one change of the server's fonts, while no other is made, and read the catalogue again."""
+    with _CHANGING:
+        change()
+        service.reload()
+
+
+class ServerFonts:
+    """Adding fonts to this server from a document (D1057): only for the holder of an administrator's sign-in (D153),
+    whose token the window sends; a name in a document is never an administrator (D151). The fonts go in as a
+    collection of their own, for this server's people only (*This server*, D1041), through the same check and add as
+    Server settings ▸ Fonts."""
+
+    def __init__(self, sessions: AdminSessions, service: FontService, name: Callable[[], str | None]) -> None:
+        self._sessions = sessions
+        self._service = service
+        self._name = name
+
+    def name(self) -> str:
+        """The server as a document's history names it: its own name, or "this server" while it has none (D1060;
+        never a name made from an account, D151). History lines are English, like every other step's."""
+        return self._name() or "this server"
+
+    def administrator(self, token: str) -> str | None:
+        """The administrator ``token`` signs in, ``None`` if it signs in nobody."""
+        return self._sessions.resolve(token)
+
+    def add(self, files: Sequence[tuple[str, bytes]], *, family: str, licence: str, admin: str) -> None:
+        """Add ``files`` (name, bytes) as the collection ``family``, for this server only, with ``licence`` in words.
+        :class:`~claudia_fonts.AddRefused` when none of them can be added, or the server has no folder to add to."""
+        root = self._service.added_root
+        if root is None:
+            raise AddRefused("this server has no folder to add fonts to")
+        _change(
+            self._service,
+            lambda: add_collection(
+                root,
+                files,
+                self._service.catalogue,
+                name=family,
+                licence=licence,
+                redistributable=False,
+                added_by=admin,
+                added=utc_now()[:10],
+            ),
+        )
 
 
 @dataclass
@@ -302,7 +355,8 @@ def _adding_routes(
 
     @router.post("/fonts/collections", status_code=201)
     async def add(admin: Signedin, body: JsonBody):
-        if service.added_root is None:
+        root = service.added_root
+        if root is None:
             raise HTTPException(409, msg("this server has no folder to add fonts to"))
         may_go = body.get("may_go")
         if may_go not in ("anywhere", "this-server"):
@@ -312,23 +366,24 @@ def _adding_routes(
             raise HTTPException(400, msg("a collection needs a name and a licence"))
         tokens = body.get("files")
         files = uploads.files(admin, tokens)
-        async with _CHANGING:
-            try:
-                await asyncio.to_thread(
-                    add_collection,
-                    service.added_root,
-                    files,
-                    service.catalogue,
-                    name=name,
-                    licence=licence,
-                    redistributable=may_go == "anywhere",
-                    added_by=admin,
-                    added=utc_now()[:10],
-                )
-            except AddRefused as exc:
-                raise HTTPException(400, message_of(exc)) from exc
-            uploads.drop(admin, tokens)
-            await asyncio.to_thread(service.reload)
+
+        def added() -> None:
+            add_collection(
+                root,
+                files,
+                service.catalogue,
+                name=name,
+                licence=licence,
+                redistributable=may_go == "anywhere",
+                added_by=admin,
+                added=utc_now()[:10],
+            )
+
+        try:
+            await asyncio.to_thread(_change, service, added)
+        except AddRefused as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        uploads.drop(admin, tokens)
         return page()
 
 
@@ -352,20 +407,17 @@ def _collection_routes(
         name = body.get("name")
         if not isinstance(name, str):
             raise HTTPException(400, msg("a collection needs a name"))
-        async with _CHANGING:
-            collection = editable(card)
-            try:
-                await asyncio.to_thread(rename_in_record, collection.folder, name)
-            except AddRefused as exc:
-                raise HTTPException(400, message_of(exc)) from exc
-            await asyncio.to_thread(service.reload)
+        try:
+            await asyncio.to_thread(_change, service, lambda: rename_in_record(editable(card).folder, name))
+        except AddRefused as exc:
+            raise HTTPException(400, message_of(exc)) from exc
         return page()
 
     @router.delete("/fonts/collections/{card}")
     async def remove(card: str, admin: Signedin):
-        async with _CHANGING:
-            collection = editable(card)
+        def removed() -> None:
             assert service.added_root is not None  # an added collection has a root
-            await asyncio.to_thread(remove_collection, service.added_root, collection.folder)
-            await asyncio.to_thread(service.reload)
+            remove_collection(service.added_root, editable(card).folder)
+
+        await asyncio.to_thread(_change, service, removed)
         return page()

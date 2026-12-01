@@ -1,4 +1,4 @@
-"""Tiny fonts for tests: real TrueType files built on the spot, so that no binary fixture is committed.
+"""Tiny fonts for tests: real TrueType (or CFF) files built on the spot, so that no binary fixture is committed.
 
 Not part of the public API (like ``claudia_core.testing``); other packages' tests may use it.
 """
@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables.DefaultTable import DefaultTable
 
@@ -17,13 +18,24 @@ FS_SELECTION_REGULAR = 0x40
 MAC_STYLE_ITALIC = 0x02
 
 
+def _draw(pen, points: list[tuple[int, int]]) -> None:
+    if points:
+        pen.moveTo(points[0])
+        for point in points[1:]:
+            pen.lineTo(point)
+        pen.closePath()
+
+
 def _glyph(points: list[tuple[int, int]]):
     pen = TTGlyphPen(None)
-    pen.moveTo(points[0])
-    for point in points[1:]:
-        pen.lineTo(point)
-    pen.closePath()
+    _draw(pen, points)
     return pen.glyph()
+
+
+def _charstring(points: list[tuple[int, int]], width: int):
+    pen = T2CharStringPen(width, None)
+    _draw(pen, points)
+    return pen.getCharString()
 
 
 def make_font(
@@ -39,6 +51,7 @@ def make_font(
     version: str = "1.0",
     axes: tuple[tuple[str, float, float, float], ...] = (),
     licence: str = "",
+    cff: bool = False,
 ) -> Path:
     """Write a small valid TrueType font with one letter (``A``) and return its path.
 
@@ -47,12 +60,18 @@ def make_font(
     and 17) and the legacy family (ID 1) is ``"<family> <style>"``, as fonts with many weights do. Different
     ``version`` strings make different bytes. ``axes`` (tag, minimum, default, maximum) adds an ``fvar`` table, which
     makes the font look variable to a reader (it has no variation data). ``licence`` is the licence description of the
-    name table (ID 13), which a font may carry."""
+    name table (ID 13), which a font may carry. With ``cff`` the letters are CFF (PostScript) outlines, as in many
+    ``.otf`` files, instead of TrueType ones."""
     target = Path(path)
-    builder = FontBuilder(UNITS, isTTF=True)
+    builder = FontBuilder(UNITS, isTTF=not cff)
     builder.setupGlyphOrder([".notdef", "A"])
     builder.setupCharacterMap({65: "A"})
-    builder.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "A": _glyph([(0, 0), (0, 700), (500, 700)])})
+    letter = [(0, 0), (0, 700), (500, 700)]
+    if cff:
+        strings = {".notdef": _charstring([], 500), "A": _charstring(letter, 600)}
+        builder.setupCFF(family.replace(" ", ""), {"FullName": f"{family} {style}"}, strings, {})
+    else:
+        builder.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "A": _glyph(letter)})
     builder.setupHorizontalMetrics({".notdef": (500, 0), "A": (600, 0)})
     builder.setupHorizontalHeader(ascent=800, descent=-200)
     names = {"familyName": family, "styleName": style, "version": f"Version {version}"}

@@ -1009,6 +1009,20 @@
                 "label": "All Styles\u2026",
                 "role": null,
                 "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>f"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "format.fonts",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Fonts\u2026",
+                "role": null,
+                "start": false
               }
             ],
             "label": "Style"

@@ -689,7 +689,9 @@
    "settle": "(self, ctx: 'Context') -> 'None'",
    "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'"
   },
-  "properties": []
+  "properties": [
+   "font_pins"
+  ]
  },
  "DocumentStore": {
   "class": [
@@ -814,6 +816,56 @@
   },
   "properties": []
  },
+ "FontPin": {
+  "class": [
+   "object"
+  ],
+  "init": "(family: 'str', files: 'tuple[PinnedFile, ...]', kept: 'bool' = False, problem: 'str' = '') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'FontPin'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "hashes"
+  ]
+ },
+ "FontPinner": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "kept_pins_for": "(self, families: 'tuple[str, ...]') -> 'tuple[FontPin, ...]'",
+   "pins_for": "(self, families: 'tuple[str, ...]') -> 'tuple[FontPin, ...]'"
+  },
+  "properties": []
+ },
+ "FontPins": {
+  "class": [
+   "object"
+  ],
+  "init": "(pins: 'Iterable[FontPin]' = (), *, keep_server: 'bool' = False)",
+  "methods": {
+   "from_data": "(items: 'Iterable[dict]') -> 'FontPins'",
+   "from_state": "(state: 'Mapping[str, Any]') -> 'FontPins'",
+   "get": "(self, family: 'str') -> 'FontPin | None'",
+   "remove": "(self, family: 'str') -> 'None'",
+   "set": "(self, pin: 'FontPin') -> 'None'",
+   "state": "(self) -> 'dict'",
+   "to_data": "(self) -> 'list[dict]'"
+  },
+  "properties": []
+ },
+ "FontPinsChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "(pins: 'tuple[dict, ...]') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "FontRequirement": {
   "class": [
    "object"
@@ -822,6 +874,14 @@
   "methods": {
    "to_data": "(self) -> 'dict'"
   },
+  "properties": []
+ },
+ "FontUse": {
+  "class": [
+   "object"
+  ],
+  "init": "(style: 'str', sets: 'bool') -> None",
+  "methods": {},
   "properties": []
  },
  "ForgetAsset": {
@@ -1069,6 +1129,36 @@
  "KINDS": {
   "value": "{'paragraph': (Facet(name='text', properties=('font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'color', 'letter-spacing', 'word-spacing')), Facet(name='paragraph', properties=('text-align', 'line-height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'hyphens')), Facet(name='box', properties=('background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'vertical-align', 'white-space'))), 'box': (Facet(name='box', properties=('background-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border-top', 'border-right', 'border-bottom', 'border-left', 'vertical-align', 'white-space')),), 'outline': (Facet(name='outline', properties=('fill', 'stroke', 'stroke-width')),)}"
  },
+ "KeepFont": {
+  "class": [
+   "Command"
+  ],
+  "init": "(pin: 'FontPin') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'KeepFont'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "KeepServerFonts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(on: 'bool') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'KeepServerFonts'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "KernelError": {
   "class": [
    "Exception"
@@ -1202,6 +1292,12 @@
   "value": "9"
  },
  "MAX_IMAGE_BYTES": {
+  "value": "8388608"
+ },
+ "MAX_KEPT_FONTS_BYTES": {
+  "value": "25165824"
+ },
+ "MAX_KEPT_FONT_BYTES": {
   "value": "8388608"
  },
  "MAX_LIST_LEVEL": {
@@ -1568,6 +1664,32 @@
   "properties": [
    "structure_version"
   ]
+ },
+ "PinFonts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(pins: 'tuple[FontPin, ...]', unpin: 'tuple[str, ...]' = ()) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'PinFonts'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "PinnedFile": {
+  "class": [
+   "object"
+  ],
+  "init": "(sha256: 'str', style: 'str', weight: 'int', italic: 'bool') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'PinnedFile'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
  },
  "Placed": {
   "class": [
@@ -2580,6 +2702,7 @@
    "computed": "(self, style_id: 'str') -> 'dict[str, str]'",
    "fallback": "(self, style_id: 'str') -> 'StyleDef | None'",
    "font_families": "(self) -> 'tuple[str, ...]'",
+   "font_usage": "(self) -> 'dict[str, tuple[FontUse, ...]]'",
    "from_data": "(items: 'Iterable[dict]') -> 'StyleBook'",
    "get": "(self, style_id: 'str') -> 'StyleDef'",
    "heading_level": "(self, style_id: 'str') -> 'int | None'",
@@ -2932,6 +3055,22 @@
   "methods": {},
   "properties": []
  },
+ "WithFontPins": {
+  "class": [
+   "Batch"
+  ],
+  "init": "(commands: 'tuple[Command, ...]', name: 'str | None' = None) -> None",
+  "methods": {
+   "redacted": "(self) -> 'Command'",
+   "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'"
+  },
+  "properties": [
+   "label",
+   "summary",
+   "undoable"
+  ]
+ },
  "asset_kind": {
   "function": "(name: 'str') -> 'AssetKind'"
  },
@@ -3094,11 +3233,17 @@
  "picture_body": {
   "function": "(object_id: 'str', asset: 'ImageAsset', size: 'tuple[int, int]', *, name: 'str' = '', description: 'str' = '', decorative: 'bool' = False, rotation: 'int' = 0) -> 'ObjectBody'"
  },
+ "pins_wanted": {
+  "function": "(model: 'DocumentModel', pinner: 'FontPinner') -> 'PinFonts | None'"
+ },
  "plain": {
   "function": "(text: 'str') -> 'str'"
  },
  "plan_delete_style": {
   "function": "(model: 'object', style_id: 'str', *, how: 'str' = 'assign', target: 'str | None' = None) -> 'Batch'"
+ },
+ "plan_replace_font": {
+  "function": "(book: 'StyleBook', family: 'str', by: 'str') -> 'Batch'"
  },
  "points_of": {
   "function": "(css: 'dict[str, str]', prop: 'str', pt_per_unit: 'float') -> 'float | None'"

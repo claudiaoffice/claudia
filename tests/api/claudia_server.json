@@ -220,7 +220,7 @@
   ]
  },
  "ERROR_CODES": {
-  "value": "{'bad_request': 'malformed message, unknown or missing parameter, wrong type, or over a limit', 'unknown_method': 'no such method', 'command_error': 'the request was understood but rejected (bad index, unknown sheet...); nothing changed', 'forbidden': 'the account may not do this (read-only role)', 'unauthorized': 'missing or wrong credentials', 'not_found': 'no such document', 'unavailable': 'a server limit was reached (too many connections to the document)', 'sealed': 'the document is stored but nobody who holds all its keys has opened it since the server started; a viewer has to wait (and may try again) until an owner or editor has', 'locked': 'somebody else is working on that part of the document right now; nothing changed', 'conflict': \"undo or redo would overwrite a colleague's later work; nothing changed\", 'stale': 'the request was made against a view of the document that is gone (it went back to a checkpoint or changed line); reload the document and try again; nothing changed', 'too_many_tries': 'a login came too soon after failed ones; the error carries `retry_after`, the whole seconds to wait. Nothing is locked: the same login is looked at when the wait is over', 'too_many': 'more of this than the server allows in a minute; nothing was done. Try again a little later', 'internal': 'a server error; the request may or may not have been applied, check the revision', 'busy': \"the server's disk has not caught up with the edits of this document; nothing was done. Try again in a moment\", 'not_saved': 'the server could not write the document to its disk: this edit and those after the last saved one did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again'}"
+  "value": "{'bad_request': 'malformed message, unknown or missing parameter, wrong type, or over a limit', 'unknown_method': 'no such method', 'command_error': 'the request was understood but rejected (bad index, unknown sheet...); nothing changed', 'forbidden': 'the account may not do this (read-only role)', 'unauthorized': 'missing or wrong credentials', 'not_found': 'no such document (for `font_file`: no such font file for this document)', 'unavailable': 'a server limit was reached (too many connections to the document)', 'sealed': 'the document is stored but nobody who holds all its keys has opened it since the server started; a viewer has to wait (and may try again) until an owner or editor has', 'locked': 'somebody else is working on that part of the document right now; nothing changed', 'conflict': \"undo or redo would overwrite a colleague's later work; nothing changed\", 'stale': 'the request was made against a view of the document that is gone (it went back to a checkpoint or changed line); reload the document and try again; nothing changed', 'too_many_tries': 'a login came too soon after failed ones; the error carries `retry_after`, the whole seconds to wait. Nothing is locked: the same login is looked at when the wait is over', 'too_many': 'more of this than the server allows in a minute; nothing was done. Try again a little later', 'internal': 'a server error; the request may or may not have been applied, check the revision', 'busy': \"the server's disk has not caught up with the edits of this document; nothing was done. Try again in a moment\", 'not_saved': 'the server could not write the document to its disk: this edit and those after the last saved one did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again'}"
  },
  "EVENTS": {
   "value": "{'command': \"a command was applied, by anyone: {revision, author, origin (do|undo|redo), time, label, summary}. State events of the app (the document's own, e.g. cells changed) come just before it\", 'history': 'your undo and redo state changed: {author, can_undo, can_redo, undo_label, redo_label}; sent to that author only', 'checkpoint': 'somebody saved a checkpoint: {number, label, author, marks}', 'chat': 'a chat message: {number, author, to, text, time, at}; only its sender and recipient get one that is not for everybody', 'ephemeral': 'something that is not stored: {kind: presence|preview|typing|person_left|owner_changed|document_deleted|..., sender, data}. person_left: {user}; owner_changed: {owner}; role_changed: {user, role}; person_removed: {user}; document_deleted: {}, and nothing else will ever be stored or delivered for this document \u2014 close and forget it', 'branch': 'the document moved to another line (a checkpoint was restored, or the way back was taken): {old, new, fork_point}. Everything you hold is stale: call snapshot', 'rebuilt': 'the state was rebuilt from the log (after a restore, a switch or a redaction): call snapshot', 'redacted': 'the content of these revisions and chat messages was removed: {revisions, chat}; reload chat_log', 'thing_renamed': 'an object, slide or sheet got another name: {id, name} (D550)', 'stale': 'functions the document uses changed: {functions}; results computed by them are out of date', 'joined': 'somebody connected: {id, user, color}', 'left': 'somebody disconnected: {id, user}; their presence and locks are gone if it was their last connection', 'restore_proposed': 'a proposal to restore a checkpoint or a step, or to switch the line is open, or its answers changed (see `propose_restore`): the proposal, as `answer_restore` returns it', 'restore_resolved': 'the open proposal closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by `branch` and `rebuilt`, same as any restore or switch'}"
@@ -335,12 +335,13 @@
   "class": [
    "object"
   ],
-  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>)",
+  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>, server_fonts: 'Callable[[], ServerFonts | None]' = <function HostedDocument.<lambda>>)",
   "methods": {
    "ai_mode_of": "(self, user: 'str') -> 'str | None'",
    "answering": "(self) -> 'dict | None'",
    "broadcast": "(self, message: 'dict', skip: 'Connection | None' = None) -> 'None'",
    "connect": "(self, account: 'Account', send: 'Callable[[str], None]', *, locale: 'str' = 'en', hang_up: 'Callable[[int], None]' = <function HostedDocument.<lambda>>) -> 'Connection'",
+   "document_fonts": "(self) -> 'DocumentFonts'",
    "editors": "(self) -> 'list[str]'",
    "humans": "(self) -> 'list[Connection]'",
    "journal_full": "(self) -> 'bool'",
@@ -375,7 +376,9 @@
    "find": "(self, uid: 'str') -> 'StoredInfo | None'",
    "housekeeping": "(self) -> 'None'",
    "is_loaded": "(self, doc_id: 'str') -> 'bool'",
+   "keep_fonts": "(self, doc_id: 'str', files: 'list[bytes]') -> 'None'",
    "keep_original": "(self, doc_id: 'str', data: 'bytes') -> 'bool'",
+   "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "listing": "(self) -> 'list[dict]'",
    "open": "(self, doc_id: 'str', create: 'bool' = False) -> 'HostedDocument'",
    "original": "(self, doc_id: 'str') -> 'bytes | None'",
@@ -465,7 +468,9 @@
    "create": "(self, doc_id: 'str') -> 'Document'",
    "documents": "(self) -> 'list[StoredInfo]'",
    "exists": "(self, doc_id: 'str') -> 'bool'",
+   "keep_fonts": "(self, doc_id: 'str', files: 'Iterable[bytes]') -> 'tuple[str, ...]'",
    "keep_original": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
+   "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "open": "(self, doc_id: 'str') -> 'Document'",
    "original": "(self, doc_id: 'str') -> 'bytes | None'",
    "release": "(self, doc_id: 'str') -> 'None'"
@@ -651,7 +656,9 @@
    "documents": "(self) -> 'list[StoredInfo]'",
    "exists": "(self, doc_id: 'str') -> 'bool'",
    "find": "(self, uid: 'str') -> 'StoredInfo | None'",
+   "keep_fonts": "(self, doc_id: 'str', files: 'Iterable[bytes]') -> 'tuple[str, ...]'",
    "keep_original": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
+   "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "leave": "(self, doc_id: 'str', name: 'str', password: 'str') -> 'bool'",
    "list_people": "(self, doc_id: 'str') -> 'list[Account]'",
    "new_recovery_key": "(self, doc_id: 'str') -> 'str'",
@@ -665,7 +672,7 @@
    "release": "(self, doc_id: 'str') -> 'None'",
    "remove_person": "(self, doc_id: 'str', name: 'str') -> 'Account'",
    "remove_user": "(self, doc_id: 'str', name: 'str') -> 'None'",
-   "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str') -> 'bytes | None'",
+   "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None, original: 'bool' = True) -> 'bytes | None'",
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",
@@ -689,7 +696,7 @@
   "class": [
    "object"
   ],
-  "init": "(max_documents: 'int', access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
+  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
   "methods": {
    "dump": "(self) -> 'dict'",
    "load": "(data: 'dict') -> 'ServerSettings'",

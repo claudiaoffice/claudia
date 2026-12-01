@@ -146,6 +146,20 @@ from .fields import (
 )
 from .file_boxes import SHAPE_LABEL_STYLE, SHAPE_STYLE, TEXT_BOX_STYLE, box_body
 from .file_pictures import FILE_IMPORTER, IMAGE_STYLE, UNKNOWN_TIME, asset_of, keeps_proportions, picture_body
+from .font_pins import (
+    MAX_KEPT_FONT_BYTES,
+    MAX_KEPT_FONTS_BYTES,
+    FontPin,
+    FontPinner,
+    FontPins,
+    FontPinsChanged,
+    KeepFont,
+    KeepServerFonts,
+    PinFonts,
+    PinnedFile,
+    WithFontPins,
+    pins_wanted,
+)
 from .generated import (
     CONTENTS_STYLE,
     ContentsEntry,
@@ -291,6 +305,7 @@ from .styles import (
     ORIGINS,
     ChangeStyle,
     CreateStyle,
+    FontUse,
     HeadingLevel,
     RebaseStyle,
     RemoveStyle,
@@ -304,6 +319,7 @@ from .styles import (
     assign_changes_look,
     held_look,
     plan_delete_style,
+    plan_replace_font,
 )
 from .table_commands import (
     DefineTable,
@@ -345,6 +361,18 @@ from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
 
 __all__ = [
+    "MAX_KEPT_FONTS_BYTES",
+    "MAX_KEPT_FONT_BYTES",
+    "FontPin",
+    "FontPinner",
+    "FontPins",
+    "FontPinsChanged",
+    "KeepFont",
+    "KeepServerFonts",
+    "PinFonts",
+    "PinnedFile",
+    "WithFontPins",
+    "pins_wanted",
     "SLIDE_HEIGHT",
     "SLIDE_WIDTH",
     "Slide",
@@ -549,6 +577,7 @@ __all__ = [
     "parse_chat",
     "parse_css",
     "plan_delete_style",
+    "plan_replace_font",
     "PRIMITIVES",
     "SHAPE_LABEL_STYLE",
     "SHAPE_STYLE",
@@ -654,6 +683,7 @@ __all__ = [
     "WhatIf",
     "UndoUnit",
     "StyleBook",
+    "FontUse",
     "SetHeadingLevel",
     "SetStyleHidden",
     "SetStyleNumbering",

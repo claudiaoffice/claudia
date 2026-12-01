@@ -5,6 +5,29 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Removed
+- **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
+  `fonts_in_document` (E3.13 slice i, D1051).
+
+### Added
+- `fonts_in_document` in every app: every font the styles ask for and what it is shown with here, in five words
+  (E3.13 slice g, D1042); a step that first asks for a font pins its files (D1043); documents keep fonts beside their
+  history, and a download carries only those a style or checkpoint asks for (D1044).
+- `font_file` in every app: the files a document is drawn with, for its own people only (E3.13 slice h, D1045, D1046).
+- Imports keep the fonts an odt, odp, ods or docx file carries, refusals say why (`problem` in the rows); exports embed
+  kept fonts; the unencrypted Claudia export is format 3 and carries them (E3.13 slice j, D1048–D1050).
+- `check_font_file`, `add_font` and `add_font_to_server` in every app: Add font… and Add to server…; a font of a
+  *This server* collection never leaves with a download or an export (E3.13 slice k, D1056–D1059).
+- `replace_font`, `use_this_version` and `keep_server_fonts` in every app (E3.13 slice i, D1052–D1054);
+  `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
+  `keep_server` (D1053, D1055).
+- `fonts_in_document` rows have `on_server`; the answer has `imported_from`, `limits` (`{font, document}`) and
+  `keep_server.kept`; `check_font_file` answers `may_go_to` and `axes`; `font_file` answers `stays_on_server`, and print and PDF
+  lay such a family out with another font (E3.13 review, D1059).
+- A server has a name of its own: `PUT /api/admin/settings/name`, `name` in `/api/admin/settings` and in the public
+  `/api/admin/status`; a history line names the server by it, or says "this server" (D1060); the pages' label of a
+  server prefers it (D168).
+
 ### Changed
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
   `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,

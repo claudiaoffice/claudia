@@ -23,6 +23,7 @@ from claudia_core import (
     CommandRegistry,
     DocumentModel,
     Field,
+    FontPins,
     FontRequirement,
     Generated,
     Label,
@@ -182,6 +183,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             "times": dict(self.times),
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
+            **self.font_pins.state(),  # only when it has any (D1042)
             **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "print_setup": self.print_setup.to_data(),
@@ -206,6 +208,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.restore_objects(state["objects"], state)
         model.lists = ListBook.from_data(state.get("lists", ()))  # schema 12 and earlier: no lists
         model.schemes = SchemeBook.from_data(state.get("schemes"))  # schema 13 and earlier: the built-in ones
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # the clients learn the labels with the document
         return model
 

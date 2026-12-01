@@ -7,7 +7,12 @@ way every time. A format whose converter can say what the file could not hold (t
 list along too, as codes for the interface to put into words; it is not in the answer for a format that cannot.
 The wire protocol is JSON text frames (``protocol.py``), so there is no binary download channel either: the bytes
 travel back as base64 text, the mirror image of ``images.py``'s decode. This module has no app-specific
-knowledge, exactly as ``images.py`` does not."""
+knowledge, exactly as ``images.py`` does not.
+
+An OpenDocument or Word file also carries the fonts the document keeps that its styles ask for, where the font's
+maker allows it (E3.13 slice j, D1048); an Excel or PowerPoint file carries none (not built). A kept original that
+carries a font that may only stay on this server is not patched but written anew, and stays out of a download
+(D1059)."""
 
 from __future__ import annotations
 
@@ -18,7 +23,8 @@ from collections.abc import Callable, Iterable
 from typing import cast
 
 from claudia_core import CommandLog, DocumentModel, Import
-from claudia_odf_io import DocumentInfo, Loss, LossLog
+from claudia_odf_io import DocumentInfo, Loss, LossLog, odf_fonts, with_odf_fonts
+from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
 
 log = logging.getLogger("claudia_server")
 
@@ -30,6 +36,40 @@ CONTENT_TYPES = {
     "odp": "application/vnd.oasis.opendocument.presentation",
     "ods": "application/vnd.oasis.opendocument.spreadsheet",
 }
+
+
+#: How each format that can carry fonts is given them.
+_WITH_FONTS: dict[str, Callable[[bytes, list[EmbeddedFont]], bytes]] = {
+    "odt": with_odf_fonts,
+    "ods": with_odf_fonts,
+    "odp": with_odf_fonts,
+    "docx": with_docx_fonts,
+}
+
+
+#: How the fonts a file of each format carries are read (E3.13 slice j).
+_FONTS_OF: dict[str, Callable[[bytes], Iterable[EmbeddedFont]]] = {
+    "odt": odf_fonts,
+    "ods": odf_fonts,
+    "odp": odf_fonts,
+    "docx": docx_fonts,
+}
+
+
+def _stays_here(ctx, fmt: str, original: bytes) -> bool:  # noqa: ANN001 - protocol.Context
+    """Whether ``original``, a file of ``fmt``, carries a font that may only stay on this server (D1059)."""
+    fonts, read = ctx.document_fonts(), _FONTS_OF.get(fmt)
+    return fonts is not None and read is not None and fonts.carries_what_stays_here(f.data for f in read(original))
+
+
+def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
+    """Whether the kept original of an imported document may leave with a copy of it: not when it carries a font that
+    may only stay on this server, one moved there from it, say (D1058, D1059)."""
+    imported = import_of(ctx.document.log, ctx.document.branch)
+    if imported is None or not imported.kept:
+        return True
+    original = ctx.original()
+    return original is None or not _stays_here(ctx, imported.fmt, original)
 
 
 def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
@@ -80,7 +120,31 @@ def export_with_original[M: DocumentModel](
     patch has no place for (D299, D405). Otherwise, or when the edits cannot be patched in, the answer is
     ``fresh()``; in the second case its losses also say ``not-patched``, with the reason. ``not_patched`` is a reason
     given by the caller why the original is not to be patched this time (what was asked for cannot be patched in):
-    the answer is ``fresh()`` and says ``not-patched`` with that reason, when there is an original."""
+    the answer is ``fresh()`` and says ``not-patched`` with that reason, when there is an original. Either file
+    carries the document's kept fonts where its format can (D1048)."""
+    return _with_kept_fonts(ctx, fmt, _patched_or_fresh(ctx, fmt, model_cls, patch, fresh, unwritten, not_patched))
+
+
+def _with_kept_fonts(ctx, fmt: str, answer: dict) -> dict:  # noqa: ANN001 - protocol.Context
+    """``answer`` with the file carrying the fonts the document keeps that its styles ask for (D1048), in the formats
+    that carry fonts."""
+    fonts = ctx.document_fonts()
+    embed = _WITH_FONTS.get(fmt)
+    carried = [] if fonts is None or embed is None else fonts.to_embed(ctx.document.model)
+    if embed is not None and carried:
+        answer["data"] = base64.b64encode(embed(base64.b64decode(answer["data"]), carried)).decode("ascii")
+    return answer
+
+
+def _patched_or_fresh[M: DocumentModel](
+    ctx,  # noqa: ANN001 - protocol.Context
+    fmt: str,
+    model_cls: type[M],
+    patch: Callable[[bytes, M, M, LossLog], bytes],
+    fresh: Callable[[], dict],
+    unwritten: Callable[[M, M], Iterable[Loss]] | None,
+    not_patched: str,
+) -> dict:
     imported = import_of(ctx.document.log, ctx.document.branch)
     if imported is None or imported.fmt != fmt or not imported.kept:
         return fresh()
@@ -90,6 +154,8 @@ def export_with_original[M: DocumentModel](
     if original is None or hashlib.sha256(original).hexdigest() != imported.sha256:
         log.warning("the kept original of %s is missing or not the imported file", ctx.doc_id)
         return _noted(fresh(), "the kept file is missing")
+    if _stays_here(ctx, fmt, original):
+        return _noted(fresh(), "the kept file carries a font that may only stay on this server")
     try:
         baseline, current, found = model_cls.restore(imported.state), cast(M, ctx.document.model), LossLog()
         data = patch(original, baseline, current, found)

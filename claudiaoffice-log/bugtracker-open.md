@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (112)
+### Open (113)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -61,7 +61,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
 | UX-103 | P2 | UX / print, all apps | In the print preview the menus still offer every action, also those that change the document ("Insert text box"), and choosing one runs it | **new, open** (read; size 2) | 2026-12-01 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (reported; not yet reproduced; size 2) | 2026-12-01 |  |
+| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **new, open** (measured in Chromium; size 2; open points decided 2026-12-01) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -72,7 +72,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
-| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -138,6 +138,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
 | CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **new, open** (read; to be fixed on `e10-1-order-and-groups`) | 2026-12-01 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
+| CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
@@ -158,15 +159,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 An administrator is trusted, but with SEC-12 that is anyone, and even without it a stolen admin session becomes
 "run this binary on every formula". **Fix.** Accept the setting only after the program answers `--version` with an
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
-
-### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · open
-**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
-"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
-Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
-(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
-`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
-updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
-the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
 
 ## Performance
 
@@ -269,7 +261,7 @@ step for everybody, because it belongs to printing, not to the content. Proposed
 ## Process and code
 
 ### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · open
-**Reported** by the owner 2026-12-01 (not yet reproduced or read in code; to be measured first). **Seen:** when a
+**Reported** by the owner 2026-12-01. **Seen:** when a
 container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
 put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
 **Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
@@ -286,7 +278,22 @@ paragraph**; (3) a text is **not required to end with an empty paragraph**: none
 added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
 caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
 
-**Open points to decide** (proposed defaults, the owner vetoes): (a) *Same paragraph* means the words that follow an
+**Measured** 2026-12-01 in Chromium (a throw-away probe against the real server and web app; Firefox not run):
+- *Container, text box, shape* (they float, *above and below* by default, D1061): in an **empty last paragraph** the
+  paragraph's only line, a `<br>`, fits beside the full-width float (it sits at the float's right edge, 0 px wide),
+  and the caret is put before the float, so the caret is drawn at the top-left corner of the object, under it. The
+  float hangs out of the text (the text ends at its paragraph, about 100 px above the bottom of a container), so a
+  click below the object lands outside the text and does nothing, and a click on the paragraph hits the object. Ctrl+End
+  and typing work blind: the words appear below the object. In a **paragraph with words**, the object is drawn at the
+  top of the line it hangs from and that line's words go below it; Ctrl+End and typing there work.
+- *Table of contents*: at the end of the text there is no way past it. Ctrl+End and the arrow keys stop in its title
+  ("Contents"), the typed words land there, and a click below it does nothing.
+- *Table*: Ctrl+End passes it (D1331), as specified.
+- *Picture*: not measured (the probe's file chooser did not open); it is drawn by the same object layer as the text box.
+
+**Decided** by the owner 2026-12-01: open points (a) to (d) below, as proposed.
+
+**Open points** (proposed defaults, accepted by the owner 2026-12-01): (a) *Same paragraph* means the words that follow an
 object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
 very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
 character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
@@ -570,6 +577,31 @@ their journals closed) before `workers.stop()`, so a heavy formula result that f
 a closed store; the write fails, nothing was acknowledged, and the result is recalculated after the restart (before
 PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
 test with a heavy job that ends during the stop.
+
+### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
+(`document_fonts/methods.py`) calls `ServerFonts.add` (`admin_fonts.py`), whose `_change` writes the collection and
+then runs `FontService.reload`, which reads every collection of the server again, inside the document's request on the
+server's event loop (Server settings ▸ Fonts does the same change in a thread). With the shipped fonts that is about
+50 ms during which no open document's request is answered; with hundreds of fonts it is longer. The worker pool is
+where such work goes (D134: the worker pool in core; D436: heavy jobs are offloaded to the pool first). **Acceptance:**
+the add and the reload run off the request path (in the pool, or at least off the event loop), and the new catalogue is
+swapped in whole when it is read, so that a request of another document is answered while a font is being added (a
+test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
+is applied only after the swap.
 
 ### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
 **Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,

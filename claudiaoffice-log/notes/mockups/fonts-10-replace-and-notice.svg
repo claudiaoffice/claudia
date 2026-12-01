@@ -1,0 +1,105 @@
+<svg viewBox="0 0 1640 1040" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect x="0" y="0" width="1640" height="1040" rx="0" fill="#f3f1ea"/>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — the notice on opening, Replace…, and Used by in full, proposed (2026-11-30)</text>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">The notice replaces today's banner; Replace… is for editors and owners; Used by opens in place.</text>
+<rect x="40" y="96" width="1560" height="250" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="130" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">A · The notice on opening</text>
+<text x="62" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">One line under the header bar, only when a page may differ: a font Missing or in Other version. Same-width stand-ins stay quiet. Once per person and document.</text>
+<rect x="60" y="172" width="1520" height="150" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="60" y="172" width="1520" height="46" rx="12" fill="#faf8f4"/>
+<rect x="60" y="206" width="1520" height="12" rx="0" fill="#faf8f4"/>
+<line x1="60" y1="218" x2="1580" y2="218" stroke="#e3dfee" stroke-width="1"/>
+<rect x="74" y="184" width="22" height="22" rx="6" fill="#d6477a"/>
+<text x="117" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">File</text>
+<text x="156.6" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Edit</text>
+<text x="197.7" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Insert</text>
+<text x="250.7" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Format</text>
+<text x="311.7" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">View</text>
+<rect x="60" y="218" width="1520" height="40" rx="0" fill="#fcefdf"/>
+<text x="80" y="243" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#8a4a12" text-anchor="start">△</text>
+<text x="104" y="243" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#8a4a12" text-anchor="start">This document may break differently: Segoe UI is missing and Liberation Serif is another version.</text>
+<rect x="1487" y="225.0" width="73" height="26" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="1523.5" y="242.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Dismiss</text>
+<rect x="1409" y="225.0" width="70" height="26" rx="7" fill="#5b4bc4"/>
+<text x="1444.0" y="242.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Fonts…</text>
+<circle cx="1572" cy="222" r="11" fill="#5b4bc4"/>
+<text x="1572" y="226.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="84" y="278" width="360" height="8" rx="4" fill="#ebe7f0"/>
+<rect x="84" y="298" width="300" height="8" rx="4" fill="#ebe7f0"/>
+<rect x="40" y="370" width="800" height="420" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="404" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">B · Replace…</text>
+<text x="62" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">On the Segoe UI row: pick the font its styles ask for instead.</text>
+<rect x="60" y="446" width="760" height="320" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="80" y="478" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="#1f1a33" text-anchor="start">Replace Segoe UI with…</text>
+<text x="800" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="400" fill="#6e6880" text-anchor="end">×</text>
+<line x1="60" y1="492" x2="820" y2="492" stroke="#e3dfee" stroke-width="1"/>
+<text x="80" y="514" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#6e6880" text-anchor="start">Search, or type a name that is not here</text>
+<rect x="80" y="520" width="720" height="30" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="80" y="570" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">ON STUDIO SERVER</text>
+<rect x="74" y="579" width="732" height="30" rx="6" fill="#e7e1f4"/>
+<circle cx="92" cy="594" r="8" fill="#ffffff" stroke="#9a93b0" stroke-width="1"/>
+<circle cx="92" cy="594" r="4.5" fill="#5b4bc4"/>
+<text x="112" y="599" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Inter</text>
+<text x="792" y="598" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="end">other widths</text>
+<rect x="74" y="613" width="732" height="30" rx="6" fill="none"/>
+<circle cx="92" cy="628" r="8" fill="#ffffff" stroke="#9a93b0" stroke-width="1"/>
+<text x="112" y="633" font-family="Arimo, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Arimo</text>
+<text x="792" y="632" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="end">other widths</text>
+<text x="80" y="678" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">IN THIS DOCUMENT</text>
+<circle cx="92" cy="700" r="8" fill="#ffffff" stroke="#9a93b0" stroke-width="1"/>
+<text x="112" y="705" font-family="'DejaVu Serif', serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Source Serif 4</text>
+<text x="792" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="end">kept · other widths</text>
+<line x1="60" y1="722" x2="820" y2="722" stroke="#e3dfee" stroke-width="1"/>
+<text x="80" y="750" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Changes 1 style (Footer). One step in the history; undo brings Segoe UI back.</text>
+<rect x="726" y="732.0" width="74" height="28" rx="7" fill="#5b4bc4"/>
+<text x="763.0" y="750.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Replace</text>
+<rect x="650" y="732.0" width="68" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="684.0" y="750.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Cancel</text>
+<circle cx="58" cy="594" r="11" fill="#5b4bc4"/>
+<text x="58" y="598.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="860" y="370" width="740" height="420" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="882" y="404" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">C · Used by, in full</text>
+<text x="882" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">▾ opens the list in place; each name opens Edit… for that style. Reachable by keyboard.</text>
+<rect x="880" y="446" width="700" height="320" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="900" y="464" width="89.7" height="20" rx="10" fill="#e3f3ef"/>
+<text x="944.9" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#0f6e60" text-anchor="middle">✓ As written</text>
+<text x="1030" y="479" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Inter</text>
+<text x="1130" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Body text, List, + 4</text>
+<text x="1243.36328125" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10" font-weight="400" fill="#5b4bc4" text-anchor="start">▴</text>
+<rect x="1030" y="496" width="530" height="212" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
+<text x="1048" y="526" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Body text</text>
+<text x="1210" y="526" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">sets Inter</text>
+<text x="1048" y="556" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">List</text>
+<text x="1210" y="556" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">based on Body text</text>
+<text x="1048" y="586" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Table text</text>
+<text x="1210" y="586" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">based on Body text</text>
+<text x="1048" y="616" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Caption</text>
+<text x="1210" y="616" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">based on Body text</text>
+<text x="1048" y="646" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Footnote</text>
+<text x="1210" y="646" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">based on Body text</text>
+<text x="1048" y="676" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Endnote</text>
+<text x="1210" y="676" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">based on Footnote</text>
+<text x="1048" y="696" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">6 styles. Replace… would change Body text; the rest follow.</text>
+<circle cx="1022" cy="522" r="11" fill="#5b4bc4"/>
+<text x="1022" y="526.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="51" cy="830" r="11" fill="#5b4bc4"/>
+<text x="51" y="834.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="72" y="835" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">The notice</text>
+<text x="72" y="855" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Replaces the banner of D1306. Its button opens Format ▸ Style ▸ Fonts…;</text>
+<text x="72" y="872" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Dismiss hides it for this person and document. Get is gone from it: getting a font</text>
+<text x="72" y="889" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">is Add font… and Add to server… in the dialog (D1320 superseded).</text>
+<circle cx="581" cy="830" r="11" fill="#5b4bc4"/>
+<text x="581" y="834.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="602" y="835" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Replace…</text>
+<text x="602" y="855" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Lists the fonts of this server and of this document, each in its own face with how</text>
+<text x="602" y="872" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">close it is. Changes the style or styles that set the font; styles based on them</text>
+<text x="602" y="889" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">follow. The document then asks for the new font and exports write its name. Not</text>
+<text x="602" y="906" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">a stand-in: a deliberate edit.</text>
+<circle cx="1111" cy="830" r="11" fill="#5b4bc4"/>
+<text x="1111" y="834.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1132" y="835" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Used by in full</text>
+<text x="1132" y="855" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Names every paragraph style that resolves to the family, and says whether it</text>
+<text x="1132" y="872" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">sets the font or inherits it. Computes and creates list their paragraph styles the</text>
+<text x="1132" y="889" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">same way; creates has no text style of its own, only paragraphs in text boxes</text>
+<text x="1132" y="906" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">and shapes.</text>
+</svg>
