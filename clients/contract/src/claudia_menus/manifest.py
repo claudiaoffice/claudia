@@ -593,8 +593,20 @@ def _file_menu(*, title: str) -> Menu:
                     ),
                 ),
             ),
-            (_page("file.close", "Close", "Back to the list of documents", key="<Primary><Alt>w", fits=ANYONE_IN_PREVIEW),),
-            (_shell("file.quit", "Quit", f"Close {title}", key="<Primary>q", fits=f"client: desktop only · {IN_PREVIEW}"),),
+            (
+                _page(
+                    "file.close",
+                    "Close",
+                    "Back to the list of documents",
+                    key="<Primary><Alt>w",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
+            ),
+            (
+                _shell(
+                    "file.quit", "Quit", f"Close {title}", key="<Primary>q", fits=f"client: desktop only · {IN_PREVIEW}"
+                ),
+            ),
         ),
     )
 
@@ -895,7 +907,13 @@ def _help_menu() -> Menu:
         (
             (
                 _here(ASK, fits=f"ai: the ai can really answer · {IN_PREVIEW}"),
-                _page("help.how-to", "How Do I…?", "Answers to what people often want to do", key="F1", fits=ANYONE_IN_PREVIEW),
+                _page(
+                    "help.how-to",
+                    "How Do I…?",
+                    "Answers to what people often want to do",
+                    key="F1",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
                 _page(
                     "help.docs",
                     "Documentation",
@@ -903,7 +921,13 @@ def _help_menu() -> Menu:
                     key="<Shift>F1",
                     fits=ANYONE_IN_PREVIEW,
                 ),
-                _shell("help.about", "About", "Version, authors and licence", key="<Primary><Shift>F1", fits=ANYONE_IN_PREVIEW),
+                _shell(
+                    "help.about",
+                    "About",
+                    "Version, authors and licence",
+                    key="<Primary><Shift>F1",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
             ),
         ),
     )
