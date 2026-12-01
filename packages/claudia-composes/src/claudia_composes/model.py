@@ -440,7 +440,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # 14: a paragraph may be generated (a table of contents, E9.31)
     # 15: the text holds tables, shown by objects of the kind table (D1201); an object body has one ``ref`` (see core)
     # 16: paragraphs may have descriptions, by their id (D1317, D1318)
-    state_schema: ClassVar[int] = 16
+    # 17: the text's objects are stored front first, in its one stack (D1740, D1754)
+    state_schema: ClassVar[int] = 17
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(

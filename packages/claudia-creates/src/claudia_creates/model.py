@@ -118,7 +118,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # 16: an object body has one ``ref`` instead of a field per kind
     # 17: slides may have descriptions, by their id (D1317, D1318)
     # 18: the slides are records (the core's Slide, D1470), in the order of the presentation
-    state_schema: ClassVar[int] = 18
+    # 19: each slide's objects are stored front first (D1740)
+    state_schema: ClassVar[int] = 19
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(

@@ -535,6 +535,7 @@ Errors
 .. autoexception:: claudia_core.UnknownCommand
 .. autoexception:: claudia_core.SchemaTooNew
 .. autoexception:: claudia_core.MissingUpcaster
+.. autoexception:: claudia_core.RetiredSchema
 .. autoexception:: claudia_core.RevisionMismatch
 .. autoexception:: claudia_core.RegionHeld
 .. autoexception:: claudia_core.UndoRefused

@@ -49,6 +49,20 @@ Its two `@extended` scenarios (moving an object's anchor, joining paragraphs) ar
 tests `test_an_object_moved_to_another_paragraph_keeps_its_place_in_the_stack` and
 `test_joining_two_paragraphs_keeps_the_order_of_their_objects` check the same.
 
+### Old documents are refused, not misread (D1753)
+
+A log written before this step counts the places in a stack from the back (`AddObject.at`, set by the undo of a
+removal; `MoveObject.at`), and a snapshot lists the objects back to front. Read now, both would restack objects
+silently. So `AddObject` is schema 7 and `MoveObject` schema 2, and the kernel's registry *retires* the older schemas
+(`CommandRegistry.retire`): decoding one raises `RetiredSchema`, a `ValueError` whose message a person can read ("The
+document was written by an earlier version of claudia, whose files are not read any more: …"). The file store passes it
+on as the reason the document cannot be opened, and leaves the file as it is. The three apps' state schemas went up
+(creates 19, composes 17, computes 20), so an old snapshot is not used either. With old forms out of reach, the readers
+of old object bodies (`_LEGACY_SETS`, `_LEGACY_POINTERS`, `_from_legacy`), the `AddObject` upcasters, its
+`legacy_names` and the `shared_names` switch of `insert_object` and `check_object` are gone, with the tests that read
+old forms; `test_object_ref.py` now checks that they are refused. `RenameThing.legacy_names` stays: it is about names
+shared with named ranges (D552), not about objects.
+
 ### Tests that changed and why
 
 The behaviour changed by decision, so tests that stated the old direction were turned, never loosened:
@@ -66,6 +80,8 @@ The behaviour changed by decision, so tests that stated the old direction were t
 ### Assumptions
 
 - `TEXT_LAYER` is `"*text"`: an id starts with a letter, so it can never be a paragraph's.
+- The reason `RetiredSchema` gives is English, as `SchemaTooNew`'s is: kernel errors carry fixed English prose (see
+  `errors.py`), and the server shows it inside its translated "… cannot be opened: {reason}".
 - A text keeps one stack for the whole document; headers and footers (not built) will need a decision of their own.
 
 ### What could not be run

@@ -7,6 +7,15 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
+  objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
+  `ObjectsChanged.order` is the stack of the event's new `layer`, front first. `painting_order(holder)` and
+  `layer_painting_order(layer)` give the objects back to front, for painters and office files. The stacks are kept by
+  the new `ObjectStacks` (`ObjectModel.stacks`); `layer_of(holder)` says which stack a holder's objects lie in, and
+  `carry_object` puts an object the app itself carried to another holder. `AddObject` is schema 7 and `MoveObject`
+  schema 2; a log or snapshot written before is refused, not read: object bodies of older forms, `AddObject.legacy_names`
+  and the `shared_names` switch of `insert_object` and `check_object` are gone. State schemas: creates 19, composes 17,
+  computes 20.
 - **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
 
@@ -17,6 +26,9 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
+  command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
+  log holds one cannot be opened and its file is left as it is.
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).
 - `Command.sender` and `CommandRegistry.for_persons()` (SEC-25, D2007): a command kind says who may send it,
   `"person"` (the default) or `"server"` (made only through the server's own methods: `Import`, `Setup`,

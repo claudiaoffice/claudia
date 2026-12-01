@@ -80,27 +80,8 @@ _BODY_FIELDS = (
     "decorative",
     "name",
 )
-#: Bodies were once written with one pointer field per kind (``shape``, ``image``, ``diagram``, ``rendered``,
-#: ``table``) and grew a generation of field sets with each new field. They still read: the pointer that matches the
-#: body's kind becomes ``ref``, and any other pointer that is set is refused. Nothing new is ever added to this list;
-#: a new kind of object uses ``ref`` and needs no field of its own.
 # The kinds that do not turn, and what the sentence calls them (D1021: a chart; D1224: a table).
 _NOT_TURNED = {"chart": N_("A chart does not turn"), "table": N_("A table does not turn")}
-_LEGACY_POINTERS = ("shape", "image", "diagram", "rendered", "table")  # the names old bodies were written with
-_LEGACY_SETS = (
-    frozenset(
-        (
-            *(f for f in _BODY_FIELDS if f != "ref"),
-            *_LEGACY_POINTERS,
-        )
-    ),
-    frozenset((*(f for f in _BODY_FIELDS if f != "ref"), *_LEGACY_POINTERS[:4])),
-    frozenset((*(f for f in _BODY_FIELDS if f not in ("ref", "name")), *_LEGACY_POINTERS[:4])),
-    frozenset((*(f for f in _BODY_FIELDS if f not in ("ref", "name")), *_LEGACY_POINTERS[:3])),
-    frozenset(
-        (*(f for f in _BODY_FIELDS if f not in ("ref", "name", "description", "decorative")), *_LEGACY_POINTERS[:3])
-    ),
-)
 
 
 def _is_whole(value: object) -> TypeIs[int]:
@@ -256,12 +237,8 @@ class ObjectBody:
     @classmethod
     def from_data(cls, data: dict) -> ObjectBody:
         """Inverse of :meth:`to_data`; whether the values make sense is the model's business
-        (:meth:`~claudia_core.ObjectModel.check_object`). A body written with one field per kind (see
-        ``_LEGACY_POINTERS``) reads too."""
-        fields = frozenset(data)
-        if fields in _LEGACY_SETS:
-            data = cls._from_legacy(data)
-        elif fields != frozenset(_BODY_FIELDS):
+        (:meth:`~claudia_core.ObjectModel.check_object`). A body of an older form is refused (D1753)."""
+        if frozenset(data) != frozenset(_BODY_FIELDS):
             raise ValueError("an object body has exactly these fields: " + ", ".join(_BODY_FIELDS))
         imported, paragraph = data["imported"], data["paragraph"]
         return cls(
@@ -271,18 +248,6 @@ class ObjectBody:
                 "paragraph": None if paragraph is None else Paragraph.from_data(paragraph),
             }
         )
-
-    @staticmethod
-    def _from_legacy(data: dict) -> dict:
-        """The same body with the one pointer field of its kind as ``ref``; ``ValueError`` if a pointer of another
-        kind is set, which no checked body ever had."""
-        kind = data["kind"]
-        stray = [name for name in _LEGACY_POINTERS if name in data and name != kind and data[name] is not None]
-        if stray:
-            raise ValueError(f"a {kind} object has no {stray[0]}")
-        current = {name: value for name, value in data.items() if name not in _LEGACY_POINTERS}
-        current["ref"] = data.get(kind) if kind in _LEGACY_POINTERS else None
-        return current
 
 
 @dataclass(frozen=True)
@@ -915,9 +880,8 @@ class ObjectModel[A: Anchor]:
         if self.tables[table].covered(row, col):
             raise ValueError("a merged box holds its words in its top-left box")
 
-    def check_object(self, obj: VisualObject[A], *, shared_names: bool = True) -> None:
-        """``ValueError`` with a sentence if this object cannot exist in this document as it is now. With
-        ``shared_names`` false its name is not compared with the others (an old log, D552).
+    def check_object(self, obj: VisualObject[A]) -> None:
+        """``ValueError`` with a sentence if this object cannot exist in this document as it is now.
 
         The shared checks are here; ``check_anchor`` adds the app's own."""
         body = obj.body
@@ -948,7 +912,7 @@ class ObjectModel[A: Anchor]:
         if type(body.snap) is not bool:
             raise ValueError("snap must be true or false")
         self._check_description(body)
-        self.check_thing_name(body.id, body.name, shared=shared_names)
+        self.check_thing_name(body.id, body.name)
         self.check_anchor(obj.anchor, body)
 
     @staticmethod
@@ -1041,12 +1005,12 @@ class ObjectModel[A: Anchor]:
             raise Refusal("this object keeps its proportions (width divided by height is {aspect:g})", aspect=aspect)
 
     # -- changing (used by the commands) -----------------------------------------
-    def insert_object(self, obj: VisualObject[A], at: int | None = None, *, shared_names: bool = True) -> None:
+    def insert_object(self, obj: VisualObject[A], at: int | None = None) -> None:
         """Add a checked object in front of the others of its layer, or at place ``at`` of its stack (0 is the
         front)."""
         if obj.id in self.objects:
             raise ValueError(f"object {obj.id!r} exists already")
-        self.check_object(obj, shared_names=shared_names)
+        self.check_object(obj)
         here = self._on[obj.holder]
         if len(here) >= self.max_objects_per_holder:
             raise Refusal(
@@ -1249,21 +1213,18 @@ def _changes_frame(other: Command, object_id: str) -> bool:
 @core_commands.register
 @dataclass(frozen=True)
 class AddObject(Command):
-    """Put a text box, a shape or an image on a slide, a sheet or a paragraph: on top of the others, or at
-    stacking place ``at``.
+    """Put a text box, a shape or an image on a slide, a sheet or a paragraph: in front of the others, or at place
+    ``at`` of its stack, counted from the front (D1740).
 
     The body is the shared part; ``anchor`` is plain data the app reads back (see the module description)."""
 
     kind: ClassVar[str] = "core.AddObject"
-    schema: ClassVar[int] = (
-        6  # 1: a body without ``description`` and ``decorative``; 2: without ``rendered``; 3: without ``name``;
-        # 4: names were not yet shared with named ranges (D552); 5: a body with one pointer field per kind (``shape``,
-        # ``image``, ``diagram``, ``rendered``, ``table``) instead of ``ref``
-    )
+    #: 7: ``at`` counts from the front (D1740). A step of an older schema is refused, not read (D1753): its place was
+    #: counted from the back, and its body may be of a form that is no longer read.
+    schema: ClassVar[int] = 7
     body: ObjectBody
     anchor: dict
     at: int | None = None
-    legacy_names: bool = False  # written before ranges shared the names: its name is not compared again
 
     @property
     def object_id(self) -> str:
@@ -1300,21 +1261,16 @@ class AddObject(Command):
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
         obj = VisualObject(self.body, _anchor_of(ctx, self.anchor))
-        model.insert_object(obj, self.at, shared_names=not self.legacy_names)
+        model.insert_object(obj, self.at)
         ctx.emit(model.objects_changed(obj.holder, changed=(obj,)))
         return RemoveObject(obj.id)
 
     def to_data(self) -> dict:
-        data = {"body": self.body.to_data(), "anchor": dict(self.anchor), "at": self.at}
-        if self.legacy_names:
-            data["legacy_names"] = True
-        return data
+        return {"body": self.body.to_data(), "anchor": dict(self.anchor), "at": self.at}
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> AddObject:
-        return cls(
-            ObjectBody.from_data(data["body"]), dict(data["anchor"]), data.get("at"), data.get("legacy_names", False)
-        )
+        return cls(ObjectBody.from_data(data["body"]), dict(data["anchor"]), data.get("at"))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         holder = self.anchor.get("holder")
@@ -1331,7 +1287,7 @@ class AddObject(Command):
         return None if forgotten and other.id == self.body.ref else self  # type: ignore[attr-defined]
 
     def redacted(self) -> Command:
-        return AddObject(blank_body(self.body), self.anchor, self.at, self.legacy_names)
+        return AddObject(blank_body(self.body), self.anchor, self.at)
 
     def stub(self) -> dict:
         return {"id": self.object_id}
@@ -1389,9 +1345,12 @@ class MoveObject(Command):
     """Put an object at a new place; its size stays. ``anchor`` is the app's own, as plain data."""
 
     kind: ClassVar[str] = "core.MoveObject"
+    #: 2: ``at`` counts from the front (D1740); a step of schema 1 is refused, not read (D1753).
+    schema: ClassVar[int] = 2
     id: str
     anchor: dict
-    #: Where in the stack of the new holder it goes, when the move changes holder (D1351); ``None``: on top.
+    #: Where in the stack of the new holder it goes, when the move changes layer (D1351), counted from the front;
+    #: ``None``: in front.
     #: Set by the inverse of such a move, so that undo puts the object back at its place; written only when set.
     at: int | None = None
 
@@ -1798,20 +1757,11 @@ class SetSnap(Command):
         return self
 
 
-@core_commands.upcaster("core.AddObject", 1)
-def _objects_with_descriptions(data: dict) -> dict:
-    """Schema 1 bodies had no description and no decorative flag: a picture is described by its import's alt text."""
-    body = dict(data["body"])
-    imported = body.get("imported")
-    body.setdefault("description", "" if imported is None else imported["alt"])
-    body.setdefault("decorative", False)
-    return {**data, "body": body}
-
-
-@core_commands.upcaster("core.AddObject", 2)
-def _objects_without_renderings(data: dict) -> dict:
-    """Schema 2 bodies had no ``rendered`` (what a container's pointer was called then): none of them shows one."""
-    return {**data, "body": {**data["body"], "rendered": None}}
+#: Why a step that put or moved an object at a place in its stack, written before the stack was front first, is not read
+#: any more (D1740, D1753): its place was counted from the back, and read now it would put the object elsewhere.
+_PLACES_FROM_THE_BACK = "it counts the places of objects in a stack from the back, which claudia no longer does"
+core_commands.retire("core.AddObject", 7, _PLACES_FROM_THE_BACK)
+core_commands.retire("core.MoveObject", 2, _PLACES_FROM_THE_BACK)
 
 
 @core_commands.register
@@ -1868,24 +1818,10 @@ class RenameThing(Command):
         return {"id": self.id}
 
 
-@core_commands.upcaster("core.AddObject", 4)
 @core_commands.upcaster("core.RenameThing", 1)
 def _names_not_yet_shared_with_ranges(data: dict) -> dict:
-    """Schema 1 and 4 were written before named ranges shared the names (D552): replay them under the old rule."""
+    """Schema 1 was written before named ranges shared the names (D552): replay it under the old rule."""
     return {**data, "legacy_names": True}
-
-
-@core_commands.upcaster("core.AddObject", 5)
-def _objects_with_one_pointer(data: dict) -> dict:
-    """Schema 5 bodies had a pointer field for each kind of object: the one of the body's kind is its ``ref``."""
-    body = data["body"]
-    return {**data, "body": ObjectBody._from_legacy(body) if "ref" not in body else body}
-
-
-@core_commands.upcaster("core.AddObject", 3)
-def _objects_without_names(data: dict) -> dict:
-    """Schema 3 bodies had no ``name``: those objects have none yet."""
-    return {**data, "body": {**data["body"], "name": ""}}
 
 
 @core_commands.register

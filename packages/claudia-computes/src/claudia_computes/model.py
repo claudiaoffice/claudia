@@ -442,7 +442,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     # 12: how it is printed, and its language (E6.19, D1001)
     # 13: names have ids (D552)
     state_schema: ClassVar[int] = (
-        19  # 19: the definitions of the charts are stored under ``charts`` and the object kind is ``chart`` (D1476);
+        20  # 20: each sheet's and slide's objects are stored front first (D1740); 19: the definitions of the charts
+        # are stored under ``charts`` and the object kind is ``chart`` (D1476);
         # 18: no chart tabs, a chart is an object on a sheet or a slide (E6.31 step 3, D1475); 17: tabs, one order
         # of sheets and slides, and the slides as records (E6.31, D1471); 16: sheets, chart tabs and named ranges may
         # have descriptions (D1317); 15: an object body has one ``ref``; 14: the workbook carries its pivot tables
