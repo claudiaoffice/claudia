@@ -8,6 +8,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Added
 - `crypto.warm_clock` (the clock warm login material expires on) and `crypto.warm_material_names()` (what it is filed
   under, never a password or a name), for tests and the threat model (CODE-106).
+- `JournalWriter.seal_record(part, payload)` and `JournalWriter.write_synced(frames)`: what `append` does, in two steps,
+  so that records are sealed where the keys are and written, many with one `fsync`, on another thread (PERF-02,
+  D2011); `append` is both in a row. `JournalWriter.durable_end` and `JournalWriter.drop_unsynced()`, which cuts the
+  journal back to its last synced record after a failed write (D2013).
 
 ## [0.13.0] - 2026-11-22
 

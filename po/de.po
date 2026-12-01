@@ -8673,6 +8673,10 @@ msgstr "Ihre Änderungen am Muster gehen verloren."
 msgid "Your documents are in use by another Claudia server on this computer: most likely your own, of an older version, which is still running."
 msgstr "Ihre Dokumente werden von einem anderen Claudia-Server auf diesem Computer verwendet: höchstwahrscheinlich von Ihrem eigenen in einer älteren Version, der noch läuft."
 
+#: web/app/lib/protocol.ts
+msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."
+msgstr "Ihre letzte Änderung wurde nicht gespeichert: Der Server konnte sie nicht auf seine Festplatte schreiben. Dieses Fenster verbindet sich neu."
+
 #: web/app/components/AdminLogin.vue web/app/components/DeleteFromListDialog.vue web/app/components/DetailsDialog.vue web/app/components/FirstAdminSetup.vue web/app/components/ImportDialog.vue web/app/components/OpenDialog.vue
 msgid "Your name"
 msgstr "Ihr Name"
@@ -10873,6 +10877,10 @@ msgstr "Die Beschreibung ist ein Text mit höchstens {limit} Zeichen"
 msgid "the descriptions are written as comments, which the kept file cannot take"
 msgstr "Die Beschreibungen werden als Kommentare geschrieben, die die aufbewahrte Datei nicht aufnehmen kann"
 
+#: packages/claudia-server/src/claudia_server/hub.py
+msgid "the disk is busy, try again in a moment"
+msgstr "Die Festplatte ist ausgelastet, versuchen Sie es gleich noch einmal"
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "the document has changed where this preview acts since it was made"
 msgstr "Das Dokument hat sich dort, wo diese Vorschau wirkt, seit ihrer Erstellung geändert"
@@ -11680,6 +11688,10 @@ msgstr "Sie gehören nicht mehr zu den Personen dieses Dokuments"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "you can redact only your own changes and messages; ask an owner"
 msgstr "Sie können nur Ihre eigenen Änderungen und Nachrichten schwärzen; bitten Sie einen Eigentümer darum"
+
+#: packages/claudia-server/src/claudia_server/hub.py
+msgid "your edit was not saved: the server could not write it to its disk"
+msgstr "Ihre Änderung wurde nicht gespeichert: Der Server konnte sie nicht auf seine Festplatte schreiben"
 
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"

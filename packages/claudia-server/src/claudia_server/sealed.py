@@ -151,8 +151,18 @@ class SealedStore(JournalStore):
         self.unpacked = 0
 
     def _write(self, kind: str, data) -> None:
-        self.writer.append(Part.CHAT if kind == "chat" else Part.HISTORY, record_bytes(kind, data))
+        part = Part.CHAT if kind == "chat" else Part.HISTORY
+        self.queue.submit(self.writer.seal_record(part, record_bytes(kind, data)))  # sealed here: keys stay (D2011)
         self.unpacked += 1
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """As ``JournalSink.write_synced``, with the writer of the journal as it is now (a barrier may have swapped
+        it)."""
+        self.writer.write_synced(frames)
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        self.writer.drop_unsynced()
 
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite`` (D725, SEC-05): the blocks of the file are sealed anew from the redacted log and
@@ -161,6 +171,7 @@ class SealedStore(JournalStore):
         """
         history = [record_bytes(kind, data) for kind, data in history_items(log)]
         chat_payloads = [record_bytes(kind, data) for kind, data in chat_items(chat)]
+        self.drain()  # nothing queued may land in the journal written anew
         try:
             self.writer = rewrite_journal(self.path, self.keys, self.writer, history=history, chat=chat_payloads)
         except BaseException:
@@ -422,6 +433,7 @@ class SealedDocuments:
             if target.role is Role.OWNER:
                 raise ValueError("an owner stays: ownership is handed over, not taken away")
             snapshot = _snapshot_of(held)
+            held.store.drain()  # the renewal reads the journal and replaces it
             try:
                 if role is None:
                     done = remove_person(path, held.keys, held.store.writer, target.name, snapshot=snapshot)
@@ -440,6 +452,10 @@ class SealedDocuments:
         return Account(target.name, (role or target.role).value)
 
     def _is_empty(self, doc_id: str, keys: Mapping[Part, bytes]) -> bool:
+        with self._lock:
+            held = self._open.get(doc_id)
+        if held is not None:
+            held.store.drain()  # read what is queued too: never delete what might be somebody's work
         try:
             state = read_state(self._file(doc_id), keys)
         except (DocumentFileError, JournalError, OSError):
@@ -679,7 +695,9 @@ class SealedDocuments:
 
     def _pack(self, doc_id: str, held: _Held) -> None:
         """Fold the journal of an open document into its file and leave a snapshot. A failure is logged and loses
-        nothing (the journal has it all); the next try comes after another ``pack_every`` changes."""
+        nothing (the journal has it all); the next try comes after another ``pack_every`` changes. What is queued for
+        the journal is written first (D2015); if that fails the document is lost (D2013) and nothing is packed."""
+        held.store.drain()
         try:
             held.store.writer = pack_journal(self._file(doc_id), held.keys, held.store.writer, _snapshot_of(held))
         except Exception:
@@ -707,7 +725,7 @@ class SealedDocuments:
         if held is None:
             return
         try:
-            if held.store.unpacked:
+            if held.store.unpacked:  # whatever was queued is counted here; packing writes it first (D2015)
                 self._pack(doc_id, held)
         finally:
             with contextlib.suppress(OSError):
