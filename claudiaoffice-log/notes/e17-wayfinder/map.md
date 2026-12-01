@@ -39,6 +39,7 @@ epic as a whole.
 - [Language detection libraries](issues/02-language-detection-libraries.md): lingua-py (Apache-2.0, ~170 MB) is the one fit; every detector is weak on a single word, so neighbours and dictionaries must carry E17.2
 - [Dictionary and thesaurus sources](issues/03-dictionary-and-thesaurus-sources.md): Hunspell dictionaries (igerman98, SCOWL) for spelling, Wiktionary for word forms and meanings; OpenThesaurus and Open English WordNet; kept as separate files their licences stay with the data
 - [Language in imported and exported files](issues/06-language-in-imported-and-exported-files.md): both formats state a language per run, style and document, with a no-check flag; no custom dictionaries; Claudia keeps only a document language today and loses run-level marks on a .docx edit
+- [Readability and style rule sources](issues/04-readability-and-style-rule-sources.md): neither HIX nor "Hemingway" is available as an open algorithm; public formulas (Flesch-DE, Wiener Sachtextformel, ARI) are simple counts; LanguageTool alone has a large German rule set, Vale the most data-like rule format
 
 ## Not yet specified
 
