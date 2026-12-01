@@ -1,5 +1,5 @@
 # The order in which objects lie over one another on a slide (E10.33; the design is in notes/e10-1-order-and-groups.md and
-# notes/e10-1-architecture.md, the questions in stack-order.review.md)
+# notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1740 to D1744, D1753.
 @draft
 Feature: I put an object in front of or behind the others, and see and change the order of what lies at a spot
   The objects of a slide lie over one another in one order, the object stack, front first. Bring to front and Send to
@@ -18,7 +18,7 @@ Feature: I put an object in front of or behind the others, and see and change th
     Given "Back" is selected
     When I choose Format ▸ Arrange ▸ Bring to front
     Then "Back" is drawn over "Front" and "Middle"
-    And the history has one entry, which says that "Back" went from place 3 to place 1 of 3
+    And the history has one entry, "Bring to front: Back, 3 → 1 of 3"
     When I reload the page
     Then "Back" is still drawn over "Front" and "Middle"
 
@@ -51,7 +51,7 @@ Feature: I put an object in front of or behind the others, and see and change th
   Scenario: The key of a command that is not shown says why
     Given "Front" is selected
     When I press the key of Bring to front
-    Then a notice says that "Front" is already in front
+    Then a notice says "Front is already in front"
     And nothing is added to the history
 
   @extended

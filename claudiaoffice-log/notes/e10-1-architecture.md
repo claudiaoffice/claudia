@@ -330,8 +330,9 @@ the group as a holder. One history line per command (D82).
 
 ## Questions
 
-All questions are answered (see the two *Settled* sections). Next: the scenarios in `specs/creates/stack-order.feature`,
-`groups.feature`, `object-names.feature` and `specs/composes/objects-in-order.feature`, each with its review file.
+All questions are answered (see the two *Settled* sections). The scenarios (`specs/creates/stack-order.feature`,
+`groups.feature`, `object-names.feature`, `specs/composes/objects-in-order.feature`) were approved on 2026-12-01 with every
+proposal of their review files, and the decisions are written: D1740 to D1755 (D1743 replaces D1222).
 
 ## Bugs found while reading (size 1 huge to 3 small): fix or log?
 

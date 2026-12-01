@@ -1,5 +1,5 @@
 # Several objects at once, and groups of objects (E10.34; the design is in notes/e10-1-order-and-groups.md and
-# notes/e10-1-architecture.md, the questions in groups.review.md)
+# notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1745 to D1751, D1755.
 @draft
 Feature: I choose several objects, put them together as a group and take the group apart again
   A group is an object made of other objects, its members. It moves, turns, scales, is held and is copied as one, it
@@ -107,7 +107,7 @@ Feature: I choose several objects, put them together as a group and take the gro
   Scenario: Groups go eight deep at most
     Given a group whose members nest eight groups deep
     When I select it together with "Arm" and choose Format ▸ Group
-    Then a notice says that groups go eight deep at most, and nothing changes
+    Then a notice says "Groups go eight deep at most", and nothing changes
 
   @extended
   Scenario: Delete on a group takes away its members too
@@ -197,7 +197,7 @@ Feature: I choose several objects, put them together as a group and take the gro
     Given "Head" and "Body" are a group "Group 1"
     When I select "Group 1", copy it and paste it
     Then a second group lies on the slide in front of everything, with two members that look like "Head" and "Body"
-    And the new group and its members have names no other thing in the presentation has
+    And they are called "Group 2", "Shape 1" and "Shape 2", the first free names of their kinds
     And the history has one entry for the paste
 
   @extended
@@ -252,7 +252,7 @@ Feature: I choose several objects, put them together as a group and take the gro
     When I drag the row "Body" to the left, below "Group 1", and let go
     Then "Body" lies on the slide behind "Group 1", and "Group 1" holds "Head" and "Arm"
     When I drag the row "Arm" out in the same way
-    Then "Group 1" is gone, and a notice says that a group of one is no group
+    Then "Group 1" is gone, and a notice says "Group 1 had one object left and is gone."
 
   @extended @two-users
   Scenario: A row a colleague holds is no place to drop on

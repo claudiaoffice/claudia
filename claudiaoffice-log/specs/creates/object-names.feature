@@ -1,5 +1,5 @@
 # The name of an object, shown where the object is and changed with a click (E10.35, on E1.13's names; the design is in
-# notes/e10-1-order-and-groups.md, the questions in object-names.review.md)
+# notes/e10-1-order-and-groups.md). Reviewed by the owner 2026-12-01, every proposal accepted; decision D1752.
 @draft
 Feature: A selected object shows its name, and a click on the name changes it
   Every object has a name, unique in the document (E1.13). A selected object wears it as a chip on its frame, the
