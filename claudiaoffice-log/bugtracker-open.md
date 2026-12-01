@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (93)
+### Open (101)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -59,6 +59,11 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
+| CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
+| CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
+| CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
+| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **new, open** (measured) | 2026-11-30 |  |
+| PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
 | CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
 | CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
@@ -125,6 +130,9 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **new, open** (read) | 2026-11-30 |  |
 | CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
 | CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
+| CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
+| CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
+| UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 
 ## Security
@@ -380,6 +388,51 @@ import loss code has words in English, German and the pseudolocale, and a person
 **Read** 2026-11-30 on `main` at `b49fe65` (rotation trace): `_objects` in `claudia_server/composes.py` says an
 object's anchor is `container: <paragraph id>`; the anchor's key is `holder` (`claudia_composes/anchors.py`).
 **Acceptance:** the docstring names `holder`.
+
+### CODE-129 · The Page view was always a Letter page · P2 · size 2 · open (fixed on `rotation-drawn`)
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. The composes Page view laid the text out on a fixed Letter page, so with another page setup its lines broke
+differently from the preview and the PDF, and CODE-116's 2 pt acceptance could not be met. **Fix:** the Page view
+uses the document's paper and margins (decision on `rotation-drawn`). **Acceptance:** an A4 text breaks its lines at the same words in the
+Page view, the preview and the PDF.
+
+### CODE-130 · Print hung an object 3 pt higher than the editor · P3 · size 3 · open (fixed on `rotation-drawn`)
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. Print hung a floating object at the top of its line; the editor measures it from the top of its character's
+letters, 3 pt lower at body size. **Fix:** print uses the letters' top too (decision on `rotation-drawn`). **Acceptance:** an object stands
+within 2 pt of the same place in the Page view and in print.
+
+### CODE-131 · An editor float's top margin pushed the lines before it down · P2 · size 2 · open (fixed on `rotation-drawn`)
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. In the editor, the top margin of a wrap float (`wrap-flow.ts`) pushed down the lines of its paragraph that come
+before it (the second limit D1068 names). **Fix:** the float is hung where its band starts, with no margin above it
+(decision on `rotation-drawn`). **Acceptance:** the lines before an object's band keep their place when the object is added.
+
+### CODE-132 · A paragraph pushed off a page was printed under the object · P2 · size 2 · open (fixed on `rotation-drawn`)
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. When an object's band pushed a paragraph's rows past the end of a page, print drew them under the object, and the
+wrap passes never settled ("did not settle in six passes"); the same on `main`. **Fix:** a row an object pushes off a
+page starts the next page (decision on `rotation-drawn`). **Acceptance:** such a text prints its paragraph on the next page and settles.
+
+### CODE-133 · A turned text box in a fresh docx shows its words upright in LibreOffice · P3 · size 3 · open
+**Measured** 2026-11-30 by workstream B (branch `rotation-files`, E10.32): a text box turned in claudia and written to
+a new docx opens in LibreOffice 24.2 with the box turned and its words upright. The file before that branch did the
+same, so the branch did not cause it; not investigated (Word not tried). **Acceptance:** the words of a turned text
+box in a fresh docx turn with it in LibreOffice and in Word.
+
+### CODE-134 · A pptx patch rewrites the look of words the person did not restyle · P2 · size 2 · open
+**Measured** 2026-11-30 by workstream B (pictures of its "use it before delivery"): when the words of an object of a
+kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words' look anew, so the file's font size
+changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
+look the file gave the words around them, unless the person changed it.
+
+### UX-102 · The page-reference and wrap notes say "An object cannot be printed" · P3 · size 3 · open
+**Read** 2026-11-30 by workstream A (`PrintPreview.vue`): every note of the print preview is put into the sentence "An
+object cannot be printed: …", also the notes about a page reference and about a wrap that did not settle, which are
+not about an object. **Acceptance:** those notes get a sentence of their own, translated.
+
+### PROC-75 · `e2e-styling` fails under load · P2 · size 2 · open
+**Measured** 2026-11-30 on CI: the runs for two pushes to `main` 25 s apart (`f46bee4`, `9e4241e`, both changing only
+`claudiaoffice-log/`) both failed in `web/e2e/styling.cjs` with the second paragraph's style `heading-2` where `body`
+is expected; the rerun passed, and the script types its own document. A flaky test is a size-2 bug (coding
+standards). **Acceptance:** the script waits for what it checks instead of for time, and passes when two runs share the
+machine.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
