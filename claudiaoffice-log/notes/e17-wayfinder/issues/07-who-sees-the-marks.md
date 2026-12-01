@@ -1,7 +1,7 @@
 # Who sees the glosses?
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 01
 Map: [E17 Writing tools](../map.md)
 
