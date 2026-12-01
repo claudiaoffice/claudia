@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (250)
+### Fixed (251)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -276,6 +276,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | DOC-05 | P3 | Docs | The docs build of the gate failed: Sphinx could not resolve `T` and `asset_store.Asset` in `AssetStore[T: Asset]` | **fixed** on `architecture-improvements` | 2026-11-21 | 2026-11-21 |
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
+| SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 
 ---
 
@@ -3015,3 +3016,13 @@ advisory database, not from a change of ours; the debt gate's `npm audit` check 
 with. **Acceptance:** the advisories are resolved by updates or overrides, or each is recorded as not reachable with a
 reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
 **Closed 2026-12-01** (owner): the same advisories as SEC-32, logged on `backlog` the same day; SEC-32 stays open for them.
+
+### SEC-32 · `npm audit` fails the gate for the web: cross-spawn and glob · P2 · size 3 · fixed
+**Measured** 2026-12-01 on branch `e10-1-order-and-groups` after merging `main` (`scripts/check_debt.py --fast`, step
+"npm audit"): `web/package-lock.json` holds cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m: command injection on
+Windows when spawning batch files), reached through eslint and through nuxt's devtools (`execa`), and glob 14.0.4
+(moderate, GHSA-qxr8-q827-836c: `ignore` patterns lack the brace-expansion limit), reached through nitropack's
+`@vercel/nft`. Both are new advisories, not a change of ours, so `main`'s gate fails as well. **Acceptance:** both are
+updated or overridden in `web/package.json` (an override only where nothing upstream has the fix yet), the web tests and
+the build still pass, and the npm-audit step is green; an allow-list entry only with a reason the owner agrees to.
+**Fixed 2026-12-01** (on `main`, to make its CI green after the merge of `fonts-in-document`, as the owner asked): `npm audit fix` in `web` moved the lockfile to cross-spawn 7.1.2 and glob 14.0.7, no change to `package.json`; `scripts/check_npm_audit.py` is green, the web lints, type-checks, passes its 2255 tests and builds.
