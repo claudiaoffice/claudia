@@ -273,7 +273,7 @@ Playwright:
 - *Pre-existing, not fixed (the coordinator's finding):* `Hub.stop` releases the documents before it stops the worker
   pool, so a heavy formula call that finishes during the stop commits to a store that is closed. Logged as CODE-141,
   size 3.
-- Logged 2026-12-01 by the owner's decision: UX-104, PROC-76, CODE-140, CODE-141 (the ids proposed first, UX-101, PROC-75, CODE-115 and CODE-116, had been taken on `main` meanwhile).
+- Logged 2026-12-01 by the owner's decision: UX-105, PROC-76, CODE-140, CODE-141 (the ids proposed first, UX-101, PROC-75, CODE-115 and CODE-116, had been taken on `main` meanwhile).
 
 **After the review fixes:** claudia-document-file 419 passed, claudia-core 1037, claudia-server 2308 (5 tests more), web
 unit tests 2199; `check_debt.py` "everything is clean" (the whole `tests/e2e` in Chromium included; coverage server

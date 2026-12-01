@@ -138,7 +138,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
-| UX-104 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
+| UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
@@ -491,7 +491,7 @@ is expected; the rerun passed, and the script types its own document. A flaky te
 standards). **Acceptance:** the script waits for what it checks instead of for time, and passes when two runs share the
 machine.
 
-### UX-104 · Every notice goes away after 6 seconds, also "Your last edit was not saved" · P3 · size 3 · open
+### UX-105 · Every notice goes away after 6 seconds, also "Your last edit was not saved" · P3 · size 3 · open
 **Read** 2026-12-01 while building PERF-02 (`web/app/lib/base-session.ts`, the notice of close code 4507): every notice of
 the web app, and so of both desktop shells, is taken away after 6 seconds, the new warning that an edit was not saved
 too. It is announced through the live region, but a person who looks away loses it. BITV 2.2.1 (timing adjustable): a
