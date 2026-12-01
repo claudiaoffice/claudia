@@ -174,6 +174,9 @@ jobs:
       # The one step a computer does by hand (./run-e2e.sh prints it): the system libraries the browser needs.
       - name: The system libraries Chromium needs
         run: uv run playwright install-deps chromium
+      # pdftotext reads the PDF that "What I print is what my preview shows" prints (UX-103, test_print_preview.py)
+      - name: poppler, for pdftotext
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       # Packages of web/ and clients/neutralino/, the web build, Chromium for Python's and Node's Playwright, the fonts
       # and hyphenation patterns, into .claudia/e2e/ as on a computer.
       - name: Get ready as on a computer

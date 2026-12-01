@@ -280,7 +280,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
-| SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout` | **fixed** 2026-12-01 (ws 8.23.1; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
+| SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 
 ---
 
@@ -3086,3 +3086,5 @@ automatic pong replies) in `web` (through `@nuxt/devtools`) and `clients/neutral
 fix` takes ws to 8.23.1 in both lockfiles; minimatch cannot be overridden (TypeDoc 0.28.20, the latest, calls
 `matchOne`, which minimatch 11 lacks: tried, the docs build fails), and TypeDoc never calls `escape()`, so the advisory
 is in `[[tool.claudia.npm-audit-allow]]` of `pyproject.toml` with that reason, next to GHSA-g3hv-75wg-m249.
+**Then** (the next run, `f18f6dfa`): terser (moderate, GHSA-6jpm-p5cq-9q44, source maps' `sourcesContent` leaks) in
+`web` through vite; `npm audit fix` takes it to 5.51.4.
