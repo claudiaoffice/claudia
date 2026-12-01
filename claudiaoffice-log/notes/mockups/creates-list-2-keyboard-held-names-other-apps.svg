@@ -1,0 +1,571 @@
+<svg viewBox="0 0 1760 2004" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">claudia creates — the objects list: keyboard, held by others, Names panel, the other apps (E10.1)</title>
+<desc id="d">The same list opened by keyboard, with held objects, in the Names panel, in computes and composes; the Arrange menu that remains and the contracts that change.</desc>
+<rect width="1760" height="2004" fill="#f3f1ea"/>
+<defs><filter id="sh" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1f1a33" flood-opacity="0.22"/></filter><filter id="sh2" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1f1a33" flood-opacity="0.16"/></filter></defs>
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — the objects list: keyboard, held by others, the Names panel, the other apps (E10.1)</text>
+<text x="40.0" y="66.0" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. Sheet 4 is the list itself; this sheet is what has to be true around it. Keys are proposals, not run through the key-clash check.</text>
+<rect x="40.0" y="96.0" width="1060.0" height="640.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · The keyboard does all of it (BITV): Shift+F10 on the arrow, arrows to move, Alt+arrows to restack</text>
+<text x="62.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Dragging has a keyboard twin. The list opens for the point at the middle of the selected object, as a right press does for the pointer.</text>
+<text x="62.0" y="176.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Arrow 2 is selected; Shift+F10 or the menu key</text>
+<rect x="62.0" y="188.0" width="480.0" height="270.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<g opacity="1.0">
+<text x="92.0" y="233.0" font-family="Fraunces, Georgia, serif" font-size="23.4" font-weight="600" fill="#1f1a33" text-anchor="start">Why we meet</text>
+</g>
+<g opacity="1.0">
+<rect x="308.0" y="287.0" width="192.0" height="126.0" rx="0" fill="#e9e4f6" stroke="#ffffff" stroke-width="3.0" filter="url(#sh2)"/>
+<polygon points="327.2,395.4 381.0,339.9 413.6,370.2 446.2,324.8 488.5,395.4" fill="#b3a8e3"/>
+<circle cx="350.2" cy="319.8" r="11.34" fill="#f2a057"/>
+</g>
+<g opacity="1.0">
+<circle cx="96.2" cy="289.2" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="293.6" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Three questions we bring</text>
+<circle cx="96.2" cy="314.4" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="318.8" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">One hour, four rounds</text>
+<circle cx="96.2" cy="339.6" r="1.95" fill="#f2a057"/>
+<text x="104.0" y="344.0" font-size="13.799999999999999" font-weight="400" fill="#1f1a33" text-anchor="start">Everybody speaks once</text>
+</g>
+<g opacity="1.0">
+<polygon points="332.0,294.2 428.7,294.2 428.7,278.0 488.0,305.0 428.7,332.0 428.7,315.8 332.0,315.8" fill="#fdeedd" stroke="#f2a057" stroke-width="2.4" stroke-linejoin="round"/>
+</g>
+<g opacity="1.0" transform="rotate(-8 449.0 279.5)">
+<rect x="392.0" y="257.0" width="114.0" height="45.0" rx="3" fill="#ffffff" stroke="#d6477a" stroke-width="2.4"/>
+<rect x="395.6" y="260.6" width="106.8" height="37.8" rx="2" fill="none" stroke="#d6477a" stroke-width="0.8999999999999999"/>
+<text x="449.0" y="289.4" font-family="Fraunces, Georgia, serif" font-size="26.099999999999998" font-weight="600" fill="#1f1a33" text-anchor="middle">Draft</text>
+</g>
+<g>
+<rect x="332.0" y="278.0" width="156.0" height="54.0" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="328.0" y="274.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="484.0" y="274.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="328.0" y="328.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="484.0" y="328.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="406.0" y="274.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="406.0" y="328.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="328.0" y="301.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<rect x="484.0" y="301.0" width="8" height="8" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<line x1="410.0" y1="278.0" x2="410.0" y2="264.0" stroke="#5b4bc4" stroke-width="1.2"/>
+<circle cx="410.0" cy="258.0" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<path d="M407.4 257.0 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
+</g>
+<g>
+<rect x="308.0" y="287.0" width="192.0" height="126.0" fill="none" stroke="#5b4bc4" stroke-width="2" stroke-dasharray="5 3"/>
+</g>
+<rect x="308.0" y="269.0" width="56.5" height="17.0" rx="4" fill="#5b4bc4"/>
+<text x="336.3" y="281.0" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Picture 1</text>
+<circle cx="76.0" cy="200.0" r="9.5" fill="#5b4bc4"/>
+<text x="76.0" y="204.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="580.0" y="170.0" width="330.0" height="244.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="596.0" y="195.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
+<text x="596.0" y="213.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">↑ ↓ move · Alt+↑ Alt+↓ restack · Enter selects</text>
+<line x1="590.0" y1="222.0" x2="900.0" y2="222.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="596.0" y="236.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="636.0" y1="233.0" x2="896.0" y2="233.0" stroke="#ebe7f3" stroke-width="1"/>
+<circle cx="594.0" cy="255.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="255.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="260.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="260.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="265.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="265.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="631.0" y="253.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="634.0" y="256.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="664.0" y="264.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="894.0" y="264.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="594.0" cy="293.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="293.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="298.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="298.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="303.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="303.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="630.0,293.2 644.9,293.2 644.9,286.0 654.0,298.0 644.9,310.0 644.9,302.8 630.0,302.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="664.0" y="302.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="894.0" y="302.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<rect x="585.0" y="318.0" width="320.0" height="36.0" rx="6" fill="#e9e4f6" stroke="#5b4bc4" stroke-width="2"/>
+<circle cx="594.0" cy="331.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="331.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="336.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="336.0" r="1.15" fill="#8d86a3"/>
+<circle cx="594.0" cy="341.0" r="1.15" fill="#8d86a3"/>
+<circle cx="599.0" cy="341.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="630.0" y="324.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="632.4,344.2 639.1,334.1 643.2,339.4 647.3,331.7 652.1,344.2" fill="#b3a8e3"/>
+<circle cx="636.2" cy="330.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="664.0" y="340.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="894.0" y="340.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="636.0" y1="363.0" x2="896.0" y2="363.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="596.0" y="366.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<line x1="590.0" y1="374.0" x2="900.0" y2="374.0" stroke="#e3dfee" stroke-width="1"/>
+<rect x="596.0" y="384.0" width="26.0" height="15.0" rx="7.5" fill="#cfc9e2"/>
+<circle cx="603.5" cy="391.5" r="5.5" fill="#ffffff"/>
+<text x="632.0" y="396.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Show the whole slide (4)</text>
+<circle cx="923.0" cy="336.0" r="9.5" fill="#5b4bc4"/>
+<text x="923.0" y="340.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="580.0" y="426.0" width="330.0" height="34.0" rx="7" fill="#1f1a33"/>
+<text x="745.0" y="447.5" font-size="12" font-weight="400" fill="#f3f1ea" text-anchor="middle"></text>
+<text x="745.0" y="447.0" font-size="10.5" font-weight="400" fill="#f3f1ea" text-anchor="middle">“3 objects here, list. Picture 1, 3 of 3 from the front, picture.”</text>
+<circle cx="923.0" cy="443.0" r="9.5" fill="#5b4bc4"/>
+<text x="923.0" y="447.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="62.0" y="478.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The focus ring is the iris line (5.9:1 on white); the slide outlines the focused</text>
+<text x="62.0" y="493.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">object. The state text under the list is spoken (4.1.3).</text>
+<text x="62.0" y="548.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Keys in the list</text>
+<rect x="62.0" y="557.0" width="42.7" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="83.4" y="573.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">↑  ↓</text>
+<text x="212.0" y="573.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">move the focus; the object is outlined on the slide</text>
+<rect x="62.0" y="589.0" width="45.6" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="84.8" y="605.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Enter</text>
+<text x="212.0" y="605.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">select the focused object and close the list</text>
+<rect x="62.0" y="621.0" width="51.1" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="87.5" y="637.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Space</text>
+<text x="212.0" y="637.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">choose or unchoose the row (for several objects)</text>
+<rect x="62.0" y="653.0" width="86.0" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="105.0" y="669.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Alt+↑  Alt+↓</text>
+<text x="212.0" y="669.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">restack the row one place; one history line each</text>
+<rect x="582.0" y="557.0" width="44.9" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="604.4" y="573.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">→  ←</text>
+<text x="732.0" y="573.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">open or close a group row</text>
+<rect x="582.0" y="589.0" width="124.0" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="644.0" y="605.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Shift+F10, menu key</text>
+<text x="732.0" y="605.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">the menu of the focused object</text>
+<rect x="582.0" y="621.0" width="75.0" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="619.5" y="637.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Home  End</text>
+<text x="732.0" y="637.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">first or last row</text>
+<rect x="582.0" y="653.0" width="36.9" height="24.0" rx="12.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="600.5" y="669.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="middle">Esc</text>
+<text x="732.0" y="669.0" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">close; the focus goes back to the selected object</text>
+<text x="62.0" y="716.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The key that opens Objects here… from the menu is in E.</text>
+<rect x="1120.0" y="96.0" width="600.0" height="640.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1142.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · anna holds the stamp</text>
+<text x="1142.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">You can pass a held object; you cannot move it. The dot is anna&#x27;s colour.</text>
+<text x="1142.0" y="178.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">tobi drags the arrow in front of the stamp</text>
+<rect x="1142.0" y="188.0" width="330.0" height="208.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1158.0" y="213.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
+<text x="1158.0" y="231.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Dragging holds the row</text>
+<line x1="1152.0" y1="240.0" x2="1462.0" y2="240.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="1158.0" y="254.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="1198.0" y1="251.0" x2="1458.0" y2="251.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="1157.0" y="282.5" font-size="12" font-weight="400" fill="#b3adc4" text-anchor="start">–</text>
+<g opacity="1">
+<rect x="1193.0" y="271.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1196.0" y="274.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="1226.0" y="282.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1456.0" y="282.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">held by anna</text>
+<circle cx="1377.4" cy="278.0" r="4" fill="#d6477a"/>
+<rect x="1148.0" y="300.0" width="318.0" height="32.0" rx="6" fill="#faf8fd" stroke="#a89bde" stroke-width="1.2" stroke-dasharray="4 3"/>
+<circle cx="1156.0" cy="311.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="311.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="316.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="316.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="321.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="321.0" r="1.15" fill="#8d86a3"/>
+<g opacity="0.55">
+<polygon points="1192.0,311.2 1206.9,311.2 1206.9,304.0 1216.0,316.0 1206.9,328.0 1206.9,320.8 1192.0,320.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="1226.0" y="320.5" font-size="12.5" font-weight="500" fill="#8d86a3" text-anchor="start">Arrow 2</text>
+<text x="1456.0" y="320.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="1156.0" cy="349.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="349.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="354.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="354.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="359.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="359.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1192.0" y="342.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="1194.4,362.2 1201.1,352.1 1205.2,357.4 1209.3,349.7 1214.1,362.2" fill="#b3a8e3"/>
+<circle cx="1198.2" cy="348.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="1226.0" y="358.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1456.0" y="358.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="1198.0" y1="381.0" x2="1458.0" y2="381.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="1158.0" y="384.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<rect x="1152.0" y="257.5" width="310.0" height="3.0" rx="1.5" fill="#5b4bc4"/>
+<circle cx="1152.0" cy="259.0" r="4" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.6"/>
+<rect x="1292.0" y="235.0" width="176.0" height="36.0" rx="7" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="1306.0" cy="248.0" r="1.15" fill="#5b4bc4"/>
+<circle cx="1311.0" cy="248.0" r="1.15" fill="#5b4bc4"/>
+<circle cx="1306.0" cy="253.0" r="1.15" fill="#5b4bc4"/>
+<circle cx="1311.0" cy="253.0" r="1.15" fill="#5b4bc4"/>
+<circle cx="1306.0" cy="258.0" r="1.15" fill="#5b4bc4"/>
+<circle cx="1311.0" cy="258.0" r="1.15" fill="#5b4bc4"/>
+<polygon points="1342.0,248.2 1356.9,248.2 1356.9,241.0 1366.0,253.0 1356.9,265.0 1356.9,257.8 1342.0,257.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="1376.0" y="257.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<g transform="translate(1434 251)"><rect x="0" y="6" width="17" height="11" rx="4" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/><rect x="0.0" y="1.5" width="3.6" height="8" rx="1.8" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/><rect x="4.2" y="1.5" width="3.6" height="8" rx="1.8" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/><rect x="8.4" y="1.5" width="3.6" height="8" rx="1.8" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/><rect x="12.6" y="1.5" width="3.6" height="8" rx="1.8" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/></g>
+<text x="1500.0" y="238.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Allowed: the arrow&#x27;s</text>
+<text x="1500.0" y="253.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">place changes; the</text>
+<text x="1500.0" y="268.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">stamp stays held and</text>
+<text x="1500.0" y="283.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">as it was.</text>
+<circle cx="1485.0" cy="289.0" r="9.5" fill="#5b4bc4"/>
+<text x="1485.0" y="293.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1142.0" y="448.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">tobi tries to drag the stamp itself</text>
+<rect x="1142.0" y="458.0" width="330.0" height="208.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1158.0" y="483.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
+<text x="1158.0" y="501.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Dragging holds the row</text>
+<line x1="1152.0" y1="510.0" x2="1462.0" y2="510.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="1158.0" y="524.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="1198.0" y1="521.0" x2="1458.0" y2="521.0" stroke="#ebe7f3" stroke-width="1"/>
+<rect x="1147.0" y="530.0" width="320.0" height="36.0" rx="6" fill="#fbeaf0"/>
+<text x="1157.0" y="552.5" font-size="12" font-weight="400" fill="#b3adc4" text-anchor="start">–</text>
+<g opacity="1">
+<rect x="1193.0" y="541.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1196.0" y="544.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="1226.0" y="552.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1456.0" y="552.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">held by anna</text>
+<circle cx="1377.4" cy="548.0" r="4" fill="#d6477a"/>
+<circle cx="1156.0" cy="581.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="581.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="586.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="586.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="591.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="591.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="1192.0,581.2 1206.9,581.2 1206.9,574.0 1216.0,586.0 1206.9,598.0 1206.9,590.8 1192.0,590.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="1226.0" y="590.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1456.0" y="590.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="1156.0" cy="619.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="619.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="624.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="624.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1156.0" cy="629.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1161.0" cy="629.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1192.0" y="612.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="1194.4,632.2 1201.1,622.1 1205.2,627.4 1209.3,619.7 1214.1,632.2" fill="#b3a8e3"/>
+<circle cx="1198.2" cy="618.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="1226.0" y="628.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1456.0" y="628.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="1198.0" y1="651.0" x2="1458.0" y2="651.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="1158.0" y="654.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<circle cx="1319.0" cy="548.0" r="9" fill="#ffffff" stroke="#9a2f4a" stroke-width="2.2"/>
+<line x1="1313.0" y1="554.0" x2="1325.0" y2="542.0" stroke="#9a2f4a" stroke-width="2.2"/>
+<rect x="1142.0" y="676.0" width="330.0" height="32.0" rx="7" fill="#1f1a33"/>
+<text x="1307.0" y="696.5" font-size="12" font-weight="400" fill="#f3f1ea" text-anchor="middle">Stamp 1 is held by anna.</text>
+<circle cx="1485.0" cy="692.0" r="9.5" fill="#5b4bc4"/>
+<text x="1485.0" y="696.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="1500.0" y="508.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">No grip on a held row.</text>
+<text x="1500.0" y="523.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">A right press on it</text>
+<text x="1500.0" y="538.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">still opens its menu,</text>
+<text x="1500.0" y="553.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">with what you may do</text>
+<text x="1500.0" y="568.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">to a held object.</text>
+<text x="1500.0" y="600.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">A viewer gets the list to</text>
+<text x="1500.0" y="615.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">look and to select, with</text>
+<text x="1500.0" y="630.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">no grips: “Only editors and</text>
+<text x="1500.0" y="645.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">owners can arrange</text>
+<text x="1500.0" y="660.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">objects.” (D1615&#x27;s words)</text>
+<g transform="translate(0,70)">
+<rect x="40.0" y="686.0" width="600.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="716.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · The same list lives in Tools ▸ Names…</text>
+<text x="62.0" y="734.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">There it shows the whole slide, for people who restack many objects.</text>
+<rect x="62.0" y="756.0" width="330.0" height="266.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="78.0" y="781.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">Slide 4 · 4 objects</text>
+<text x="78.0" y="799.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Front first · drag to reorder</text>
+<line x1="72.0" y1="808.0" x2="382.0" y2="808.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="78.0" y="822.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="118.0" y1="819.0" x2="378.0" y2="819.0" stroke="#ebe7f3" stroke-width="1"/>
+<circle cx="76.0" cy="841.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="841.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="846.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="846.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="851.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="851.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="113.0" y="839.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="116.0" y="842.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="146.0" y="850.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="376.0" y="850.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="76.0" cy="879.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="879.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="884.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="884.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="889.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="889.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="112.0,879.2 126.9,879.2 126.9,872.0 136.0,884.0 126.9,896.0 126.9,888.8 112.0,888.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="146.0" y="888.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="376.0" y="888.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="76.0" cy="917.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="917.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="922.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="922.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="927.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="927.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="112.0" y="910.0" width="24.0" height="24.0" rx="3" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="116.0" y="915.0" width="16.0" height="2.6" rx="1" fill="#b9b2d3"/>
+<rect x="116.0" y="921.5" width="13.0" height="2.6" rx="1" fill="#b9b2d3"/>
+<rect x="116.0" y="928.0" width="10.0" height="2.6" rx="1" fill="#b9b2d3"/>
+</g>
+<text x="146.0" y="926.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Text box 3</text>
+<text x="376.0" y="926.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">text box</text>
+<rect x="67.0" y="942.0" width="320.0" height="36.0" rx="6" fill="#e9e4f6"/>
+<circle cx="76.0" cy="955.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="955.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="960.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="960.0" r="1.15" fill="#8d86a3"/>
+<circle cx="76.0" cy="965.0" r="1.15" fill="#8d86a3"/>
+<circle cx="81.0" cy="965.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="112.0" y="948.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="114.4,968.2 121.1,958.1 125.2,963.4 129.3,955.7 134.1,968.2" fill="#b3a8e3"/>
+<circle cx="118.2" cy="954.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="146.0" y="964.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="376.0" y="964.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="118.0" y1="987.0" x2="378.0" y2="987.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="78.0" y="990.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<text x="78.0" y="1008.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Beneath, from the layout: Logo, Page number</text>
+<circle cx="405.0" cy="960.0" r="9.5" fill="#5b4bc4"/>
+<text x="405.0" y="964.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="420.0" y="784.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Same rows, same</text>
+<text x="420.0" y="799.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">drag, same menus.</text>
+<text x="420.0" y="814.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start"></text>
+<text x="420.0" y="829.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Names stay the</text>
+<text x="420.0" y="844.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">document&#x27;s names</text>
+<text x="420.0" y="859.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">(E1.13): rename a</text>
+<text x="420.0" y="874.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">row with F2.</text>
+<text x="62.0" y="1044.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">The Names tree of the group mock-ups (group sheet 1, D) is redrawn front first too.</text>
+<text x="62.0" y="1059.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Decided 2026-12-01: every list and step is front first (open point 3).</text>
+<rect x="660.0" y="686.0" width="1060.0" height="420.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="682.0" y="716.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">D · computes and composes: the same list, with the text and the cells left out</text>
+<text x="682.0" y="734.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Text and cells lie beneath every object (D1222), so they are never rows. One adaptation each; the menu entries are the same.</text>
+<circle cx="1696.0" cy="708.0" r="9.5" fill="#5b4bc4"/>
+<text x="1696.0" y="712.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="682.0" y="770.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">computes · a right press over a chart and two pictures</text>
+<rect x="682.0" y="784.0" width="200.0" height="210.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<line x1="682.0" y1="810.0" x2="882.0" y2="810.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="836.0" x2="882.0" y2="836.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="862.0" x2="882.0" y2="862.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="888.0" x2="882.0" y2="888.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="914.0" x2="882.0" y2="914.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="940.0" x2="882.0" y2="940.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="682.0" y1="966.0" x2="882.0" y2="966.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="722.0" y1="784.0" x2="722.0" y2="994.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="762.0" y1="784.0" x2="762.0" y2="994.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="802.0" y1="784.0" x2="802.0" y2="994.0" stroke="#ece8f4" stroke-width="1"/>
+<line x1="842.0" y1="784.0" x2="842.0" y2="994.0" stroke="#ece8f4" stroke-width="1"/>
+<rect x="682.0" y="784.0" width="20.0" height="210.0" rx="0" fill="#f3f1ea" stroke="#e3dfee" stroke-width="1"/>
+<rect x="712.0" y="812.0" width="120.0" height="100.0" rx="3" fill="#ffffff" stroke="#13917f" stroke-width="1.5"/>
+<rect x="724.0" y="874.5" width="13.0" height="31.5" rx="1" fill="#13917f"/>
+<rect x="745.0" y="852.0" width="13.0" height="54.0" rx="1" fill="#b3a8e3"/>
+<rect x="766.0" y="865.5" width="13.0" height="40.5" rx="1" fill="#f2a057"/>
+<rect x="787.0" y="834.0" width="13.0" height="72.0" rx="1" fill="#5b4bc4"/>
+<rect x="808.0" y="856.5" width="13.0" height="49.5" rx="1" fill="#13917f"/>
+<rect x="778.0" y="852.0" width="64.0" height="64.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="784.4,905.8 802.3,878.9 813.2,893.0 824.1,872.5 836.9,905.8" fill="#b3a8e3"/>
+<circle cx="794.6" cy="869.9" r="5.76" fill="#f2a057"/>
+<rect x="799.0" y="914.1" width="62.0" height="35.8" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="802.0" y="917.1" width="56.0" height="29.8" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+<circle cx="812.0" cy="914.0" r="4" fill="#5b4bc4" stroke="#ffffff" stroke-width="1.4"/>
+<path d="M814 916 L814 933 L818.5 929 L822 936 L824.5 935 L821 928 L827 928 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="896.0" y="792.0" width="262.0" height="208.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="912.0" y="817.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
+<text x="912.0" y="835.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Front first · drag to reorder</text>
+<line x1="906.0" y1="844.0" x2="1148.0" y2="844.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="912.0" y="858.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="952.0" y1="855.0" x2="1144.0" y2="855.0" stroke="#ebe7f3" stroke-width="1"/>
+<circle cx="910.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="887.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="887.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="947.0" y="875.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="950.0" y="878.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="980.0" y="886.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1142.0" y="886.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<circle cx="910.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="925.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="925.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="946.0" y="908.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="948.4,928.2 955.1,918.1 959.2,923.4 963.3,915.7 968.1,928.2" fill="#b3a8e3"/>
+<circle cx="952.2" cy="914.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="980.0" y="924.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1142.0" y="924.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<rect x="901.0" y="940.0" width="252.0" height="36.0" rx="6" fill="#e9e4f6"/>
+<circle cx="910.0" cy="953.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="953.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="958.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="958.0" r="1.15" fill="#8d86a3"/>
+<circle cx="910.0" cy="963.0" r="1.15" fill="#8d86a3"/>
+<circle cx="915.0" cy="963.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="946.0" y="946.0" width="24.0" height="24.0" rx="3" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="949.0" y="958.6" width="3.4" height="8.4" rx="1" fill="#13917f"/>
+<rect x="954.0" y="952.6" width="3.4" height="14.4" rx="1" fill="#b3a8e3"/>
+<rect x="959.0" y="956.2" width="3.4" height="10.8" rx="1" fill="#f2a057"/>
+<rect x="964.0" y="947.8" width="3.4" height="19.2" rx="1" fill="#5b4bc4"/>
+</g>
+<text x="980.0" y="962.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Chart 1</text>
+<text x="1142.0" y="962.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">chart</text>
+<line x1="952.0" y1="985.0" x2="1144.0" y2="985.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="912.0" y="988.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<text x="1210.0" y="770.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">composes · over the text, around it, behind it</text>
+<rect x="1210.0" y="784.0" width="200.0" height="210.0" rx="0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="1224.0" y="798.0" width="172.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="813.0" width="150.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="828.0" width="128.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="843.0" width="106.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="858.0" width="172.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="873.0" width="150.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="888.0" width="128.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="903.0" width="106.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="918.0" width="172.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="933.0" width="150.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="948.0" width="128.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1224.0" y="963.0" width="106.0" height="5.0" rx="2" fill="#cfc9e2"/>
+<rect x="1240.0" y="842.0" width="110.0" height="70.0" rx="3" fill="#efeaf8" stroke="#a89bde" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="1306.0" y="852.0" width="64.0" height="64.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="1312.4,905.8 1330.3,878.9 1341.2,893.0 1352.1,872.5 1364.9,905.8" fill="#b3a8e3"/>
+<circle cx="1322.6" cy="869.9" r="5.76" fill="#f2a057"/>
+<rect x="1327.0" y="899.2" width="58.0" height="33.6" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1330.0" y="902.2" width="52.0" height="27.6" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+<circle cx="1340.0" cy="900.0" r="4" fill="#5b4bc4" stroke="#ffffff" stroke-width="1.4"/>
+<path d="M1342 902 L1342 919 L1346.5 915 L1350 922 L1352.5 921 L1349 914 L1355 914 Z" fill="#1f1a33" stroke="#ffffff" stroke-width="1"/>
+<rect x="1424.0" y="792.0" width="280.0" height="208.0" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="1440.0" y="817.0" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 objects here</text>
+<text x="1440.0" y="835.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">Front first · drag to reorder</text>
+<line x1="1434.0" y1="844.0" x2="1694.0" y2="844.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="1440.0" y="858.0" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">FRONT</text>
+<line x1="1480.0" y1="855.0" x2="1690.0" y2="855.0" stroke="#ebe7f3" stroke-width="1"/>
+<circle cx="1438.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="877.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="882.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="887.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="887.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1475.0" y="875.3" width="22.0" height="13.4" rx="2" fill="#ffffff" stroke="#d6477a" stroke-width="1.5"/>
+<rect x="1478.0" y="878.3" width="16.0" height="7.4" rx="1" fill="none" stroke="#d6477a" stroke-width="0.8"/>
+</g>
+<text x="1508.0" y="886.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1688.0" y="886.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">over the text</text>
+<circle cx="1438.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="915.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="920.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="925.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="925.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<rect x="1474.0" y="908.0" width="24.0" height="24.0" rx="3" fill="#e9e4f6" stroke="#a89bde" stroke-width="1"/>
+<polygon points="1476.4,928.2 1483.1,918.1 1487.2,923.4 1491.3,915.7 1496.1,928.2" fill="#b3a8e3"/>
+<circle cx="1480.2" cy="914.7" r="2.16" fill="#f2a057"/>
+</g>
+<text x="1508.0" y="924.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1688.0" y="924.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">around</text>
+<rect x="1429.0" y="940.0" width="270.0" height="36.0" rx="6" fill="#e9e4f6"/>
+<circle cx="1438.0" cy="953.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="953.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="958.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="958.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1438.0" cy="963.0" r="1.15" fill="#8d86a3"/>
+<circle cx="1443.0" cy="963.0" r="1.15" fill="#8d86a3"/>
+<g opacity="1">
+<polygon points="1474.0,953.2 1488.9,953.2 1488.9,946.0 1498.0,958.0 1488.9,970.0 1488.9,962.8 1474.0,962.8" fill="#fdeedd" stroke="#f2a057" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
+<text x="1508.0" y="962.5" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1688.0" y="962.5" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">behind the text</text>
+<line x1="1480.0" y1="985.0" x2="1690.0" y2="985.0" stroke="#ebe7f3" stroke-width="1"/>
+<text x="1440.0" y="988.5" font-size="9" font-weight="600" fill="#7d7690" text-anchor="start">BACK</text>
+<text x="682.0" y="1036.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Only floating objects are counted and listed. The right-hand column shows the wrap, so an object behind the text is a row that can be taken without</text>
+<text x="682.0" y="1051.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Ctrl (D1063 stays for the old gesture). The order of the rows and the wrap are two things: moving a row never changes its wrap.</text>
+<rect x="40.0" y="1126.0" width="1680.0" height="396.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1156.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">E · What stays in the menus, what falls away from sheet 1, and what the contracts need</text>
+<circle cx="1696.0" cy="1148.0" r="9.5" fill="#5b4bc4"/>
+<text x="1696.0" y="1152.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<text x="62.0" y="1190.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Format ▸ Arrange (and the object menu&#x27;s Arrange)</text>
+<rect x="62.0" y="1202.0" width="290.0" height="98.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
+<text x="78.0" y="1225.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Bring to front</text>
+<text x="336.0" y="1225.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+Home</text>
+<text x="78.0" y="1250.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Send to back</text>
+<text x="336.0" y="1250.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+End</text>
+<line x1="70.0" y1="1263.0" x2="344.0" y2="1263.0" stroke="#e3dfee" stroke-width="1"/>
+<text x="78.0" y="1286.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Objects here…</text>
+<text x="336.0" y="1286.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Shift+Alt+4</text>
+<text x="62.0" y="1318.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Fits when: Bring to front, something lies over the object;</text>
+<text x="62.0" y="1333.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Send to back, something lies under it; Objects here…, an</text>
+<text x="62.0" y="1348.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">object is selected or the pointer is on the slide.</text>
+<text x="400.0" y="1190.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Falls away from sheet 1</text>
+<text x="400.0" y="1210.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Bring forward and Send backward, and their keys (PgUp, PgDn).</text>
+<text x="400.0" y="1227.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Sheet 1, C: one step passes the next overlapping object. The list</text>
+<text x="400.0" y="1244.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">makes it unnecessary, and open point 1 of that sheet goes with it.</text>
+<text x="400.0" y="1261.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Sheet 1, D stays: Select next / previous object reach a covered</text>
+<text x="400.0" y="1278.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object by keyboard; the list is the quicker way.</text>
+<text x="400.0" y="1310.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Stays from sheet 1</text>
+<text x="400.0" y="1330.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Bring to front and Send to back: one press, no list, for the case that is</text>
+<text x="400.0" y="1347.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">most of them. Their history lines read “Stamp 1 · 3 → 1 of 4”.</text>
+<text x="900.0" y="1190.0" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the contracts need (new decisions, range D1740–D1759 proposed)</text>
+<text x="900.0" y="1210.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">1  Object interaction contract, row ‘Right press on an object’: where three or more lie under</text>
+<text x="900.0" y="1227.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">    the pointer it opens the list, selects nothing, and leaves an earlier selection alone.</text>
+<text x="900.0" y="1244.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">2  D1222 says to reach what lies under an object you move the one on top. It still holds for</text>
+<text x="900.0" y="1261.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">    the click; the list is the way for the right press, the keyboard and the Names panel.</text>
+<text x="900.0" y="1278.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">3  The count rule: more than one object or group under the pointer.</text>
+<text x="900.0" y="1295.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">4  What a drop may do (sheet 6) and holds (here, B).</text>
+<text x="900.0" y="1312.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">5  Front first in every list that shows a stack.</text>
+<text x="900.0" y="1329.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">6  computes and composes follow with the same list (D).</text>
+<rect x="62.0" y="1372.0" width="1636.0" height="130.0" rx="10" fill="#faf8fd" stroke="#d8d2e6" stroke-width="1"/>
+<text x="80.0" y="1398.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">BITV, found while drawing</text>
+<text x="80.0" y="1418.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Operable by keyboard (2.1.1): every drag has Alt+↑ / Alt+↓; opening is Shift+F10 or Format ▸ Arrange ▸ Objects here….</text>
+<text x="80.0" y="1437.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Name, role, value (4.1.2): the popover is a list, a group row is an expandable item, the focused row is the active one; the new place is announced (4.1.3).</text>
+<text x="80.0" y="1456.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Contrast (1.4.11): focus ring, drop line and outlines are the iris #5b4bc4 (5.9:1 on white); anna&#x27;s dot #d6477a is 4.2:1; the no-drop red #9a2f4a is 7:1.</text>
+<text x="80.0" y="1475.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">WCAG 2.2 adds 2.5.7 (dragging needs a single-pointer alternative); the keys cover it for the keyboard, and Bring to front / Send to back are the pointer&#x27;s one-click way.</text>
+</g>
+<rect x="40.0" y="1612.0" width="1680.0" height="372.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62.0" y="1642.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">What the numbers mean</text>
+<circle cx="72.0" cy="1666.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1670.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90.0" y="1670.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Shift+F10 or the menu key opens the list for the middle of the selected object.</text>
+<circle cx="72.0" cy="1690.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1694.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="90.0" y="1694.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The focus ring is on a row; the slide outlines that object.</text>
+<circle cx="72.0" cy="1714.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1718.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="90.0" y="1718.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">The state is spoken: the count, the focused row and its place.</text>
+<circle cx="72.0" cy="1738.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1742.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="90.0" y="1742.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Passing a held row is allowed; the held object keeps its hold and its own look.</text>
+<circle cx="72.0" cy="1762.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1766.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="90.0" y="1766.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">A held row cannot be dragged; a notice says by whom.</text>
+<circle cx="72.0" cy="1786.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1790.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="90.0" y="1790.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Same rows, drag and menus in Tools ▸ Names…; it shows the whole slide.</text>
+<circle cx="72.0" cy="1810.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1814.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="90.0" y="1814.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">In computes and composes only floating objects are rows; text and cells never are.</text>
+<circle cx="72.0" cy="1834.0" r="9.5" fill="#5b4bc4"/>
+<text x="72.0" y="1838.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<text x="90.0" y="1838.0" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Menu entries, keys and the contracts that change.</text>
+<text x="900.0" y="1642.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Open points, with a recommendation each</text>
+<text x="900.0" y="1670.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">1 How the keyboard opens it</text>
+<text x="900.0" y="1687.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: Shift+F10 / menu key opens the list for the middle of the selected object, and Format ▸</text>
+<text x="900.0" y="1703.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Arrange ▸ Objects here… always does. Key Ctrl+Shift+Alt+4 is a placeholder (D1617: the letters ran</text>
+<text x="900.0" y="1719.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">out).</text>
+<text x="900.0" y="1744.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">2 A held object in the list</text>
+<text x="900.0" y="1761.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: it can be passed, not moved; no grip, its holder&#x27;s dot, and a notice (B).</text>
+<text x="900.0" y="1786.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">3 Front first  Decided</text>
+<text x="900.0" y="1803.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Every list and step of the stack is front first: the list, the Names panel, Select next / previous</text>
+<text x="900.0" y="1819.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object, Tab and the status line (&quot;n of total from the front&quot;). The model stays back to front</text>
+<text x="900.0" y="1835.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">underneath.</text>
+<text x="900.0" y="1860.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">4 One component</text>
+<text x="900.0" y="1877.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: one list component with two homes (the popover for the spot, the Names panel for the</text>
+<text x="900.0" y="1893.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">slide), written once for the web and once for GTK, like the other shared pieces.</text>
+<text x="900.0" y="1918.0" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">5 computes and composes</text>
+<text x="900.0" y="1935.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Recommended: yes, with D&#x27;s adaptation; the stories follow creates.</text>
+</svg>
