@@ -250,7 +250,7 @@ A text box, shape, image, chart, container, table or object group placed in a pa
 _avoid_: element, figure, shape (for objects of other kinds)
 
 **Holder**
-The slide, layout, sheet or paragraph that an object is at.
+The slide, layout, sheet, paragraph or object group that an object is at.
 _avoid_: container, parent, owner
 
 **Object layer**

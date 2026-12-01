@@ -138,7 +138,7 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
   this work (E10.33 says so); creates has no Select next yet. The contract row for Tab / Select next in `object-interaction-contract.md` and the
   menus workbook's description are updated when it is built. Not changed, proposed: the text order of search results and of what the AI reads
   (`search.py`, `object_texts.py`: objects back to front), which is reading order, not the stack (your call).
-- **No flip for search and the AI:** the text order of search results and of what the AI reads stays back to front.
+- ~~**No flip for search and the AI:** the text order of search results and of what the AI reads stays back to front.~~ *Changed in the first review of the architecture (2026-12-01): they go front first too, and so does what a screen reader reads.*
 - **A group turns only if every member can turn** (approved 2026-12-01, after your point that charts cannot be rotated): a chart and a table do not turn
   (D1021, D1224), so a group that holds one, at any depth, has no turn handle; Rotate and Rotate by… are not offered (D1600); the turn key says
   "A group with a chart does not turn." (a table: "…with a table…"); the server refuses the same. A turned group cannot take a chart or a table: the
