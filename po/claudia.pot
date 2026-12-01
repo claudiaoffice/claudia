@@ -8889,6 +8889,10 @@ msgstr ""
 msgid "Your documents are in use by another Claudia server on this computer: most likely your own, of an older version, which is still running."
 msgstr ""
 
+#: web/app/lib/protocol.ts
+msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."
+msgstr ""
+
 #: web/app/components/AdminLogin.vue web/app/components/DeleteFromListDialog.vue web/app/components/DetailsDialog.vue web/app/components/FirstAdminSetup.vue web/app/components/ImportDialog.vue web/app/components/OpenDialog.vue
 msgid "Your name"
 msgstr ""
@@ -11161,6 +11165,10 @@ msgstr ""
 msgid "the descriptions are written as comments, which the kept file cannot take"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/hub.py
+msgid "the disk is busy, try again in a moment"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "the document has changed where this preview acts since it was made"
 msgstr ""
@@ -12003,6 +12011,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "you can redact only your own changes and messages; ask an owner"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/hub.py
+msgid "your edit was not saved: the server could not write it to its disk"
 msgstr ""
 
 #: web/app/lib/server-bookmarks.ts
