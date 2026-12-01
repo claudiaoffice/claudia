@@ -111,7 +111,7 @@
                   "<Primary><Alt><Shift>4"
                 ],
                 "checkable": false,
-                "fits": "role: anyone \u00b7 selection: an object",
+                "fits": "role: editor or owner \u00b7 selection: an object",
                 "id": "format.objects-here",
                 "key_macos": null,
                 "key_owner": "page",
@@ -1235,7 +1235,7 @@
                   "<Primary><Alt><Shift>4"
                 ],
                 "checkable": false,
-                "fits": "role: anyone \u00b7 selection: an object",
+                "fits": "role: editor or owner \u00b7 selection: an object",
                 "id": "format.objects-here",
                 "key_macos": null,
                 "key_owner": "page",

@@ -347,7 +347,9 @@ where the object lies alone, or the object's row in the list.
 
 - A row shows a glyph of its object's kind, not a small picture of it (the mock-up draws pictures).
 - The list opened by Shift+F10 or Objects here… is for the middle of the selected object's frame as the window shows it.
-- Objects here… is offered for one selected object, to viewers too (they look and select; their rows have no grip).
+- Objects here… is offered to editors for one selected object, as the rest of Arrange, so that a viewer's object menu
+  stays empty ("You can only look at this document."); a viewer opens the list by a right press or Shift+F10, to look
+  and select (rows without grips).
 - A press on a row that does not move more than 4 px is a press, not a drag.
 - Opening a group's row lists all its members, not only those at the spot (they are its stack).
 

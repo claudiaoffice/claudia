@@ -472,7 +472,8 @@ ARRANGE = Submenu(
             "Objects Here…",
             "List the objects that lie where the one you have selected lies, front first, to change their order",
             key="<Primary><Alt><Shift>4",
-            fits=f"{ANYONE} · selection: an object",
+            # Arrange is for editors (a viewer's object menu stays empty); a viewer reaches the list by a right press
+            fits=f"{EDITORS} · selection: an object",
         ),
     ),
 )
