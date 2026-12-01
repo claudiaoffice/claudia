@@ -516,3 +516,14 @@ second `[role=status]`, the naming notice of D1060, makes its locator ambiguous;
 CODE-142: one of the two is a duplicate (a question to the owner).
 
 **Could not be run here.** Firefox; the desktop clients' windows (no display).
+
+## Owner's answers of 2026-12-01 (fourth round)
+
+* **CODE-142 closed as a duplicate of SEC-32** (wontfix; moved to `bugtracker-fixed.md`, section "E3.13 fonts in the
+  document"). SEC-32 stays open for the `npm audit` advisories.
+* **Mock-up `fonts-9-add-font`** brought in line with the product: the CFF file (`SegoeUI-Black.otf`) may be kept, with
+  the grey note; panel B is "Refusals, said in words", its footer adds the one file that passes; the Light file's
+  refusal says "may only be shown and printed" (as its reason says); the This-server sentences say that the file
+  never leaves with a download or an export and that a PDF carries only the letters it uses; note 1 says a style no
+  chosen file has is named in a note; note 4 says a CFF file is accepted with a note. PNG regenerated
+  (`rsvg-convert -w 2100 -h 1652`) and looked at.

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (115)
+### Open (114)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -73,7 +73,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
-| CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **new, open** (measured) | 2026-12-01 |  |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **new, open** (measured) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
@@ -614,15 +613,6 @@ swapped in whole when it is read, so that a request of another document is answe
 test holds the reload and shows another document's request answered meanwhile); the step that pins the server's files
 is applied only after the swap.
 
-### CODE-142 · `npm audit` in web reports new advisories for cross-spawn and glob · P2 · size 2 · open
-*Logged as CODE-140 on `fonts-in-document`; renumbered at the merge of `main` (2026-12-01), where CODE-140 was taken.*
-**Measured** 2026-12-01 on `fonts-in-document` (found while running `scripts/check_debt.py`): `npm audit` in `web`
-reports cross-spawn 7.0.6 (critical, GHSA-ghv9-86vm-4v8m, command injection on Windows when spawning batch files; via
-`eslint` and `@nuxt/devtools` → `execa`) and glob 14.0.4 (moderate, GHSA-qxr8-q827-836c, `ignore` patterns lack the
-`braceExpandMax` limit; via `nitropack` → `@vercel/nft`). `web/package-lock.json` is unchanged, so they come from the
-advisory database, not from a change of ours; the debt gate's `npm audit` check fails on every branch until it is dealt
-with. **Acceptance:** the advisories are resolved by updates or overrides, or each is recorded as not reachable with a
-reason, and `npm audit` (as `scripts/check_debt.py` runs it, `scripts/check_npm_audit.py`) is green.
 ### UX-106 · The history entry of Bring to front / Send to back names no object · P3 · size 3 · open
 **Measured** 2026-12-01 while building E10.33 step 2 (branch `e10-1-order-and-groups`, `claudia_core/object_commands.py`,
 `RestackObject.summary`): the entry reads "Brought an object to the front: 3 → 1 of 3". D1741 asks for an entry that

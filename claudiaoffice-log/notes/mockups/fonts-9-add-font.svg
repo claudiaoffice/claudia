@@ -21,8 +21,8 @@
 <circle cx="88" cy="384" r="8" fill="#ffffff" stroke="#9a93b0" stroke-width="1"/>
 <circle cx="88" cy="384" r="4.5" fill="#5b4bc4"/>
 <text x="104" y="389" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Add to Studio server</text>
-<text x="104" y="408" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Every document on this server can use it. Only this server's people receive it; it never goes into an export. Needs the</text>
-<text x="104" y="425.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">server administrator's sign-in.</text>
+<text x="104" y="408" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Every document on this server can use it. Only this server's people receive it; its file never leaves with a download or an</text>
+<text x="104" y="425.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">export, and a PDF carries only the letters it uses. Needs the administrator's sign-in.</text>
 <text x="104" y="456" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#6e6880" text-anchor="start">Administrator name</text>
 <rect x="104" y="462" width="250" height="30" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
 <text x="114" y="481.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">admin</text>
@@ -43,8 +43,8 @@
 <circle cx="68" cy="468" r="11" fill="#5b4bc4"/>
 <text x="68" y="472.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
 <rect x="820" y="96" width="780" height="520" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
-<text x="842" y="130" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">B · What cannot be added</text>
-<text x="842" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Said in words, with the way on; the add button stays and says why it has nothing to add.</text>
+<text x="842" y="130" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">B · Refusals, said in words</text>
+<text x="842" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Each refusal says why, with the way on; the files that pass can still be added.</text>
 <rect x="840" y="172" width="740" height="420" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="860" y="204" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="#1f1a33" text-anchor="start">Add a font for Segoe UI</text>
 <text x="1560" y="204" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="400" fill="#6e6880" text-anchor="end">×</text>
@@ -52,7 +52,7 @@
 <rect x="860" y="250" width="700" height="40" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
 <text x="874" y="267" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">SegoeUI-Light.ttf</text>
 <text x="874" y="283" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Segoe UI · Light · TrueType · 0.8 MB</text>
-<text x="1546" y="275" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="end">✗ forbids being embedded</text>
+<text x="1546" y="275" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="end">✗ may only be shown and printed</text>
 <text x="874" y="306" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#9c2f28" text-anchor="start">Its licence allows preview and print only, so neither this document nor the server can use it. Segoe UI stays missing.</text>
 <rect x="860" y="350" width="700" height="40" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
 <text x="874" y="367" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Arial.ttf</text>
@@ -61,14 +61,14 @@
 <text x="874" y="406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#9c2f28" text-anchor="start">This row asks for Segoe UI. To use Arial for it, choose Replace… instead; that changes the font of the styles that ask for</text>
 <text x="874" y="423.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#9c2f28" text-anchor="start">Segoe UI.</text>
 <rect x="860" y="450" width="700" height="40" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
-<text x="874" y="467" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">SegoeUI-Black.ttf</text>
+<text x="874" y="467" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">SegoeUI-Black.otf</text>
 <text x="874" y="483" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Segoe UI · Black · OpenType (CFF) · 1.4 MB</text>
-<text x="1546" y="475" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="end">✗ shown on screen only</text>
-<text x="874" y="506" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#9c2f28" text-anchor="start">Layout cannot read CFF outlines yet (D905), so a page and a PDF would not use it.</text>
+<text x="1546" y="475" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0f6e60" text-anchor="end">✓ may be kept</text>
+<text x="874" y="506" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Shown on screen; printed in a stand-in until Claudia can print this kind of font.</text>
 <line x1="840" y1="556" x2="1580" y2="556" stroke="#e3dfee" stroke-width="1"/>
-<rect x="1483" y="561.0" width="77" height="30" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
-<text x="1521.5" y="580.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#a9a3bb" text-anchor="middle">Add font</text>
-<text x="1471" y="581" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="end">Nothing to add: no file passed the check.</text>
+<rect x="1483" y="561.0" width="77" height="30" rx="7" fill="#5b4bc4"/>
+<text x="1521.5" y="580.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Add font</text>
+<text x="1471" y="581" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="end">1 of 3 files can be added: SegoeUI-Black.otf.</text>
 <circle cx="848" cy="268" r="11" fill="#5b4bc4"/>
 <text x="848" y="272.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
 <rect x="40" y="640" width="760" height="420" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
@@ -78,8 +78,8 @@
 <text x="80" y="748" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="#1f1a33" text-anchor="start">Add Source Serif 4 to Studio server?</text>
 <text x="760" y="748" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="400" fill="#6e6880" text-anchor="end">×</text>
 <line x1="60" y1="780" x2="780" y2="780" stroke="#e3dfee" stroke-width="1"/>
-<text x="80" y="808" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Everyone using Studio server will find it under Server settings ▸ Fonts. Only this server's people receive it, and it</text>
-<text x="80" y="825.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">never goes into an export. This document stops keeping it, so its downloads get 0.6 MB smaller.</text>
+<text x="80" y="808" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Everyone using Studio server will find it under Server settings ▸ Fonts. Only this server's people receive it; its file</text>
+<text x="80" y="825.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">never leaves with a download or an export. This document stops keeping it, so its downloads get 0.6 MB smaller.</text>
 <text x="80" y="862.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#6e6880" text-anchor="start">Licence, in words (the administrator can change it later)</text>
 <rect x="80" y="868.0" width="680" height="30" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
 <text x="90" y="887.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Embedded in report.docx; licence not stated</text>
@@ -119,8 +119,8 @@
 <text x="51" y="1100.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
 <text x="72" y="1101" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Check first</text>
 <text x="72" y="1121" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Each file gets one line before anything changes: family, style, size, and whether</text>
-<text x="72" y="1138" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">its own embedding bits let it be kept. A font that may be kept is kept as a whole</text>
-<text x="72" y="1155" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">family (every file the family has).</text>
+<text x="72" y="1138" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">its own embedding bits let it be kept. A style the document asks for but no chosen</text>
+<text x="72" y="1155" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">file has is named in a note ("Italic not chosen"); it does not stop the adding.</text>
 <circle cx="581" cy="1096" r="11" fill="#5b4bc4"/>
 <text x="581" y="1100.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
 <text x="602" y="1101" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Moving a kept font to the server</text>
@@ -137,9 +137,9 @@
 <circle cx="51" cy="1203" r="11" fill="#5b4bc4"/>
 <text x="51" y="1207.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
 <text x="72" y="1208" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Refusals in words</text>
-<text x="72" y="1228" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">A file that forbids embedding, is of another family, or has CFF outlines is named</text>
-<text x="72" y="1245" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">with its reason and the way on (Replace… for another family). Nothing partial is</text>
-<text x="72" y="1262" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">added.</text>
+<text x="72" y="1228" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">A file that forbids embedding or is of another family is named with its reason</text>
+<text x="72" y="1245" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">and the way on (Replace… for another family); a CFF file is accepted with a note.</text>
+<text x="72" y="1262" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Nothing partial is added.</text>
 <circle cx="581" cy="1203" r="11" fill="#5b4bc4"/>
 <text x="581" y="1207.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
 <text x="602" y="1208" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">The history</text>
