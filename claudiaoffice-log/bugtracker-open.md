@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (93)
+### Open (94)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -59,6 +59,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
+| UX-103 | P2 | UX / print, all apps | In the print preview the menus still offer every action, also those that change the document ("Insert text box"), and choosing one runs it | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
 | CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
@@ -209,6 +210,33 @@ shows them at their size again. The same upright and turned, so not about turnin
 `ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
 paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
 and of a shape have the same size, face and colour while they are edited as when they are shown.
+
+### UX-103 · The print preview does not narrow the menus: "Insert text box" and every other edit still run · P2 · size 2 · open
+**Reported** by the owner 2026-12-01. **Seen:** with File ▸ Print… open (the preview takes the place of the document,
+D906), the menu bar still offers the whole document's menus, among them Insert ▸ Text box, and choosing one executes
+it. **Read:** `PrintPreview.vue` is mounted over the workspace while `printing` is set (`usePrint`, in `Workspace.vue`,
+`TextWorkspace.vue`, `SlideWorkspace.vue`). The workspaces already use `printing` to switch off typing, Replace and
+the toolbars, but no menu code in the web app reads it; the menus of the Linux, Windows and macOS clients were not
+looked at, nor whether the shortcuts of the menu entries are live in the preview.
+
+**Expected** (the owner's request, 2026-12-01). The preview shows the document as it was when user A opened it. What A
+does in the menus while it is open must not change the document: only the actions that belong to looking at pages
+(print, download PDF, page setup, zoom, close the preview) and to leaving the document stay. The menu **shrinks dynamically to the relevant entries** while the preview is open and grows back when it
+closes. Another collaborator B may keep editing in her client; **A's preview stays frozen** at the state it was opened
+in and does not follow B's changes (no re-layout from the live document), until A closes and opens it again.
+
+**Acceptance** (to write first, `@core`, in `specs/`): (1) with the preview open, the menu bar has no entry that
+changes the content (insert, delete, format, paste, cut, undo, redo, …), in each of the three apps, in the web
+app and in the Linux, Windows and macOS clients alike (behaviours and shortcuts are kept in `claudia-menus.xlsx`); (2) the
+shortcuts of the removed entries do nothing and are not sent to the server; (3) A opens the preview, B inserts a text
+box, A's pages still show the old state, and the new box appears after A closes and reopens the preview; (4) closing
+the preview restores the full menu. **Related:** UX-69 (a viewer's silent greyed entries; the same menu-state
+mechanism may serve both, and a viewer must not be able to run an edit from the preview either); D904 and D917 (how a
+document prints is itself a step in the history, for everybody).
+
+**Assumptions to confirm:** the entries are *removed*, not greyed, as the owner asked, so a screen reader sees only
+what works (no BITV divergence expected); the page setup of the preview stays allowed although D917 makes it a history
+step for everybody, because it belongs to printing, not to the content. Proposed priority P2, size 2.
 
 ## Process and code
 
