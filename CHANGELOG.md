@@ -7,6 +7,8 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — `ObjectModel.can_turn(body)` is `can_turn_object(object_id)`: whether a group turns depends on what it
+  holds (D1748).
 - **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
   objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
   `ObjectsChanged.order` is the stack of the event's new `layer`, front first. `painting_order(holder)` and
@@ -26,6 +28,13 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
+  (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on
+  `ObjectModel` `group_command`, `ungroup_command`, `form_group`, `dissolve_group`, `delete_tree`, `insert_tree`,
+  `walk`, `all_on`, `drawn_on`, `outermost`, `depth_of`, `nesting_of`, `key_of`, `is_group`, `stiff_kind`,
+  `can_turn_object`, and the seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
+  `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
+  the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
 - `ObjectModel.arrange_command(object_ids, to)` (E10.34, D1745): several objects brought to the `"front"` of their
   stacks or sent to the `"back"`, in the order they lie in among themselves, as one command (a `Batch` of
   `RestackObject`s for several, `None` where they lie already).

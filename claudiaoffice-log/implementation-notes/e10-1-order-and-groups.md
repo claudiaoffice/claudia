@@ -196,3 +196,56 @@ its resize handle. The shapes are now pressed 18 pixels in (`slide_objects.INSET
 times, 12 passed each time. Not run: Firefox (the `@firefox`
 tag of the Shift-and-press scenario), the desktop clients, a slide in computes with several objects (same canvas, not
 driven).
+
+## Step 4, first part: Group and Ungroup (E10.34, D1746 to D1749)
+
+**Core.** `object_groups.py` holds the member's anchor, `GroupAnchor(group, x, y)` (its corner in the group's upright
+frame, `holder` the group), and the sums: `outline_box`, `box_around`, and `out_of_group`, which turns a member's
+centre about its group's. A group is an object of kind `group` with no style, words or definition; it is the holder of
+its members, its stack keyed by its own id (`ObjectModel.key_of`), so every stack is still kept by `ObjectStacks`.
+`group_command(ids, group_id, name)` is the one rule (D1747): two or more objects of one holder, the box around their
+outlines, the group at the front-most member's place, the members in their order. `ungroup_command(id)` works out where
+each member comes to lie on the holder, a turned group's turn added to its own. Both commands carry the states they
+set, so undo is exact and a replay does not do the sums again. A member is checked to lie in its group's frame, eight
+groups deep at most, and nothing that does not turn may lie in a turned group (`_check_member`); a group with a chart or
+a table at any depth does not turn (`stiff_kind`, "A group with a table does not turn."). `RemoveObject` of a group
+takes its members (`delete_tree`) and its inverse `AddObject` brings them back (`members`). `selection_of` a member is
+the hold of its outermost group (D1749). `all_on(holder)` is what is read and what a view is sent (a group, then its
+members); `drawn_on(holder)` is every member as an object of the holder, back to front, which pptx and odp are written
+from until groups go into the files (step 8).
+
+**Server.** `group_objects(ids)` (the group gets the first free "Group n") and `ungroup_object(id)`; `slide` sends a
+group with its members.
+
+**Web.** A page draws no group: `groups.ts`' `drawnObjects` draws its members where they lie, at their angle there, so
+print, thumbnails and the presenter's view need nothing new. A press on a member takes its outermost group
+(`data-group`), whose frame is the selection's; a drag or a turn of the group is drawn on its members while it is
+tried. Format ▸ Group (Ctrl+Shift+Alt+2) and Ungroup (Ctrl+Shift+Alt+3), also in the object's menu, with two new fit
+conditions ("two or more objects", "an object group"). Style ▸ Apply… and Edit… say a group has no style of its own. A
+press that does not move on an object of a selection of several now selects that one alone.
+
+**Spec.** In `groups.feature` twelve more scenarios run: Group makes one object…, the group lies where its front-most
+member lay, Ungroup, Group only for two or more, a group in a group, Delete on a group, a viewer cannot group, a group
+turns as one and back exactly, a group a colleague holds is held whole, and Select all leaves out a held group. The
+shapes of the step files now lie an inch lower, so that a group of them can turn without being moved onto the slide.
+
+### Not yet (the rest of step 4)
+
+- Enter goes inside a group (the veil and the bar), and what a member then does: a move or a resize with the refit of
+  the group (D1746), Take out, a member taken away leaving one (the group goes; today it is refused: "A group keeps
+  at least two objects; ungroup it first.").
+- Scaling a group: it shows no handles yet, and the server refuses nothing because nothing asks.
+- Cut, Copy and Paste of any object and of several (D1751).
+- The chart scenarios need a chart on a slide of creates.
+
+### Assumptions
+
+- A new group does not hold to the grid (`snap` false): its members keep their own places.
+- A group's members are drawn with no element for the group itself; a screen reader meets the members, and the
+  selected group's frame carries its name. Whether a group should be announced as one is a question for the BITV
+  review of step 5 (the objects list).
+- Until step 8 an exported pptx or odp holds the members of a group at their places, not the group.
+
+### What could not be run
+
+See the commit of this part.

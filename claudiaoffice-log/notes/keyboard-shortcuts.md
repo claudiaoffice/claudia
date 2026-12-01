@@ -197,6 +197,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Palette… | Ctrl+Alt+K |  |
 | Format | Arrange ▸ Bring to Front | Ctrl+Shift+Alt+Home |  |
 | Format | Arrange ▸ Send to Back | Ctrl+Shift+Alt+End |  |
+| Format | Group | Ctrl+Shift+Alt+2 |  |
+| Format | Ungroup | Ctrl+Shift+Alt+3 |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Replay… | Ctrl+Alt+Z |  |

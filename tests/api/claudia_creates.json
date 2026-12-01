@@ -7,7 +7,7 @@
   "class": [
    "Command"
   ],
-  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None) -> None",
+  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
@@ -451,6 +451,7 @@
   ],
   "init": "(styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, print_setup: 'PrintSetup | None' = None, language: 'str | None' = None) -> 'None'",
   "methods": {
+   "anchor_at": "(self, like: 'SlideAnchor', x: 'int', y: 'int') -> 'SlideAnchor'",
    "anchor_from_data": "(self, data: 'dict') -> 'SlideAnchor'",
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "check_anchor": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'None'",
@@ -467,6 +468,7 @@
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
    "named_things": "(self)",
    "notes_of": "(self, slide: 'str') -> 'str'",
+   "point_of": "(self, anchor: 'SlideAnchor') -> 'tuple[int, int]'",
    "put_fields": "(self, paragraph_id: 'str', fields: 'tuple[Field, ...]') -> 'tuple[object, ...]'",
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'",
    "put_item": "(self, paragraph_id: 'str', item: 'ListItem | None') -> 'object'",

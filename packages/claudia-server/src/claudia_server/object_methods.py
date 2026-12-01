@@ -249,6 +249,7 @@ def add_object_methods(
         )
     )
     _add_several_methods(table, model_of=model_of, placement=placement)
+    _add_group_methods(table, model_of=model_of, placement=placement)
 
 
 def _add_several_methods(
@@ -308,6 +309,43 @@ def _add_several_methods(
                 "restack_objects",
                 'Bring several objects to the front of their stack (`to` "front") or send them to the back ("back"), '
                 "in the order they lie in among themselves, as one step. Where they lie already is no step.",
+            ),
+        )
+    )
+
+
+def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
+    """Groups (E10.34, D1746, D1747): ``group_objects`` and ``ungroup_object``, one command and one entry each."""
+    say = placement.help
+
+    def group_objects(ctx: Context, *, ids, base) -> dict:
+        model = model_of(ctx)
+        group_id = fresh_id("o", model.objects)
+        command = model.group_command(_ids(ids), group_id, default_name(ctx, "group"))
+        return done(ctx, command, base, group=group_id)
+
+    table.method("group_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            group_objects,
+            say(
+                "group_objects",
+                "Make a group of two or more objects of one slide, sheet or group: the group lies where the front-most "
+                'of them lay, they keep their order in it, and it gets the first free name "Group n". Answers with '
+                "its id as `group`.",
+            ),
+        )
+    )
+
+    def ungroup_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
+        return done(ctx, model_of(ctx).ungroup_command(id), base)
+
+    table.method("ungroup_object", "id:str base:revision?", write=True)(
+        _documented(
+            ungroup_object,
+            say(
+                "ungroup_object",
+                "Let a group go: its members take its place, in their order, where they lie now (a turned group's turn "
+                "is added to their own).",
             ),
         )
     )

@@ -402,7 +402,8 @@ def slides_to_pptx(model: SlideModel, *, rasterise: Rasterise | None = None, inf
             slide.background.fill.fore_color.rgb = RGBColor(*background)
         if model.notes_of(slide_id):
             _write_notes(slide, model.notes_of(slide_id))
-        for obj in model.painting_order(slide_id):  # a slide's shape tree lists its shapes back to front
+        # a slide's shape tree lists its shapes back to front; a group is written as its members until D1755 is built
+        for obj in model.drawn_on(slide_id):
             body, anchor = obj.body, obj.anchor
             box = (
                 Emu(round(anchor.x * scale_x)),

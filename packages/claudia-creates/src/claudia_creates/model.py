@@ -226,7 +226,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if parts is None:
             self.blank_objects(None)
             return
-        on_slides = {obj.id for slide in chosen for obj in self.objects_on(slide)}
+        on_slides = {obj.id for slide in chosen for obj in self.all_on(slide)}
         self.blank_objects(frozenset(on_slides | (parts & set(self.objects))))
 
     def region_from_data(self, data: dict) -> Region:
@@ -248,6 +248,14 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def check_anchor(self, anchor: SlideAnchor, body: ObjectBody) -> None:
         """An object must stay on its slide (the core's rule for every slide, D1470)."""
         check_on_slide(anchor, body)
+
+    def point_of(self, anchor: SlideAnchor) -> tuple[int, int]:
+        """A slide is a plane: the anchor is the corner (D1746)."""
+        return anchor.x, anchor.y
+
+    def anchor_at(self, like: SlideAnchor, x: int, y: int) -> SlideAnchor:
+        """The corner ``(x, y)`` on the slide of ``like``."""
+        return SlideAnchor(like.slide, x, y)
 
     def turned_anchor(self, obj: SlideObject, rotation: int) -> SlideAnchor:
         """The nearest place for ``obj`` at which turned to ``rotation`` its outline is on the slide."""
@@ -307,7 +315,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         front first (D1740; a screen reader, the ai and the counting of lists all read it so). The place a
         reader finds them at is the slide's number."""
         for number, slide in enumerate(self.order, start=1):
-            for obj in self.objects_on(slide):
+            for obj in self.all_on(slide):  # a group's members where the group lies (D1746)
                 if obj.body.paragraph is not None:
                     yield Placed(obj.body.paragraph, slide, True, str(number))
 

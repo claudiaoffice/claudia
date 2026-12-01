@@ -835,3 +835,40 @@ def test_a_viewer_cannot_move_remove_or_arrange_several(deck):
         with pytest.raises(RequestError) as caught:
             call(deck, method, params, account=VERA)
         assert caught.value.code == "forbidden"
+
+
+# -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
+def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    answer = call(deck, "group_objects", {"ids": [back, front]})
+    group = answer["group"]
+    listed = objects(deck)
+    assert [o["id"] for o in listed] == [group, front, back], "a slide is sent with what its groups hold (D1746)"
+    assert [o["anchor"]["kind"] for o in listed] == ["slide", "group", "group"]
+    assert deck.model.get_object(group).body.name == "Group 1"
+    assert deck.history_for("ann").undo_label == "Group"
+    call(deck, "ungroup_object", {"id": group})
+    assert [o["id"] for o in objects(deck)] == [front, back]
+    assert deck.history_for("ann").undo_label == "Ungroup"
+
+
+def test_one_object_is_no_group(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "group_objects", {"ids": [box]})
+    assert caught.value.code == "command_error"
+
+
+def test_only_a_group_is_ungrouped(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "ungroup_object", {"id": box})
+    assert caught.value.code == "command_error"
+
+
+def test_a_viewer_cannot_group_or_ungroup(deck):
+    one, two = add_text(deck), add_text(deck, x=700)
+    for method, params in (("group_objects", {"ids": [one, two]}), ("ungroup_object", {"id": one})):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"

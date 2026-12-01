@@ -46,7 +46,7 @@ def object_texts(model: ObjectModel, holders: Iterable[str], sources: Iterable[s
     if unknown:
         raise ValueError(f"an object has {', '.join(SOURCES)}; not {sorted(unknown)[0]!r}")
     for holder in holders:
-        for obj in model.objects_on(holder):
+        for obj in model.all_on(holder):  # a group's members are read where the group lies (D1746)
             words = obj.body.paragraph
             source = BOX if obj.body.kind == "text" else LABEL
             if words is not None and words.text and source in wanted:

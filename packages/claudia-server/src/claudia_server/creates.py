@@ -202,7 +202,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         deck = _deck(ctx)
         if slide not in deck.order:
             raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
-        objects = [obj.to_data() for obj in deck.objects_on(slide)]
+        objects = [obj.to_data() for obj in deck.all_on(slide)]  # a group with its members (D1746)
         return {
             "revision": current_revision(ctx),
             "slide": slide,

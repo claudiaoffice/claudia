@@ -36,6 +36,7 @@ _KIND_LABELS = {
     "chart": msg("Chart"),
     "container": msg("Container"),
     "table": msg("Table"),
+    "group": msg("Group"),
     "slide": msg("Slide"),
     # a paragraph of a text (D554, D1310): every one that is not a heading, a list item too; a heading is called by its
     # words (D1311)

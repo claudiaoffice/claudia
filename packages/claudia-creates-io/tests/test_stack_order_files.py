@@ -63,3 +63,26 @@ def test_a_file_from_another_program_keeps_its_order(made, read):
     model = read(made())
     (slide,) = model.order
     assert [o.body.shape for o in model.objects_on(slide)] == ["triangle", "circle"]
+
+
+@pytest.mark.parametrize(("export", "read"), [(slides_to_pptx, pptx_to_slides), (slides_to_odp, odp_to_slides)])
+def test_a_group_is_written_as_its_members_where_they_lie(export, read):
+    """Until groups go into the files (D1755, step 8), a file gets the members of a group, each where it lies on the
+    slide, in their order."""
+    model = _three_overlapping()
+    command = model.group_command(["front", "back"], "g1", "Group 1")
+    command.apply(_Context(model))
+    back = read(export(model))
+    assert _words_front_first(back) == ["Front", "Back", "Middle"]
+    (slide,) = back.order
+    assert {(o.anchor.x, o.anchor.y) for o in back.objects_on(slide)} == {(400, 300)}
+
+
+class _Context:
+    """Just enough of a document for a command to run on a bare model."""
+
+    def __init__(self, model):
+        self.model = model
+
+    def emit(self, event):
+        pass

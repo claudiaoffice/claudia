@@ -41,6 +41,7 @@ from .facets import SLOTS, fits
 from .fields import FIELD_CHAR, Field
 from .generated import Generated
 from .names import clean_name, name_key, name_problem
+from .object_groups import GROUP, MAX_GROUP_DEPTH, Frame, GroupAnchor, box_around, into_group, out_of_group, outline_box
 from .object_stacks import ObjectStacks
 from .paragraphs import ListItem, Paragraph, Run
 from .shapes import ShapeDefinition
@@ -48,7 +49,7 @@ from .tables import FILLER, TableDef, parse_entry_id
 
 if TYPE_CHECKING:
     from .context import Context
-    from .object_commands import RestackObject, RotateObject
+    from .object_commands import GroupObjects, RestackObject, RotateObject, UngroupObject
     from .region import Region
     from .writing import TextCommand
 
@@ -56,8 +57,9 @@ if TYPE_CHECKING:
 #: words; an image carries an asset; a chart carries a :class:`ChartDefinition` (E6.6) — what it draws is
 #: opaque to the kernel, the same way an anchor's own geometry is (see :class:`ChartDefinition`); a
 #: container carries a :class:`~claudia_core.ContainerDefinition` — text that something outside the document turns
-#: into a picture (D390); a table carries a :class:`~claudia_core.TableDef` (D1201).
-OBJECT_KINDS: tuple[str, ...] = ("text", "shape", "image", "chart", "container", "table")
+#: into a picture (D390); a table carries a :class:`~claudia_core.TableDef` (D1201); a group holds other objects, its
+#: members, and is their holder (D1746).
+OBJECT_KINDS: tuple[str, ...] = ("text", "shape", "image", "chart", "container", "table", GROUP)
 
 MIN_OBJECT_SIZE = 20  # an object is at least this wide and this tall, in its app's own units
 MAX_OBJECTS_PER_HOLDER = 500
@@ -83,6 +85,16 @@ _BODY_FIELDS = (
 )
 # The kinds that do not turn, and what the sentence calls them (D1021: a chart; D1224: a table).
 _NOT_TURNED = {"chart": N_("A chart does not turn"), "table": N_("A table does not turn")}
+#: Why a group does not turn, by the kind inside it that does not (D1748).
+_GROUP_NOT_TURNED = {
+    "chart": N_("A group with a chart does not turn."),
+    "table": N_("A group with a table does not turn."),
+}
+#: Why a turned group cannot take an object of a kind that does not turn (D1748).
+_TURNED_GROUP_REFUSES = {
+    "chart": N_("A turned group cannot hold a chart."),
+    "table": N_("A turned group cannot hold a table."),
+}
 
 
 def _is_whole(value: object) -> TypeIs[int]:
@@ -421,6 +433,7 @@ class ObjectModel[A: Anchor]:
         "chart": N_("There is already a chart called “{name}”"),
         "container": N_("There is already a container called “{name}”"),
         "table": N_("There is already a table called “{name}”"),
+        GROUP: N_("There is already a group called “{name}”"),
     }
 
     def __init__(self) -> None:
@@ -518,17 +531,52 @@ class ObjectModel[A: Anchor]:
         if not _is_whole(rotation):
             raise ValueError("the rotation must be whole degrees")
         obj = self.get_object(object_id)
-        if not self.can_turn(obj.body):
-            raise Refusal(_NOT_TURNED[obj.body.kind])
+        stiff = self.stiff_kind(object_id)
+        if stiff is not None:
+            why = _GROUP_NOT_TURNED[stiff] if obj.body.kind == GROUP else _NOT_TURNED[stiff]
+            raise Refusal(why)
         turned = rotation % 360
         anchor = self.turned_anchor(obj, turned)
         from .object_commands import RotateObject  # (the commands are built on this module)
 
         return RotateObject(object_id, turned, None if anchor == obj.anchor else anchor.to_data())
 
-    def can_turn(self, body: ObjectBody) -> bool:
-        """Does an object like this turn? Text boxes, shapes, pictures, containers do; a chart or table does not."""
-        return body.kind not in _NOT_TURNED
+    def stiff_kind(self, object_id: str) -> str | None:
+        """Why an object does not turn: the kind of what does not turn in it (``"chart"``, ``"table"``), the object
+        itself or, in a group, a member at any depth (D1748); ``None`` when it turns."""
+        for inner in (object_id, *self.walk(object_id)):
+            kind = self.objects[inner].body.kind
+            if kind in _NOT_TURNED:
+                return kind
+        return None
+
+    def can_turn_object(self, object_id: str) -> bool:
+        """Does this object turn? A group only when every member, nested ones too, does (D1748)."""
+        return self.stiff_kind(object_id) is None
+
+    # -- where an object is, in its holder's own units (the seam groups need) -------------
+    def point_of(self, anchor: A) -> tuple[int, int]:
+        """The top-left corner of an object's (unturned) frame where ``anchor`` puts it, in the units of its holder.
+        An app whose holders are planes says so; a group's members are always in their group's plane."""
+        raise Refusal("Objects cannot be grouped here yet.")
+
+    def anchor_at(self, like: A, x: int, y: int) -> A:
+        """An anchor on the same holder as ``like``, with the corner at ``(x, y)`` of its plane."""
+        raise Refusal("Objects cannot be grouped here yet.")
+
+    def corner_of(self, obj: VisualObject[A]) -> tuple[int, int]:
+        """Where an object's corner is in its holder's plane: its group's, or the app's."""
+        anchor: Any = obj.anchor
+        return (anchor.x, anchor.y) if isinstance(anchor, GroupAnchor) else self.point_of(anchor)
+
+    def anchor_like(self, obj: VisualObject[A], x: int, y: int) -> Any:
+        """An anchor on the holder of ``obj`` with the corner at ``(x, y)`` of its plane."""
+        anchor: Any = obj.anchor
+        return GroupAnchor(anchor.group, x, y) if isinstance(anchor, GroupAnchor) else self.anchor_at(anchor, x, y)
+
+    def read_anchor(self, data: dict) -> Any:
+        """Read an anchor: a member's, which the core knows (D1746), or the app's."""
+        return GroupAnchor.from_data(data) if data.get("kind") == GROUP else self.anchor_from_data(data)
 
     def turned_anchor(self, obj: VisualObject[A], rotation: int) -> A:
         """Where ``obj`` has to sit for a turn to ``rotation`` to be allowed: its own anchor unless this app keeps what
@@ -542,17 +590,26 @@ class ObjectModel[A: Anchor]:
         whose holders share one object layer says so (a text, D1754)."""
         return holder
 
+    def key_of(self, holder: str) -> str:
+        """The key of the stack the objects of ``holder`` lie in: a group's own (D1746), else ``layer_of``'s."""
+        return holder if self.is_group(holder) else self.layer_of(holder)
+
+    def is_group(self, object_id: str) -> bool:
+        """Is this the id of an object group?"""
+        obj = self.objects.get(object_id)
+        return obj is not None and obj.body.kind == GROUP
+
     def open_holder(self, holder: str) -> None:
         """Make room for a holder's objects (called when a slide, sheet or paragraph appears)."""
         self._on.setdefault(holder, [])
-        self.stacks.open(self.layer_of(holder))
+        self.stacks.open(self.key_of(holder))
 
     def close_holder(self, holder: str) -> None:
         """Forget a holder; refused while it still holds objects."""
         if self._on.get(holder):
             raise ValueError(f"{holder!r} still has objects; remove them first")
         self._on.pop(holder, None)
-        if self.layer_of(holder) == holder:
+        if self.key_of(holder) == holder:
             self.stacks.close(holder)
 
     def objects_on(self, holder: str) -> list[VisualObject[A]]:
@@ -569,10 +626,37 @@ class ObjectModel[A: Anchor]:
         paragraphs share one layer (D1754)."""
         return [self.objects[object_id] for object_id in reversed(self.stacks.stack_of(layer))]
 
+    def all_on(self, holder: str) -> list[VisualObject[A]]:
+        """The objects of a holder with what their groups hold, front first, each group before its members: what is
+        read (search, the ai, a screen reader, D1740) and what a view is sent."""
+        return [self.objects[inner] for obj in self.objects_on(holder) for inner in (obj.id, *self.walk(obj.id))]
+
+    def drawn_on(self, holder: str) -> list[VisualObject[A]]:
+        """What is drawn on a holder, back to front, with every group opened: each member where it lies on the holder,
+        at the angle it has there, as an object of the holder (its anchor the app's). What an office file that has no
+        groups yet is written from (D1755 adds them)."""
+        drawn: list[VisualObject[A]] = []
+        for obj in self.painting_order(holder):
+            x, y = self.corner_of(obj)
+            self._draw(obj, Frame(x, y, obj.body.w, obj.body.h), obj.body.rotation, obj, drawn)
+        return drawn
+
+    def _draw(self, obj: VisualObject[A], frame: Frame, rotation: int, top: VisualObject[A], out: list) -> None:
+        """Add ``obj``, which lies at ``frame`` turned ``rotation`` on the holder of ``top``, or what it holds."""
+        if obj.body.kind != GROUP:
+            out.append(replace(obj, anchor=self.anchor_like(top, frame.x, frame.y)).with_body(rotation=rotation))
+            return
+        for member_id in reversed(self.stacks.stack_of(obj.id)):
+            member = self.objects[member_id]
+            anchor: Any = member.anchor
+            within = Frame(anchor.x, anchor.y, member.body.w, member.body.h)
+            x, y, turned = out_of_group(within, member.body.rotation, frame, rotation)
+            self._draw(member, Frame(x, y, member.body.w, member.body.h), turned, top, out)
+
     def stack_of(self, holder: str) -> tuple[str, ...]:
         """The objects of a holder in the order they lie, front first (D1740): its stack, or its part of the stack of
         the layer it shares with other holders."""
-        layer = self.layer_of(holder)
+        layer = self.key_of(holder)
         if layer == holder:
             return self.stacks.stack_of(holder)
         here = self._on.get(holder)
@@ -589,9 +673,40 @@ class ObjectModel[A: Anchor]:
             raise ValueError(f"no object {object_id!r}") from None
 
     def selection_of(self, object_id: str) -> tuple[ObjectSet, ...]:
-        """The one-object selection a command about this object touches, or ``()`` if it is gone."""
-        obj = self.objects.get(object_id)
-        return () if obj is None else (ObjectSet(obj.holder, frozenset({object_id})),)
+        """The selection a command about this object touches, or ``()`` if it is gone: the object, or for a member of a
+        group its outermost group, which is held whole (D1749)."""
+        if object_id not in self.objects:
+            return ()
+        outer = self.objects[self.outermost(object_id)]
+        return (ObjectSet(outer.holder, frozenset({outer.id})),)
+
+    def outermost(self, object_id: str) -> str:
+        """The outermost group an object is a member of, or the object itself."""
+        while self.is_group(self.objects[object_id].holder):
+            object_id = self.objects[object_id].holder
+        return object_id
+
+    def depth_of(self, object_id: str) -> int:
+        """How many groups an object lies in: 0 for one on a slide, a sheet or a paragraph."""
+        depth = 0
+        while self.is_group(self.objects[object_id].holder):
+            object_id, depth = self.objects[object_id].holder, depth + 1
+        return depth
+
+    def nesting_of(self, object_id: str) -> int:
+        """How many groups deep an object is in itself: 0 for one that is no group, 1 for a group of plain objects."""
+        if not self.is_group(object_id):
+            return 0
+        return 1 + max((self.nesting_of(member) for member in self.stacks.stack_of(object_id)), default=0)
+
+    def walk(self, object_id: str) -> Iterator[str]:
+        """The members of a group and theirs, each group before its own members, front first; nothing for an object
+        that is no group."""
+        if not self.is_group(object_id):
+            return
+        for member in self.stacks.stack_of(object_id):
+            yield member
+            yield from self.walk(member)
 
     # -- names (D550, D551) --------------------------------------------------------
     def named_things(self) -> Iterator[tuple[str, str, str]]:
@@ -903,26 +1018,70 @@ class ObjectModel[A: Anchor]:
         if body.kind not in self.object_kinds:
             raise ValueError(f"unknown kind {body.kind!r}: an object is one of {', '.join(self.object_kinds)}")
         styles = getattr(self, "styles", None)
-        if styles is not None:
+        if body.kind == GROUP:
+            self._check_group(obj)
+        elif styles is not None:
             self._check_slot(styles, body.kind, 0, body.style)
         aspect = self._check_visual(body)
         self._check_size(body, aspect)
-        if body.kind in ("image", "chart", "container", "table"):
-            if body.paragraph is not None:
-                raise ValueError(f"a {body.kind} carries no text")
-        else:
-            if body.paragraph is None:
-                raise ValueError(f"a {body.kind} object carries a paragraph, even an empty one")
-            body.paragraph.check()
-            if styles is not None:
-                self._check_slot(styles, body.kind, 1, body.paragraph.style)
+        self._check_words(body, styles)
         if not _is_whole(body.rotation) or not 0 <= body.rotation < 360:
             raise ValueError("the rotation must be whole degrees from 0 to 359")
         if type(body.snap) is not bool:
             raise ValueError("snap must be true or false")
         self._check_description(body)
         self.check_thing_name(body.id, body.name)
-        self.check_anchor(obj.anchor, body)
+        anchor: Any = obj.anchor
+        if isinstance(anchor, GroupAnchor):
+            self._check_member(obj, anchor)
+        else:
+            self.check_anchor(obj.anchor, body)
+
+    def _check_words(self, body: ObjectBody, styles: Any) -> None:
+        """A text box and a shape carry a paragraph, even an empty one, in a style that fits; nothing else does."""
+        if body.kind in ("image", "chart", "container", "table", GROUP):
+            if body.paragraph is not None:
+                raise ValueError(f"a {body.kind} carries no text")
+            return
+        if body.paragraph is None:
+            raise ValueError(f"a {body.kind} object carries a paragraph, even an empty one")
+        body.paragraph.check()
+        if styles is not None:
+            self._check_slot(styles, body.kind, 1, body.paragraph.style)
+
+    def _check_group(self, obj: VisualObject[A]) -> None:
+        """A group has no style, words or definition of its own; turned, it holds nothing that does not turn (D1748)."""
+        if obj.body.style:
+            raise ValueError("a group has no style of its own")
+        if obj.body.rotation and obj.id in self.objects:
+            stiff = self.stiff_kind(obj.id)
+            if stiff is not None:
+                raise Refusal(_GROUP_NOT_TURNED[stiff])
+
+    def _check_member(self, obj: VisualObject[A], anchor: GroupAnchor) -> None:
+        """A member lies in its group's frame, eight groups deep at most, and nothing that does not turn lies in a
+        turned group (D1746, D1748)."""
+        group = self.objects.get(anchor.group)
+        if group is None or group.body.kind != GROUP:
+            raise ValueError(f"no group {anchor.group!r}")
+        body = obj.body
+        out = outline_box(anchor.x, anchor.y, body.w, body.h, body.rotation)
+        if out.x < 0 or out.y < 0 or out.x + out.w > group.body.w or out.y + out.h > group.body.h:
+            raise ValueError("a member lies inside its group's frame")
+        if 1 + self.depth_of(group.id) + self.nesting_of(obj.id) > MAX_GROUP_DEPTH:
+            raise Refusal("Groups go eight deep at most.")
+        stiff = body.kind if body.kind in _NOT_TURNED else (self.stiff_kind(obj.id) if obj.id in self.objects else None)
+        if stiff is not None and any(self.objects[g].body.rotation for g in self._groups_around(group.id)):
+            raise Refusal(_TURNED_GROUP_REFUSES[stiff])
+
+    def _groups_around(self, group_id: str) -> Iterator[str]:
+        """A group and every group it lies in, inner first."""
+        while True:
+            yield group_id
+            holder = self.objects[group_id].holder
+            if not self.is_group(holder):
+                return
+            group_id = holder
 
     @staticmethod
     def _check_description(body: ObjectBody) -> None:
@@ -952,6 +1111,7 @@ class ObjectModel[A: Anchor]:
         any) it keeps. Each kind's own requirements are a small method of its own below, rather than one long
         dispatch, now that there are four kinds to tell apart."""
         checks = {
+            GROUP: self._check_text_visual,  # nothing to point at, like a text box
             "text": self._check_text_visual,
             "shape": self._check_shape_visual,
             "chart": self._check_chart_visual,
@@ -964,7 +1124,7 @@ class ObjectModel[A: Anchor]:
     @staticmethod
     def _check_text_visual(body: ObjectBody) -> None:
         if body.ref is not None or body.imported is not None:
-            raise ValueError("a text box points at no definition")
+            raise ValueError(f"a {'group' if body.kind == GROUP else 'text box'} points at no definition")
 
     def _check_shape_visual(self, body: ObjectBody) -> float | None:
         self._check_ref(body, "shape", self.shapes)
@@ -1026,19 +1186,58 @@ class ObjectModel[A: Anchor]:
                 "a holder has at most {limit} objects",
                 limit=self.max_objects_per_holder,
             )
-        self.stacks.put(obj.id, self.layer_of(obj.holder), 0 if at is None else at)
+        self.stacks.put(obj.id, self.key_of(obj.holder), 0 if at is None else at)
         here.append(obj.id)
         self.objects[obj.id] = obj
+        if obj.body.kind == GROUP:
+            self._on[obj.id] = []
+            self.stacks.open(obj.id)
         self.paragraph_order += 1
 
     def delete_object(self, object_id: str) -> tuple[VisualObject[A], int]:
-        """Take an object away; returns it and the place it had in its stack."""
+        """Take an object away; returns it and the place it had in its stack. A group goes only when it holds nothing
+        (``delete_tree`` takes its members with it); a member only while its group keeps two."""
+        obj = self.get_object(object_id)
+        if self._on.get(object_id):
+            raise ValueError("a group is taken away with its members")
+        if self.is_group(obj.holder) and len(self._on[obj.holder]) <= 2:
+            raise Refusal("A group keeps at least two objects; ungroup it first.")
+        _layer, place = self.stacks.take(object_id)
+        self._on[obj.holder].remove(object_id)
+        del self.objects[object_id]
+        if obj.body.kind == GROUP:
+            del self._on[object_id]
+            self.stacks.close(object_id)
+        self.paragraph_order += 1
+        return obj, place
+
+    def delete_tree(self, object_id: str) -> tuple[VisualObject[A], int, tuple[VisualObject[A], ...]]:
+        """Take an object away with everything in it: returns it, its place, and its members as ``walk`` gives them,
+        which ``insert_tree`` puts back."""
+        members = tuple(self.objects[member] for member in self.walk(object_id))
+        for member in reversed(members):
+            _key, _place = self.stacks.take(member.id)
+            self._on[member.holder].remove(member.id)
+            del self.objects[member.id]
+            if member.body.kind == GROUP:
+                del self._on[member.id]
+                self.stacks.close(member.id)
         obj = self.get_object(object_id)
         _layer, place = self.stacks.take(object_id)
         self._on[obj.holder].remove(object_id)
         del self.objects[object_id]
+        if obj.body.kind == GROUP:
+            del self._on[object_id]
+            self.stacks.close(object_id)
         self.paragraph_order += 1
-        return obj, place
+        return obj, place, members
+
+    def insert_tree(self, obj: VisualObject[A], at: int | None, members: Sequence[VisualObject[A]]) -> None:
+        """Put back an object with its members, as ``delete_tree`` gave them: each member behind those before it in
+        its group."""
+        self.insert_object(obj, at)
+        for member in members:
+            self.insert_object(member, len(self.stacks.stack_of(member.holder)))
 
     def replace_object(self, obj: VisualObject[A]) -> VisualObject[A]:
         """Swap in a changed (checked) version of an object that exists; returns the one it replaces.
@@ -1065,7 +1264,7 @@ class ObjectModel[A: Anchor]:
         Nothing is checked: the app moved it by its own rules, not a person (D1754)."""
         old = self.get_object(obj.id)
         if obj.holder != old.holder:
-            if self.layer_of(obj.holder) != self.layer_of(old.holder):
+            if self.key_of(obj.holder) != self.key_of(old.holder):
                 raise ValueError("an object is carried only within its object layer")
             self._on[old.holder].remove(obj.id)
             self._on.setdefault(obj.holder, []).append(obj.id)
@@ -1083,7 +1282,7 @@ class ObjectModel[A: Anchor]:
         """The command that puts an object at ``place`` of its stack, counted from the front (0 is the front, D1740);
         ``None`` when it lies there already. ``ValueError`` for a place the stack does not have."""
         obj = self.get_object(object_id)
-        stack = self.stacks.stack_of(self.layer_of(obj.holder))
+        stack = self.stacks.stack_of(self.key_of(obj.holder))
         if not _is_whole(place) or not 0 <= place < len(stack):
             raise ValueError(f"there is no place {place} among {len(stack)} objects")
         was = stack.index(object_id)
@@ -1101,7 +1300,7 @@ class ObjectModel[A: Anchor]:
             raise ValueError(f"an object goes to the front or back, not {to!r}")
         by_layer: dict[str, list[str]] = {}
         for object_id in dict.fromkeys(object_ids):
-            by_layer.setdefault(self.layer_of(self.get_object(object_id).holder), []).append(object_id)
+            by_layer.setdefault(self.key_of(self.get_object(object_id).holder), []).append(object_id)
         from .object_commands import RestackObject  # (the commands are built on this module)
 
         steps: list[RestackObject] = []
@@ -1125,11 +1324,148 @@ class ObjectModel[A: Anchor]:
         name = f"Brought {count} objects to the front" if to == "front" else f"Sent {count} objects to the back"
         return Batch(tuple(steps), name)
 
+    # -- groups (D1746, D1747) -----------------------------------------------------
+    def group_command(self, object_ids: Sequence[str], group_id: str, name: str = "") -> GroupObjects:
+        """The command that makes a group of these objects (Format ▸ Group and a drop alike, D1747): two or more of one
+        holder. The group's frame is the box around their outlines; it lies where the front-most of them lay, and they
+        keep their order inside it."""
+        chosen = list(dict.fromkeys(object_ids))
+        if len(chosen) < 2:
+            raise Refusal("A group is made of two or more objects.")
+        if len(chosen) > MAX_SELECTION:
+            raise Refusal("a selection holds at most {limit} objects", limit=MAX_SELECTION)
+        objects = [self.get_object(object_id) for object_id in chosen]
+        holder = objects[0].holder
+        if any(o.holder != holder for o in objects):
+            raise Refusal("Only objects that lie in the same place can be grouped.")
+        if 1 + self.depth_of(objects[0].id) + max(self.nesting_of(o.id) for o in objects) > MAX_GROUP_DEPTH:
+            raise Refusal("Groups go eight deep at most.")
+        stack = list(self.stack_of(holder))
+        objects.sort(key=lambda o: stack.index(o.id))
+        corners = [self.corner_of(o) for o in objects]
+        box = box_around(
+            [outline_box(x, y, o.body.w, o.body.h, o.body.rotation) for o, (x, y) in zip(objects, corners, strict=True)]
+        )
+        body = ObjectBody(group_id, GROUP, box.w, box.h, "", snap=False, name=name)
+        members = tuple(
+            (o.id, GroupAnchor(group_id, *into_group(x, y, box)).to_data(), o.body.rotation)
+            for o, (x, y) in zip(objects, corners, strict=True)
+        )
+        from .object_commands import GroupObjects  # (the commands are built on this module)
+
+        return GroupObjects(
+            body, self.anchor_like(objects[0], box.x, box.y).to_data(), stack.index(objects[0].id), members
+        )
+
+    def ungroup_command(self, group_id: str) -> UngroupObject:
+        """The command that lets one group go (Format ▸ Ungroup): its members take its place in its holder, in their
+        order, where they lie now on the page, a turned group's turn added to their own."""
+        group = self.get_object(group_id)
+        if group.body.kind != GROUP:
+            raise Refusal("Only a group can be ungrouped.")
+        corner = self.corner_of(group)
+        frame = Frame(*corner, group.body.w, group.body.h)
+        place = list(self.stack_of(group.holder)).index(group_id)
+        members = []
+        for i, member_id in enumerate(self.stacks.stack_of(group_id)):
+            member = self.objects[member_id]
+            anchor: Any = member.anchor
+            within = Frame(anchor.x, anchor.y, member.body.w, member.body.h)
+            x, y, rotation = out_of_group(within, member.body.rotation, frame, group.body.rotation)
+            members.append((member_id, self.anchor_like(group, x, y).to_data(), rotation, place + i))
+        from .object_commands import UngroupObject  # (the commands are built on this module)
+
+        return UngroupObject(group_id, tuple(members))
+
+    def form_group(
+        self, group: VisualObject[A], at: int, members: Sequence[tuple[str, dict, int]]
+    ) -> tuple[tuple[str, dict, int, int], ...]:
+        """Make ``group`` at place ``at`` of its holder's stack and put ``members`` (id, anchor in the group, angle)
+        into it in this order; returns where each member was (id, anchor, angle, place), front first, for the
+        inverse."""
+        key = self.key_of(group.holder)
+        before = []
+        for member_id, _anchor, _rotation in members:
+            member = self.get_object(member_id)
+            if member.holder != group.holder:
+                raise ValueError("a group is made of objects of its own holder")
+            before.append(
+                (member_id, member.anchor.to_data(), member.body.rotation, self.stacks.place_of(member_id)[1])
+            )
+        for member_id, *_ in members:
+            self.stacks.take(member_id)
+            self._on[group.holder].remove(member_id)
+        try:
+            self.insert_object(group, at)
+            for member_id, anchor, rotation in members:
+                old = self.objects[member_id]
+                inside: Any = GroupAnchor.from_data(anchor)  # a member's anchor, which the core reads (D1746)
+                moved = replace(old, anchor=inside).with_body(rotation=rotation)
+                self.check_object(moved)
+                self.stacks.put(member_id, group.id, len(self.stacks.stack_of(group.id)))
+                self._on[group.id].append(member_id)
+                self.objects[member_id] = moved
+        except BaseException:
+            self._put_back(group.id, key, group.holder, before)
+            raise
+        return tuple(sorted(before, key=lambda b: b[3]))
+
+    def dissolve_group(
+        self, group_id: str, members: Sequence[tuple[str, dict, int, int]]
+    ) -> tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]:
+        """Let a group go and put its members (id, anchor in the holder, angle, place) back in the group's holder;
+        returns the group, its place and its members as they were in it (id, anchor, angle), front first."""
+        group = self.get_object(group_id)
+        inside = tuple(
+            (m, self.objects[m].anchor.to_data(), self.objects[m].body.rotation) for m in self.stacks.stack_of(group_id)
+        )
+        if {m[0] for m in members} != {m[0] for m in inside}:
+            raise ValueError("an ungroup gives back exactly the group's members")
+        for member_id, anchor, rotation, _place in members:  # checked before anything changes: all or nothing
+            self.check_object(
+                replace(self.objects[member_id], anchor=self.read_anchor(anchor)).with_body(rotation=rotation)
+            )
+        key = self.key_of(group.holder)
+        place = self.stacks.place_of(group_id)[1]
+        for member_id, *_ in inside:
+            self.stacks.take(member_id)
+            self._on[group_id].remove(member_id)
+        self.stacks.take(group_id)
+        self._on[group.holder].remove(group_id)
+        del self.objects[group_id], self._on[group_id]
+        self.stacks.close(group_id)
+        self._put_back(None, key, group.holder, members)
+        self.paragraph_order += 1
+        return group, place, inside
+
+    def _put_back(
+        self, group_id: str | None, key: str, holder: str, members: Sequence[tuple[str, dict, int, int]]
+    ) -> None:
+        """Put members into ``holder``'s stack ``key`` at their places, with their anchors and angles (checked by the
+        caller); first undo a half-made group ``group_id``."""
+        if group_id is not None:
+            for member_id in list(self._on.get(group_id, ())):
+                self.stacks.take(member_id)
+                self._on[group_id].remove(member_id)
+            if group_id in self.objects:
+                self.stacks.take(group_id)
+                self._on[holder].remove(group_id)
+                del self.objects[group_id], self._on[group_id]
+                self.stacks.close(group_id)
+        moved = [
+            (replace(self.objects[member_id], anchor=self.read_anchor(anchor)).with_body(rotation=rotation), place)
+            for member_id, anchor, rotation, place in sorted(members, key=lambda m: m[3])
+        ]
+        for obj, place in moved:
+            self.stacks.put(obj.id, key, place)
+            self._on[holder].append(obj.id)
+            self.objects[obj.id] = obj
+
     def restack_object(self, object_id: str, place: int) -> int:
         """Put an object at ``place`` of its stack (0 is the front); returns the place it had, which the inverse gives
         back. What is read follows the stack (D1740), so the reading order changes with it."""
         obj = self.get_object(object_id)
-        _layer, was = self.stacks.move(object_id, self.layer_of(obj.holder), place)
+        _layer, was = self.stacks.move(object_id, self.key_of(obj.holder), place)
         self.paragraph_order += 1
         return was
 
@@ -1151,8 +1487,8 @@ class ObjectModel[A: Anchor]:
                 "a holder has at most {limit} objects",
                 limit=self.max_objects_per_holder,
             )
-        layer = self.layer_of(obj.holder)
-        if layer == self.layer_of(old.holder):
+        layer = self.key_of(obj.holder)
+        if layer == self.key_of(old.holder):
             place = self.stacks.place_of(obj.id)[1]
         else:
             room = len(self.stacks.stack_of(layer))
@@ -1176,7 +1512,7 @@ class ObjectModel[A: Anchor]:
         removed: tuple[str, ...] = (),
     ) -> ObjectsChanged:
         """The event that tells views what happened on ``holder``, with the order of its object stack as it is now."""
-        layer = self.layer_of(holder)
+        layer = self.key_of(holder)
         return ObjectsChanged(holder, changed, removed, self.stacks.stack_of(layer), layer)
 
     # -- serialization helpers ---------------------------------------------------
@@ -1184,7 +1520,12 @@ class ObjectModel[A: Anchor]:
         """Every object, layer by layer, each layer's front first: what ``serialize`` stores, and the order
         ``restore_objects`` rebuilds the stacks from."""
         layers = dict.fromkeys(self.layer_of(holder) for holder in self.holders())
-        return [self.objects[object_id].to_data() for layer in layers for object_id in self.stacks.stack_of(layer)]
+        return [
+            self.objects[inner].to_data()
+            for layer in layers
+            for object_id in self.stacks.stack_of(layer)
+            for inner in (object_id, *self.walk(object_id))
+        ]
 
     def assets_to_data(self) -> dict[str, list[dict]]:
         """Every asset, kind by kind (``images``, ``shapes``, ...): what ``serialize`` stores beside the objects."""
@@ -1197,12 +1538,15 @@ class ObjectModel[A: Anchor]:
         for kind in ASSET_KINDS:  # in reading order: a container's picture is an image
             self.assets[kind.name].restore(assets.get(f"{kind.name}s", ()))
         for data in objects:
-            obj = VisualObject.from_data(data, self.anchor_from_data)
+            obj = VisualObject.from_data(data, self.read_anchor)
             self.objects[obj.id] = obj
-            layer = self.layer_of(obj.holder)
+            layer = self.key_of(obj.holder)
             self.stacks.open(layer)
             self.stacks.put(obj.id, layer, len(self.stacks.stack_of(layer)))
             self._on.setdefault(obj.holder, []).append(obj.id)
+            if obj.body.kind == GROUP:
+                self._on.setdefault(obj.id, [])
+                self.stacks.open(obj.id)
         self.paragraph_order += 1
 
 

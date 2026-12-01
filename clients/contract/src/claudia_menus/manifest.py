@@ -466,6 +466,20 @@ ARRANGE = Submenu(
         ),
     ),
 )
+GROUP_ENTRY = _page(
+    "format.group",
+    "Group",
+    "Make one object of the objects you have selected: they move, turn and are held as one",
+    key="<Primary><Alt><Shift>2",
+    fits=f"{EDITORS} · selection: two or more objects",
+)
+UNGROUP = _page(
+    "format.ungroup",
+    "Ungroup",
+    "Let the group you have selected go: its objects come back as they lie",
+    key="<Primary><Alt><Shift>3",
+    fits=f"{EDITORS} · selection: an object group",
+)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -802,7 +816,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *((ARRANGE,) if arrange else ())),))
+    return Menu("Format", ((style, lists, palette, *((ARRANGE, GROUP_ENTRY, UNGROUP) if arrange else ())),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -994,7 +1008,7 @@ def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool, arran
         ),
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
-        *((ARRANGE,) if arrange else ()),
+        *((ARRANGE, GROUP_ENTRY, UNGROUP) if arrange else ()),
         *(
             (
                 _page(

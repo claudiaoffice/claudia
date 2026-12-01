@@ -254,6 +254,9 @@ An object is a shared body and a per-app anchor; everything but the anchor is wr
 .. autoclass:: claudia_core.ObjectModel
 .. autoclass:: claudia_core.ObjectSet
 .. autoclass:: claudia_core.ObjectStacks
+.. autoclass:: claudia_core.GroupAnchor
+.. autodata:: claudia_core.GROUP
+.. autodata:: claudia_core.MAX_GROUP_DEPTH
 .. autoclass:: claudia_core.ObjectsChanged
 .. autoclass:: claudia_core.ChartDefinition
 
@@ -265,6 +268,8 @@ The object commands, the same in all three apps:
 .. autoclass:: claudia_core.ResizeObject
 .. autoclass:: claudia_core.RotateObject
 .. autoclass:: claudia_core.RestackObject
+.. autoclass:: claudia_core.GroupObjects
+.. autoclass:: claudia_core.UngroupObject
 .. autoclass:: claudia_core.SetText
 .. autoclass:: claudia_core.SetParagraph
 .. autoclass:: claudia_core.SetObjectStyle

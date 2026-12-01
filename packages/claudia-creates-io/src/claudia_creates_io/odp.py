@@ -1094,7 +1094,8 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
         if background:
             page.set(_q("draw", "style-name"), writer.looks.page(background))
         page.set(_q("draw", "master-page-name"), "Default")
-        for obj in model.painting_order(slide_id):  # a page lists its frames back to front
+        # a page lists its frames back to front; a group is written as its members until D1755 is built
+        for obj in model.drawn_on(slide_id):
             element = writer.object(obj)
             if element is not None:
                 page.append(element)

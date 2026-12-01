@@ -108,6 +108,34 @@
               }
             ],
             "label": "Arrange"
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>2"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: two or more objects",
+            "id": "format.group",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Group",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>3"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object group",
+            "id": "format.ungroup",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Ungroup",
+            "role": null,
+            "start": false
           }
         ],
         [
@@ -1190,6 +1218,34 @@
               }
             ],
             "label": "Arrange"
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>2"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: two or more objects",
+            "id": "format.group",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Group",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>3"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object group",
+            "id": "format.ungroup",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Ungroup",
+            "role": null,
+            "start": false
           }
         ]
       ],

@@ -333,6 +333,26 @@ msgstr "[À fûll pàth, thé fôldér ît lîvés în, ôr à bàré prôgràm 
 msgid "A grid of numbers that count up from a start by a step: rows, columns, start (1), step (1)."
 msgstr "[À grîd ôf nûmbérs thàt côûnt ûp frôm à stàrt by à stép: rôws, côlûmns, stàrt (1), stép (1).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+msgid "A group has no style of its own; its objects keep theirs."
+msgstr "[À grôûp hàs nô stylé ôf îts ôwn; îts ôbjécts kéép théîrs.~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group is made of two or more objects."
+msgstr "[À grôûp îs màdé ôf twô ôr môré ôbjécts.~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group keeps at least two objects; ungroup it first."
+msgstr "[À grôûp kééps àt léàst twô ôbjécts; ûngrôûp ît fîrst.~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a chart does not turn."
+msgstr "[À grôûp wîth à chàrt dôés nôt tûrn.~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a table does not turn."
+msgstr "[À grôûp wîth à tàblé dôés nôt tûrn.~~~~~~~~~~~~~~]"
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "A heading is called by its words."
 msgstr "[À héàdîng îs càlléd by îts wôrds.~~~~~~~~~~~~~]"
@@ -508,6 +528,14 @@ msgstr "[À téxt às à nûmbér wîth thé décîmàl ànd grôûp sépàràt�
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A text box listing the slide titles with their numbers; it follows them by itself"
 msgstr "[À téxt bôx lîstîng thé slîdé tîtlés wîth théîr nûmbérs; ît fôllôws thém by îtsélf~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a chart."
+msgstr "[À tûrnéd grôûp cànnôt hôld à chàrt.~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a table."
+msgstr "[À tûrnéd grôûp cànnôt hôld à tàblé.~~~~~~~~~~~~~~]"
 
 #: web/app/components/SearchPanel.vue
 msgid "A value follows from its formula: it can be found, not replaced."
@@ -2721,9 +2749,13 @@ msgstr "[Grîd~~]"
 msgid "Gridlines"
 msgstr "[Grîdlînés~~~~]"
 
-#: web/app/components/FollowPill.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "[Grôûp~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Groups go eight deep at most."
+msgstr "[Grôûps gô éîght déép àt môst.~~~~~~~~~~~~]"
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Grows with its last row"
@@ -3361,6 +3393,10 @@ msgstr "[Léss tîmé~~~~]"
 msgid "Let other people into the document"
 msgstr "[Lét ôthér péôplé întô thé dôcûmént~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Let the group you have selected go: its objects come back as they lie"
+msgstr "[Lét thé grôûp yôû hàvé séléctéd gô: îts ôbjécts cômé bàck às théy lîé~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/NumberingDialog.vue
 msgid "Level"
 msgstr "[Lévél~~]"
@@ -3500,6 +3536,10 @@ msgstr "[Màké à pîvôt tàblé frôm à tàblé~~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a slide right after the sheet and move the chart onto it"
 msgstr "[Màké à slîdé rîght àftér thé shéét ànd môvé thé chàrt ôntô ît~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make one object of the objects you have selected: they move, turn and are held as one"
+msgstr "[Màké ôné ôbjéct ôf thé ôbjécts yôû hàvé séléctéd: théy môvé, tûrn ànd àré héld às ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "Make somebody who edits it the owner; you become an editor once they accept."
@@ -4225,6 +4265,10 @@ msgstr "[Ôbjécts~~~]"
 msgid "Objects added to a file that was imported"
 msgstr "[Ôbjécts àddéd tô à fîlé thàt wàs împôrtéd~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Objects cannot be grouped here yet."
+msgstr "[Ôbjécts cànnôt bé grôûpéd héré yét.~~~~~~~~~~~~~~]"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "Off by default. Only the owner can change it."
 msgstr "[Ôff by défàûlt. Ônly thé ôwnér càn chàngé ît.~~~~~~~~~~~~~~~~~~]"
@@ -4277,6 +4321,10 @@ msgstr "[Ôné stép în thé hîstôry. Ûndô pûts évérythîng bàck.~~~~~~
 msgid "Only a chart on a sheet moves to a slide."
 msgstr "[Ônly à chàrt ôn à shéét môvés tô à slîdé.~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only a group can be ungrouped."
+msgstr "[Ônly à grôûp càn bé ûngrôûpéd.~~~~~~~~~~~~]"
+
 #: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "[Ônly à pîctûré càn bé cût ôr côpîéd.~~~~~~~~~~~~~~]"
@@ -4328,6 +4376,10 @@ msgstr "[Ônly în téxts màtchîng (ôptîônàl)~~~~~~~~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Only in texts that…"
 msgstr "[Ônly în téxts thàt…~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only objects that lie in the same place can be grouped."
+msgstr "[Ônly ôbjécts thàt lîé în thé sàmé plàcé càn bé grôûpéd.~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Only on {sheet}"
@@ -5690,6 +5742,10 @@ msgid "Select a cell first."
 msgstr "[Séléct à céll fîrst.~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
+msgid "Select a group first."
+msgstr "[Séléct à grôûp fîrst.~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
 msgid "Select a merged cell first."
 msgstr "[Séléct à mérgéd céll fîrst.~~~~~~~~~~~]"
 
@@ -5744,6 +5800,10 @@ msgstr "[Séléct ôné ôbjéct wîth wôrds în ît fîrst.~~~~~~~~~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
 msgstr "[Séléct sôméthîng fîrst.~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select two or more objects first."
+msgstr "[Séléct twô ôr môré ôbjécts fîrst.~~~~~~~~~~~~~]"
 
 #: web/app/components/ResultNote.vue
 msgid "Select {blocker}"
@@ -7769,6 +7829,10 @@ msgstr "[Théré îs àlréàdy à côlôûr rôlé nàméd “{name}”~~~~~~~~
 msgid "There is already a container called “{name}”"
 msgstr "[Théré îs àlréàdy à côntàînér càlléd “{name}”~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "There is already a group called “{name}”"
+msgstr "[Théré îs àlréàdy à grôûp càlléd “{name}”~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-composes/src/claudia_composes/model.py
 msgid "There is already a heading called “{name}”"
 msgstr "[Théré îs àlréàdy à héàdîng càlléd “{name}”~~~~~~~~~~~~~~~~~]"
@@ -8392,6 +8456,10 @@ msgstr "[Ûndô~~]"
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
 msgstr "[Ûndô {label}~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Ungroup"
+msgstr "[Ûngrôûp~~~]"
 
 #: web/app/components/RandomDialog.vue
 msgid "Uniform"
@@ -11946,6 +12014,10 @@ msgid "was {size} px wide"
 msgstr "[wàs {size} px wîdé~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when a group is selected"
+msgstr "[whén à grôûp îs séléctéd~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when a merged box of a table is selected"
 msgstr "[whén à mérgéd bôx ôf à tàblé îs séléctéd~~~~~~~~~~~~~~~~]"
 
@@ -12028,6 +12100,10 @@ msgstr "[whén théré îs sôméthîng tô référ tô~~~~~~~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "when there is something to undo"
 msgstr "[whén théré îs sôméthîng tô ûndô~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when two or more objects are selected"
+msgstr "[whén twô ôr môré ôbjécts àré séléctéd~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PrintPreview.vue
 msgid "width in millimetres"

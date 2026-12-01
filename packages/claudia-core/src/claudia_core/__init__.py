@@ -203,6 +203,7 @@ from .object_commands import (
     AddObject,
     DescribeObject,
     DescribeThing,
+    GroupObjects,
     MoveObject,
     RemoveObject,
     RenameThing,
@@ -214,7 +215,9 @@ from .object_commands import (
     SetParagraphStyle,
     SetSnap,
     SetText,
+    UngroupObject,
 )
+from .object_groups import GROUP, MAX_GROUP_DEPTH, GroupAnchor
 from .object_stacks import ObjectStacks
 from .object_texts import ObjectText, edit_object_text, object_texts
 from .objects import (
@@ -644,6 +647,11 @@ __all__ = [
     "Requirements",
     "ResizeObject",
     "RestackObject",
+    "GroupObjects",
+    "UngroupObject",
+    "GroupAnchor",
+    "GROUP",
+    "MAX_GROUP_DEPTH",
     "resolve_css",
     "Restore",
     "ResultsStale",

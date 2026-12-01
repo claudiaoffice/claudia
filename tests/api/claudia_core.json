@@ -13,7 +13,7 @@
   "class": [
    "Command"
   ],
-  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None) -> None",
+  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
@@ -935,6 +935,9 @@
   },
   "properties": []
  },
+ "GROUP": {
+  "value": "'group'"
+ },
  "Generated": {
   "value": "<TypeAliasType>"
  },
@@ -959,6 +962,37 @@
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'"
   },
   "properties": []
+ },
+ "GroupAnchor": {
+  "class": [
+   "object"
+  ],
+  "init": "(group: 'str', x: 'int', y: 'int') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'GroupAnchor'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "holder"
+  ]
+ },
+ "GroupObjects": {
+  "class": [
+   "Command"
+  ],
+  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int', members: 'tuple[tuple[str, dict, int], ...]') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'GroupObjects'",
+   "redacted": "(self) -> 'Command'",
+   "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
  },
  "HeadingLevel": {
   "value": "<TypeAliasType>"
@@ -1288,6 +1322,9 @@
  "MAX_CONTAINER_SOURCE": {
   "value": "200000"
  },
+ "MAX_GROUP_DEPTH": {
+  "value": "8"
+ },
  "MAX_HEADING_LEVEL": {
   "value": "9"
  },
@@ -1400,7 +1437,7 @@
   "function": "(template: 'str') -> 'str'"
  },
  "OBJECT_KINDS": {
-  "value": "('text', 'shape', 'image', 'chart', 'container', 'table')"
+  "value": "('text', 'shape', 'image', 'chart', 'container', 'table', 'group')"
  },
  "ORIGINS": {
   "value": "{'document': 'document', 'builtin': 'built-in', 'template': 'template'}"
@@ -1431,12 +1468,15 @@
   ],
   "init": "() -> 'None'",
   "methods": {
+   "all_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
+   "anchor_at": "(self, like: 'A', x: 'int', y: 'int') -> 'A'",
    "anchor_from_data": "(self, data: 'dict') -> 'A'",
+   "anchor_like": "(self, obj: 'VisualObject[A]', x: 'int', y: 'int') -> 'Any'",
    "arrange_command": "(self, object_ids: 'Sequence[str]', to: 'str') -> 'Command | None'",
    "assets_to_data": "(self) -> 'dict[str, list[dict]]'",
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",
-   "can_turn": "(self, body: 'ObjectBody') -> 'bool'",
+   "can_turn_object": "(self, object_id: 'str') -> 'bool'",
    "carry_object": "(self, obj: 'VisualObject[A]') -> 'None'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartDefinition'",
    "check_anchor": "(self, anchor: 'A', body: 'ObjectBody') -> 'None'",
@@ -1446,15 +1486,25 @@
    "check_table": "(self, definition: 'TableDef') -> 'None'",
    "check_thing_name": "(self, thing_id: 'str', name: 'str', *, shared: 'bool' = True) -> 'None'",
    "close_holder": "(self, holder: 'str') -> 'None'",
+   "corner_of": "(self, obj: 'VisualObject[A]') -> 'tuple[int, int]'",
    "delete_object": "(self, object_id: 'str') -> 'tuple[VisualObject[A], int]'",
+   "delete_tree": "(self, object_id: 'str') -> 'tuple[VisualObject[A], int, tuple[VisualObject[A], ...]]'",
+   "depth_of": "(self, object_id: 'str') -> 'int'",
+   "dissolve_group": "(self, group_id: 'str', members: 'Sequence[tuple[str, dict, int, int]]') -> 'tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]'",
+   "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
+   "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[tuple[str, dict, int, int], ...]'",
    "get_object": "(self, object_id: 'str') -> 'VisualObject[A]'",
+   "group_command": "(self, object_ids: 'Sequence[str]', group_id: 'str', name: 'str' = '') -> 'GroupObjects'",
    "has_thing": "(self, thing_id: 'str') -> 'bool'",
    "holders": "(self) -> 'Iterable[str]'",
    "insert_object": "(self, obj: 'VisualObject[A]', at: 'int | None' = None) -> 'None'",
    "insert_object_text": "(self, object_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'ObjectsChanged'",
    "insert_text": "(self, paragraph_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'tuple[object, ...]'",
+   "insert_tree": "(self, obj: 'VisualObject[A]', at: 'int | None', members: 'Sequence[VisualObject[A]]') -> 'None'",
    "is_entry": "(self, paragraph_id: 'str') -> 'bool'",
+   "is_group": "(self, object_id: 'str') -> 'bool'",
+   "key_of": "(self, holder: 'str') -> 'str'",
    "layer_of": "(self, holder: 'str') -> 'str'",
    "layer_painting_order": "(self, layer: 'str') -> 'list[VisualObject[A]]'",
    "least_new_size": "(self) -> 'int'",
@@ -1463,6 +1513,7 @@
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",
    "named_things": "(self) -> 'Iterator[tuple[str, str, str]]'",
    "names_in_use": "(self) -> 'list[str]'",
+   "nesting_of": "(self, object_id: 'str') -> 'int'",
    "object_fields": "(self, object_id: 'str') -> 'tuple[Field, ...]'",
    "object_generated": "(self, object_id: 'str') -> 'Generated | None'",
    "object_item": "(self, object_id: 'str') -> 'ListItem | None'",
@@ -1471,13 +1522,16 @@
    "objects_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "objects_to_data": "(self) -> 'list[dict]'",
    "open_holder": "(self, holder: 'str') -> 'None'",
+   "outermost": "(self, object_id: 'str') -> 'str'",
    "painting_order": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "picture_of": "(self, body: 'ObjectBody') -> 'str | None'",
    "place_regions": "(self, anchor: 'A') -> 'tuple[Any, ...]'",
+   "point_of": "(self, anchor: 'A') -> 'tuple[int, int]'",
    "put_entry_words": "(self, paragraph_id: 'str', words: 'Paragraph') -> 'None'",
    "put_object_fields": "(self, object_id: 'str', fields: 'tuple[Field, ...]') -> 'ObjectsChanged'",
    "put_object_generated": "(self, object_id: 'str', generated: 'Generated | None') -> 'ObjectsChanged'",
    "put_object_item": "(self, object_id: 'str', item: 'ListItem | None') -> 'ObjectsChanged'",
+   "read_anchor": "(self, data: 'dict') -> 'Any'",
    "rehang_object": "(self, obj: 'VisualObject[A]', at: 'int | None' = None) -> 'int'",
    "remove_object_text": "(self, object_id: 'str', start: 'int', end: 'int') -> 'tuple[str, list[Run], tuple[Field, ...], ObjectsChanged]'",
    "remove_text": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[str, list[Run], tuple[Field, ...], tuple[object, ...]]'",
@@ -1493,6 +1547,7 @@
    "set_thing_description": "(self, thing_id: 'str', description: 'str') -> 'str'",
    "set_thing_name": "(self, thing_id: 'str', name: 'str') -> 'str'",
    "stack_of": "(self, holder: 'str') -> 'tuple[str, ...]'",
+   "stiff_kind": "(self, object_id: 'str') -> 'str | None'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
    "text_moved": "(self, command: 'TextCommand') -> 'tuple[object, ...]'",
    "text_regions": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'",
@@ -1500,8 +1555,10 @@
    "thing_name": "(self, thing_id: 'str') -> 'str'",
    "turn_command": "(self, object_id: 'str', rotation: 'int') -> 'RotateObject'",
    "turned_anchor": "(self, obj: 'VisualObject[A]', rotation: 'int') -> 'A'",
+   "ungroup_command": "(self, group_id: 'str') -> 'UngroupObject'",
    "unnamed_things": "(self) -> 'Iterator[tuple[str, str]]'",
-   "users_of": "(self, kind: 'AssetKind', asset_id: 'str') -> 'list[str]'"
+   "users_of": "(self, kind: 'AssetKind', asset_id: 'str') -> 'list[str]'",
+   "walk": "(self, object_id: 'str') -> 'Iterator[str]'"
   },
   "properties": [
    "charts",
@@ -2969,6 +3026,24 @@
   "init": "(label: 'str', command: 'Command', rev: 'Revision') -> None",
   "methods": {},
   "properties": []
+ },
+ "UngroupObject": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', members: 'tuple[tuple[str, dict, int, int], ...]') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'UngroupObject'",
+   "redacted": "(self) -> 'Command'",
+   "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
  },
  "UnknownCommand": {
   "class": [

@@ -15,6 +15,7 @@ from .commands import Batch, Command, CommandRegistry, core_commands
 from .errors import Refusal
 from .fields import plain
 from .names import clean_name
+from .object_groups import GROUP
 from .objects import (
     ObjectBody,
     ObjectModel,
@@ -42,7 +43,7 @@ def object_model_of(ctx: Context) -> ObjectModel:
 
 
 def _anchor_of(ctx: Context, data: dict):
-    return object_model_of(ctx).anchor_from_data(data)
+    return object_model_of(ctx).read_anchor(data)
 
 
 def _target(command: Command) -> str | None:
@@ -60,10 +61,18 @@ def _target(command: Command) -> str | None:
         | RotateObject
         | RemoveObject
         | RenameThing
+        | UngroupObject
     )
     if isinstance(command, kinds):
         return command.id
+    if isinstance(command, GroupObjects):
+        return command.body.id
     return None
+
+
+def _body_of(data: dict) -> dict:
+    """The body's fields of a ``VisualObject``'s plain data (everything but its anchor)."""
+    return {name: value for name, value in data.items() if name != "anchor"}
 
 
 def _touches(other: Command, object_id: str) -> bool:
@@ -91,6 +100,9 @@ class AddObject(Command):
     body: ObjectBody
     anchor: dict
     at: int | None = None
+    #: What a group holds, as ``ObjectModel.walk`` lists it (each a ``VisualObject``'s plain data): a group comes back
+    #: whole (D1746). Written only when there is something.
+    members: tuple[dict, ...] = ()
 
     @property
     def object_id(self) -> str:
@@ -105,6 +117,8 @@ class AddObject(Command):
             "image": "Add image",
             "chart": "Add chart",
             "container": "Add container",
+            "table": "Add table",
+            GROUP: "Add group",
         }
         return labels[self.body.kind]
 
@@ -122,21 +136,33 @@ class AddObject(Command):
             return "Added a chart"
         if self.body.kind == "container":
             return "Added a container"
+        if self.body.kind == GROUP:
+            return f"Added a group of {sum(1 for m in self.members if m['anchor']['holder'] == self.object_id)} objects"
+        if self.body.kind == "table":
+            return "Added a table"
         return f"Added a {self.body.shape}"
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
         obj = VisualObject(self.body, _anchor_of(ctx, self.anchor))
-        model.insert_object(obj, self.at)
+        members = tuple(VisualObject.from_data(m, model.read_anchor) for m in self.members)
+        model.insert_tree(obj, self.at, members)
         ctx.emit(model.objects_changed(obj.holder, changed=(obj,)))
+        for group in (obj, *members):
+            if group.body.kind == GROUP:
+                ctx.emit(model.objects_changed(group.id, changed=tuple(m for m in members if m.holder == group.id)))
         return RemoveObject(obj.id)
 
     def to_data(self) -> dict:
-        return {"body": self.body.to_data(), "anchor": dict(self.anchor), "at": self.at}
+        data: dict = {"body": self.body.to_data(), "anchor": dict(self.anchor), "at": self.at}
+        if self.members:
+            data["members"] = [dict(m) for m in self.members]
+        return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> AddObject:
-        return cls(ObjectBody.from_data(data["body"]), dict(data["anchor"]), data.get("at"))
+        members = tuple(dict(m) for m in data.get("members", ()))
+        return cls(ObjectBody.from_data(data["body"]), dict(data["anchor"]), data.get("at"), members)
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         holder = self.anchor.get("holder")
@@ -153,7 +179,8 @@ class AddObject(Command):
         return None if forgotten and other.id == self.body.ref else self  # type: ignore[attr-defined]
 
     def redacted(self) -> Command:
-        return AddObject(blank_body(self.body), self.anchor, self.at)
+        members = tuple({**m, **blank_body(ObjectBody.from_data(_body_of(m))).to_data()} for m in self.members)
+        return AddObject(blank_body(self.body), self.anchor, self.at, members)
 
     def stub(self) -> dict:
         return {"id": self.object_id}
@@ -177,9 +204,12 @@ class RemoveObject(Command):
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
-        obj, place = model.delete_object(self.id)
-        ctx.emit(model.objects_changed(obj.holder, removed=(obj.id,)))
-        return AddObject(obj.body, obj.anchor.to_data(), place)
+        if model.is_group(self.id):
+            obj, place, members = model.delete_tree(self.id)
+        else:
+            (obj, place), members = model.delete_object(self.id), ()
+        ctx.emit(model.objects_changed(obj.holder, removed=(obj.id, *(m.id for m in members))))
+        return AddObject(obj.body, obj.anchor.to_data(), place, tuple(m.to_data() for m in members))
 
     def to_data(self) -> dict:
         return {"id": self.id}
@@ -360,6 +390,113 @@ class RestackObject(Command):
     def shifted_by(self, other: Command) -> Command | None:
         """Undoing a move in the stack is refused once somebody took the object away or made it again."""
         return None if isinstance(other, RemoveObject | AddObject) and _target(other) == self.id else self
+
+    def redacted(self) -> Command:
+        return self
+
+
+@core_commands.register
+@dataclass(frozen=True)
+class GroupObjects(Command):
+    """Make a group (D1746, D1747): ``body`` is the new group's, ``anchor`` where it lies, ``at`` its place in its
+    holder's stack, and ``members`` (id, anchor in the group, angle) go into it in this order, front first. Built by
+    :meth:`ObjectModel.group_command`, which every way of grouping goes through."""
+
+    kind: ClassVar[str] = "core.GroupObjects"
+    body: ObjectBody
+    anchor: dict
+    at: int
+    members: tuple[tuple[str, dict, int], ...]
+
+    @property
+    def label(self) -> str:
+        return "Group"
+
+    @property
+    def summary(self) -> str:
+        return f"Grouped {len(self.members)} objects"
+
+    def apply(self, ctx: Context) -> Command:
+        model = object_model_of(ctx)
+        group = VisualObject(self.body, _anchor_of(ctx, self.anchor))
+        before = model.form_group(group, self.at, self.members)
+        ctx.emit(model.objects_changed(group.holder, changed=(group,)))
+        ctx.emit(model.objects_changed(group.id, changed=tuple(model.objects_on(group.id))))
+        return UngroupObject(group.id, before)
+
+    def to_data(self) -> dict:
+        return {
+            "body": self.body.to_data(),
+            "anchor": dict(self.anchor),
+            "at": self.at,
+            "members": [[member_id, dict(anchor), rotation] for member_id, anchor, rotation in self.members],
+        }
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> GroupObjects:
+        members = tuple((m[0], dict(m[1]), m[2]) for m in data["members"])
+        return cls(ObjectBody.from_data(data["body"]), dict(data["anchor"]), data["at"], members)
+
+    def regions(self, model: object) -> tuple[Region, ...]:
+        if not isinstance(model, ObjectModel):
+            return ()
+        return tuple(r for member_id, *_ in self.members for r in model.selection_of(member_id))
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """Grouping again (redo, or the undo of an ungroup) is refused once somebody changed one of the members."""
+        return None if any(_touches(other, member_id) for member_id, *_ in self.members) else self
+
+    def redacted(self) -> Command:
+        return GroupObjects(blank_body(self.body), self.anchor, self.at, self.members)
+
+
+@core_commands.register
+@dataclass(frozen=True)
+class UngroupObject(Command):
+    """Let a group go (Format ▸ Ungroup, D1747): ``members`` (id, anchor in the group's holder, angle, place in its
+    stack) come out where :meth:`ObjectModel.ungroup_command` worked out they lie."""
+
+    kind: ClassVar[str] = "core.UngroupObject"
+    id: str
+    members: tuple[tuple[str, dict, int, int], ...]
+
+    @property
+    def label(self) -> str:
+        return "Ungroup"
+
+    @property
+    def summary(self) -> str:
+        return f"Ungrouped {len(self.members)} objects"
+
+    def apply(self, ctx: Context) -> Command:
+        model = object_model_of(ctx)
+        group, place, inside = model.dissolve_group(self.id, self.members)
+        ctx.emit(
+            model.objects_changed(
+                group.holder,
+                removed=(group.id,),
+                changed=tuple(model.get_object(member_id) for member_id, *_ in self.members),
+            )
+        )
+        return GroupObjects(group.body, group.anchor.to_data(), place, inside)
+
+    def to_data(self) -> dict:
+        return {
+            "id": self.id,
+            "members": [[m, dict(anchor), rotation, place] for m, anchor, rotation, place in self.members],
+        }
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> UngroupObject:
+        return cls(data["id"], tuple((m[0], dict(m[1]), m[2], m[3]) for m in data["members"]))
+
+    def regions(self, model: object) -> tuple[ObjectSet, ...]:
+        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """Ungrouping again is refused once somebody changed the group or one of its members."""
+        changed = _touches(other, self.id) or any(_touches(other, m) for m, *_ in self.members)
+        return None if changed else self
 
     def redacted(self) -> Command:
         return self

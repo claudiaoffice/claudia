@@ -333,6 +333,26 @@ msgstr ""
 msgid "A grid of numbers that count up from a start by a step: rows, columns, start (1), step (1)."
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+msgid "A group has no style of its own; its objects keep theirs."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group is made of two or more objects."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group keeps at least two objects; ungroup it first."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a chart does not turn."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a table does not turn."
+msgstr ""
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "A heading is called by its words."
 msgstr ""
@@ -507,6 +527,14 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A text box listing the slide titles with their numbers; it follows them by itself"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a chart."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a table."
 msgstr ""
 
 #: web/app/components/SearchPanel.vue
@@ -2721,8 +2749,12 @@ msgstr ""
 msgid "Gridlines"
 msgstr ""
 
-#: web/app/components/FollowPill.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
 msgid "Group"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Groups go eight deep at most."
 msgstr ""
 
 #: web/app/components/NameDefinePopover.vue
@@ -3361,6 +3393,10 @@ msgstr ""
 msgid "Let other people into the document"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Let the group you have selected go: its objects come back as they lie"
+msgstr ""
+
 #: web/app/components/NumberingDialog.vue
 msgid "Level"
 msgstr ""
@@ -3499,6 +3535,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a slide right after the sheet and move the chart onto it"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make one object of the objects you have selected: they move, turn and are held as one"
 msgstr ""
 
 #: web/app/components/MyRoleDialog.vue
@@ -4225,6 +4265,10 @@ msgstr ""
 msgid "Objects added to a file that was imported"
 msgstr ""
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Objects cannot be grouped here yet."
+msgstr ""
+
 #: web/app/components/AiConsentDialog.vue
 msgid "Off by default. Only the owner can change it."
 msgstr ""
@@ -4277,6 +4321,10 @@ msgstr ""
 msgid "Only a chart on a sheet moves to a slide."
 msgstr ""
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only a group can be ungrouped."
+msgstr ""
+
 #: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr ""
@@ -4327,6 +4375,10 @@ msgstr ""
 
 #: web/app/components/SearchPanel.vue
 msgid "Only in texts that…"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only objects that lie in the same place can be grouped."
 msgstr ""
 
 #: web/app/components/NameDefinePopover.vue
@@ -5690,6 +5742,10 @@ msgid "Select a cell first."
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "Select a group first."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "Select a merged cell first."
 msgstr ""
 
@@ -5743,6 +5799,10 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select something first."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select two or more objects first."
 msgstr ""
 
 #: web/app/components/ResultNote.vue
@@ -7769,6 +7829,10 @@ msgstr ""
 msgid "There is already a container called “{name}”"
 msgstr ""
 
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "There is already a group called “{name}”"
+msgstr ""
+
 #: packages/claudia-composes/src/claudia_composes/model.py
 msgid "There is already a heading called “{name}”"
 msgstr ""
@@ -8391,6 +8455,10 @@ msgstr ""
 
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Ungroup"
 msgstr ""
 
 #: web/app/components/RandomDialog.vue
@@ -11946,6 +12014,10 @@ msgid "was {size} px wide"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "when a group is selected"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "when a merged box of a table is selected"
 msgstr ""
 
@@ -12027,6 +12099,10 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "when there is something to undo"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "when two or more objects are selected"
 msgstr ""
 
 #: web/app/components/PrintPreview.vue
