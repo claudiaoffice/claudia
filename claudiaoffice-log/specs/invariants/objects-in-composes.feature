@@ -162,3 +162,213 @@ Feature: Every object in a composes text behaves like an object
       | kind  | format       |
       | table | OpenDocument |
       | table | Word         |
+
+  # ---------------------------------------------------------------- the end of the text (UX-104)
+  # UX-104 (2026-12-01, size 2): a container at the very end of the text left nowhere to write after it; D1331 had
+  # settled that for tables only (reason: spec gap, this file had the table only). A kind that floats hangs from the
+  # last paragraph and the words after it go on in that paragraph, below it; a table and a table of contents stand in
+  # the flow, and a paragraph is made after them when the caret is asked to go there (D1331). The rows of these
+  # Examples are every kind a person can insert in composes, not only the pilot's table.
+
+  @core @firefox
+  Rule: Whatever ends the text, I can go on writing after it (D1331, widened by D1780 to D1784)
+
+    Scenario Outline: Ctrl+End takes me past a <kind> that ends the text
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, and type "Next"
+      Then the text reads <then>
+      And "Next" is shown below the <kind>
+      And the caret is shown after "Next", not under the <kind>
+
+      Examples:
+        | kind              | then                                                       |
+        | text box          | "Before", "AfterNext"                                      |
+        | rectangle         | "Before", "AfterNext"                                      |
+        | picture           | "Before", "AfterNext"                                      |
+        | LaTeX container   | "Before", "AfterNext"                                      |
+        | table             | "Before", "After", the table, "Next"                       |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next" |
+
+    Scenario Outline: A click below a <kind> that ends the text does the same
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I click in the empty space below the <kind> and type "Next"
+      Then the text reads <then>
+      And "Next" is shown below the <kind>
+
+      Examples:
+        | kind              | then                                                       |
+        | text box          | "Before", "AfterNext"                                      |
+        | rectangle         | "Before", "AfterNext"                                      |
+        | picture           | "Before", "AfterNext"                                      |
+        | LaTeX container   | "Before", "AfterNext"                                      |
+        | table             | "Before", "After", the table, "Next"                       |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next" |
+
+    Scenario Outline: The down arrow alone takes me past a <kind> that ends the text
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I press Esc, click at the start of "Before", press the down arrow until the caret goes no further, and type "Next"
+      Then the text reads <then>
+      And "Next" is shown below the <kind>
+
+      Examples:
+        | kind              | then                                                       |
+        | text box          | "Before", "AfterNext"                                      |
+        | LaTeX container   | "Before", "AfterNext"                                      |
+        | table             | "Before", "After", the table, "Next"                       |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next" |
+
+    # The owner's report: an empty last paragraph, an object put into it, and the caret was hidden under the object.
+    Scenario Outline: In an empty last paragraph, a <kind> leaves me a place below it to write in
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End
+      Then the caret is shown below the <kind>, not under it
+      And when I type "Next", "Next" is shown below the <kind>
+
+      Examples:
+        | kind              |
+        | text box          |
+        | rectangle         |
+        | picture           |
+        | LaTeX container   |
+        | table             |
+        | table of contents |
+
+    Scenario Outline: Enter after a <kind> that ends the text starts a new paragraph below, and the <kind> stays where it is
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And I have pressed Esc, then Ctrl+End, and typed "Next"
+      When I press Enter and type "More"
+      Then the text reads <then>
+      And the <kind> is where it was on the page
+      And "More" is shown below "Next"
+
+      Examples:
+        | kind              | then                                                               |
+        | text box          | "Before", "AfterNext", "More"                                      |
+        | LaTeX container   | "Before", "AfterNext", "More"                                      |
+        | table             | "Before", "After", the table, "Next", "More"                       |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next", "More" |
+
+    Scenario Outline: Enter in an empty last paragraph that holds a <kind> keeps the <kind> where it is
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, then Enter, and type "More"
+      Then the <kind> is where it was on the page
+      And "More" is shown below the <kind>, in a paragraph of its own
+      And the history has one entry for the new paragraph
+
+      Examples:
+        | kind            |
+        | text box        |
+        | rectangle       |
+        | LaTeX container |
+
+    Scenario Outline: A text may end with a <kind>: no empty paragraph is added after it
+      Given my caret is at the end of "After"
+      When I insert a <kind>
+      Then nothing comes after the <kind> in the text
+      And when I reload the page and open "report" again, still nothing comes after the <kind>
+
+      Examples:
+        | kind              |
+        | text box          |
+        | LaTeX container   |
+        | table             |
+        | table of contents |
+
+    Scenario Outline: Going past a <kind> and coming back without typing leaves at most one empty paragraph
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, click at the start of "Before", and press Ctrl+End again
+      Then at most one empty paragraph comes after the <kind>
+      And my caret is in the last paragraph of the text
+
+      Examples:
+        | kind              |
+        | table             |
+        | table of contents |
+
+    Scenario Outline: Undo takes back what going past a <kind> made, and the <kind> stays the last thing in the text
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And I have pressed Esc, then Ctrl+End, Enter, and typed "Next"
+      When I undo until the <kind> is the last thing in the text again
+      Then nothing comes after the <kind> in the text
+      And the <kind> is where it was on the page
+
+      Examples:
+        | kind              |
+        | text box          |
+        | LaTeX container   |
+        | table             |
+        | table of contents |
+
+    Scenario: The right arrow at the end of the title of a table of contents that ends the text goes past it
+      Given my caret is at the end of "After"
+      And I have inserted a table of contents there
+      When I press Esc, click at the end of "Contents", press the right arrow, and type "Next"
+      Then the text reads "Before", "After", "Contents", the table of contents, "Next"
+
+    Scenario: Backspace at the start of the paragraph after a table of contents joins nothing
+      Given my caret is at the end of "After"
+      And I have inserted a table of contents there
+      And I have pressed Esc, then Ctrl+End, and typed "Next"
+      When I press Home, then Backspace
+      Then the text reads "Before", "After", "Contents", the table of contents, "Next"
+      And the caret is at the end of "Contents"
+
+    Scenario Outline: Backspace at the start of the paragraph after a <kind> joins as usual, and nothing goes above the <kind>
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a <kind> there
+      And I have pressed Esc, then Ctrl+End, then Enter, and typed "More"
+      When I press Home, then Backspace
+      Then the text reads "Before", "After", "More"
+      And "More" is shown below the <kind>
+
+      Examples:
+        | kind            |
+        | text box        |
+        | LaTeX container |
+
+  @extended
+  Rule: Only a person who may write gets a paragraph made at the end (D1331)
+
+    Scenario Outline: A reader goes to the end past a <kind>, and nothing is made
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And Vera has opened "report" as a reader
+      When Vera presses Ctrl+End
+      Then nothing comes after the <kind> in the text, for her and for me
+      And the history is as it was
+
+      Examples:
+        | kind              |
+        | table             |
+        | table of contents |
+
+  @extended
+  Rule: The end of the text survives the office files
+
+    Scenario Outline: A text that ends with a <kind> still ends with it after saving as <format> and opening that file
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      When I save the document as <format> and open that file as a new document
+      Then nothing comes after the <kind> in the text of the new document
+
+      Examples:
+        | kind              | format       |
+        | text box          | OpenDocument |
+        | text box          | Word         |
+        | LaTeX container   | OpenDocument |
+        | LaTeX container   | Word         |
+        | table             | OpenDocument |
+        | table             | Word         |
+        | table of contents | OpenDocument |
+        | table of contents | Word         |

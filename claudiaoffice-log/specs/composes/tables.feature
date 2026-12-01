@@ -227,6 +227,25 @@ Feature: Tables in a composes text (E9.32)
       When I redo twice
       Then the text reads "Before", "After", the table, "Next"
 
+  # UX-104 (2026-12-01, size 3): put into an empty last paragraph, the table hung after it and the empty paragraph
+  # stayed, so the text did not end with the table (Q5 of tables.review.md said it is used up; D1785).
+  @core @firefox
+  Rule: A table put into an empty last paragraph uses it up (D1785)
+
+    Scenario: The empty paragraph at the end becomes the place of the table
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      When I insert a table of 2 columns and 2 rows
+      Then the text reads "Before", "After", the table
+      And the history shows one entry for adding the table
+
+    Scenario: Undo gives the empty paragraph back
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a table of 2 columns and 2 rows
+      When I undo
+      Then the text reads "Before", "After", ""
+
   @extended
   Rule: The words around a table and the table are one path for the arrow keys (D1330)
 
