@@ -35,6 +35,8 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Readers (Lektor) that leave Glosses (Randglosse) with Alternatives, private to the person; prose reader instead of style checker; View ▸ Writing ▸ …
+
 - [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
 - [Language detection libraries](issues/02-language-detection-libraries.md): lingua-py (Apache-2.0, ~170 MB) is the one fit; every detector is weak on a single word, so neighbours and dictionaries must carry E17.2
 - [Dictionary and thesaurus sources](issues/03-dictionary-and-thesaurus-sources.md): Hunspell dictionaries (igerman98, SCOWL) for spelling, Wiktionary for word forms and meanings; OpenThesaurus and Open English WordNet; kept as separate files their licences stay with the data
@@ -49,7 +51,7 @@ epic as a whole.
   how an administrator adds a language.
 - A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
   formula, style rules).
-- Style checker flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
+- Prose reader flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
 - How the ai reaches the tools (kept possible, see Notes).
 
 ## Out of scope

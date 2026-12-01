@@ -1,7 +1,7 @@
 # What do we call things?
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by:
 Map: [E17 Writing tools](../map.md)
 
@@ -20,3 +20,23 @@ Which words name the writing tools' notions, and how do they sit beside the appr
 - **Thesaurus**: it answers on request for a selected word rather than marking text by itself. Is it an annotator, or
   a different kind of writing tool sharing the language layer?
 - **Writing tool**: is that the umbrella word (the epic's title), and do "word", "language of a word" need entries?
+
+## Answer
+
+Resolved with the owner on 2026-12-01; written into `glossary.md`, new section *Writing tools*.
+
+- **Writing tools** is the umbrella: the epic, and the menu group **View ▸ Writing ▸ Spelling / Readability / Prose /
+  Thesaurus**. No glossary entry of its own: every writing tool a person meets is a Reader.
+- **Reader** (German UI: *Lektor*): a writing tool a person switches on for herself; it reads her text along with her
+  in the text's language and leaves glosses; it changes nothing in the document and only she sees what it leaves.
+  Every reader only acts when switched on or asked; the thesaurus is a reader too. Chosen over Checker, Lens (the
+  ai's code already has a `Lens` class), Helper, Coach. "Annotator" is not a word people meet.
+- **Gloss** (German UI: *Randglosse*): what a reader leaves at a word or several words in a row; a short note,
+  sometimes with alternatives; taken or dismissed. Chosen over Finding, Hint, Remark (the ai's, kept as it is).
+- **Alternative**: what a gloss offers in place of the marked words, for the thesaurus and for spelling alike;
+  taking one is the person's own edit. Not a Proposal: a gloss stays in the person's own view.
+- **Prose** reader replaces "style checker" (E17.5), because Style is a glossary notion of its own.
+- No new word for "a word or several words in a row"; Run keeps its meaning (one author's stretch).
+- The language detector is code only: people never see it.
+- Follow-up text change: interface strings that use "reader" for a person reading a document ("…adds nothing a reader
+  would miss") should say "a person reading"; to be logged when the owner agrees.

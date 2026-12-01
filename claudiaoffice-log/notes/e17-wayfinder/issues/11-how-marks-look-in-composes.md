@@ -1,4 +1,4 @@
-# How marks look in composes
+# How glosses look in composes
 
 Type: prototype
 Status: open
@@ -12,3 +12,8 @@ creates can take the same pattern later? Marks in the text (colour, underline) a
 on at once; how a proposal (a spelling correction, a synonym) is offered and taken; dismissing a mark and closing a
 tool "with a single click"; the View menu entries (with shortcuts, in `claudia-menus.xlsx`) and context-menu entries;
 keyboard-only use and screen readers (BITV: never colour alone). Output: SVG mocks to react to.
+
+## Comments
+
+**Owner, 2026-12-01:** the readers sit at **View ▸ Writing ▸ Spelling / Readability / Prose / Thesaurus**; German
+*Lektor* for Reader and *Randglosse* for Gloss.
