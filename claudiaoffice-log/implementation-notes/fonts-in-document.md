@@ -450,3 +450,26 @@ says the old ids.
 
 **Could not be run here.** Firefox (not installed), the desktop clients' windows (no display; the Linux client's tests
 ran without GTK), and an E2E of the server's name as the pages' label (no scenario has it).
+
+## The owner's requests of 2026-12-01 (second round)
+
+1. **Fonts…' row buttons never wrap** (`FontsDialog.vue`): the buttons of the actions cell and the style links keep
+   their label on one line (`white-space: nowrap`); the cell no longer has a fixed `min-width` and takes the width its
+   buttons need. Seen in the E2E shot of "Every font the styles ask for has one line…": Replace… and Add font… side by
+   side, each on one line.
+2. **Add font…'s check says "✓ may be kept"**, without "(embedding: …)" (`add-font.ts`); a refusal keeps its reason in
+   words. The old string is gone from the catalogues; German "✓ darf mitgeführt werden". Tests: `add-font.test.ts`,
+   the E2E step of `test_fonts_add_and_move.py`, the CFF scenario of `fonts-add-and-move.feature`.
+3. **The CFF words are capitalised where they start a line** (D1056's notes): `atStart` in `fonts-in-document.ts`
+   capitalises the first letter of the one translated string when it is shown, in Add font…'s note under the check and
+   in Server settings ▸ Fonts' note (German too: `admin-fonts.test.ts`). In Fonts… the words stay lower case, like the
+   other lines of the column "Laid out with" (a question to the owner).
+4. Recorded without code: D1060's notes (the desktop's shared service keeps "Shared on this computer", D1623, even
+   when it has a name; `named` in `server-bookmarks.ts` already does so), D1056's notes (item 3).
+
+**Assumptions.** The capitalisation is of the first *letter* (`\p{L}`), so the pseudolocale's "[shôwn" becomes
+"[Shôwn". `FontFileCheck.embedding` is still part of the server's answer; the page no longer reads it.
+
+**Could not be run here.** Firefox; the desktop clients' windows (no display). Server settings ▸ Fonts was not seen
+with a CFF file: the `admin-fonts` script's sample has none, and the script itself fails before its last shots (a
+second `[role=status]`, the naming notice of D1060, makes its locator ambiguous; reported as a bug).
