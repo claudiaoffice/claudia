@@ -117,6 +117,19 @@ better. `creates-group-3-hover-suggestion` is redrawn:
 the group takes the dropped-on row's place and the dragged object joins in front of the target; one history line for a drop. **Not
 checked:** the code of drag and hit testing; whether the list can re-lay-out its rows during a drag.
 
+## Answers of 2026-12-01
+
+- **Backlog:** E10.33 Stack order of objects, E10.34 Groups in creates and E10.35 Edit the names of objects are added (on `backlog` and on the
+  feature branch); E10.1's, E10.6's, E10.13's and E1.13's "not done" lines point at them.
+- **Range and branch approved:** D1740–D1759 and `e10-1-order-and-groups`, reserved in `ranges.md` (on `main` and on the branch).
+- **CODE-129:** to be fixed at the end of this work, not logged. The ID was taken meanwhile by the rotation work (CODE-129 to CODE-134 on
+  `backlog`); the next free one is **CODE-135** (checked on every branch). It is the stale "templates, layouts and groups come later (E10.4)" in
+  `claudia_creates/__init__.py` and `model.py`; E10.34 names it.
+- **Alignment is not part of this work:** only stack order and grouping. The alignment mock-ups of 2026-11-16 stay a separate request.
+- **Cut and Copy work for any object,** shapes and text boxes included (settles the contradiction between the menus workbook's "images only"
+  and E10.13): E10.34 changes the workbook's rows for one object, several and a group when it is built. The workbook is not changed now.
+- **Still open:** front first or back first in the list (from the code); the glossary terms Stack, Group and Member (each needs approval).
+
 ## The ask and the owner's answers (first round)
 
 > "I'd like to mock the missing parts of E10.1 - the z-order edits and grouping of objects in creates."
@@ -205,16 +218,16 @@ palette's light iris (2.2:1 on white), under the 3:1 of 1.4.11; they now use `#7
 
 ## Backlog
 
-Proposed, not added: **E10.33 Stack order: Arrange** (commands, menu rows, history, Select next, files order) and **E10.34 Several
-objects and groups in creates** (multiple selection, group lock, Group/Ungroup, inside a group, copy and paste, pptx and odp
-groups), with E10.1's "Not done" line, E10.13's multiple-selection / group-lock / reordering item and E10.6's "groups" pointing
-to them. The computes and composes parts would be two later stories once you say yes to sheet 3, open point 1.
+Added 2026-12-01: **E10.33 Stack order of objects** (Arrange, the objects list, history, files order), **E10.34 Groups in creates**
+(multiple selection, group lock, Group/Ungroup, the drop in the list, inside a group, copy and paste for any object, pptx and odp
+groups) and **E10.35 Edit the names of objects** (the name chip, names in the list), with E10.1's "Not done" line, E10.13's
+multiple-selection / group-lock / reordering item and E10.6's "groups" pointing to them. The computes and composes parts would be two later stories once you say yes to sheet 3, open point 1.
 
 ## Bugs found while reading (size 1 huge – 3 small): fix or log?
 
 | ID (proposed) | Size | What |
 |---|---|---|
-| CODE-129 | 3 | `claudia_creates/__init__.py:18` and `model.py:12` say "templates, layouts and groups come later (E10.4)"; E10.4 is templates and layouts, groups were E10.1's and are not in any story that names them |
+| CODE-135 (was CODE-129, taken by the rotation work; fix at the end of this work) | 3 | `claudia_creates/__init__.py:18` and `model.py:12` say "templates, layouts and groups come later (E10.4)"; E10.4 is templates and layouts, groups were E10.1's and are not in any story that names them |
 | (no ID: not a bug) | – | The alignment mock-ups you asked for on 2026-11-16 (align, distribute, linked objects across slides) are not in the repo: no mock, no story; `ObjectLink` is only a line in `text-structure-across-apps.md`. Do you want them as the next round? |
 
 The next ID is the highest of its category in both files **and on every branch**, plus one; I checked `backlog` (9e4241e, which already has CODE-128) and `main` only.
