@@ -413,3 +413,32 @@ technical debt above: the catalogue reload of Add to server… on the request pa
 * German history lines are not made: the line stays English ("this server"), as every history summary is.
 
 **Could not be run here.** Firefox (not installed), the desktop clients' windows (no display).
+
+## The owner's answers of 2026-12-01
+
+1. **The notice on opening** (`fonts-in-this-document.feature`, "Opening a document that may break shows one
+   notice…") expects only "a notice says Segoe UI is missing"; "other version" has its own scenario. The step of
+   `tests/e2e/specs/test_fonts_in_this_document.py` checks just that; the newer Liberation Serif stays in the
+   Background's import step, as the "other version" scenarios need it.
+2. **The pages' label of a server prefers its own name** (D168's and D1060's notes). `/api/admin/status` says `name`
+   (public, like `administrator`); `defaultLabel(origin, {administrator, name})` in `lib/server-bookmarks.ts` gives the
+   name, else "<first administrator>'s server", else "Shared on this computer" / the host. D168 gives a person's own
+   rename of a bookmark (`custom`) precedence over anything the server says, so the order is: the person's label, the
+   server's name, the derived label. Every place that shows the label reads the bookmark (`friendlyLabel`): the TopBar
+   indicator, the Open dialog's sidebar, the settings sidebar, and in Fonts… the line under the title, "Fonts on
+   <server>…", Replace…, "Add to <server>" and the sign-in sentences. An un-renamed bookmark takes the name on the next
+   visit to the Open dialog or the settings pages; `AdminApp.vue` relabels at once when an administrator names the
+   server on Access & documents. Tests: `server-bookmarks.test.ts` (name first; administrator; a person's rename
+   wins), `test_server_admin_api.py` (status says the name, and `null` once cleared). No E2E: no scenario asserts the
+   label, and a new one would need the owner's review.
+3. **Server settings ▸ Fonts** says "shown on screen; printed in a stand-in until Claudia can print this kind of font"
+   under an accepted CFF file, the one string of Fonts… and Add font… (`screenOnlyWords(t)`); its older note and its
+   German are gone from the catalogues. Test: `admin-fonts.test.ts`.
+4. Unchanged, as the owner confirmed: "Add to <server>" is greyed out with its reason for a document opened from
+   another server; the naming notice has no "Not now"; history lines stay English (CODE-31).
+
+**Assumptions** (listed for the owner):
+
+* The desktop shells' own entries keep D1623's words: her own server is "Private on this computer", and the computer's
+  shared service "Shared on this computer" (unless a person renamed it), even once that server has a name of its own.
+* The note in Server settings starts in lower case, as the shared string does in Fonts… and Add font….
