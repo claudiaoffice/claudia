@@ -2,7 +2,7 @@
 
 The implementations live in ``claudia_server.styles`` and are registered into each app's table, so they are
 exercised here through a presentation and a text — one table that has no rule of its own about who may write, and
-one that does (composes: the ai suggests, it does not write).
+one that does (composes: the ai proposes, it does not write).
 """
 
 import pytest

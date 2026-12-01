@@ -575,7 +575,7 @@ Feature: Tables in a composes text (E9.32)
     Scenario: A reference in the chat takes everybody to the table
       Given Ben has the document open and the table is called "Harvest"
       When I write "#Harvest" in the chat, choosing it from the list
-      And Ben clicks that tag
+      And Ben clicks that reference
       Then Ben's view shows the table
 
     Scenario: The names of the columns are the words of the header
@@ -690,8 +690,8 @@ Feature: Tables in a composes text (E9.32)
       When I write "@ai put Kale in the first row" in the chat in "act" mode
       Then the first "Crop" box reads "Kale"
 
-    Scenario: In "suggest" mode I see a proposal first and nothing changes until I take it
-      When I ask the same in "suggest" mode
+    Scenario: In "propose" mode I see a proposal first and nothing changes until I take it
+      When I ask the same in "propose" mode
       Then I am shown a preview, and the table is unchanged until I accept
 
     Scenario: It does not change the shape

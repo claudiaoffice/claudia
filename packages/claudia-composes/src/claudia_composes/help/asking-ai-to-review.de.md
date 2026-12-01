@@ -3,7 +3,7 @@ id: composes.asking-ai-to-review
 title: Wie bitte ich die KI, meinen Text zu prüfen?
 apps: composes
 language: de
-source-hash: 27ba912f9633
+source-hash: 78cf99d46559
 tags: KI, Prüfen, Vorschläge, Chat
 explains: "@ai, Vorschläge"
 ---

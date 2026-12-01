@@ -27,9 +27,9 @@ D1308).
 
 .. autoclass:: claudia_core.WhatIf
    :members:
-.. autoclass:: claudia_core.Proposal
+.. autoclass:: claudia_core.WhatIfProposal
    :members:
-.. autoexception:: claudia_core.ProposalOutdated
+.. autoexception:: claudia_core.WhatIfProposalOutdated
 
 Names of things
 ---------------
@@ -546,3 +546,126 @@ A document's refusal of what a person asked, said in her language by whoever tel
 
 .. autoexception:: claudia_core.Refusal
 .. autofunction:: claudia_core.N_
+
+Further names
+-------------
+
+The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_core.commands``
+
+.. autoclass:: claudia_core.Import
+.. autoclass:: claudia_core.OriginalLine
+
+.. rubric:: ``claudia_core.containers``
+
+.. autodata:: claudia_core.FORMAT
+.. autodata:: claudia_core.MAX_CONTAINER_SOURCE
+
+.. rubric:: ``claudia_core.errors``
+
+.. autoexception:: claudia_core.ServerOnly
+
+.. rubric:: ``claudia_core.events``
+
+.. autoclass:: claudia_core.RedactedEvent
+
+.. rubric:: ``claudia_core.fields``
+
+.. autodata:: claudia_core.Field
+.. autodata:: claudia_core.Show
+
+.. rubric:: ``claudia_core.file_boxes``
+
+.. autodata:: claudia_core.SHAPE_LABEL_STYLE
+.. autodata:: claudia_core.SHAPE_STYLE
+.. autodata:: claudia_core.TEXT_BOX_STYLE
+.. autofunction:: claudia_core.box_body
+
+.. rubric:: ``claudia_core.file_pictures``
+
+.. autodata:: claudia_core.FILE_IMPORTER
+.. autodata:: claudia_core.IMAGE_STYLE
+.. autodata:: claudia_core.UNKNOWN_TIME
+.. autofunction:: claudia_core.asset_of
+.. autofunction:: claudia_core.keeps_proportions
+.. autofunction:: claudia_core.picture_body
+
+.. rubric:: ``claudia_core.generated``
+
+.. autodata:: claudia_core.Generated
+
+.. rubric:: ``claudia_core.looks``
+
+.. autofunction:: claudia_core.colour_of
+.. autofunction:: claudia_core.parse_colour
+.. autofunction:: claudia_core.points_of
+
+.. rubric:: ``claudia_core.names``
+
+.. autofunction:: claudia_core.distinct_name
+.. autofunction:: claudia_core.free_names
+.. autodata:: claudia_core.MAX_THING_NAME
+
+.. rubric:: ``claudia_core.object_texts``
+
+.. autodata:: claudia_core.BOX
+.. autofunction:: claudia_core.edit_object_text
+.. autofunction:: claudia_core.object_texts
+.. autoclass:: claudia_core.ObjectText
+
+.. rubric:: ``claudia_core.objects``
+
+.. autodata:: claudia_core.ASPECT_TOLERANCE
+.. autoclass:: claudia_core.DescribeThing
+.. autodata:: claudia_core.MAX_OBJECTS_PER_HOLDER
+.. autodata:: claudia_core.MAX_SELECTION
+.. autodata:: claudia_core.MIN_OBJECT_SIZE
+.. autodata:: claudia_core.OBJECT_KINDS
+.. autofunction:: claudia_core.paragraph_for
+.. autoclass:: claudia_core.ThingDescribed
+
+.. rubric:: ``claudia_core.paragraphs``
+
+.. autodata:: claudia_core.MAX_LIST_LEVEL
+.. autofunction:: claudia_core.delete_runs
+.. autofunction:: claudia_core.insert_runs
+.. autodata:: claudia_core.MAX_PARAGRAPH_TEXT
+.. autofunction:: claudia_core.normalized
+.. autofunction:: claudia_core.replace_spans
+.. autofunction:: claudia_core.runs_from_data
+.. autofunction:: claudia_core.runs_to_data
+.. autofunction:: claudia_core.slice_runs
+.. autofunction:: claudia_core.total
+
+.. rubric:: ``claudia_core.raster``
+
+.. autodata:: claudia_core.FALLBACK_SIDE
+.. autodata:: claudia_core.Rasterise
+.. autofunction:: claudia_core.blank_png
+
+.. rubric:: ``claudia_core.shapes``
+
+.. autodata:: claudia_core.PRIMITIVES
+.. autofunction:: claudia_core.primitive
+
+.. rubric:: ``claudia_core.sizing``
+
+.. autodata:: claudia_core.BASE_FONT_PX
+.. autofunction:: claudia_core.font_size_px
+.. autofunction:: claudia_core.new_object_size
+
+.. rubric:: ``claudia_core.styles``
+
+.. autodata:: claudia_core.HeadingLevel
+
+.. rubric:: ``claudia_core.tables``
+
+.. autodata:: claudia_core.MAX_COLUMNS
+.. autodata:: claudia_core.MAX_ROWS
+.. autodata:: claudia_core.MAX_WIDTH
+.. autodata:: claudia_core.MIN_WIDTH
+
+.. rubric:: ``claudia_core.writing``
+
+.. autodata:: claudia_core.Span

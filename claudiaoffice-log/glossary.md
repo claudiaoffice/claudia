@@ -257,6 +257,10 @@ _avoid_: container, parent, owner
 The invisible layer of a page, a slide, a layout or a sheet that floating objects sit on, the same in all three apps.
 _avoid_: canvas, overlay, drawing layer
 
+**Turning angle**
+The angle, in whole degrees, by which an object is turned about its centre; a chart and a table have none.
+_avoid_: rotation, angle (on its own), turn (for the angle)
+
 **Chart**
 A picture drawn from a document's data, specified by its data, kind and titles; an object on a sheet or a slide.
 _avoid_: diagram, graph, plot

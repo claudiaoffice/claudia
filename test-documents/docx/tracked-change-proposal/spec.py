@@ -1,4 +1,4 @@
-"""A real coworker file (plain text, no tracked changes yet) gets an open suggestion added in claudia and
+"""A real coworker file (plain text, no tracked changes yet) gets an open proposal added in claudia and
 re-exported as a native Word tracked change (D217) -- which ``docx_to_text`` cannot reimport, by design
 (python-docx's own ``paragraph.text`` already skips a tracked change's text), so the round-trip leg checks the
 raw exported XML directly instead of the reimported model."""
@@ -9,7 +9,7 @@ from io import BytesIO
 
 import docx
 
-from claudia_composes import Suggestion, TextModel, TextRange
+from claudia_composes import Proposal, TextModel, TextRange
 from claudia_test_documents.case import Case
 
 
@@ -19,7 +19,7 @@ def import_checks(model: TextModel) -> None:
 
 def modify(model: TextModel) -> TextModel:
     anchor = TextRange("b1", 14, 22)  # "rejected"
-    model.suggestions["s1"] = Suggestion("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
+    model.proposals["s1"] = Proposal("s1", "Claudia AI", anchor, "rejected", "approved", "tone")
     return model
 
 

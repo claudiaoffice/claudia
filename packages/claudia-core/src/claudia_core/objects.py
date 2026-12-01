@@ -1760,8 +1760,8 @@ def _objects_without_renderings(data: dict) -> dict:
 @dataclass(frozen=True)
 class RenameThing(Command):
     """Give an object, a slide or a sheet another name (D550). The id stays, so everything that points at
-    the thing (a tag in the chat, a formula) keeps pointing at it. Refused with a sentence when somebody else has that
-    name already, whatever kind of thing they are."""
+    the thing (a reference in the chat, a formula) keeps pointing at it. Refused with a sentence when somebody else
+    has that name already, whatever kind of thing they are."""
 
     kind: ClassVar[str] = "core.RenameThing"
     schema: ClassVar[int] = 2  # 2: names are shared with named ranges (D552); see ``legacy_names``

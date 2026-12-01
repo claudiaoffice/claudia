@@ -90,7 +90,7 @@ class RegionHeld(KernelError):
         self.holders = holders
 
 
-class ProposalOutdated(KernelError):
+class WhatIfProposalOutdated(KernelError):
     """A proposal cannot be carried out: somebody has worked on the places it touches (or moved them) since it was made.
 
     ``conflicts`` are those places, as regions of the proposal's own commands; empty when the line the proposal was

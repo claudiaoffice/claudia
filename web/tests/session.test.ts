@@ -637,12 +637,12 @@ describe('doing things', () => {
   it('sends chat as it is typed, with how the person wants the ai to treat it', async () => {
     const { session, link } = await opened()
     await session.say('@ai hello')
-    expect(link.calls.find((c) => c.method === 'chat')!.params).toEqual({ text: '@ai hello', ai_mode: 'suggest' })
+    expect(link.calls.find((c) => c.method === 'chat')!.params).toEqual({ text: '@ai hello', ai_mode: 'propose' })
   })
 
   it('lets the person choose act, from then on, and tells the server with every message', async () => {
     const { session, link } = await opened()
-    expect(session.state.aiMode).toBe('suggest')
+    expect(session.state.aiMode).toBe('propose')
     session.setAiMode('act')
     expect(session.state.aiMode).toBe('act')
     await session.say('@ai fill A1')
@@ -661,7 +661,7 @@ describe('doing things', () => {
     const again = await opened({ storage })
     expect(again.session.state.aiMode).toBe('act')
     const elsewhere = await opened({ storage, doc: 'budget' })
-    expect(elsewhere.session.state.aiMode).toBe('suggest')
+    expect(elsewhere.session.state.aiMode).toBe('propose')
   })
 
   it('keeps the choice across a reconnect', async () => {
@@ -1221,26 +1221,26 @@ describe('branches, and restoring with consent', () => {
     expect(link.calls.find((c) => c.method === 'peek_branch')!.params).toEqual({ branch: 'main' })
   })
 
-  it('suggests a restore; the server may carry it out at once', async () => {
+  it('proposes a restore; the server may carry it out at once', async () => {
     const { session, link } = await opened()
     expect(await session.proposeRestore(1)).toBe(true)
     expect(link.calls.find((c) => c.method === 'propose_restore')!.params).toEqual({ checkpoint: 1 })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
   })
 
-  it('suggests switching to another branch', async () => {
+  it('proposes switching to another branch', async () => {
     const { session, link } = await opened()
     expect(await session.proposeSwitch('restore-1')).toBe(true)
     expect(link.calls.find((c) => c.method === 'propose_switch')!.params).toEqual({ branch: 'restore-1' })
   })
 
-  it('tracks an open suggestion from the restore_proposed event', async () => {
+  it('tracks an open proposal from the restore_proposed event', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
-    expect(session.state.proposal).toEqual(PROPOSAL)
+    expect(session.state.restoreProposal).toEqual(PROPOSAL)
   })
 
-  it('answers the open suggestion', async () => {
+  it('answers the open proposal', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     expect(await session.answerRestore(true)).toBe(true)
@@ -1251,26 +1251,26 @@ describe('branches, and restoring with consent', () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'agreed' })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
     expect(session.state.notice).toMatchObject({ kind: 'info', text: expect.stringContaining('checkpoint “good”') })
   })
 
-  it('warns when the suggestion was declined', async () => {
+  it('warns when the proposal was declined', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'declined' })
-    expect(session.state.proposal).toBeNull()
+    expect(session.state.restoreProposal).toBeNull()
     expect(session.state.notice).toMatchObject({ kind: 'warning', text: expect.stringMatching(/declined/i) })
   })
 
-  it('says when the suggestion was withdrawn', async () => {
+  it('says when the proposal was withdrawn', async () => {
     const { session, link } = await opened()
     link.push('restore_proposed', PROPOSAL)
     link.push('restore_resolved', { outcome: 'withdrawn' })
     expect(session.state.notice?.text).toMatch(/withdrawn/i)
   })
 
-  it('takes back the open suggestion', async () => {
+  it('takes back the open proposal', async () => {
     const { session, link } = await opened()
     expect(await session.withdrawRestore()).toBe(true)
     expect(link.count('withdraw_restore')).toBe(1)
@@ -1771,7 +1771,7 @@ describe('the language of the server’s own messages (D323)', () => {
   })
 })
 
-describe('tags to things in a workbook (E5.20, D551)', () => {
+describe('references to things in a workbook (E5.20, D551)', () => {
   it('offers the sheet in sight and the named things floating on the sheet', async () => {
     const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
@@ -1788,7 +1788,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
     await session.open()
-    expect((await session.taggableThings()).map((t) => t.name).sort()).toEqual(['Budget', 'Logo s1'])
+    expect((await session.thingsToReference()).map((t) => t.name).sort()).toEqual(['Budget', 'Logo s1'])
     await session.goToThing('s2-pic')
     expect(session.state.activeSheet).toBe('s2')
     expect(session.state.pointed).toMatchObject({ id: 's2-pic', holder: 's2' })
@@ -1822,7 +1822,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     link.handlers.names = () => ({ revision: 'main:3', names: [range('r1', 'Revenue', 's1'), range('r2', 'Costs', 's2')] })
     const session = new Session(() => link, { retryDelays: [0], storage: memoryStorage() })
     await session.open()
-    const offered = await session.taggableThings()
+    const offered = await session.thingsToReference()
     expect(offered.filter((t) => t.kind === 'range')).toEqual([{ id: 'r1', name: 'Revenue', kind: 'range' }])
     await session.goToThing('r2')
     expect(session.state.activeSheet).toBe('s2')
@@ -1830,7 +1830,7 @@ describe('tags to things in a workbook (E5.20, D551)', () => {
     expect(session.state.wayBack).toEqual({ holder: 's1', anchor: null })
   })
 
-  it('knows a range is gone once its name is, and keeps the name a tag was written with current', async () => {
+  it('knows a range is gone once its name is, and keeps the name a reference was written with current', async () => {
     const link = new FakeServer('computes', { welcome: WELCOME })
     server(link)
     const named = { id: 'r1', name: 'Revenue', scope: null, kind: 'range', header: false, grows: false, purpose: 'data', column_purposes: [], sheet: 's1', sheet_name: 'Sheet1', region: null, a1: null, anchor: null, columns: [], rows: 0 }

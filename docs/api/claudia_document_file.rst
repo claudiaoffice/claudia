@@ -149,3 +149,36 @@ written as a plain zip that Claudia reads back (D1270, D1272).
 .. autofunction:: claudia_document_file.is_export
 .. autoclass:: claudia_document_file.ExportFile
 .. autoexception:: claudia_document_file.ExportRefused
+
+Further names
+-------------
+
+The rest of what ``claudia_document_file.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_document_file``
+
+.. autodata:: claudia_document_file.AUDIT_KINDS
+.. autodata:: claudia_document_file.AUDIT_PARTS
+
+.. rubric:: ``claudia_document_file.export_file``
+
+.. autodata:: claudia_document_file.FORMAT_TEXT
+
+.. rubric:: ``claudia_document_file.file``
+
+.. autodata:: claudia_document_file.MAX_DESCRIPTION
+.. autodata:: claudia_document_file.MAX_TAG
+.. autodata:: claudia_document_file.MAX_TAGS
+.. autofunction:: claudia_document_file.is_uid
+.. autofunction:: claudia_document_file.journal_path
+.. autofunction:: claudia_document_file.forget_original
+.. autofunction:: claudia_document_file.leave_document
+.. autofunction:: claudia_document_file.new_uid
+.. autofunction:: claudia_document_file.read_consent
+.. autofunction:: claudia_document_file.read_original
+.. autofunction:: claudia_document_file.record_consent
+.. autofunction:: claudia_document_file.rewrite_journal
+.. autofunction:: claudia_document_file.set_details
+.. autofunction:: claudia_document_file.sealed_copy
+.. autofunction:: claudia_document_file.transfer_owner
+.. autofunction:: claudia_document_file.write_original

@@ -71,7 +71,7 @@ def test_a_model_that_may_only_look_is_told_it_cannot_change_anything():
     async def test(hosts, model, runner):
         ann = Person(hosts[0], ANN)
         fill(ann, A1="1")
-        ask(ann, "hi", mode="suggest")
+        ask(ann, "hi", mode="propose")
         await hosts[0].ai.idle()
         prompt = system_prompt(model)
         assert "cells(" in prompt and "set_cells(" not in prompt and "cannot change" in prompt
@@ -121,16 +121,16 @@ def test_a_request_that_fails_is_told_to_the_model_which_can_try_again():
     scenario(test, FakeModel(script(commands(set_cell(0, 1, "5", sheet="s9")), commands(set_cell(0, 1, "5")), "Done.")))
 
 
-def test_in_suggest_mode_an_attempt_to_write_anyway_is_refused_and_the_model_is_told():
+def test_in_propose_mode_an_attempt_to_write_anyway_is_refused_and_the_model_is_told():
     async def test(hosts, model, runner):
         ann = Person(hosts[0], ANN)
         fill(ann, A1="1")
-        ask(ann, "put 5 in B1", mode="suggest")
+        ask(ann, "put 5 in B1", mode="propose")
         await hosts[0].ai.idle()
         assert "not allowed" in last_user(model).lower()
         assert value(ann, 0, 1) is None
 
-    scenario(test, FakeModel(script(commands(set_cell(0, 1, "5")), "I may only suggest right now.")))
+    scenario(test, FakeModel(script(commands(set_cell(0, 1, "5")), "I may only propose right now.")))
 
 
 def test_requests_that_cannot_be_read_or_do_not_exist_are_reported_back_too():

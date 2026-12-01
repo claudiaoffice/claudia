@@ -19,7 +19,7 @@ from ._pictures import PICTURE_KINDS
 #: The facets a converter writes, by the name :func:`facets` gives them.
 _WRITTEN_BY_BOTH = {
     "paragraphs",
-    "suggestions",
+    "proposals",
     "lists",
     "schemes",
     "page",
@@ -47,7 +47,7 @@ def facets(model: TextModel) -> dict[str, object]:
         "page": tuple(sorted(data["page"].items())),  # one setting, however many of its numbers differ
         "language": data["language"],
         "lists": _lists(data["lists"], model.paragraphs),
-        "suggestions": data["suggestions"],
+        "proposals": data["proposals"],
         **_objects(model),
     }
 

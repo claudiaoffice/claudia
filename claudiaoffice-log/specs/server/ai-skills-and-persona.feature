@@ -6,9 +6,9 @@
 # lets a scenario say what the model was told; whether a real model obeys is what the owner's real-key test shows.
 #
 # Defaults, marked for a veto: a recipe is only given when every request it uses is offered to this asker; composes has a twin
-# recipe "Propose a rewrite" for suggest mode (an owner who acts is given it too: both requests are offered to her); the persona
+# recipe "Propose a rewrite" for propose mode (an owner who acts is given it too: both requests are offered to her); the persona
 # and the recipes are English, and read by the model only; the ai reads the help in English and answers in the asker's language.
-# A person who "may only look" is an editor in suggest mode in an app where nothing can be proposed yet (computes, creates):
+# A person who "may only look" is an editor in propose mode in an app where nothing can be proposed yet (computes, creates):
 # a viewer cannot write in the chat at all.
 #
 # Every scenario is checked by the test it names; the scripted model of those tests is what the fake Anthropic would be.
@@ -70,7 +70,7 @@ Feature: The ai is told how to work in the app it is in, and only what it may do
   Scenario Outline: A person who may only look gets no recipe for changing, but is still told who the ai is
     Given a new <document> "plan" in which I am Anna, an owner
     And Anna allowed Claude in "plan"
-    And Ben is an editor of "plan" who chose "Suggest first"
+    And Ben is an editor of "plan" who chose "Propose first"
     When Ben writes "@ai what is here?" in the chat
     Then the fake Anthropic was told it can only look
     And it was told nothing about how to <recipe>
@@ -82,10 +82,10 @@ Feature: The ai is told how to work in the app it is in, and only what it may do
       | presentation | add a slide               |
 
   @extended @unit:packages/claudia-server/tests/test_server_ai_prompt.py
-  Scenario: In suggest mode the text app is taught to propose, not to rewrite
+  Scenario: In propose mode the text app is taught to propose, not to rewrite
     Given a new text "essay" in which I am Anna, an owner
     And Anna allowed Claude in "essay"
-    And I chose "Suggest first" in the panel
+    And I chose "Propose first" in the panel
     When I write "@ai tighten the second paragraph" in the chat
     Then the fake Anthropic was told how to propose a rewrite
     And it was told nothing about how to rewrite a passage
@@ -106,7 +106,7 @@ Feature: The ai is told how to work in the app it is in, and only what it may do
   Scenario Outline: A person who may only look can ask how to use Claudia too
     Given a new <document> "plan" in which I am Anna, an owner
     And Anna allowed Claude in "plan"
-    And Ben is an editor of "plan" who chose "Suggest first"
+    And Ben is an editor of "plan" who chose "Propose first"
     When Ben writes "@ai how do I find and replace?" in the chat
     Then the fake Anthropic was offered the requests to search the help and to open a topic, among those that only look
 

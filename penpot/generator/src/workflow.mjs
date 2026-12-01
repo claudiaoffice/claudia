@@ -107,7 +107,7 @@ export function buildWorkflowLibrary() {
       'Quiet pill',
       { layout: 'row', align: 'center', gap: 'space.10', pad: ['space.8', 'space.16'], radius: 'radius.pill', fill: 'color.surface', stroke: { color: 'color.line-field', width: 'border.1' }, shadow: 'shadow.card' },
       vector('moon', 'M12 9.5 A6 6 0 1 1 6.5 4 A4.5 4.5 0 0 0 12 9.5 Z', 1, { fill: 'color.ink' }),
-      text('summary', 'ai and chat are quiet · 2 suggestions, 1 mention held', { style: 'control', color: 'color.text' }),
+      text('summary', 'ai and chat are quiet · 2 proposals, 1 mention held', { style: 'control', color: 'color.text' }),
       text('show', 'Show', { style: 'link-strong', color: IRIS }),
     ),
     { name: 'Quiet pill', path: 'Workflow' },
@@ -380,7 +380,7 @@ function pageOfComposes(contentW, { selection = false } = {}) {
   ]
 }
 
-const dockComposes = { history: [['session', 'SESSION · since 09:12', 'Finish the findings chapter'], ['change', 'pin item#4 → ¶1'], ['change', 'open item#4'], ['change', 'status 4 → writing']], chat: [['ai', 'Mara', '@ai can you draft a short note for the Findings card?'], ['ai', 'ai', 'Suggestion ready: note for card 4. Review it on the corkboard.']] }
+const dockComposes = { history: [['session', 'SESSION · since 09:12', 'Finish the findings chapter'], ['change', 'pin item#4 → ¶1'], ['change', 'open item#4'], ['change', 'status 4 → writing']], chat: [['ai', 'Mara', '@ai can you draft a short note for the Findings card?'], ['ai', 'ai', 'Proposal ready: note for card 4. Review it on the corkboard.']] }
 
 export function binderScreens(lib, f, bar) {
   const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report' }
@@ -405,7 +405,7 @@ export function binderComputes(lib, f, w) {
   kids.push(rect('named range', { x: 52 + 3 * cw, y: 52, w: cw, h: 208, stroke: { raw: IRIS_HEX, width: 'border.2', style: 'dashed', dash: 5, dashGap: 4 } }), board('flag', { x: 52 + 3 * cw + cw - 14, y: 52, w: 14, h: 14, fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })), text('places', '2 places', { style: 'badge', color: IRIS, x: 52 + 3 * cw + 24, y: 262 }))
   return screen('4 · Binder: Here in computes', {
     lib, f, app: 'computes', doc: 'School energy model', toolbar: () => formulaBar('Tariffs', '=C4*D4'), left: binderHereComputes(f), content: [board('Sheet', { abs: true, x: 0, y: 0, w: 'fill', h: 'fill' }, ...kids)],
-    dockItems: { history: [['session', 'SESSION · since 09:12', 'Check the tariff inputs']], chat: [['you', 'You', '@ai please check the tariff assumption in the binder.'], ['ai', 'ai', 'The 2025 sheet shows +2.8 %, not 3 %. I replied on the item; the cell is unchanged (suggest mode).']] },
+    dockItems: { history: [['session', 'SESSION · since 09:12', 'Check the tariff inputs']], chat: [['you', 'You', '@ai please check the tariff assumption in the binder.'], ['ai', 'ai', 'The 2025 sheet shows +2.8 %, not 3 %. I replied on the item; the cell is unchanged (propose mode).']] },
     footerKids: () => footer(w, [['sheet', 'on', 'Inputs'], ['sheet', 'default', 'Costs'], ['sheet', 'default', 'Summary'], ['sheet', 'default', 'Chart']]),
   })
 }
@@ -455,7 +455,7 @@ export function workflowPages(lib, f, w) {
   ]
   const quiet = [
     withNotes(w, quietMode(f), [
-      'Quiet means queued, not lost: suggestions and @mentions are held. The pill says what is waiting; "Show" opens them, and leaving focus releases them. Tools ▸ Quiet ai and chat does the same without hiding the panels.',
+      'Quiet means queued, not lost: proposals and @mentions are held. The pill says what is waiting; "Show" opens them, and leaving focus releases them. Tools ▸ Quiet ai and chat does the same without hiding the panels.',
       'Everything else steps back: the top bar, menus, panels, toolbar and tab strip are hidden. Flags shrink to rings. No timers, no word goals, no streaks.',
       'The session intent stays in view as one faint line. Mouse to the top edge shows the bars again. (D1102)',
     ]),

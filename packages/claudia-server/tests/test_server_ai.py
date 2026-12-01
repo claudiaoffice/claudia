@@ -63,19 +63,19 @@ def scenario(
     allowed_methods=MODEL_METHODS["computes"],
     *,
     model=WorkbookModel,
-    suggest_methods=(),
+    propose_methods=(),
 ):
     """Run ``test(hosted, ai)`` inside an event loop with a document (a workbook unless ``model`` says
     otherwise) that has the ai attached.
 
     ``allowed_methods`` is what SEC-10 checks at dispatch; it defaults to the real allow-list for computes, so a
     test that does not care about it still exercises the real boundary rather than an unrestricted stand-in.
-    ``suggest_methods`` are what it may write for a person in *suggest* mode (D262)."""
+    ``propose_methods`` are what it may write for a person in *propose* mode (D262)."""
 
     async def run():
         hub = Hub(MemoryProvider(model), methods=methods)
         hosted = await hub.open("plan", create=True)
-        ai = Ai(engine or ScriptedEngine(), pause=0, allowed_methods=allowed_methods, suggest_methods=suggest_methods)
+        ai = Ai(engine or ScriptedEngine(), pause=0, allowed_methods=allowed_methods, propose_methods=propose_methods)
         ai.attach(hosted)
         await test(hosted, ai)
 
@@ -321,33 +321,33 @@ def test_the_ai_cannot_reach_a_method_outside_its_allow_list(step):
     scenario(test, Rogue(step))
 
 
-def test_a_composes_ai_may_suggest_but_not_replace_text_set_style_or_apply():
-    async def run(step, *, suggests):
+def test_a_composes_ai_may_propose_but_not_replace_text_set_style_or_apply():
+    async def run(step, *, proposes):
         hub = Hub(MemoryProvider(TextModel), methods=composes_methods)
         hosted = await hub.open("essay", create=True)
-        Ai(Rogue(step), pause=0, allowed_methods=("suggest",)).attach(hosted)
+        Ai(Rogue(step), pause=0, allowed_methods=("propose",)).attach(hosted)
         ann = Person(hosted, ANN)
         ann.request("replace_text", {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "hi"})
         before = hosted.document.revision
         ann.request("chat", {"text": "@ai go"})
         await hosted.ai.idle()
-        if suggests:
-            assert ann.request("suggestions")["result"], "suggest is the one method composes offers the ai"
+        if proposes:
+            assert ann.request("proposals")["result"], "propose is the one method composes offers the ai"
         else:
             assert "is not one of the methods" in ann.said()[-1]
             assert hosted.document.revision == before, "nothing further changed"
 
     asyncio.run(
         run(
-            Call("suggest", {"paragraph": "b1", "start": 0, "end": 2, "reason": "r", "replacement": "Hi"}),
-            suggests=True,
+            Call("propose", {"paragraph": "b1", "start": 0, "end": 2, "reason": "r", "replacement": "Hi"}),
+            proposes=True,
         )
     )
     asyncio.run(
         run(
             Call("replace_text", {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "x"}),
-            suggests=False,
+            proposes=False,
         )
     )
-    asyncio.run(run(Call("set_style", {"paragraph": "b1", "style": "title"}), suggests=False))
-    asyncio.run(run(Call("apply", {"command": {}}), suggests=False))
+    asyncio.run(run(Call("set_style", {"paragraph": "b1", "style": "title"}), proposes=False))
+    asyncio.run(run(Call("apply", {"command": {}}), proposes=False))

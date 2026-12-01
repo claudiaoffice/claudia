@@ -1,6 +1,6 @@
 """``Document.last_seen``: the last step at which a state had some property, e.g. a thing still existed (D551).
 
-What a tag to a deleted thing needs: the replay jumps to the last moment the thing was there."""
+What a reference to a deleted thing needs: the replay jumps to the last moment the thing was there."""
 
 from claudia_core import Revision
 from claudia_core.testing import Insert, Remove

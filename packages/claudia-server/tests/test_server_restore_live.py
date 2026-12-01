@@ -190,7 +190,7 @@ def test_a_viewer_or_the_ai_cannot_propose_a_step(hosted):
     assert ai.request("propose_restore_step", {"revision": "main:1"})["error"]["code"] == "forbidden"
 
 
-def test_propose_switch_suggests_a_line_instead(worked):
+def test_propose_switch_proposes_a_line_instead(worked):
     hosted, ana, ben = worked
     ana.request("propose_restore", {"checkpoint": 1})
     ben.request("answer_restore", {"agree": True})  # forks "restore-1"; "main" is now hidden
@@ -289,7 +289,7 @@ def test_an_editor_who_is_not_the_proposer_cannot_withdraw(worked):
     assert ben.request("withdraw_restore")["error"]["code"] == "command_error"
 
 
-def test_an_owner_may_withdraw_somebody_elses_suggestion(hosted):
+def test_an_owner_may_withdraw_somebody_elses_proposal(hosted):
     ana, ben = Client(hosted, Account("ana", "owner")), Client(hosted, Account("ben", "editor"))
     for c in (ana, ben):
         c.request("apply", {"command": INSERT})
@@ -434,7 +434,7 @@ def test_only_an_owner_discards(worked):
     assert ben.request("discard_side_history")["error"]["code"] == "forbidden"
 
 
-def test_discarding_is_refused_while_a_suggestion_is_open(worked):
+def test_discarding_is_refused_while_a_proposal_is_open(worked):
     hosted, ana, ben = worked
     ana.request("propose_restore", {"checkpoint": 1})
     ben.request("answer_restore", {"agree": True})
