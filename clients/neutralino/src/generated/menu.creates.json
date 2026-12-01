@@ -75,6 +75,39 @@
             "label": "Rotate By\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>Home"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
+                "id": "format.bring-to-front",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Bring to Front",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>End"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
+                "id": "format.send-to-back",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Send to Back",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Arrange"
           }
         ],
         [
@@ -1096,6 +1129,39 @@
             "label": "Palette\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>Home"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
+                "id": "format.bring-to-front",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Bring to Front",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>End"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
+                "id": "format.send-to-back",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Send to Back",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Arrange"
           }
         ]
       ],

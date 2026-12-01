@@ -445,6 +445,27 @@ ROTATE_BY = _page(
     key="<Primary><Alt><Shift>z",  # Ctrl+Alt+Z is Replay's
     fits=f"{EDITORS} · selection: an object that can turn",
 )
+#: Arrange (E10.33, D1741): an object in front of the others or behind them. One step forward or back does not exist:
+#: the objects list reaches any place. Each is not shown where it would change nothing (D1600).
+ARRANGE = Submenu(
+    "Arrange",
+    (
+        _page(
+            "format.bring-to-front",
+            "Bring to Front",
+            "Put the object you have selected in front of all the others",
+            key="<Primary><Alt><Shift>Home",
+            fits=f"{EDITORS} · selection: an object with something in front of it",
+        ),
+        _page(
+            "format.send-to-back",
+            "Send to Back",
+            "Put the object you have selected behind all the others",
+            key="<Primary><Alt><Shift>End",
+            fits=f"{EDITORS} · selection: an object with something behind it",
+        ),
+    ),
+)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -671,10 +692,13 @@ def _contents(label: str, tooltip: str) -> Action:
     return _page("insert.contents", label, tooltip, key="<Primary><Alt><Shift>i", fits=EDITORS)
 
 
-def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str]) -> Menu:
+def _format_menu(
+    *, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str], arrange: bool = False
+) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
-    went to Edit, Rotate and Wrap Text to the object's context menu (D1602)."""
+    went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arrange``: the app has Arrange ▸
+    (creates, E10.33)."""
     clear = (
         (
             _page(
@@ -770,7 +794,7 @@ def _format_menu(*, look: str, clear_cell_style: bool = False, headings: tuple[s
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette),))
+    return Menu("Format", ((style, lists, palette, *((ARRANGE,) if arrange else ())),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -938,9 +962,10 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
-def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool) -> ContextMenu:
+def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool, arrange: bool = False) -> ContextMenu:
     """A picture, text box, shape, container or chart (D1229, D1024, D1064). Its Cut and Copy are Edit's: in composes
-    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``)."""
+    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arrange``: the app
+    has Arrange (creates, E10.33)."""
     copy, cut, _, _ = _clipboard(native=native)
     first: tuple[MenuEntry, ...] = (
         _here(DESCRIBE, fits=EDITORS),
@@ -961,6 +986,7 @@ def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool) -> Co
         ),
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
+        *((ARRANGE,) if arrange else ()),
         *(
             (
                 _page(
@@ -1495,12 +1521,12 @@ def creates() -> Manifest:
         menus=(
             edit,
             insert,
-            _format_menu(look="Change how the object you have selected looks", headings=SLIDE_TITLES),
+            _format_menu(look="Change how the object you have selected looks", headings=SLIDE_TITLES, arrange=True),
             view,
             tools,
         ),
         context_menus=(
-            _object_menu(native=False, edit_text=True, wrap=False, grid=True),
+            _object_menu(native=False, edit_text=True, wrap=False, grid=True, arrange=True),
             *_paragraph_menus(),
             _thing("tab", "Slide Tab"),
             _thing("slide", "Slide"),

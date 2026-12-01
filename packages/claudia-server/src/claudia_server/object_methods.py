@@ -34,7 +34,7 @@ from claudia_core.clock import utc_now
 from .images import image_bytes, picture_words
 from .protocol import Context, MethodTable
 from .thing_names import default_name
-from .wire import done, fresh_id
+from .wire import current_revision, done, fresh_id
 
 IMAGE_STYLE = "plain-image"
 PICTURE = "w:int h:int data:image alt:str source_name:str source_path:str? decorative:bool? fit:bool?"
@@ -77,8 +77,8 @@ def add_object_methods(
     model_of: Callable[[Context], ObjectModel],
     placement: Placement,
 ) -> None:
-    """Register ``images``, ``add_image``, ``describe_object``, ``move_object``, ``resize_object``, ``rotate_object``
-    and ``remove_object`` on ``table``, and the ``image`` parameter kind they take."""
+    """Register ``images``, ``add_image``, ``describe_object``, ``move_object``, ``resize_object``, ``rotate_object``,
+    ``restack_object`` and ``remove_object`` on ``table``, and the ``image`` parameter kind they take."""
     table.kind("image")(image_bytes)
     say = placement.help
 
@@ -211,6 +211,24 @@ def add_object_methods(
                 "rotate_object",
                 "Turn an object about its centre to `rotation` whole degrees clockwise; any whole number does (-20 is "
                 "340). A chart and a table do not turn.",
+            ),
+        )
+    )
+
+    def restack_object(ctx: Context, *, id, place, base) -> dict:  # noqa: A002
+        command = model_of(ctx).restack_command(id, place)
+        if command is None:
+            return {"revision": current_revision(ctx)}  # it lies there already: no step
+        return done(ctx, command, base)
+
+    table.method("restack_object", "id:str place:int base:revision?", write=True)(
+        _documented(
+            restack_object,
+            say(
+                "restack_object",
+                "Put an object at `place` of the stack it lies in, counted from the front (0 is the front; the last "
+                "place, one less than the number of objects in the stack, is the back). A place it has already is no "
+                "step.",
             ),
         )
     )

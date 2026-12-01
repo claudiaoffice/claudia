@@ -33,6 +33,8 @@ _NAMED = {
     "Return": "Enter",
     "Delete": "Delete",
     "Tab": "Tab",
+    "Home": "Home",
+    "End": "End",
     "minus": "-",
     "period": ".",
     "comma": ",",

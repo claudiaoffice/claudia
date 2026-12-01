@@ -264,6 +264,7 @@ The object commands, the same in all three apps:
 .. autoclass:: claudia_core.MoveObject
 .. autoclass:: claudia_core.ResizeObject
 .. autoclass:: claudia_core.RotateObject
+.. autoclass:: claudia_core.RestackObject
 .. autoclass:: claudia_core.SetText
 .. autoclass:: claudia_core.SetParagraph
 .. autoclass:: claudia_core.SetObjectStyle

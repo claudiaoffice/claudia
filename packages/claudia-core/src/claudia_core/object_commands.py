@@ -315,6 +315,58 @@ class ResizeObject(Command):
 
 @core_commands.register
 @dataclass(frozen=True)
+class RestackObject(Command):
+    """Put an object at another place of its stack, ``place`` counted from the front (D1740): Bring to front is place 0,
+    Send to back the last place (E10.33, D1741). ``was`` and ``of`` are where it lay and how many objects the stack
+    held when the command was made, for the history's words; the command itself moves the object to ``place``."""
+
+    kind: ClassVar[str] = "core.RestackObject"
+    id: str
+    place: int
+    was: int
+    of: int
+
+    @property
+    def label(self) -> str:
+        if self.place == 0:
+            return "Bring to front"
+        return "Send to back" if self.place == self.of - 1 else "Move in the stack"
+
+    @property
+    def summary(self) -> str:
+        places = f"{self.was + 1} → {self.place + 1} of {self.of}"
+        if self.place == 0:
+            return f"Brought an object to the front: {places}"
+        if self.place == self.of - 1:
+            return f"Sent an object to the back: {places}"
+        return f"Moved an object in the stack: {places}"
+
+    def apply(self, ctx: Context) -> Command:
+        model = object_model_of(ctx)
+        was = model.restack_object(self.id, self.place)
+        ctx.emit(model.objects_changed(model.get_object(self.id).holder))
+        return RestackObject(self.id, was, self.place, self.of)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "place": self.place, "was": self.was, "of": self.of}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> RestackObject:
+        return cls(data["id"], data["place"], data["was"], data["of"])
+
+    def regions(self, model: object) -> tuple[ObjectSet, ...]:
+        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """Undoing a move in the stack is refused once somebody took the object away or made it again."""
+        return None if isinstance(other, RemoveObject | AddObject) and _target(other) == self.id else self
+
+    def redacted(self) -> Command:
+        return self
+
+
+@core_commands.register
+@dataclass(frozen=True)
 class RotateObject(Command):
     """Turn an object to ``rotation`` whole degrees clockwise about the centre of its frame.
 

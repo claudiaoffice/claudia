@@ -191,6 +191,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Number All Slide Titles | Ctrl+Shift+Alt+B |  |
 | Format | List ▸ All Numbering… | Ctrl+Shift+Alt+J |  |
 | Format | Palette… | Ctrl+Alt+K |  |
+| Format | Arrange ▸ Bring to Front | Ctrl+Shift+Alt+Home |  |
+| Format | Arrange ▸ Send to Back | Ctrl+Shift+Alt+End |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Replay… | Ctrl+Alt+Z |  |

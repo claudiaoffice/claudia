@@ -99,3 +99,55 @@ The Python suites of every touched package, the root `tests/`, the web unit test
 were run. The browser: the CODE-136 scenarios in Chromium; the whole `@core` suite in Chromium (160 passed, 23 expected
 failures of `@pending` scenarios, 94 skipped for steps not automated yet, none failed). Not run: Firefox, the desktop clients (they show the same web app), and the files in PowerPoint and
 LibreOffice beyond what `scripts/odf_libreoffice_check.py` checks.
+
+## Step 2: Bring to front and Send to back (E10.33, D1741)
+
+**Core.** `RestackObject(id, place, was, of)` (in `object_commands.py`) puts an object at another place of its stack,
+counted from the front. `ObjectModel.restack_command(id, place)` builds it: `None` when the object lies there already
+(no step, nothing in the history), a `ValueError` for a place outside the stack. `restack_object` is the change itself,
+through `ObjectStacks.move`; undo is the same command back. The event is the holder's `ObjectsChanged`, with its layer's
+stack, front first.
+
+**Server.** `restack_object(id, place, base)`: a write; a place the object already has answers with the current
+revision and makes no step. Reviewed as sent by a person (`command_senders.json`) and as reading the content
+(`method_reads.json`).
+
+**Menus.** Format ▸ Arrange ▸ Bring to Front (Ctrl+Alt+Shift+Home) and Send to Back (Ctrl+Alt+Shift+End), in creates
+only for now, repeated in the object's menu after Rotate By. Their rows are in `notes/claudia-menus.xlsx`, and the
+workbook's key check passes, so the keys are no longer placeholders. Each fits "an object with something in front of
+it" / "behind it" (two new conditions in `fits/conditions.ts`, fed by `front` / `back` of the selected thing). The key
+of an entry that does not fit says why in the handler's own words (D1650): "Front is already in front", "… is already
+at the back", and for a viewer "Only editors and owners can group or arrange objects." Objects here… (D1742) comes in
+step 5.
+
+**Spec.** `specs/creates/stack-order.feature` is bound: `tests/e2e/specs/test_stack_order.py` drives the six scenarios
+of this step; the two file scenarios are `@io:` `packages/claudia-creates-io/tests/test_stack_order_files.py`
+(pptx and odp, both ways). The others skip until their steps (5 and later) are built. Two changes to the approved text,
+for the owner to confirm:
+
+- *The history entry* reads "Brought an object to the front: 3 → 1 of 3", not "Bring to front: Back, 3 → 1 of 3". A
+  command's summary is made from the command alone; to name the object it would have to carry the name as it was, and
+  a redaction would then have to take it out. D1741 left the exact words to the first test; it does ask that the
+  entry names the object, so this is a deviation until the owner decides.
+- *A file from another program* has a triangle over a circle, not a star: a star is none of claudia's three shapes and
+  is kept as beyond-claudia content, so it is no object in the stack.
+
+### Assumptions
+
+- Arrange is in creates only in this step; computes and composes get it with the objects list (step 5), where their
+  layers are shown too.
+- With nothing selected, Arrange's key says the condition's own sentence; the handler names the object only when there
+  is one.
+- A viewer can still select an object (to look at it, as before); only the key or the menu entry is refused.
+
+### What could not be run
+
+Run: every Python package, the root `tests/` (two failures that are not this step's: the eleven stories the owner's
+Taiga sync marked done have no must-not-break test, and `npm audit` reports two new advisories in the web's
+dependencies), the web unit tests, the type check, ruff, mypy, vulture and eslint; in Chromium the six scenarios of this
+step and the whole `@core` suite (163 passed, 23 expected failures of `@pending` scenarios, 100 skipped for steps not
+automated yet, none failed). Not run: Firefox (the `@firefox` tag of the first scenario), the desktop clients (they
+show the same web app), PowerPoint and LibreOffice themselves.
+
+The e2e helper `Person.notices()` misses a notice that comes while another is still shown, because the page reuses
+the notice's box; the step reads the boxes shown as well (reported as a bug).

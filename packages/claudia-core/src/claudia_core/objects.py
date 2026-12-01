@@ -48,7 +48,7 @@ from .tables import FILLER, TableDef, parse_entry_id
 
 if TYPE_CHECKING:
     from .context import Context
-    from .object_commands import RotateObject
+    from .object_commands import RestackObject, RotateObject
     from .region import Region
     from .writing import TextCommand
 
@@ -1078,6 +1078,28 @@ class ObjectModel[A: Anchor]:
         locks and the stacking order. A text lets any object go to another paragraph; a workbook a chart from a sheet
         to a slide."""
         return False
+
+    def restack_command(self, object_id: str, place: int) -> RestackObject | None:
+        """The command that puts an object at ``place`` of its stack, counted from the front (0 is the front, D1740);
+        ``None`` when it lies there already. ``ValueError`` for a place the stack does not have."""
+        obj = self.get_object(object_id)
+        stack = self.stacks.stack_of(self.layer_of(obj.holder))
+        if not _is_whole(place) or not 0 <= place < len(stack):
+            raise ValueError(f"there is no place {place} among {len(stack)} objects")
+        was = stack.index(object_id)
+        if place == was:
+            return None
+        from .object_commands import RestackObject  # (the commands are built on this module)
+
+        return RestackObject(object_id, place, was, len(stack))
+
+    def restack_object(self, object_id: str, place: int) -> int:
+        """Put an object at ``place`` of its stack (0 is the front); returns the place it had, which the inverse gives
+        back. What is read follows the stack (D1740), so the reading order changes with it."""
+        obj = self.get_object(object_id)
+        _layer, was = self.stacks.move(object_id, self.layer_of(obj.holder), place)
+        self.paragraph_order += 1
+        return was
 
     def rehang_object(self, obj: VisualObject[A], at: int | None = None) -> int:
         """Put a changed (checked) version of an object that exists into another holder (D1351). In the same layer it

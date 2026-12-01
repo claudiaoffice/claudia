@@ -61,6 +61,7 @@
  "core.RenameThing": "person",
  "core.ReplacePalette": "person",
  "core.ResizeObject": "person",
+ "core.RestackObject": "person",
  "core.Restore": "server",
  "core.RotateObject": "person",
  "core.SetColumn": "person",

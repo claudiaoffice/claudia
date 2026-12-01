@@ -140,6 +140,7 @@
  "reset_scheme": "content",
  "resize_lines": "content",
  "resize_object": "content",
+ "restack_object": "content",
  "restore_policy": "history",
  "roster": "content",
  "rotate_object": "content",

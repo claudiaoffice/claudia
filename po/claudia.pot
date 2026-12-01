@@ -909,6 +909,10 @@ msgstr ""
 msgid "Around the object"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Arrange"
+msgstr ""
+
 #: web/app/components/SlideWorkspace.vue
 msgid "Arrows"
 msgstr ""
@@ -1111,6 +1115,10 @@ msgstr ""
 
 #: web/app/components/StyleSpec.vue
 msgid "Break long words at the end of a line where the text's language allows (in the pages and the PDF)"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Bring to Front"
 msgstr ""
 
 #: web/app/components/SearchPanel.vue
@@ -4137,6 +4145,10 @@ msgstr ""
 msgid "Only editors and owners can copy from this document."
 msgstr ""
 
+#: web/app/components/SlideWorkspace.vue
+msgid "Only editors and owners can group or arrange objects."
+msgstr ""
+
 #: web/app/lib/search.ts
 msgid "Only in cells matching"
 msgstr ""
@@ -4787,6 +4799,14 @@ msgstr ""
 
 #: web/app/components/TextWorkspace.vue web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a text first."
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the object you have selected behind all the others"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the object you have selected in front of all the others"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -5498,6 +5518,14 @@ msgid "Select an object that can turn first."
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "Select an object with something behind it first."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select an object with something in front of it first."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "Select an object with words in it first."
 msgstr ""
 
@@ -5527,6 +5555,10 @@ msgstr ""
 
 #: web/app/lib/print/sheet.ts web/app/lib/sheet-search-host.ts web/app/lib/text-search-host.ts
 msgid "Selection"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Send to Back"
 msgstr ""
 
 #: web/app/components/ImportDialog.vue
@@ -7787,6 +7819,10 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "This number must be greater than zero."
+msgstr ""
+
+#: web/app/components/SlideWorkspace.vue
+msgid "This object"
 msgstr ""
 
 #: web/app/lib/noun-phrases.ts
@@ -10829,7 +10865,7 @@ msgstr ""
 msgid "the date and time as a day number with the time of day as its fraction."
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/object_commands.py packages/claudia-core/src/claudia_core/objects.py
 msgid "the description is text of at most {limit} characters"
 msgstr ""
 
@@ -11510,6 +11546,14 @@ msgid "when an object that can turn is selected"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "when an object with something behind it is selected"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "when an object with something in front of it is selected"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "when an object with words is selected"
 msgstr ""
 
@@ -12087,6 +12131,14 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-computes/src/claudia_computes/pivot_commands.py
 msgid "{name} is already a name"
+msgstr ""
+
+#: web/app/components/SlideWorkspace.vue
+msgid "{name} is already at the back"
+msgstr ""
+
+#: web/app/components/SlideWorkspace.vue
+msgid "{name} is already in front"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

@@ -744,3 +744,36 @@ def test_a_viewer_cannot_turn_an_object(deck):
     with pytest.raises(RequestError) as caught:
         call(deck, "rotate_object", {"id": box, "rotation": 10}, account=VERA)
     assert caught.value.code == "forbidden"
+
+
+# -- the stack (E10.33, D1741) ----------------------------------------------------------------------------------
+def test_an_object_is_brought_to_the_front_and_undo_puts_it_back(deck):
+    back, front = add_text(deck), add_text(deck, x=700)
+    assert [o["id"] for o in objects(deck)] == [front, back]
+    answer = call(deck, "restack_object", {"id": back, "place": 0})
+    assert answer["revision"]
+    assert [o["id"] for o in objects(deck)] == [back, front]
+    assert deck.history_for("ann").undo_label == "Bring to front"
+    deck.undo("ann")
+    assert [o["id"] for o in objects(deck)] == [front, back]
+
+
+def test_a_place_the_object_has_already_is_no_step(deck):
+    back, front = add_text(deck), add_text(deck, x=700)
+    before = call(deck, "slide", {"slide": "s1"})["revision"]
+    assert call(deck, "restack_object", {"id": front, "place": 0})["revision"] == before
+    assert [o["id"] for o in objects(deck)] == [front, back]
+
+
+def test_a_place_the_stack_does_not_have_is_a_command_error(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "restack_object", {"id": box, "place": 5})
+    assert caught.value.code == "command_error"
+
+
+def test_a_viewer_cannot_change_the_order(deck):
+    back, _front = add_text(deck), add_text(deck, x=700)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "restack_object", {"id": back, "place": 0}, account=VERA)
+    assert caught.value.code == "forbidden"

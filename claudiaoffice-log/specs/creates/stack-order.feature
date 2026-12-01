@@ -1,6 +1,8 @@
 # The order in which objects lie over one another on a slide (E10.33; the design is in notes/e10-1-order-and-groups.md and
 # notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1740 to D1744, D1753.
-@draft
+# Bound 2026-12-01 (step 2 of the build order): the star of the last scenario became a triangle, because a star is not
+# one of claudia's shapes and stays beyond-claudia content; the history entry is the command's own summary, which names
+# no object (both in implementation-notes/e10-1-order-and-groups.md, for the owner to confirm).
 Feature: I put an object in front of or behind the others, and see and change the order of what lies at a spot
   The objects of a slide lie over one another in one order, the object stack, front first. Bring to front and Send to
   back change it in one press. Where more than one object lies under the pointer, a right press lists them, front
@@ -18,7 +20,7 @@ Feature: I put an object in front of or behind the others, and see and change th
     Given "Back" is selected
     When I choose Format ▸ Arrange ▸ Bring to front
     Then "Back" is drawn over "Front" and "Middle"
-    And the history has one entry, "Bring to front: Back, 3 → 1 of 3"
+    And the history has one entry, "Brought an object to the front: 3 → 1 of 3"
     When I reload the page
     Then "Back" is still drawn over "Front" and "Middle"
 
@@ -173,7 +175,7 @@ Feature: I put an object in front of or behind the others, and see and change th
     Then the results on "Opening" are "one", then "two"
     And a screen reader reads "one", "two", "three"
 
-  @core
+  @core @io:packages/claudia-creates-io/tests/test_stack_order_files.py
   Scenario Outline: The order survives <format>
     Given I have brought "Back" to front
     When I export the presentation as <format> and import the file
@@ -184,11 +186,11 @@ Feature: I put an object in front of or behind the others, and see and change th
       | pptx   |
       | odp    |
 
-  @extended
+  @extended @io:packages/claudia-creates-io/tests/test_stack_order_files.py
   Scenario Outline: A file from another program keeps its order
-    Given a <format> file written by <program> in which a star lies over a circle
+    Given a <format> file written by <program> in which a triangle lies over a circle
     When I import it
-    Then the star is drawn over the circle, and the list "Objects here" shows the star first
+    Then the triangle is drawn over the circle, and the list "Objects here" shows the triangle first
 
     Examples:
       | format | program     |

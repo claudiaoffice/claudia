@@ -26,6 +26,9 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `RestackObject` and `ObjectModel.restack_command(object_id, place)` / `restack_object(object_id, place)` (E10.33,
+  D1741): one command puts an object at another place of its stack, counted from the front; a place it already has is
+  no command (`None`), a place outside the stack a `ValueError`.
 - `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
   command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
   log holds one cannot be opened and its file is left as it is.

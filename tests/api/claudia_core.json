@@ -1387,6 +1387,8 @@
    "rename_command": "(self, thing_id: 'str', name: 'str') -> 'Command'",
    "rename_thing": "(self, ctx: 'Context', thing_id: 'str', name: 'str') -> 'tuple[str, tuple[Command, ...]]'",
    "replace_object": "(self, obj: 'VisualObject[A]') -> 'VisualObject[A]'",
+   "restack_command": "(self, object_id: 'str', place: 'int') -> 'RestackObject | None'",
+   "restack_object": "(self, object_id: 'str', place: 'int') -> 'int'",
    "restore_objects": "(self, objects: 'Iterable[dict]', assets: 'Mapping[str, Iterable[dict]] | None' = None) -> 'None'",
    "restyle_users": "(self, old: 'str', new: 'str') -> 'list[Command]'",
    "room_for_new_object": "(self, anchor: 'A | None') -> 'int | None'",
@@ -1888,6 +1890,24 @@
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
+   "redacted": "(self) -> 'Command'",
+   "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "RestackObject": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', place: 'int', was: 'int', of: 'int') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RestackObject'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
