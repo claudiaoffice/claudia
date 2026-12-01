@@ -1,0 +1,273 @@
+<svg viewBox="0 0 1640 1600" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect x="0" y="0" width="1640" height="1600" rx="0" fill="#f3f1ea"/>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — Get open fonts from font sources: one click puts a missing font on the server (E3.13 slice d, proposed 2026-12-01)</text>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">Fonts… in composes, computes and creates, and in all three desktop clients; Server settings ▸ Fonts. Here: “report”, imported from report.docx, on Studio server, opened by Ann, an editor. Decisions D1800–D1805.</text>
+<rect x="40" y="96" width="1000" height="680" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="130" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">A · Get, in Fonts…</text>
+<text x="62" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">A Stand-in or Missing row whose family is on the list of font sources gets Get; editors and owners only.</text>
+<rect x="60" y="170" width="960" height="590" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="84" y="204" font-family="Fraunces, Georgia, serif" font-size="16" font-weight="600" fill="#1f1a33" text-anchor="start">Fonts in this document</text>
+<text x="84" y="224" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">report · imported from report.docx · laid out with the fonts of Studio server</text>
+<text x="998" y="206" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="400" fill="#6e6880" text-anchor="end">×</text>
+<line x1="60" y1="238" x2="1020" y2="238" stroke="#e3dfee" stroke-width="1"/>
+<rect x="80" y="252" width="920" height="74" rx="8" fill="#fcefdf"/>
+<text x="94" y="274" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#8a4a12" text-anchor="start">△</text>
+<text x="114" y="274" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#8a4a12" text-anchor="start">5 of 6 fonts are not as written: the body text and the quotes (Lato, Lora, missing) may break differently;</text>
+<text x="114" y="292" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#8a4a12" text-anchor="start">Liberation Serif, Calibri and Segoe UI are drawn in fonts with the same widths.</text>
+<rect x="114" y="300" width="196" height="22" rx="7" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1"/>
+<text x="212.0" y="315.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Get all 3 from font sources</text>
+<text x="322" y="315" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#8a4a12" text-anchor="start">Lato, Lora from Google Fonts · Liberation Serif from the Liberation fonts · about 2.9 MB</text>
+<circle cx="990" cy="262" r="11" fill="#5b4bc4"/>
+<text x="990" y="266.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="80" y="340" width="920" height="30" rx="0" fill="#f3f0ea"/>
+<text x="96" y="360" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">STATUS</text>
+<text x="210" y="360" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">FAMILY</text>
+<text x="360" y="360" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">USED BY</text>
+<text x="500" y="360" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#6e6880" text-anchor="start">LAID OUT WITH</text>
+<rect x="96" y="384" width="91.6" height="20" rx="10" fill="#e2f3ec"/>
+<text x="141.8" y="398" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#1d6b4f" text-anchor="middle">✓ As written</text>
+<text x="210" y="400" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Fraunces</text>
+<text x="360" y="399" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Title, Heading 1</text>
+<text x="500" y="399" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">the same file, from the server</text>
+<line x1="80" y1="420" x2="1000" y2="420" stroke="#e3dfee" stroke-width="1"/>
+<rect x="96" y="434" width="72.69999999999999" height="20" rx="10" fill="#f8e6e4"/>
+<text x="132.35" y="448" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9c2f28" text-anchor="middle">✗ Missing</text>
+<text x="210" y="450" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Lato</text>
+<text x="360" y="449" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Body text, List, + 3</text>
+<text x="500" y="444" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Inter: widths differ</text>
+<text x="500" y="460" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">on Google Fonts</text>
+<rect x="914" y="430" width="82" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="955.0" y="448.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Replace…</text>
+<rect x="817" y="430" width="89" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="861.5" y="448.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Add font…</text>
+<rect x="755" y="430" width="54" height="28" rx="7" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1"/>
+<text x="782.0" y="448.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Get</text>
+<line x1="80" y1="470" x2="1000" y2="470" stroke="#e3dfee" stroke-width="1"/>
+<rect x="96" y="484" width="72.69999999999999" height="20" rx="10" fill="#f8e6e4"/>
+<text x="132.35" y="498" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9c2f28" text-anchor="middle">✗ Missing</text>
+<text x="210" y="500" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Lora</text>
+<text x="360" y="499" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Quote</text>
+<text x="500" y="494" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Fraunces: widths differ</text>
+<text x="500" y="510" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">on Google Fonts</text>
+<rect x="914" y="480" width="82" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="955.0" y="498.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Replace…</text>
+<rect x="817" y="480" width="89" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="861.5" y="498.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Add font…</text>
+<rect x="755" y="480" width="54" height="28" rx="7" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1"/>
+<text x="782.0" y="498.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Get</text>
+<line x1="80" y1="520" x2="1000" y2="520" stroke="#e3dfee" stroke-width="1"/>
+<rect x="96" y="534" width="79.0" height="20" rx="10" fill="#fcefdf"/>
+<text x="135.5" y="548" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#8a4a12" text-anchor="middle">≈ Stand-in</text>
+<text x="210" y="550" font-family="Tinos, serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Liberation Serif</text>
+<text x="360" y="549" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Endnote</text>
+<text x="500" y="544" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Tinos: same widths, same breaks</text>
+<text x="500" y="560" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">on the Liberation fonts</text>
+<rect x="907" y="530" width="89" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="951.5" y="548.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Add font…</text>
+<rect x="845" y="530" width="54" height="28" rx="7" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1"/>
+<text x="872.0" y="548.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Get</text>
+<line x1="80" y1="570" x2="1000" y2="570" stroke="#e3dfee" stroke-width="1"/>
+<rect x="96" y="584" width="79.0" height="20" rx="10" fill="#fcefdf"/>
+<text x="135.5" y="598" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#8a4a12" text-anchor="middle">≈ Stand-in</text>
+<text x="210" y="600" font-family="Carlito, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Calibri</text>
+<text x="360" y="599" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Table text, Caption</text>
+<text x="500" y="599" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Carlito: same widths, same breaks</text>
+<rect x="907" y="580" width="89" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="951.5" y="598.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Add font…</text>
+<line x1="80" y1="620" x2="1000" y2="620" stroke="#e3dfee" stroke-width="1"/>
+<rect x="96" y="634" width="79.0" height="20" rx="10" fill="#fcefdf"/>
+<text x="135.5" y="648" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#8a4a12" text-anchor="middle">≈ Stand-in</text>
+<text x="210" y="650" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#1f1a33" text-anchor="start">Segoe UI</text>
+<text x="360" y="649" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Footer</text>
+<text x="500" y="649" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Selawik: same widths, same breaks</text>
+<rect x="907" y="630" width="89" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="951.5" y="648.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Add font…</text>
+<line x1="80" y1="670" x2="1000" y2="670" stroke="#e3dfee" stroke-width="1"/>
+<circle cx="330" cy="355" r="11" fill="#5b4bc4"/>
+<text x="330" y="359.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<circle cx="470" cy="545" r="11" fill="#5b4bc4"/>
+<text x="470" y="549.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="84" y="696" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Calibri and Segoe UI are Microsoft&#x27;s fonts: no font source has them, so no Get. Add font… keeps one in this document where its maker allows it.</text>
+<line x1="60" y1="710" x2="1020" y2="710" stroke="#e3dfee" stroke-width="1"/>
+<text x="84" y="740" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#5b4bc4" text-anchor="start">Fonts on Studio server…</text>
+<rect x="935" y="722" width="61" height="30" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="965.5" y="741.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Close</text>
+<rect x="1060" y="96" width="540" height="350" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1082" y="130" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">B · While getting, and after</text>
+<text x="1082" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The row says what happens, in words; the dialog may be closed.</text>
+<rect x="1080" y="168" width="500" height="236" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="1082" y="186" width="72.69999999999999" height="20" rx="10" fill="#f8e6e4"/>
+<text x="1118.35" y="200" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9c2f28" text-anchor="middle">✗ Missing</text>
+<text x="1180" y="202" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Lato</text>
+<text x="1296" y="197" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="start">Getting… 0.4 of 1.2 MB</text>
+<rect x="1296" y="206" width="170" height="6" rx="3" fill="#ebe7f0"/>
+<rect x="1296" y="206" width="56.1" height="6" rx="3" fill="#5b4bc4"/>
+<line x1="1080" y1="224" x2="1580" y2="224" stroke="#e3dfee" stroke-width="1"/>
+<rect x="1082" y="236" width="72.69999999999999" height="20" rx="10" fill="#f8e6e4"/>
+<text x="1118.35" y="250" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9c2f28" text-anchor="middle">✗ Missing</text>
+<text x="1180" y="252" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Lora</text>
+<text x="1296" y="247" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Waiting: Lora is being got</text>
+<text x="1296" y="264" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">for another document on this server; one download</text>
+<line x1="1080" y1="274" x2="1580" y2="274" stroke="#e3dfee" stroke-width="1"/>
+<rect x="1082" y="286" width="91.6" height="20" rx="10" fill="#e2f3ec"/>
+<text x="1127.8" y="300" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#1d6b4f" text-anchor="middle">✓ As written</text>
+<text x="1180" y="302" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="400" fill="#1f1a33" text-anchor="start">Lato</text>
+<text x="1296" y="297" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">the same file, from the server</text>
+<text x="1296" y="314" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">got from Google Fonts just now</text>
+<line x1="1080" y1="324" x2="1580" y2="324" stroke="#e3dfee" stroke-width="1"/>
+<text x="1094" y="354" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Get and Add font… are inactive on a row while it is being got.</text>
+<text x="1094" y="372" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Its progress is announced politely to screen readers (status, not alert).</text>
+<text x="1094" y="390" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Closing the dialog does not stop it: the server finishes the step.</text>
+<circle cx="1570" cy="188" r="11" fill="#5b4bc4"/>
+<text x="1570" y="192.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="1060" y="466" width="540" height="310" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1082" y="500" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">C · When it cannot be got</text>
+<text x="1082" y="520" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Said on the row, in words; nothing has changed, and Get stays.</text>
+<rect x="1080" y="538" width="500" height="200" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1096" y="564" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#9c2f28" text-anchor="start">✗</text>
+<text x="1116" y="564" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="start">Google Fonts could not be reached from this server.</text>
+<text x="1116" y="581" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Nothing changed. Try again later.</text>
+<text x="1096" y="611" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#9c2f28" text-anchor="start">✗</text>
+<text x="1116" y="611" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="start">A file was not the one expected, so it was not used.</text>
+<text x="1116" y="628" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Nothing changed. Tell an administrator.</text>
+<text x="1096" y="658" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#9c2f28" text-anchor="start">✗</text>
+<text x="1116" y="658" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="start">The server&#x27;s space for fonts is full (2 GB).</text>
+<text x="1116" y="675" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Ask an administrator to make room.</text>
+<text x="1096" y="705" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#9c2f28" text-anchor="start">✗</text>
+<text x="1116" y="705" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#9c2f28" text-anchor="start">This document has asked for 20 fonts at once.</text>
+<text x="1116" y="722" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Get the others in a moment.</text>
+<circle cx="1570" cy="492" r="11" fill="#5b4bc4"/>
+<text x="1570" y="496.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="40" y="796" width="520" height="420" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="830" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">D · The history line</text>
+<text x="62" y="850" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">One step in the document per Get, naming the person and the server.</text>
+<rect x="60" y="868" width="480" height="328" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="80" y="896" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">History &amp; Chat</text>
+<text x="80" y="914" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">All   Conversation   Changes</text>
+<line x1="60" y1="926" x2="540" y2="926" stroke="#e3dfee" stroke-width="1"/>
+<circle cx="86" cy="952" r="5" fill="#d6477a"/>
+<text x="520" y="956" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">14:02</text>
+<text x="100" y="956" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Ann got Lato from Google Fonts for Studio server</text>
+<circle cx="86" cy="983" r="5" fill="#2f8f83"/>
+<text x="520" y="987" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">14:03</text>
+<text x="100" y="987" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Ben got Lora from Google Fonts for Studio server</text>
+<circle cx="86" cy="1014" r="5" fill="#d6477a"/>
+<text x="520" y="1018" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">14:05</text>
+<text x="100" y="1018" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Ann got 2 fonts for Studio server: Lora from Google</text>
+<text x="100" y="1035" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Fonts, Liberation Serif from the Liberation fonts</text>
+<text x="80" y="1086" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Ben&#x27;s document asked while Ann&#x27;s Get ran (B): one download,</text>
+<text x="80" y="1103" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">a line of its own. Get all is one line. Undo takes back the</text>
+<text x="80" y="1120" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">pins, not the fonts: Studio server keeps them.</text>
+<text x="80" y="1148" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">On a server with no name: “… for this server”.</text>
+<text x="80" y="1165" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The step never names an administrator.</text>
+<circle cx="530" cy="822" r="11" fill="#5b4bc4"/>
+<text x="530" y="826.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<rect x="580" y="796" width="1020" height="420" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="602" y="830" font-family="Fraunces, Georgia, serif" font-size="17" font-weight="600" fill="#1f1a33" text-anchor="start">E · Server settings ▸ Fonts</text>
+<text x="602" y="850" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The switch, the space for got fonts, a got font collection, and removing it for real.</text>
+<rect x="600" y="868" width="980" height="328" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="600" y="868" width="150" height="328" rx="12" fill="#1f1a33"/>
+<rect x="738" y="868" width="12" height="328" rx="0" fill="#1f1a33"/>
+<text x="618" y="898" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#ffffff" text-anchor="start">Studio server</text>
+<text x="618" y="936" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#cfc9de" text-anchor="start">AI model</text>
+<text x="618" y="966" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#cfc9de" text-anchor="start">Typesetting</text>
+<rect x="608" y="978" width="134" height="26" rx="6" fill="#3a3352"/>
+<text x="618" y="996" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Fonts</text>
+<text x="618" y="1026" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#cfc9de" text-anchor="start">Access &amp; documents</text>
+<text x="772" y="902" font-family="Fraunces, Georgia, serif" font-size="18" font-weight="600" fill="#1f1a33" text-anchor="start">Fonts</text>
+<rect x="772" y="920" width="40" height="22" rx="11" fill="#5b4bc4"/>
+<circle cx="801" cy="931" r="8" fill="#ffffff"/>
+<text x="824" y="936" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">Get open fonts when a document asks for them</text>
+<text x="824" y="954" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">From the font sources Claudia knows: Google Fonts and the Liberation fonts. Any editor of a document may get a font it asks for.</text>
+<text x="772" y="986" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Fonts got from font sources: 140 MB of 2 GB</text>
+<rect x="1048" y="977" width="80" height="6" rx="3" fill="#ebe7f0"/>
+<rect x="1048" y="977" width="6" height="6" rx="3" fill="#5b4bc4"/>
+<text x="1140" y="986" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#5b4bc4" text-anchor="start">Change limit…</text>
+<circle cx="1570" cy="822" r="11" fill="#5b4bc4"/>
+<text x="1570" y="826.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="772" y="1018" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">Collections</text>
+<rect x="772" y="1030" width="206" height="120" rx="10" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="786" y="1054" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Shipped with Claudia</text>
+<text x="786" y="1072" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">10 families · OFL-1.1</text>
+<rect x="786" y="1082" width="79.0" height="20" rx="10" fill="#e2f3ec"/>
+<text x="825.5" y="1096" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#1d6b4f" text-anchor="middle">✓ Anywhere</text>
+<text x="786" y="1122" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Always here; now with Selawik</text>
+<text x="786" y="1138" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">for Segoe UI.</text>
+<rect x="992" y="1030" width="206" height="120" rx="10" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="1006" y="1054" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Lato · Google Fonts</text>
+<text x="1006" y="1072" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">1 family · OFL-1.1</text>
+<rect x="1006" y="1082" width="79.0" height="20" rx="10" fill="#e2f3ec"/>
+<text x="1045.5" y="1096" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="500" fill="#1d6b4f" text-anchor="middle">✓ Anywhere</text>
+<text x="1006" y="1122" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Got on request, 2026-12-01</text>
+<text x="1006" y="1138" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">from google/fonts@3be84ec</text>
+<text x="1182" y="1054" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="600" fill="#6e6880" text-anchor="end">⋯</text>
+<circle cx="1202" cy="1044" r="11" fill="#5b4bc4"/>
+<text x="1202" y="1048.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<rect x="1241" y="976" width="338" height="214" rx="12" fill="#1f1a3322"/>
+<rect x="1238" y="972" width="338" height="214" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1256" y="1000" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#1f1a33" text-anchor="start">Remove Lato · Google Fonts?</text>
+<text x="1558" y="1000" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="400" fill="#6e6880" text-anchor="end">×</text>
+<line x1="1238" y1="1014" x2="1576" y2="1014" stroke="#e3dfee" stroke-width="1"/>
+<text x="1256" y="1036" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Lato will no longer be on this server. 2 documents</text>
+<text x="1256" y="1053" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">open now ask for it: they will be shown in</text>
+<text x="1256" y="1070" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Inter, whose widths differ, and offer Get again.</text>
+<text x="1256" y="1087" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Their text is not changed.</text>
+<text x="1256" y="1116" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">Deleted from the server&#x27;s disk: 2 font files</text>
+<text x="1256" y="1132" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#1f1a33" text-anchor="start">(1.2 MB) and their copies for browsers.</text>
+<rect x="1346" y="1144" width="74" height="36" rx="9" fill="none" stroke="#5b4bc4" stroke-width="2.5"/>
+<rect x="1350" y="1148" width="66" height="28" rx="7" fill="#ffffff" stroke="#c9c2dc" stroke-width="1"/>
+<text x="1383.0" y="1166.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1a33" text-anchor="middle">Cancel</text>
+<rect x="1428" y="1148" width="130" height="28" rx="7" fill="#a4262c" stroke="#a4262c" stroke-width="1"/>
+<text x="1493.0" y="1166.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#ffffff" text-anchor="middle">Remove collection</text>
+<circle cx="1564" cy="968" r="11" fill="#5b4bc4"/>
+<text x="1564" y="972.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">9</text>
+<circle cx="51" cy="1246" r="11" fill="#5b4bc4"/>
+<text x="51" y="1250.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<text x="72" y="1251" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Get, and Get all N</text>
+<text x="72" y="1271" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Get on each row of a family a font source has: Lato and Lora on Google Fonts,</text>
+<text x="72" y="1288" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Liberation Serif on the Liberation fonts. Its accessible name says it all:</text>
+<text x="72" y="1305" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">“Get Lato from Google Fonts”. Get all is there when two or more rows can be got</text>
+<text x="72" y="1322" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">(at most 20 at a time). Viewers see no button; off on the server, none either.</text>
+<circle cx="581" cy="1246" r="11" fill="#5b4bc4"/>
+<text x="581" y="1250.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<text x="602" y="1251" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Only what the document asks for</text>
+<text x="602" y="1271" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The rows are the families this document&#x27;s styles ask for, matched</text>
+<text x="602" y="1288" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">exactly (Word&#x27;s “Open Sans Light” is Open Sans 300). The server</text>
+<text x="602" y="1305" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">refuses any other family, whatever the page sends (D1800).</text>
+<circle cx="1111" cy="1246" r="11" fill="#5b4bc4"/>
+<text x="1111" y="1250.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1132" y="1251" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Same widths is not the same font</text>
+<text x="1132" y="1271" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Liberation Serif already has Tinos with the same widths, so lines</text>
+<text x="1132" y="1288" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">break the same; Get brings the very font, so it also looks the same.</text>
+<circle cx="51" cy="1364" r="11" fill="#5b4bc4"/>
+<text x="51" y="1368.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<text x="72" y="1369" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">One download, one command</text>
+<text x="72" y="1389" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">A Get registers itself; a second asker waits on it (Lora). Download,</text>
+<text x="72" y="1406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">check, add, pin and the history line are one step on the server (D1802);</text>
+<text x="72" y="1423" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">a restart of the server loses it, and the row offers Get again.</text>
+<circle cx="581" cy="1364" r="11" fill="#5b4bc4"/>
+<text x="581" y="1368.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<text x="602" y="1369" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Failures in words</text>
+<text x="602" y="1389" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Each failure says what happened and that nothing changed; Get stays. The</text>
+<text x="602" y="1406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">messages are in the .po catalog like every string of the dialog.</text>
+<circle cx="1111" cy="1364" r="11" fill="#5b4bc4"/>
+<text x="1111" y="1368.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="1132" y="1369" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">The person, never an administrator</text>
+<text x="1132" y="1389" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">The line names who clicked, in the document&#x27;s own names (D1057,</text>
+<text x="1132" y="1406" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">D1060). Get all is one line.</text>
+<circle cx="51" cy="1482" r="11" fill="#5b4bc4"/>
+<text x="51" y="1486.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<text x="72" y="1487" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">The switch and the space</text>
+<text x="72" y="1507" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">On by default (D1803). Off hides every Get button. The space line counts</text>
+<text x="72" y="1524" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">only fonts got from font sources; the limit is the administrator&#x27;s.</text>
+<circle cx="581" cy="1482" r="11" fill="#5b4bc4"/>
+<text x="581" y="1486.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
+<text x="602" y="1487" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">A font collection of its own</text>
+<text x="602" y="1507" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Anywhere, its licence, the pinned commit, the date: no document, no</text>
+<text x="602" y="1524" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">person (D1804). Removable like any added collection.</text>
+<circle cx="1111" cy="1482" r="11" fill="#5b4bc4"/>
+<text x="1111" y="1486.2" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">9</text>
+<text x="1132" y="1487" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">Removing deletes for real</text>
+<text x="1132" y="1507" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Files and their copies for browsers go from the disk (D1805). The</text>
+<text x="1132" y="1524" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">dialog counts the open documents, never names them; Cancel has the focus.</text>
+</svg>
