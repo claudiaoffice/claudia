@@ -105,8 +105,9 @@ better. `creates-group-3-hover-suggestion` is redrawn:
 - **Who joins whom:** if exactly one of the two is a group, the other joins it ("Add to Group 1"; the notice also offers "New group of both");
   two objects or two groups make a new group; an object on a member's row makes a group inside that group. Dragged left, below its group, a
   member leaves ("Take out of Group 1"); a group of two dissolves (no group of one), and the notice says so.
-- **Something between the two:** the group takes the place of the row dropped on, so an object that lay between them ends up in front of or
-  behind the group as a unit. The slide preview is the safeguard (sheet 6, panel B4).
+- **One rule for the Group command and for a drop (decided 2026-12-01):** the group lies where its front-most member lay; an object that lay
+  between the members ends up behind it; members keep their order (an object dropped from the back side becomes the last member). The slide
+  preview is the safeguard (sheet 6, panel B4).
 - **Not targets:** a row held by someone else, an object that follows a layout placeholder, groups 8 levels deep: all line zone.
 - **Without a pointer (BITV 2.1.1):** choose rows (Shift+↑↓, Space, Ctrl+click), then Group (Ctrl+Shift+Alt+2) or Ungroup; Alt+↑↓ reorders.
   What is forming and what was made is announced (4.1.3). The notice is a status message, not a dialog; it leaves by itself after about 6 s.
@@ -114,7 +115,7 @@ better. `creates-group-3-hover-suggestion` is redrawn:
   Sheets 4 and 7 are updated accordingly (sheet 7's panel C now shows the name field in the new group's row).
 
 **Assumptions for the patch notes (fourth round):** 0.3 s settling time; 8 px line zones in a 38 px row; the 6 s notice; "Group n" naming;
-the group takes the dropped-on row's place and the dragged object joins in front of the target; one history line for a drop. **Not
+one history line for a drop. **Not
 checked:** the code of drag and hit testing; whether the list can re-lay-out its rows during a drag.
 
 ## Answers of 2026-12-01
@@ -137,6 +138,7 @@ checked:** the code of drag and hit testing; whether the list can re-lay-out its
   this work (E10.33 says so); creates has no Select next yet. The contract row for Tab / Select next in `object-interaction-contract.md` and the
   menus workbook's description are updated when it is built. Not changed, proposed: the text order of search results and of what the AI reads
   (`search.py`, `object_texts.py`: objects back to front), which is reading order, not the stack (your call).
+- **No flip for search and the AI:** the text order of search results and of what the AI reads stays back to front.
 - **Still open:** the glossary terms Stack, Group and Member (each needs approval).
 
 ## The ask and the owner's answers (first round)
