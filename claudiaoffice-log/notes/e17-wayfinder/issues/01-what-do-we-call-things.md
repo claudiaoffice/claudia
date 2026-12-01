@@ -38,5 +38,5 @@ Resolved with the owner on 2026-12-01; written into `glossary.md`, new section *
 - **Prose** reader replaces "style checker" (E17.5), because Style is a glossary notion of its own.
 - No new word for "a word or several words in a row"; Run keeps its meaning (one author's stretch).
 - The language detector is code only: people never see it.
-- Follow-up text change: interface strings that use "reader" for a person reading a document ("…adds nothing a reader
-  would miss") should say "a person reading"; to be logged when the owner agrees.
+- "reader" for a person reading a document stays as it is in the interface (owner: the risk of confusion is very
+  small).

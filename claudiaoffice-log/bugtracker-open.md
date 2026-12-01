@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (120)
+### Open (119)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -60,7 +60,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **in progress** (branch `ux-104-end-of-text`, D1780–D1785; measured in Chromium; size 2) | 2026-12-01 |  |
 | UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **new, open** (measured; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -239,59 +238,6 @@ paragraph style and the slide's scale was not traced. **Acceptance:** in creates
 and of a shape have the same size, face and colour while they are edited as when they are shown.
 
 ## Process and code
-
-### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · open
-**Reported** by the owner 2026-12-01. **Seen:** when a
-container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
-put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
-**Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
-write") and settled for tables only by D1330 (arrow keys lead out of a table) and D1331 (an empty paragraph is made
-after a table when the caret is asked to go there: down arrow, a click below, Ctrl+End). Nothing says the other kinds
-of object were looked at; `invariants/objects-in-composes.feature` still has the table as its only row ("the pilot has
-the table only"), which is why this got through (reason: **spec gap**).
-
-**Expected** (the owner's request, 2026-12-01). For **every kind of object** a composes text can hold (text box, shape,
-image, chart, container, table, object group, table of contents, and any kind added later): (1) when the object is the
-last thing in the text, the caret can be taken past it by the keyboard (arrow keys, End, Ctrl+End) and by a click in
-the space below it; (2) there the person can **write on in the same paragraph**, or press **Enter to start a new
-paragraph**; (3) a text is **not required to end with an empty paragraph**: none is kept for its own sake, and none is
-added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
-caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
-
-**Measured** 2026-12-01 in Chromium (a throw-away probe against the real server and web app; Firefox not run):
-- *Container, text box, shape* (they float, *above and below* by default, D1061): in an **empty last paragraph** the
-  paragraph's only line, a `<br>`, fits beside the full-width float (it sits at the float's right edge, 0 px wide),
-  and the caret is put before the float, so the caret is drawn at the top-left corner of the object, under it. The
-  float hangs out of the text (the text ends at its paragraph, about 100 px above the bottom of a container), so a
-  click below the object lands outside the text and does nothing, and a click on the paragraph hits the object. Ctrl+End
-  and typing work blind: the words appear below the object. In a **paragraph with words**, the object is drawn at the
-  top of the line it hangs from and that line's words go below it; Ctrl+End and typing there work.
-- *Table of contents*: at the end of the text there is no way past it. Ctrl+End and the arrow keys stop in its title
-  ("Contents"), the typed words land there, and a click below it does nothing.
-- *Table*: Ctrl+End passes it (D1331), as specified.
-- *Picture*: not measured (the probe's file chooser did not open); it is drawn by the same object layer as the text box.
-
-**Decided** by the owner 2026-12-01: open points (a) to (d) below, as proposed.
-
-**Open points** (proposed defaults, accepted by the owner 2026-12-01): (a) *Same paragraph* means the words that follow an
-object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
-very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
-character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
-so the object stays where it is and the new paragraph comes after it. Proposed: yes, for every kind. (c) If a person
-goes to the end, types nothing and moves away again, the made paragraph stays like any other empty paragraph (D1331).
-Proposed: unchanged. (d) Backspace at the start of the paragraph after an object does not join it above the object
-(D1330 for tables). Proposed: the same for every kind.
-
-**Acceptance** (to write first, `@core @firefox`, in `specs/invariants/objects-in-composes.feature`): a Rule "An object
-at the end of the text: I can still go on writing after it" with an `Examples` table of every kind; scenarios: down
-arrow / Ctrl+End / a click below puts the caret after the object; typing there continues in the same paragraph; Enter
-there makes a new paragraph with one history entry ("New paragraph"), and undo removes it with the object where it was;
-a text that ends with the object has no empty paragraph after it until the caret is asked to go there, also after a
-reload and after an export and import round trip; the keyboard alone reaches it (BITV 2.1.1). Red first for the
-container, then for each other kind; the kinds that already pass stay as a guard. **Related:** D1330, D1331,
-`composes/tables.feature` (B5), UX-91 (Firefox: the down arrow into a table fails; the end-of-text rule is tagged
-`@firefox`, so expect the same caret-rectangle trap in `onEdgeLine`, `TextEditor.vue`), D1023 and D1351 (where an
-object hangs).
 
 ### CODE-03 · README is out of date · P3 · open
 Not re-checked in this round.
