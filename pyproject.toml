@@ -129,6 +129,13 @@ development tool that matches the globs of our own typedoc.json and never untrus
 latest, calls Minimatch.matchOne, which minimatch 11 no longer has, so it cannot be overridden. Remove when a TypeDoc
 release accepts minimatch 11."""
 
+[[tool.claudia.npm-audit-allow]]
+advisory = "GHSA-c859-jr93-m5j4"
+reason = """minimatch 7.0.0 to 11.0.7 (minimatch.escape() output matches more or less than the literal input; new on
+2026-12-01, SEC-33) reaches layout/ only through TypeDoc, as GHSA-g3hv-75wg-m249 above, and TypeDoc never calls
+escape(). An override to minimatch 11.0.10 was tried on 2026-12-01 and breaks TypeDoc ("mini.matchOne is not a
+function"). Remove with the entry above, when a TypeDoc release accepts minimatch 11.0.8 or later."""
+
 [tool.claudia.coverage-floors]
 # CODE-01: the least each package's tests must reach, statements and branches together, as a whole percentage. A floor
 # only goes up (`scripts/check_coverage.py --ratchet`, committed with the change that earned it); see that script.
