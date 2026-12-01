@@ -43,6 +43,7 @@ A document may keep them; no server may take them (D1806, CODE-148).
 .. automodule:: claudia_fonts.windows
    :no-index:
 .. autofunction:: claudia_fonts.comes_with_windows
+.. autodata:: claudia_fonts.COMES_WITH_WINDOWS
 
 Fonts
 -----
