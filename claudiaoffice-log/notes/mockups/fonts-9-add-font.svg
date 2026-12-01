@@ -12,11 +12,11 @@
 <rect x="80" y="250" width="680" height="40" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
 <text x="94" y="267" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">SegoeUI.ttf</text>
 <text x="94" y="283" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Segoe UI · Regular · TrueType · 0.9 MB</text>
-<text x="746" y="275" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0f6e60" text-anchor="end">✓ may be kept (embedding: editable)</text>
+<text x="746" y="275" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0f6e60" text-anchor="end">✓ may be kept</text>
 <rect x="80" y="296" width="680" height="40" rx="8" fill="#faf8f4" stroke="#e3dfee" stroke-width="1"/>
 <text x="94" y="313" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#1f1a33" text-anchor="start">SegoeUI-Bold.ttf</text>
 <text x="94" y="329" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Segoe UI · Bold · TrueType · 0.9 MB</text>
-<text x="746" y="321" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0f6e60" text-anchor="end">✓ may be kept (embedding: editable)</text>
+<text x="746" y="321" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="500" fill="#0f6e60" text-anchor="end">✓ may be kept</text>
 <text x="80" y="360" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1a33" text-anchor="start">Where should it go?</text>
 <circle cx="88" cy="384" r="8" fill="#ffffff" stroke="#9a93b0" stroke-width="1"/>
 <circle cx="88" cy="384" r="4.5" fill="#5b4bc4"/>
