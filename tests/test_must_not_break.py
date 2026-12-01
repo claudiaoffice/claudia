@@ -10,9 +10,9 @@ A story that was done before the rule stands in ``NOT_MARKED_YET``. The list onl
 taken off it, and a story that is done from now on comes with its mark.
 
 The owner may close a story without such a test on purpose. The story's body then says so, with the reason, in a line
-of its own: ``**Must not break:** none — <reason>`` (an em dash or an en dash). The body is the story's description in
-Taiga too, so the exemption is seen and kept on both sides. A story is exempt or marked, never both, and an exemption
-without a reason does not count.
+of its own: ``**Must not break:** none — <reason>`` (an em dash, an en dash or a plain hyphen). The body is the story's
+description in Taiga too, so the exemption is seen and kept on both sides. A story is exempt or marked, never both, and
+an exemption without a reason does not count.
 """
 
 import ast
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GHERKIN_TAG = re.compile(r"@must-not-break:(E\d+(?:\.\d+)?)\b")
 VITEST_TITLE = re.compile(r"\[must not break: (E\d+(?:\.\d+)?)\]")
 EXEMPTION = re.compile(r"^\*\*Must not break:\*\* none\b(.*)$", re.M)
-REASON = re.compile(r"\s*[—–]\s*(\S.*)")
+REASON = re.compile(r"\s*[—–-]\s*(\S.*)")
 
 #: Done before the rule of 2026-11-25 (and the eight of PROC-74); the owner says which test covers each one's key risk.
 NOT_MARKED_YET = frozenset(
@@ -187,6 +187,7 @@ def test_the_list_of_stories_not_marked_yet_only_shrinks():
 def test_the_exemption_line_is_read():
     assert exemption("Story.\n\n**Must not break:** none — a spike, nothing ships\n") == "a spike, nothing ships"
     assert exemption("**Must not break:** none – closed on purpose") == "closed on purpose"
+    assert exemption("**Must not break:** none - typed with a plain hyphen") == "typed with a plain hyphen"
     assert exemption("**Must not break:** none") == ""
     assert exemption("**Must not break:** none — ") == ""
     assert exemption("**Acceptance:** none — of this") is None
