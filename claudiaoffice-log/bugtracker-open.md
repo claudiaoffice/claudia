@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (116)
+### Open (120)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -67,13 +67,13 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **new, open** (measured) | 2026-11-30 |  |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
-| PROC-77 | P2 | Process / CI | The Chromium E2E job ran out of its 30 minutes on `main` after UX-104 (about 25 minutes before); its limit is 45 minutes now, the suite needs to get faster | **new, open** (measured on CI; limit raised) | 2026-12-01 |  |
 | CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
 | CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
 | CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
 | CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
+| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -149,6 +149,10 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 | UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
 | UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
+| CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
+| CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -1208,10 +1212,42 @@ jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` pu
 before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
 caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
 
-### PROC-77 · The Chromium E2E job outgrew its 30 minutes · P2 · size 2 · open
-**Measured** 2026-12-01 on CI: the job "End to end (Chromium)" (`./run-e2e.sh regression`) took 24 min 50 s on `main`
-before UX-104 (its pytest part 22 min 23 s for 323 scenarios), and was cancelled at 30 minutes after UX-104 added about
-60 scenarios (every kind at the end of the text). The limit in `.github/workflows/ci.yml` is 45 minutes now, so `main` is
-green, but every new spec file makes the job longer and a red build takes as long to see. **Acceptance:** the job is
-under 25 minutes again with every scenario still run, for example by running the spec files on two runners or in
-parallel processes (each with its own servers), and the limit goes back down. To decide with the owner: which way.
+## Found while charting E17 Writing tools (2026-12-01; branch `e17-wayfinder`)
+
+Found by the research tickets of the E17 map (`notes/e17-wayfinder/`), from reading the code; nothing was run.
+
+### CODE-145 · docx: editing a paragraph of a kept file drops its language and no-check marks · P2 · size 2 · open
+**Read:** when a kept docx is patched (D217, D456), an edited paragraph goes through `_clear_runs`
+(`claudia_composes_io/docx.py:311, 332`), which removes every text run with its `w:rPr`; the words are written back
+without them. A run's `w:lang` (an English quotation in a German text) and `w:noProof` (names, code or citations the
+author silenced) are lost, and the export's report of losses does not say so. The odt path changes only the characters
+that differ and keeps its spans. **Acceptance:** a kept docx whose paragraph has an English run and a `w:noProof` run,
+one other word of it edited and the file exported, still has both runs' `w:lang` and `w:noProof`; or, where a run
+cannot be kept, the report of losses names it.
+
+### CODE-146 · docx: a fresh file claims English and Arabic and a finished spell check · P3 · size 3 · open
+**Read:** `write_language` (`claudia_composes_io/_docx_setup.py:168`) sets only `w:lang w:val`; a file written fresh
+keeps python-docx's template values `w:eastAsia="en-US" w:bidi="ar-SA"`, `w:themeFontLang` en-US/ja-JP and
+`w:proofState spelling="clean" grammar="clean"`, so Word is told the East Asian and complex-script language whatever
+the document says, and that spelling was already checked. **Acceptance:** a docx exported from a document in German
+states no East Asian or complex-script language Claudia did not set, and no proofing state.
+
+### CODE-147 · docx and odt: a changed style loses its language on export · P3 · size 3 · open
+**Read:** in a kept docx a changed style is cleared whole (`_clear` in `claudia_composes_io/_docx_styles.py:160`
+drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`odt.py`, around line 1330); either way
+a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
+English, the style's size changed and the file exported, still say the style is English.
+
+### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
+**Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
+letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
+Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
+"Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
+
+### UX-112 · Esc that closes a dialog on the slide also reaches the slide · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.34 step 4 (branch `e10-1-order-and-groups`): with a group selected,
+Ctrl+Alt+D opens Name & describe…; Esc closes it, and the group is no longer selected; inside a group the same Esc also
+leaves the group. The dialog is rendered inside the slide's element (`SlideCanvas.vue`), so the native `<dialog>`'s Esc
+bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
+element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
+slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.

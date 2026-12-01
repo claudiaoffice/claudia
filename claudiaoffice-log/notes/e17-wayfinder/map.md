@@ -1,0 +1,65 @@
+# Map: E17 Writing tools
+
+Label: wayfinder:map
+Epic: [[e17-writing-tools|E17 Writing tools]]
+Charted: 2026-12-01 · branch `e17-wayfinder`
+
+Tickets live in `issues/` next to this file, one file per ticket, with `Type:`, `Status:` (open / claimed /
+resolved / out-of-scope) and `Blocked by:` lines at the top. A ticket is unblocked when every ticket it names is
+resolved; the frontier is the open, unblocked tickets, first by number.
+
+## Destination
+
+E17 as a build-ready epic: its stories refined (scope, acceptance, the decisions they rest on), the shared writing-tool
+architecture decided and in the decision log, the glossary terms approved, and the menu and UI placement agreed, so
+each story can enter the normal per-story process (mocks, class diagram, Gherkin) with no open question about the
+epic as a whole.
+
+## Notes
+
+- Process: tickets are decisions, not build work. Grilling tickets call the grilling and domain-modeling skills;
+  research tickets the research skill; prototype tickets the prototype skill. Glossary changes need the owner's
+  approval (`claudiaoffice-log/glossary.md`); decisions go to `decision-log/` with an id from a reserved range.
+- Infrastructure is shared by the three apps; every tool is built for composes first, and its UI is designed so
+  computes (cell text) and creates (text boxes) can take it up later with the same menus.
+- Languages: German and English for the destination; the design must take any further language, including one that
+  writes words without spaces between them (Chinese was the owner's example; no research into Chinese itself).
+- The tools run on the server that hosts the document. No call to an outside service while a person writes:
+  dictionaries, classifiers and rule sets are fetched only when an administrator installs or updates them.
+- No ai in this work, but every tool must be reachable through one server interface so the ai can use it later
+  (the action catalog of E7.12).
+- Licences matter: pick sources and libraries that fit Claudia's GPL-near licensing (chosen per component).
+- BITV: marks must not rely on colour alone; say when a design diverges from the standard.
+
+## Decisions so far
+
+<!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
+
+- [Who sees the glosses?](issues/07-who-sees-the-marks.md): glosses are never stored and only she sees them; each reader's on/off is kept per person per document like AI mode, all off at first; no document-wide setting
+- [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Readers (Lektor) that leave Glosses (Randglosse) with Alternatives, private to the person; prose reader instead of style checker; View ▸ Writing ▸ …
+
+- [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
+- [Language detection libraries](issues/02-language-detection-libraries.md): lingua-py (Apache-2.0, ~170 MB) is the one fit; every detector is weak on a single word, so neighbours and dictionaries must carry E17.2
+- [Dictionary and thesaurus sources](issues/03-dictionary-and-thesaurus-sources.md): Hunspell dictionaries (igerman98, SCOWL) for spelling, Wiktionary for word forms and meanings; OpenThesaurus and Open English WordNet; kept as separate files their licences stay with the data
+- [Language in imported and exported files](issues/06-language-in-imported-and-exported-files.md): both formats state a language per run, style and document, with a no-check flag; no custom dictionaries; Claudia keeps only a document language today and loses run-level marks on a .docx edit
+- [Readability and style rule sources](issues/04-readability-and-style-rule-sources.md): neither HIX nor "Hemingway" is available as an open algorithm; public formulas (Flesch-DE, Wiener Sachtextformel, ARI) are simple counts; LanguageTool alone has a large German rule set, Vale the most data-like rule format
+- [HIX as published](issues/14-hix-as-published.md): the structure is public (four formulas and five or six measures, each 0–10, two averages added to 0–20); the reference values and mapping are not, so an own implementation is HIX-like, not identical
+
+## Not yet specified
+
+- The writing tools' UI in computes (cell text) and creates (text boxes).
+- Install size: how dictionaries and models ship with the Docker image, the .deb, .pkg and Windows installers, and
+  how an administrator adds a language.
+- A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
+  formula, style rules).
+- Prose reader flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
+- How the ai reaches the tools (kept possible, see Notes).
+
+## Out of scope
+
+- The ai using the writing tools or acting as one (only kept possible).
+- Grammar checking beyond style rules.
+- Translation.
+- Hyphenation: already E9.27.
+- The vault: a person's own data across documents and servers (habits, preferences, the documents she opened). Its own
+  effort; readers keep their on/off per person per document until then (see Who sees the glosses?).

@@ -389,6 +389,23 @@ _avoid_: link, field, cross-reference, tag
 The @ in a chat message that addresses it to one user.
 _avoid_: ping, address
 
+### Writing tools
+
+**Reader**
+A writing tool a person switches on for herself that reads her text along with her (for spelling, readability, prose,
+or alternative words) in the text's language, and leaves glosses; it changes nothing in the document, and only she
+sees what it leaves.
+_avoid_: checker, annotator, lens; "style" for the prose reader (a Style is a named look)
+
+**Gloss**
+What a reader leaves at a word or several words in a row: a short note, sometimes with alternatives; she takes an
+alternative or dismisses the gloss.
+_avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (for the words it covers)
+
+**Alternative**
+A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
+_avoid_: suggestion, proposal, correction
+
 ### Menus
 
 **Menu entry**
