@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (116)
+### Open (117)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -149,6 +149,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
 | UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
 | UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
+| UX-111 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
 
 ## Security
 
@@ -1207,6 +1208,14 @@ jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` pu
 `a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
 before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
 caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
+
+### UX-111 · Esc that closes a dialog on the slide also reaches the slide · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.34 step 4 (branch `e10-1-order-and-groups`): with a group selected,
+Ctrl+Alt+D opens Name & describe…; Esc closes it, and the group is no longer selected; inside a group the same Esc also
+leaves the group. The dialog is rendered inside the slide's element (`SlideCanvas.vue`), so the native `<dialog>`'s Esc
+bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
+element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
+slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
 
 ### PROC-77 · The Chromium E2E job outgrew its 30 minutes · P2 · size 2 · open
 **Measured** 2026-12-01 on CI: the job "End to end (Chromium)" (`./run-e2e.sh regression`) took 24 min 50 s on `main`
