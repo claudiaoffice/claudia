@@ -40,7 +40,7 @@ from claudia_file_writer import write_atomically
 from .catalogue import Catalogue
 from .collection import COLLECTION_FILE, Collection, CollectionRecord
 from .font import FONT_SUFFIXES, FontProblem, read_font
-from .windows import comes_with_windows
+from .windows import COMES_WITH_WINDOWS, comes_with_windows
 
 #: At most this many fonts in one collection added at once (a zip counts by its fonts).
 MAX_FILES = 64
@@ -139,7 +139,7 @@ def _check_one(name: str, data: bytes, work: Path, catalogue: Catalogue, seen: d
     except FontProblem as problem:
         return FileCheck(name, "left-out", problem.code, problem.detail, problem.family, problem.style)
     if comes_with_windows(font.family, data):
-        return FileCheck(name, "left-out", "comes-with-windows", "", font.family, font.style, font.outlines)
+        return FileCheck(name, "left-out", COMES_WITH_WINDOWS, "", font.family, font.style, font.outlines)
     key = f"{font.family.casefold()}\n{font.style.casefold()}"
     if key in seen:
         return FileCheck(name, "left-out", "duplicate", seen[key], font.family, font.style, font.outlines)
@@ -207,12 +207,9 @@ def add_collection(
     )
     checks = check_files(files, catalogue)
     usable = [check for check in checks if check.verdict == "added"]
-    windows = sorted({check.family or "" for check in checks if check.code == "comes-with-windows"})
+    windows = next((check.family for check in checks if check.code == COMES_WITH_WINDOWS), None)
     if not usable and windows:
-        raise AddRefused(
-            f"{', '.join(windows)} comes with Windows or Office; its licence lets it travel inside a document, "
-            "not onto a server"
-        )
+        raise AddRefused(f"{windows} comes with Windows or Office; it may travel inside a document, not onto a server")
     if not usable:
         raise AddRefused("none of these files is a font this server can use")
     root = Path(root)

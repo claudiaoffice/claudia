@@ -24,6 +24,9 @@
  "COLLECTION_FILE": {
   "value": "'collection.json'"
  },
+ "COMES_WITH_WINDOWS": {
+  "value": "'comes-with-windows'"
+ },
  "Catalogue": {
   "class": [
    "object"

@@ -102,6 +102,26 @@ def server_problem_of(family: str | None, data: bytes) -> ServerProblem | None:
     return ServerProblem.COMES_WITH_WINDOWS if family and comes_with_windows(family, data) else None
 
 
+#: The answers of :func:`server_problem_of_file` by hash: a file's bytes never change under its hash, so each is read
+#: once, not at every ``fonts_in_document``. Bounded: the oldest answer goes first.
+_BY_HASH: dict[str, ServerProblem | None] = {}
+_BY_HASH_SIZE = 4096
+
+
+def server_problem_of_file(here: Here, font: FontFile) -> ServerProblem | None:
+    """:func:`server_problem_of` for a file here, read once per hash."""
+    if font.sha256 not in _BY_HASH:
+        if len(_BY_HASH) >= _BY_HASH_SIZE:
+            del _BY_HASH[next(iter(_BY_HASH))]
+        _BY_HASH[font.sha256] = server_problem_of(font.family, here.data(font))
+    return _BY_HASH[font.sha256]
+
+
+def windows_family(going: ToServer) -> bool:
+    """Whether any file that would go to the server is one Windows or Office supplies: then none goes (D1806)."""
+    return any(server_problem_of(going.family, data) is not None for _, data in going.files)
+
+
 def chosen(
     here: Here, held: Held, family: str, hashes: Iterable[object], allowed: frozenset[Problem | None]
 ) -> dict[str, Checked]:

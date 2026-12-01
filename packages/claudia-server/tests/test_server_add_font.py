@@ -394,6 +394,7 @@ def test_a_font_that_comes_with_windows_may_be_kept_but_may_not_go_to_the_server
     assert (other["may_go_to"], other["server_problem"]) == (["document", "server"], None)
 
 
+@pytest.mark.must_not_break("E3.13")
 def test_the_server_refuses_a_windows_font_from_add_font_whatever_the_page_sends(studio):
     doc, fonts = asking_for_calibri(studio)
     held = check(studio, doc, fonts, studio.font(CALIBRI, **AS_WINDOWS_HAS_IT), "calibri.ttf", CALIBRI)["sha256"]
@@ -413,3 +414,31 @@ def test_a_kept_windows_font_says_it_cannot_go_to_the_server_and_the_server_refu
     assert not studio.service.catalogue.fonts_of(CALIBRI)
     assert row(studio, doc, fonts, CALIBRI)["status"] == "kept"
     assert row(studio, doc, fonts, "Fraunces")["server_problem"] is None
+
+
+def test_a_kept_family_with_one_windows_file_is_not_moved_at_all(studio):
+    """D1806: nothing is added, so the document keeps every file, the Windows one too (found in review)."""
+    doc, fonts = asking_for_calibri(studio)
+    windows = check(studio, doc, fonts, studio.font(CALIBRI, **AS_WINDOWS_HAS_IT), "calibri.ttf", CALIBRI)
+    clone = check(studio, doc, fonts, studio.font(CALIBRI, "Bold", weight=700), "Calibri-Bold.ttf", CALIBRI)
+    call(studio, doc, fonts, "add_font", {"family": CALIBRI, "files": [windows["sha256"], clone["sha256"]]})
+    with pytest.raises(RequestError) as caught:
+        to_server(studio, doc, fonts, family=CALIBRI)
+    assert caught.value.code == "command_error"
+    assert "comes with Windows or Office" in caught.value.message
+    assert not studio.service.catalogue.fonts_of(CALIBRI)
+    assert row(studio, doc, fonts, CALIBRI)["status"] == "kept"
+
+
+def test_arial_as_windows_has_it_does_not_go_to_the_server_from_add_font(studio):
+    monotype = {
+        "vendor": "TMC ",
+        "copyright": "© 2017 The Monotype Corporation. All Rights Reserved.",
+        "trademark": "Arial is a trademark of The Monotype Corporation in the United States and/or other countries.",
+    }
+    doc, fonts = studio.open()
+    call(studio, doc, fonts, "change_style", {"style": "body", "set": {"font-family": "Arial"}}, ANN)
+    line = check(studio, doc, fonts, studio.font("Arial", **monotype), "arial.ttf", "Arial")
+    assert (line["may_go_to"], line["server_problem"]) == (["document"], "comes-with-windows")
+    assert refused_to_server(studio, doc, fonts, family="Arial", files=[line["sha256"]]) == "command_error"
+    assert not studio.service.catalogue.fonts_of("Arial")

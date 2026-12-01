@@ -23,11 +23,12 @@ from .font import Axis, FontFile, FontProblem, embedding_rights, read_font, read
 from .fontconfig import JobFonts, write_fontconfig
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
-from .windows import comes_with_windows
+from .windows import COMES_WITH_WINDOWS, comes_with_windows
 
 __all__ = [
     "CLOSENESS",
     "COLLECTION_FILE",
+    "COMES_WITH_WINDOWS",
     "MAY_GO",
     "AddRefused",
     "Axis",

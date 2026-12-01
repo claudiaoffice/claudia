@@ -20,6 +20,7 @@ from claudia_fonts import AddRefused
 from ..i18n import message_of, msg
 from ..office_export import import_of
 from ..protocol import Context, Limits, MethodTable, RequestError
+from .adding import windows_family
 from .fonts import DocumentFonts
 from .here import file_view
 from .rows import with_came_with
@@ -157,6 +158,15 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         fonts = _fonts(ctx)
         model = ctx.document.model
         going = fonts.kept_to_server(model, family) if files is None else fonts.checked_to_server(model, family, files)
+        if windows_family(going):
+            raise RequestError(
+                "command_error",
+                msg(
+                    "{family} comes with Windows or Office; its licence lets it travel inside a document, "
+                    "not onto a server.",
+                    family=going.family,
+                ),
+            )
         try:
             adder.add(going.files, family=going.family, licence=licence, admin=signed_in)
         except AddRefused as exc:

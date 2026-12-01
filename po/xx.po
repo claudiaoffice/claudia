@@ -12205,7 +12205,7 @@ msgstr "[{doc} càn bé réàd ànd édîtéd às ûsûàl whîlé thîs rûns. 
 msgid "{doc} on {host}"
 msgstr "[{doc} ôn {host}~~~~~~]"
 
-#: web/app/lib/fonts-in-document.ts
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py web/app/lib/fonts-in-document.ts
 msgid "{family} comes with Windows or Office; its licence lets it travel inside a document, not onto a server."
 msgstr "[{family} cômés wîth Wîndôws ôr Ôffîcé; îts lîcéncé léts ît tràvél însîdé à dôcûmént, nôt ôntô à sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 

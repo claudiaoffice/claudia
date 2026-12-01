@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from claudia_fonts import COMES_WITH_WINDOWS
+
 
 class FontStatus(StrEnum):
     """What a family the styles ask for is shown with here: the glossary's five words."""
@@ -35,7 +37,7 @@ class ServerProblem(StrEnum):
     """Why a font a document may keep may not go to the server."""
 
     #: Windows or Office supplies it: its licence lets it travel inside a document, not onto a server (D1806)
-    COMES_WITH_WINDOWS = "comes-with-windows"
+    COMES_WITH_WINDOWS = COMES_WITH_WINDOWS
 
 
 #: What a file may have against it and still be kept in the document, or given to the server: a font this document has

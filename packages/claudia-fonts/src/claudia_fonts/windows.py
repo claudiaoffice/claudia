@@ -3,7 +3,9 @@
 Microsoft's font FAQ forbids copying the fonts supplied with its products to a server and converting them to other
 formats; a document may carry them where their embedding bits allow (D1048). A font is one of them when its family is
 one Windows or Office supplies **and** its own notices say Microsoft made it, or one of the foundries that made fonts
-for Windows and Office (Monotype, Linotype, Ascender): a free font that only shares the name is not refused.
+for Windows and Office (Monotype, Linotype, Ascender): a free font that only shares the name is not refused. Any of
+these makers counts for every listed family, and the list names the families Office installs as well (Garamond,
+Rockwell, Century Gothic…), not only those of Windows.
 
 A copy an organisation bought from Monotype with a server licence looks the same and is refused too; an operator puts
 such fonts into a ``--fonts`` folder, which is never checked here (D1806's known limit).
@@ -14,6 +16,9 @@ from __future__ import annotations
 import io
 
 from fontTools.ttLib import TTFont
+
+#: The code :func:`~claudia_fonts.check_files` leaves such a font out with, and the server's reason on the wire.
+COMES_WITH_WINDOWS = "comes-with-windows"
 
 #: The families Windows and Office supply (their legacy and typographic names alike: a family is listed when its
 #: name is one of these or starts with one of them and a space, so "Segoe UI Semibold" and "Aptos Display" count).
@@ -85,7 +90,7 @@ def _listed(family: str) -> bool:
     return any(name == listed or name.startswith(f"{listed} ") for listed in FAMILIES)
 
 
-def _made_by_them(data: bytes) -> bool:
+def _made_by_microsoft_or_its_foundries(data: bytes) -> bool:
     font = TTFont(io.BytesIO(data), lazy=True)
     vendor = str(getattr(font.get("OS/2"), "achVendID", "")).strip().upper()
     notices = " ".join(font["name"].getDebugName(i) or "" for i in (0, 7)).casefold() if "name" in font else ""
@@ -94,4 +99,4 @@ def _made_by_them(data: bytes) -> bool:
 
 def comes_with_windows(family: str, data: bytes) -> bool:
     """Whether the font ``data`` of ``family`` is one Windows or Office supplies, which no server may take."""
-    return _listed(family) and _made_by_them(data)
+    return _listed(family) and _made_by_microsoft_or_its_foundries(data)

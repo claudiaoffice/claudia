@@ -33,6 +33,12 @@ their embedding bits allow (D1048).
 
 **Narrows D1057 and D1058.**
 
+**As built (2026-12-01, review of CODE-148):** any of the makers (Microsoft, Monotype, Linotype, Ascender, by vendor or
+notice) counts for every listed family, and the list names the families Office installs too (Garamond, Rockwell,
+Century Gothic, …), so the known limit above reaches those Monotype families as well. A family is not moved to the
+server when any one of its files is such a font: nothing goes, and the document keeps them all. There is no *Add
+files…* on Server settings ▸ Fonts yet (f2a); when it comes it passes the same check.
+
 **Where (built 2026-12-01, CODE-148).** `claudia_fonts.windows` (`FAMILIES`, `VENDORS`, `MAKERS`,
 `comes_with_windows`), checked by `check_files`, which every way onto the server passes (`add_collection`), as the
 left-out code `comes-with-windows`; `document_fonts.adding.server_problem_of`, sent as `server_problem` with Add font…'s

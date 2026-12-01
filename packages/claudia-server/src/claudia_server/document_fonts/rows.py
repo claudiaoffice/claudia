@@ -6,7 +6,7 @@ from __future__ import annotations
 from claudia_core import DocumentModel, FontPin, FontPins, FontUse, Import, StyleBook
 from claudia_core.stand_ins import fall_backs
 
-from .adding import server_problem_of
+from .adding import server_problem_of_file
 from .here import Here, file_view
 from .words import FontStatus
 
@@ -31,7 +31,7 @@ def rows(here: Here, model: DocumentModel) -> list[dict]:
         row["stays_on_server"] = bool(server) and not any(here.may_go(f) for f in server)
         kept, _ = here.of(need.family, pins.get(need.family))
         row["server_problem"] = next(
-            (why for f in kept.files if (why := server_problem_of(f.family, here.data(f))) is not None), None
+            (why for f in kept.files if (why := server_problem_of_file(here, f)) is not None), None
         )
         if row["status"] == FontStatus.MISSING and uses:
             row["stand_in"] = _fallback(here, book, next(use.style for use in uses if use.sets))

@@ -81,9 +81,9 @@ Feature: I can get the real font, for my document or for my server, and the serv
     Then the check says "<said>" and the add button says there is nothing to add
 
     Examples:
-      | file               | said                                  |
-      | HausschriftSans-Light.ttf  | forbids being embedded                |
-      | Arial.ttf          | is Arial, not Hausschrift Sans                |
+      | file                      | said                           |
+      | HausschriftSans-Light.ttf | forbids being embedded         |
+      | Arial.ttf                 | is Arial, not Hausschrift Sans |
 
   @extended @firefox @app:composes
   Scenario: A font with CFF outlines (.otf) may be kept, and the dialogs say that print uses a stand-in for it
