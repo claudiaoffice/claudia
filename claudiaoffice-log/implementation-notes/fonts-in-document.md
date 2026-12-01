@@ -447,3 +447,6 @@ technical debt above: the catalogue reload of Add to server… on the request pa
 its own CODE-129 to CODE-134 meanwhile, so this branch's CODE-129 (docx import drops the file's own paragraph styles)
 is CODE-138 and its CODE-130 (the catalogue reload of Add to server…) is CODE-139; commit `8160acf`'s message still
 says the old ids.
+
+**Could not be run here.** Firefox (not installed), the desktop clients' windows (no display; the Linux client's tests
+ran without GTK), and an E2E of the server's name as the pages' label (no scenario has it).
