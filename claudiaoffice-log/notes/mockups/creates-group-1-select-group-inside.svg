@@ -80,8 +80,9 @@
 <text x="604.0" y="355.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Not shown: Name &amp; describe…,</text>
 <text x="604.0" y="370.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Reference in chat, Edit text, Style…</text>
 <text x="604.0" y="386.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">and Rotate by…: they act on one</text>
-<text x="604.0" y="401.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object. Cut and Copy are for images</text>
-<text x="604.0" y="417.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">only (menus workbook, To decide 13).</text>
+<text x="604.0" y="401.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">object. Cut and Copy work for any object</text>
+<text x="604.0" y="417.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">(owner, 2026-12-01); their place in the</text>
+<text x="604.0" y="432.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">menu is left to the workbook.</text>
 <rect x="920.0" y="96.0" width="800.0" height="560.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="942.0" y="126.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · Group: the three become one object, Group 1</text>
 <text x="942.0" y="144.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">A frame, handles and turn handle as any object has; the members show as a dotted outline while it is selected.</text>
@@ -138,7 +139,7 @@
 <text x="1224.3" y="246.1" font-size="10.5" font-weight="500" fill="#ffffff" text-anchor="middle">Group 1</text>
 <circle cx="1184.2" cy="262.1" r="9.5" fill="#5b4bc4"/>
 <text x="1184.2" y="266.1" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
-<text x="942.0" y="487.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Group 1 · a group of 3 objects · 2 of 2 from the back · held by you</text>
+<text x="942.0" y="487.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Group 1 · a group of 3 objects · 1 of 2 from the front · held by you</text>
 <rect x="1458.0" y="200.0" width="250.0" height="209.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1" filter="url(#sh)"/>
 <text x="1474.0" y="223.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Name &amp; describe…</text>
 <text x="1692.0" y="223.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="end">Ctrl+Alt+D</text>
@@ -160,35 +161,37 @@
 <text x="1448.0" y="333.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
 <text x="942.0" y="520.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">The stack on the slide</text>
 <text x="942.0" y="540.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">before</text>
-<rect x="982.0" y="528.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
-<text x="1017.1" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
-<rect x="1056.2" y="528.0" width="60.5" height="20.0" rx="10.0" fill="#e9e4f6"/>
-<text x="1086.5" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
-<rect x="1120.7" y="528.0" width="57.6" height="20.0" rx="10.0" fill="#e9e4f6"/>
-<text x="1149.6" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
-<rect x="1182.4" y="528.0" width="57.3" height="20.0" rx="10.0" fill="#e9e4f6"/>
-<text x="1211.1" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
-<text x="1247.7" y="542.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<text x="982.0" y="542.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<rect x="1016.0" y="528.0" width="57.3" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1044.7" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
+<rect x="1077.3" y="528.0" width="57.6" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1106.2" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
+<rect x="1139.0" y="528.0" width="60.5" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1169.2" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
+<rect x="1203.5" y="528.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1238.6" y="541.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
+<text x="1281.7" y="542.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">back</text>
 <text x="942.0" y="572.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">after</text>
-<rect x="982.0" y="560.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
-<text x="1017.1" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
-<rect x="1056.2" y="556.0" width="253.5" height="28.0" rx="14" fill="#f3f0fb" stroke="#5b4bc4" stroke-width="1.2"/>
-<rect x="1061.2" y="560.0" width="56.0" height="20.0" rx="10.0" fill="#5b4bc4"/>
-<text x="1089.2" y="573.8" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Group 1</text>
-<rect x="1123.2" y="560.0" width="60.5" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1153.5" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
-<rect x="1187.8" y="560.0" width="57.6" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1216.6" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
-<rect x="1249.4" y="560.0" width="57.3" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1278.1" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
-<text x="1324.8" y="574.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
-<circle cx="1392.0" cy="572.0" r="9.5" fill="#5b4bc4"/>
-<text x="1392.0" y="576.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<text x="982.0" y="574.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">front</text>
+<rect x="1016.0" y="556.0" width="253.5" height="28.0" rx="14" fill="#f3f0fb" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="1021.0" y="560.0" width="56.0" height="20.0" rx="10.0" fill="#5b4bc4"/>
+<text x="1049.0" y="573.8" font-size="10.5" font-weight="600" fill="#ffffff" text-anchor="middle">Group 1</text>
+<rect x="1083.0" y="560.0" width="57.3" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1111.7" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Stamp 1</text>
+<rect x="1144.4" y="560.0" width="57.6" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1173.2" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Arrow 2</text>
+<rect x="1206.0" y="560.0" width="60.5" height="20.0" rx="10.0" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1236.3" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Picture 1</text>
+<rect x="1280.5" y="560.0" width="70.2" height="20.0" rx="10.0" fill="#e9e4f6"/>
+<text x="1315.6" y="573.8" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="middle">Text box 3</text>
+<text x="1358.8" y="574.0" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">back</text>
+<circle cx="1432.0" cy="572.0" r="9.5" fill="#5b4bc4"/>
+<text x="1432.0" y="576.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
 <circle cx="1352.0" cy="606.0" r="9.5" fill="#5b4bc4"/>
 <text x="1352.0" y="610.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
 <circle cx="948.0" cy="606.0" r="4" fill="#13917f"/>
 <text x="960.0" y="610.0" font-size="11" font-weight="500" fill="#1f1a33" text-anchor="start">tobi · Group objects</text>
-<text x="960.0" y="624.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Picture 1, Arrow 2, Stamp 1 → Group 1 · place 2 of 2</text>
+<text x="960.0" y="624.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400" fill="#6e6880" text-anchor="start">Picture 1, Arrow 2, Stamp 1 → Group 1 · place 1 of 2</text>
 <rect x="40.0" y="676.0" width="860.0" height="470.0" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
 <text x="62.0" y="706.0" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · Inside a group: Enter, or a double click on it</text>
 <text x="62.0" y="724.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Members can be selected, moved, scaled and edited one by one. The rest of the slide is veiled and cannot be pressed;</text>
@@ -244,7 +247,7 @@
 <circle cx="468.0" cy="877.0" r="6" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
 <path d="M465.4 876.0 a3 3 0 1 1 1.2 2.6" fill="none" stroke="#5b4bc4" stroke-width="1.1"/>
 </g>
-<text x="62.0" y="1125.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Arrow 2 · a shape · inside Group 1 · 2 of 3 from the back</text>
+<text x="62.0" y="1125.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Arrow 2 · a shape · inside Group 1 · 2 of 3 from the front</text>
 <text x="640.0" y="790.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">How you get in and out</text>
 <text x="640.0" y="810.0" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Enter on a selected group goes in (on a</text>
 <text x="640.0" y="825.5" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">text box or shape Enter still edits words).</text>
@@ -263,39 +266,40 @@
 <rect x="942.0" y="772.0" width="330.0" height="180.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="956.0" y="794.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Slide 4</text>
 <text x="1260.0" y="794.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end"></text>
+<rect x="946.0" y="802.0" width="322.0" height="24.0" rx="5" fill="#e9e4f6"/>
 <line x1="966.0" y1="803.0" x2="966.0" y2="814.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="966.0" y1="814.0" x2="975.0" y2="814.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="978.0" y="818.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Text box 3</text>
-<text x="1260.0" y="818.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">text box</text>
-<rect x="946.0" y="826.0" width="322.0" height="24.0" rx="5" fill="#e9e4f6"/>
-<line x1="966.0" y1="827.0" x2="966.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
-<line x1="966.0" y1="838.0" x2="975.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="978.0" y="842.0" font-size="12.5" font-weight="500" fill="#5b4bc4" text-anchor="start">Group 2</text>
-<text x="1260.0" y="842.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">group of 2</text>
+<text x="978.0" y="818.0" font-size="12.5" font-weight="500" fill="#5b4bc4" text-anchor="start">Group 2</text>
+<text x="1260.0" y="818.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">group of 2</text>
+<line x1="988.0" y1="827.0" x2="988.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
+<line x1="988.0" y1="838.0" x2="997.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1000.0" y="842.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1260.0" y="842.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
 <line x1="988.0" y1="851.0" x2="988.0" y2="862.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="988.0" y1="862.0" x2="997.0" y2="862.0" stroke="#d8d2e6" stroke-width="1"/>
 <text x="1000.0" y="866.0" font-size="12.5" font-weight="500" fill="#5b4bc4" text-anchor="start">Group 1</text>
 <text x="1260.0" y="866.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">group of 2</text>
 <line x1="1010.0" y1="875.0" x2="1010.0" y2="886.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1010.0" y1="886.0" x2="1019.0" y2="886.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1022.0" y="890.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Picture 1</text>
-<text x="1260.0" y="890.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<text x="1022.0" y="890.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1260.0" y="890.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
 <line x1="1010.0" y1="899.0" x2="1010.0" y2="910.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1010.0" y1="910.0" x2="1019.0" y2="910.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1022.0" y="914.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrow 2</text>
-<text x="1260.0" y="914.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
-<line x1="988.0" y1="923.0" x2="988.0" y2="934.0" stroke="#d8d2e6" stroke-width="1"/>
-<line x1="988.0" y1="934.0" x2="997.0" y2="934.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1000.0" y="938.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Stamp 1</text>
-<text x="1260.0" y="938.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<text x="1022.0" y="914.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1260.0" y="914.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<line x1="966.0" y1="923.0" x2="966.0" y2="934.0" stroke="#d8d2e6" stroke-width="1"/>
+<line x1="966.0" y1="934.0" x2="975.0" y2="934.0" stroke="#d8d2e6" stroke-width="1"/>
+<text x="978.0" y="938.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Text box 3</text>
+<text x="1260.0" y="938.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">text box</text>
 <text x="1340.0" y="764.0" font-size="12" font-weight="600" fill="#1f1a33" text-anchor="start">After Ungroup · its two members stay selected</text>
 <rect x="1340.0" y="772.0" width="330.0" height="156.0" rx="8" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="1354.0" y="794.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Slide 4</text>
 <text x="1658.0" y="794.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end"></text>
+<rect x="1344.0" y="802.0" width="322.0" height="24.0" rx="5" fill="#e9e4f6"/>
 <line x1="1364.0" y1="803.0" x2="1364.0" y2="814.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1364.0" y1="814.0" x2="1373.0" y2="814.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1376.0" y="818.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Text box 3</text>
-<text x="1658.0" y="818.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">text box</text>
+<text x="1376.0" y="818.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Stamp 1</text>
+<text x="1658.0" y="818.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
 <rect x="1344.0" y="826.0" width="322.0" height="24.0" rx="5" fill="#e9e4f6"/>
 <line x1="1364.0" y1="827.0" x2="1364.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1364.0" y1="838.0" x2="1373.0" y2="838.0" stroke="#d8d2e6" stroke-width="1"/>
@@ -303,17 +307,16 @@
 <text x="1658.0" y="842.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">group of 2</text>
 <line x1="1386.0" y1="851.0" x2="1386.0" y2="862.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1386.0" y1="862.0" x2="1395.0" y2="862.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1398.0" y="866.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Picture 1</text>
-<text x="1658.0" y="866.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
+<text x="1398.0" y="866.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrow 2</text>
+<text x="1658.0" y="866.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
 <line x1="1386.0" y1="875.0" x2="1386.0" y2="886.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1386.0" y1="886.0" x2="1395.0" y2="886.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1398.0" y="890.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Arrow 2</text>
-<text x="1658.0" y="890.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
-<rect x="1344.0" y="898.0" width="322.0" height="24.0" rx="5" fill="#e9e4f6"/>
+<text x="1398.0" y="890.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Picture 1</text>
+<text x="1658.0" y="890.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">picture</text>
 <line x1="1364.0" y1="899.0" x2="1364.0" y2="910.0" stroke="#d8d2e6" stroke-width="1"/>
 <line x1="1364.0" y1="910.0" x2="1373.0" y2="910.0" stroke="#d8d2e6" stroke-width="1"/>
-<text x="1376.0" y="914.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Stamp 1</text>
-<text x="1658.0" y="914.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">shape</text>
+<text x="1376.0" y="914.0" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Text box 3</text>
+<text x="1658.0" y="914.0" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">text box</text>
 <path d="M1276 870 h46 m-9 -7 l9 7 l-9 7" fill="none" stroke="#5b4bc4" stroke-width="1.6"/>
 <circle cx="1299.0" cy="850.0" r="9.5" fill="#5b4bc4"/>
 <text x="1299.0" y="854.0" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">8</text>
