@@ -289,13 +289,14 @@ pasted whole with names of its own, and Cut and Copy for a shape, a text box, a 
 ### What could not be run
 
 Run: the whole gate (every Python package, the web unit tests, ruff, mypy, vulture, eslint, the catalogs and menus);
-in Chromium the scenarios of `groups.feature` and `stack-order.feature`, and the whole `@core` suite (188 passed, 23
-expected failures, 109 skipped, none failed); a look at a pasted group and at the bar inside it (screenshots). Not run:
+in Chromium the scenarios of `groups.feature` and `stack-order.feature`, and the whole `@core` suite after merging main
+(247 passed, 23 expected failures, 109 skipped, none failed; two scenarios of `objects_in_order.feature` first failed
+because a new text box now lets go of the keyboard on Esc (UX-104 on main), and their step now selects it by a press); a look at a pasted group and at the bar inside it (screenshots). Not run:
 Firefox, the desktop clients, the documentation build.
 
 - "Scaling a group scales the frames and places, not the words or the lines" stays unbound: its Given needs words of
   size 24 in a shape with a line 2 wide, which no step of the slide sets yet; the core tests check the scaling.
 - The chart scenarios need a chart on a slide of creates.
 - Found on the way: Esc that closes the Name & describe dialog opened on the slide also reaches the slide, which lets go
-  of the selection or comes out of a group (proposed UX-107, also on main; the paste scenario works round it).
+  of the selection or comes out of a group (proposed UX-111, also on main; the paste scenario works round it).
 
