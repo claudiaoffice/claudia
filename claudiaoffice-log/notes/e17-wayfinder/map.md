@@ -35,6 +35,7 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [How glosses look in composes](issues/11-how-marks-look-in-composes.md): quiet marks, gloss on hover/focus/context menu; View ▸ Writing switches with F7 keys; Format ▸ Language; light and dark gloss palette; colours overridable in a server theme.css
 - [Personal dictionary and "ignore"](issues/10-personal-dictionary-and-ignore.md): dismissals and ignores are private per person per document; a document-specific dictionary is shared in the document (with E9.27's hyphenations); a server word list from the administrator; the personal dictionary waits for the vault
 - [Word language vs paragraph language](issues/09-word-language-vs-paragraph-language.md): Language is stated apart from Style for document, paragraph or words (most specific wins, "no language" = never checked); detection feeds only the glasses, with the stated languages as prior; docx/odt map run, paragraph and style languages onto it
 - [The glasses contract](issues/08-the-annotator-contract.md): any text in, paragraph optional; words and languages first, then the glasses; nesting glosses with kind, note saying why, degree, alternatives; readability colours by degree and explains, no figures; re-read on pause, read once per revision

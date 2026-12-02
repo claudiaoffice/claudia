@@ -31,3 +31,9 @@ Resolved with the owner on 2026-12-02. Glossary gained **Document-specific dicti
    the document.
 7. **Order of the per-person filter** (The glasses contract, point 6): server's word list, document-specific
    dictionary, her private ignores, her dismissals.
+
+## Comments
+
+**Owner, 2026-12-02** (in How glosses look in composes): point 1 revised: switching a pair of glasses off and on again in
+a document brings back every gloss she dismissed with it; "Ignore in this document" and the document-specific
+dictionary stay.
