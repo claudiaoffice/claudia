@@ -1,7 +1,7 @@
 # Word language vs paragraph language
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 02, 06, 08
 Map: [E17 Writing tools](../map.md)
 
