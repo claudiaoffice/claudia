@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (123)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -152,6 +152,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -544,6 +545,15 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
+**Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled
+when this page cannot sign in to the server and when the font comes with Windows or Office (D1806); only the radio
+button greys, while its label ("Add to Studio server") and its description ("Every document on Studio server can use
+it. Needs the server administrator's sign-in.") keep their full colour. The reason under it is given in words, so
+nothing is hidden, but the choice looks available. **Acceptance:** a disabled choice's label and description are drawn
+in the muted text colour (contrast still at least 4.5:1, BITV 9.1.4.3), in Add font… and every dialog using the same
+`.choice` pattern.
 
 ### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
 **Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
