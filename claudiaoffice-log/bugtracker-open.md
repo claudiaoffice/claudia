@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (123)
+### Open (122)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -70,7 +70,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
-| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -1203,15 +1202,6 @@ states no East Asian or complex-script language Claudia did not set, and no proo
 drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`odt.py`, around line 1330); either way
 a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
 English, the style's size changed and the file exported, still say the style is English.
-
-### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · open
-**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
-licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
-and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
-server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
-converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
-**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
-words in all three ways, and nothing is added; keeping it only in the document still works.
 
 ### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
 **Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII

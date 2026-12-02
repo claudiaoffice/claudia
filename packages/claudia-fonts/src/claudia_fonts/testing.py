@@ -52,6 +52,9 @@ def make_font(
     axes: tuple[tuple[str, float, float, float], ...] = (),
     licence: str = "",
     cff: bool = False,
+    vendor: str = "",
+    copyright: str = "",  # noqa: A002 - the name table's own word
+    trademark: str = "",
 ) -> Path:
     """Write a small valid TrueType font with one letter (``A``) and return its path.
 
@@ -61,7 +64,9 @@ def make_font(
     ``version`` strings make different bytes. ``axes`` (tag, minimum, default, maximum) adds an ``fvar`` table, which
     makes the font look variable to a reader (it has no variation data). ``licence`` is the licence description of the
     name table (ID 13), which a font may carry. With ``cff`` the letters are CFF (PostScript) outlines, as in many
-    ``.otf`` files, instead of TrueType ones."""
+    ``.otf`` files, instead of TrueType ones. ``vendor`` is the OS/2 table's maker (``achVendID``, four letters, such as
+    ``"MS  "``), ``copyright`` and ``trademark`` the name table's notices (IDs 0 and 7): how a font that comes with
+    Windows or Office is recognised (D1806)."""
     target = Path(path)
     builder = FontBuilder(UNITS, isTTF=not cff)
     builder.setupGlyphOrder([".notdef", "A"])
@@ -77,6 +82,10 @@ def make_font(
     names = {"familyName": family, "styleName": style, "version": f"Version {version}"}
     if licence:
         names["licenseDescription"] = licence
+    if copyright:
+        names["copyright"] = copyright
+    if trademark:
+        names["trademark"] = trademark
     if typographic:
         names |= {"familyName": f"{family} {style}", "styleName": "Regular"}
         names |= {"typographicFamily": family, "typographicSubfamily": style}
@@ -89,6 +98,7 @@ def make_font(
         usWeightClass=weight,
         fsType=fs_type,
         fsSelection=FS_SELECTION_ITALIC if italic else FS_SELECTION_REGULAR,
+        **({"achVendID": vendor} if vendor else {}),
     )
     builder.setupPost()
     builder.font["head"].macStyle = MAC_STYLE_ITALIC if italic else 0

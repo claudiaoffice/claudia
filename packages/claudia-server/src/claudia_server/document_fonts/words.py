@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from claudia_fonts import COMES_WITH_WINDOWS
+
 
 class FontStatus(StrEnum):
     """What a family the styles ask for is shown with here: the glossary's five words."""
@@ -31,12 +33,22 @@ class Problem(StrEnum):
     OTHER_FAMILY = "other-family"
 
 
+class ServerProblem(StrEnum):
+    """Why a font a document may keep may not go to the server."""
+
+    #: Windows or Office supplies it: its licence lets it travel inside a document, not onto a server (D1806)
+    COMES_WITH_WINDOWS = COMES_WITH_WINDOWS
+
+
 #: What a file may have against it and still be kept in the document, or given to the server: a font this document has
 #: no more room for may still go to the server (D1057).
 MAY_BE_KEPT: frozenset[Problem | None] = frozenset({None})
 MAY_GO_TO_SERVER: frozenset[Problem | None] = frozenset({None, Problem.DOCUMENT_FULL})
 
 
-def may_go_to(problem: Problem | None) -> list[str]:
+def may_go_to(problem: Problem | None, server_problem: ServerProblem | None = None) -> list[str]:
     """Where a checked file may go, with what it has against it: ``document``, ``server``, both or neither."""
-    return [place for place, allowed in (("document", MAY_BE_KEPT), ("server", MAY_GO_TO_SERVER)) if problem in allowed]
+    places = [
+        place for place, allowed in (("document", MAY_BE_KEPT), ("server", MAY_GO_TO_SERVER)) if problem in allowed
+    ]
+    return [place for place in places if place != "server" or server_problem is None]
