@@ -15,6 +15,9 @@ customFields:
   - id: "p4t0cldrmw2k8l7j"
     name: "decisions"
     type: "text"
+  - id: "b7r4nchesw2k5h1e"
+    name: "branches"
+    type: "text"
 teamMembers: []
 savedViews: []
 createdAt: "2026-11-04T19:44:45.821Z"

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ("backlog", "bugs", "client", "merge", "sync")
+NAMES = ("backlog", "bugs", "client", "git_branches", "merge", "sync")
 FOOTER = (
     "**Status in repo:** todo  \n**Progress:** 40%  \n**Priority:** medium  \n**Risks:** some  \n**Source:** `x.md`"
 )
@@ -156,3 +156,56 @@ def test_listing_tasks_changes_the_description_of_no_story(mods):
 def test_ready_for_test_survives_the_trackers_words(mods):
     words = mods.bugs.STATUS_WORDS["Ready for test"]
     assert mods.bugs.status_for(words, closed_file=False) == "Ready for test"
+
+
+def test_a_branch_belongs_to_the_story_its_name_starts_with(mods):
+    found = mods.git_branches.from_names(["e3-17-office-formats", "e11.7-one", "e1-core", "research/e17-02-x", "menus"])
+    assert found == {"E3.17": ["e3-17-office-formats"], "E11.7": ["e11.7-one"]}
+
+
+def test_a_merge_that_cites_a_story_names_its_branch_and_never_main(mods):
+    found = mods.git_branches.from_merges(
+        [
+            "Merge fonts-in-document: E3.13 slices g–k and E3.3, fonts",
+            "Merge remote-tracking branch 'origin/font-sources' into main: E3.13 slice d",
+            "Merge menus into main: the menus of the workbook (E5.23, E5.24)",
+            "Merge main into backlog: E1.18, the ai in the code",
+            "Merge backlog into e10-1-order: the stories E10.33 to E10.35",
+        ]
+    )
+    assert found == {
+        "E3.13": ["fonts-in-document", "font-sources"],
+        "E3.3": ["fonts-in-document"],
+        "E5.23": ["menus"],
+        "E5.24": ["menus"],
+    }
+
+
+def test_branches_reach_taiga_and_come_back_the_same(mods):
+    run, tf, _d, entry = setup(mods)
+    tf.set_custom(mods.backlog.F_BRANCH, "ai_server, e3-1-a")
+    run.update_task("userstories", 7, entry, tf, ("branches",))
+    (sent,) = run.t.sent
+    assert "**Branches:** `ai_server`, `e3-1-a`  \n**Source:**" in sent["description"]
+    assert mods.backlog.names_of("`ai\\_server`, `e3-1-a`, ") == ["ai_server", "e3-1-a"]
+
+
+def test_a_branch_named_on_each_side_is_kept_from_both(mods):
+    footer = FOOTER.replace("**Source", "**Branches:** `theirs`  \n**Source")
+    run, tf, d, entry = setup(mods, footer=footer)
+    tf.set_custom(mods.backlog.F_BRANCH, "ours")
+    run.pull_task("userstories", d, entry)
+    assert tf.custom()[mods.backlog.F_BRANCH] == "theirs, ours" and not run.conflicts
+    run.update_task("userstories", 7, entry, tf, ("branches",))
+    assert "`theirs`, `ours`" in run.t.sent[0]["description"]
+
+
+def test_a_branch_a_person_took_out_is_not_added_again(mods, monkeypatch):
+    run, tf, _d, entry = setup(mods)
+    run.state = {"items": {"us:7": entry}}
+    monkeypatch.setattr(mods.git_branches, "found", lambda: {"E3.1": ["e3-1-a"]})
+    run.name_branches()
+    assert tf.custom()[mods.backlog.F_BRANCH] == "e3-1-a"
+    tf.set_custom(mods.backlog.F_BRANCH, "")
+    run.name_branches()
+    assert mods.backlog.F_BRANCH not in tf.custom()
