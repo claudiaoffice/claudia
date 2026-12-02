@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (128)
+### Open (129)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -145,6 +145,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
+| PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
@@ -1280,3 +1281,14 @@ leaves the group. The dialog is rendered inside the slide's element (`SlideCanva
 bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
 element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
 slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
+
+## Found while working the E17 map (2026-12-02; branch `e17-wayfinder`)
+
+### PROC-78 · Literal colours in web components bypass the tokens · P3 · size 3 · open
+**Read:** besides `web/app/assets/tokens.css`, 21 components carry literal `#rrggbb` colours (BackChip, DocDetails,
+PaletteDialog, PivotPanel, PresentShow, RedactionDialog, SidePanel, StyleColorPicker, StyleMenu, TextObjectLayer,
+Workspace, AppIcon, DeleteStyleDialog, DocumentFrame, PivotSqlDialog, PrintPreview, SlideNotes, StyleCssEditor,
+TableDialog, TextEditor, ToggleSwitch). Some are deliberate (the app icons' brand colours, the palette's own default
+swatches); the others cannot follow the dark scheme (UX-05) or the server's theme file agreed in the E17 map (How
+glosses look in composes). **Acceptance:** every interface colour outside the deliberate cases comes from a token; a
+test lists the files allowed to hold literal colours and fails on any other.
