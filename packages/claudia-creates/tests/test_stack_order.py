@@ -8,7 +8,7 @@ import itertools
 import pytest
 from conftest import SLIDE, put, reopen, text_box
 
-from claudia_core import RestackObject
+from claudia_core import RemoveObject, RestackObject
 
 
 def ids(doc):
@@ -33,6 +33,29 @@ def test_bring_to_front_puts_an_object_in_front_for_good_and_undo_puts_it_back(t
     assert ids(three) == ["front", "middle", "back"]
     three.redo("ana")
     assert ids(three) == ["back", "front", "middle"]
+
+
+def test_undo_after_a_colleague_added_an_object_puts_it_back_behind_its_neighbour(three):
+    """CODE-152: the undo put the object back at the place it had, which was one off once Ben had added an object."""
+    three.execute(three.model.restack_command("back", 0), author="ana")
+    put(three, text_box("new"), author="ben")
+    three.undo("ana")
+    assert ids(three) == ["new", "front", "middle", "back"]
+
+
+def test_undo_after_a_colleague_removed_an_object_puts_it_back_behind_its_neighbour(three):
+    """CODE-152: the undo was refused once Ben had removed an object (the place it had was not there any more)."""
+    three.execute(three.model.restack_command("middle", 0), author="ana")
+    three.execute(RemoveObject("back"), author="ben")
+    three.undo("ana")
+    assert ids(three) == ["front", "middle"]
+
+
+def test_undo_after_its_neighbour_went_puts_it_back_at_its_place(three):
+    three.execute(three.model.restack_command("back", 0), author="ana")
+    three.execute(RemoveObject("middle"), author="ben")
+    three.undo("ana")
+    assert ids(three) == ["front", "back"]
 
 
 def test_send_to_back_is_the_last_place(three):

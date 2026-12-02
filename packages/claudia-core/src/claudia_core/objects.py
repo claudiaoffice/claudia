@@ -1832,13 +1832,23 @@ class ObjectModel[A: Anchor]:
             self._on[holder].append(obj.id)
             self.objects[obj.id] = obj
 
-    def restack_object(self, object_id: str, place: int) -> int:
-        """Put an object at ``place`` of its stack (0 is the front); returns the place it had, which the inverse gives
-        back. What is read follows the stack (D1740), so the reading order changes with it."""
-        obj = self.get_object(object_id)
-        _layer, was = self.stacks.move(object_id, self.key_of(obj.holder), place)
+    def restack_object(self, object_id: str, place: int, under: str = "") -> tuple[int, str]:
+        """Put an object at ``place`` of its stack (0 is the front), or right behind ``under`` while that lies in the
+        same stack: an undo puts an object back behind the one it lay behind, whatever colleagues added or removed
+        meanwhile (CODE-152); with ``under`` gone, at ``place`` as far as the stack reaches. Returns the place it had and
+        what lay right in front of it there (``""`` for the front), which the inverse gives back. What is read follows
+        the stack (D1740), so the reading order changes with it."""
+        key = self.key_of(self.get_object(object_id).holder)
+        stack = self.stacks.stack_of(key)
+        was = stack.index(object_id)
+        others = [other for other in stack if other != object_id]
+        if under in others:
+            place = others.index(under) + 1
+        elif under:
+            place = min(place, len(others))
+        self.stacks.move(object_id, key, place)
         self.paragraph_order += 1
-        return was
+        return was, stack[was - 1] if was else ""
 
     def rehang_object(self, obj: VisualObject[A], at: int | None = None) -> int:
         """Put a changed (checked) version of an object that exists into another holder (D1351). In the same layer it

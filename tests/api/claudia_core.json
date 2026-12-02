@@ -1567,7 +1567,7 @@
    "reorder_command": "(self, rows: 'Sequence[str]', fixed: 'Collection[str]' = ()) -> 'Command | None'",
    "replace_object": "(self, obj: 'VisualObject[A]') -> 'VisualObject[A]'",
    "restack_command": "(self, object_id: 'str', place: 'int') -> 'RestackObject | None'",
-   "restack_object": "(self, object_id: 'str', place: 'int') -> 'int'",
+   "restack_object": "(self, object_id: 'str', place: 'int', under: 'str' = '') -> 'tuple[int, str]'",
    "restore_objects": "(self, objects: 'Iterable[dict]', assets: 'Mapping[str, Iterable[dict]] | None' = None) -> 'None'",
    "restyle_users": "(self, old: 'str', new: 'str') -> 'list[Command]'",
    "room_for_new_object": "(self, anchor: 'A | None') -> 'int | None'",
@@ -2115,7 +2115,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', place: 'int', was: 'int', of: 'int') -> None",
+  "init": "(id: 'str', place: 'int', was: 'int', of: 'int', under: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RestackObject'",

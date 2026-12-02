@@ -386,13 +386,16 @@ class ResizeObject(Command):
 class RestackObject(Command):
     """Put an object at another place of its stack, ``place`` counted from the front (D1740): Bring to front is place 0,
     Send to back the last place (E10.33, D1741). ``was`` and ``of`` are where it lay and how many objects the stack
-    held when the command was made, for the history's words; the command itself moves the object to ``place``."""
+    held when the command was made, for the history's words; the command itself moves the object to ``place``. An
+    undo is said by ``under``, the object it lay right behind: it goes back behind that one, wherever colleagues have
+    put things since (CODE-152)."""
 
     kind: ClassVar[str] = "core.RestackObject"
     id: str
     place: int
     was: int
     of: int
+    under: str = ""
 
     @property
     def label(self) -> str:
@@ -411,22 +414,24 @@ class RestackObject(Command):
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
-        was = model.restack_object(self.id, self.place)
+        was, under = model.restack_object(self.id, self.place, self.under)
         ctx.emit(model.objects_changed(model.get_object(self.id).holder))
-        return RestackObject(self.id, was, self.place, self.of)
+        return RestackObject(self.id, was, self.place, self.of, under)
 
     def to_data(self) -> dict:
-        return {"id": self.id, "place": self.place, "was": self.was, "of": self.of}
+        data = {"id": self.id, "place": self.place, "was": self.was, "of": self.of}
+        return {**data, "under": self.under} if self.under else data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> RestackObject:
-        return cls(data["id"], data["place"], data["was"], data["of"])
+        return cls(data["id"], data["place"], data["was"], data["of"], data.get("under", ""))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
-        """Undoing a move in the stack is refused once somebody took the object away or made it again."""
+        """Undoing a move in the stack is refused once somebody took the object away or made it again; anything else
+        colleagues added or removed does not shift it, as it goes back behind its neighbour (``under``)."""
         return None if isinstance(other, RemoveObject | AddObject) and _target(other) == self.id else self
 
     def redacted(self) -> Command:

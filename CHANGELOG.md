@@ -7,6 +7,9 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
+  had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
+  that one, whatever colleagues added or removed meanwhile (CODE-152).
 - **Breaking** — `ObjectModel.can_turn(body)` is `can_turn_object(object_id)`: whether a group turns depends on what it
   holds (D1748).
 - **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
