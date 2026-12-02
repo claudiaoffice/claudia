@@ -407,15 +407,15 @@ _avoid_: ping, address
 
 ### Writing tools
 
-**Reader**
-A writing tool a person switches on for herself that reads her text along with her (for spelling, readability, prose,
-or alternative words) in the text's language, and leaves glosses; it changes nothing in the document, and only she
-sees what it leaves.
-_avoid_: checker, annotator, lens; "style" for the prose reader (a Style is a named look)
+**Glasses**
+A writing tool a person puts on for herself to see her text in one way (for spelling, readability, prose, or
+alternative words) in the text's language; they leave glosses, change nothing in the document, and only she sees what
+they show.
+_avoid_: reader, checker, annotator, lens; "style" for the prose glasses (a Style is a named look)
 
 **Gloss**
-What a reader leaves at a word or several words in a row: a short note, sometimes with alternatives; she takes an
-alternative or dismisses the gloss.
+What glasses leave at a word or several words in a row, like a proofreader's mark or note in the margin: it says what is
+worth a second look and why, sometimes with alternatives; she takes an alternative or dismisses the gloss.
 _avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (for the words it covers)
 
 **Alternative**
