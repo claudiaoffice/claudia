@@ -6,10 +6,20 @@ document, the arithmetic is integer, from a table, never ``math.sin``.
 """
 
 import math
+from dataclasses import replace
 
 import pytest
 
-from claudia_core import SINE_MILLIONTHS, nudge_into, turned_extent
+from claudia_core import (
+    SINE_MILLIONTHS,
+    FrameChange,
+    ObjectBody,
+    SlideAnchor,
+    VisualObject,
+    frame_changed,
+    nudge_into,
+    turned_extent,
+)
 
 
 def test_the_sine_table_holds_one_entry_per_degree_from_0_to_90():
@@ -72,3 +82,80 @@ def test_the_frame_of_a_turned_object_may_lie_outside_the_slide_while_its_outlin
 
 def test_an_object_that_cannot_fit_turned_is_refused():
     assert nudge_into(0, 0, 1600, 100, 90, 1600, 900) is None  # a bar 1600 long, upright, is taller than the slide
+
+
+# -- what a person changed of a frame (D1720) --------------------------------------------------------------------------
+
+
+class _Anchor:
+    """An anchor of an app the kernel does not know: all of its data is its place."""
+
+    def __init__(self, **data: object) -> None:
+        self.kind = "other"
+        self.data = data
+
+    @property
+    def holder(self) -> str:
+        return "h"
+
+    def to_data(self) -> dict:
+        return {"kind": self.kind, **self.data}
+
+
+def _on_slide(x: int = 10, y: int = 20, w: int = 300, h: int = 100, rotation: int = 0, **body) -> VisualObject:
+    return VisualObject(ObjectBody("o1", "text", w, h, "plain-box", rotation=rotation, **body), SlideAnchor("s1", x, y))
+
+
+@pytest.mark.parametrize(
+    ("after", "change"),
+    [
+        (_on_slide(), FrameChange(moved=False, resized=False, turned=False)),
+        (_on_slide(name="Box", description="a box"), FrameChange(moved=False, resized=False, turned=False)),
+        (_on_slide(x=11), FrameChange(moved=True, resized=False, turned=False)),
+        (_on_slide(h=101), FrameChange(moved=False, resized=True, turned=False)),
+        (_on_slide(rotation=30), FrameChange(moved=False, resized=False, turned=True)),
+    ],
+    ids=["nothing", "name-and-description", "moved", "resized", "turned"],
+)
+def test_a_frame_is_changed_by_its_place_its_size_and_its_turn_only(after, change):
+    assert frame_changed(_on_slide(), after) == change
+    assert frame_changed(_on_slide(), after).any is (change != FrameChange(False, False, False))
+
+
+def test_an_object_put_on_another_slide_is_moved():
+    before = _on_slide()
+    assert frame_changed(before, replace(before, anchor=SlideAnchor("s2", 10, 20))).moved
+
+
+def test_in_a_text_only_dx_and_dy_are_the_place():
+    """A paragraph anchor's plain data (composes): the paragraph, the character, the wrapping are not the place."""
+    body = ObjectBody("o1", "text", 300, 100, "plain-box")
+
+    def at(**data: object) -> VisualObject:
+        anchor = _Anchor(**{"holder": "b1", "offset": 4, "dx": 5, "dy": 6, **data})
+        anchor.kind = "paragraph"
+        return VisualObject(body, anchor)
+
+    assert not frame_changed(at(), at(holder="b2", offset=9, wrap="around", gap=12)).moved
+    assert frame_changed(at(), at(dy=7)).moved
+
+
+def test_on_a_sheet_the_cell_is_the_place():
+    """A cell anchor's plain data (computes)."""
+    body = ObjectBody("o1", "image", 300, 100, "plain-image")
+
+    def at(**data: object) -> VisualObject:
+        anchor = _Anchor(**{"holder": "s1", "row": 2, "col": 3, **data})
+        anchor.kind = "cell"
+        return VisualObject(body, anchor)
+
+    assert not frame_changed(at(), at()).moved
+    assert frame_changed(at(), at(col=4)).moved
+    assert frame_changed(at(), at(holder="s2")).moved
+
+
+def test_an_anchor_the_kernel_does_not_know_is_moved_by_any_of_its_data():
+    body = ObjectBody("o1", "text", 300, 100, "plain-box")
+    before = VisualObject(body, _Anchor(a=1))
+    assert not frame_changed(before, VisualObject(body, _Anchor(a=1))).moved
+    assert frame_changed(before, VisualObject(body, _Anchor(a=2))).moved

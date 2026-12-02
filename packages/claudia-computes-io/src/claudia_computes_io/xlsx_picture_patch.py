@@ -15,15 +15,15 @@ from collections.abc import Callable, Mapping
 from lxml import etree
 
 from claudia_computes import ObjectBody, SheetId, VisualObject, WorkbookModel
+from claudia_core import frame_changed
 from claudia_odf_io import xml_safe
-from claudia_opc_io import ANGLE, DECORATIVE_URI, mark_decorative
+from claudia_opc_io import DECORATIVE_URI, mark_decorative, set_turn, transform_in
 
 from ._pictures import picture_losses, pictures_of, written_pictures
 from ._placed import placed_on_its_sheet, placed_on_their_sheets
 from .xlsx_chart_patch import Drawings
 from .xlsx_charts import NS, DrawnAnchor, emu
 from .xlsx_patch import UnsupportedEdit
-from .xlsx_read import q
 
 
 class PicturePatch:
@@ -68,51 +68,34 @@ class PicturePatch:
             self.changed = True
 
     def _change(self, drawn: DrawnAnchor, was: VisualObject, now: VisualObject) -> None:
+        """What the person changed of a picture of the file (D1720): moved or made another size, it is pinned to its
+        cell again; turned, its ``a:xfrm`` (made when it has none) has the turn; renamed or described, its ``cNvPr``."""
         picture = drawn.anchor.find("xdr:pic", NS)
         assert picture is not None  # (the import held it as a picture)
+        properties = picture.find("xdr:spPr", NS)
+        if properties is None:
+            raise UnsupportedEdit("a picture of the file has no shape properties")
         before, after = was.body, now.body
-        moved = (was.anchor, before.w, before.h) != (now.anchor, after.w, after.h)
-        turned = before.rotation != after.rotation
+        change = frame_changed(was, now)
         described = (before.name, before.description, before.decorative) != (
             after.name,
             after.description,
             after.decorative,
         )
-        if moved:
+        cx, cy = emu(after.w), emu(after.h)
+        if change.moved or change.resized:
             self.drawings.pin(drawn.drawing, drawn.anchor, picture, placed_on_its_sheet(self.current, now))
-            extent = _transform(picture).find("a:ext", NS)
+            extent = transform_in(properties, cx, cy).find("a:ext", NS)
             if extent is not None:
-                extent.set("cx", str(emu(after.w)))
-                extent.set("cy", str(emu(after.h)))
-        if turned:
-            _turn(_transform(picture), after.rotation)
+                extent.set("cx", str(cx))
+                extent.set("cy", str(cy))
+        if change.turned:
+            set_turn(transform_in(properties, cx, cy), after.rotation)
         if described:
             _describe(picture.find("xdr:nvPicPr/xdr:cNvPr", NS), after)
-        if moved or turned or described:
+        if change.any or described:
             self.drawings.changed.add(drawn.drawing)
             self.changed = True
-
-
-def _transform(picture: etree._Element) -> etree._Element:
-    """The ``a:xfrm`` of a picture, made when it has none."""
-    shape = picture.find("xdr:spPr", NS)
-    if shape is None:
-        raise UnsupportedEdit("a picture of the file has no shape properties")
-    transform = shape.find("a:xfrm", NS)
-    if transform is None:
-        transform = etree.Element(q("a", "xfrm"))
-        etree.SubElement(transform, q("a", "off"), x="0", y="0")
-        etree.SubElement(transform, q("a", "ext"), cx="0", cy="0")
-        shape.insert(0, transform)
-    return transform
-
-
-def _turn(transform: etree._Element, rotation: int) -> None:
-    """The turn of an ``a:xfrm``: sixty thousandths of a degree, clockwise; none for an upright picture."""
-    if rotation % 360:
-        transform.set("rot", str(rotation % 360 * ANGLE))
-    elif "rot" in transform.attrib:
-        del transform.attrib["rot"]
 
 
 def _describe(properties: etree._Element | None, body: ObjectBody) -> None:

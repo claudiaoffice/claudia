@@ -32,7 +32,9 @@ a mirror for the tests and for agents, kept by `taiga/sync.sh`.
 
 **How an agent works on a story** (the `taiga` MCP server, signed in as the user "Claude"; project 1816065):
 
-1. *Start:* read the description, the tasks and all comments; set the story and its task to *In progress*.
+1. *Start:* read the description, the tasks and all comments; set the story and its task to *In progress*. Name the
+   branch after the story (`e3-13-fonts-on-import`), and the sync writes it into the story; add any other branch to the
+   *Branches* line in Taiga's footer by hand.
 2. *During:* comment only on what matters: a surprise, a changed plan, a question. For a question set the task to
    *Needs Info*, assign it to the owner and ask in a comment.
 3. *End of a slice:* one comment of about ten lines (done, why this way, not done, commit), and the task to *Ready for
@@ -59,6 +61,7 @@ or a plain hyphen; the reason is required; `tests/test_must_not_break.py` checks
 | `customFields.y349wfjfmw2k7pty` | **use cases**: `ALL`, `PLATFORM`, `PM`, `FIN`, `SCI`, `DATA`, `EDU` |
 | `customFields.p4t0cldrmw2k8l7j` | **decisions**: `"D67, D66"` — numbers only, never file names |
 | `customFields.lejp26ewmw2k8c89` | **risks**, free text |
+| `customFields.b7r4nchesw2k5h1e` | **branches** the story's work is on: `"font-server-ui, font-sources"`; kept after a merge |
 
 The opaque keys are dotpm's ids for the project's custom fields (`claudia-office.md`, `customFields`).
 

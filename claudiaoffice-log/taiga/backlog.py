@@ -18,6 +18,7 @@ from client import PROJECT_MD, TASKS, join_footer, split_footer, unlink
 from merge import Unit, merge
 
 F_USE, F_DEC, F_RISK = "y349wfjfmw2k7pty", "p4t0cldrmw2k8l7j", "lejp26ewmw2k8c89"
+F_BRANCH = "b7r4nchesw2k5h1e"
 USE_CASES = ["ALL", "PLATFORM", "PM", "FIN", "SCI", "DATA", "EDU"]
 
 TO_TAIGA = {"todo": "New", "in-progress": "In progress", "review": "Ready for test",
@@ -25,8 +26,8 @@ TO_TAIGA = {"todo": "New", "in-progress": "In progress", "review": "Ready for te
 EPIC_TO_TAIGA = {**TO_TAIGA, "cancelled": "Done"}
 FROM_TAIGA = {"New": "todo", "Ready": "todo", "In progress": "in-progress", "Ready for test": "review",
               "Done": "done", "Archived": "cancelled"}
-FIELDS = ("num", "title", "status", "body", "progress", "priority", "use_cases", "decisions", "risks", "tags",
-          "epic")
+FIELDS = ("num", "title", "status", "body", "progress", "priority", "use_cases", "decisions", "risks", "branches",
+          "tags", "epic")
 TASKS_HEADING = "## Tasks in Taiga"
 TASK_LINE = re.compile(r"- #\d+ · ")
 TASKS_BLOCK = re.compile(rf"(?m)^{TASKS_HEADING}\n(?:\n?- #\d+ · .*\n?)*\n?")
@@ -249,6 +250,15 @@ def body_of(tf: TaskFile) -> str:
     return unlink(body).strip()
 
 
+def names_of(line: str) -> list[str]:
+    """The branches of a *Branches* line, with or without backticks (and Taiga's escapes)."""
+    return list(dict.fromkeys(n for n in (x.strip(" `\\").replace("\\", "") for x in line.split(",")) if n))
+
+
+def branch_line(names: list[str]) -> str:
+    return ", ".join(f"`{n}`" for n in names)
+
+
 def num_of(title: str) -> str:
     return title.split()[0] if title.split() else ""
 
@@ -270,6 +280,8 @@ def view_of(tf: TaskFile) -> dict:
         meta.append(("Decisions", cf[F_DEC]))
     if cf.get(F_RISK):
         meta.append(("Risks", cf[F_RISK]))
+    if cf.get(F_BRANCH):
+        meta.append(("Branches", branch_line(names_of(cf[F_BRANCH]))))
     if prio in ("high", "low"):
         tags.append(f"priority-{prio}")
     meta.append(("Source", f"`claudiaoffice-log/Projects/claudia-office/_tasks/{tf.path.name}`"))
@@ -285,6 +297,8 @@ def description(fields: dict, status: str, tf: TaskFile) -> str:
             ("Priority", fields["priority"] or "medium")]
     meta += [(k, fields[f]) for k, f in (("Use cases", "use_cases"), ("Decisions", "decisions"), ("Risks", "risks"))
              if fields[f]]
+    if fields["branches"]:
+        meta.append(("Branches", branch_line(names_of(fields["branches"]))))
     meta.append(("Source", f"`claudiaoffice-log/Projects/claudia-office/_tasks/{tf.path.name}`"))
     return join_footer(fields["body"], meta)
 
@@ -297,7 +311,7 @@ def fields_of(view: dict) -> dict:
     return {"num": num_of(view["subject"]), "title": view["subject"], "status": status, "body": body,
             "progress": meta.get("Progress", "").rstrip("%").strip(), "priority": meta.get("Priority", ""),
             "use_cases": meta.get("Use cases", ""), "decisions": meta.get("Decisions", ""),
-            "risks": meta.get("Risks", ""), "tags": view["tags"], "epic": view.get("epic")}
+            "risks": meta.get("Risks", ""), "branches": ", ".join(names_of(meta.get("Branches", ""))), "tags": view["tags"], "epic": view.get("epic")}
 
 
 # ---------------------------------------------------------------- the whole backlog
@@ -361,7 +375,8 @@ class Backlog:
               f"status: {q(fields['status'])}", f"priority: {q(fields['priority'] or 'medium')}", 'start: ""',
               'due: ""', f"progress: {int(fields['progress'] or 0)}", "assignees: []", "tags: []", "subtaskIds: []",
               "dependencies: []", f"createdAt: {q(created)}", f"updatedAt: {q(now_iso())}"]
-        custom = [(F_USE, fields["use_cases"]), (F_DEC, fields["decisions"]), (F_RISK, fields["risks"])]
+        custom = [(F_USE, fields["use_cases"]), (F_DEC, fields["decisions"]), (F_RISK, fields["risks"]),
+                  (F_BRANCH, fields["branches"])]
         if any(v for _, v in custom):
             fm.append("customFields:")
             fm += [f"  {k}: {q(v)}" for k, v in custom if v]

@@ -95,6 +95,9 @@
  "docx_fonts": {
   "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
  },
+ "flipped": {
+  "function": "(transform: 'etree._Element | None') -> 'bool'"
+ },
  "is_decorative": {
   "function": "(properties: 'etree._Element | None') -> 'bool'"
  },
@@ -122,6 +125,9 @@
  "set_custom_properties": {
   "function": "(parts: 'dict[str, bytes]', values: 'Mapping[str, str]') -> 'None'"
  },
+ "set_turn": {
+  "function": "(transform: 'etree._Element', rotation: 'int') -> 'None'"
+ },
  "shown_part": {
   "function": "(blip: 'etree._Element') -> 'str'"
  },
@@ -137,8 +143,17 @@
  "style_name": {
   "function": "(weight: 'int', italic: 'bool') -> 'str'"
  },
+ "transform_in": {
+  "function": "(properties: 'etree._Element', cx: 'int | str', cy: 'int | str') -> 'etree._Element'"
+ },
  "turn_of": {
   "function": "(transform: 'etree._Element | None') -> 'int | None'"
+ },
+ "turning_angle": {
+  "function": "(transform: 'etree._Element | None') -> 'int'"
+ },
+ "unflip": {
+  "function": "(transform: 'etree._Element | None') -> 'bool'"
  },
  "utc_second": {
   "function": "(moment: 'str | None') -> 'str | None'"

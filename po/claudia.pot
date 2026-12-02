@@ -9109,6 +9109,10 @@ msgstr ""
 msgid "a file is no longer held; choose it again"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "a floating table is printed in the flow, below its paragraph"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr ""
@@ -9211,6 +9215,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "a password is needed"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "a picture inside it cannot be read"
 msgstr ""
 
 #: packages/claudia-creates/src/claudia_creates/model.py
@@ -9653,6 +9661,14 @@ msgstr ""
 msgid "charts"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "charts cannot be printed from a presentation yet"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "charts cannot be printed from a text yet"
+msgstr ""
+
 #: web/app/components/SidePanel.vue
 msgid "chat message"
 msgstr ""
@@ -9881,6 +9897,10 @@ msgstr ""
 msgid "editors and owners"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "embedded HTML (foreignObject) is left out"
+msgstr ""
+
 #: web/app/components/FooterBar.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/lib/grid-a11y.ts
 msgid "empty"
 msgstr ""
@@ -9963,6 +9983,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "fills"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "filters (blurs, shadows) are left out"
 msgstr ""
 
 #: web/app/components/PivotPanel.vue
@@ -10177,8 +10201,40 @@ msgstr ""
 msgid "is working"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "it is nested too deeply to draw completely"
+msgstr ""
+
 #: web/app/lib/style-deletion.ts
 msgid "italic"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its SVG picture cannot be read"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its container has not been drawn yet"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its outline cannot be read"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its outline is missing"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its picture is missing"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its table is missing"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its text is left out: no font to draw it with"
 msgstr ""
 
 #: web/app/components/Workspace.vue
@@ -10299,6 +10355,14 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "low"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "markers (arrowheads) are left out"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "masks are left out"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
@@ -10769,6 +10833,10 @@ msgstr ""
 msgid "outcome_table: combine must be \"all\" or \"pair\""
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "outlined text is drawn filled"
+msgstr ""
+
 #: web/app/components/PresentShow.vue
 msgid "overview"
 msgstr ""
@@ -10813,6 +10881,10 @@ msgstr ""
 msgid "part of a result"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "pattern fills are left out"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "patterns"
 msgstr ""
@@ -10843,6 +10915,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "pictures"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "pictures linked from outside the file are left out"
 msgstr ""
 
 #: web/app/lib/pivots.ts
@@ -10955,6 +11031,10 @@ msgstr ""
 
 #: web/app/components/AdminAi.vue web/app/lib/ai-provider.ts
 msgid "remote"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "repeating gradients are drawn as plain ones"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -11137,6 +11217,14 @@ msgstr ""
 msgid "slides and objects"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "some of its style rules are not understood"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "some text spacing is simplified"
+msgstr ""
+
 #: web/app/components/TextEditor.vue
 msgid "someone"
 msgstr ""
@@ -11211,6 +11299,10 @@ msgstr ""
 
 #: web/app/components/SearchPanel.vue web/app/lib/export-losses.ts
 msgid "text"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "text along a path is left out"
 msgstr ""
 
 #: web/app/components/InsertBar.vue web/app/lib/noun-phrases.ts
@@ -11323,6 +11415,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the cells that the text names (``\"B\"&A1``, ``\"Sheet2!A1:A5\"``). Its dependencies are found while it runs."
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the chart has no picture to print"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -11465,6 +11561,10 @@ msgstr ""
 msgid "the object must stay on the slide ({slide_width} by {slide_height} units)"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "the page references did not settle in three passes; some may be one page off"
+msgstr ""
+
 #: web/app/components/AiConsentDialog.vue
 msgid "the parts of this document the ai looks at to answer her"
 msgstr ""
@@ -11495,6 +11595,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the position (from 1) of the value. Match mode 0 is exact, -1 the exact value or else the next smaller, 1 or else the next larger, 2 exact with wildcards. Search mode 1 looks from the first, -1 from the last. Not found is #N/A."
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the presentation has no language set"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
@@ -11617,8 +11721,16 @@ msgstr ""
 msgid "the text changed since this was proposed; look at it again"
 msgstr ""
 
+#: web/app/lib/print/note-reasons.ts
+msgid "the text has no language set"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the text if the value is text, otherwise empty text."
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the text round the objects did not settle in six passes; a line may be a page off"
 msgstr ""
 
 #: web/app/lib/search.ts
@@ -11647,6 +11759,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/composes_words.py
 msgid "the words {find!r} are not in paragraph {paragraph}; read it again and quote it exactly"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "there are no hyphenation patterns for {language}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/composes_contents.py
@@ -11719,6 +11835,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/thing_names.py
 msgid "there is nothing called {id!r} in this document"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "there is nothing to print"
 msgstr ""
 
 #: web/app/lib/cell-styles.ts
@@ -13303,6 +13423,18 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "“{requested}” is not on this server; the preview and the PDF use {used} for it."
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” has nothing to print"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” makes more than {pages} pages; the rest is not printed"
+msgstr ""
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr ""
 
 #: web/app/components/BackChip.vue

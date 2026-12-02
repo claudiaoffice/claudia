@@ -19,6 +19,8 @@ While the major version is 0, a minor version may break the API; every break is 
 ### Added
 - `stand_ins.SAME_WIDTHS` has Segoe UI → Selawik (D1807): Selawik, which takes exactly the room of Segoe UI, ships in
   claudia-fonts' starter set now.
+- `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
+  object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).
 - `Command.sender` and `CommandRegistry.for_persons()` (SEC-25, D2007): a command kind says who may send it,
   `"person"` (the default) or `"server"` (made only through the server's own methods: `Import`, `Setup`,
