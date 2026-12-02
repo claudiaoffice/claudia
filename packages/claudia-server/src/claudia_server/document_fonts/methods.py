@@ -236,16 +236,16 @@ def _add_get_fonts(table: MethodTable) -> None:
         if len(families) > MAX_FAMILIES:
             raise RequestError("command_error", msg("at most {n} fonts can be got at once", n=MAX_FAMILIES))
         fonts = _fonts(ctx)
-        wanted = []
-        for name in dict.fromkeys(str(family) for family in families):
-            asked = fonts.to_get(ctx.document.model, name)
+        wanted = {}  # by the family as the styles name it: "lato" and "Lato" are one
+        for name in families:
+            asked = fonts.to_get(ctx.document.model, str(name))
             found = getter.offer(asked)
             if found is None:
                 raise RequestError("command_error", msg("no font source has “{family}”", family=asked))
-            wanted.append((asked, found))
+            wanted[asked] = found
         adder = ctx.server_fonts()
         server = adder.name() if adder is not None else "this server"
-        return Later(getting.get_fonts(ctx, fonts, getter, wanted, server, base))
+        return Later(getting.get_fonts(ctx, fonts, getter, list(wanted.items()), server, base))
 
 
 def _fonts(ctx: Context) -> DocumentFonts:

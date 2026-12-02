@@ -87,7 +87,7 @@ MAKERS = ("microsoft", "monotype", "linotype", "ascender")
 
 def windows_family(family: str) -> bool:
     """Whether ``family`` is, by its name, one Windows or Office supplies (no font source has those, D1806); a free font
-    may share the name, which :func:`comes_with_windows` tells apart by the file."""
+    may share the name, which :func:`~claudia_fonts.comes_with_windows` tells apart by the file."""
     name = family.casefold()
     return any(name == listed or name.startswith(f"{listed} ") for listed in FAMILIES)
 

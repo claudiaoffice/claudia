@@ -209,6 +209,13 @@ def test_get_puts_the_font_on_the_server_and_the_document_shows_it_as_written(st
     assert told[-1]["source"] == "Google Fonts" and told[-1]["done"] == told[-1]["total"]
 
 
+def test_a_family_sent_twice_is_got_once(studio, report):
+    before = len(report.history())
+    assert report.get("Lato", "lato")["got"] == ["Lato"]
+    [step] = report.history()[before:]
+    assert step["summary"] == "got Lato from Google Fonts for Studio server"
+
+
 def test_the_history_line_says_this_server_while_the_server_has_no_name(studio, report):
     studio.name = None
     report.get("Lato")

@@ -251,8 +251,8 @@ class DocumentFonts:
     def to_get(self, model: DocumentModel, family: str) -> str:
         """``family`` as the styles name it, when a Get may be for it: not here (missing, or drawn in a stand-in), or
         here from the server without a pin, as when another document got it since the page looked (D1802).
-        :class:`Refusal` for a family no style asks for, and one the document pins (kept, as written or another
-        version: getting cannot bring back the file it was written with)."""
+        :class:`~claudia_core.Refusal` for a family no style asks for, and one the document pins (kept, as written or
+        another version: getting cannot bring back the file it was written with)."""
         here = self._now()
         pins = model.font_pins
         need = next((n for n in model.requirements().fonts if n.family.casefold() == family.casefold()), None)
@@ -267,7 +267,7 @@ class DocumentFonts:
     def got_step(self, model: DocumentModel, got: Sequence[tuple[str, str]], server: str) -> Command | None:
         """After a Get: the step that pins each family of ``got`` (the family as the styles name it, and the font source
         it came from) to the server's files, as "Also keep the fonts this server has" says, in one history line
-        (:func:`getting.got_summary`); the author is the person who pressed Get. ``None`` when the server has none of
+        (``getting.got_summary``); the author is the person who pressed Get. ``None`` when the server has none of
         them. Undo takes the pins back; the server keeps the fonts (D1802)."""
         here = self._now()
         on_server = [(family, source) for family, source in got if here.server_of(family).files]

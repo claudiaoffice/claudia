@@ -13,6 +13,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   says how many font files and bytes a removal deletes and how many documents open now ask for its fonts.
   `FontService.got_bytes()`, `FontService.forget_copies()`, `fonts.font_files_of()`,
   `Hub.open_documents_asking_for()`.
+- Get and Get all in Fonts… (E3.13 slice d, D1800, D1802–D1804): `font_getting.FontGetter`, one per server (the register
+  of Gets in progress, its limits, a got family added as a font collection of its own); the method `get_fonts`
+  `families:list base:revision?` (editors and owners, never the ai; answers late, D1823) and the event `fonts_getting`
+  (`EVENTS`); each row of `fonts_in_document` says `source`, `source_size` and `windows_family`, and the answer
+  `getting {on, limit}`. `HostedDocument(font_getter=)`, `Hub.font_getter`, `Context.font_getter`. A removal of a
+  collection waits for a running Get of its families (edge case 22).
 
 ### Changed
 - Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
