@@ -35,6 +35,16 @@ Server settings ▸ Fonts ▸ Add fonts… (E3.13 f, D1041): check first, then a
 .. autodata:: claudia_fonts.adding.MAX_FILES
 .. autodata:: claudia_fonts.adding.MAX_BYTES
 
+Fonts that come with Windows or Office
+--------------------------------------
+
+A document may keep them; no server may take them (D1806, CODE-148).
+
+.. automodule:: claudia_fonts.windows
+   :no-index:
+.. autofunction:: claudia_fonts.comes_with_windows
+.. autodata:: claudia_fonts.COMES_WITH_WINDOWS
+
 Fonts
 -----
 
