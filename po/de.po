@@ -2782,8 +2782,8 @@ msgid "Group {n}"
 msgstr "Gruppe {n}"
 
 #: packages/claudia-core/src/claudia_core/objects.py
-msgid "Groups go eight deep at most."
-msgstr "Gruppen lassen sich höchstens acht Ebenen tief verschachteln."
+msgid "Groups go {limit} deep at most."
+msgstr "Gruppen lassen sich höchstens {limit} Ebenen tief verschachteln."
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Grows with its last row"
@@ -9373,7 +9373,7 @@ msgstr "Eine Zeile kann nicht vor sich selbst verschoben werden"
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "Eine Zeile ist {lo} bis {hi} hoch, nicht {size}"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr "Eine Auswahl umfasst höchstens {limit} Objekte"
 

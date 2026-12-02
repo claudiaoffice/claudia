@@ -3,7 +3,8 @@ pixels of a picture go; ids, sizes and places stay."""
 
 from claudia_core import AddObject, DefineAsset, ImageImport, ObjectBody, decode_image, paragraph_for
 from claudia_core.assets import BLANK_GIF, ImageAsset
-from claudia_core.objects import FILLER, blank_body
+from claudia_core.object_parts import blank_body
+from claudia_core.tables import FILLER
 
 PIXELS = b"\x89PNG secret pixels"
 

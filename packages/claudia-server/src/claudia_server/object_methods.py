@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from claudia_core import (
+    ARRANGE_TO,
     MAX_SELECTION,
     AddObject,
     Batch,
@@ -199,7 +200,7 @@ def add_object_methods(
         held = model.get_object(id).anchor
         anchor = placement.anchor(model, held, **frame) if placement.frame else held.to_data()
         if isinstance(held, GroupAnchor):  # a member: its group is refitted (D1746)
-            return done(ctx, model.member_command(id, anchor["x"], anchor["y"], w, h), base)
+            return done(ctx, model.member_resize_command(id, anchor["x"], anchor["y"], w, h), base)
         if model.is_group(id):  # a group: its members scale with it (D1746)
             x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
             return done(ctx, model.scale_command(id, x, y, w, h), base)
@@ -232,7 +233,7 @@ def add_object_methods(
     def restack_object(ctx: Context, *, id, place, base) -> dict:  # noqa: A002
         command = model_of(ctx).restack_command(id, place)
         if command is None:
-            return {"revision": current_revision(ctx)}  # it lies there already: no step
+            return _unchanged(ctx)  # it lies there already: no step
         return done(ctx, command, base)
 
     table.method("restack_object", "id:str place:int base:revision?", write=True)(
@@ -262,6 +263,11 @@ def add_object_methods(
     _add_several_methods(table, model_of=model_of, placement=placement)
     _add_group_methods(table, model_of=model_of, placement=placement)
     _add_paste_method(table, model_of=model_of, placement=placement)
+
+
+def _unchanged(ctx: Context) -> dict:
+    """The answer of a method that had nothing to do: the revision as it is, and no step."""
+    return {"revision": current_revision(ctx)}
 
 
 def _add_several_methods(
@@ -316,11 +322,11 @@ def _add_several_methods(
     )
 
     def restack_objects(ctx: Context, *, ids, to, base) -> dict:
-        if to not in ("front", "back"):
+        if to not in ARRANGE_TO:
             raise RequestError("bad_request", msg("objects go to the front or the back"))
         command = model_of(ctx).arrange_command(_ids(ids), to)
         if command is None:
-            return {"revision": current_revision(ctx)}  # they lie there already: no step
+            return _unchanged(ctx)  # they lie there already: no step
         return done(ctx, command, base)
 
     table.method("restack_objects", "ids:list to:str base:revision?", write=True)(
@@ -341,7 +347,7 @@ def _add_several_methods(
         held = [i for i in rows if ctx.document.presence.conflicts(ctx.user, list(model.selection_of(i)))]
         command = model.reorder_command(rows, held)
         if command is None:
-            return {"revision": current_revision(ctx)}  # they lie in this order already: no step
+            return _unchanged(ctx)  # they lie in this order already: no step
         return done(ctx, command, base)
 
     table.method("reorder_objects", "ids:list base:revision?", write=True)(

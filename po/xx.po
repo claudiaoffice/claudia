@@ -2782,8 +2782,8 @@ msgid "Group {n}"
 msgstr "[Grôûp {n}~~~~]"
 
 #: packages/claudia-core/src/claudia_core/objects.py
-msgid "Groups go eight deep at most."
-msgstr "[Grôûps gô éîght déép àt môst.~~~~~~~~~~~~]"
+msgid "Groups go {limit} deep at most."
+msgstr "[Grôûps gô {limit} déép àt môst.~~~~~~~~~~~~]"
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Grows with its last row"
@@ -9373,7 +9373,7 @@ msgstr "[à rôw cànnôt bé môvéd în frônt ôf îtsélf~~~~~~~~~~~~~~~~]"
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "[à rôw îs {lo} tô {hi} hîgh, nôt {size}~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr "[à séléctîôn hôlds àt môst {limit} ôbjécts~~~~~~~~~~~~~~~~]"
 

@@ -29,18 +29,31 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, ClassVar, Protocol, Self, TypeIs, runtime_checkable
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any, ClassVar, TypeIs
 
 from .asset_store import ASSET_KINDS, IMAGE, AssetKind, AssetStore
-from .assets import MAX_ALT_CHARS, ImageAsset, ImageImport
+from .assets import MAX_ALT_CHARS, ImageAsset
 from .commands import Batch, Command
 from .containers import ContainerDefinition
 from .errors import N_, Refusal
 from .facets import SLOTS, fits
-from .fields import FIELD_CHAR, Field
+from .fields import Field
 from .generated import Generated
 from .names import clean_name, name_key, name_problem
+from .object_commands import (
+    ChangeGroup,
+    GroupObjects,
+    MoveObject,
+    RemoveObject,
+    RenameThing,
+    ResizeObject,
+    RestackObject,
+    RotateObject,
+    SetObjectStyle,
+    SetParagraphStyle,
+    UngroupObject,
+)
 from .object_groups import (
     GROUP,
     MAX_GROUP_DEPTH,
@@ -54,47 +67,36 @@ from .object_groups import (
     refitted,
     scaled,
 )
+from .object_parts import (
+    ARRANGE_TO,
+    ASPECT_TOLERANCE,
+    MAX_OBJECTS_PER_HOLDER,
+    MAX_SELECTION,
+    MIN_OBJECT_SIZE,
+    OBJECT_KINDS,
+    Anchor,
+    ChartDefinition,
+    FrameChange,
+    MemberPlace,
+    ObjectBody,
+    ObjectsChanged,
+    ObjectSet,
+    VisualObject,
+    blank_body,
+    object_styles,
+)
 from .object_stacks import ObjectStacks
 from .paragraphs import ListItem, Paragraph, Run
 from .shapes import ShapeDefinition
-from .tables import FILLER, TableDef, parse_entry_id
+from .tables import TableDef, parse_entry_id
 
 if TYPE_CHECKING:
     from .context import Context
-    from .object_commands import ChangeGroup, GroupObjects, RestackObject, RotateObject, UngroupObject
     from .region import Region
     from .writing import TextCommand
 
-#: Kinds of object every app understands. A text box carries only words; a shape carries an outline and may carry
-#: words; an image carries an asset; a chart carries a :class:`ChartDefinition` (E6.6) — what it draws is
-#: opaque to the kernel, the same way an anchor's own geometry is (see :class:`ChartDefinition`); a
-#: container carries a :class:`~claudia_core.ContainerDefinition` — text that something outside the document turns
-#: into a picture (D390); a table carries a :class:`~claudia_core.TableDef` (D1201); a group holds other objects, its
-#: members, and is their holder (D1746).
-OBJECT_KINDS: tuple[str, ...] = ("text", "shape", "image", "chart", "container", "table", GROUP)
-
-MIN_OBJECT_SIZE = 20  # an object is at least this wide and this tall, in its app's own units
-MAX_OBJECTS_PER_HOLDER = 500
-MAX_SELECTION = 64  # objects in one selection that arrives from a client
-ASPECT_TOLERANCE = 1  # units a width may differ from height * aspect (whole units cannot match exactly)
-MAX_LISTED_TEXT = 40  # characters of an object's text that a history sentence quotes
-
 _ID = re.compile(r"[a-z][a-z0-9_-]{0,39}")
-_BODY_FIELDS = (
-    "id",
-    "kind",
-    "w",
-    "h",
-    "style",
-    "paragraph",
-    "ref",
-    "imported",
-    "rotation",
-    "snap",
-    "description",
-    "decorative",
-    "name",
-)
+
 # The kinds that do not turn, and what the sentence calls them (D1021: a chart; D1224: a table).
 _NOT_TURNED = {"chart": N_("A chart does not turn"), "table": N_("A table does not turn")}
 #: Why a group does not turn, by the kind inside it that does not (D1748).
@@ -112,300 +114,6 @@ _TURNED_GROUP_REFUSES = {
 def _is_whole(value: object) -> TypeIs[int]:
     """``True`` for a plain ``int`` (not a ``bool``), narrowing the type for the caller."""
     return type(value) is int
-
-
-def paragraph_for(object_id: str, style: str, text: str = "", author: str | None = None) -> Paragraph:
-    """The paragraph a new text box or shape starts with: the object's own id (it is the only paragraph in there,
-    so nothing else can collide with it) and ``style``, the style of the object's words — a paragraph style, not
-    the object's own box or outline style (D304, D310)."""
-    return Paragraph(object_id, style, text).written_by(author)
-
-
-def object_styles(body: ObjectBody) -> tuple[str, ...]:
-    """The styles an object uses, one per slot: its own, then its words' if it has any (D304)."""
-    return (body.style,) if body.paragraph is None else (body.style, body.paragraph.style)
-
-
-def _quote(text: str) -> str:
-    """A short, one-line piece of an object's text for a sentence in the history."""
-    flat = re.sub(r"\s+", " ", text).strip()
-    return flat if len(flat) <= MAX_LISTED_TEXT else flat[: MAX_LISTED_TEXT - 1] + "…"
-
-
-# --------------------------------------------------------------------------- the anchor seam
-@runtime_checkable
-class Anchor(Protocol):
-    """Where an object sits, in the terms of one app only (see the module description).
-
-    ``holder`` is the thing the object belongs to — a slide, a sheet, a paragraph — by id. The kernel uses it
-    to group objects for events and locks; it never interprets it. ``to_data`` must round-trip through the app's
-    :meth:`~claudia_core.ObjectModel.anchor_from_data`."""
-
-    kind: ClassVar[str]
-
-    @property
-    def holder(self) -> str:
-        """The id of the slide, sheet or paragraph this object belongs to."""
-
-    def to_data(self) -> dict:
-        """The plain-data form: what the log stores and clients are sent."""
-
-
-# --------------------------------------------------------------------------- the chart seam
-@runtime_checkable
-class ChartDefinition(Protocol):
-    """What a chart draws, in the terms of one app only (E6.6) — a chart's cell range, series direction and
-    titles (computes); another app may one day give it a different shape entirely.
-
-    This is the same split the module description draws between a body and an anchor, applied to a *kind's*
-    own data instead of its placement: the kernel stores a definition by ``id`` and asks only whether one an
-    object still points at exists — never what is inside it. ``to_data`` must round-trip through the app's own
-    :meth:`~claudia_core.ObjectModel.chart_from_data`, the one door this data enters through, exactly as an
-    anchor does. A definition is referenced by ``id`` from :attr:`ObjectBody.chart`, the chart object that shows
-    it."""
-
-    @property
-    def id(self) -> str:
-        """The id this definition is stored and referenced under."""
-
-    def to_data(self) -> dict:
-        """The plain-data form: what the log stores and clients are sent."""
-
-
-# --------------------------------------------------------------------------- the body
-@dataclass(frozen=True)
-class ObjectBody:
-    """What an object is and how it looks, the same in all three apps.
-
-    ``kind`` is one of ``OBJECT_KINDS``. ``w`` and ``h`` are the size in the app's own units. ``style`` is the
-    id of a style in the document's :class:`~claudia_core.StyleBook`, which is where *the object's* colours and
-    border come from — its ``fill``, ``stroke`` and ``stroke-width`` (D178).
-
-    ``paragraph`` is the words in it: a :class:`~claudia_core.Paragraph`, the same entity composes uses for a
-    paragraph of a document (E10.17, D181), so a shape's label has a paragraph style, an alignment and per-author
-    runs like any other text in the suite. A text box always has one, a shape may, an image never (``None``).
-    The paragraph's own ``style`` says what the *words* look like, separately from the object's.
-    ``ref`` is the id of the definition the kind points at, in the document's own tables of definitions: a
-    ``shape`` object's outline (:class:`~claudia_core.ShapeDefinition`), an ``image``'s asset
-    (:class:`~claudia_core.ImageAsset`), a ``chart``'s :class:`ChartDefinition` (E6.6, opaque to the kernel, the
-    way an anchor is), a container's :class:`~claudia_core.ContainerDefinition` (the text it is made from
-    and the picture last made of it, D390) and a ``table``'s :class:`~claudia_core.TableDef` (D1201). A text box
-    points at nothing (``None``). The kind says which table ``ref`` is looked up in, so one field serves every kind
-    and a new kind of object needs no new field. :attr:`shape`, :attr:`image`, :attr:`chart`, :attr:`container` and
-    :attr:`table` read it by kind. ``imported`` is the record of how an image got there.
-    ``rotation`` is whole degrees clockwise. ``snap`` is whether the object holds to its app's grid (E10.15,
-    D214): the grid is a helper the view draws, but each object's own choice to follow it is real, persisted
-    document state.
-
-    ``name`` is what people call the object (D550): unique among everything in the document that has a name, and
-    ``""`` only for a body that has none yet (the server gives every new object one).
-
-    ``description`` is what the object says to someone who cannot see it, and ``decorative`` says it has nothing to
-    say (a flourish, a divider): a decorative object has no description. Both are the same in every kind of
-    object, and a screen reader, a tagged PDF and an office file each get them from here. A picture that has no
-    description of its own is described by the words it was imported with."""
-
-    id: str
-    kind: str
-    w: int
-    h: int
-    style: str
-    paragraph: Paragraph | None = None
-    ref: str | None = None
-    imported: ImageImport | None = None
-    rotation: int = 0
-    snap: bool = True
-    description: str = ""
-    decorative: bool = False
-    name: str = ""
-
-    def __post_init__(self) -> None:
-        if self.imported is not None and not self.description and not self.decorative:
-            object.__setattr__(self, "description", self.imported.alt)
-
-    def _pointing(self, kind: str) -> str | None:
-        return self.ref if self.kind == kind else None
-
-    @property
-    def shape(self) -> str | None:
-        """The id of the outline, if this is a shape."""
-        return self._pointing("shape")
-
-    @property
-    def image(self) -> str | None:
-        """The id of the image asset, if this is an image."""
-        return self._pointing("image")
-
-    @property
-    def chart(self) -> str | None:
-        """The id of the chart definition, if this is a chart."""
-        return self._pointing("chart")
-
-    @property
-    def container(self) -> str | None:
-        """The id of the container's definition, if this is one."""
-        return self._pointing("container")
-
-    @property
-    def table(self) -> str | None:
-        """The id of the table definition, if this is a table."""
-        return self._pointing("table")
-
-    def to_data(self) -> dict:
-        """The plain-data form: what the log stores and every reader is sent."""
-        skip = ("imported", "paragraph")
-        data: dict[str, Any] = {name: getattr(self, name) for name in _BODY_FIELDS if name not in skip}
-        data["imported"] = None if self.imported is None else self.imported.to_data()
-        data["paragraph"] = None if self.paragraph is None else self.paragraph.to_data()
-        return data
-
-    @classmethod
-    def from_data(cls, data: dict) -> ObjectBody:
-        """Inverse of :meth:`to_data`; whether the values make sense is the model's business
-        (:meth:`~claudia_core.ObjectModel.check_object`). A body of an older form is refused (D1753)."""
-        if frozenset(data) != frozenset(_BODY_FIELDS):
-            raise ValueError("an object body has exactly these fields: " + ", ".join(_BODY_FIELDS))
-        imported, paragraph = data["imported"], data["paragraph"]
-        return cls(
-            **{
-                **data,
-                "imported": None if imported is None else ImageImport.from_data(imported),
-                "paragraph": None if paragraph is None else Paragraph.from_data(paragraph),
-            }
-        )
-
-
-@dataclass(frozen=True)
-class VisualObject[A: Anchor]:
-    """One object: an :class:`~claudia_core.ObjectBody` and the :class:`~claudia_core.Anchor` that says where it sits.
-
-    The body is the same type in every app; ``A`` is the app's own anchor. Everything the three apps share is
-    reached through ``obj.body``, everything only one app knows through ``obj.anchor``."""
-
-    body: ObjectBody
-    anchor: A
-
-    @property
-    def id(self) -> str:
-        """The object's id (its body's)."""
-        return self.body.id
-
-    @property
-    def holder(self) -> str:
-        """The slide, sheet or paragraph this object belongs to (its anchor's)."""
-        return self.anchor.holder
-
-    def with_body(self, **changes: Any) -> Self:
-        """The same object with these body fields changed."""
-        return replace(self, body=replace(self.body, **changes))
-
-    def to_data(self) -> dict:
-        """The plain-data form: the body's fields plus ``anchor``, the one app-specific part."""
-        return {**self.body.to_data(), "anchor": self.anchor.to_data()}
-
-    @classmethod
-    def from_data(cls, data: dict, read_anchor: ReadAnchor[A]) -> VisualObject[A]:
-        """Inverse of :meth:`to_data`. ``read_anchor`` is the app's own anchor reader
-        (:meth:`~claudia_core.ObjectModel.anchor_from_data`), the single place an app's geometry enters."""
-        if "anchor" not in data:
-            raise ValueError("an object has an anchor")
-        body = {name: value for name, value in data.items() if name != "anchor"}
-        return VisualObject(ObjectBody.from_data(body), read_anchor(data["anchor"]))
-
-
-class ReadAnchor[A: Anchor](Protocol):
-    """Reads one app's anchor from its plain-data form."""
-
-    def __call__(self, data: dict) -> A: ...
-
-
-# --------------------------------------------------------------------------- the region
-@dataclass(frozen=True)
-class ObjectSet:
-    """Some objects of one holder (a selection, an area the ai is working on). It is also what a lock holds
-    (D67). The same :class:`~claudia_core.Region` in all three apps: objects are named by id, and which holder
-    they live in is the anchor's business, not this one's."""
-
-    kind: ClassVar[str] = "objects"
-    holder: str
-    ids: frozenset[str] = frozenset()
-
-    def overlaps(self, other: object) -> bool:
-        """Do the two selections share an object of the same holder?"""
-        return isinstance(other, ObjectSet) and self.holder == other.holder and bool(self.ids & other.ids)
-
-    def transformed(self, command: Command) -> ObjectSet | None:
-        """The selection after a command: it loses an object that was removed, and is gone when none is left."""
-        from .object_commands import RemoveObject  # (the commands are built on this module)
-
-        if isinstance(command, RemoveObject) and command.id in self.ids:
-            rest = self.ids - {command.id}
-            return ObjectSet(self.holder, rest) if rest else None
-        return self
-
-    def to_data(self) -> dict:
-        """The plain-data form for the wire (regions are never stored in the log)."""
-        return {"kind": self.kind, "holder": self.holder, "ids": sorted(self.ids)}
-
-    @classmethod
-    def from_data(cls, data: dict) -> ObjectSet:
-        """Read a selection sent by a client; ``ValueError`` if it is not one."""
-        holder, ids = data.get("holder"), data.get("ids")
-        if not isinstance(holder, str) or not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
-            raise ValueError("not a selection: it names a holder and a list of object ids")
-        if len(ids) > MAX_SELECTION:
-            raise Refusal("a selection holds at most {limit} objects", limit=MAX_SELECTION)
-        return cls(holder, frozenset(ids))
-
-
-# --------------------------------------------------------------------------- the events
-@dataclass(frozen=True)
-class ThingRenamed:
-    """A thing (an object, a slide, a sheet) was given another name (D550): its id and its new name."""
-
-    id: str
-    name: str
-
-    def to_data(self) -> dict:
-        """The plain-data form of the event, as sent to clients."""
-        return {"type": "thing_renamed", "id": self.id, "name": self.name}
-
-
-@dataclass(frozen=True)
-class ThingDescribed:
-    """A thing was given another description (D1317, D1318): its id and the new words (``""``: none)."""
-
-    id: str
-    description: str
-
-    def to_data(self) -> dict:
-        """The plain-data form of the event, as sent to clients."""
-        return {"type": "thing_described", "id": self.id, "description": self.description}
-
-
-@dataclass(frozen=True)
-class ObjectsChanged:
-    """Objects of one holder changed. ``changed`` are their new state (added or altered), ``removed`` their
-    ids, ``layer`` the key of the object stack the holder's objects lie in (the holder itself on a slide or a sheet,
-    the whole text in composes, D1754), and ``order`` that stack afterwards, front first (D1740), so a view needs no
-    query."""
-
-    holder: str
-    changed: tuple[VisualObject, ...]
-    removed: tuple[str, ...]
-    order: tuple[str, ...]
-    layer: str
-
-    def to_data(self) -> dict:
-        """The plain-data form of the event, the same for everyone it is sent to."""
-        return {
-            "type": "objects",
-            "holder": self.holder,
-            "changed": [obj.to_data() for obj in self.changed],
-            "removed": list(self.removed),
-            "order": list(self.order),
-            "layer": self.layer,
-        }
 
 
 # --------------------------------------------------------------------------- the model mixin
@@ -554,8 +262,6 @@ class ObjectModel[A: Anchor]:
         if isinstance(obj.anchor, GroupAnchor):
             return self.turn_member_command(object_id, turned)
         anchor = self.turned_anchor(obj, turned)
-        from .object_commands import RotateObject  # (the commands are built on this module)
-
         return RotateObject(object_id, turned, None if anchor == obj.anchor else anchor.to_data())
 
     def stiff_kind(self, object_id: str) -> str | None:
@@ -566,10 +272,6 @@ class ObjectModel[A: Anchor]:
             if kind in _NOT_TURNED:
                 return kind
         return None
-
-    def can_turn_object(self, object_id: str) -> bool:
-        """Does this object turn? A group only when every member, nested ones too, does (D1748)."""
-        return self.stiff_kind(object_id) is None
 
     # -- where an object is, in its holder's own units (the seam groups need) -------------
     def point_of(self, anchor: A) -> tuple[int, int]:
@@ -783,8 +485,6 @@ class ObjectModel[A: Anchor]:
     def rename_command(self, thing_id: str, name: str) -> Command:
         """The command that gives the thing this (checked) name. An app whose things are renamed another way (a named
         range, whose formulas are rewritten with it) overrides this for them."""
-        from .object_commands import RenameThing  # (the commands are built on this module)
-
         return RenameThing(thing_id, name)
 
     def name_is_fixed(self, thing_id: str) -> bool:
@@ -876,8 +576,6 @@ class ObjectModel[A: Anchor]:
     def restyle_users(self, old: str, new: str) -> list[Command]:
         """The commands that put every object that has the style ``old`` (for itself or for its words) under ``new``
         instead, in object order (asked by the deletion of a style, D226)."""
-        from .object_commands import SetObjectStyle, SetParagraphStyle  # (the commands are built on this module)
-
         commands: list[Command] = []
         for obj in self.objects.values():
             if obj.body.style == old:
@@ -1109,7 +807,7 @@ class ObjectModel[A: Anchor]:
         if out.x < 0 or out.y < 0 or out.x + out.w > group.body.w or out.y + out.h > group.body.h:
             raise ValueError("a member lies inside its group's frame")
         if 1 + self.depth_of(group.id) + self.nesting_of(obj.id) > MAX_GROUP_DEPTH:
-            raise Refusal("Groups go eight deep at most.")
+            raise Refusal("Groups go {limit} deep at most.", limit=MAX_GROUP_DEPTH)
         stiff = body.kind if body.kind in _NOT_TURNED else (self.stiff_kind(obj.id) if obj.id in self.objects else None)
         if stiff is not None and any(self.objects[g].body.rotation for g in self._groups_around(group.id)):
             raise Refusal(_TURNED_GROUP_REFUSES[stiff])
@@ -1242,38 +940,34 @@ class ObjectModel[A: Anchor]:
             raise ValueError("a group is taken away with its members")
         if self.is_group(obj.holder) and len(self._on[obj.holder]) <= 2:
             raise Refusal("A group keeps at least two objects; ungroup it first.")
-        _layer, place = self.stacks.take(object_id)
-        self._on[obj.holder].remove(object_id)
-        del self.objects[object_id]
-        if obj.body.kind == GROUP:
-            del self._on[object_id]
-            self.stacks.close(object_id)
+        place = self._forget(object_id)
         self.paragraph_order += 1
         return obj, place
 
     def delete_tree(self, object_id: str) -> tuple[VisualObject[A], int, tuple[VisualObject[A], ...]]:
         """Take an object away with everything in it: returns it, its place, and its members as ``walk`` gives them,
         which ``insert_tree`` puts back."""
-        holder = self.get_object(object_id).holder
-        if self.is_group(holder) and len(self._on[holder]) <= 2:
+        obj = self.get_object(object_id)
+        if self.is_group(obj.holder) and len(self._on[obj.holder]) <= 2:
             raise Refusal("A group keeps at least two objects; ungroup it first.")
         members = tuple(self.objects[member] for member in self.walk(object_id))
         for member in reversed(members):
-            _key, _place = self.stacks.take(member.id)
-            self._on[member.holder].remove(member.id)
-            del self.objects[member.id]
-            if member.body.kind == GROUP:
-                del self._on[member.id]
-                self.stacks.close(member.id)
-        obj = self.get_object(object_id)
-        _layer, place = self.stacks.take(object_id)
+            self._forget(member.id)
+        place = self._forget(object_id)
+        self.paragraph_order += 1
+        return obj, place, members
+
+    def _forget(self, object_id: str) -> int:
+        """Take an object out of its stack and its holder and forget it, a group with its own (empty) stack; returns the
+        place it had."""
+        obj = self.objects[object_id]
+        _key, place = self.stacks.take(object_id)
         self._on[obj.holder].remove(object_id)
         del self.objects[object_id]
         if obj.body.kind == GROUP:
             del self._on[object_id]
             self.stacks.close(object_id)
-        self.paragraph_order += 1
-        return obj, place, members
+        return place
 
     def insert_tree(self, obj: VisualObject[A], at: int | None, members: Sequence[VisualObject[A]]) -> None:
         """Put back an object with its members, as ``delete_tree`` gave them: each member behind those before it in
@@ -1331,21 +1025,17 @@ class ObjectModel[A: Anchor]:
         was = stack.index(object_id)
         if place == was:
             return None
-        from .object_commands import RestackObject  # (the commands are built on this module)
-
         return RestackObject(object_id, place, was, len(stack))
 
     def arrange_command(self, object_ids: Sequence[str], to: str) -> Command | None:
         """The command that brings these objects to the ``"front"`` of their stacks or sends them to the ``"back"``,
         in the order they lie in among themselves (D1745): one :class:`RestackObject` for one object, one ``Batch`` of
         them for several. ``None`` when they lie there already."""
-        if to not in ("front", "back"):
+        if to not in ARRANGE_TO:
             raise ValueError(f"an object goes to the front or back, not {to!r}")
         by_layer: dict[str, list[str]] = {}
         for object_id in dict.fromkeys(object_ids):
             by_layer.setdefault(self.key_of(self.get_object(object_id).holder), []).append(object_id)
-        from .object_commands import RestackObject  # (the commands are built on this module)
-
         steps: list[RestackObject] = []
         for layer, chosen in by_layer.items():
             stack = list(self.stacks.stack_of(layer))
@@ -1386,8 +1076,6 @@ class ObjectModel[A: Anchor]:
                 target[place] = free.pop(0)
         if target == stack:
             return None
-        from .object_commands import RestackObject  # (the commands are built on this module)
-
         movers = [object_id for place, object_id in enumerate(target) if stack[place] != object_id]
         steps: list[RestackObject] = []
 
@@ -1421,7 +1109,7 @@ class ObjectModel[A: Anchor]:
         if any(o.holder != holder for o in objects):
             raise Refusal("Only objects that lie in the same place can be grouped.")
         if 1 + self.depth_of(objects[0].id) + max(self.nesting_of(o.id) for o in objects) > MAX_GROUP_DEPTH:
-            raise Refusal("Groups go eight deep at most.")
+            raise Refusal("Groups go {limit} deep at most.", limit=MAX_GROUP_DEPTH)
         stack = list(self.stack_of(holder))
         objects.sort(key=lambda o: stack.index(o.id))
         corners = [self.corner_of(o) for o in objects]
@@ -1433,8 +1121,6 @@ class ObjectModel[A: Anchor]:
             (o.id, GroupAnchor(group_id, *into_group(x, y, box)).to_data(), o.body.rotation)
             for o, (x, y) in zip(objects, corners, strict=True)
         )
-        from .object_commands import GroupObjects  # (the commands are built on this module)
-
         return GroupObjects(
             body, self.anchor_like(objects[0], box.x, box.y).to_data(), stack.index(objects[0].id), members
         )
@@ -1471,42 +1157,54 @@ class ObjectModel[A: Anchor]:
             holders.add(group.holder)
         return frames
 
-    def _frames_command(self, object_id: str, frames: dict[str, Frame], *, resize: bool) -> Command:
-        """A move or a resize of ``object_id`` that carries the frames it changes besides its own (the ``refit``)."""
-        from .object_commands import MoveObject, ResizeObject  # (the commands are built on this module)
+    def _changes(self, frames: Mapping[str, Frame], but: str) -> tuple[FrameChange, ...]:
+        """``frames`` (each in its object's holder's plane) as the frames a command gives besides ``but``'s own."""
+        return tuple(
+            FrameChange(other, self._anchor_at(other, frame), frame.w, frame.h)
+            for other, frame in frames.items()
+            if other != but
+        )
 
-        def anchor_of(other: str, frame: Frame) -> dict:
-            return self.anchor_like(self.objects[other], frame.x, frame.y).to_data()
+    def _anchor_at(self, object_id: str, frame: Frame) -> dict:
+        return self.anchor_like(self.objects[object_id], frame.x, frame.y).to_data()
 
-        refit = tuple((other, anchor_of(other, f), f.w, f.h) for other, f in frames.items() if other != object_id)
+    def _move_command(self, object_id: str, frames: Mapping[str, Frame]) -> MoveObject:
+        """The move of ``object_id`` to its frame in ``frames``, with the others as its ``refit``."""
+        return MoveObject(
+            object_id, self._anchor_at(object_id, frames[object_id]), refit=self._changes(frames, object_id)
+        )
+
+    def _resize_command(self, object_id: str, frames: Mapping[str, Frame]) -> ResizeObject:
+        """The resize of ``object_id`` to its frame in ``frames``, with the others as its ``refit``."""
         own = frames[object_id]
-        if resize:
-            return ResizeObject(object_id, anchor_of(object_id, own), own.w, own.h, refit)
-        return MoveObject(object_id, anchor_of(object_id, own), refit=refit)
+        return ResizeObject(object_id, self._anchor_at(object_id, own), own.w, own.h, self._changes(frames, object_id))
 
     def turn_member_command(self, object_id: str, rotation: int) -> RotateObject:
         """The turn of a member of a group to ``rotation`` degrees relative to its group: the groups around it are
         refitted in the same step, so that its turned outline lies in them (D1746)."""
-        from .object_commands import RotateObject  # (the commands are built on this module)
-
         turned = rotation % 360
         frames = self._refit({object_id: self.frame_in_holder(object_id)}, {object_id: turned})
-        own = frames.pop(object_id)
-        anchor = self.anchor_like(self.objects[object_id], own.x, own.y).to_data()
-        refit = tuple(
-            (other, self.anchor_like(self.objects[other], f.x, f.y).to_data(), f.w, f.h) for other, f in frames.items()
+        return RotateObject(
+            object_id, turned, self._anchor_at(object_id, frames[object_id]), self._changes(frames, object_id)
         )
-        return RotateObject(object_id, turned, anchor, refit)
 
-    def member_command(self, object_id: str, x: int, y: int, w: int | None = None, h: int | None = None) -> Command:
-        """The move (or with ``w`` and ``h`` the resize) of a member of a group to ``(x, y)`` of its group's plane; the
-        groups around it are refitted in the same step (D1746)."""
+    def member_command(self, object_id: str, x: int, y: int) -> MoveObject:
+        """The move of a member of a group to ``(x, y)`` of its group's plane; the groups around it are refitted in the
+        same step (D1746)."""
+        body = self._member(object_id).body
+        return self._move_command(object_id, self._refit({object_id: Frame(x, y, body.w, body.h)}))
+
+    def member_resize_command(self, object_id: str, x: int, y: int, w: int, h: int) -> ResizeObject:
+        """The resize of a member of a group to ``w`` by ``h`` at ``(x, y)`` of its group's plane; the groups around it
+        are refitted in the same step (D1746)."""
+        self._member(object_id)
+        return self._resize_command(object_id, self._refit({object_id: Frame(x, y, w, h)}))
+
+    def _member(self, object_id: str) -> VisualObject[A]:
         obj = self.get_object(object_id)
         if not self.is_group(obj.holder):
             raise ValueError("only a member of a group is placed in its group's plane")
-        size = (obj.body.w, obj.body.h) if w is None or h is None else (w, h)
-        frames = self._refit({object_id: Frame(x, y, *size)})
-        return self._frames_command(object_id, frames, resize=w is not None)
+        return obj
 
     def members_command(self, places: Mapping[str, tuple[int, int]]) -> Command:
         """The move of several members of groups, each to ``(x, y)`` of its group's plane, as one step: the groups
@@ -1514,7 +1212,7 @@ class ObjectModel[A: Anchor]:
         if not places or any(not self.is_group(self.get_object(i).holder) for i in places):
             raise ValueError("only members of groups are placed in their groups' planes")
         moved = {i: Frame(x, y, self.objects[i].body.w, self.objects[i].body.h) for i, (x, y) in places.items()}
-        return self._frames_command(next(iter(places)), self._refit(moved), resize=False)
+        return self._move_command(next(iter(places)), self._refit(moved))
 
     def scale_command(self, group_id: str, x: int, y: int, w: int, h: int) -> Command:
         """The resize of a group to ``w`` by ``h`` at ``(x, y)`` of its holder's plane: the frames and places of its
@@ -1527,13 +1225,11 @@ class ObjectModel[A: Anchor]:
         frames: dict[str, Frame] = {group_id: Frame(x, y, w, h)}
         for member in self.walk(group_id):
             frames[member] = scaled(self.frame_in_holder(member), sx, sy)
-        return self._frames_command(group_id, self._refit(frames), resize=True)
+        return self._resize_command(group_id, self._refit(frames))
 
     def remove_command(self, object_id: str) -> Command:
         """The command that takes an object away: a group with its members; a member with the refit of its group, and
         when that would leave the group one object, the group goes too (D1746)."""
-        from .object_commands import RemoveObject, ResizeObject  # (the commands are built on this module)
-
         obj = self.get_object(object_id)
         holder = obj.holder
         if not self.is_group(holder):
@@ -1542,9 +1238,7 @@ class ObjectModel[A: Anchor]:
         if len(others) == 1:
             return Batch((self.ungroup_command(holder), RemoveObject(object_id)), "Remove object")
         frames = self._fitted(holder, {m: self.frame_in_holder(m) for m in others})
-        refit = self._frames_command(holder, frames, resize=True)
-        assert isinstance(refit, ResizeObject)
-        return Batch((RemoveObject(object_id), refit), "Remove object")
+        return Batch((RemoveObject(object_id), self._resize_command(holder, frames)), "Remove object")
 
     def _fitted(
         self, group_id: str, members: Mapping[str, Frame], turns: Mapping[str, int] | None = None
@@ -1573,14 +1267,7 @@ class ObjectModel[A: Anchor]:
     ) -> ChangeGroup:
         """The command that puts an object at ``holder_anchor`` (an anchor of its new holder), turned ``rotation``, at
         place ``at`` of that holder's stack, with ``frames`` for the groups around (and their members)."""
-        from .object_commands import ChangeGroup  # (the commands are built on this module)
-
-        refit = tuple(
-            (other, self.anchor_like(self.objects[other], f.x, f.y).to_data(), f.w, f.h)
-            for other, f in frames.items()
-            if other != object_id
-        )
-        return ChangeGroup(object_id, holder_anchor.to_data(), rotation, at, refit)
+        return ChangeGroup(object_id, holder_anchor.to_data(), rotation, at, self._changes(frames, object_id))
 
     def join_command(self, object_id: str, group_id: str) -> ChangeGroup:
         """An object of a group's holder goes into the group as its last member, where it lies on the page; the group
@@ -1600,8 +1287,6 @@ class ObjectModel[A: Anchor]:
     def take_out_command(self, object_id: str) -> Command:
         """A member leaves its group and lies right behind it in the group's holder, where it lies on the page; the
         group fits the rest, and a group left with one object goes (D1750, "Take out of Group 1")."""
-        from .object_commands import RestackObject  # (the commands are built on this module)
-
         obj = self.get_object(object_id)
         group_id = obj.holder
         if not self.is_group(group_id):
@@ -1610,8 +1295,8 @@ class ObjectModel[A: Anchor]:
         others = [m for m in self.stacks.stack_of(group_id) if m != object_id]
         if len(others) == 1:
             ungroup = self.ungroup_command(group_id)
-            stays = next(p for m, _a, _r, p in ungroup.members if m == others[0])
-            was = next(p for m, _a, _r, p in ungroup.members if m == object_id)
+            stays = next(m.place for m in ungroup.members if m.id == others[0])
+            was = next(m.place for m in ungroup.members if m.id == object_id)
             size = len(self.stacks.stack_of(self.key_of(group.holder))) + 1
             # right behind the one that stays: its place once this one is taken out of the stack, and put in again
             behind = RestackObject(object_id, stays, was, size) if was < stays else None
@@ -1643,8 +1328,6 @@ class ObjectModel[A: Anchor]:
     def _group_inside(self, dragged: str, target: str, group_id: str, name: str) -> Command:
         """``dragged`` joins the group of the member ``target``, and the two make a group ``group_id`` inside it, where
         ``target`` lay: one step."""
-        from .object_commands import GroupObjects  # (the commands are built on this module)
-
         holder = self.objects[target].holder
         join = self.join_command(dragged, holder)
         after = {other: Frame(a["x"], a["y"], w, h) for other, a, w, h in join.refit if other in self.walk(holder)}
@@ -1662,8 +1345,8 @@ class ObjectModel[A: Anchor]:
         return body.w, body.h
 
     def change_group(
-        self, object_id: str, anchor: dict, rotation: int, at: int, refit: Sequence[tuple[str, dict, int, int]]
-    ) -> tuple[dict, int, int, tuple[tuple[str, dict, int, int], ...]]:
+        self, object_id: str, anchor: dict, rotation: int, at: int, refit: Sequence[FrameChange]
+    ) -> tuple[dict, int, int, tuple[FrameChange, ...]]:
         """Put an object, with whatever it holds, into another holder: ``anchor`` there, turned ``rotation``, at place
         ``at`` of that holder's stack, and give the groups around the frames ``refit``. Returns its anchor, angle and
         place as they were and the frames ``refit`` replaced, for the inverse. All or nothing."""
@@ -1701,14 +1384,12 @@ class ObjectModel[A: Anchor]:
         self.paragraph_order += 1
         return (*was, old)
 
-    def reframe(
-        self, frames: Sequence[tuple[str, dict, int, int]], turn: tuple[str, int] | None = None
-    ) -> tuple[tuple[str, dict, int, int], ...]:
+    def reframe(self, frames: Sequence[FrameChange], turn: tuple[str, int] | None = None) -> tuple[FrameChange, ...]:
         """Give these objects new frames all at once (id, anchor, width, height), each in its own holder, and ``turn``
         one of them to an angle, and check them together; returns the frames they had, for the inverse. All or
         nothing."""
         old = tuple(
-            (
+            FrameChange(
                 object_id,
                 self.objects[object_id].anchor.to_data(),
                 self.objects[object_id].body.w,
@@ -1751,14 +1432,12 @@ class ObjectModel[A: Anchor]:
             anchor: Any = member.anchor
             within = Frame(anchor.x, anchor.y, member.body.w, member.body.h)
             x, y, rotation = out_of_group(within, member.body.rotation, frame, group.body.rotation)
-            members.append((member_id, self.anchor_like(group, x, y).to_data(), rotation, place + i))
-        from .object_commands import UngroupObject  # (the commands are built on this module)
-
+            members.append(MemberPlace(member_id, self.anchor_like(group, x, y).to_data(), rotation, place + i))
         return UngroupObject(group_id, tuple(members))
 
     def form_group(
         self, group: VisualObject[A], at: int, members: Sequence[tuple[str, dict, int]]
-    ) -> tuple[tuple[str, dict, int, int], ...]:
+    ) -> tuple[MemberPlace, ...]:
         """Make ``group`` at place ``at`` of its holder's stack and put ``members`` (id, anchor in the group, angle)
         into it in this order; returns where each member was (id, anchor, angle, place), front first, for the
         inverse."""
@@ -1769,7 +1448,9 @@ class ObjectModel[A: Anchor]:
             if member.holder != group.holder:
                 raise ValueError("a group is made of objects of its own holder")
             before.append(
-                (member_id, member.anchor.to_data(), member.body.rotation, self.stacks.place_of(member_id)[1])
+                MemberPlace(
+                    member_id, member.anchor.to_data(), member.body.rotation, self.stacks.place_of(member_id)[1]
+                )
             )
         for member_id, *_ in members:
             self.stacks.take(member_id)
@@ -1787,10 +1468,10 @@ class ObjectModel[A: Anchor]:
         except BaseException:
             self._put_back(group.id, key, group.holder, before)
             raise
-        return tuple(sorted(before, key=lambda b: b[3]))
+        return tuple(sorted(before, key=lambda b: b.place))
 
     def dissolve_group(
-        self, group_id: str, members: Sequence[tuple[str, dict, int, int]]
+        self, group_id: str, members: Sequence[MemberPlace]
     ) -> tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]:
         """Let a group go and put its members (id, anchor in the holder, angle, place) back in the group's holder;
         returns the group, its place and its members as they were in it (id, anchor, angle), front first."""
@@ -1809,17 +1490,12 @@ class ObjectModel[A: Anchor]:
         for member_id, *_ in inside:
             self.stacks.take(member_id)
             self._on[group_id].remove(member_id)
-        self.stacks.take(group_id)
-        self._on[group.holder].remove(group_id)
-        del self.objects[group_id], self._on[group_id]
-        self.stacks.close(group_id)
+        self._forget(group_id)
         self._put_back(None, key, group.holder, members)
         self.paragraph_order += 1
         return group, place, inside
 
-    def _put_back(
-        self, group_id: str | None, key: str, holder: str, members: Sequence[tuple[str, dict, int, int]]
-    ) -> None:
+    def _put_back(self, group_id: str | None, key: str, holder: str, members: Sequence[MemberPlace]) -> None:
         """Put members into ``holder``'s stack ``key`` at their places, with their anchors and angles (checked by the
         caller); first undo a half-made group ``group_id``."""
         if group_id is not None:
@@ -1827,13 +1503,10 @@ class ObjectModel[A: Anchor]:
                 self.stacks.take(member_id)
                 self._on[group_id].remove(member_id)
             if group_id in self.objects:
-                self.stacks.take(group_id)
-                self._on[holder].remove(group_id)
-                del self.objects[group_id], self._on[group_id]
-                self.stacks.close(group_id)
+                self._forget(group_id)
         moved = [
             (replace(self.objects[member_id], anchor=self.read_anchor(anchor)).with_body(rotation=rotation), place)
-            for member_id, anchor, rotation, place in sorted(members, key=lambda m: m[3])
+            for member_id, anchor, rotation, place in sorted(members, key=lambda m: m.place)
         ]
         for obj, place in moved:
             self.stacks.put(obj.id, key, place)
@@ -1843,9 +1516,9 @@ class ObjectModel[A: Anchor]:
     def restack_object(self, object_id: str, place: int, under: str = "") -> tuple[int, str]:
         """Put an object at ``place`` of its stack (0 is the front), or right behind ``under`` while that lies in the
         same stack: an undo puts an object back behind the one it lay behind, whatever colleagues added or removed
-        meanwhile (CODE-152); with ``under`` gone, at ``place`` as far as the stack reaches. Returns the place it had and
-        what lay right in front of it there (``""`` for the front), which the inverse gives back. What is read follows
-        the stack (D1740), so the reading order changes with it."""
+        meanwhile (CODE-152); with ``under`` gone, at ``place`` as far as the stack reaches. Returns the place it had
+        and what lay right in front of it there (``""`` for the front), which the inverse gives back. What is read
+        follows the stack (D1740), so the reading order changes with it."""
         key = self.key_of(self.get_object(object_id).holder)
         stack = self.stacks.stack_of(key)
         was = stack.index(object_id)
@@ -1942,21 +1615,3 @@ class ObjectModel[A: Anchor]:
 # --------------------------------------------------------------------------- redaction
 # FILLER, what a redacted character becomes (D720: one block per character, so that every later place in the text
 # holds), is defined with the tables, which are blanked the same way, and read from here as it always was.
-
-
-def blank_body(body: ObjectBody, *, keep_length: bool = False) -> ObjectBody:
-    """An object's body with everything a person wrote gone (D720): its words, its description and the words of its
-    import record. A paragraph that exists keeps existing, or the body would no longer be a valid object of its kind;
-    with ``keep_length`` its words become as many :data:`FILLER` characters (what blanking an import needs, since
-    later steps may edit them by place), otherwise it is emptied (what a redacted step that made the object needs)."""
-    paragraph = body.paragraph
-    if paragraph is not None:
-        # a reference stays a reference (an id, not words) when the length is kept; emptied words take theirs along
-        filler = "".join(c if c == FIELD_CHAR else FILLER for c in paragraph.text)
-        paragraph = (
-            paragraph.with_text(filler, paragraph.runs)
-            if keep_length
-            else replace(paragraph.with_text("", ()), fields=())
-        )
-    imported = None if body.imported is None else body.imported.blanked()
-    return replace(body, paragraph=paragraph, description="", imported=imported)

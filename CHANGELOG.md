@@ -10,8 +10,16 @@ While the major version is 0, a minor version may break the API; every break is 
 - **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
   had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
   that one, whatever colleagues added or removed meanwhile (CODE-152).
-- **Breaking** — `ObjectModel.can_turn(body)` is `can_turn_object(object_id)`: whether a group turns depends on what it
-  holds (D1748).
+- **Breaking** — `ObjectModel.can_turn(body)` is gone: whether an object turns depends on what it holds (a group,
+  D1748), which `stiff_kind(object_id)` says (`None`: it turns).
+- **Breaking** — the parts of the object layer (`ObjectBody`, `VisualObject`, `ObjectSet`, the anchor protocols, the
+  events `ObjectsChanged`, `ThingRenamed`, `ThingDescribed`, the limits and `blank_body`) are in the new module
+  `claudia_core.object_parts`, which the model (`claudia_core.objects`) and the commands (`claudia_core.object_commands`)
+  are both built on, so that the two no longer import each other. What `claudia_core` exports is the same; an import
+  from `claudia_core.objects` of one of these moves to `claudia_core.object_parts`.
+- **Breaking** — `ObjectModel.member_command(object_id, x, y)` moves a member; `member_resize_command(object_id, x, y,
+  w, h)` resizes one (it was `member_command` with `w` and `h`). A command's `refit` holds `FrameChange`s and
+  `UngroupObject.members` `MemberPlace`s: named tuples, the same plain data as before.
 - **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
   objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
   `ObjectsChanged.order` is the stack of the event's new `layer`, front first. `painting_order(holder)` and
@@ -33,11 +41,12 @@ While the major version is 0, a minor version may break the API; every break is 
 ### Added
 - `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
   them (D1746, CODE-153).
+- `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).
 - Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
   (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on
   `ObjectModel` `group_command`, `ungroup_command`, `form_group`, `dissolve_group`, `delete_tree`, `insert_tree`,
-  `walk`, `all_on`, `drawn_on`, `outermost`, `depth_of`, `nesting_of`, `key_of`, `is_group`, `stiff_kind`,
-  `can_turn_object`, and the seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
+  `walk`, `all_on`, `drawn_on`, `outermost`, `depth_of`, `nesting_of`, `key_of`, `is_group`, `stiff_kind`, and the
+  seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
   `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
   the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
 - `RenameThing.was` (E10.35, D1752): the name a thing had, written only when known, so that the history says

@@ -23,8 +23,11 @@ __all__ = [
     "GroupAnchor",
     "box_around",
     "into_group",
+    "into_turned_group",
     "out_of_group",
     "outline_box",
+    "refitted",
+    "scaled",
 ]
 
 #: The kind of an object group.
@@ -92,16 +95,19 @@ def into_group(x: int, y: int, box: Frame) -> tuple[int, int]:
     return x - box.x, y - box.y
 
 
+def _turned(dx: float, dy: float, degrees: int) -> tuple[float, float]:
+    """The offset ``(dx, dy)`` from a centre, turned ``degrees`` clockwise about it (y grows downwards)."""
+    radians = math.radians(degrees)
+    return dx * math.cos(radians) - dy * math.sin(radians), dx * math.sin(radians) + dy * math.cos(radians)
+
+
 def out_of_group(member: Frame, rotation: int, group: Frame, turn: int) -> tuple[int, int, int]:
     """Where a member with the frame ``member`` (in its group) and its own ``rotation`` lies in the group's holder, when
     the group's frame there is ``group``, turned ``turn`` degrees: the top-left corner of its unturned frame and its
     angle. Its centre turns about the group's centre; the place is rounded to whole units (an ungrouped member of a
     turned group can move by half a unit at most)."""
-    dx = member.x + member.w / 2 - group.w / 2
-    dy = member.y + member.h / 2 - group.h / 2
-    radians = math.radians(turn)
-    cx = group.x + group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
-    cy = group.y + group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
+    dx, dy = _turned(member.x + member.w / 2 - group.w / 2, member.y + member.h / 2 - group.h / 2, turn)
+    cx, cy = group.x + group.w / 2 + dx, group.y + group.h / 2 + dy
     return round(cx - member.w / 2), round(cy - member.h / 2), (rotation + turn) % 360
 
 
@@ -109,11 +115,8 @@ def into_turned_group(own: Frame, rotation: int, group: Frame, turn: int) -> tup
     """Where an object with the frame ``own`` and the angle ``rotation`` in the holder lies in a group whose frame there
     is ``group``, turned ``turn`` degrees: its corner in the group's upright frame and its angle relative to the
     group's, so that it stays where it lies on the page (the inverse of :func:`out_of_group`, rounded the same way)."""
-    dx = own.x + own.w / 2 - (group.x + group.w / 2)
-    dy = own.y + own.h / 2 - (group.y + group.h / 2)
-    radians = math.radians(-turn)
-    cx = group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
-    cy = group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
+    dx, dy = _turned(own.x + own.w / 2 - (group.x + group.w / 2), own.y + own.h / 2 - (group.y + group.h / 2), -turn)
+    cx, cy = group.w / 2 + dx, group.h / 2 + dy
     return round(cx - own.w / 2), round(cy - own.h / 2), (rotation - turn) % 360
 
 
@@ -124,11 +127,8 @@ def refitted(group: Frame, rotation: int, box: Frame) -> Frame:
     never against each other)."""
     if not rotation:
         return Frame(group.x + box.x, group.y + box.y, box.w, box.h)
-    dx = box.x + box.w / 2 - group.w / 2
-    dy = box.y + box.h / 2 - group.h / 2
-    radians = math.radians(rotation)
-    cx = group.x + group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
-    cy = group.y + group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
+    dx, dy = _turned(box.x + box.w / 2 - group.w / 2, box.y + box.h / 2 - group.h / 2, rotation)
+    cx, cy = group.x + group.w / 2 + dx, group.y + group.h / 2 + dy
     return Frame(round(cx - box.w / 2), round(cy - box.h / 2), box.w, box.h)
 
 

@@ -133,7 +133,7 @@ def test_a_group_with_a_table_does_not_turn(doc):
     put(doc, text_box("a", x=0, y=0, w=100, h=100))
     _table(doc)
     group(doc, "a", "t")
-    assert not doc.model.can_turn_object("g1")
+    assert doc.model.stiff_kind("g1") == "table"
     with pytest.raises(Refusal, match="A group with a table does not turn"):
         doc.model.turn_command("g1", 30)
 

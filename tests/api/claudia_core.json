@@ -3,6 +3,9 @@
  "ALLOWED_CSS": {
   "value": "<frozenset>"
  },
+ "ARRANGE_TO": {
+  "value": "('front', 'back')"
+ },
  "ASPECT_TOLERANCE": {
   "value": "1"
  },
@@ -157,7 +160,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[FrameChange, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeGroup'",
@@ -935,6 +938,14 @@
    "summary"
   ]
  },
+ "FrameChange": {
+  "class": [
+   "tuple"
+  ],
+  "init": "(id: str, anchor: dict, w: int, h: int)",
+  "methods": {},
+  "properties": []
+ },
  "FunctionInfo": {
   "class": [
    "object"
@@ -1396,6 +1407,14 @@
   },
   "properties": []
  },
+ "MemberPlace": {
+  "class": [
+   "tuple"
+  ],
+  "init": "(id: str, anchor: dict, rotation: int, place: int)",
+  "methods": {},
+  "properties": []
+ },
  "MemoryStore": {
   "class": [
    "object"
@@ -1434,7 +1453,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[FrameChange, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
@@ -1494,9 +1513,8 @@
    "assets_to_data": "(self) -> 'dict[str, list[dict]]'",
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",
-   "can_turn_object": "(self, object_id: 'str') -> 'bool'",
    "carry_object": "(self, obj: 'VisualObject[A]') -> 'None'",
-   "change_group": "(self, object_id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'Sequence[tuple[str, dict, int, int]]') -> 'tuple[dict, int, int, tuple[tuple[str, dict, int, int], ...]]'",
+   "change_group": "(self, object_id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'Sequence[FrameChange]') -> 'tuple[dict, int, int, tuple[FrameChange, ...]]'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartDefinition'",
    "check_anchor": "(self, anchor: 'A', body: 'ObjectBody') -> 'None'",
    "check_entry_edit": "(self, paragraph_id: 'str') -> 'None'",
@@ -1509,11 +1527,11 @@
    "delete_object": "(self, object_id: 'str') -> 'tuple[VisualObject[A], int]'",
    "delete_tree": "(self, object_id: 'str') -> 'tuple[VisualObject[A], int, tuple[VisualObject[A], ...]]'",
    "depth_of": "(self, object_id: 'str') -> 'int'",
-   "dissolve_group": "(self, group_id: 'str', members: 'Sequence[tuple[str, dict, int, int]]') -> 'tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]'",
+   "dissolve_group": "(self, group_id: 'str', members: 'Sequence[MemberPlace]') -> 'tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]'",
    "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "drop_command": "(self, dragged: 'str', target: 'str', group_id: 'str', name: 'str' = '') -> 'tuple[Command, str | None]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
-   "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[tuple[str, dict, int, int], ...]'",
+   "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[MemberPlace, ...]'",
    "frame_in_holder": "(self, object_id: 'str') -> 'Frame'",
    "get_object": "(self, object_id: 'str') -> 'VisualObject[A]'",
    "group_command": "(self, object_ids: 'Sequence[str]', group_id: 'str', name: 'str' = '') -> 'GroupObjects'",
@@ -1532,7 +1550,8 @@
    "layer_painting_order": "(self, layer: 'str') -> 'list[VisualObject[A]]'",
    "least_new_size": "(self) -> 'int'",
    "may_change_holder": "(self, obj: 'VisualObject[A]', new: 'A') -> 'bool'",
-   "member_command": "(self, object_id: 'str', x: 'int', y: 'int', w: 'int | None' = None, h: 'int | None' = None) -> 'Command'",
+   "member_command": "(self, object_id: 'str', x: 'int', y: 'int') -> 'MoveObject'",
+   "member_resize_command": "(self, object_id: 'str', x: 'int', y: 'int', w: 'int', h: 'int') -> 'ResizeObject'",
    "members_command": "(self, places: 'Mapping[str, tuple[int, int]]') -> 'Command'",
    "name_holder": "(self, thing_id: 'str', name: 'str', ignoring: 'tuple[str, ...]' = ()) -> 'tuple[str, str] | None'",
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",
@@ -1558,7 +1577,7 @@
    "put_object_generated": "(self, object_id: 'str', generated: 'Generated | None') -> 'ObjectsChanged'",
    "put_object_item": "(self, object_id: 'str', item: 'ListItem | None') -> 'ObjectsChanged'",
    "read_anchor": "(self, data: 'dict') -> 'Any'",
-   "reframe": "(self, frames: 'Sequence[tuple[str, dict, int, int]]', turn: 'tuple[str, int] | None' = None) -> 'tuple[tuple[str, dict, int, int], ...]'",
+   "reframe": "(self, frames: 'Sequence[FrameChange]', turn: 'tuple[str, int] | None' = None) -> 'tuple[FrameChange, ...]'",
    "rehang_object": "(self, obj: 'VisualObject[A]', at: 'int | None' = None) -> 'int'",
    "remove_command": "(self, object_id: 'str') -> 'Command'",
    "remove_object_text": "(self, object_id: 'str', start: 'int', end: 'int') -> 'tuple[str, list[Run], tuple[Field, ...], ObjectsChanged]'",
@@ -2098,7 +2117,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[FrameChange, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
@@ -2188,7 +2207,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
+  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[FrameChange, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
@@ -3063,7 +3082,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', members: 'tuple[tuple[str, dict, int, int], ...]') -> None",
+  "init": "(id: 'str', members: 'tuple[MemberPlace, ...]') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'UngroupObject'",

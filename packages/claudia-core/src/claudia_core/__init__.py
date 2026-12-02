@@ -219,19 +219,18 @@ from .object_commands import (
     UngroupObject,
 )
 from .object_groups import GROUP, MAX_GROUP_DEPTH, GroupAnchor
-from .object_stacks import ObjectStacks
-from .object_texts import ObjectText, edit_object_text, object_texts
-from .objects import (
+from .object_parts import (
+    ARRANGE_TO,
     ASPECT_TOLERANCE,
-    FILLER,
     MAX_OBJECTS_PER_HOLDER,
     MAX_SELECTION,
     MIN_OBJECT_SIZE,
     OBJECT_KINDS,
     Anchor,
     ChartDefinition,
+    FrameChange,
+    MemberPlace,
     ObjectBody,
-    ObjectModel,
     ObjectsChanged,
     ObjectSet,
     ThingDescribed,
@@ -239,6 +238,9 @@ from .objects import (
     VisualObject,
     paragraph_for,
 )
+from .object_stacks import ObjectStacks
+from .object_texts import ObjectText, edit_object_text, object_texts
+from .objects import ObjectModel
 from .page import PAPERS, PageSetup, PageSetupError
 from .palette import (
     BUILTIN_ROLES,
@@ -342,6 +344,7 @@ from .table_commands import (
     entry_paragraph,
 )
 from .tables import (
+    FILLER,
     MAX_COLUMNS,
     MAX_ROWS,
     MAX_WIDTH,
@@ -549,6 +552,9 @@ __all__ = [
     "MAX_ROLES",
     "MAX_CONTAINER_SOURCE",
     "MAX_SELECTION",
+    "ARRANGE_TO",
+    "FrameChange",
+    "MemberPlace",
     "MAX_THING_NAME",
     "MemoryStore",
     "MIN_OBJECT_SIZE",

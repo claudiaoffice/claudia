@@ -7,7 +7,7 @@ whose model they act on; D1753 moved them here).
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from .asset_store import KIND_BY_OBJECT
 from .assets import MAX_ALT_CHARS
@@ -16,20 +16,23 @@ from .errors import Refusal
 from .fields import plain
 from .names import clean_name
 from .object_groups import GROUP
-from .objects import (
+from .object_parts import (
+    FrameChange,
+    HoldsObjects,
+    MemberPlace,
     ObjectBody,
-    ObjectModel,
     ObjectSet,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
-    _quote,
     blank_body,
+    quoted,
 )
 from .paragraphs import Paragraph
 
 if TYPE_CHECKING:
     from .context import Context
+    from .objects import ObjectModel
     from .region import Region
 
 
@@ -37,9 +40,9 @@ if TYPE_CHECKING:
 def object_model_of(ctx: Context) -> ObjectModel:
     """The object model of the document a command runs on; ``TypeError`` for a model without objects."""
     model = ctx.model
-    if not isinstance(model, ObjectModel):
+    if not isinstance(model, HoldsObjects):
         raise TypeError(f"The {model.app} model holds no objects, so it cannot use the object commands")
-    return model
+    return cast("ObjectModel", model)
 
 
 def _anchor_of(ctx: Context, data: dict):
@@ -75,15 +78,15 @@ def _body_of(data: dict) -> dict:
     return {name: value for name, value in data.items() if name != "anchor"}
 
 
-def _refit_data(refit: tuple[tuple[str, dict, int, int], ...]) -> list:
+def _refit_data(refit: tuple[FrameChange, ...]) -> list:
     return [[object_id, dict(anchor), w, h] for object_id, anchor, w, h in refit]
 
 
-def _refit_from(data: Any) -> tuple[tuple[str, dict, int, int], ...]:
-    return tuple((item[0], dict(item[1]), item[2], item[3]) for item in data)
+def _refit_from(data: Any) -> tuple[FrameChange, ...]:
+    return tuple(FrameChange(item[0], dict(item[1]), item[2], item[3]) for item in data)
 
 
-def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[tuple[str, dict, int, int], ...]) -> None:
+def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[FrameChange, ...]) -> None:
     """Tell views of every object whose frame changed, holder by holder."""
     by_holder: dict[str, list] = {}
     for object_id, *_ in frames:
@@ -144,12 +147,12 @@ class AddObject(Command):
     def summary(self) -> str:
         if self.body.kind == "text":
             words = self.body.paragraph.text if self.body.paragraph else ""
-            return f"Added a text box: {_quote(words)}" if words.strip() else "Added a text box"
+            return f"Added a text box: {quoted(words)}" if words.strip() else "Added a text box"
         if self.body.kind == "image":
             if self.body.decorative:
                 return "Added a decorative image"
             alt = self.body.description
-            return f"Added an image: {_quote(alt)}" if alt.strip() else "Added an image"
+            return f"Added an image: {quoted(alt)}" if alt.strip() else "Added an image"
         if self.body.kind == "chart":
             return "Added a chart"
         if self.body.kind == "container":
@@ -240,7 +243,7 @@ class RemoveObject(Command):
         return paragraph_id == self.id  # an object's words are the paragraph with its id
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Never destroy what a colleague has done to the object since (this is the undo of adding it)."""
@@ -269,7 +272,7 @@ class MoveObject(Command):
     at: int | None = None
     #: The frames the move changes besides the object's own (id, anchor, width, height): a member's move refits the
     #: groups around it, and its fellow members move with their group's corner (D1746). Written only when set.
-    refit: tuple[tuple[str, dict, int, int], ...] = ()
+    refit: tuple[FrameChange, ...] = ()
 
     @property
     def label(self) -> str:
@@ -283,9 +286,9 @@ class MoveObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            before = model.reframe(((self.id, self.anchor, old.body.w, old.body.h), *self.refit))
+            before = model.reframe((FrameChange(self.id, self.anchor, old.body.w, old.body.h), *self.refit))
             _emit_frames(ctx, model, before)
-            return MoveObject(self.id, before[0][1], refit=before[1:])
+            return MoveObject(self.id, before[0].anchor, refit=before[1:])
         new = replace(old, anchor=_anchor_of(ctx, self.anchor))
         if new.holder == old.holder:
             model.replace_object(new)
@@ -309,15 +312,16 @@ class MoveObject(Command):
         return cls(data["id"], dict(data["anchor"]), data.get("at"), _refit_from(data.get("refit", ())))
 
     def regions(self, model: object) -> tuple[Region, ...]:
-        if not isinstance(model, ObjectModel):
+        if not isinstance(model, HoldsObjects):
             return ()
-        own = tuple(model.selection_of(self.id))
-        if self.id not in model.objects:
+        objects = cast("ObjectModel", model)
+        own = tuple(objects.selection_of(self.id))
+        if self.id not in objects.objects:
             return own
-        anchor = model.read_anchor(dict(self.anchor))
-        if anchor.holder == model.get_object(self.id).holder:
+        anchor = objects.read_anchor(dict(self.anchor))
+        if anchor.holder == objects.get_object(self.id).holder:
             return own
-        return own + tuple(model.place_regions(anchor))  # into a paragraph a colleague holds: refused (D1351)
+        return own + tuple(objects.place_regions(anchor))  # into a paragraph a colleague holds: refused (D1351)
 
     def shifted_by(self, other: Command) -> Command | None:
         return None if _changes_frame(other, self.id) else self
@@ -338,7 +342,7 @@ class ResizeObject(Command):
     h: int
     #: The frames the resize changes besides the object's own (id, anchor, width, height): the members of a group that
     #: is scaled, or the groups around a member, refitted (D1746). Written only when set.
-    refit: tuple[tuple[str, dict, int, int], ...] = ()
+    refit: tuple[FrameChange, ...] = ()
 
     @property
     def label(self) -> str:
@@ -352,7 +356,7 @@ class ResizeObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            before = model.reframe(((self.id, self.anchor, self.w, self.h), *self.refit))
+            before = model.reframe((FrameChange(self.id, self.anchor, self.w, self.h), *self.refit))
             _emit_frames(ctx, model, before)
             _id, anchor, w, h = before[0]
             return ResizeObject(self.id, anchor, w, h, before[1:])
@@ -372,7 +376,7 @@ class ResizeObject(Command):
         return cls(data["id"], dict(data["anchor"]), data["w"], data["h"], _refit_from(data.get("refit", ())))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         return None if _changes_frame(other, self.id) else self
@@ -427,7 +431,7 @@ class RestackObject(Command):
         return cls(data["id"], data["place"], data["was"], data["of"], data.get("under", ""))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Undoing a move in the stack is refused once somebody took the object away or made it again; anything else
@@ -481,7 +485,7 @@ class GroupObjects(Command):
         return cls(ObjectBody.from_data(data["body"]), dict(data["anchor"]), data["at"], members)
 
     def regions(self, model: object) -> tuple[Region, ...]:
-        if not isinstance(model, ObjectModel):
+        if not isinstance(model, HoldsObjects):
             return ()
         return tuple(r for member_id, *_ in self.members for r in model.selection_of(member_id))
 
@@ -501,7 +505,7 @@ class UngroupObject(Command):
 
     kind: ClassVar[str] = "core.UngroupObject"
     id: str
-    members: tuple[tuple[str, dict, int, int], ...]
+    members: tuple[MemberPlace, ...]
 
     @property
     def label(self) -> str:
@@ -531,10 +535,10 @@ class UngroupObject(Command):
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> UngroupObject:
-        return cls(data["id"], tuple((m[0], dict(m[1]), m[2], m[3]) for m in data["members"]))
+        return cls(data["id"], tuple(MemberPlace(m[0], dict(m[1]), m[2], m[3]) for m in data["members"]))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Ungrouping again is refused once somebody changed the group or one of its members."""
@@ -559,7 +563,7 @@ class ChangeGroup(Command):
     anchor: dict
     rotation: int
     at: int
-    refit: tuple[tuple[str, dict, int, int], ...] = ()
+    refit: tuple[FrameChange, ...] = ()
 
     @property
     def label(self) -> str:
@@ -596,7 +600,7 @@ class ChangeGroup(Command):
 
     def regions(self, model: object) -> tuple[Region, ...]:
         """The object and the groups around it, old and new: what the move changes."""
-        if not isinstance(model, ObjectModel):
+        if not isinstance(model, HoldsObjects):
             return ()
         changed = (self.id, *(other for other, *_ in self.refit))
         return tuple(dict.fromkeys(r for object_id in changed for r in model.selection_of(object_id)))
@@ -623,7 +627,7 @@ class RotateObject(Command):
     rotation: int
     anchor: dict | None = None
     #: A member's turn refits the groups around it (id, anchor, width, height), D1746. Written only when set.
-    refit: tuple[tuple[str, dict, int, int], ...] = ()
+    refit: tuple[FrameChange, ...] = ()
 
     @property
     def label(self) -> str:
@@ -637,7 +641,7 @@ class RotateObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            own = (self.id, self.anchor or old.anchor.to_data(), old.body.w, old.body.h)
+            own = FrameChange(self.id, self.anchor or old.anchor.to_data(), old.body.w, old.body.h)
             before = model.reframe((own, *self.refit), (self.id, self.rotation))
             _emit_frames(ctx, model, before)
             return RotateObject(self.id, old.body.rotation, before[0][1], before[1:])
@@ -663,7 +667,7 @@ class RotateObject(Command):
         return cls(data["id"], data["rotation"], None if anchor is None else dict(anchor), refit)
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         return None if _changes_frame(other, self.id) else self
@@ -691,7 +695,7 @@ class SetText(Command):
 
     @property
     def summary(self) -> str:
-        return f"Wrote {_quote(self.text)}" if self.text.strip() else "Cleared an object's text"
+        return f"Wrote {quoted(self.text)}" if self.text.strip() else "Cleared an object's text"
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
@@ -716,7 +720,7 @@ class SetText(Command):
         return cls(data["id"], data["text"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Moving or resizing the box does not matter to its words; another text or a removal does."""
@@ -750,7 +754,7 @@ class SetParagraph(Command):
     @property
     def summary(self) -> str:
         words = self.paragraph.text
-        return f"Wrote {_quote(words)}" if words.strip() else "Cleared an object's text"
+        return f"Wrote {quoted(words)}" if words.strip() else "Cleared an object's text"
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
@@ -770,7 +774,7 @@ class SetParagraph(Command):
         return cls(data["id"], Paragraph.from_data(data["paragraph"]))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         kinds = SetText | SetParagraph | RemoveObject | AddObject
@@ -823,7 +827,7 @@ class SetObjectStyle(Command):
         return cls(data["id"], data["style"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         kinds = SetObjectStyle | RemoveObject | AddObject
@@ -872,7 +876,7 @@ class SetParagraphStyle(Command):
         return cls(data["id"], data["style"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         kinds = SetParagraphStyle | RemoveObject | AddObject
@@ -918,7 +922,7 @@ class SetSnap(Command):
         return cls(data["id"], data["snap"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Moving, resizing or editing the box does not matter to its snap; another snap change or a
@@ -983,7 +987,7 @@ class RenameThing(Command):
         return cls(data["id"], data["name"], data.get("legacy_names", False), data.get("was", ""))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """A rename undoes cleanly unless the thing was renamed, removed or made again by somebody since."""
@@ -1022,7 +1026,7 @@ class DescribeObject(Command):
         if self.decorative:
             return "Marked an object as decorative"
         if self.description.strip():
-            return f"Described an object: {_quote(self.description)}"
+            return f"Described an object: {quoted(self.description)}"
         return "Removed an object's description"
 
     def apply(self, ctx: Context) -> Command:
@@ -1041,7 +1045,7 @@ class DescribeObject(Command):
         return cls(data["id"], data["description"], data["decorative"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """Moving, sizing or retexting the object does not matter to how it is described; another description or
@@ -1075,7 +1079,7 @@ class DescribeThing(Command):
     @property
     def summary(self) -> str:
         if self.description.strip():
-            return f"Described something: {_quote(self.description)}"
+            return f"Described something: {quoted(self.description)}"
         return "Removed a description"
 
     def apply(self, ctx: Context) -> Command:
@@ -1096,7 +1100,7 @@ class DescribeThing(Command):
         return cls(data["id"], data["description"])
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
-        return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()
+        return model.selection_of(self.id) if isinstance(model, HoldsObjects) else ()
 
     def shifted_by(self, other: Command) -> Command | None:
         """A description undoes cleanly unless the thing was described again, removed or made again since."""

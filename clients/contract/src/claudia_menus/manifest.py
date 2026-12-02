@@ -491,6 +491,8 @@ UNGROUP = _page(
     key="<Primary><Alt><Shift>3",
     fits=f"{EDITORS} · selection: an object group",
 )
+#: What an app has to put its objects in order and in groups: Format ▸ Arrange ▸, Group and Ungroup (creates).
+ARRANGING = (ARRANGE, GROUP_ENTRY, UNGROUP)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -750,13 +752,13 @@ def _contents(label: str, tooltip: str) -> Action:
 
 
 def _format_menu(
-    *, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str], arrange: bool = False
+    *, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str], arranging: tuple[MenuEntry, ...] = ()
 ) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
     anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
-    went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arrange``: the app has Arrange ▸
-    (creates, E10.33)."""
+    went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
+    objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34)."""
     clear = (
         (
             _page(
@@ -859,7 +861,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *((ARRANGE, GROUP_ENTRY, UNGROUP) if arrange else ())),))
+    return Menu("Format", ((style, lists, palette, *arranging),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -1039,10 +1041,12 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
-def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool, arrange: bool = False) -> ContextMenu:
+def _object_menu(
+    *, native: bool, edit_text: bool, wrap: bool, grid: bool, arranging: tuple[MenuEntry, ...] = ()
+) -> ContextMenu:
     """A picture, text box, shape, container or chart (D1229, D1024, D1064). Its Cut and Copy are Edit's: in composes
-    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arrange``: the app
-    has Arrange (creates, E10.33)."""
+    WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arranging``: as in
+    the Format menu."""
     copy, cut, _, _ = _clipboard(native=native)
     first: tuple[MenuEntry, ...] = (
         _here(DESCRIBE, fits=EDITORS),
@@ -1063,7 +1067,7 @@ def _object_menu(*, native: bool, edit_text: bool, wrap: bool, grid: bool, arran
         ),
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
-        *((ARRANGE, GROUP_ENTRY, UNGROUP) if arrange else ()),
+        *arranging,
         *(
             (
                 _page(
@@ -1605,12 +1609,14 @@ def creates() -> Manifest:
         menus=(
             edit,
             insert,
-            _format_menu(look="Change how the object you have selected looks", headings=SLIDE_TITLES, arrange=True),
+            _format_menu(
+                look="Change how the object you have selected looks", headings=SLIDE_TITLES, arranging=ARRANGING
+            ),
             view,
             tools,
         ),
         context_menus=(
-            _object_menu(native=False, edit_text=True, wrap=False, grid=True, arrange=True),
+            _object_menu(native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING),
             *_paragraph_menus(),
             _thing("tab", "Slide Tab"),
             _thing("slide", "Slide"),

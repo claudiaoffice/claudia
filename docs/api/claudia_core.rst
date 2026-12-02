@@ -351,7 +351,7 @@ Shape outlines
 
 .. autoclass:: claudia_core.ShapeDefinition
 .. autofunction:: claudia_core.parse_shape
-.. autoclass:: claudia_core.objects.ReadAnchor
+.. autoclass:: claudia_core.object_parts.ReadAnchor
 
 The model an app implements
 ---------------------------
@@ -644,10 +644,16 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. autofunction:: claudia_core.object_texts
 .. autoclass:: claudia_core.ObjectText
 
-.. rubric:: ``claudia_core.objects``
+.. rubric:: ``claudia_core.object_commands``
 
-.. autodata:: claudia_core.ASPECT_TOLERANCE
 .. autoclass:: claudia_core.DescribeThing
+
+.. rubric:: ``claudia_core.object_parts``
+
+.. autodata:: claudia_core.ARRANGE_TO
+.. autoclass:: claudia_core.FrameChange
+.. autoclass:: claudia_core.MemberPlace
+.. autodata:: claudia_core.ASPECT_TOLERANCE
 .. autodata:: claudia_core.MAX_OBJECTS_PER_HOLDER
 .. autodata:: claudia_core.MAX_SELECTION
 .. autodata:: claudia_core.MIN_OBJECT_SIZE
