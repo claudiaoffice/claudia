@@ -35,6 +35,10 @@ While the major version is 0, a minor version may break the API; every break is 
   `can_turn_object`, and the seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
   `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
   the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
+- `core.ChangeGroup` and, on `ObjectModel`, `drop_command`, `join_command`, `take_out_command` and `change_group`
+  (E10.34, D1750): an object goes into a group or out of it in one command with an exact inverse, carrying the refit of
+  the groups around it; `object_groups.into_turned_group` is the inverse of `out_of_group`. The server's `drop_object`
+  and `take_out_object` use them.
 - `ObjectModel.reorder_command(rows, fixed=())` (E10.33, D1742): objects of one stack put in a new order using only the
   places they have among themselves, an object in `fixed` (held by a colleague) keeping its own; one `Batch` of
   `RestackObject`s, none of which moves a fixed object. The server's `reorder_objects` uses it.

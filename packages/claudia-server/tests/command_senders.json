@@ -29,6 +29,7 @@
  "computes.TakeBackSlide": "person",
  "core.AddObject": "person",
  "core.Batch": "person",
+ "core.ChangeGroup": "person",
  "core.ChangeList": "person",
  "core.ChangeScheme": "person",
  "core.ChangeStyle": "person",

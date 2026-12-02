@@ -270,6 +270,7 @@ The object commands, the same in all three apps:
 .. autoclass:: claudia_core.RestackObject
 .. autoclass:: claudia_core.GroupObjects
 .. autoclass:: claudia_core.UngroupObject
+.. autoclass:: claudia_core.ChangeGroup
 .. autoclass:: claudia_core.SetText
 .. autoclass:: claudia_core.SetParagraph
 .. autoclass:: claudia_core.SetObjectStyle

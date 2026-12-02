@@ -201,6 +201,7 @@ from .model import DocumentModel, Snapshot
 from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
 from .object_commands import (
     AddObject,
+    ChangeGroup,
     DescribeObject,
     DescribeThing,
     GroupObjects,
@@ -647,6 +648,7 @@ __all__ = [
     "Requirements",
     "ResizeObject",
     "RestackObject",
+    "ChangeGroup",
     "GroupObjects",
     "UngroupObject",
     "GroupAnchor",

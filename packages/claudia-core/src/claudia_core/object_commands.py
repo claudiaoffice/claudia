@@ -542,6 +542,70 @@ class UngroupObject(Command):
 
 @core_commands.register
 @dataclass(frozen=True)
+class ChangeGroup(Command):
+    """An object, with whatever it holds, goes into a group or out of it (D1750): ``anchor`` in its new holder, turned
+    ``rotation``, at place ``at`` of that holder's stack, and ``refit`` (id, anchor, width, height) the frames of the
+    groups around it and of their members, so that every group fits its members. Built by
+    :meth:`ObjectModel.join_command` and :meth:`ObjectModel.take_out_command`; its inverse is another
+    ``ChangeGroup``."""
+
+    kind: ClassVar[str] = "core.ChangeGroup"
+    id: str
+    anchor: dict
+    rotation: int
+    at: int
+    refit: tuple[tuple[str, dict, int, int], ...] = ()
+
+    @property
+    def label(self) -> str:
+        return "Change group"
+
+    @property
+    def summary(self) -> str:
+        return "Put an object into a group" if self.anchor.get("kind") == "group" else "Took an object out of a group"
+
+    def apply(self, ctx: Context) -> Command:
+        model = object_model_of(ctx)
+        before = model.get_object(self.id)
+        anchor, rotation, place, old = model.change_group(self.id, self.anchor, self.rotation, self.at, self.refit)
+        after = model.get_object(self.id)
+        ctx.emit(model.objects_changed(before.holder, removed=(self.id,)))
+        ctx.emit(model.objects_changed(after.holder, changed=(after,)))
+        if model.is_group(self.id):
+            ctx.emit(model.objects_changed(self.id, changed=tuple(model.objects_on(self.id))))
+        _emit_frames(ctx, model, self.refit)
+        return ChangeGroup(self.id, anchor, rotation, place, old)
+
+    def to_data(self) -> dict:
+        return {
+            "id": self.id,
+            "anchor": dict(self.anchor),
+            "rotation": self.rotation,
+            "at": self.at,
+            "refit": _refit_data(self.refit),
+        }
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> ChangeGroup:
+        return cls(data["id"], dict(data["anchor"]), data["rotation"], data["at"], _refit_from(data.get("refit", ())))
+
+    def regions(self, model: object) -> tuple[Region, ...]:
+        """The object and the groups around it, old and new: what the move changes."""
+        if not isinstance(model, ObjectModel):
+            return ()
+        changed = (self.id, *(other for other, *_ in self.refit))
+        return tuple(dict.fromkeys(r for object_id in changed for r in model.selection_of(object_id)))
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """Refused once somebody changed the object or one of the groups it refits."""
+        return None if any(_touches(other, i) for i in (self.id, *(o for o, *_ in self.refit))) else self
+
+    def redacted(self) -> Command:
+        return self
+
+
+@core_commands.register
+@dataclass(frozen=True)
 class RotateObject(Command):
     """Turn an object to ``rotation`` whole degrees clockwise about the centre of its frame.
 

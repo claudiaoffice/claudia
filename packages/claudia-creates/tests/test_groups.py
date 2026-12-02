@@ -6,6 +6,7 @@ from conftest import SLIDE, move, put, reopen, shape_object, text_box
 
 from claudia_core import (
     GROUP,
+    ChangeGroup,
     GroupAnchor,
     GroupObjects,
     ObjectBody,
@@ -172,6 +173,8 @@ def test_the_commands_go_through_the_log_as_they_are(three):
     three.execute(command, author="ana")
     ungroup = three.model.ungroup_command("g1")
     assert UngroupObject.from_data(ungroup.to_data(), core_commands) == ungroup
+    join = three.model.join_command("arm", "g1")
+    assert ChangeGroup.from_data(join.to_data(), core_commands) == join
 
 
 def test_a_group_in_a_group_is_not_taken_away_when_that_would_leave_one(three):
@@ -253,3 +256,100 @@ def test_a_member_turned_refits_its_group_and_turns_back_exactly(three):
     assert g[3] > 300, "head's turned outline is taller than the group was"
     three.undo("ana")
     assert frame(three, "g1") == (100, 100, 500, 300) and three.model.get_object("head").body.rotation == 0
+
+
+# ------------------------------------------------------------------ membership changed in the objects list (D1750)
+def drop(doc, dragged, target, group_id="g2", name="Group 2"):
+    command, joined = doc.model.drop_command(dragged, target, group_id, name)
+    doc.execute(command, author="ana")
+    return joined
+
+
+def test_an_object_dropped_on_a_group_joins_it_as_its_last_member_where_it_lies(three):
+    group(three, "head", "body")
+    assert drop(three, "arm", "g1") == "g1"
+    assert ids(three) == ["g1"] and ids(three, "g1") == ["head", "body", "arm"]
+    assert frame(three, "arm") == (100, 50, 300, 200), "arm stays at (200, 150) on the slide"
+    assert frame(three, "g1") == (100, 100, 500, 300)
+    three.undo("ana")
+    assert ids(three) == ["g1", "arm"] and frame(three, "arm") == (200, 150, 300, 200)
+
+
+def test_a_group_dropped_on_an_object_takes_it_in(three):
+    group(three, "head", "body")
+    assert drop(three, "g1", "arm") == "g1"
+    assert ids(three, "g1") == ["head", "body", "arm"]
+
+
+def test_an_object_joining_a_group_beyond_its_frame_grows_it(three):
+    group(three, "head", "arm")  # g1 at (200, 150), 400 by 250
+    assert drop(three, "body", "g1") == "g1"
+    assert frame(three, "g1") == (100, 100, 500, 300)
+    assert frame(three, "body") == (0, 0, 300, 200) and frame(three, "head") == (200, 100, 300, 200)
+
+
+def test_a_member_of_a_turned_group_lies_where_it_lay_and_turns_back_with_it(three):
+    group(three, "head", "body")
+    three.execute(three.model.turn_command("g1", 90), author="ana")
+    drop(three, "arm", "g1")
+    arm = three.model.get_object("arm")
+    assert arm.body.rotation == 270, "its own angle less the group's turn"
+    three.execute(three.model.ungroup_command("g1"), author="ana")
+    back = three.model.get_object("arm")
+    assert back.body.rotation == 0
+    assert abs(back.anchor.x - 200) <= 1 and abs(back.anchor.y - 150) <= 1
+
+
+def test_two_objects_or_two_groups_dropped_on_each_other_make_a_new_group(three):
+    assert drop(three, "body", "head") is None
+    assert ids(three) == ["g2", "arm"] and ids(three, "g2") == ["head", "body"]
+
+
+def test_an_object_dropped_on_a_member_makes_a_group_inside_the_group(three):
+    put(three, text_box("leg", x=150, y=450, w=100, h=100))
+    group(three, "head", "body")
+    drop(three, "leg", "body")
+    assert ids(three) == ["g1", "arm"]
+    assert ids(three, "g1") == ["head", "g2"] and ids(three, "g2") == ["body", "leg"]
+    assert three.model.drawn_on(SLIDE) and frame(three, "g1") == (100, 100, 500, 450)
+    three.undo("ana")
+    assert ids(three) == ["leg", "g1", "arm"] and ids(three, "g1") == ["head", "body"]
+
+
+def test_a_member_taken_out_lies_behind_its_group_and_the_group_fits_the_rest(three):
+    group(three, "head", "body", "arm")
+    three.execute(three.model.take_out_command("body"), author="ana")
+    assert ids(three) == ["g1", "body"] and ids(three, "g1") == ["head", "arm"]
+    assert frame(three, "body") == (100, 100, 300, 200)
+    assert frame(three, "g1") == (200, 150, 400, 250)
+    three.undo("ana")
+    assert ids(three, "g1") == ["head", "arm", "body"] and frame(three, "g1") == (100, 100, 500, 300)
+
+
+def test_taking_one_of_two_out_lets_the_group_go(three):
+    group(three, "head", "body")
+    command = three.model.take_out_command("head")
+    assert command.summary == "Took an object out of a group, which had one object left and is gone"
+    three.execute(command, author="ana")
+    assert ids(three) == ["body", "head", "arm"] and "g1" not in three.model.objects
+    three.undo("ana")
+    assert ids(three) == ["g1", "arm"] and ids(three, "g1") == ["head", "body"]
+
+
+def test_only_what_lies_in_one_place_is_dropped_together(three):
+    group(three, "head", "body")
+    with pytest.raises(Refusal, match="cannot be dropped"):
+        three.model.drop_command("head", "arm", "g2", "Group 2")  # a member onto an object outside its group
+    with pytest.raises(Refusal):
+        three.model.drop_command("g1", "head", "g2", "Group 2")  # a group onto its own member
+
+
+def test_a_turned_group_takes_no_table_from_a_drop(doc):
+    put(doc, text_box("a", x=0, y=0, w=100, h=100))
+    put(doc, shape_object("b", x=200, y=0))
+    group(doc, "a", "b")
+    doc.execute(doc.model.turn_command("g1", 30), author="ana")
+    _table(doc, x=0, y=500)
+    with pytest.raises(Refusal, match="A turned group cannot hold a table"):
+        doc.model.drop_command("t", "g1", "g2", "Group 2")
+    assert ids(doc) == ["t", "g1"]

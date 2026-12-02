@@ -48,6 +48,7 @@ from .object_groups import (
     GroupAnchor,
     box_around,
     into_group,
+    into_turned_group,
     out_of_group,
     outline_box,
     refitted,
@@ -60,7 +61,7 @@ from .tables import FILLER, TableDef, parse_entry_id
 
 if TYPE_CHECKING:
     from .context import Context
-    from .object_commands import GroupObjects, RestackObject, RotateObject, UngroupObject
+    from .object_commands import ChangeGroup, GroupObjects, RestackObject, RotateObject, UngroupObject
     from .region import Region
     from .writing import TextCommand
 
@@ -1532,15 +1533,165 @@ class ObjectModel[A: Anchor]:
         others = [m for m in self.stacks.stack_of(holder) if m != object_id]
         if len(others) == 1:
             return Batch((self.ungroup_command(holder), RemoveObject(object_id)), "Remove object")
-        group = self.objects[holder]
-        placed = {m: self.frame_in_holder(m) for m in others}
-        box = box_around([outline_box(f.x, f.y, f.w, f.h, self.objects[m].body.rotation) for m, f in placed.items()])
-        frames = {m: Frame(f.x - box.x, f.y - box.y, f.w, f.h) for m, f in placed.items()}
-        frames[holder] = refitted(self.frame_in_holder(holder), group.body.rotation, box)
-        frames.update(self._refit({holder: frames[holder]}))  # and the groups around it
+        frames = self._fitted(holder, {m: self.frame_in_holder(m) for m in others})
         refit = self._frames_command(holder, frames, resize=True)
         assert isinstance(refit, ResizeObject)
         return Batch((RemoveObject(object_id), refit), "Remove object")
+
+    def _fitted(
+        self, group_id: str, members: Mapping[str, Frame], turns: Mapping[str, int] | None = None
+    ) -> dict[str, Frame]:
+        """The frames that make ``group_id`` fit exactly ``members`` (frames in its plane, angles from ``turns`` or
+        their own), the members moved with its corner, and the groups around it refitted too (D1746)."""
+        angle = {m: (turns or {}).get(m, self.objects[m].body.rotation) for m in members}
+        box = box_around([outline_box(f.x, f.y, f.w, f.h, angle[m]) for m, f in members.items()])
+        frames = {m: Frame(f.x - box.x, f.y - box.y, f.w, f.h) for m, f in members.items()}
+        group = self.objects[group_id]
+        frames[group_id] = refitted(self.frame_in_holder(group_id), group.body.rotation, box)
+        frames.update(self._refit({group_id: frames[group_id]}))  # and the groups around it
+        return frames
+
+    # -- membership changed in the objects list (D1750) --------------------------------------------------------
+    def _into(self, object_id: str, group_id: str) -> tuple[Frame, int]:
+        """Where an object of the group's holder lies in the group's plane, and its angle there: where it lies now."""
+        obj, group = self.objects[object_id], self.objects[group_id]
+        x, y, rotation = into_turned_group(
+            self.frame_in_holder(object_id), obj.body.rotation, self.frame_in_holder(group_id), group.body.rotation
+        )
+        return Frame(x, y, obj.body.w, obj.body.h), rotation
+
+    def _change_group(
+        self, object_id: str, holder_anchor: Any, rotation: int, at: int, frames: Mapping[str, Frame]
+    ) -> ChangeGroup:
+        """The command that puts an object at ``holder_anchor`` (an anchor of its new holder), turned ``rotation``, at
+        place ``at`` of that holder's stack, with ``frames`` for the groups around (and their members)."""
+        from .object_commands import ChangeGroup  # (the commands are built on this module)
+
+        refit = tuple(
+            (other, self.anchor_like(self.objects[other], f.x, f.y).to_data(), f.w, f.h)
+            for other, f in frames.items()
+            if other != object_id
+        )
+        return ChangeGroup(object_id, holder_anchor.to_data(), rotation, at, refit)
+
+    def join_command(self, object_id: str, group_id: str) -> ChangeGroup:
+        """An object of a group's holder goes into the group as its last member, where it lies on the page; the group
+        grows to fit it (D1750, "Add to Group 1")."""
+        obj, group = self.get_object(object_id), self.get_object(group_id)
+        if group.body.kind != GROUP or obj.holder != group.holder or object_id == group_id:
+            raise Refusal("These objects cannot be dropped on each other.")
+        stiff = obj.body.kind if obj.body.kind in _NOT_TURNED else self.stiff_kind(object_id)
+        if stiff is not None and any(self.objects[g].body.rotation for g in self._groups_around(group_id)):
+            raise Refusal(_TURNED_GROUP_REFUSES[stiff])
+        own, rotation = self._into(object_id, group_id)
+        members = {m: self.frame_in_holder(m) for m in self.stacks.stack_of(group_id)}
+        frames = self._fitted(group_id, {**members, object_id: own}, {object_id: rotation})
+        mine = frames.pop(object_id)
+        return self._change_group(object_id, GroupAnchor(group_id, mine.x, mine.y), rotation, len(members), frames)
+
+    def take_out_command(self, object_id: str) -> Command:
+        """A member leaves its group and lies right behind it in the group's holder, where it lies on the page; the
+        group fits the rest, and a group left with one object goes (D1750, "Take out of Group 1")."""
+        from .object_commands import RestackObject  # (the commands are built on this module)
+
+        obj = self.get_object(object_id)
+        group_id = obj.holder
+        if not self.is_group(group_id):
+            raise Refusal("Only a member of a group can be taken out of it.")
+        group = self.objects[group_id]
+        others = [m for m in self.stacks.stack_of(group_id) if m != object_id]
+        if len(others) == 1:
+            ungroup = self.ungroup_command(group_id)
+            stays = next(p for m, _a, _r, p in ungroup.members if m == others[0])
+            was = next(p for m, _a, _r, p in ungroup.members if m == object_id)
+            size = len(self.stacks.stack_of(self.key_of(group.holder))) + 1
+            # right behind the one that stays: its place once this one is taken out of the stack, and put in again
+            behind = RestackObject(object_id, stays, was, size) if was < stays else None
+            steps = (ungroup,) if behind is None else (ungroup, behind)
+            return Batch(steps, "Took an object out of a group, which had one object left and is gone")
+        within = self.frame_in_holder(object_id)
+        x, y, rotation = out_of_group(within, obj.body.rotation, self.frame_in_holder(group_id), group.body.rotation)
+        frames = self._fitted(group_id, {m: self.frame_in_holder(m) for m in others})
+        place = list(self.stack_of(group.holder)).index(group_id) + 1
+        return self._change_group(object_id, self.anchor_like(group, x, y), rotation, place, frames)
+
+    def drop_command(self, dragged: str, target: str, group_id: str, name: str = "") -> tuple[Command, str | None]:
+        """What a row dropped on the middle of another row does (D1750): where exactly one of the two is a group, the
+        other joins it as its last member (returned as the group joined); two objects or two groups make a new group
+        ``group_id`` (D1747); an object dropped on a member's row makes a group inside that member's group."""
+        moving, onto = self.get_object(dragged), self.get_object(target)
+        if dragged == target or target in self.walk(dragged) or dragged in self.walk(target):
+            raise Refusal("These objects cannot be dropped on each other.")
+        if moving.holder == onto.holder:
+            groups = [o for o in (moving, onto) if o.body.kind == GROUP]
+            if len(groups) == 1:
+                joining = onto if groups[0] is moving else moving
+                return self.join_command(joining.id, groups[0].id), groups[0].id
+            return self.group_command([target, dragged], group_id, name), None
+        if not self.is_group(onto.holder) or self.objects[onto.holder].holder != moving.holder:
+            raise Refusal("These objects cannot be dropped on each other.")
+        return self._group_inside(dragged, target, group_id, name), None
+
+    def _group_inside(self, dragged: str, target: str, group_id: str, name: str) -> Command:
+        """``dragged`` joins the group of the member ``target``, and the two make a group ``group_id`` inside it, where
+        ``target`` lay: one step."""
+        from .object_commands import GroupObjects  # (the commands are built on this module)
+
+        holder = self.objects[target].holder
+        join = self.join_command(dragged, holder)
+        after = {other: Frame(a["x"], a["y"], w, h) for other, a, w, h in join.refit if other in self.walk(holder)}
+        pair = [(target, after.get(target) or self.frame_in_holder(target), self.objects[target].body.rotation)]
+        pair.append((dragged, Frame(join.anchor["x"], join.anchor["y"], *self._size(dragged)), join.rotation))
+        box = box_around([outline_box(f.x, f.y, f.w, f.h, r) for _m, f, r in pair])
+        body = ObjectBody(group_id, GROUP, box.w, box.h, "", snap=False, name=name)
+        members = tuple((m, GroupAnchor(group_id, *into_group(f.x, f.y, box)).to_data(), r) for m, f, r in pair)
+        at = list(self.stacks.stack_of(holder)).index(target)
+        made = GroupObjects(body, GroupAnchor(holder, box.x, box.y).to_data(), at, members)
+        return Batch((join, made), "Grouped 2 objects")
+
+    def _size(self, object_id: str) -> tuple[int, int]:
+        body = self.objects[object_id].body
+        return body.w, body.h
+
+    def change_group(
+        self, object_id: str, anchor: dict, rotation: int, at: int, refit: Sequence[tuple[str, dict, int, int]]
+    ) -> tuple[dict, int, int, tuple[tuple[str, dict, int, int], ...]]:
+        """Put an object, with whatever it holds, into another holder: ``anchor`` there, turned ``rotation``, at place
+        ``at`` of that holder's stack, and give the groups around the frames ``refit``. Returns its anchor, angle and
+        place as they were and the frames ``refit`` replaced, for the inverse. All or nothing."""
+        obj = self.get_object(object_id)
+        moved = replace(obj, anchor=self.read_anchor(anchor)).with_body(rotation=rotation)
+        was = (obj.anchor.to_data(), obj.body.rotation, self.stacks.take(object_id)[1])
+        self._on[obj.holder].remove(object_id)
+
+        def back() -> None:
+            self.stacks.take(object_id)
+            self._on[moved.holder].remove(object_id)
+            self.stacks.put(object_id, self.key_of(obj.holder), was[2])
+            self._on[obj.holder].append(object_id)
+            self.objects[object_id] = obj
+
+        try:
+            self.stacks.put(object_id, self.key_of(moved.holder), at)
+        except BaseException:
+            self.stacks.put(object_id, self.key_of(obj.holder), was[2])
+            self._on[obj.holder].append(object_id)
+            raise
+        self._on[moved.holder].append(object_id)
+        self.objects[object_id] = moved
+        try:
+            old = self.reframe(refit)
+        except BaseException:
+            back()
+            raise
+        try:
+            self.check_object(moved)
+        except BaseException:
+            self.reframe(old)
+            back()
+            raise
+        self.paragraph_order += 1
+        return (*was, old)
 
     def reframe(
         self, frames: Sequence[tuple[str, dict, int, int]], turn: tuple[str, int] | None = None

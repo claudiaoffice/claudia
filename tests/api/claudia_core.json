@@ -153,6 +153,24 @@
  "CSS_VERSION": {
   "value": "4"
  },
+ "ChangeGroup": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[tuple[str, dict, int, int], ...]' = ()) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context') -> 'Command'",
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeGroup'",
+   "redacted": "(self) -> 'Command'",
+   "regions": "(self, model: 'object') -> 'tuple[Region, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "ChangeList": {
   "class": [
    "Command"
@@ -1478,6 +1496,7 @@
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "can_turn_object": "(self, object_id: 'str') -> 'bool'",
    "carry_object": "(self, obj: 'VisualObject[A]') -> 'None'",
+   "change_group": "(self, object_id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'Sequence[tuple[str, dict, int, int]]') -> 'tuple[dict, int, int, tuple[tuple[str, dict, int, int], ...]]'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartDefinition'",
    "check_anchor": "(self, anchor: 'A', body: 'ObjectBody') -> 'None'",
    "check_entry_edit": "(self, paragraph_id: 'str') -> 'None'",
@@ -1492,6 +1511,7 @@
    "depth_of": "(self, object_id: 'str') -> 'int'",
    "dissolve_group": "(self, group_id: 'str', members: 'Sequence[tuple[str, dict, int, int]]') -> 'tuple[VisualObject[A], int, tuple[tuple[str, dict, int], ...]]'",
    "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
+   "drop_command": "(self, dragged: 'str', target: 'str', group_id: 'str', name: 'str' = '') -> 'tuple[Command, str | None]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
    "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[tuple[str, dict, int, int], ...]'",
    "frame_in_holder": "(self, object_id: 'str') -> 'Frame'",
@@ -1505,6 +1525,7 @@
    "insert_tree": "(self, obj: 'VisualObject[A]', at: 'int | None', members: 'Sequence[VisualObject[A]]') -> 'None'",
    "is_entry": "(self, paragraph_id: 'str') -> 'bool'",
    "is_group": "(self, object_id: 'str') -> 'bool'",
+   "join_command": "(self, object_id: 'str', group_id: 'str') -> 'ChangeGroup'",
    "kept_in": "(self, anchor: 'A', body: 'ObjectBody') -> 'A'",
    "key_of": "(self, holder: 'str') -> 'str'",
    "layer_of": "(self, holder: 'str') -> 'str'",
@@ -1557,6 +1578,7 @@
    "stack_of": "(self, holder: 'str') -> 'tuple[str, ...]'",
    "stiff_kind": "(self, object_id: 'str') -> 'str | None'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
+   "take_out_command": "(self, object_id: 'str') -> 'Command'",
    "text_moved": "(self, command: 'TextCommand') -> 'tuple[object, ...]'",
    "text_regions": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",

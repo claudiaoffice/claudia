@@ -349,7 +349,7 @@ where the object lies alone, or the object's row in the list.
 - The list opened by Shift+F10 or Objects here… is for the middle of the selected object's frame as the window shows it.
 - Objects here… is offered to editors for one selected object, as the rest of Arrange, so that a viewer's object menu
   stays empty ("You can only look at this document."); a viewer opens the list by a right press or Shift+F10, to look
-  and select (rows without grips).
+  and select (rows without grips). **Confirmed by the owner, 2026-12-02.**
 - A press on a row that does not move more than 4 px is a press, not a drag.
 - Opening a group's row lists all its members, not only those at the spot (they are its stack).
 
@@ -395,3 +395,59 @@ Run: the whole gate except `npm audit` (the `tar` advisory of 2026-12-01, propos
 the stepping scenarios of `stack-order.feature` and the proposed one of `objects-in-order.feature`, and the whole `@core`
 suite after merging `main` (251 passed, 23 expected failures, 105 skipped, none failed); a look at the status line of
 composes. Not run: Firefox, the desktop clients (the Windows menu's key names are unit-tested), the documentation build.
+
+## Step 6: a drop on a row forms a group, and Take out (E10.34, D1747, D1750)
+
+SEC-34 (`tar`), which the owner asked to log, was logged on `main` meanwhile by the E3.17 session, with the same
+finding; nothing was added.
+
+**Core.** One new command, `core.ChangeGroup(id, anchor, rotation, at, refit)`: an object, with what it holds, goes
+into another holder (a group, or out to the group's holder) at a place of its stack, and the groups around it get the
+frames `refit`, so that every group fits its members; its inverse is another `ChangeGroup`. `ObjectModel.change_group`
+does it all or nothing (the object first, then the refit, then the object's own check). On top of it:
+`join_command(object, group)` puts an object of a group's holder into the group as its last member where it lies on the
+page (`object_groups.into_turned_group`, the inverse of `out_of_group`, so a turned group takes it too, its angle less the
+group's); a stiff object (a chart, a table) is refused by a turned group with D1748's words before anything is built.
+`take_out_command(member)` lays a member right behind its group where it lies, the group refitted to the rest (`_fitted`,
+which `remove_command` uses now too); a group left with one object goes: an Ungroup and a restack of the member behind
+the one that stays, one step ("Took an object out of a group, which had one object left and is gone").
+`drop_command(dragged, target)` is D1750's "who joins whom": exactly one of the two a group, the other joins it; two
+objects or two groups, `group_command` (D1747); an object dropped on a member's row joins that member's group and the two
+make a group inside it, one `Batch`. A row dropped on what it lies in, or on what lies in it, is refused.
+
+**Server.** `drop_object(id, on)` answers with the group made (`group`, named "Group n") or the group joined (`joined`);
+`take_out_object(id)` answers `gone` when the group went.
+
+**Web.** `ObjectsList.vue`: the top and bottom 8 px of a row are a line, as before; the pointer resting 0.3 s in the rest
+of a row that may take the drop forms the group: a row "Group n" (or "Add to Group 1") above the target, the dragged row
+docked below it, a dashed frame round the three, and a status message ("Group 1: Head and Body"). The slide outlines both
+objects and the group's dotted box (`forming-box`). Leaving the frame cancels; a drop makes it. A member dragged 24 px to
+the left of where it was pressed is taken out, the line below its group's rows at the group's indent. Not targets (a line
+only): a row a colleague holds, the row the dragged one lies in or that lies in it. With rows chosen, the key of Group
+groups them in the list, and the key of Ungroup lets a group row go. `SlideCanvas.vue` sends the drop, says what was made
+in the list's status and in a notice with Undo ("Group 1 made from Head and Body"); a join also offers "New group of
+both" (an undo and a Group of the two). Notices may now offer actions (`Notice.actions`, buttons in the toast; the toast
+is no longer hidden from screen readers as a whole, only its words, which the status line says).
+
+**Spec.** In `groups.feature` seven more scenarios run: a drop on the middle of a row, passing over rows, an object
+dropped on a group (and "New group of both"), on a member, a member dragged out (and the group of two that goes), a
+row a colleague holds, a group made by keyboard.
+
+### Found on the way
+
+- The status line helper of step 5's second part had a type the web's type check refuses (`placeSaid`'s `t`), which
+  the fast gate does not run; fixed here. I ran `nuxt typecheck` this time.
+
+### Assumptions
+
+- The rest is 0.3 s, the edge 8 px, and a member leaves its group when dragged 24 px to the left.
+- "New group of both" is an undo of the join and a Group of the two: one entry in the history, as the join was.
+- A member is not dropped on a row of another stack (outside its group): only the line answers there; Take out first.
+- An object following a layout placeholder is not a target yet: creates has no such objects (D1750's third case).
+
+### What could not be run
+
+Run: the gate except `npm audit` (SEC-34); `nuxt typecheck`; in Chromium the scenarios of `groups.feature` and
+`stack-order.feature`; a look at a group forming in the list and at the notice after the drop. Not run: Firefox, the
+desktop clients, the documentation build.
+

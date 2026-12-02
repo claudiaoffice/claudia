@@ -384,6 +384,42 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
         )
     )
 
+    def drop_object(ctx: Context, *, id, on, base) -> dict:  # noqa: A002
+        model = model_of(ctx)
+        group_id = fresh_id("o", model.objects)
+        command, joined = model.drop_command(id, on, group_id, default_name(ctx, "group"))
+        return done(ctx, command, base, group=None if joined else group_id, joined=joined)
+
+    table.method("drop_object", "id:str on:str base:revision?", write=True)(
+        _documented(
+            drop_object,
+            say(
+                "drop_object",
+                "What a row of the Objects here list dropped on the middle of another row does, in one step: where "
+                "exactly one of the two is a group, the other joins it as its last member (answered as `joined`); two "
+                "objects or two groups make a new group with the first free name (answered as `group`); an object "
+                "dropped on a member makes a group inside that member's group.",
+            ),
+        )
+    )
+
+    def take_out_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
+        model = model_of(ctx)
+        group_id = model.get_object(id).holder
+        answer = done(ctx, model.take_out_command(id), base)
+        return {**answer, "gone": None if group_id in model.objects else group_id}
+
+    table.method("take_out_object", "id:str base:revision?", write=True)(
+        _documented(
+            take_out_object,
+            say(
+                "take_out_object",
+                "Take a member out of its group: it lies right behind the group, where it lies now, and the group fits "
+                "the rest; a group left with one object goes (answered as `gone`).",
+            ),
+        )
+    )
+
 
 def _add_paste_method(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
     """Paste (E10.34, D1751): objects copied, a group with what it holds, put back whole as new objects."""

@@ -105,6 +105,18 @@ def out_of_group(member: Frame, rotation: int, group: Frame, turn: int) -> tuple
     return round(cx - member.w / 2), round(cy - member.h / 2), (rotation + turn) % 360
 
 
+def into_turned_group(own: Frame, rotation: int, group: Frame, turn: int) -> tuple[int, int, int]:
+    """Where an object with the frame ``own`` and the angle ``rotation`` in the holder lies in a group whose frame there
+    is ``group``, turned ``turn`` degrees: its corner in the group's upright frame and its angle relative to the
+    group's, so that it stays where it lies on the page (the inverse of :func:`out_of_group`, rounded the same way)."""
+    dx = own.x + own.w / 2 - (group.x + group.w / 2)
+    dy = own.y + own.h / 2 - (group.y + group.h / 2)
+    radians = math.radians(-turn)
+    cx = group.w / 2 + dx * math.cos(radians) - dy * math.sin(radians)
+    cy = group.h / 2 + dx * math.sin(radians) + dy * math.cos(radians)
+    return round(cx - own.w / 2), round(cy - own.h / 2), (rotation - turn) % 360
+
+
 def refitted(group: Frame, rotation: int, box: Frame) -> Frame:
     """The frame of a group (``group`` in its holder, turned ``rotation``) that fits its members again, whose outlines
     take up ``box`` of its upright frame: the members stay where they are on the page. A turned group turns about

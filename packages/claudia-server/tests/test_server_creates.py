@@ -852,6 +852,35 @@ def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(dec
     assert deck.history_for("ann").undo_label == "Ungroup"
 
 
+def test_a_row_dropped_on_another_makes_a_group_or_joins_one_in_one_step(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=0) for n in (1, 2, 3))
+    made = call(deck, "drop_object", {"id": back, "on": front})
+    assert made["group"] and made["joined"] is None
+    assert deck.model.get_object(made["group"]).body.name == "Group 1"
+    assert [o.id for o in deck.model.objects_on(made["group"])] == [front, back]
+    joined = call(deck, "drop_object", {"id": middle, "on": made["group"]})
+    assert joined == {"revision": joined["revision"], "group": None, "joined": made["group"]}
+    assert [o.id for o in deck.model.objects_on(made["group"])] == [front, back, middle]
+    assert deck.history_for("ann").undo_label == "Change group"
+
+
+def test_a_member_taken_out_and_the_group_that_goes(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=0) for n in (1, 2, 3))
+    group = call(deck, "group_objects", {"ids": [back, middle, front]})["group"]
+    assert call(deck, "take_out_object", {"id": back})["gone"] is None
+    assert [o.id for o in deck.model.objects_on("s1")] == [group, back]
+    assert call(deck, "take_out_object", {"id": middle})["gone"] == group
+    assert [o.id for o in deck.model.objects_on("s1")] == [front, middle, back]
+
+
+def test_a_viewer_cannot_drop_or_take_out(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    for method, params in (("drop_object", {"id": back, "on": front}), ("take_out_object", {"id": back})):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"
+
+
 def test_one_object_is_no_group(deck):
     box = add_text(deck)
     with pytest.raises(RequestError) as caught:
