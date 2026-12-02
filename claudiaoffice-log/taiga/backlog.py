@@ -27,6 +27,9 @@ FROM_TAIGA = {"New": "todo", "Ready": "todo", "In progress": "in-progress", "Rea
               "Done": "done", "Archived": "cancelled"}
 FIELDS = ("num", "title", "status", "body", "progress", "priority", "use_cases", "decisions", "risks", "tags",
           "epic")
+TASKS_HEADING = "## Tasks in Taiga"
+TASK_LINE = re.compile(r"- #\d+ · ")
+TASKS_BLOCK = re.compile(rf"(?m)^{TASKS_HEADING}\n(?:\n?- #\d+ · .*\n?)*\n?")
 STRUCTURAL = re.compile(r"^(Project|Parent): \[\[.*\]\]\s*$")
 
 
@@ -202,7 +205,9 @@ class TaskFile:
         units: list[Unit] = []
         in_subtasks = False
         for line in self.body.split("\n"):
-            if line == "## Subtasks":
+            if line == TASKS_HEADING or TASK_LINE.match(line):
+                units.append(Unit(None, [line]))
+            elif line == "## Subtasks":
                 in_subtasks = True
                 units.append(Unit(None, [line]))
             elif in_subtasks and re.match(r"- \[.\] ", line):
@@ -214,6 +219,17 @@ class TaskFile:
                 in_subtasks = False
                 units.append(Unit(unlink(line), [line]))
         return units
+
+    def set_tasks(self, lines: list[str]) -> None:
+        """The story's tasks in Taiga, listed before ``Parent:``; a mirror, written by a pull only."""
+        body = TASKS_BLOCK.sub("", self.body)
+        if lines:
+            block = "\n".join([TASKS_HEADING, *lines])
+            m = re.search(r"(?m)^Parent: \[\[", body)
+            head, tail = (body[:m.start()], body[m.start():]) if m else (body, "")
+            body = head.rstrip("\n") + f"\n\n{block}\n" + (f"\n{tail}" if tail else "")
+        if body != self.body:
+            self.body, self.dirty = body, True
 
     def set_body(self, new_text: str) -> None:
         lines = merge(self.units(), new_text)
@@ -229,6 +245,7 @@ def body_of(tf: TaskFile) -> str:
     body = re.sub(r"(?m)^Project: \[\[.*?\]\]\s*$", "", tf.body)
     body = re.sub(r"(?m)^Parent: \[\[.*?\]\]\s*$", "", body)
     body = re.sub(r"(?ms)^## Subtasks\n(?:- \[.\] .*\n?)*", "", body)
+    body = TASKS_BLOCK.sub("", body)
     return unlink(body).strip()
 
 
@@ -260,6 +277,16 @@ def view_of(tf: TaskFile) -> dict:
     return {"subject": title, "status": (EPIC_TO_TAIGA if is_epic else TO_TAIGA)[status],
             "is_blocked": status == "blocked", "description": join_footer(body_of(tf), meta),
             "tags": sorted(set(tags)), "epic": num_of(parent) if parent else None}
+
+
+def description(fields: dict, status: str, tf: TaskFile) -> str:
+    """A description from its fields, the footer in the order ``view_of`` writes it."""
+    meta = [("Status in repo", status), ("Progress", f"{fields['progress'] or 0}%"),
+            ("Priority", fields["priority"] or "medium")]
+    meta += [(k, fields[f]) for k, f in (("Use cases", "use_cases"), ("Decisions", "decisions"), ("Risks", "risks"))
+             if fields[f]]
+    meta.append(("Source", f"`claudiaoffice-log/Projects/claudia-office/_tasks/{tf.path.name}`"))
+    return join_footer(fields["body"], meta)
 
 
 def fields_of(view: dict) -> dict:

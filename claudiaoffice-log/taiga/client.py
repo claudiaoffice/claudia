@@ -16,6 +16,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from merge import plain
+
 LOG = Path(__file__).resolve().parent.parent  # claudiaoffice-log
 REPO = LOG.parent
 PROJECT_DIR = LOG / "Projects" / "claudia-office"
@@ -35,6 +37,20 @@ def unlink(text: str) -> str:
 
 def fingerprint(value: object) -> str:
     return hashlib.sha1(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def mark(field: str, value: object) -> str:
+    """The fingerprint the state keeps; a body counts in its plain form, so formatting alone is no change."""
+    return fingerprint(plain(value) if field == "body" else value)
+
+
+def same(field: str, value: object, base: str | None) -> bool:
+    """Is this the value of the last sync? (States before 2026-12-02 hold the fingerprint of the raw body.)"""
+    return base is not None and base in (mark(field, value), fingerprint(value))
+
+
+def equal(field: str, a: object, b: object) -> bool:
+    return mark(field, a) == mark(field, b)
 
 
 # ---------------------------------------------------------------- footer: the "**Key:** value" block under "---"
