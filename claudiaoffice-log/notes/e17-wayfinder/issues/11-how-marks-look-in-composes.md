@@ -24,3 +24,8 @@ a paragraph and a few words ("no language" included), consistent with the menus 
 **2026-12-02, prototype for review:** [mock](../../mockups/e17-glosses-in-composes.svg) (PNG beside it): A spelling
 glasses (quiet), B readability glasses with nested glosses (quiet), C proofreader variant with three glasses on, D menus,
 context menu and keys; six open points at the bottom. Generator on the throwaway branch `prototype/e17-glosses`.
+
+**Owner, 2026-12-02, on the mock:** quiet variant; Format ▸ Language; keys F7 / Shift+F7 / Alt+F7 and the new
+Ctrl+Alt+F7, Ctrl+Shift+F7 agreed; "Dismiss here" is enough, she can restart the glasses; the thesaurus is a switch like
+the other glasses; colours must work in dark mode and readability's tint was too intense. Palette proposal:
+[gloss palette](../../mockups/e17-gloss-palette.svg).
