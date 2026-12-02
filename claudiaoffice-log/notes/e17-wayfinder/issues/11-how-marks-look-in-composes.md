@@ -1,7 +1,7 @@
 # How glosses look in composes
 
 Type: prototype
-Status: open
+Status: claimed
 Blocked by: 07, 08
 Map: [E17 Writing tools](../map.md)
 
