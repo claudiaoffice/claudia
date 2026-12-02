@@ -61,7 +61,7 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', licence: 'str', redistributable: 'bool', source: 'str' = '', version: 'str' = '', added_by: 'str' = '', added: 'str' = '') -> None",
+  "init": "(name: 'str', licence: 'str', redistributable: 'bool', source: 'str' = '', version: 'str' = '', added_by: 'str' = '', added: 'str' = '', got: 'bool' = False) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'CollectionRecord'",
    "to_data": "(self) -> 'dict'"
@@ -187,12 +187,13 @@
   ],
   "init": "(directory: 'str | Path', *, compress: 'Callable[[bytes], bytes]' = <function to_woff2>) -> 'None'",
   "methods": {
+   "forget": "(self, sha256: 'str') -> 'None'",
    "get": "(self, font: 'FontFile', *, local: 'bool' = False) -> 'Path'"
   },
   "properties": []
  },
  "add_collection": {
-  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str') -> 'Path'"
+  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str', source: 'str' = '', version: 'str' = '', got: 'bool' = False) -> 'Path'"
  },
  "builtin_folder": {
   "function": "() -> 'Path'"
