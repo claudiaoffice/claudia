@@ -2,11 +2,15 @@
 
 import sys
 
+import pytest
+
 from claudia_server.admin import AdminDirectory
 from claudia_server.server_settings import (
     AiSettings,
+    FontSettings,
     ServerSettings,
     TypesetSettings,
+    checked_got_fonts_limit,
     load_admins,
     load_settings,
     save_admins,
@@ -113,3 +117,32 @@ def test_the_tools_survive_the_disk_and_a_file_from_before_them_still_loads(tmp_
     del old["render"]
     assert ServerSettings.load(old).render == RenderSettings()
     assert settings.to_public_dict()["render"]["plugins_dir"] == "/srv/plugins"
+
+
+# -- Server settings ▸ Fonts: getting open fonts (D1803) --------------------------------------------------------------
+
+
+def test_getting_open_fonts_is_on_with_a_limit_of_2_gb_on_a_fresh_server(tmp_path):
+    fonts = load_settings(tmp_path, default_max_documents=1).fonts
+    assert fonts == FontSettings(get_open_fonts=True, got_fonts_limit=2 * 1024**3)
+
+
+def test_the_switch_and_the_limit_survive_the_disk_and_a_file_from_before_them_still_loads(tmp_path):
+    settings = ServerSettings(max_documents=5, fonts=FontSettings(get_open_fonts=False, got_fonts_limit=500 * 1024**2))
+    save_settings(tmp_path, settings)
+    assert load_settings(tmp_path, default_max_documents=1).fonts == settings.fonts
+    old = settings.dump()
+    del old["fonts"]
+    assert ServerSettings.load(old).fonts == FontSettings()
+    assert settings.to_public_dict()["fonts"] == {"get_open_fonts": False, "got_fonts_limit": 500 * 1024**2}
+
+
+def test_a_limit_of_100_mb_or_more_is_taken(tmp_path):
+    assert checked_got_fonts_limit(100 * 1024**2) == 100 * 1024**2
+    assert checked_got_fonts_limit(500 * 1024**2) == 500 * 1024**2
+
+
+def test_a_limit_below_100_mb_or_not_a_whole_number_is_refused_in_words():
+    for value in (100 * 1024**2 - 1, 0, -5, 2.5e9, "2 GB", True, None):
+        with pytest.raises(ValueError, match="at least 100 MB"):
+            checked_got_fonts_limit(value)

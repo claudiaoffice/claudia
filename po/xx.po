@@ -10497,6 +10497,10 @@ msgstr "[ôccûrréncé côûnts frôm 1~~~~~~~~~~]"
 msgid "offset is outside the paragraph"
 msgstr "[ôffsét îs ôûtsîdé thé pàràgràph~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/admin_fonts.py
+msgid "on must be true or false"
+msgstr "[ôn mûst bé trûé ôr fàlsé~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "on time"
 msgstr "[ôn tîmé~~~]"
@@ -11284,6 +11288,10 @@ msgstr "[thé làrgést vàlûé~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/admin.py
 msgid "the last administrator cannot be removed"
 msgstr "[thé làst àdmînîstràtôr cànnôt bé rémôvéd~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the limit for fonts got from font sources must be at least 100 MB"
+msgstr "[thé lîmît fôr fônts gôt frôm fônt sôûrcés mûst bé àt léàst 100 MB~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the local model needs a model folder"
