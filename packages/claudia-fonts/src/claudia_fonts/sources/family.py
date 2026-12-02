@@ -131,7 +131,7 @@ class SourceFamily:
 
     @property
     def largest_download(self) -> int:
-        """The bytes of the largest single download of a Get: a file from a git tree, the archive from a release."""
+        """The bytes of the largest single download of a Get, a file from a git tree or the archive from a release."""
         return self.source.delivery.largest_download(self)
 
     def fits(self, *, max_bytes: int, max_file_bytes: int) -> bool:
