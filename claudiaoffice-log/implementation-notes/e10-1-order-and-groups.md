@@ -487,5 +487,8 @@ name.
 
 ### What could not be run
 
-Run: the gate, `nuxt typecheck`, in Chromium `object-names.feature`, `stack-order.feature` and `groups.feature`.
+Run: the gate, `nuxt typecheck`, and in Chromium the whole `@core` suite after merging `main` and `backlog`
+(261 passed, 23 expected failures, 102 skipped, none failed).
+
+Not run: Firefox, the desktop clients (they show the same web app), the documentation build, `@extended` scenarios.
 
