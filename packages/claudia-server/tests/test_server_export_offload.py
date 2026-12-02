@@ -15,7 +15,7 @@ from concurrent.futures.process import BrokenProcessPool
 
 import pytest
 from claudia_composes_io import text_to_docx
-from claudia_computes_io import workbook_to_xlsx
+from claudia_computes_io import workbook_to_ods, workbook_to_xlsx
 from starlette.testclient import TestClient
 from test_server_import import hello, request, upload
 
@@ -38,6 +38,7 @@ class GatedPool:
         self.fail: list[BaseException] = []
         self.submitted = threading.Event()
         self.calls = 0
+        self.made = 0  # files made: by the pool's work, never by the server itself
 
     async def submit(self, fn, /, *args, **kwargs):
         import asyncio
@@ -47,6 +48,7 @@ class GatedPool:
         if self.fail:
             raise self.fail.pop(0)
         await asyncio.to_thread(self.gate.wait)
+        self.made += 1
         return fn(*args, **kwargs)
 
     async def stop(self) -> None:
@@ -152,6 +154,7 @@ def test_a_full_pool_says_so_and_nothing_is_made_here():
     assert refused["error"]["code"] == "busy"
     assert refused["error"]["message"] == "The server is busy, try again in a moment."
     assert made["ok"], "the refusal gave her turn back"
+    assert pool.made == 1, "the refused file was made nowhere, not on the server's own loop either"
 
 
 def test_a_worker_that_dies_takes_only_its_own_export():
@@ -247,7 +250,8 @@ def test_another_document_is_answered_within_50_ms_while_a_long_text_is_exported
     assert max(times) < BUDGET, f"a ping took {max(times) * 1000:.0f} ms while the file was made"
 
 
-def test_another_document_is_answered_within_50_ms_while_a_kept_workbook_of_10000_formulas_is_exported():  # PERF-15
+@pytest.mark.parametrize("fmt", ["xlsx", "ods"])
+def test_another_document_is_answered_within_50_ms_while_a_kept_workbook_of_10000_formulas_is_exported(fmt):  # PERF-15
     book = WorkbookModel()
     sheet = Sheet(SheetId("s1"), "Sheet1")
     sheet.cells.update({(row, 0): {"t": "int", "v": row} for row in range(10_000)})
@@ -256,7 +260,8 @@ def test_another_document_is_answered_within_50_ms_while_a_kept_workbook_of_1000
     book.calculate_loaded()
     hub = Hub(MemoryProvider(WorkbookModel), methods=methods_for(WorkbookModel))
     with TestClient(create_app(Suite([Module(hub, ScryptDirectory(cost=2**4))]))) as client:
-        token = upload(client, workbook_to_xlsx(book), name="model.xlsx").json()["upload"]
+        data = workbook_to_xlsx(book) if fmt == "xlsx" else workbook_to_ods(book)
+        token = upload(client, data, name=f"model.{fmt}").json()["upload"]
         sockets = []
         for doc_id, extra in (("model", {"upload": token}), ("notes", {})):
             ws = client.websocket_connect(f"/api/computes/docs/{doc_id}/ws")
@@ -267,7 +272,7 @@ def test_another_document_is_answered_within_50_ms_while_a_kept_workbook_of_1000
         assert request(ann, "set_cells", {"sheet": "s1", "cells": [{"row": 0, "col": 2, "input": "42"}]}, request_id=3)[
             "ok"
         ]
-        _ask(ann, 2, "xlsx")
+        _ask(ann, 2, fmt)
         done = threading.Event()
         answer: dict = {}
 

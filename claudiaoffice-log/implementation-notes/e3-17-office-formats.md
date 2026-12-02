@@ -62,6 +62,9 @@ Connection --> Later
 * **One spec step reworded**: "Ann sees Ben's words in her text before her file is saved" is "… at once": the worker
   made the 5,000-paragraph file before Ben had typed ten letters, so "before" was a race. The 50 ms test is the guard.
 * **The CODE-109 scenario** names a footnote, not a comment: the fixture `odt/rich-paragraph` has a footnote.
+* **The Examples of "A file changed in place and a file written anew say the same …"** name what the test builds:
+  a draw Excel has no formula for (xlsx, ods) and a planned time (pptx, odp), instead of a slide's text box typed by
+  two people and an agenda, which are much harder to build in a test.
 * **One test removed**: `test_a_patched_ods_download_carries_what_the_patch_itself_lost` replaced the server's
   patch function with `monkeypatch`, which cannot reach a worker process; the rule is the template's now and is tested
   at the format (`test_a_kept_odt_says_what_went_with_a_paragraph_that_was_deleted`).
@@ -80,10 +83,18 @@ Connection --> Later
 * `packages/claudia-server/tests/test_office_formats.py` (seam 1): CODE-107, A3 over the six formats, CODE-109, the
   patch-or-anew rules, fonts carried either way, a font that stays here, the revision.
 * `test_server_export_offload.py` (seam 2): late answer and its record, one at a time, a full pool, a dead worker, the
-  revision, a window that is gone; the budgets with the real pool (must-not-break E3.17).
+  revision, a window that is gone; the budgets with the real pool for docx, kept xlsx and kept ods (must-not-break
+  E3.17). They measure time, which §2 keeps out of tests and §14 asks for: a busy CI may make them flaky (PROC-66).
 * `test_server_reaches_formats_through_one_interface.py` (A2), `test_server_rasterise.py` and `test_server_i18n.py`
   (what travels to a worker), `web/tests/text-session.test.ts` (CODE-150).
 * `tests/e2e/specs/test_office_files_without_waiting.py`: the four @core scenarios (Chromium).
+
+## Code review (2026-12-02)
+
+Fixed: an import cycle (`imported.py` holds `import_of` and `original_may_go` now); the template's `try` covers
+the whole patched path (a failure outside the patch writes a new file, it is not an internal error); computes and
+creates check the document is theirs again before exporting; `OdfFonts` holds the font steps of odt, ods and odp once;
+the ods budget, the unchanged cell and the full pool's "nothing made" are tested.
 
 ## Open
 

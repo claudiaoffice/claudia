@@ -75,6 +75,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
+from .imported import original_may_go
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -1559,10 +1560,6 @@ def _download_claudia(ctx, password):
         viewer = ctx.account.role == "viewer"
         carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
     try:
-        from .office_export import (
-            original_may_go,  # noqa: PLC0415 - office_export answers late, with this module's Later
-        )
-
         data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
     except ValueError as error:
         raise RequestError("command_error", message_of(error)) from error

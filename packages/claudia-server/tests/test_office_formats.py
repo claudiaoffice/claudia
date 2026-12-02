@@ -5,6 +5,7 @@ grilling of 2026-12-01)."""
 from __future__ import annotations
 
 import hashlib
+import io
 from pathlib import Path
 
 import pytest
@@ -184,3 +185,31 @@ def test_a_kept_file_that_carries_a_font_that_stays_here_is_written_anew():
 
     assert exported.patched is False
     assert ("not-patched", "the kept file carries a font that may only stay on this server") in _kinds(exported)
+
+
+def test_a_kept_file_whose_edits_cannot_be_weighed_is_written_anew_not_lost():
+    from claudia_computes_io import XlsxFormat
+
+    class Broken(XlsxFormat):
+        def _unwritten(self, current, baseline):
+            raise ValueError("cannot compare")
+
+    kept, baseline = _kept("xlsx", workbook_to_xlsx(_workbook({(0, 0): {"t": "int", "v": 1}})))
+    exported = Broken().write(ExportJob(state=_edited_workbook(baseline).serialize(), kept=kept))
+    assert exported.patched is False and _kinds(exported) == [("not-patched", "cannot compare")]
+
+
+def test_a_cell_nobody_changed_keeps_the_original_s_own_formula_and_is_not_counted_as_lost():
+    original = workbook_to_xlsx(_workbook({(0, 0): {"t": "int", "v": 2}, (1, 0): {"t": "formula", "v": "=A1*21"}}))
+    kept, baseline = _kept("xlsx", original)
+    current = WorkbookModel.restore(baseline)
+    next(iter(current.sheets.values())).cells[(0, 1)] = {"t": "int", "v": 7}  # another cell
+    current.calculate_loaded()
+
+    exported = FORMATS["xlsx"].write(ExportJob(state=current.serialize(), kept=kept))
+
+    import openpyxl
+
+    sheet = openpyxl.load_workbook(io.BytesIO(exported.data)).worksheets[0]
+    assert exported.patched is True and sheet["A2"].value == "=A1*21"
+    assert not [loss for loss in exported.losses if loss.kind == "formula"]

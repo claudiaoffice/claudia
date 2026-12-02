@@ -209,6 +209,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         when the deck was made and last changed, and by whom, read from the log (D411)."""
         if format not in ("pptx", "odp"):
             raise RequestError("bad_request", msg('export_office: format must be "pptx" or "odp"'))
+        _deck(ctx)  # a document of this app (else `command_error`, as every method of it says)
         info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
         return export_later(ctx, format, info)
 

@@ -545,7 +545,8 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while grilling E3.17 (2026-12-01)
 
 Logged by the owner's word of 2026-12-01, in the grilling of E3.17 (one office format interface; import and export on
-the worker pool). CODE-149 and CODE-150 are fixed by E3.17; UX-113 is left out of it on purpose.
+the worker pool). CODE-150 is fixed by E3.17; CODE-149 waits for the owner's decision (D411 keeps a kept docx's
+core properties as the file had it); UX-113 is left out of E3.17 on purpose.
 
 ### CODE-149 · A kept docx, xlsx or pptx is patched without the document's dates and authors · P3 · size 3 · open
 **Read** (2026-12-01): `apply_edits_to_odt`, `apply_edits_to_ods` and `apply_edits_to_odp` take `info` (who made and

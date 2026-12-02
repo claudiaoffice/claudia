@@ -151,3 +151,15 @@ def with_odf_fonts(data: bytes, fonts: Iterable[EmbeddedFont]) -> bytes:
     parts["styles.xml"] = styles.result()
     update_manifest(parts, add=listed)
     return write_parts(parts)
+
+
+class OdfFonts:
+    """The fonts of an OpenDocument format of ``claudia_office_io.FormatTemplate``: the file carries the fonts it is
+    given and says which it carries, the same for odt, ods and odp (E3.17). Put before the template among the bases."""
+
+    def _embed(self, data: bytes, fonts: tuple[EmbeddedFont, ...]) -> bytes:
+        return with_odf_fonts(data, fonts)
+
+    def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
+        """The fonts the OpenDocument file ``data`` carries, as it names them (E3.13 slice j)."""
+        return odf_fonts(data)

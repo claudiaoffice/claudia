@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
 
 from claudia_composes import TextModel
-from claudia_odf_io import odf_fonts, with_odf_fonts
+from claudia_odf_io import OdfFonts
 from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
 
 from ._annotations import Annotations
@@ -99,7 +99,7 @@ class DocxFormat(_Texts):
         return tuple(docx_fonts(data))
 
 
-class OdtFormat(_Texts):
+class OdtFormat(OdfFonts, _Texts):
     """The OpenDocument text, ``.odt``."""
 
     name = "odt"
@@ -140,13 +140,6 @@ class OdtFormat(_Texts):
 
     def _unwritten(self, current: TextModel, baseline: TextModel) -> tuple[Loss, ...]:
         return odt_unwritten_changes(current, baseline)
-
-    def _embed(self, data: bytes, fonts: tuple[EmbeddedFont, ...]) -> bytes:
-        return with_odf_fonts(data, list(fonts))
-
-    def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
-        """The fonts the OpenDocument file ``data`` carries, as it names them (E3.13 slice j)."""
-        return tuple(odf_fonts(data))
 
 
 #: Word's document.

@@ -6,8 +6,7 @@ from __future__ import annotations
 from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
 
 from claudia_computes import WorkbookModel
-from claudia_odf_io import odf_fonts, with_odf_fonts
-from claudia_opc_io import EmbeddedFont
+from claudia_odf_io import OdfFonts
 
 from .ods import (
     apply_edits_to_ods,
@@ -56,7 +55,7 @@ class XlsxFormat(_Workbooks):
         return xlsx_unwritten_changes(current, baseline)
 
 
-class OdsFormat(_Workbooks):
+class OdsFormat(OdfFonts, _Workbooks):
     """The OpenDocument spreadsheet, ``.ods``."""
 
     name = "ods"
@@ -78,13 +77,6 @@ class OdsFormat(_Workbooks):
 
     def _unwritten(self, current: WorkbookModel, baseline: WorkbookModel) -> tuple[Loss, ...]:
         return ods_unwritten_changes(current, baseline)
-
-    def _embed(self, data: bytes, fonts: tuple[EmbeddedFont, ...]) -> bytes:
-        return with_odf_fonts(data, list(fonts))
-
-    def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
-        """The fonts the OpenDocument file ``data`` carries, as it names them (E3.13 slice j)."""
-        return tuple(odf_fonts(data))
 
 
 #: Excel's workbook.

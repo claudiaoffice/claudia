@@ -101,13 +101,13 @@ Feature: Exporting to and importing from other office formats does not stop anyb
     Then both answers name the loss "<loss>"
 
     Examples:
-      | format | thing                              | loss                 |
-      | docx   | words typed by two people           | authorship           |
-      | odt    | words typed by two people           | authorship           |
-      | xlsx   | a slide whose text box two people typed in | authorship    |
-      | ods    | a slide whose text box two people typed in | authorship    |
-      | pptx   | a slide with an agenda              | agenda               |
-      | odp    | a slide with an agenda              | agenda               |
+      | format | thing                                         | loss         |
+      | docx   | words typed by two people                     | authorship   |
+      | odt    | words typed by two people                     | authorship   |
+      | xlsx   | a cell with a draw Excel has no formula for   | formula      |
+      | ods    | a cell with a draw Excel has no formula for   | formula      |
+      | pptx   | a slide with a planned time                   | planned-time |
+      | odp    | a slide with a planned time                   | planned-time |
 
   @extended @io:packages/claudia-server/tests/test_office_formats.py
   Scenario: A cell nobody changed keeps the original's own formula and is not counted as lost

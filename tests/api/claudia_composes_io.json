@@ -26,12 +26,11 @@
  },
  "OdtFormat": {
   "class": [
+   "OdfFonts",
    "_Texts"
   ],
   "init": "()",
-  "methods": {
-   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
-  },
+  "methods": {},
   "properties": []
  },
  "TextOptions": {

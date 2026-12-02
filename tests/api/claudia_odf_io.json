@@ -48,6 +48,16 @@
   "methods": {},
   "properties": []
  },
+ "OdfFonts": {
+  "class": [
+   "object"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
  "Span": {
   "class": [
    "object"

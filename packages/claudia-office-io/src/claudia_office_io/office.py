@@ -179,14 +179,15 @@ class FormatTemplate[M: DocumentModel](ABC):
             hashlib.sha256(font.data).hexdigest() in job.stays_here for font in self.fonts_in(kept.original)
         ):
             return self._anew(current, job, STAYS_HERE)
-        baseline, found = self.model.restore(dict(kept.baseline)), LossLog()
-        try:
+        try:  # the original, read as it was imported, changed in place, and what the edits lost (A3)
+            baseline, found = self.model.restore(dict(kept.baseline)), LossLog()
             data = self._patch(kept.original, baseline, current, job, found)
+            added = _beyond(self._export_losses(current, job), self._export_losses(baseline, job))
+            losses = _merged(found.result(), self._unwritten(current, baseline), added)
         except Exception as exc:  # noqa: BLE001 - every writer has its own reasons; any failure means "write anew"
             log.info("cannot change the kept %s in place: %s", self.name, exc)
             return self._anew(current, job, str(exc))
-        added = _beyond(self._export_losses(current, job), self._export_losses(baseline, job))
-        return Exported(data, _merged(found.result(), self._unwritten(current, baseline), added), patched=True)
+        return Exported(data, losses, patched=True)
 
     def _anew(self, current: M, job: ExportJob, reason: str) -> Exported:
         """A new file of ``current``; ``reason``, when there is one, says why the kept original was not changed."""

@@ -5,12 +5,11 @@
  },
  "OdsFormat": {
   "class": [
+   "OdfFonts",
    "_Workbooks"
   ],
   "init": "()",
-  "methods": {
-   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
-  },
+  "methods": {},
   "properties": []
  },
  "SlideSize": {

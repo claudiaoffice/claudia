@@ -14,7 +14,7 @@ transform  inches, pixels, transform_of, turned_box, angle_of -- lengths of the 
 lists      list_style, level_style, read_levels -- the levels of a numbering scheme as list styles say them (E9.22)
 boxes      BoxLook, look_of, is_written, held_box, box_element, default_name, graphic_properties -- text boxes, shapes
 in a file: their look, and their OpenDocument elements (D465, D1479)
-fonts      font_faces, font_of, odf_fonts, with_odf_fonts -- the font faces of a file, the font a style's text
+fonts      OdfFonts, font_faces, font_of, odf_fonts, with_odf_fonts -- the font faces of a file, the font a style's text
 properties name, and the font files a package carries (E3.13)
 """
 
@@ -37,7 +37,7 @@ from .boxes import (
     outline_element,
     put_words,
 )
-from .fonts import font_faces, font_of, odf_fonts, with_odf_fonts
+from .fonts import OdfFonts, font_faces, font_of, odf_fonts, with_odf_fonts
 from .language import (
     NO_LANGUAGE,
     default_style_xml,
@@ -82,6 +82,7 @@ from .splice import OdfError, Span, XmlPart
 from .transform import CM_PER_INCH, CM_PER_PIXEL, angle_of, inches, pixels, transform_of, turned_box
 
 __all__ = [
+    "OdfFonts",
     "OUTLINES",
     "fill_and_line",
     "hex_of",

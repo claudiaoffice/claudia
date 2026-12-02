@@ -6,8 +6,7 @@ from __future__ import annotations
 from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
 
 from claudia_creates import SlideModel
-from claudia_odf_io import odf_fonts, with_odf_fonts
-from claudia_opc_io import EmbeddedFont
+from claudia_odf_io import OdfFonts
 
 from .odp import (
     apply_edits_to_odp,
@@ -56,7 +55,7 @@ class PptxFormat(_Decks):
         return pptx_unwritten_changes(current, baseline)
 
 
-class OdpFormat(_Decks):
+class OdpFormat(OdfFonts, _Decks):
     """The OpenDocument presentation, ``.odp``."""
 
     name = "odp"
@@ -78,13 +77,6 @@ class OdpFormat(_Decks):
 
     def _unwritten(self, current: SlideModel, baseline: SlideModel) -> tuple[Loss, ...]:
         return odp_unwritten_changes(current, baseline)
-
-    def _embed(self, data: bytes, fonts: tuple[EmbeddedFont, ...]) -> bytes:
-        return with_odf_fonts(data, list(fonts))
-
-    def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
-        """The fonts the OpenDocument file ``data`` carries, as it names them (E3.13 slice j)."""
-        return tuple(odf_fonts(data))
 
 
 #: PowerPoint's presentation.

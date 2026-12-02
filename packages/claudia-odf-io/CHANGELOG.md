@@ -10,6 +10,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   since every office format says them (E3.17, D1820). Import them from there.
 
 ### Added
+- `OdfFonts`: the fonts of an OpenDocument format of `claudia_office_io.FormatTemplate`, the same for odt, ods
+  and odp (E3.17).
 - `OUTLINES` (with LibreOffice's `ooxml-*` names), `outline_element`, `put_words`, `fill_and_line`, `hex_of` (CODE-84,
   D1480). `graphic_styles` keeps the first style of a name (an automatic one before a common one).
 - `claudia_odf_io.boxes` (D1479, from composes): `BoxLook`, `look_of`, `is_written`, `authored`, `line_points`,

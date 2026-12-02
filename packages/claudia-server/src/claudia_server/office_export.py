@@ -14,34 +14,21 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import hashlib
 import logging
 from concurrent.futures.process import BrokenProcessPool
 from typing import Any
 
 from claudia_office_io import DocumentInfo, Exported, ExportJob, Kept
 
-from claudia_core import CommandLog, Import
+from claudia_core import CommandLog
 
 from .i18n import msg
+from .imported import import_of
 from .office_formats import FORMATS, export_file
 from .protocol import Later, RequestError
 from .workers import PoolBusy
 
 log = logging.getLogger("claudia_server")
-
-
-def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
-    """Whether the kept original of an imported document may leave with a copy of it: not when it carries a font that
-    may only stay on this server, one moved there from it, say (D1058, D1059)."""
-    imported = import_of(ctx.document.log, ctx.document.branch)
-    if imported is None or not imported.kept:
-        return True
-    original, fonts = ctx.original(), ctx.document_fonts()
-    if original is None or fonts is None:
-        return True
-    here = fonts.staying_here()
-    return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[imported.fmt].fonts_in(original))
 
 
 def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
@@ -53,15 +40,6 @@ def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
         return DocumentInfo()
     first, last = path[0], path[-1]
     return DocumentInfo(None, first.time, first.author, last.time, last.author)
-
-
-def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
-    """The ``core.Import`` this document was made with, on the line ``branch`` (the active one when none); ``None``
-    for a document that was not imported (D438)."""
-    for entry in log_.path(log_.head(branch if branch is not None else log_.active)):
-        if isinstance(entry.command, Import):
-            return entry.command
-    return None
 
 
 def export_job(
@@ -137,7 +115,14 @@ POOL_BUSY = msg("The server is busy, try again in a moment.")
 NOT_MADE = msg("The file could not be made. Try again.")
 
 
-def export_later(ctx, fmt: str, info: DocumentInfo, options: Any = None, *, not_patched: str = "") -> Later:  # noqa: ANN001
+def export_later(
+    ctx,  # noqa: ANN001 - protocol.Context
+    fmt: str,
+    info: DocumentInfo,
+    options: Any = None,
+    *,
+    not_patched: str = "",
+) -> Later:
     """The file of format ``fmt`` of the document, as ``export_office`` answers it, made in the worker pool while the
     server answers everybody else (E3.17, D1822, D1823). It shows the document as it is now: the job is taken at once,
     and the answer names its revision. One person has one file of a document made at a time (D1824); a full pool

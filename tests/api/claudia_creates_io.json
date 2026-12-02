@@ -5,12 +5,11 @@
  },
  "OdpFormat": {
   "class": [
+   "OdfFonts",
    "_Decks"
   ],
   "init": "()",
-  "methods": {
-   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
-  },
+  "methods": {},
   "properties": []
  },
  "PPTX": {

@@ -273,6 +273,7 @@ def _export_office(ctx, *, format):
     (D413)."""
     if format not in ("xlsx", "ods"):
         raise RequestError("bad_request", msg('export_office: format must be "xlsx" or "ods"'))
+    _workbook(ctx)  # a document of this app (else `command_error`, as every method of it says)
     info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
     return export_later(ctx, format, info)
 
