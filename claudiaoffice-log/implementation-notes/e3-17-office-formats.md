@@ -101,5 +101,4 @@ the ods budget, the unchanged cell and the full pool's "nothing made" are tested
 * **CODE-149** needs the owner's decision: D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31
   asks the same of a viewer's export.
 * **UX-113**, a progress bar for an export.
-* Import's one pass (Q16) is one call of `OfficeFormat.read` now, but each format still parses the file twice inside
-  (`*_to_*` and `*_import_losses`); making each reader one pass is per-format work not done here.
+* Import's one pass (Q16): PERF-18. The kept original read on the loop: PERF-17. The dialog's "window": UX-114.

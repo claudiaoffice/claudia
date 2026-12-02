@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (123)
+### Open (128)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -74,6 +74,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
+| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **new, open** (measured 2026-12-02; size 2) | 2026-12-02 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -156,6 +157,10 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
+| UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
 
@@ -541,6 +546,39 @@ command has to carry the name it had then, and a redaction has to take that name
 for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
 (summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
 redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
+
+## Found while building E3.17 (2026-12-02)
+
+Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### SEC-34 · npm audit fails on advisories of tar · P2 · size 2 · open
+**Measured** (2026-12-02, `scripts/check_debt.py`): the `npm audit` check reports some twenty advisories of `tar` (most
+of them high) in the web app's dependencies; nothing of E3.17 changed a `package-lock.json`. **Acceptance:** the
+audit is green: `tar` updated through what depends on it, or an override, or an advisory that cannot be fixed recorded
+with its reason in `pyproject.toml` (SEC-08).
+
+### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
+**Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
+when it is ready, even if you close this window." Closing the dialog keeps the file coming; closing the browser tab or
+window ends the connection, and the server drops the answer (D1823). **Acceptance:** the sentence says what is true
+(the dialog), in English and German.
+
+### CODE-151 · A full pool makes an import say the file cannot be read · P3 · size 3 · open
+**Read** (2026-12-02): `app._read_upload` turns every exception of the worker pool into "{name} cannot be read",
+`PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
+try again in a moment."), and the upload is still there to try again.
+
+### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
+**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
+event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
+original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
+safe there), and another document's ping stays within 50 ms while it is.
+
+### PERF-18 · An import parses its file twice · P3 · size 3 · open
+**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
+now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
+`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
+not show in one pass; the import tests show the same documents and the same losses.
 
 ## Found while grilling E3.17 (2026-12-01)
 
