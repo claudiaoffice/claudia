@@ -7,11 +7,12 @@ would turn a 14% wash into full-strength iris)."""
 
 from __future__ import annotations
 
+from claudia_office_io import Loss, LossLog
+
 from claudia_core import StyleDef
 from claudia_core.looks import colour_of, parse_colour, points_of
 from claudia_core.stand_ins import css_family
 from claudia_creates import SlideModel
-from claudia_odf_io import Loss, LossLog
 
 __all__ = [
     "colour_of",

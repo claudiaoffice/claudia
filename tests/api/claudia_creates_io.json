@@ -1,5 +1,32 @@
 {
  "version": "0.7.0",
+ "ODP": {
+  "value": "<OdpFormat>"
+ },
+ "OdpFormat": {
+  "class": [
+   "OdfFonts",
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, print_setup: 'PrintSetup | None' = None, language: 'str | None' = None) -> 'None'"
+  },
+  "properties": []
+ },
+ "PPTX": {
+  "value": "<PptxFormat>"
+ },
+ "PptxFormat": {
+  "class": [
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, print_setup: 'PrintSetup | None' = None, language: 'str | None' = None) -> 'None'"
+  },
+  "properties": []
+ },
  "Rasterise": {
   "function": "(*args, **kwargs)"
  },

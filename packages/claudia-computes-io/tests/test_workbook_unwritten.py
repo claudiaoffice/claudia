@@ -10,6 +10,7 @@ from claudia_computes_io import (
     xlsx_export_losses,
     xlsx_unwritten_changes,
 )
+from claudia_office_io import Loss
 
 from claudia_computes import (
     CellAnchor,
@@ -23,7 +24,6 @@ from claudia_computes import (
     WorkbookModel,
 )
 from claudia_core import Paragraph
-from claudia_odf_io import Loss
 
 BOTH = pytest.mark.parametrize("unwritten", [ods_unwritten_changes, xlsx_unwritten_changes])
 

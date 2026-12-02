@@ -9,11 +9,12 @@ import zipfile
 from collections.abc import Mapping
 from io import BytesIO
 
+from claudia_office_io import DocumentInfo
 from lxml import etree
 
 from claudia_opc_io import parse_xml, write_parts
 
-from .meta import DocumentInfo, new_meta
+from .meta import new_meta
 from .names import NS, qname
 from .splice import OdfError, XmlPart
 

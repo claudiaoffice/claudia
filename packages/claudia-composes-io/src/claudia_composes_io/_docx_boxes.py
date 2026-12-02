@@ -17,6 +17,7 @@ from collections.abc import Container, Mapping
 from dataclasses import dataclass
 from typing import Any, cast
 
+from claudia_office_io import LossLog
 from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
@@ -31,7 +32,7 @@ from claudia_core import (
     VisualObject,
     box_body,
 )
-from claudia_odf_io import BoxLook, LossLog, default_name, look_of, xml_safe
+from claudia_odf_io import BoxLook, default_name, look_of, xml_safe
 from claudia_opc_io import (
     ANGLE,
     DECORATIVE_URI,

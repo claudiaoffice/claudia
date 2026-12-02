@@ -1,5 +1,19 @@
 {
  "version": "0.12.0",
+ "ODS": {
+  "value": "<OdsFormat>"
+ },
+ "OdsFormat": {
+  "class": [
+   "OdfFonts",
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
+  "properties": []
+ },
  "SlideSize": {
   "class": [
    "object"
@@ -24,12 +38,25 @@
   "methods": {},
   "properties": []
  },
+ "XLSX": {
+  "value": "<XlsxFormat>"
+ },
  "XlsxError": {
   "class": [
    "ValueError"
   ],
   "init": "(...)",
   "methods": {},
+  "properties": []
+ },
+ "XlsxFormat": {
+  "class": [
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
   "properties": []
  },
  "add_pivot_table": {

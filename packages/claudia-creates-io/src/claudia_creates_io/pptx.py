@@ -34,6 +34,7 @@ from dataclasses import replace
 from io import BytesIO
 from itertools import count
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -57,7 +58,7 @@ from claudia_creates import (
     VisualObject,
     paragraph_for,
 )
-from claudia_odf_io import DocumentInfo, Loss, LossLog, stamp_office_meta
+from claudia_odf_io import stamp_office_meta
 from claudia_opc_io import (
     DRAWINGML,
     PRESET,

@@ -9,11 +9,11 @@ import pytest
 from claudia_computes_io import cell_looks, xlsx_import_losses, xlsx_to_workbook
 from claudia_computes_io.cell_looks import colour_name, difference, difference_words
 from claudia_computes_io.xlsx_looks import read_looks, tinted
+from claudia_office_io import Loss
 from test_xlsx_real_world import X, package, rows
 
 from claudia_computes import SheetId
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
-from claudia_odf_io import Loss
 
 FONTS = (
     '<font><sz val="10"/><name val="Arial"/></font>'

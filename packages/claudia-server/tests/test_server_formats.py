@@ -5,7 +5,8 @@ import zipfile
 
 import pytest
 
-from claudia_server.formats import CLAUDIA, FORMATS, UnknownFormat, import_state, sniff
+from claudia_server.formats import CLAUDIA, UnknownFormat, import_state, sniff
+from claudia_server.office_formats import FORMATS
 
 
 def made(fmt: str) -> bytes:
@@ -38,7 +39,7 @@ def made(fmt: str) -> bytes:
 def test_every_format_is_recognised_by_its_bytes_and_imports_into_its_app(fmt):
     data = made(fmt)
     found = sniff(data)
-    assert (found.fmt, found.app) == (fmt, FORMATS[fmt][0])
+    assert (found.fmt, found.app) == (fmt, FORMATS[fmt].app)
     imported = import_state(fmt, data)
     assert isinstance(imported.state, dict) and isinstance(imported.losses, list)
 

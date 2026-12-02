@@ -3,7 +3,7 @@ name = "claudia-monorepo"
 version = "0.0.0"
 description = "Claudia: a privacy-first open source office suite (composes, computes, creates)."
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer"]
+dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-office-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer"]
 
 [tool.uv]
 package = false
@@ -27,6 +27,7 @@ claudia-composes-io = { workspace = true }
 claudia-creates-io = { workspace = true }
 claudia-opc-io = { workspace = true }
 claudia-odf-io = { workspace = true }
+claudia-office-io = { workspace = true }
 claudia-test-documents = { workspace = true }
 claudia-search = { workspace = true }
 claudia-file-writer = { workspace = true }
@@ -129,6 +130,13 @@ development tool that matches the globs of our own typedoc.json and never untrus
 latest, calls Minimatch.matchOne, which minimatch 11 no longer has, so it cannot be overridden. Remove when a TypeDoc
 release accepts minimatch 11."""
 
+[[tool.claudia.npm-audit-allow]]
+advisory = "GHSA-c859-jr93-m5j4"
+reason = """minimatch 7.0.0 to 11.0.7 (minimatch.escape() output matches more or less than the literal input; new on
+2026-12-01, SEC-33) reaches layout/ only through TypeDoc, as GHSA-g3hv-75wg-m249 above, and TypeDoc never calls
+escape(). An override to minimatch 11.0.10 was tried on 2026-12-01 and breaks TypeDoc ("mini.matchOne is not a
+function"). Remove with the entry above, when a TypeDoc release accepts minimatch 11.0.8 or later."""
+
 [tool.claudia.coverage-floors]
 # CODE-01: the least each package's tests must reach, statements and branches together, as a whole percentage. A floor
 # only goes up (`scripts/check_coverage.py --ratchet`, committed with the change that earned it); see that script.
@@ -144,6 +152,7 @@ release accepts minimatch 11."""
 "claudia-file-writer" = 100
 "claudia-fonts" = 98
 "claudia-odf-io" = 97
+"claudia-office-io" = 100
 "claudia-opc-io" = 100
 "claudia-render" = 92
 "claudia-search" = 99

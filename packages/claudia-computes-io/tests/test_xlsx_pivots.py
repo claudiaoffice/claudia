@@ -18,6 +18,7 @@ from claudia_computes_io import (
 )
 from claudia_computes_io.pivot_exchange import written_pivots
 from claudia_computes_io.xlsx_pivots import has_room
+from claudia_office_io import LossLog
 from lxml import etree
 from pivot_helpers import SALES, a_document, a_headerless_pivot_model, a_pivot_model, by_region_and_quarter, grid_of
 
@@ -31,7 +32,6 @@ from claudia_computes import (
     create_pivot,
 )
 from claudia_core import Document, MemoryStore
-from claudia_odf_io import LossLog
 from claudia_opc_io import read_parts, write_parts
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"

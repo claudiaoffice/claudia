@@ -20,6 +20,7 @@ from claudia_computes_io._placed import placed_on_its_sheet
 from claudia_computes_io.xlsx_chart_patch import Drawings
 from claudia_computes_io.xlsx_patch import PackagePatch
 from claudia_computes_io.xlsx_read import open_package
+from claudia_office_io import LossLog
 from lxml import etree
 from test_ods_charts import S1, a_chart_workbook, a_range, a_workbook, put_chart, the_chart
 
@@ -32,7 +33,6 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
-from claudia_odf_io import LossLog
 from claudia_opc_io import read_parts, write_parts
 
 C = "http://schemas.openxmlformats.org/drawingml/2006/chart"

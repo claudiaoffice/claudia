@@ -7,12 +7,11 @@ from io import BytesIO
 
 import pytest
 from claudia_composes_io import apply_edits_to_docx, docx_to_text
+from claudia_office_io import Loss, LossLog
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from test_docx_setup import saved
-
-from claudia_odf_io import Loss, LossLog
 
 
 def a_file(*pieces: str | tuple[str, str]) -> bytes:

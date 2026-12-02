@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (119)
+### Open (128)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -43,8 +43,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
-| PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
-| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **new, open** (read) | 2026-11-30 |  |
+| PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-11-25 |  |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-11-30 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
@@ -55,12 +55,11 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | **new, open** (measured) | 2026-11-25 |  |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
-| CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **new, open** (read) | 2026-11-25 |  |
+| CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-11-25 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **in progress** (branch `ux-104-end-of-text`, D1780–D1785; measured in Chromium; size 2) | 2026-12-01 |  |
 | UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **new, open** (measured; size 2) | 2026-12-01 |  |
 | CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
@@ -74,6 +73,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
+| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
+| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **open** (fixed on `e3-17-office-formats`: `tar` overridden to ^8.0.5; size 2) | 2026-12-02 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -119,7 +120,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-103 | P3 | computes I/O | The ods chart patch: a chart in a cell that is moved and described in one export makes overlapping edits, so the kept file is written anew | **new, open** (read) | 2026-11-25 |  |
 | CODE-104 | P3 | computes I/O | The pictures of an xlsx that LibreOffice wrote are not read in, nor the turned ones of such an ods | **new, open** (measured) | 2026-11-25 |  |
 | CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | **new, open** (measured) | 2026-11-25 |  |
-| CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **new, open** (read) | 2026-11-25 |  |
+| CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-11-25 |  |
 | CODE-110 | P3 | Code / desktop clients | Both desktop shells cut a path longer than 4096 characters without a word; such a picture path would be saved wrong | **new, open** (read) | 2026-11-26 |  |
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
@@ -152,6 +153,14 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
 | CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
+| CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
+| CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **open** (fixed on `e3-17-office-formats`, not merged) | 2026-12-01 |  |
+| UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
+| UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
 
@@ -238,59 +247,6 @@ paragraph style and the slide's scale was not traced. **Acceptance:** in creates
 and of a shape have the same size, face and colour while they are edited as when they are shown.
 
 ## Process and code
-
-### UX-104 · At the end of a composes text the caret cannot get past an object: not past a container, and the other kinds are unchecked · P2 · size 2 · open
-**Reported** by the owner 2026-12-01. **Seen:** when a
-container (a LaTeX or Mermaid block, glossary: *Container*) is the last thing in a composes text, the caret cannot be
-put after it, so the person cannot go on writing below it, neither in the same paragraph nor in a new one.
-**Known before:** the same slip was found for tables (B5, 2026-11-20: "at the end of the text there was nowhere to
-write") and settled for tables only by D1330 (arrow keys lead out of a table) and D1331 (an empty paragraph is made
-after a table when the caret is asked to go there: down arrow, a click below, Ctrl+End). Nothing says the other kinds
-of object were looked at; `invariants/objects-in-composes.feature` still has the table as its only row ("the pilot has
-the table only"), which is why this got through (reason: **spec gap**).
-
-**Expected** (the owner's request, 2026-12-01). For **every kind of object** a composes text can hold (text box, shape,
-image, chart, container, table, object group, table of contents, and any kind added later): (1) when the object is the
-last thing in the text, the caret can be taken past it by the keyboard (arrow keys, End, Ctrl+End) and by a click in
-the space below it; (2) there the person can **write on in the same paragraph**, or press **Enter to start a new
-paragraph**; (3) a text is **not required to end with an empty paragraph**: none is kept for its own sake, and none is
-added by import, export or by inserting an object. This is D1331's rule (a paragraph is made on demand, only when the
-caret is asked to go there), widened from tables to all kinds; D1331's "Why not Word's rule" holds for all of them.
-
-**Measured** 2026-12-01 in Chromium (a throw-away probe against the real server and web app; Firefox not run):
-- *Container, text box, shape* (they float, *above and below* by default, D1061): in an **empty last paragraph** the
-  paragraph's only line, a `<br>`, fits beside the full-width float (it sits at the float's right edge, 0 px wide),
-  and the caret is put before the float, so the caret is drawn at the top-left corner of the object, under it. The
-  float hangs out of the text (the text ends at its paragraph, about 100 px above the bottom of a container), so a
-  click below the object lands outside the text and does nothing, and a click on the paragraph hits the object. Ctrl+End
-  and typing work blind: the words appear below the object. In a **paragraph with words**, the object is drawn at the
-  top of the line it hangs from and that line's words go below it; Ctrl+End and typing there work.
-- *Table of contents*: at the end of the text there is no way past it. Ctrl+End and the arrow keys stop in its title
-  ("Contents"), the typed words land there, and a click below it does nothing.
-- *Table*: Ctrl+End passes it (D1331), as specified.
-- *Picture*: not measured (the probe's file chooser did not open); it is drawn by the same object layer as the text box.
-
-**Decided** by the owner 2026-12-01: open points (a) to (d) below, as proposed.
-
-**Open points** (proposed defaults, accepted by the owner 2026-12-01): (a) *Same paragraph* means the words that follow an
-object continue the paragraph it hangs from (D1201: an object hangs from a place in a paragraph); for an object at the
-very end of the last paragraph, the caret goes to that paragraph's end, after the object's place, and the next
-character typed lands there. Proposed: yes. (b) Enter at that place splits with `keep` (D1331's `add_paragraph_after`),
-so the object stays where it is and the new paragraph comes after it. Proposed: yes, for every kind. (c) If a person
-goes to the end, types nothing and moves away again, the made paragraph stays like any other empty paragraph (D1331).
-Proposed: unchanged. (d) Backspace at the start of the paragraph after an object does not join it above the object
-(D1330 for tables). Proposed: the same for every kind.
-
-**Acceptance** (to write first, `@core @firefox`, in `specs/invariants/objects-in-composes.feature`): a Rule "An object
-at the end of the text: I can still go on writing after it" with an `Examples` table of every kind; scenarios: down
-arrow / Ctrl+End / a click below puts the caret after the object; typing there continues in the same paragraph; Enter
-there makes a new paragraph with one history entry ("New paragraph"), and undo removes it with the object where it was;
-a text that ends with the object has no empty paragraph after it until the caret is asked to go there, also after a
-reload and after an export and import round trip; the keyboard alone reaches it (BITV 2.1.1). Red first for the
-container, then for each other kind; the kinds that already pass stay as a guard. **Related:** D1330, D1331,
-`composes/tables.feature` (B5), UX-91 (Firefox: the down arrow into a table fails; the end-of-text rule is tagged
-`@firefox`, so expect the same caret-rectangle trap in `onEdgeLine`, `TextEditor.vue`), D1023 and D1351 (where an
-object hangs).
 
 ### CODE-03 · README is out of date · P3 · open
 Not re-checked in this round.
@@ -590,6 +546,71 @@ command has to carry the name it had then, and a redaction has to take that name
 for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
 (summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
 redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
+
+## Found while building E3.17 (2026-12-02)
+
+Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### SEC-34 · npm audit fails on advisories of tar · P2 · size 2 · open
+**Measured** (2026-12-02, `scripts/check_debt.py`): the `npm audit` check reports some twenty advisories of `tar` (most
+of them high) in the web app's dependencies; nothing of E3.17 changed a `package-lock.json`. **Acceptance:** the
+audit is green: `tar` updated through what depends on it, or an override, or an advisory that cannot be fixed recorded
+with its reason in `pyproject.toml` (SEC-08).
+**Fixed** (2026-12-02): `tar` reaches the web app only through Nuxt's build (`nitropack` → `@vercel/nft` →
+`@mapbox/node-pre-gyp`, which asks for tar 7); `web/package.json` overrides it to `^8.0.5`, which has none of the
+advisories (Node 22 or newer, as every CI job has). The web app builds, its tests and types pass, `npm audit` finds
+nothing.
+
+### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
+**Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
+when it is ready, even if you close this window." Closing the dialog keeps the file coming; closing the browser tab or
+window ends the connection, and the server drops the answer (D1823). **Acceptance:** the sentence says what is true
+(the dialog), in English and German.
+
+### CODE-151 · A full pool makes an import say the file cannot be read · P3 · size 3 · open
+**Read** (2026-12-02): `app._read_upload` turns every exception of the worker pool into "{name} cannot be read",
+`PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
+try again in a moment."), and the upload is still there to try again.
+
+### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
+**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
+event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
+original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
+safe there), and another document's ping stays within 50 ms while it is.
+
+### PERF-18 · An import parses its file twice · P3 · size 3 · open
+**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
+now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
+`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
+not show in one pass; the import tests show the same documents and the same losses.
+
+## Found while grilling E3.17 (2026-12-01)
+
+Logged by the owner's word of 2026-12-01, in the grilling of E3.17 (one office format interface; import and export on
+the worker pool). CODE-150 is fixed by E3.17; CODE-149 waits for the owner's decision (D411 keeps a kept docx's
+core properties as the file had it); UX-113 is left out of E3.17 on purpose.
+
+### CODE-149 · A kept docx, xlsx or pptx is patched without the document's dates and authors · P3 · size 3 · open
+**Read** (2026-12-01): `apply_edits_to_odt`, `apply_edits_to_ods` and `apply_edits_to_odp` take `info` (who made and
+last changed the document, and when, from `Reader.log`, D411, D2008); `apply_edits_to_docx`, `apply_edits_to_xlsx` and
+`apply_edits_to_pptx` take none, so a patched Word, Excel or PowerPoint file keeps whatever its original said. Not
+measured whether that shows anything a reader's role may not read (it is the original's, not the history's).
+**Acceptance:** the six formats are given the same export job; a kept docx, xlsx and pptx are dated and authored as a
+fresh one is, and a viewer's carry no creator, changer or date from the history (as SEC-26 asks of the fresh files).
+
+### CODE-150 · An export can miss the words typed last · P3 · size 3 · open
+**Read** (2026-12-01): composes sends typed words in batches through its job queue (`TextSession.run`, `sendPending`);
+`exportOffice` uses `attempt`, which does not wait in that queue, so `export_office` can reach the server before the
+last words do. **Acceptance (first test):** words typed and not yet sent are in the exported file; a word typed while the
+file is being made does not wait for the export.
+
+### UX-113 · An export to another office format shows no progress · P3 · size 2 · open
+**Asked for** by the owner (2026-12-01): once exports run on the worker pool (E3.17) a large file is made for as long as
+it takes (no time limit), and the Export dialog shows only a busy button and the sentence that the file is saved when it
+is ready. The dialog needs a progress bar. Not part of E3.17. Open for the design: what the converters can report
+(paragraphs, cells, slides written), how often it is sent, and how it is said to a screen reader (BITV 4.1.3).
+**Acceptance:** while an export to docx, odt, xlsx, ods, pptx or odp is being made, the Export dialog shows how far it is,
+and a screen reader is told without being flooded.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -1237,8 +1258,25 @@ drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`
 a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
 English, the style's size changed and the file exported, still say the style is English.
 
+### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · open
+**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
+licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
+and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
+server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
+converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
+**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
+words in all three ways, and nothing is added; keeping it only in the document still works.
+
 ### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
 **Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
 letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
 Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
 "Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
+
+### UX-112 · Esc that closes a dialog on the slide also reaches the slide · P3 · size 3 · open
+**Measured** 2026-12-01 while building E10.34 step 4 (branch `e10-1-order-and-groups`): with a group selected,
+Ctrl+Alt+D opens Name & describe…; Esc closes it, and the group is no longer selected; inside a group the same Esc also
+leaves the group. The dialog is rendered inside the slide's element (`SlideCanvas.vue`), so the native `<dialog>`'s Esc
+bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
+element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
+slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.

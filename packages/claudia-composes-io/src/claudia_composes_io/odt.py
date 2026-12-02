@@ -29,6 +29,7 @@ from itertools import count
 from typing import cast
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
 from claudia_composes import (
@@ -46,9 +47,6 @@ from claudia_odf_io import (
     MIME,
     NS,
     VERSION,
-    DocumentInfo,
-    Loss,
-    LossLog,
     OdfError,
     XmlPart,
     decode_style_name,

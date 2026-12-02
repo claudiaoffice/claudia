@@ -18,13 +18,14 @@ from claudia_creates_io import (
     slides_to_odp,
     slides_to_pptx,
 )
+from claudia_office_io import NOT_WRITTEN, Loss
 from lxml import etree
 from pptx import Presentation
 from pptx.util import Inches
 
 from claudia_core import ObjectBody, PageSetup, VisualObject, paragraph_for
 from claudia_creates import PrintSetup, SlideAnchor, SlideModel
-from claudia_odf_io import NOT_WRITTEN, Loss, read_language
+from claudia_odf_io import read_language
 from claudia_opc_io import read_parts
 
 HANDOUTS = PrintSetup("handouts-6", PageSetup.preset("a4", orientation="landscape"))

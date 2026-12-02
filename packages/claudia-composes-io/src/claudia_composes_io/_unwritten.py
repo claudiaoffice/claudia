@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
+from claudia_office_io import Loss, unwritten_changes
+
 from claudia_composes import Paragraph, TextModel
 from claudia_core import PRIMITIVES
-from claudia_odf_io import Loss, unwritten_changes
 
 from ._boxes import all_boxes
 from ._pictures import PICTURE_KINDS

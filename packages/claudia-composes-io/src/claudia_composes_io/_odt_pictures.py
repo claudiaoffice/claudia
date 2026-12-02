@@ -16,6 +16,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from itertools import count
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_composes import DEFAULT_WRAP_GAP, ParagraphAnchor, TextModel
@@ -28,7 +29,6 @@ from claudia_core import (
 )
 from claudia_odf_io import (
     NS,
-    LossLog,
     description_element,
     description_of,
     detach,

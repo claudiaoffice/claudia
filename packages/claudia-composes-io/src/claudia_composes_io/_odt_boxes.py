@@ -16,6 +16,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import cast
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_composes import DEFAULT_STYLE, DEFAULT_WRAP_GAP, ParagraphAnchor, TextModel
@@ -26,7 +27,6 @@ from claudia_core import (
 from claudia_odf_io import (
     NS,
     BoxLook,
-    LossLog,
     box_element,
     default_name,
     description_element,

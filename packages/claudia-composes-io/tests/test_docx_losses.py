@@ -6,11 +6,11 @@ from __future__ import annotations
 from io import BytesIO
 
 from claudia_composes_io import docx_export_losses, docx_import_losses, text_to_docx
+from claudia_office_io import Loss
 from docx import Document
 
 from claudia_composes import PageSetup, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import ListBook, ListDef, ListItem
-from claudia_odf_io import Loss
 
 
 def saved(document) -> bytes:

@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
+from claudia_office_io import Loss, LossLog, unwritten_changes
+
 from claudia_core.page import DEFAULT_MARGIN
 from claudia_creates import PrintSetup, SlideModel
-from claudia_odf_io import Loss, LossLog, unwritten_changes
 
 from ._notes import markdown_to_lines
 from ._styling import unwritten_properties

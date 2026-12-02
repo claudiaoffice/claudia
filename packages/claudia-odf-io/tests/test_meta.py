@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import pytest
+from claudia_office_io import DocumentInfo
 from lxml import etree
 
 from claudia_odf_io import (
     NS,
-    DocumentInfo,
     OdfError,
     new_meta,
     new_package,

@@ -38,6 +38,10 @@ class Message(str):
         message.params = params
         return message
 
+    def __getnewargs__(self) -> tuple[str, dict[str, Any]]:  # type: ignore[override]
+        """What it is made again of in another process (an export's reasons travel with its job, E3.17)."""
+        return self.template, self.params
+
 
 def msg(template: str, **params: Any) -> Message:
     """A message of the server: ``template`` is the English source text (and the key of its translations), with

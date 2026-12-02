@@ -9,10 +9,10 @@ from dataclasses import replace
 
 from claudia_composes_io import docx_unwritten_changes, odt_unwritten_changes
 from claudia_composes_io._unwritten import text_unwritten_changes
+from claudia_office_io import NOT_WRITTEN, Loss
 
 from claudia_composes import PageSetup, Paragraph, TextModel
 from claudia_core import ListBook, ListDef, ListItem
-from claudia_odf_io import NOT_WRITTEN, Loss
 
 #: A converter that writes the words and nothing else: every other facet that changes is a loss (the converters of
 #: today write all the facets of a text but its floating objects, so these tests stand one in for the others).
