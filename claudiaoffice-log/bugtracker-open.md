@@ -41,7 +41,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **new, open** (measured; no app sends a path today) | 2026-11-25 |  |
 | SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **new, open** (read) | 2026-11-26 |  |
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
-| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
@@ -152,6 +151,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -170,17 +170,6 @@ An administrator is trusted, but with SEC-12 that is anyone, and even without it
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
 
 ## Performance
-
-### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
-`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
-does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
-`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
-keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
-**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
-loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
-and on a network volume.
-**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
 ### PERF-06 · Threshold packing blocks the event loop · P3 · verified open (narrowed 2026-11-22)
 **Narrowed 2026-11-22 (E2.1 closed).** Rewriting the whole zip is accepted up to about 50 MB (D1269); above that,
@@ -544,6 +533,15 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
+**Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled
+when this page cannot sign in to the server and when the font comes with Windows or Office (D1806); only the radio
+button greys, while its label ("Add to Studio server") and its description ("Every document on Studio server can use
+it. Needs the server administrator's sign-in.") keep their full colour. The reason under it is given in words, so
+nothing is hidden, but the choice looks available. **Acceptance:** a disabled choice's label and description are drawn
+in the muted text colour (contrast still at least 4.5:1, BITV 9.1.4.3), in Add font… and every dialog using the same
+`.choice` pattern.
 
 ### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
 **Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
