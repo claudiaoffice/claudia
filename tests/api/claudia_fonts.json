@@ -76,6 +76,9 @@
  "DEFAULT_SUBSTITUTIONS": {
   "value": "<mappingproxy>"
  },
+ "Download": {
+  "function": "(*args, **kwargs)"
+ },
  "FetchError": {
   "class": [
    "Exception"
@@ -171,6 +174,12 @@
   },
   "properties": []
  },
+ "MAX_FAMILY_BYTES": {
+  "value": "67108864"
+ },
+ "MAX_FILE_BYTES": {
+  "value": "16777216"
+ },
  "MAY_GO": {
   "value": "('anywhere', 'this-server')"
  },
@@ -218,10 +227,13 @@
    "object"
   ],
   "init": "(family: 'str', source: 'FontSource', licence: 'str', files: 'tuple[SourceFile, ...]', licence_file: 'SourceFile | None' = None) -> None",
-  "methods": {},
+  "methods": {
+   "fits": "(self, *, max_bytes: 'int', max_file_bytes: 'int') -> 'bool'"
+  },
   "properties": [
    "all_files",
-   "download_size"
+   "download_size",
+   "largest_download"
   ]
  },
  "SourceFile": {
@@ -268,7 +280,10 @@
   "function": "(catalogue: 'Catalogue', family: 'str', url_for: 'Callable[[FontFile], str]') -> 'str'"
  },
  "get_family": {
-  "function": "(family: 'SourceFamily', download: 'Download', *, max_bytes: 'int' = 67108864, on_progress: 'Progress | None' = None) -> 'list[tuple[str, bytes]]'"
+  "function": "(family: 'SourceFamily', download: 'Download', *, max_bytes: 'int' = 67108864, max_file_bytes: 'int' = 16777216, on_progress: 'Progress | None' = None) -> 'list[tuple[str, bytes]]'"
+ },
+ "linked_families": {
+  "function": "(name: 'str') -> 'tuple[str, ...]'"
  },
  "read_font": {
   "function": "(path: 'str | Path', collection: 'Collection') -> 'FontFile'"

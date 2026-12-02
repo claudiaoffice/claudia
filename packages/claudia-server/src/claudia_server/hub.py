@@ -86,6 +86,10 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("claudia_server")
 
+#: The ephemeral event every window of every open document is sent when the server's fonts or the getting of fonts
+#: change (``FontService.changed``): what Fonts… and the notice on opening say may have changed.
+SERVER_FONTS_CHANGED = "server_fonts_changed"
+
 # Colours that show who is where; a new connection gets the first one nobody else in the document uses. Rose and
 # apricot are colours of the suite; teal (the table's own selection) and Iris (the ai) are kept out.
 PALETTE = ("#d6477a", "#f2a057", "#3d7dd8", "#8d6e63", "#7cb342", "#b0408f", "#607d8b", "#c9a400")

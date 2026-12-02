@@ -240,3 +240,40 @@ def test_removing_a_collection_not_got_deletes_its_copies_for_browsers_too(studi
     assert studio.client.get(f"/api/fonts/{font.sha256}.woff2").status_code == 200
     assert studio.client.delete(f"/api/admin/fonts/collections/{house}").status_code == 200
     assert not (studio.tmp_path / "webfonts" / f"{font.sha256}.woff2").exists()
+
+
+# -- the server's fonts changed: every open document hears it ---------------------------------------------------------
+def _hears_server_fonts_changed(ws) -> None:
+    for _ in range(50):
+        frame = ws.receive_json()
+        if frame.get("event") == "ephemeral" and frame["data"].get("kind") == "server_fonts_changed":
+            return
+    raise AssertionError("the window was not told that the server's fonts changed")
+
+
+def test_an_open_document_hears_when_getting_is_switched_off_or_a_collection_is_removed(studio):
+    """Edge case 21 and the removal: Fonts… and the notice on opening ask for their rows again at once."""
+    lato = studio.got("Lato")
+    with ExitStack() as stack:
+        ws = studio.open_document(stack, "composes", "report", "Lato")
+        assert studio.client.patch("/api/admin/fonts/getting", json={"on": False}).status_code == 200
+        _hears_server_fonts_changed(ws)
+        assert studio.client.delete(f"/api/admin/fonts/collections/{lato}").status_code == 200
+        _hears_server_fonts_changed(ws)
+
+
+def test_a_removal_whose_counts_changed_since_the_page_showed_them_removes_nothing_and_says_the_new_ones(studio):
+    """Edge case 22: the page sends the counts it showed; when they changed (a Get ran meanwhile), it asks again."""
+    lato = studio.got("Lato")
+    shown = studio.client.get(f"/api/admin/fonts/collections/{lato}/removal").json()
+    with ExitStack() as stack:
+        studio.open_document(stack, "composes", "report", "Lato")
+        answer = studio.client.request("DELETE", f"/api/admin/fonts/collections/{lato}", json={"removal": shown})
+        assert answer.status_code == 409, answer.text
+        assert answer.json()["removal"] == shown | {"open_documents": 1}
+        assert (studio.state / "fonts" / lato).is_dir()
+        again = studio.client.request(
+            "DELETE", f"/api/admin/fonts/collections/{lato}", json={"removal": answer.json()["removal"]}
+        )
+    assert again.status_code == 200, again.text
+    assert not (studio.state / "fonts" / lato).exists()

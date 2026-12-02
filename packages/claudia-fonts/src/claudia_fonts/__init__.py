@@ -25,7 +25,18 @@ from .catalogue import CLOSENESS, DEFAULT_GENERICS, DEFAULT_SUBSTITUTIONS, Catal
 from .collection import COLLECTION_FILE, MAY_GO, Collection, CollectionRecord, MayGo, RecordError
 from .font import Axis, FontFile, FontProblem, embedding_rights, read_font, read_font_data
 from .fontconfig import JobFonts, write_fontconfig
-from .sources import FontSource, FontSources, GetRefused, SourceFamily, SourceFile, get_family
+from .sources import (
+    MAX_FAMILY_BYTES,
+    MAX_FILE_BYTES,
+    Download,
+    FontSource,
+    FontSources,
+    GetRefused,
+    SourceFamily,
+    SourceFile,
+    get_family,
+    linked_families,
+)
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
 from .windows import COMES_WITH_WINDOWS, comes_with_windows, windows_family
@@ -34,11 +45,14 @@ __all__ = [
     "CLOSENESS",
     "COLLECTION_FILE",
     "COMES_WITH_WINDOWS",
+    "MAX_FAMILY_BYTES",
+    "MAX_FILE_BYTES",
     "MAY_GO",
     "AddRefused",
     "Axis",
     "DEFAULT_GENERICS",
     "DEFAULT_SUBSTITUTIONS",
+    "Download",
     "Catalogue",
     "Closeness",
     "Collection",
@@ -71,6 +85,7 @@ __all__ = [
     "fetch",
     "font_face_css",
     "get_family",
+    "linked_families",
     "read_font",
     "read_font_data",
     "read_lock",

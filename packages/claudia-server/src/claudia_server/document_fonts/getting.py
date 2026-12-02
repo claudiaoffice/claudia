@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Any
 
 from claudia_fonts import GetRefused, SourceFamily
 
+from ..i18n import listed_in_english
+
 if TYPE_CHECKING:
     from ..font_getting import FontGetter
     from ..protocol import Context
@@ -22,23 +24,30 @@ if TYPE_CHECKING:
 EVENT = "fonts_getting"
 
 
-def _listed(names: Sequence[str]) -> str:
-    """ "Lato", "Lato and Lora", "Lato, Lora and Roboto": as a history line lists them (in English, as every one)."""
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+# The history lines of a Get (D1802, board panel D), without the person the history names before them. Like every
+# step's summary they are English whatever the page's language (D1060), so they are templates, not catalogue entries.
+GOT_ONE = "got {font} from {source} for {server}"
+GOT_FROM_ONE_SOURCE = "got {n} fonts from {source} for {server}: {fonts}"
+GOT_FROM_SOURCES = "got {n} fonts for {server}: {by_source}"
+FROM_SOURCE = "{fonts} from {source}"
 
 
 def got_summary(got: Sequence[tuple[str, str]], server: str) -> str:
-    """The history line of a Get (D1802, board panel D), without the person the history names before it: "got Lato from
-    Google Fonts for Studio server"; for several, one line by font source, in the order they were asked for: "got 3
-    fonts for Studio server: Lato and Lora from Google Fonts, Liberation Serif from the Liberation fonts"."""
-    if len(got) == 1:
-        ((family, source),) = got
-        return f"got {family} from {source} for {server}"
+    """The history line of a Get, in the order the fonts were asked for: "got Lato from Google Fonts for Studio
+    server"; several from one font source, "got 3 fonts from Google Fonts for Studio server: Lato, Roboto and Lora";
+    from several, by source: "got 3 fonts for Studio server: Lato and Lora from Google Fonts, Liberation Serif from the
+    Liberation fonts"."""
     by_source: dict[str, list[str]] = {}
     for family, source in got:
         by_source.setdefault(source, []).append(family)
-    said = ", ".join(f"{_listed(families)} from {source}" for source, families in by_source.items())
-    return f"got {len(got)} fonts for {server}: {said}"
+    if len(got) == 1:
+        ((family, source),) = got
+        return GOT_ONE.format(font=family, source=source, server=server)
+    if len(by_source) == 1:
+        ((source, families),) = by_source.items()
+        return GOT_FROM_ONE_SOURCE.format(n=len(got), source=source, server=server, fonts=listed_in_english(families))
+    said = ", ".join(FROM_SOURCE.format(fonts=listed_in_english(f), source=s) for s, f in by_source.items())
+    return GOT_FROM_SOURCES.format(n=len(got), server=server, by_source=said)
 
 
 def _tell(ctx: Context, asked: str, family: SourceFamily, state: str, done: int, code: str | None = None) -> None:
@@ -70,7 +79,7 @@ async def get_fonts(
 
     async def one(asked: str, family: SourceFamily) -> None:
         try:
-            await getter.get(family, lambda state, done, _total: _tell(ctx, asked, family, state, done))
+            await getter.get(family, lambda state, done, _total: _tell(ctx, asked, family, state, done), ctx.document)
         except GetRefused as refused:
             failed.append({"family": asked, "code": refused.code})
             _tell(ctx, asked, family, "failed", 0, refused.code)

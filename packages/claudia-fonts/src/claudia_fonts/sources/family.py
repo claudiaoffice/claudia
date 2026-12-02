@@ -6,7 +6,7 @@ Claudia knows none (``claudia_server``'s Get only calls ``claudia_fonts.get_fami
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -17,16 +17,19 @@ Download = Callable[[str], bytes]
 #: Told ``(done_bytes, total_bytes)`` as a Get goes on.
 Progress = Callable[[int, int], None]
 
-#: The codes of :class:`GetRefused`: the source could not be reached, it gave other bytes than the list says, or the
-#: family is larger than a Get may download.
-UNREACHABLE = "unreachable"
-NOT_EXPECTED = "not-expected"
-TOO_LARGE = "too-large"
-
 
 class GetRefused(Exception):
-    """A Get that took nothing: ``code`` is ``"unreachable"``, ``"not-expected"`` or ``"too-large"``, ``detail`` says
-    which file or archive and why (for a log, not for people: a page puts the code in its own words)."""
+    """A Get that took nothing: ``code`` is one of the class's codes, ``detail`` says which file or archive and why (for
+    a log, not for people: a page puts the code in its own words).
+
+    Not part of a shared error hierarchy: coding standards §6 plans one, and none exists yet."""
+
+    #: The source could not be reached.
+    UNREACHABLE = "unreachable"
+    #: It gave other bytes than the list says.
+    NOT_EXPECTED = "not-expected"
+    #: The family, or one of its downloads, is larger than a Get may download (D1803).
+    TOO_LARGE = "too-large"
 
     def __init__(self, code: str, detail: str) -> None:
         super().__init__(f"{code}: {detail}")
@@ -39,7 +42,7 @@ def download_or_refuse(download: Download, url: str) -> bytes:
     try:
         return download(url)
     except (OSError, FetchError) as error:
-        raise GetRefused(UNREACHABLE, f"{url}: {error}") from error
+        raise GetRefused(GetRefused.UNREACHABLE, f"{url}: {error}") from error
 
 
 @dataclass(frozen=True)
@@ -62,8 +65,22 @@ class Delivery(Protocol):
         """The delivery kind's name in the list, ``"git-tree"`` or ``"release-archive"``."""
         ...
 
+    @property
+    def checks_each_file(self) -> bool:
+        """Whether the list names a hash for each file (a git tree), or the whole download is checked (an archive)."""
+        ...
+
+    def folder_of(self, entry: Mapping) -> str:
+        """Where a family's files lie in the source, from its entry in the list; ``ValueError`` for a folder that could
+        reach elsewhere."""
+        ...
+
     def download_size(self, family: SourceFamily) -> int:
         """The bytes a Get of ``family`` downloads."""
+        ...
+
+    def largest_download(self, family: SourceFamily) -> int:
+        """The bytes of the largest single download of a Get of ``family``."""
         ...
 
     def get(self, family: SourceFamily, download: Download, on_progress: Progress) -> list[tuple[str, bytes]]:
@@ -111,3 +128,12 @@ class SourceFamily:
     def download_size(self) -> int:
         """The bytes a Get downloads, the family's files from a git tree or the whole archive from a release."""
         return self.source.delivery.download_size(self)
+
+    @property
+    def largest_download(self) -> int:
+        """The bytes of the largest single download of a Get: a file from a git tree, the archive from a release."""
+        return self.source.delivery.largest_download(self)
+
+    def fits(self, *, max_bytes: int, max_file_bytes: int) -> bool:
+        """Whether a Get of the family stays within ``max_bytes`` in all and ``max_file_bytes`` a download (D1803)."""
+        return self.download_size <= max_bytes and self.largest_download <= max_file_bytes

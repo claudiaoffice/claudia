@@ -249,33 +249,37 @@ class DocumentFonts:
 
     # -- Get (D1800, D1802) -------------------------------------------------------------------------------------------
     def to_get(self, model: DocumentModel, family: str) -> str:
-        """``family`` as the styles name it, when a Get may be for it: not here (missing, or drawn in a stand-in), or
-        here from the server without a pin, as when another document got it since the page looked (D1802).
-        :class:`~claudia_core.Refusal` for a family no style asks for, and one the document pins (kept, as written or
-        another version: getting cannot bring back the file it was written with)."""
+        """``family`` as the styles name it, when a Get may be for it (D1800, D1802): a *Missing* or *Stand-in* row,
+        pinned or not (a pinned family whose files are not here may be got), or an *As written* row without a pin, as
+        when another document got the family since the page looked. :class:`~claudia_core.Refusal` for a family no style
+        asks for, a *Kept* or *Other version* row, and one *As written* that the document pins: getting cannot bring
+        back the file it was written with, and there is nothing to get."""
         here = self._now()
-        pins = model.font_pins
         need = next((n for n in model.requirements().fonts if n.family.casefold() == family.casefold()), None)
         if need is None:
             raise Refusal("“{family}” is not a font this document asks for", family=family)
-        pin = pins.get(need.family)
+        pin = model.font_pins.get(need.family)
         status = here.shown(need.family, pin).status
-        if status not in (FontStatus.STAND_IN, FontStatus.MISSING) and pin is not None:
+        unpinned_here = status == FontStatus.AS_WRITTEN and pin is None
+        if status not in (FontStatus.STAND_IN, FontStatus.MISSING) and not unpinned_here:
             raise Refusal("“{family}” is not missing here, so there is nothing to get", family=need.family)
         return need.family
 
     def got_step(self, model: DocumentModel, got: Sequence[tuple[str, str]], server: str) -> Command | None:
         """After a Get: the step that pins each family of ``got`` (the family as the styles name it, and the font source
-        it came from) to the server's files, as "Also keep the fonts this server has" says, in one history line
-        (``getting.got_summary``); the author is the person who pressed Get. ``None`` when the server has none of
-        them. Undo takes the pins back; the server keeps the fonts (D1802)."""
-        here = self._now()
-        on_server = [(family, source) for family, source in got if here.server_of(family).files]
-        if not on_server:
+        it came from) to the server's files of the family the source answered for (a style-linked "Open Sans Light" to
+        Open Sans, D1800), as "Also keep the fonts this server has" says, in one history line
+        (``getting.got_summary``); the author is the person who pressed Get. A family already pinned so (another window
+        of the document got it a moment ago) is left out; ``None`` when nothing is left. Undo takes the pins back; the
+        server keeps the fonts (D1802)."""
+        on_server = tuple(family for family, _ in got if self._now().server_of(family).files)
+        pins = (self.kept_pins_for if model.font_pins.keep_server else self.pins_for)(on_server)
+        fresh = [pin for pin in pins if model.font_pins.get(pin.family) != pin]
+        if not fresh:
             return None
-        families = tuple(family for family, _ in on_server)
-        pins = (self.kept_pins_for if model.font_pins.keep_server else self.pins_for)(families)
-        return Batch((PinFonts(pins),), getting.got_summary(on_server, server))
+        sources = dict(got)
+        named = [(pin.family, sources[pin.family]) for pin in fresh]
+        return Batch((PinFonts(tuple(fresh)),), getting.got_summary(named, server))
 
     def on_server_step(self, going: adding.ToServer, server: str) -> Command:
         """After ``going`` went to the server: the step that pins its family to the server's files, not kept, whose

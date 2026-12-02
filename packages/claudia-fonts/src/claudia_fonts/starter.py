@@ -12,9 +12,7 @@ the only part of this package that uses the network, and it runs only when an op
 
 from __future__ import annotations
 
-import hashlib
 import json
-import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from importlib import resources
@@ -24,18 +22,17 @@ from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atom
 from claudia_file_writer import download as https_download
 
 from .collection import COLLECTION_FILE, RECORD_FORMAT
-from .sources.release_archive import UnexpectedArchive, take_out
+from .font import SHA256_HEX
+from .sources.limits import MAX_FILE_BYTES
+from .sources.release_archive import UnexpectedArchive, sha256_matches, take_out
 
 LOCK_FORMAT = 1
-#: The largest file the fetch accepts (the largest pinned file is about 1 MB).
-MAX_FILE_BYTES = 16 * 1024 * 1024
 
 
 #: One file of the lock: its name in the collection folder, where it comes from and its SHA-256 (D701: the pinned files
 #: of fonts and hyphenation patterns are one kind of thing).
 LockedFile = PinnedFile
 _PUBLIC = 0o644
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 @dataclass(frozen=True)
@@ -57,7 +54,7 @@ def _archive_member(entry: dict, archives: dict[str, str]) -> dict:
     """A lock entry of a file inside a release archive, as a file whose URL is ``<archive>#<member>``; the archive's
     SHA-256 goes into ``archives``."""
     archive, sha256 = str(entry["archive"]), str(entry["archive_sha256"]).lower()
-    if not _SHA256.fullmatch(sha256) or archives.setdefault(archive, sha256) != sha256:
+    if not SHA256_HEX.fullmatch(sha256) or archives.setdefault(archive, sha256) != sha256:
         raise ValueError(f"lock: {archive} has no single SHA-256")
     return {**entry, "url": f"{archive}#{entry['member']}"}
 
@@ -107,7 +104,7 @@ def _from_archives(collection: LockedCollection, download: Callable[[str], bytes
             return download(url)
         if archive not in archives:
             data = download(archive)
-            if hashlib.sha256(data).hexdigest() != collection.archives[archive]:
+            if not sha256_matches(data, collection.archives[archive]):
                 raise FetchError(f"{archive}: not the archive of the lock")
             archives[archive] = data
         folder = member.split("/")[0] if "/" in member else ""

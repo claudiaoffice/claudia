@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,9 +16,7 @@ from fontTools.ttLib import TTFont
 from claudia_file_writer import write_once
 
 from .catalogue import Catalogue
-from .font import FontFile
-
-_HASH = re.compile(r"[0-9a-f]{64}")
+from .font import SHA256_HEX, FontFile
 
 
 class NotServable(Exception):
@@ -74,7 +71,7 @@ class WebFontCache:
         """Delete the WOFF2 copy made of the font file with this hash, if there is one (D1805: a removed collection's
         copies go too). Whether another font still needs it is the caller's to know. ``ValueError`` for anything
         that is not a SHA-256 in hex, so no other file can be named."""
-        if not _HASH.fullmatch(sha256):
+        if not SHA256_HEX.fullmatch(sha256):
             raise ValueError(f"not a SHA-256 hash: {sha256!r}")
         (self._directory / f"{sha256}.woff2").unlink(missing_ok=True)
 

@@ -17,12 +17,12 @@ from claudia_core import (
 )
 from claudia_fonts import AddRefused
 
-from ..font_getting import MAX_FAMILIES
+from ..font_getting import MAX_FAMILIES, FontGetter
 from ..i18n import message_of, msg
 from ..imported import import_of
 from ..protocol import Context, Later, Limits, MethodTable, RequestError
 from . import getting
-from .adding import windows_family
+from .adding import any_file_from_windows
 from .fonts import DocumentFonts
 from .here import file_view
 from .rows import with_came_with, with_sources
@@ -144,7 +144,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         fonts = _fonts(ctx)
         model = ctx.document.model
         going = fonts.kept_to_server(model, family) if files is None else fonts.checked_to_server(model, family, files)
-        if windows_family(going):
+        if any_file_from_windows(going):
             raise RequestError(
                 "command_error",
                 msg(
@@ -182,12 +182,16 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         }
 
 
+def _none(_anything: object) -> None:
+    return None
+
+
 def _listing(ctx: Context) -> dict:
     """The answer of ``fonts_in_document``."""
     fonts = ctx.document_fonts()
     getter = ctx.font_getter()
     on = getter is not None and getter.on
-    offered = {"on": on, "limit": getter.limit if getter is not None else 0}
+    offered = {"on": on, "limit": getter.limit if getter is not None else 0, "at_once": MAX_FAMILIES}
     if fonts is None or not fonts.checked:
         return {
             "checked": False,
@@ -202,7 +206,7 @@ def _listing(ctx: Context) -> dict:
     rows = with_came_with(fonts.rows(model), imported)
     return {
         "checked": True,
-        "fonts": with_sources(rows, getter.offer if on else lambda _family: None),
+        "fonts": with_sources(rows, getter.find if getter is not None else _none, FontGetter.fits),
         "keep_server": fonts.keep_server(model),
         "imported_from": None if imported is None else imported.name,
         "limits": _LIMITS,
@@ -239,9 +243,13 @@ def _add_get_fonts(table: MethodTable) -> None:
         wanted = {}  # by the family as the styles name it: "lato" and "Lato" are one
         for name in families:
             asked = fonts.to_get(ctx.document.model, str(name))
-            found = getter.offer(asked)
+            found = getter.find(asked)
             if found is None:
                 raise RequestError("command_error", msg("no font source has “{family}”", family=asked))
+            if not getter.fits(found):
+                raise RequestError(
+                    "command_error", msg("“{family}” is too large to get from a font source", family=asked)
+                )
             wanted[asked] = found
         adder = ctx.server_fonts()
         server = adder.name() if adder is not None else "this server"

@@ -23,11 +23,18 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `WebFontCache.forget(sha256)`: deletes the WOFF2 copy of a font file, if there is one (D1805).
 - `add_collection(..., licence_file=(name, bytes))`: a got collection keeps its licence file beside its fonts (D1804).
 - `windows_family(family)`: whether a family is, by its name, one Windows or Office supplies (D1806).
+- `linked_families(name)`: the family names a style's font name may mean ("Open Sans Light", then "Open Sans").
+- `MAX_FAMILY_BYTES` and `MAX_FILE_BYTES` (64 MB a Get, 16 MB a download, D1803; the starter set's fetch uses the same
+  cap), `get_family(..., max_file_bytes=)`, `SourceFamily.largest_download` and `SourceFamily.fits(...)`; a family with
+  a download over 16 MB is refused `too-large` before anything is downloaded. `Download`, the type of a download.
 
 ### Changed
 - The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).
 - `DEFAULT_SUBSTITUTIONS` (`claudia_core.stand_ins.SAME_WIDTHS`) has Segoe UI → Selawik.
 - `collection_folders` skips a hidden folder: an add that never finished (D1802).
+- `GetRefused`'s codes are its attributes (`GetRefused.UNREACHABLE`, `NOT_EXPECTED`, `TOO_LARGE`); the module-level
+  constants are gone. A git tree's file without its hash is refused when the list is read. Each delivery kind says
+  where a family's files lie (`folder_of`) and whether each file is checked on its own (`checks_each_file`).
 
 ## [0.4.0] - 2026-11-16
 

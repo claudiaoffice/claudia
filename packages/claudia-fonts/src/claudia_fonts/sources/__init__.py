@@ -8,13 +8,22 @@ kind: a git tree or a release archive). This package does no network of its own;
 
 from __future__ import annotations
 
-from .family import TOO_LARGE, Download, FontSource, GetRefused, Progress, SourceFamily, SourceFile
-from .lock import FontSources
+from .family import Download, FontSource, GetRefused, Progress, SourceFamily, SourceFile
+from .limits import MAX_FAMILY_BYTES, MAX_FILE_BYTES
+from .lock import FontSources, linked_families
 
-#: The most a Get of one family may download (D1803).
-MAX_FAMILY_BYTES = 64 * 1024 * 1024
-
-__all__ = ["FontSource", "FontSources", "GetRefused", "SourceFamily", "SourceFile", "get_family"]
+__all__ = [
+    "MAX_FAMILY_BYTES",
+    "MAX_FILE_BYTES",
+    "Download",
+    "FontSource",
+    "FontSources",
+    "GetRefused",
+    "SourceFamily",
+    "SourceFile",
+    "get_family",
+    "linked_families",
+]
 
 
 def get_family(
@@ -22,6 +31,7 @@ def get_family(
     download: Download,
     *,
     max_bytes: int = MAX_FAMILY_BYTES,
+    max_file_bytes: int = MAX_FILE_BYTES,
     on_progress: Progress | None = None,
 ) -> list[tuple[str, bytes]]:
     """The checked ``(name, bytes)`` of ``family``'s files, its licence file included, downloaded with ``download``
@@ -29,8 +39,11 @@ def get_family(
     the archive (release archive).
 
     :class:`~claudia_fonts.GetRefused` when nothing may be used: ``"too-large"`` before anything is downloaded when
-    the family is over ``max_bytes``, ``"unreachable"`` when a download fails, ``"not-expected"`` when the bytes are
-    not the ones the list names."""
-    if family.download_size > max_bytes:
-        raise GetRefused(TOO_LARGE, f"{family.family}: {family.download_size} bytes, more than {max_bytes}")
+    the family is over ``max_bytes``, or one of its downloads over ``max_file_bytes``; ``"unreachable"`` when a download
+    fails, ``"not-expected"`` when the bytes are not the ones the list names."""
+    if not family.fits(max_bytes=max_bytes, max_file_bytes=max_file_bytes):
+        raise GetRefused(
+            GetRefused.TOO_LARGE,
+            f"{family.family}: {family.download_size} bytes, the largest download {family.largest_download}",
+        )
     return family.source.delivery.get(family, download, on_progress or (lambda _done, _total: None))

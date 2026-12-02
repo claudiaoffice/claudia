@@ -19,6 +19,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   (`EVENTS`); each row of `fonts_in_document` says `source`, `source_size` and `windows_family`, and the answer
   `getting {on, limit}`. `HostedDocument(font_getter=)`, `Hub.font_getter`, `Context.font_getter`. A removal of a
   collection waits for a running Get of its families (edge case 22).
+- Fixes of the review of E3.13 slice d: a style-linked name ("Open Sans Light") is pinned to the family the source
+  answered for; a family over 64 MB, or with a download over 16 MB, is not offered and its row says `too_large`;
+  `waiting` only for another document's Get; Get all's line names one source once; any failure of a Get's thread ends
+  it as `server-error`; `FontService.watch`/`changed` and the ephemeral `server_fonts_changed` tell every open document
+  when the server's fonts or the getting of fonts change; `DELETE /api/admin/fonts/collections/{id}` takes the counts
+  the page showed (`removal`) and answers 409 with the new ones when they changed; `FontGetter.removing(families)` holds
+  them; the page, the removal's walk and forgetting copies run in a thread; `fonts_in_document`'s `getting.at_once`.
 
 ### Changed
 - Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,

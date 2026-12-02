@@ -72,6 +72,7 @@ class FontService:
     make_webfont: Callable[[bytes], bytes] = to_woff2
     """How a WOFF2 file is made of a font file (a test gives a slow one, CODE-106)."""
     _origins: dict[Path, Origin] = field(default_factory=dict, repr=False)
+    _watchers: list[Callable[[], None]] = field(default_factory=list, repr=False)
 
     @classmethod
     def from_folders(
@@ -102,13 +103,23 @@ class FontService:
         self._origins = origins
         self.catalogue = Catalogue.from_folders(origins)
 
+    def watch(self, tell: Callable[[], None]) -> None:
+        """Have ``tell`` called whenever :meth:`changed` is: the server tells its open documents (E3.13 slice d)."""
+        self._watchers.append(tell)
+
+    def changed(self) -> None:
+        """Say that the server's fonts changed (a collection added, got, renamed or removed) or the getting of fonts
+        did (its switch, its limit): every watcher is told. On the event loop, after the change."""
+        for tell in self._watchers:
+            tell()
+
     def origin_of(self, collection: Collection) -> Origin:
         """Where a collection of the catalogue comes from (*operator* for one the service was not built with)."""
         return self._origins.get(collection.folder, "operator")
 
     def got_bytes(self) -> int:
         """The bytes the font files of every collection got from a font source take on the disk (D1803: what the
-        limit for fonts got from font sources counts)."""
+        limit for fonts got from font sources counts). It walks the disk: call it in a thread."""
         return sum(
             path.stat().st_size
             for collection in self.catalogue.collections

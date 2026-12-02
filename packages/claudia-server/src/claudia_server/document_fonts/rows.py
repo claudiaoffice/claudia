@@ -91,14 +91,20 @@ def with_came_with(found: list[dict], imported: Import | None) -> list[dict]:
     return found
 
 
-def with_sources(found: list[dict], offer: Callable[[str], SourceFamily | None]) -> list[dict]:
+def with_sources(
+    found: list[dict], find: Callable[[str], SourceFamily | None], fits: Callable[[SourceFamily], bool]
+) -> list[dict]:
     """``found`` (the rows) with what Get offers (D1800): ``source``, the name of the font source a *Stand-in* or
-    *Missing* row's family would be got from (``offer`` says which, ``None`` while the server gets no fonts), and
-    ``source_size``, the bytes it downloads; both ``None`` on any other row. ``windows_family``: whether the family is
-    one Windows or Office supplies, which no font source has (D1806)."""
+    *Missing* row's family would be got from (``find`` says which, ``None`` while the server gets no fonts), and
+    ``source_size``, the bytes it downloads; both ``None`` on any other row, and on a row whose family a Get may not
+    download (``fits``: 64 MB, 16 MB a download, D1803), which says it in ``too_large``, the bytes it would download
+    (edge case 19). ``windows_family``: whether the family is one Windows or Office supplies, which no font source has
+    (D1806)."""
     for row in found:
-        family = offer(row["family"]) if row["status"] in (FontStatus.STAND_IN, FontStatus.MISSING) else None
-        row["source"] = None if family is None else family.source.name
-        row["source_size"] = None if family is None else family.download_size
+        family = find(row["family"]) if row["status"] in (FontStatus.STAND_IN, FontStatus.MISSING) else None
+        offered = family if family is not None and fits(family) else None
+        row["source"] = None if offered is None else offered.source.name
+        row["source_size"] = None if offered is None else offered.download_size
+        row["too_large"] = family.download_size if family is not None and offered is None else None
         row["windows_family"] = windows_family(row["family"])
     return found

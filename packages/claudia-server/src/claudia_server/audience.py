@@ -123,6 +123,7 @@ EPHEMERAL_RULES: dict[str, Part] = {
     "document_deleted": CONTENT,
     "details_changed": CONTENT,
     "ai_consent_changed": CONTENT,  # the owners allowed or withdrew a remote AI provider (E7.11): all may know
+    "server_fonts_changed": CONTENT,  # the server's fonts or the getting of fonts changed: Fonts… asks again
     "audit_recorded": HISTORY,  # somebody exported, printed or saved a PDF (D1271): the record is history
     "typing": CHAT,  # somebody is writing a chat message
 }

@@ -20,7 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from .family import NOT_EXPECTED, Download, GetRefused, Progress, SourceFamily, download_or_refuse
+from .family import Download, GetRefused, Progress, SourceFamily, download_or_refuse
 
 KIND = "release-archive"
 _ZIP = b"PK\x03\x04"
@@ -98,9 +98,9 @@ def take_out(data: bytes, folder: str, wanted: Mapping[str, int]) -> dict[str, b
     raise UnexpectedArchive("not a zip or tar.gz archive")
 
 
-def sha256_matches(data: bytes, size: int, sha256: str) -> bool:
-    """Whether ``data`` is ``size`` bytes with the SHA-256 ``sha256``."""
-    return len(data) == size and hashlib.sha256(data).hexdigest() == sha256
+def sha256_matches(data: bytes, sha256: str, size: int | None = None) -> bool:
+    """Whether ``data`` has the SHA-256 ``sha256`` (and is ``size`` bytes, when the list says how many)."""
+    return (size is None or len(data) == size) and hashlib.sha256(data).hexdigest() == sha256
 
 
 @dataclass(frozen=True)
@@ -113,19 +113,28 @@ class ReleaseArchive:
     size: int
     folder: str
     kind = KIND
+    checks_each_file = False
+
+    def folder_of(self, entry: Mapping) -> str:  # noqa: ARG002 - the archive's folder, whatever the family
+        """The archive's folder: every family's files lie in it."""
+        return self.folder
 
     def download_size(self, family: SourceFamily) -> int:
         """The whole archive, whatever the family."""
         return self.size
 
+    def largest_download(self, family: SourceFamily) -> int:
+        """The archive: it is one download."""
+        return self.size
+
     def get(self, family: SourceFamily, download: Download, on_progress: Progress) -> list[tuple[str, bytes]]:
         """The family's members of the archive, after the archive's SHA-256; ``on_progress`` once it has arrived."""
         data = download_or_refuse(download, self.url)
-        if not sha256_matches(data, self.size, self.sha256):
-            raise GetRefused(NOT_EXPECTED, f"{self.url}: not the archive of the list ({len(data)} bytes)")
+        if not sha256_matches(data, self.sha256, self.size):
+            raise GetRefused(GetRefused.NOT_EXPECTED, f"{self.url}: not the archive of the list ({len(data)} bytes)")
         on_progress(self.size, self.size)
         try:
             members = take_out(data, self.folder, {f.path: f.size for f in family.all_files})
         except UnexpectedArchive as error:
-            raise GetRefused(NOT_EXPECTED, f"{self.url}: {error}") from error
+            raise GetRefused(GetRefused.NOT_EXPECTED, f"{self.url}: {error}") from error
         return [(f.name, members[f.path]) for f in family.all_files]

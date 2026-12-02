@@ -95,7 +95,12 @@ source is got and checked the way it provides its fonts (a git tree, a release a
    :members:
 .. autoclass:: claudia_fonts.SourceFile
 .. autoexception:: claudia_fonts.GetRefused
+   :members: UNREACHABLE, NOT_EXPECTED, TOO_LARGE
 .. autofunction:: claudia_fonts.get_family
+.. autofunction:: claudia_fonts.linked_families
+.. autodata:: claudia_fonts.MAX_FAMILY_BYTES
+.. autodata:: claudia_fonts.MAX_FILE_BYTES
+.. autodata:: claudia_fonts.Download
 
 A font source's ``delivery`` is one of these, each with the same interface; the server knows none of them.
 

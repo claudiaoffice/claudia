@@ -10,6 +10,7 @@ which no font source has)."""
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import threading
 
@@ -38,7 +39,7 @@ class Studio:
     """ "Studio server": Fraunces, and the same-widths stand-ins Tinos and Carlito, shipped; a folder its Gets add to;
     its font settings; a fake list of font sources whose downloads it counts."""
 
-    def __init__(self, tmp_path, google=("Lato", "Lora")):
+    def __init__(self, tmp_path, google=("Lato", "Lora"), change_list=lambda data: data):
         shipped = tmp_path / "shipped"
         shipped.mkdir()
         (shipped / COLLECTION_FILE).write_text(
@@ -51,7 +52,7 @@ class Studio:
         self.settings = FontSettings()
         self.name: str | None = "Studio server"
         self.served = tmp_path / "served"
-        self.sources = FontSources.from_data(write_font_sources(self.served, google=google))
+        self.sources = FontSources.from_data(change_list(write_font_sources(self.served, google=google)))
         self.downloaded: list[str] = []
         self.gate: threading.Event | None = None  # a download waits for it while it is not set
         self.getter = self.restarted()
@@ -74,9 +75,9 @@ class Studio:
     def families(self) -> set[str]:
         return {f.family for f in self.service.catalogue.fonts()}
 
-    def open(self, families=ASKED_FOR) -> Window:
+    def open(self, families=ASKED_FOR, kept: dict[str, bytes] | None = None) -> Window:
         doc = Document(TextModel(), store=MemoryStore())
-        fonts = DocumentFonts(lambda: self.service.catalogue, dict)
+        fonts = DocumentFonts(lambda: self.service.catalogue, lambda: kept or {})
         fonts.attach(doc)
         window = Window(self, doc, fonts)
         for n, family in enumerate(families, start=1):
@@ -173,7 +174,7 @@ def test_only_the_rows_a_font_source_has_offer_get(report):
     assert rows["Lato"]["source_size"] == lato.download_size
     assert rows["Calibri"]["source_size"] is None
     assert (rows["Calibri"]["windows_family"], rows["Lato"]["windows_family"]) == (True, False)
-    assert report.answer()["getting"] == {"on": True, "limit": 2 * 1024**3}
+    assert report.answer()["getting"] == {"on": True, "limit": 2 * 1024**3, "at_once": 20}
 
 
 def test_a_row_shown_as_written_offers_no_get(report):
@@ -231,6 +232,82 @@ def test_get_all_is_one_history_line_naming_each_font_and_where_it_came_from(stu
     assert step["summary"] == (
         "got 3 fonts for Studio server: Lato and Lora from Google Fonts, Liberation Serif from the Liberation fonts"
     )
+
+
+def test_get_all_from_one_source_names_it_once(studio, report):
+    """D1802: "Ann got 3 fonts from Google Fonts for Studio server: Lato, Roboto and Lora"."""
+    before = len(report.history())
+    report.get("Lato", "Lora")
+    [step] = report.history()[before:]
+    assert step["summary"] == "got 2 fonts from Google Fonts for Studio server: Lato and Lora"
+
+
+def test_a_style_linked_name_is_got_and_pinned(tmp_path):
+    """D1800: "Open Sans Light" is Open Sans; the source answers with Open Sans, and the row turns As written."""
+    studio = Studio(tmp_path, google=("Open Sans",))
+    document = studio.open(("Open Sans Light",))
+    assert document.row("Open Sans Light")["source"] == "Google Fonts"
+    assert document.get("Open Sans Light")["got"] == ["Open Sans Light"]
+    row = document.row("Open Sans Light")
+    assert row["status"] == "as-written"
+    assert {f["sha256"] for f in row["written_with"]} == {
+        f.sha256 for f in studio.service.catalogue.fonts_of("Open Sans")
+    }
+    assert document.history()[-1]["summary"] == "got Open Sans Light from Google Fonts for Studio server"
+
+
+def _a_file_over_16_mb(data: dict) -> dict:
+    data["sources"][0]["families"][0]["files"][0][1] = 16 * 1024 * 1024 + 1
+    return data
+
+
+def test_a_family_with_a_file_over_16_mb_offers_no_get_and_says_it_is_too_large(tmp_path):
+    """Edge case 19 and D1803 (16 MB a file): Noto Color Emoji and the like. Before, every Get of them failed, said to
+    be unreachable."""
+    studio = Studio(tmp_path, change_list=_a_file_over_16_mb)
+    document = studio.open()
+    lato = document.row("Lato")
+    assert (lato["source"], lato["too_large"]) == (None, studio.sources.find("Lato").download_size)
+    assert document.row("Lora")["too_large"] is None
+    refused = document.refused(["Lato"])
+    assert refused.code == "command_error" and "too large" in refused.message
+    assert studio.downloaded == []
+
+
+def test_a_second_window_of_the_same_document_sees_getting_and_one_step(studio, report):
+    """Waiting is for another document's Get; two windows of one document both say Getting…, and the pin is one step."""
+    before = len(report.history())
+    studio.gate = threading.Event()
+
+    async def both() -> list[dict]:
+        first = asyncio.create_task(report.later(["Lato"], ANN).work)
+        await asyncio.sleep(0)  # the first Get registers itself
+        second = asyncio.create_task(report.later(["Lato"], BEN).work)
+        await asyncio.sleep(0)
+        assert studio.gate is not None
+        studio.gate.set()
+        return await asyncio.gather(first, second)
+
+    asyncio.run(both())
+    assert ("waiting", None) not in report.getting("Lato")
+    assert len(report.history()) == before + 1
+
+
+def test_a_kept_family_is_not_got(tmp_path):
+    """D1800: getting cannot bring back the file the document was written with: a Kept row has no Get."""
+    studio = Studio(tmp_path)
+    lato = make_font(tmp_path / "kept-lato.ttf", "Lato").read_bytes()
+    document = studio.open(("Lato",), kept={hashlib.sha256(lato).hexdigest(): lato})
+    assert document.row("Lato")["status"] == "kept"
+    assert "not missing" in document.refused(["Lato"]).message
+
+
+def test_a_get_that_breaks_on_the_server_ends_as_failed_and_says_so(studio, report):
+    """Anything the Get's thread raises ends the family as failed, with a code of its own; no row stays Getting…"""
+    studio.added.write_text("a file where the folder of added fonts should be")
+    answer = report.get("Lato")
+    assert answer["failed"] == [{"family": "Lato", "code": "server-error"}]
+    assert report.getting("Lato")[-1] == ("failed", "server-error")
 
 
 def test_undo_takes_back_the_pin_and_the_server_keeps_the_font(studio, report):

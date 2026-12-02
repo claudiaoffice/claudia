@@ -7,7 +7,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from claudia_core import FontPin, PinnedFile
-from claudia_fonts import Catalogue, FontFile
+from claudia_fonts import Catalogue, FontFile, linked_families
 
 from .words import FontStatus
 
@@ -69,8 +69,12 @@ class Here:
         return Files(family, tuple(self._kept_by_family.get(family.casefold(), ())))
 
     def server_of(self, family: str) -> Files:
-        """The server's files of ``family``."""
-        return Files(family, self.catalogue.fonts_of(family) if self.catalogue is not None else ())
+        """The server's files of ``family``: of the family of that name, else, for a name Word links to one style of a
+        family ("Open Sans Light"), of the family it names (D1800)."""
+        if self.catalogue is None:
+            return Files(family, ())
+        catalogue = self.catalogue
+        return Files(family, next((fs for name in linked_families(family) if (fs := catalogue.fonts_of(name))), ()))
 
     def of(self, family: str, pin: FontPin | None) -> tuple[Files, Files]:
         """The files of ``family`` here, the document's and the server's. A family pinned to files the document does

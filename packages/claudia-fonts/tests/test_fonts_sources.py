@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from claudia_fonts import FetchError, FontSources, GetRefused, SourceFamily, get_family
+from claudia_fonts import FetchError, FontSources, GetRefused, SourceFamily, get_family, linked_families
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 RAW = f"https://raw.githubusercontent.com/google/fonts/{COMMIT}"
@@ -220,6 +220,23 @@ def test_a_family_larger_than_a_get_may_download_is_refused_before_anything_is_d
     get_family(lato, serve(google_store()), max_bytes=lato.download_size)
 
 
+def test_a_family_with_a_file_over_16_mb_is_refused_before_anything_is_downloaded():
+    """D1803 (16 MB a file, as the starter set's fetch): Noto Color Emoji and the like. Before, the download was cut off
+    at 16 MB and the Get said the source could not be reached."""
+    asked: list[str] = []
+    lato = found(sources(), "Lato")
+    largest = max(len(data) for data in LATO.values())
+    assert lato.largest_download == largest
+    with pytest.raises(GetRefused) as refused:
+        get_family(lato, serve({}, asked), max_file_bytes=largest - 1)
+    assert refused.value.code == "too-large"
+    assert asked == []
+    assert found(sources(), "Liberation Serif").largest_download == len(GOOD_ARCHIVE)  # the archive is one download
+    assert lato.fits(max_bytes=lato.download_size, max_file_bytes=largest)
+    assert not lato.fits(max_bytes=lato.download_size - 1, max_file_bytes=largest)
+    assert not lato.fits(max_bytes=lato.download_size, max_file_bytes=largest - 1)
+
+
 # ------------------------------------------------------------------------------------------ release archive
 
 
@@ -330,6 +347,20 @@ def test_a_style_linked_name_gets_the_whole_family(asked, family):
         assert [name for name, _ in got] == list(OPEN_SANS)
 
 
+@pytest.mark.parametrize(
+    ("asked", "names"),
+    [
+        ("Open Sans Light", ("Open Sans Light", "Open Sans")),
+        ("Lato Bold Italic", ("Lato Bold Italic", "Lato Bold", "Lato")),
+        ("Roboto Semi Bold", ("Roboto Semi Bold", "Roboto Semi", "Roboto")),
+        ("Lato", ("Lato",)),
+        ("Calibri Light Text", ("Calibri Light Text",)),
+    ],
+)
+def test_the_names_a_style_linked_name_may_mean_are_itself_first_then_without_its_style_words(asked, names):
+    assert linked_families(asked) == names
+
+
 @pytest.mark.parametrize("asked", ["Calibri", "Open Sans Condensed", "Light", "", "Bold Lato"])
 def test_a_family_no_source_has_is_not_found(asked):
     assert sources().find(asked) is None
@@ -363,6 +394,14 @@ def test_a_family_no_source_has_is_not_found(asked):
                 ]
             },
             "folder",
+        ),
+        (
+            {
+                "sources": [
+                    google_fonts([{"family": "X", "licence": "OFL-1.1", "folder": "ofl/x", "files": [["a.ttf", 1]]}])
+                ]
+            },
+            "git blob hash",
         ),
     ],
 )

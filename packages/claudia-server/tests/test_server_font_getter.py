@@ -13,7 +13,7 @@ import pytest
 
 from claudia_fonts import COLLECTION_FILE, Collection, FontSources, GetRefused
 from claudia_fonts.testing import make_font, served_from, write_font_sources
-from claudia_server.font_getting import FontGetter
+from claudia_server.font_getting import FontGetter, tell_soon
 from claudia_server.fonts import FontService
 from claudia_server.server_settings import FontSettings
 
@@ -73,8 +73,11 @@ def heard() -> tuple[list[tuple[str, int, int]], object]:
     return said, lambda state, done, total: said.append((state, done, total))
 
 
+REPORT, LETTER = object(), object()  # two documents, as the getter tells them apart
+
+
 def get(getter: FontGetter, family: str, listener=lambda *_: None) -> None:
-    asyncio.run(getter.get(getter.offer(family), listener))
+    asyncio.run(getter.get(getter.offer(family), listener, REPORT))
 
 
 # -- what Get offers ------------------------------------------------------------------------------------------------
@@ -195,7 +198,7 @@ def test_two_gets_of_one_family_at_once_download_it_once_and_both_hear_it(server
 
     async def both() -> None:
         lato = getter.offer("Lato")
-        await asyncio.gather(getter.get(lato, first[1]), getter.get(getter.offer("lato"), second[1]))
+        await asyncio.gather(getter.get(lato, first[1], REPORT), getter.get(getter.offer("lato"), second[1], LETTER))
 
     asyncio.run(both())
     assert len(server.downloaded) == 3
@@ -212,9 +215,9 @@ def test_a_new_getter_has_an_empty_register_and_files_already_held_are_not_added
     old, new = server.getter(server.held_back(gate)), server.getter()
 
     async def restarted() -> None:
-        started = asyncio.create_task(old.get(old.offer("Lato"), lambda *_: None))
+        started = asyncio.create_task(old.get(old.offer("Lato"), lambda *_: None, REPORT))
         await asyncio.sleep(0)  # the old Get registers itself and waits for its download
-        await new.get(new.offer("Lato"), lambda *_: None)
+        await new.get(new.offer("Lato"), lambda *_: None, REPORT)
         assert "Lato" in server.families()
         assert not started.done()
         gate.set()
@@ -224,13 +227,50 @@ def test_a_new_getter_has_an_empty_register_and_files_already_held_are_not_added
     assert len(list(server.added.iterdir())) == 1
 
 
+def test_a_second_window_of_the_same_document_hears_getting_not_waiting(server):
+    """Waiting is for another document's Get (board panel B)."""
+    getter = server.getter()
+    first, second = heard(), heard()
+
+    async def both() -> None:
+        lato = getter.offer("Lato")
+        await asyncio.gather(getter.get(lato, first[1], REPORT), getter.get(lato, second[1], REPORT))
+
+    asyncio.run(both())
+    assert {state for state, _, _ in second[0]} == {"getting"}
+    assert len(server.downloaded) == 3
+
+
+def test_a_get_that_starts_while_its_family_is_removed_waits_for_the_removal(server):
+    """Edge case 22: the removal holds the family, so a Get never finds files in a collection being deleted."""
+    getter = server.getter()
+
+    async def removing() -> None:
+        async with getter.removing({"Lato"}):
+            started = asyncio.create_task(getter.get(getter.offer("Lato"), lambda *_: None, REPORT))
+            await asyncio.sleep(0)
+            assert not started.done()
+            assert server.downloaded == []
+        await started
+        assert len(server.downloaded) == 3
+
+    asyncio.run(removing())
+
+
+def test_a_get_thread_that_outlives_its_loop_does_not_raise():
+    """At shutdown the loop closes before a Get's thread has said all it has."""
+    loop = asyncio.new_event_loop()
+    loop.close()
+    tell_soon(loop, lambda _done: None, 1)
+
+
 def test_a_removal_waits_for_a_get_of_the_family_to_end(server):
     """Edge case 22: ``settled`` is what Remove collection… waits on."""
     gate = threading.Event()
     getter = server.getter(server.held_back(gate))
 
     async def removing() -> None:
-        running = asyncio.create_task(getter.get(getter.offer("Lato"), lambda *_: None))
+        running = asyncio.create_task(getter.get(getter.offer("Lato"), lambda *_: None, REPORT))
         await asyncio.sleep(0)
         settled = asyncio.create_task(getter.settled({"LATO", "Lora"}))
         await asyncio.sleep(0)

@@ -14,10 +14,11 @@ the one setting that is more than a value to remember — changing the AI model 
 reason for this module to know what a ``Gateway`` is)."""
 
 import asyncio
+import contextlib
 import logging
 import math
 import secrets
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated
@@ -620,10 +621,9 @@ def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
     of fonts from font sources (one getter for every app, ``Hub.font_getter``)."""
 
-    async def gets_settled(families: Collection[str]) -> None:
+    def removing(families: set[str]) -> contextlib.AbstractAsyncContextManager[None]:
         getter = suite.first.hub.font_getter
-        if getter is not None:
-            await getter.settled(families)
+        return getter.removing(families) if getter is not None else contextlib.nullcontext()
 
     return FontsPageServer(
         settings=lambda: context.settings,
@@ -631,7 +631,7 @@ def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
         open_documents_asking_for=lambda families: sum(
             module.hub.open_documents_asking_for(families) for module in suite
         ),
-        gets_settled=gets_settled,
+        removing=removing,
     )
 
 

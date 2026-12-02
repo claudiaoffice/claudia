@@ -147,7 +147,8 @@ EVENTS = {
     "for everybody",
     "ephemeral": "something that is not stored: {kind: presence|preview|typing|person_left|owner_changed|"
     "document_deleted|..., sender, data}. person_left: {user}; owner_changed: {owner}; role_changed: {user, role}; "
-    "person_removed: {user}; document_deleted: {}, and "
+    "person_removed: {user}; server_fonts_changed: {} (the server's fonts or the getting of fonts changed: ask "
+    "`fonts_in_document` again); document_deleted: {}, and "
     "nothing else will ever be stored or delivered for this document — close and forget it",
     "branch": "the document moved to another line (a checkpoint was restored, or the way back was taken): {old, new, "
     "fork_point}. Everything you hold is stale: call snapshot",

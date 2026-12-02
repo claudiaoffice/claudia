@@ -14,6 +14,7 @@ debt check), the same way the Linux shell carries its own.
 from __future__ import annotations
 
 import gettext
+from collections.abc import Sequence
 from functools import cache
 from importlib import resources
 from typing import Any
@@ -106,3 +107,9 @@ def localized(text: str, locale: str) -> str:
         return translated.format(**params)
     except (KeyError, IndexError, ValueError):
         return text.template.format(**params)
+
+
+def listed_in_english(names: Sequence[str]) -> str:
+    """ "Lato", "Lato and Lora", "Lato, Lora and Roboto": a list in a line that stays English whatever the page's
+    language, as a history line does (D1060)."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
