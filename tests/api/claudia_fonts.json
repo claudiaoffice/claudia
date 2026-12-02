@@ -112,6 +112,38 @@
   "methods": {},
   "properties": []
  },
+ "FontSource": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', name: 'str', version: 'str', url: 'str', hosts: 'tuple[str, ...]', delivery: 'Delivery') -> None",
+  "methods": {},
+  "properties": [
+   "kind"
+  ]
+ },
+ "FontSources": {
+  "class": [
+   "object"
+  ],
+  "init": "(sources: 'Iterable[tuple[FontSource, Iterable[SourceFamily]]]') -> 'None'",
+  "methods": {
+   "find": "(self, family: 'str') -> 'SourceFamily | None'",
+   "from_data": "(data: 'Mapping') -> 'Self'",
+   "shipped": "() -> 'FontSources'"
+  },
+  "properties": [
+   "sources"
+  ]
+ },
+ "GetRefused": {
+  "class": [
+   "Exception"
+  ],
+  "init": "(code: 'str', detail: 'str') -> 'None'",
+  "methods": {},
+  "properties": []
+ },
  "JobFonts": {
   "class": [
    "object"
@@ -181,6 +213,25 @@
    "closeness"
   ]
  },
+ "SourceFamily": {
+  "class": [
+   "object"
+  ],
+  "init": "(family: 'str', source: 'FontSource', licence: 'str', files: 'tuple[SourceFile, ...]', licence_file: 'SourceFile | None' = None) -> None",
+  "methods": {},
+  "properties": [
+   "all_files",
+   "download_size"
+  ]
+ },
+ "SourceFile": {
+  "class": [
+   "object"
+  ],
+  "init": "(name: 'str', path: 'str', size: 'int', check: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
  "WebFontCache": {
   "class": [
    "object"
@@ -214,6 +265,9 @@
  },
  "font_face_css": {
   "function": "(catalogue: 'Catalogue', family: 'str', url_for: 'Callable[[FontFile], str]') -> 'str'"
+ },
+ "get_family": {
+  "function": "(family: 'SourceFamily', download: 'Download', *, max_bytes: 'int' = 67108864, on_progress: 'Progress | None' = None) -> 'list[tuple[str, bytes]]'"
  },
  "read_font": {
   "function": "(path: 'str | Path', collection: 'Collection') -> 'FontFile'"

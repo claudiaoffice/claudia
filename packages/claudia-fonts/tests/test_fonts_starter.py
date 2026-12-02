@@ -30,7 +30,7 @@ def test_the_packaged_lock_pins_open_fonts_by_hash_at_a_fixed_commit():
     for collection in lock:
         assert collection.licence == "OFL-1.1" and collection.redistributable
         for f in collection.files:
-            assert f.url.startswith("https://raw.githubusercontent.com/google/fonts/35e77c38")
+            assert f.url.startswith("https://raw.githubusercontent.com/google/fonts/38f49ace")
             assert len(f.sha256) == 64
 
 

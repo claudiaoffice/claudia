@@ -80,6 +80,27 @@ For the typesetting engine
 .. autoclass:: claudia_fonts.JobFonts
 .. autofunction:: claudia_fonts.write_fontconfig
 
+Font sources
+------------
+
+The list of font sources that ships with Claudia (``sources.lock.json``, D1807), and getting a family from one: each
+source is got and checked the way it provides its fonts (a git tree, a release archive).
+
+.. autoclass:: claudia_fonts.FontSources
+   :members:
+.. autoclass:: claudia_fonts.FontSource
+   :members:
+.. autoclass:: claudia_fonts.SourceFamily
+   :members:
+.. autoclass:: claudia_fonts.SourceFile
+.. autoexception:: claudia_fonts.GetRefused
+.. autofunction:: claudia_fonts.get_family
+
+A font source's ``delivery`` is one of these, each with the same interface; the server knows none of them.
+
+.. autoclass:: claudia_fonts.sources.family.Delivery
+   :members:
+
 The starter set
 ---------------
 

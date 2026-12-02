@@ -6,11 +6,19 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `claudia_fonts.sources` and the list of font sources that ships with the package (`sources.lock.json`: Google Fonts
+  at one `google/fonts` commit; D1807): `FontSources` (`shipped`, `from_data`, `find`, `sources`), `FontSource`,
+  `SourceFamily`, `SourceFile`, and `get_family(family, download, max_bytes=, on_progress=)`, which gets a family's
+  files and checks them the way its source provides them (git tree: size and git blob hash; release archive: the
+  archive's SHA-256, named members only), or raises `GetRefused` (`unreachable`, `not-expected`, `too-large`).
 - `to_woff2(data)`, and `WebFontCache(directory, compress=to_woff2)`: how a WOFF2 file is made can be given (CODE-106).
 - `python -m claudia_fonts`'s `main(argv, download=)`: the download function, as `fetch` takes it.
 - `comes_with_windows(family, data)` and `claudia_fonts.windows`: a font Windows or Office supplies, which a document
   may keep and no server may take (D1806, CODE-148); `check_files` leaves it out with the code `comes-with-windows`
   (`COMES_WITH_WINDOWS`). `claudia_fonts.testing.make_font` takes `vendor`, `copyright` and `trademark`.
+
+### Changed
+- The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).
 
 ## [0.4.0] - 2026-11-16
 

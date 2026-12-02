@@ -8,8 +8,12 @@ with the same files: clients get WOFF2 web fonts and the CSS for them (:mod:`cla
 typesetting engine gets a fontconfig setup that shows it exactly these fonts (:mod:`claudia_fonts.fontconfig`). Fonts
 are added to a server through its settings with :mod:`claudia_fonts.adding` (check first, then add, D1041).
 
-It reads no document, and the only network access is :func:`claudia_fonts.starter.fetch`, which an operator runs to
-get the pinned starter set of open fonts. It is a library the servers use. It is not part of the kernel
+Open fonts a document asks for are got from the font sources whose list ships with the package
+(:mod:`claudia_fonts.sources`, D1807): :func:`get_family` downloads with the function a server gives it and checks
+every file the way its source provides them.
+
+It reads no document, and its only network access of its own is :func:`claudia_fonts.starter.fetch`, which an
+operator runs to get the pinned starter set of open fonts. It is a library the servers use. It is not part of the kernel
 (``claudia-core``), which stays standard-library only.
 """
 
@@ -21,6 +25,7 @@ from .catalogue import CLOSENESS, DEFAULT_GENERICS, DEFAULT_SUBSTITUTIONS, Catal
 from .collection import COLLECTION_FILE, MAY_GO, Collection, CollectionRecord, MayGo, RecordError
 from .font import Axis, FontFile, FontProblem, embedding_rights, read_font, read_font_data
 from .fontconfig import JobFonts, write_fontconfig
+from .sources import FontSource, FontSources, GetRefused, SourceFamily, SourceFile, get_family
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
 from .windows import COMES_WITH_WINDOWS, comes_with_windows
@@ -42,6 +47,9 @@ __all__ = [
     "FileCheck",
     "FontFile",
     "FontProblem",
+    "FontSource",
+    "FontSources",
+    "GetRefused",
     "JobFonts",
     "LockedCollection",
     "LockedFile",
@@ -50,6 +58,8 @@ __all__ = [
     "Problem",
     "RecordError",
     "Resolution",
+    "SourceFamily",
+    "SourceFile",
     "WebFontCache",
     "__version__",
     "add_collection",
@@ -60,6 +70,7 @@ __all__ = [
     "embedding_rights",
     "fetch",
     "font_face_css",
+    "get_family",
     "read_font",
     "read_font_data",
     "read_lock",
