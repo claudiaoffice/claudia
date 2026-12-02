@@ -54,7 +54,7 @@ class ExportJob:
     ``options`` of the app (composes' ``TextOptions``)."""
 
     state: Mapping[str, Any]
-    revision: int = 0
+    revision: str | None = None
     info: DocumentInfo = field(default_factory=DocumentInfo)
     fonts: tuple[EmbeddedFont, ...] = ()
     stays_here: frozenset[str] = frozenset()
@@ -72,7 +72,7 @@ class Exported:
     data: bytes
     losses: tuple[Loss, ...]
     patched: bool = False
-    revision: int = 0
+    revision: str | None = None
 
 
 @dataclass(frozen=True)
@@ -126,10 +126,13 @@ class FormatTemplate[M: DocumentModel](ABC):
 
     # -- the interface ----------------------------------------------------------------------------------------------
     def read(self, data: bytes) -> Reading:
+        """A model of the file ``data``, what of it the model does not show, and the fonts it carries."""
         model, losses = self._read(data)
         return Reading(model, losses, self.fonts_in(data))
 
     def write(self, job: ExportJob) -> Exported:
+        """The file of ``job``: the kept original changed in place when there is one that may be, else a new file
+        (whose losses then say why, ``not-patched``); either carries ``job.fonts`` where the format can."""
         current = self.model.restore(dict(job.state))
         if job.kept is None or job.not_patched:
             made = self._anew(current, job, job.not_patched if job.kept is not None else "")
@@ -139,6 +142,7 @@ class FormatTemplate[M: DocumentModel](ABC):
         return Exported(data, made.losses, made.patched, job.revision)
 
     def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
+        """The fonts the file ``data`` carries: none, for a format whose fonts are not read (Excel, PowerPoint)."""
         return ()
 
     # -- what each format fills in -----------------------------------------------------------------------------------

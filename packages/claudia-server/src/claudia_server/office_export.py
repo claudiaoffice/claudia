@@ -1,67 +1,29 @@
-"""Wrapping a Word, Excel, PowerPoint or OpenDocument export for the wire, shared by all three apps'
-``export_office`` (D212, D401, D411).
+"""Making a Word, Excel, PowerPoint or OpenDocument file of a document, for all three apps' ``export_office`` (D212,
+D401, D411; E3.17, D1820).
 
-Each app converts its own model to bytes with its own converter (``claudia_composes_io.text_to_docx`` and the
-like, no tracked changes: just the document as it stands now) and hands the result here to be wrapped the same
-way every time. A format whose converter can say what the file could not hold (the OpenDocument ones) hands the
-list along too, as codes for the interface to put into words; it is not in the answer for a format that cannot.
+The file is made by the format's ``OfficeFormat`` (``office_formats.FORMATS``) from an ``ExportJob``: the document as
+plain values, with everything of the server the file needs -- what the document says about itself, the kept fonts it
+is to carry (E3.13 slice j, D1048), the hashes of the fonts that may only stay on this server (D1059), the kept
+original if the document was imported and its file kept (D441). Whether the original is changed in place, and what the
+file says it does not hold, the format decides (D1821). This module knows no app and no format.
+
 The wire protocol is JSON text frames (``protocol.py``), so there is no binary download channel either: the bytes
-travel back as base64 text, the mirror image of ``images.py``'s decode. This module has no app-specific
-knowledge, exactly as ``images.py`` does not.
-
-An OpenDocument or Word file also carries the fonts the document keeps that its styles ask for, where the font's
-maker allows it (E3.13 slice j, D1048); an Excel or PowerPoint file carries none (not built). A kept original that
-carries a font that may only stay on this server is not patched but written anew, and stays out of a download
-(D1059)."""
+travel back as base64 text, the mirror image of ``images.py``'s decode."""
 
 from __future__ import annotations
 
 import base64
 import hashlib
 import logging
-from collections.abc import Callable, Iterable
-from typing import cast
+from typing import Any
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Exported, ExportJob, Kept
 
-from claudia_core import CommandLog, DocumentModel, Import
-from claudia_odf_io import odf_fonts, with_odf_fonts
-from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
+from claudia_core import CommandLog, Import
+
+from .office_formats import FORMATS
 
 log = logging.getLogger("claudia_server")
-
-CONTENT_TYPES = {
-    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "odt": "application/vnd.oasis.opendocument.text",
-    "odp": "application/vnd.oasis.opendocument.presentation",
-    "ods": "application/vnd.oasis.opendocument.spreadsheet",
-}
-
-
-#: How each format that can carry fonts is given them.
-_WITH_FONTS: dict[str, Callable[[bytes, list[EmbeddedFont]], bytes]] = {
-    "odt": with_odf_fonts,
-    "ods": with_odf_fonts,
-    "odp": with_odf_fonts,
-    "docx": with_docx_fonts,
-}
-
-
-#: How the fonts a file of each format carries are read (E3.13 slice j).
-_FONTS_OF: dict[str, Callable[[bytes], Iterable[EmbeddedFont]]] = {
-    "odt": odf_fonts,
-    "ods": odf_fonts,
-    "odp": odf_fonts,
-    "docx": docx_fonts,
-}
-
-
-def _stays_here(ctx, fmt: str, original: bytes) -> bool:  # noqa: ANN001 - protocol.Context
-    """Whether ``original``, a file of ``fmt``, carries a font that may only stay on this server (D1059)."""
-    fonts, read = ctx.document_fonts(), _FONTS_OF.get(fmt)
-    return fonts is not None and read is not None and fonts.carries_what_stays_here(f.data for f in read(original))
 
 
 def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
@@ -70,8 +32,11 @@ def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
     imported = import_of(ctx.document.log, ctx.document.branch)
     if imported is None or not imported.kept:
         return True
-    original = ctx.original()
-    return original is None or not _stays_here(ctx, imported.fmt, original)
+    original, fonts = ctx.original(), ctx.document_fonts()
+    if original is None or fonts is None:
+        return True
+    here = fonts.staying_here()
+    return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[imported.fmt].fonts_in(original))
 
 
 def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
@@ -85,16 +50,6 @@ def document_info(log: CommandLog, branch: str | None = None) -> DocumentInfo:
     return DocumentInfo(None, first.time, first.author, last.time, last.author)
 
 
-def office_export(fmt: str, data: bytes, losses: Iterable[Loss] | None = None) -> dict:
-    """``data`` (the bytes of a file in format ``fmt``) as `export_office` returns it: `{format, content_type,
-    data}`, `data` base64 text -- and, when ``losses`` is given (even empty), `losses`: a list of `{kind, detail,
-    count}` for what the file could not hold."""
-    answer: dict = {"format": fmt, "content_type": CONTENT_TYPES[fmt], "data": base64.b64encode(data).decode("ascii")}
-    if losses is not None:
-        answer["losses"] = [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in losses]
-    return answer
-
-
 def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
     """The ``core.Import`` this document was made with, on the line ``branch`` (the active one when none); ``None``
     for a document that was not imported (D438)."""
@@ -104,72 +59,55 @@ def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
     return None
 
 
-def export_with_original[M: DocumentModel](
+def export_job(
     ctx,  # noqa: ANN001 - protocol.Context (imported here it would be circular)
     fmt: str,
-    model_cls: type[M],
-    patch: Callable[[bytes, M, M, LossLog], bytes],
-    fresh: Callable[[], dict],
-    unwritten: Callable[[M, M], Iterable[Loss]] | None = None,
+    info: DocumentInfo,
+    options: Any = None,
     *,
     not_patched: str = "",
-) -> dict:
-    """``export_office`` for a document that may have been imported (D441). When it was imported from a file of
-    ``fmt`` and that file is kept, the answer is that file with the edits since the import patched in (``patch``:
-    the app's ``apply_edits_to_<fmt>(original, baseline, current)``, which may add to the ``LossLog`` it is given what
-    the patch itself could not keep), and says ``patched: true``: everything Claudia does not show stays as the file
-    had it. Its ``losses`` are what the patch said and what ``unwritten(current, baseline)`` says of the edits the
-    patch has no place for (D299, D405). Otherwise, or when the edits cannot be patched in, the answer is
-    ``fresh()``; in the second case its losses also say ``not-patched``, with the reason. ``not_patched`` is a reason
-    given by the caller why the original is not to be patched this time (what was asked for cannot be patched in):
-    the answer is ``fresh()`` and says ``not-patched`` with that reason, when there is an original. Either file
-    carries the document's kept fonts where its format can (D1048)."""
-    return _with_kept_fonts(ctx, fmt, _patched_or_fresh(ctx, fmt, model_cls, patch, fresh, unwritten, not_patched))
+) -> ExportJob:
+    """Everything a file of format ``fmt`` of the document is made of, read from the server now: the document's state
+    and revision, ``info``, the kept fonts and the hashes of those that stay here, what draws an SVG as a PNG (D464),
+    and the kept original when the document was imported from a file of ``fmt`` and kept it (D441). ``not_patched`` is
+    a reason the original is not to be changed this time (what was asked for cannot be patched in)."""
+    document, fonts = ctx.document, ctx.document_fonts()
+    imported = import_of(document.log, document.branch)
+    kept = None
+    if imported is not None and imported.fmt == fmt and imported.kept:
+        original = ctx.original()
+        if original is None:
+            log.warning("the kept original of %s is missing", ctx.doc_id)
+        kept = Kept(original or b"", imported.state, imported.sha256 or "")
+    return ExportJob(
+        state=document.model.serialize(),
+        revision=None if document.revision is None else document.revision.to_data(),
+        info=info,
+        fonts=() if fonts is None else tuple(fonts.to_embed(document.model)),
+        stays_here=fonts.staying_here() if fonts is not None and kept is not None else frozenset(),
+        rasterise=None if ctx.renderings is None else ctx.renderings.rasteriser,
+        kept=kept,
+        not_patched=not_patched,
+        options=options,
+    )
 
 
-def _with_kept_fonts(ctx, fmt: str, answer: dict) -> dict:  # noqa: ANN001 - protocol.Context
-    """``answer`` with the file carrying the fonts the document keeps that its styles ask for (D1048), in the formats
-    that carry fonts."""
-    fonts = ctx.document_fonts()
-    embed = _WITH_FONTS.get(fmt)
-    carried = [] if fonts is None or embed is None else fonts.to_embed(ctx.document.model)
-    if embed is not None and carried:
-        answer["data"] = base64.b64encode(embed(base64.b64decode(answer["data"]), carried)).decode("ascii")
+def answer_of(fmt: str, exported: Exported) -> dict:
+    """``exported`` as ``export_office`` answers it: `{format, content_type, data, losses, revision}`, `data` base64
+    text, `losses` a list of `{kind, detail, count}` for what the file could not hold, and `patched: true` when the
+    file is the kept original with the edits changed in place."""
+    answer: dict = {
+        "format": fmt,
+        "content_type": FORMATS[fmt].content_type,
+        "data": base64.b64encode(exported.data).decode("ascii"),
+        "losses": [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in exported.losses],
+        "revision": exported.revision,
+    }
+    if exported.patched:
+        answer["patched"] = True
     return answer
 
 
-def _patched_or_fresh[M: DocumentModel](
-    ctx,  # noqa: ANN001 - protocol.Context
-    fmt: str,
-    model_cls: type[M],
-    patch: Callable[[bytes, M, M, LossLog], bytes],
-    fresh: Callable[[], dict],
-    unwritten: Callable[[M, M], Iterable[Loss]] | None,
-    not_patched: str,
-) -> dict:
-    imported = import_of(ctx.document.log, ctx.document.branch)
-    if imported is None or imported.fmt != fmt or not imported.kept:
-        return fresh()
-    if not_patched:
-        return _noted(fresh(), not_patched)
-    original = ctx.original()
-    if original is None or hashlib.sha256(original).hexdigest() != imported.sha256:
-        log.warning("the kept original of %s is missing or not the imported file", ctx.doc_id)
-        return _noted(fresh(), "the kept file is missing")
-    if _stays_here(ctx, fmt, original):
-        return _noted(fresh(), "the kept file carries a font that may only stay on this server")
-    try:
-        baseline, current, found = model_cls.restore(imported.state), cast(M, ctx.document.model), LossLog()
-        data = patch(original, baseline, current, found)
-        lost = (*found.result(), *(unwritten(current, baseline) if unwritten is not None else ()))
-    except Exception as exc:  # noqa: BLE001 - every writer has its own UnsupportedEdit; any failure means "write anew"
-        log.info("cannot patch the edits of %s into its original: %s", ctx.doc_id, exc)
-        return _noted(fresh(), str(exc))
-    answer = office_export(fmt, data, lost)
-    answer["patched"] = True
-    return answer
-
-
-def _noted(answer: dict, reason: str) -> dict:
-    answer.setdefault("losses", []).append({"kind": "not-patched", "detail": reason, "count": 1})
-    return answer
+def export_office(ctx, fmt: str, info: DocumentInfo, options: Any = None, *, not_patched: str = "") -> dict:  # noqa: ANN001
+    """The file of format ``fmt`` of the document, as ``export_office`` answers it."""
+    return answer_of(fmt, FORMATS[fmt].write(export_job(ctx, fmt, info, options, not_patched=not_patched)))

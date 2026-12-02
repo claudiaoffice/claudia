@@ -14,8 +14,8 @@ WORDS = ROOT / "web" / "app" / "lib" / "export-losses.ts"
 #: ``losses.add("x"``, ``lost.add(``, ``log.add(``, ``self._lose(``, ``Loss("x"``; an f-string code such as
 #: ``f"removed-{kind}"`` is read up to its first ``{``, as the prefix of a family of codes.
 REPORTED = re.compile(r'(?:\b(?:losses|lost|log)\.add|\b_lose|\bLoss)\(\s*f?"([a-z-]+)(\{)?')
-#: The server's own codes, written as answers (``"kind": "not-patched"``).
-ANSWERED = re.compile(r'"kind": "([a-z-]+)"')
+#: The codes of ``claudia_office_io`` itself, named as constants (``NOT_PATCHED = "not-patched"``).
+NAMED = re.compile(r'^NOT_PATCHED = "([a-z-]+)"', re.MULTILINE)
 #: The codes only an import reports.
 IMPORT_ONLY = {
     "filter",
@@ -39,8 +39,8 @@ def _reported() -> set[str]:
     for path in ROOT.glob("packages/*/src/**/*.py"):
         for code, family in REPORTED.findall(path.read_text(encoding="utf-8")):
             found.add(f"{code}*" if family else code)
-    office_export = ROOT / "packages" / "claudia-server" / "src" / "claudia_server" / "office_export.py"
-    found |= set(ANSWERED.findall(office_export.read_text(encoding="utf-8")))
+    office = ROOT / "packages" / "claudia-office-io" / "src" / "claudia_office_io" / "office.py"
+    found |= set(NAMED.findall(office.read_text(encoding="utf-8")))
     return found
 
 

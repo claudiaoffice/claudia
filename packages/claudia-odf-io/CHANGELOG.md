@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Removed
+- `Loss`, `LossLog`, `unwritten_changes`, `NOT_WRITTEN` and `DocumentInfo`: they are `claudia_office_io`'s now,
+  since every office format says them (E3.17, D1820). Import them from there.
+
 ### Added
 - `OUTLINES` (with LibreOffice's `ooxml-*` names), `outline_element`, `put_words`, `fill_and_line`, `hex_of` (CODE-84,
   D1480). `graphic_styles` keeps the first style of a name (an automatic one before a common one).

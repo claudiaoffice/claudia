@@ -95,6 +95,7 @@ class DocxFormat(_Texts):
         return with_docx_fonts(data, list(fonts))
 
     def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
+        """The fonts the Word file ``data`` carries, as it names them (E3.13 slice j)."""
         return tuple(docx_fonts(data))
 
 
@@ -144,6 +145,7 @@ class OdtFormat(_Texts):
         return with_odf_fonts(data, list(fonts))
 
     def fonts_in(self, data: bytes) -> tuple[EmbeddedFont, ...]:
+        """The fonts the OpenDocument file ``data`` carries, as it names them (E3.13 slice j)."""
         return tuple(odf_fonts(data))
 
 

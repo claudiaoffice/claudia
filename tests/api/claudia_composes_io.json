@@ -8,6 +8,40 @@
   "methods": {},
   "properties": []
  },
+ "DOCX": {
+  "value": "<DocxFormat>"
+ },
+ "DocxFormat": {
+  "class": [
+   "_Texts"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
+ "ODT": {
+  "value": "<OdtFormat>"
+ },
+ "OdtFormat": {
+  "class": [
+   "_Texts"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
+ "TextOptions": {
+  "class": [
+   "object"
+  ],
+  "init": "(track_proposals: 'bool' = False, change_times: 'Mapping[str, str]' = <factory>, annotations: 'Annotations | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
  "UnsupportedEdit": {
   "class": [
    "Exception"

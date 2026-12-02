@@ -83,6 +83,11 @@ class Here:
         """The bytes of a file here: the document's own copy, else the server's."""
         return self.kept[font.sha256] if font.sha256 in self.kept else font.path.read_bytes()
 
+    def staying(self) -> frozenset[str]:
+        """The hashes of the server's files that may only stay on it (D1041)."""
+        fonts = self.catalogue.fonts() if self.catalogue is not None else ()
+        return frozenset(font.sha256 for font in fonts if not font.redistributable)
+
     def stays_here(self, digest: str) -> bool:
         """Whether the file with this hash is one of this server's that may only stay on it (D1041)."""
         font = self.catalogue.by_hash(digest) if self.catalogue is not None else None

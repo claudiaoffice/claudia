@@ -89,8 +89,8 @@ def test_an_edit_the_kept_file_cannot_take_is_written_anew_with_the_reason():
 
 
 def test_the_answer_names_the_revision_it_was_made_of():
-    job = ExportJob(state=_workbook({(0, 0): {"t": "int", "v": 1}}).serialize(), revision=41)
-    assert FORMATS["xlsx"].write(job).revision == 41
+    job = ExportJob(state=_workbook({(0, 0): {"t": "int", "v": 1}}).serialize(), revision="r41")
+    assert FORMATS["xlsx"].write(job).revision == "r41"
 
 
 # -- A3: a file changed in place and a file written anew say the same of what the edits lost -----------------------

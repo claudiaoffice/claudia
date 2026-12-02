@@ -1,5 +1,29 @@
 {
  "version": "0.7.0",
+ "ODP": {
+  "value": "<OdpFormat>"
+ },
+ "OdpFormat": {
+  "class": [
+   "_Decks"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
+ "PPTX": {
+  "value": "<PptxFormat>"
+ },
+ "PptxFormat": {
+  "class": [
+   "_Decks"
+  ],
+  "init": "()",
+  "methods": {},
+  "properties": []
+ },
  "Rasterise": {
   "function": "(*args, **kwargs)"
  },

@@ -18,17 +18,6 @@ client's view, as ``apply`` does.
 
 from __future__ import annotations
 
-from claudia_creates_io import (
-    apply_edits_to_odp,
-    apply_edits_to_pptx,
-    odp_export_losses,
-    odp_unwritten_changes,
-    pptx_export_losses,
-    pptx_unwritten_changes,
-    slides_to_odp,
-    slides_to_pptx,
-)
-
 from claudia_core import (
     AddObject,
     ObjectBody,
@@ -54,7 +43,7 @@ from .creates_search import add_search_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_with_original, office_export
+from .office_export import document_info, export_office
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -220,36 +209,8 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         when the deck was made and last changed, and by whom, read from the log (D411)."""
         if format not in ("pptx", "odp"):
             raise RequestError("bad_request", msg('export_office: format must be "pptx" or "odp"'))
-        deck = _deck(ctx)
-        draw = None if ctx.renderings is None else ctx.renderings.rasteriser
         info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
-        if format == "pptx":
-            return export_with_original(
-                ctx,
-                format,
-                SlideModel,
-                lambda original, baseline, current, _: apply_edits_to_pptx(original, baseline, current),
-                lambda: office_export(
-                    format,
-                    slides_to_pptx(deck, rasterise=draw, info=info),
-                    pptx_export_losses(deck, rasterised=draw is not None),
-                ),
-                pptx_unwritten_changes,
-            )
-        return export_with_original(
-            ctx,
-            format,
-            SlideModel,
-            lambda original, baseline, current, found: apply_edits_to_odp(
-                original, baseline, current, losses=found, info=info
-            ),
-            lambda: office_export(
-                format,
-                slides_to_odp(deck, info=info, rasterise=draw),
-                odp_export_losses(deck, rasterised=draw is not None),
-            ),
-            odp_unwritten_changes,
-        )
+        return export_office(ctx, format, info)
 
     @table.method("add_slide", "base:revision?", write=True)
     def _add_slide(ctx, base):

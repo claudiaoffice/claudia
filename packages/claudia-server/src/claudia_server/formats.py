@@ -4,7 +4,7 @@
 parts of Word, Excel or PowerPoint, or a Claudia document (a zip whose first entry is ``format``). It reads the
 listing and at most two tiny entries, so a hostile file costs nothing to refuse.
 
-:func:`import_state` runs the reader of the format (``claudia_computes_io.xlsx_to_workbook`` and its siblings) and
+:func:`import_state` reads the file with its format's ``OfficeFormat`` (``office_formats.FORMATS``, E3.17) and
 answers the model's own ``serialize()`` form and what the model does not show, as loss codes. It is a plain function
 of picklable arguments, so the server runs it in its worker pool (D134, D436): reading a large workbook neither stops
 the event loop nor takes the server down when a reader crashes.
@@ -20,21 +20,13 @@ from dataclasses import dataclass
 from xml.etree import ElementTree
 
 from claudia_document_file import MAX_DESCRIPTION, MAX_TAGS, clean_details, read_export
-from claudia_odf_io import odf_fonts
-from claudia_opc_io import EmbeddedFont, check_package, docx_fonts
+from claudia_opc_io import EmbeddedFont, check_package
 
 from .i18n import DEFAULT_LOCALE
+from .office_formats import FORMATS
 from .thing_names import name_unnamed_things
 
 #: The formats an import reads, the app each becomes, and its own words for people.
-FORMATS: dict[str, tuple[str, str]] = {
-    "docx": ("composes", "Word document"),
-    "odt": ("composes", "OpenDocument text"),
-    "xlsx": ("computes", "Excel workbook"),
-    "ods": ("computes", "OpenDocument spreadsheet"),
-    "pptx": ("creates", "PowerPoint presentation"),
-    "odp": ("creates", "OpenDocument presentation"),
-}
 CLAUDIA = "claudia"
 CLAUDIA_EXPORT = "claudia-export"
 """A Claudia export, the unencrypted zip of D1270: it comes in as a new document (D1272)."""
@@ -87,12 +79,12 @@ def sniff(data: bytes) -> Sniffed:
             mimetype = (_small(archive, "mimetype") or b"").decode("ascii", "replace").strip()
             if mimetype in _ODF:
                 fmt = _ODF[mimetype]
-                return Sniffed(fmt, FORMATS[fmt][0])
+                return Sniffed(fmt, FORMATS[fmt].app)
             names = {info.filename for info in infos}
             if "[Content_Types].xml" in names:
                 for part, fmt in _OOXML.items():
                     if part in names:
-                        return Sniffed(fmt, FORMATS[fmt][0])
+                        return Sniffed(fmt, FORMATS[fmt].app)
     except (zipfile.BadZipFile, OSError, ValueError, EOFError) as error:
         raise UnknownFormat("not a document Claudia can open") from error
     raise UnknownFormat("not a document Claudia can open")
@@ -113,7 +105,7 @@ def _export_header(archive: zipfile.ZipFile) -> dict | None:
 def _export_app(archive: zipfile.ZipFile) -> str | None:
     """The app an export says it is of, read from ``export.json`` alone."""
     app = (_export_header(archive) or {}).get("app")
-    return app if isinstance(app, str) and app in {app for app, _ in FORMATS.values()} else None
+    return app if isinstance(app, str) and app in {fmt.app for fmt in FORMATS.values()} else None
 
 
 def export_made(data: bytes) -> tuple[str, str, bool]:
@@ -130,29 +122,6 @@ def export_made(data: bytes) -> tuple[str, str, bool]:
         (when if isinstance(when, str) else "")[:40],
         isinstance(parts, dict) and "history.jsonl" in parts,
     )
-
-
-def _reader(fmt: str):  # noqa: ANN202 - one of six reader functions
-    """The reader of ``fmt`` and its losses function."""
-    if fmt in ("xlsx", "ods"):
-        import claudia_computes_io as computes_io
-
-        if fmt == "xlsx":
-            return computes_io.xlsx_to_workbook, computes_io.xlsx_import_losses
-        return computes_io.ods_to_workbook, computes_io.ods_import_losses
-    if fmt in ("docx", "odt"):
-        import claudia_composes_io as composes_io
-
-        if fmt == "docx":
-            return composes_io.docx_to_text, composes_io.docx_import_losses
-        return composes_io.odt_to_text, composes_io.odt_import_losses
-    if fmt in ("pptx", "odp"):
-        import claudia_creates_io as creates_io
-
-        if fmt == "pptx":
-            return creates_io.pptx_to_slides, creates_io.pptx_import_losses
-        return creates_io.odp_to_slides, creates_io.odp_import_losses
-    raise UnknownFormat(f"{fmt} cannot be imported")
 
 
 @dataclass(frozen=True)
@@ -185,23 +154,13 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
         if state_schema is not None and exported.state_schema != state_schema:
             raise ValueError("the export was made by another version of Claudia and has another shape of state")
         return Imported(exported.state, [], exported.history, exported.chat, kept_fonts=tuple(exported.fonts.values()))
-    read, losses_of = _reader(fmt)
+    if fmt not in FORMATS:
+        raise UnknownFormat(f"{fmt} cannot be imported")
     check_package(data)
-    model = read(data)
-    name_unnamed_things(model, locale)
-    losses = (
-        []
-        if losses_of is None
-        else [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in losses_of(data)]
-    )
-    return Imported(model.serialize(), losses, carried=_carried_fonts(fmt, data))
-
-
-def _carried_fonts(fmt: str, data: bytes) -> tuple[EmbeddedFont, ...]:
-    """The fonts a file carries: OpenDocument and Word files; an Excel or PowerPoint file's are not read yet."""
-    if fmt in ("odt", "ods", "odp"):
-        return odf_fonts(data)
-    return docx_fonts(data) if fmt == "docx" else ()
+    reading = FORMATS[fmt].read(data)
+    name_unnamed_things(reading.model, locale)
+    losses = [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in reading.losses]
+    return Imported(reading.model.serialize(), losses, carried=reading.fonts)
 
 
 # -- what a file says about itself ------------------------------------------------------------------------------------

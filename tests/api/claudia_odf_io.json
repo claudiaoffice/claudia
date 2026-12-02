@@ -16,14 +16,6 @@
  "CM_PER_PIXEL": {
   "value": "0.026458333333333334"
  },
- "DocumentInfo": {
-  "class": [
-   "object"
-  ],
-  "init": "(title: 'str | None' = None, created: 'str | None' = None, creator: 'str | None' = None, modified: 'str | None' = None, modifier: 'str | None' = None) -> None",
-  "methods": {},
-  "properties": []
- },
  "GENERATOR": {
   "value": "'Claudia'"
  },
@@ -33,30 +25,8 @@
  "LEVEL_NUMBER": {
   "value": "'{urn:oasis:names:tc:opendocument:xmlns:text:1.0}list-level-style-number'"
  },
- "Loss": {
-  "class": [
-   "object"
-  ],
-  "init": "(kind: 'str', detail: 'str' = '', count: 'int' = 1) -> None",
-  "methods": {},
-  "properties": []
- },
- "LossLog": {
-  "class": [
-   "object"
-  ],
-  "init": "() -> 'None'",
-  "methods": {
-   "add": "(self, kind: 'str', detail: 'str' = '', count: 'int' = 1) -> 'None'",
-   "result": "(self) -> 'tuple[Loss, ...]'"
-  },
-  "properties": []
- },
  "MIME": {
   "value": "{'text': 'application/vnd.oasis.opendocument.text', 'spreadsheet': 'application/vnd.oasis.opendocument.spreadsheet', 'presentation': 'application/vnd.oasis.opendocument.presentation'}"
- },
- "NOT_WRITTEN": {
-  "value": "'not-written'"
  },
  "NO_LANGUAGE": {
   "value": "('zxx', 'none')"
@@ -277,9 +247,6 @@
  },
  "turned_box": {
   "function": "(transform: 'str', w: 'float', h: 'float') -> 'tuple[float, float, float] | None'"
- },
- "unwritten_changes": {
-  "function": "(before: 'Mapping[str, object]', after: 'Mapping[str, object]', *, written: 'Collection[str]', kinds: 'Mapping[str, str] | None' = None) -> 'tuple[Loss, ...]'"
  },
  "update_manifest": {
   "function": "(parts: 'dict[str, bytes]', *, add: 'dict[str, str] | None' = None, remove: 'tuple[str, ...]' = ()) -> 'None'"

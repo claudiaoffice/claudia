@@ -1,5 +1,18 @@
 {
  "version": "0.12.0",
+ "ODS": {
+  "value": "<OdsFormat>"
+ },
+ "OdsFormat": {
+  "class": [
+   "_Workbooks"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+  },
+  "properties": []
+ },
  "SlideSize": {
   "class": [
    "object"
@@ -24,11 +37,22 @@
   "methods": {},
   "properties": []
  },
+ "XLSX": {
+  "value": "<XlsxFormat>"
+ },
  "XlsxError": {
   "class": [
    "ValueError"
   ],
   "init": "(...)",
+  "methods": {},
+  "properties": []
+ },
+ "XlsxFormat": {
+  "class": [
+   "_Workbooks"
+  ],
+  "init": "()",
   "methods": {},
   "properties": []
  },

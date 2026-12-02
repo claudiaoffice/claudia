@@ -57,14 +57,6 @@ from functools import lru_cache
 
 from claudia_computes_io import (
     Untranslatable,
-    apply_edits_to_ods,
-    apply_edits_to_xlsx,
-    ods_export_losses,
-    ods_unwritten_changes,
-    workbook_to_ods,
-    workbook_to_xlsx,
-    xlsx_export_losses,
-    xlsx_unwritten_changes,
 )
 from claudia_computes_io.extensions import to_excel
 
@@ -142,7 +134,7 @@ from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg, translate
 from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_with_original, office_export
+from .office_export import document_info, export_office
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -281,36 +273,8 @@ def _export_office(ctx, *, format):
     (D413)."""
     if format not in ("xlsx", "ods"):
         raise RequestError("bad_request", msg('export_office: format must be "xlsx" or "ods"'))
-    book = _workbook(ctx)
     info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
-    draw = None if ctx.renderings is None else ctx.renderings.rasteriser  # draws an SVG picture as a PNG (D464)
-    if format == "xlsx":
-        return export_with_original(
-            ctx,
-            format,
-            WorkbookModel,
-            lambda original, baseline, current, found: apply_edits_to_xlsx(original, baseline, current, losses=found),
-            lambda: office_export(
-                format,
-                workbook_to_xlsx(book, info=info, rasterise=draw),
-                xlsx_export_losses(book, rasterised=draw is not None),
-            ),
-            xlsx_unwritten_changes,
-        )
-    return export_with_original(
-        ctx,
-        format,
-        WorkbookModel,
-        lambda original, baseline, current, found: apply_edits_to_ods(
-            original, baseline, current, losses=found, info=info
-        ),
-        lambda: office_export(
-            format,
-            workbook_to_ods(book, info=info, rasterise=draw),
-            ods_export_losses(book, rasterised=draw is not None),
-        ),
-        ods_unwritten_changes,
-    )
+    return export_office(ctx, format, info)
 
 
 MAX_RESAMPLE = 1_000  # draws one ``resample`` may skip

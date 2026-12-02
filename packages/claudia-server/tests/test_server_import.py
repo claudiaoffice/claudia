@@ -188,7 +188,7 @@ def test_a_patched_ods_download_carries_what_the_patch_itself_lost(monkeypatch):
         losses.add("stale-reference", "Sheet1")
         return original
 
-    monkeypatch.setattr("claudia_server.computes.apply_edits_to_ods", patch)
+    monkeypatch.setattr("claudia_computes_io.office.apply_edits_to_ods", patch)
     with workbook_server() as client:
         token = upload(client, made("ods")).json()["upload"]
         with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
@@ -266,9 +266,9 @@ def _text_model():
 def test_every_format_becomes_a_document_of_its_app_and_comes_back_patched(fmt):
     from claudia_composes import TextModel
     from claudia_creates import SlideModel
-    from claudia_server.formats import FORMATS
+    from claudia_server.office_formats import FORMATS
 
-    app = FORMATS[fmt][0]
+    app = FORMATS[fmt].app
     model = {"computes": WorkbookModel, "composes": TextModel, "creates": SlideModel}[app]
     suite = Suite([Module(app_hub(MemoryProvider(model), model), _directory())])
     with TestClient(create_app(suite)) as client:
@@ -471,7 +471,7 @@ def test_a_deck_with_a_picture_comes_back_patched_with_the_picture_turned_and_de
         decode_image,
     )
     from claudia_creates import SlideAnchor, SlideModel
-    from claudia_server.formats import FORMATS
+    from claudia_server.office_formats import FORMATS
 
     header = b"GIF89a" + struct.pack("<HHBBB", 40, 20, 0, 0, 0)
     frame = b"\x2c" + struct.pack("<HHHH", 0, 0, 40, 20) + b"\x00" + b"\x02\x01\x00\x00"
@@ -492,7 +492,7 @@ def test_a_deck_with_a_picture_comes_back_patched_with_the_picture_turned_and_de
     body = ObjectBody("o1", "image", 400, 200, "plain-image", ref=asset.id, imported=record, description="before")
     deck.insert_object(VisualObject(body, SlideAnchor("s1", 100, 150)))
     data = slides_to_pptx(deck) if fmt == "pptx" else slides_to_odp(deck)
-    app = FORMATS[fmt][0]
+    app = FORMATS[fmt].app
     suite = Suite([Module(app_hub(MemoryProvider(SlideModel), SlideModel), _directory())])
     with TestClient(create_app(suite)) as client:
         token = upload(client, data, name=f"deck.{fmt}").json()["upload"]

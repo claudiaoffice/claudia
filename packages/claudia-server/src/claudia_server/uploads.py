@@ -30,14 +30,24 @@ from fastapi import HTTPException, Request
 
 from claudia_document_file import DocumentFileError, read_manifest
 
-from .formats import CLAUDIA, CLAUDIA_EXPORT, FORMATS, export_made, file_details, sniff
+from .formats import CLAUDIA, CLAUDIA_EXPORT, export_made, file_details, sniff
 from .i18n import msg
+from .office_formats import FORMATS
 
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 DEFAULT_MOST = 16
 DEFAULT_MOST_PER_ADDRESS = 4
 DEFAULT_TTL = 300.0
 _ID_CHARS = re.compile(r"[^A-Za-z0-9_-]+")
+#: What the Open page calls a file of each office format.
+KINDS = {
+    "docx": "Word document",
+    "odt": "OpenDocument text",
+    "xlsx": "Excel workbook",
+    "ods": "OpenDocument spreadsheet",
+    "pptx": "PowerPoint presentation",
+    "odp": "OpenDocument presentation",
+}
 
 
 class UploadRefused(Exception):
@@ -57,7 +67,7 @@ class Upload:
     token: str
     name: str  # the file's own name, as the person's computer called it
     data: bytes = field(repr=False)
-    fmt: str  # a key of ``formats.FORMATS``, or ``"claudia"``
+    fmt: str  # a key of ``office_formats.FORMATS``, or ``"claudia"``
     app: str  # the app its document belongs to
     address: str
     expires: float
@@ -80,7 +90,7 @@ class Upload:
             answer["made_by"], answer["made_at"] = self.made_by, self.made_at
             answer["with_history"] = self.with_history
         elif self.fmt != CLAUDIA:
-            answer["kind"] = FORMATS[self.fmt][1]
+            answer["kind"] = KINDS[self.fmt]
         return answer
 
 
@@ -168,7 +178,7 @@ class UploadDesk:
                 raise UploadRefused(415, msg("this Claudia export is damaged or from a newer version"))
             app, doc_id = kind.app, id_from_name(name.removesuffix(".zip").removesuffix(".claudia-export"))
         else:
-            app, doc_id, details = FORMATS[kind.fmt][0], id_from_name(name), file_details(kind.fmt, data)
+            app, doc_id, details = FORMATS[kind.fmt].app, id_from_name(name), file_details(kind.fmt, data)
         upload = Upload(
             secrets.token_urlsafe(24), name, data, kind.fmt, app, address, self._clock() + self._ttl, doc_id
         )
