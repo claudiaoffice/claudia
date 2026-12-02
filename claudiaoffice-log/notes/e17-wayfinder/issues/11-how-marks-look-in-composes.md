@@ -17,3 +17,6 @@ keyboard-only use and screen readers (BITV: never colour alone). Output: SVG moc
 
 **Owner, 2026-12-01:** the readers sit at **View ▸ Writing ▸ Spelling / Readability / Prose / Thesaurus**; German
 *Lektor* for Reader and *Randglosse* for Gloss.
+
+**2026-12-02, from Word language vs paragraph language:** also mock where a person states a language for the document,
+a paragraph and a few words ("no language" included), consistent with the menus workbook.
