@@ -19,6 +19,7 @@ from claudia_fonts.adding import (
     remove_collection,
     rename_collection,
 )
+from claudia_fonts.starter import collection_folders
 from claudia_fonts.testing import make_font
 
 
@@ -441,3 +442,12 @@ def test_a_licence_file_that_could_leave_its_place_or_overwrite_one_is_refused(t
 )
 def test_a_family_windows_or_office_supplies_is_known_by_its_name(family, listed):
     assert windows_family(family) is listed
+
+
+def test_a_folder_left_half_written_by_an_add_is_never_read_as_a_collection(tmp_path):
+    """D1802: an add writes its collection in a hidden folder and moves it into place whole; a server stopped before
+    the move leaves that folder behind, which is not a collection."""
+    left = tmp_path / ".lato-google-fonts-x1y2"
+    left.mkdir()
+    (left / COLLECTION_FILE).write_text(json.dumps({"format": 1, "name": "Lato", "licence": "OFL-1.1"}))
+    assert collection_folders(tmp_path) == []

@@ -164,10 +164,13 @@ def builtin_folder() -> Path:
 
 def collection_folders(path: str | Path) -> list[Path]:
     """The collection folders under ``path``: ``path`` itself if it has a ``collection.json``, else each of its
-    subfolders that has one, sorted by name. Empty if ``path`` is not a folder."""
+    subfolders that has one and is not hidden, sorted by name. Empty if ``path`` is not a folder."""
     root = Path(path)
     if (root / COLLECTION_FILE).is_file():
         return [root]
     if not root.is_dir():
         return []
-    return sorted(p for p in root.iterdir() if p.is_dir() and (p / COLLECTION_FILE).is_file())
+    # a hidden folder is an add that never finished (add_collection moves it into place whole)
+    return sorted(
+        p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".") and (p / COLLECTION_FILE).is_file()
+    )

@@ -27,6 +27,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Changed
 - The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).
 - `DEFAULT_SUBSTITUTIONS` (`claudia_core.stand_ins.SAME_WIDTHS`) has Segoe UI → Selawik.
+- `collection_folders` skips a hidden folder: an add that never finished (D1802).
 
 ## [0.4.0] - 2026-11-16
 

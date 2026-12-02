@@ -53,6 +53,7 @@ from claudia_fonts import (
     Collection,
     FontFile,
     Problem,
+    SourceFamily,
     add_collection,
     check_files,
     remove_collection,
@@ -82,6 +83,38 @@ def _change(service: FontService, change: Callable[[], object]) -> None:
     with _CHANGING:
         change()
         service.reload()
+
+
+def add_got(
+    service: FontService,
+    family: SourceFamily,
+    files: Sequence[tuple[str, bytes]],
+    licence_file: tuple[str, bytes] | None,
+) -> None:
+    """Add ``files`` of ``family``, got from its font source, as a font collection of its own (D1804): "Lato · Google
+    Fonts", its licence from the list, *Anywhere*, the source and its pinned version, got on request today; it names no
+    person and no document. One change of the catalogue at a time, as the settings' own. :class:`AddRefused` when the
+    catalogue takes none of the files, or the server has no folder to add fonts to."""
+    root = service.added_root
+    if root is None:
+        raise AddRefused("this server has no folder to add fonts to")
+    _change(
+        service,
+        lambda: add_collection(
+            root,
+            files,
+            service.catalogue,
+            name=f"{family.family} · {family.source.name}",
+            licence=family.licence,
+            redistributable=True,
+            added_by="",
+            added=utc_now()[:10],
+            source=family.source.url,
+            version=family.source.version,
+            got=True,
+            licence_file=licence_file,
+        ),
+    )
 
 
 class ServerFonts:
