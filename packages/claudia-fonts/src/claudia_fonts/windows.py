@@ -85,7 +85,9 @@ VENDORS = frozenset({"MS", "MSFT", "TMC", "MONO", "MT", "LINO", "ASC"})
 MAKERS = ("microsoft", "monotype", "linotype", "ascender")
 
 
-def _listed(family: str) -> bool:
+def windows_family(family: str) -> bool:
+    """Whether ``family`` is, by its name, one Windows or Office supplies (no font source has those, D1806); a free font
+    may share the name, which :func:`comes_with_windows` tells apart by the file."""
     name = family.casefold()
     return any(name == listed or name.startswith(f"{listed} ") for listed in FAMILIES)
 
@@ -99,4 +101,4 @@ def _made_by_microsoft_or_its_foundries(data: bytes) -> bool:
 
 def comes_with_windows(family: str, data: bytes) -> bool:
     """Whether the font ``data`` of ``family`` is one Windows or Office supplies, which no server may take."""
-    return _listed(family) and _made_by_microsoft_or_its_foundries(data)
+    return windows_family(family) and _made_by_microsoft_or_its_foundries(data)

@@ -10,7 +10,7 @@ import zipfile
 
 import pytest
 
-from claudia_fonts import COLLECTION_FILE, Catalogue, Collection, CollectionRecord
+from claudia_fonts import COLLECTION_FILE, Catalogue, Collection, CollectionRecord, windows_family
 from claudia_fonts.adding import (
     MAX_FILES,
     AddRefused,
@@ -398,3 +398,46 @@ def test_renaming_a_got_collection_keeps_everything_else_in_its_record(tmp_path)
         "google/fonts@3be84ec",
         "https://github.com/google/fonts",
     )
+
+
+def test_a_got_collection_keeps_its_licence_file_beside_its_fonts(tmp_path):
+    """D1804: the licence file is got along with the fonts; it is no font, so no check leaves it out."""
+    folder = add_collection(
+        tmp_path / "added",
+        [font_bytes(tmp_path, "Lato-Regular.ttf", "Lato")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        got=True,
+        licence_file=("OFL.txt", b"SIL Open Font License, Version 1.1"),
+    )
+    assert sorted(p.name for p in folder.iterdir()) == ["Lato-Regular.ttf", "OFL.txt", COLLECTION_FILE]
+    assert (folder / "OFL.txt").read_bytes() == b"SIL Open Font License, Version 1.1"
+
+
+@pytest.mark.parametrize("name", ["../OFL.txt", "collection.json", ".hidden", "a/b.txt", "Lato-Regular.ttf"])
+def test_a_licence_file_that_could_leave_its_place_or_overwrite_one_is_refused(tmp_path, name):
+    with pytest.raises(AddRefused, match="licence file"):
+        add_collection(
+            tmp_path / "added",
+            [font_bytes(tmp_path, "Lato-Regular.ttf", "Lato")],
+            Catalogue.from_collections([]),
+            name="Lato",
+            licence="OFL-1.1",
+            redistributable=True,
+            added_by="",
+            added="2026-12-01",
+            licence_file=(name, b"licence"),
+        )
+    assert not (tmp_path / "added").exists() or not any((tmp_path / "added").iterdir())
+
+
+@pytest.mark.parametrize(
+    ("family", "listed"),
+    [("Calibri", True), ("Segoe UI Semibold", True), ("calibri light", True), ("Lato", False), ("Arialish", False)],
+)
+def test_a_family_windows_or_office_supplies_is_known_by_its_name(family, listed):
+    assert windows_family(family) is listed

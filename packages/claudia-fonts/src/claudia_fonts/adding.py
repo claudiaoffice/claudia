@@ -52,6 +52,9 @@ _PUBLIC = 0o644
 
 Verdict = Literal["added", "left-out"]
 
+#: A licence file's name: it stays in the collection's folder on every system (no separators, not hidden).
+_LICENCE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
 #: Licences a font names in its name table (ID 13), as the record's licence: the first that matches.
 _LICENCES = (
     (re.compile(r"open font licen[cs]e|\bOFL\b", re.IGNORECASE), "OFL-1.1"),
@@ -179,6 +182,11 @@ def _free_folder(root: Path, name: str) -> Path:
     return candidate
 
 
+def _check_licence_name(name: str) -> None:
+    if not _LICENCE_NAME.fullmatch(name) or name == COLLECTION_FILE or Path(name).suffix.lower() in FONT_SUFFIXES:
+        raise AddRefused(f"{name!r} cannot be a collection's licence file")
+
+
 def _required(value: str, what: str) -> str:
     if not value.strip():
         raise AddRefused(f"a collection needs a {what}")
@@ -198,12 +206,16 @@ def add_collection(
     source: str = "",
     version: str = "",
     got: bool = False,
+    licence_file: tuple[str, bytes] | None = None,
 ) -> Path:
     """Add the fonts of ``files`` that :func:`~claudia_fonts.check_files` would add as a new collection under ``root``;
     its folder. :class:`AddRefused` if none would be added, or the name or the licence is blank.
 
     A collection ``got`` from a font source (D1804) gives the source's address and pinned ``version``, and an empty
-    ``added_by``: it names no person."""
+    ``added_by``: it names no person. Its ``licence_file`` (``("OFL.txt", bytes)``) goes into the folder beside the
+    fonts; a name that could leave the folder or take the place of a font or the record is refused."""
+    if licence_file is not None:
+        _check_licence_name(licence_file[0])
     record = CollectionRecord(
         name=_required(name, "name"),
         licence=_required(licence, "licence"),
@@ -235,6 +247,8 @@ def add_collection(
                 file_name = f"{stem.replace('*', '_').replace('?', '_')}-{number}{suffix}"
             names.add(file_name.casefold())
             write_atomically(staging / file_name, check.data, mode=_PUBLIC)
+        if licence_file is not None:
+            write_atomically(staging / licence_file[0], licence_file[1], mode=_PUBLIC)
         record_bytes = (json.dumps(record.to_data(), indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         write_atomically(staging / COLLECTION_FILE, record_bytes, mode=_PUBLIC)
         staging.chmod(0o755)

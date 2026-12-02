@@ -244,7 +244,7 @@
   "properties": []
  },
  "add_collection": {
-  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str', source: 'str' = '', version: 'str' = '', got: 'bool' = False) -> 'Path'"
+  "function": "(root: 'str | Path', files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue', *, name: 'str', licence: 'str', redistributable: 'bool', added_by: 'str', added: 'str', source: 'str' = '', version: 'str' = '', got: 'bool' = False, licence_file: 'tuple[str, bytes] | None' = None) -> 'Path'"
  },
  "builtin_folder": {
   "function": "() -> 'Path'"
@@ -287,6 +287,9 @@
  },
  "to_woff2": {
   "function": "(data: 'bytes') -> 'bytes'"
+ },
+ "windows_family": {
+  "function": "(family: 'str') -> 'bool'"
  },
  "write_fontconfig": {
   "function": "(catalogue: 'Catalogue', directory: 'str | Path', cache_directory: 'str | Path') -> 'JobFonts'"

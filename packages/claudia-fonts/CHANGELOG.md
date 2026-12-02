@@ -21,6 +21,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `CollectionRecord.got`, written as `"got": true` only when true: a collection got on request from a font source
   (D1804). `add_collection` takes `source`, `version` and `got` (keyword-only, optional). The record keeps format 1.
 - `WebFontCache.forget(sha256)`: deletes the WOFF2 copy of a font file, if there is one (D1805).
+- `add_collection(..., licence_file=(name, bytes))`: a got collection keeps its licence file beside its fonts (D1804).
+- `windows_family(family)`: whether a family is, by its name, one Windows or Office supplies (D1806).
 
 ### Changed
 - The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).

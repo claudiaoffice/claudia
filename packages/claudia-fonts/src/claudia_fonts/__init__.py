@@ -28,7 +28,7 @@ from .fontconfig import JobFonts, write_fontconfig
 from .sources import FontSource, FontSources, GetRefused, SourceFamily, SourceFile, get_family
 from .starter import LockedCollection, LockedFile, builtin_folder, collection_folders, fetch, read_lock
 from .webfonts import NotServable, WebFontCache, font_face_css, to_woff2
-from .windows import COMES_WITH_WINDOWS, comes_with_windows
+from .windows import COMES_WITH_WINDOWS, comes_with_windows, windows_family
 
 __all__ = [
     "CLOSENESS",
@@ -77,5 +77,6 @@ __all__ = [
     "remove_collection",
     "rename_collection",
     "to_woff2",
+    "windows_family",
     "write_fontconfig",
 ]
