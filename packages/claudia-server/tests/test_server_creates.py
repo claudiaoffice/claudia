@@ -796,6 +796,18 @@ def test_a_move_of_several_that_cannot_all_be_done_changes_nothing(deck):
     assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((0, 0), (700, 0))
 
 
+def test_members_moved_together_keep_their_group_around_them(deck):
+    """CODE-153: the members moved, and their group kept its frame, so that they lay outside it."""
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    model = deck.model
+    call(deck, "move_objects", {"moves": [{"id": back, "x": 0, "y": 300}, {"id": front, "x": 500, "y": 300}]})
+    assert frame_of(deck, group)[:2] == (0, 300), "the group lies where its members went"
+    assert {model.get_object(m).anchor.y for m in (back, front)} == {0}, "in the group's plane, they did not move"
+    deck.undo("ann")
+    assert frame_of(deck, group)[:2] == (0, 0)
+
+
 @pytest.mark.parametrize("moves", [[], ["o1"], [{"x": 1, "y": 1}]])
 def test_a_move_of_several_needs_an_id_and_a_place_for_each(deck, moves):
     with pytest.raises(RequestError) as caught:

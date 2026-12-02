@@ -1533,6 +1533,7 @@
    "least_new_size": "(self) -> 'int'",
    "may_change_holder": "(self, obj: 'VisualObject[A]', new: 'A') -> 'bool'",
    "member_command": "(self, object_id: 'str', x: 'int', y: 'int', w: 'int | None' = None, h: 'int | None' = None) -> 'Command'",
+   "members_command": "(self, places: 'Mapping[str, tuple[int, int]]') -> 'Command'",
    "name_holder": "(self, thing_id: 'str', name: 'str', ignoring: 'tuple[str, ...]' = ()) -> 'tuple[str, str] | None'",
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",
    "named_things": "(self) -> 'Iterator[tuple[str, str, str]]'",

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (123)
+### Open (122)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -133,7 +133,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
 | CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
-| CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **new, open** (read; to be fixed on `e10-1-order-and-groups`) | 2026-12-01 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
 | CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
@@ -447,14 +446,6 @@ box in a fresh docx turn with it in LibreOffice and in Word.
 kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words' look anew, so the file's font size
 changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
 look the file gave the words around them, unless the person changed it.
-
-### CODE-136 · Composes draws its objects in the order it learned of them · P3 · size 3 · open
-**Read** 2026-12-01 (branch `e10-1-order-and-groups`, E10.33): `TextObjectLayer.vue` builds the objects it draws from
-`Object.values(state.objects)`, the order in which the client learned of them, not from the stack the model keeps. Two
-objects that overlap can therefore lie one way for the person who placed them and the other way after a reload or for a
-colleague, and Bring to front (E10.33) would show no change. To be fixed in this work (owner, 2026-12-01).
-**Acceptance:** of two overlapping objects in a text, the one in front of the stack is drawn in front, the same for every
-user and after a reload.
 
 ### CODE-137 · `ObjectModel` holds the names of things and the words of an object · P3 · size 3 · open
 **Read** 2026-12-01 while deepening `ObjectModel` for E10.33 to E10.35 (`notes/e10-1-architecture.md`, *Deepening

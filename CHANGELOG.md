@@ -31,6 +31,8 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
+  them (D1746, CODE-153).
 - Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
   (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on
   `ObjectModel` `group_command`, `ungroup_command`, `form_group`, `dissolve_group`, `delete_tree`, `insert_tree`,

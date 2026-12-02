@@ -19,6 +19,7 @@ from claudia_core import (
     MAX_SELECTION,
     AddObject,
     Batch,
+    Command,
     DefineAsset,
     DescribeObject,
     GroupAnchor,
@@ -272,12 +273,20 @@ def _add_several_methods(
 
     def move_objects(ctx: Context, *, moves, base) -> dict:
         model = model_of(ctx)
-        steps = []
+        steps: list[Command] = []
+        members: dict[str, tuple[int, int]] = {}  # placed in their groups' planes, the groups refitted once (D1746)
         for move in _several(moves):
             words = table.bound("move_object", move, ctx.limits)  # each as move_object takes it, its base left out
             object_id, _base = words.pop("id"), words.pop("base")
-            steps.append(MoveObject(object_id, placement.anchor(model, model.get_object(object_id).anchor, **words)))
-        return done(ctx, steps[0] if len(steps) == 1 else Batch(tuple(steps), f"Moved {len(steps)} objects"), base)
+            held = model.get_object(object_id).anchor
+            anchor = placement.anchor(model, held, **words)
+            if isinstance(held, GroupAnchor):
+                members[object_id] = (anchor["x"], anchor["y"])
+            else:
+                steps.append(MoveObject(object_id, anchor))
+        if members:
+            steps.append(model.members_command(members))
+        return done(ctx, steps[0] if len(steps) == 1 else Batch(tuple(steps), f"Moved {len(moves)} objects"), base)
 
     table.method("move_objects", "moves:list base:revision?", write=True)(
         _documented(
