@@ -1,7 +1,7 @@
 # Glasses made by power users
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 04, 08
 Map: [E17 Writing tools](../map.md)
 
