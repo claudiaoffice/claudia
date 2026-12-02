@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import NamedTuple
 
-from claudia_computes import CellRef, ChartError, ChartSpec, RangeRef, SheetId, WorkbookModel
+from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 
 
@@ -96,16 +96,17 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
     than a title of the model may be (the model checks what a file says before it takes it)."""
     try:
         spec = ChartSpec(
-            id="c0",
-            kind="bar",
-            range=RangeRef(first, last),
-            series_in="rows" if rows else "columns",
-            header_row=header_row,
-            title=title,
-            x_title=x_title,
-            y_title=y_title,
-            legend=legend,
-            gridlines=gridlines,
+            "c0",
+            (
+                Subplot(
+                    ChartSource(RangeRef(first, last), series_in="rows" if rows else "columns", header_row=header_row),
+                    "bar",
+                    {"gridlines": gridlines},
+                    {"x": x_title, "y": y_title},
+                ),
+            ),
+            title,
+            legend,
         )
         ChartSpec.from_data(spec.to_data())
     except ChartError:
@@ -141,7 +142,7 @@ def chart_losses(model: WorkbookModel) -> list[str]:
         if not isinstance(spec, ChartSpec) or model.chart_cells(spec_id) is None:
             lost.append("empty")
             continue
-        lost.extend(["source"] if spec.source else [])
+        lost.extend(["source"] if spec.subplot.source.name else [])
     return lost
 
 

@@ -29,6 +29,7 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
+from claudia_computes.testing import a_chart
 from claudia_odf_io import NS, problems, read_manifest
 from claudia_opc_io import read_parts
 from claudia_test_documents.libreoffice import round_trip
@@ -59,8 +60,7 @@ def a_workbook() -> WorkbookModel:
 def put_chart(
     model: WorkbookModel, spec_id="c1", object_id="o1", *, at=(5, 1), size=(480, 300), description="", **spec
 ):
-    fields = {"id": spec_id, "kind": "bar", "range": a_range(), **spec}
-    model.charts.define(ChartSpec(**fields))
+    model.charts.define(a_chart(spec_id, **{"range": a_range(), **spec}))
     body = ObjectBody(object_id, "chart", *size, "plain-image", ref=spec_id, description=description)
     model.insert_object(VisualObject(body, CellAnchor(S1, *at)))
 
@@ -172,7 +172,7 @@ def test_the_charts_of_a_workbook_get_one_part_each_in_the_order_of_the_sheets()
     [
         {"title": "Sales", "x_title": "Region", "y_title": "Euro"},
         {"series_in": "rows"},
-        {"first": None, "range": a_range((1, 0), (3, 2)), "header_row": False, "legend": False, "gridlines": False},
+        {"range": a_range((1, 0), (3, 2)), "header_row": False, "legend": False, "gridlines": False},
         {"range": a_range((0, 1), (3, 1))},
         {"range": a_range((0, 0), (3, 2)), "title": "A & B <c>"},
     ],
@@ -268,18 +268,18 @@ def test_a_chart_too_small_for_an_object_of_the_model_is_not_held():
 def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     model = a_workbook()
     model.names.put(NamedRange("Sales", None, a_range(), header=True))
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Sales"))
+    model.charts.define(a_chart("c1", source="Sales"))
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1")
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     back = ods_to_workbook(workbook_to_ods(model))
     spec, _ = the_chart(back)
-    assert (spec.range, spec.source) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.name) == (a_range(), "")
     assert kinds(ods_export_losses(model)) == {"chart:source": 1}
 
 
 def test_a_chart_that_reads_nothing_is_not_written_and_that_is_said():
     model = a_workbook()
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Gone"))
+    model.charts.define(a_chart("c1", source="Gone"))
     model.insert_object(
         VisualObject(ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1"), CellAnchor(S1, 5, 1))
     )
@@ -362,7 +362,7 @@ def test_a_new_chart_is_a_new_frame_and_a_new_part_in_a_kept_file():
     assert len(back.objects) == 2
     second = back.objects["o2"]
     assert (second.anchor, second.body.w, second.body.h) == (CellAnchor(S1, 12, 2), 300, 200)
-    assert back.charts["c2"].title == "Rows" and back.charts["c2"].series_in == "rows"
+    assert back.charts["c2"].title == "Rows" and back.charts["c2"].subplot.source.series_in == "rows"
 
 
 def test_a_chart_that_was_removed_is_taken_out_with_its_part():
@@ -423,7 +423,7 @@ def test_the_description_of_a_chart_is_patched_into_its_frame():
 def test_a_chart_on_a_sheet_that_was_added_comes_with_the_sheet():
     original, baseline, current = a_kept_file()
     current.add_sheet(Sheet(SheetId("s2"), "More"), None)
-    current.charts.define(ChartSpec(id="c7", kind="bar", range=a_range()))
+    current.charts.define(a_chart("c7", range=a_range()))
     current.insert_object(
         VisualObject(ObjectBody("o7", "chart", 300, 200, "plain-image", ref="c7"), CellAnchor(SheetId("s2"), 1, 1))
     )

@@ -5,11 +5,16 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_figure` (D1863).
+
 ### Security
 - `ApplyCalculated` is a change only the server makes (`sender = "server"`, SEC-25, D2007): a heavy formula's result
   comes from the server's own worker, so a person cannot send one through `apply`.
 
 ### Changed
+- **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
+  20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).
 - **Breaking** — `SheetObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
 - `WorkbookModel.calculate_loaded()` is public (it was `_calculate_loaded`): the importers fill a model's contents
