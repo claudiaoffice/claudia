@@ -105,7 +105,8 @@ The starter set
 ---------------
 
 A pinned set of open fonts an operator fetches once (``python -m claudia_fonts fetch DIR``), each file checked by its
-SHA-256 against ``starter.lock.json`` (D905). ``LockedFile`` and ``FetchError`` are
+SHA-256 against ``starter.lock.json`` (D905); Selawik is taken out of its release archive, which is checked by its
+SHA-256 first (D1807). ``LockedFile`` and ``FetchError`` are
 :class:`claudia_file_writer.PinnedFile` and :class:`claudia_file_writer.FetchError` (D701), which fetch the
 hyphenation patterns as well.
 

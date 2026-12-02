@@ -156,7 +156,7 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', folder: 'str', licence: 'str', redistributable: 'bool', source: 'str', version: 'str', files: 'tuple[LockedFile, ...]') -> None",
+  "init": "(name: 'str', folder: 'str', licence: 'str', redistributable: 'bool', source: 'str', version: 'str', files: 'tuple[LockedFile, ...]', archives: 'Mapping[str, str]' = <factory>) -> None",
   "methods": {},
   "properties": []
  },

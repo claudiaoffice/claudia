@@ -11,6 +11,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `SourceFamily`, `SourceFile`, and `get_family(family, download, max_bytes=, on_progress=)`, which gets a family's
   files and checks them the way its source provides them (git tree: size and git blob hash; release archive: the
   archive's SHA-256, named members only), or raises `GetRefused` (`unreachable`, `not-expected`, `too-large`).
+- The starter set has Selawik, the same-widths stand-in for Segoe UI, taken out of its release archive: a lock entry
+  may name a file inside a release archive (`archive`, `archive_sha256`, `member`); `LockedCollection.archives`.
 - `to_woff2(data)`, and `WebFontCache(directory, compress=to_woff2)`: how a WOFF2 file is made can be given (CODE-106).
 - `python -m claudia_fonts`'s `main(argv, download=)`: the download function, as `fetch` takes it.
 - `comes_with_windows(family, data)` and `claudia_fonts.windows`: a font Windows or Office supplies, which a document
@@ -19,6 +21,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ### Changed
 - The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).
+- `DEFAULT_SUBSTITUTIONS` (`claudia_core.stand_ins.SAME_WIDTHS`) has Segoe UI → Selawik.
 
 ## [0.4.0] - 2026-11-16
 
