@@ -26,7 +26,7 @@ from xml.sax.saxutils import escape
 from lxml import etree
 
 from claudia_computes import MAX_OBJECTS_PER_SHEET, ChartSpec, SheetId, WorkbookModel
-from claudia_computes.chart_colours import series_fill
+from claudia_computes.chart_colours import SeriesFill, series_fill
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_index, column_name
@@ -135,6 +135,22 @@ def _numbers(sheet: str, area: Area, values: Sequence[float]) -> str:
     )
 
 
+#: Plotly's patterns as DrawingML presets.
+_PRESETS = {
+    "/": "wdUpDiag", "\\": "wdDnDiag", "x": "diagCross", "-": "horz", "|": "vert", "+": "cross", ".": "pct50",
+}  # fmt: skip
+
+
+def _fill(fill: SeriesFill) -> str:
+    color = f'<a:srgbClr val="{fill.colour.removeprefix("#").upper()}"/>'
+    if not fill.pattern:
+        return f"<a:solidFill>{color}</a:solidFill>"
+    return (
+        f'<a:pattFill prst="{_PRESETS[fill.pattern]}"><a:fgClr>{color}</a:fgClr>'
+        '<a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr></a:pattFill>'
+    )
+
+
 def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     """The ``chart1.xml`` of ``spec``, or ``None`` when the chart reads nothing (a named source that is gone)."""
     cells = model.chart_cells(spec.id)
@@ -149,7 +165,6 @@ def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     series = ""
     for number, (one, drawn) in enumerate(zip(plan.series, figure["data"], strict=False)):
         name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn['name']])}</c:tx>"
-        color = series_fill(number).colour.removeprefix("#").upper()
         categories = (
             ""
             if plan.categories is None
@@ -157,7 +172,7 @@ def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
         )
         series += (
             f'<c:ser><c:idx val="{number}"/><c:order val="{number}"/>{name}'
-            f'<c:spPr><a:solidFill><a:srgbClr val="{color}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>'
+            f'<c:spPr>{_fill(series_fill(number))}</c:spPr><c:invertIfNegative val="0"/>'
             f"{categories}<c:val>{_numbers(sheet, one.values, drawn['y'])}</c:val></c:ser>"
         )
     grid = (

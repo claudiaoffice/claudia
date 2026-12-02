@@ -23,7 +23,7 @@ from claudia_odf_io import NS, XmlPart, local_name, qname, update_manifest, xml_
 from ._charts import chart_change, definition_of
 from ._placed import placed_on_its_sheet
 from .ods_chart_files import FileChart
-from .ods_charts import Parts, a_chart, chart_document, new_shapes, place_of
+from .ods_charts import Parts, a_chart, chart_document, chart_styles, new_shapes, place_of
 
 #: What a table of a file holds that comes after its drawings.
 _AFTER_SHAPES = (
@@ -229,6 +229,9 @@ class ChartPatch:
                 return True
             self.lose("chart", "look")
         self.parts[key] = document
+        styles = chart_styles(self.current, spec_now)
+        if styles is not None:
+            self._keep_parts({f"{file.folder}/styles.xml": (styles, "text/xml")})
         self.changed = True
         return True
 

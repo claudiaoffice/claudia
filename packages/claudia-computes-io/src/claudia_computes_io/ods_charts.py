@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
-from claudia_computes.chart_colours import series_fill
+from claudia_computes.chart_colours import SeriesFill, series_fill
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_name
 from claudia_odf_io import CM_PER_PIXEL, NS, local_name, qname, transform_of, xml_safe
@@ -127,6 +127,49 @@ def _local_table(figure: dict) -> str:
     )
 
 
+#: Plotly's patterns as OpenDocument hatches: the style, the distance in cm and the angle in tenths of a degree.
+_HATCHES = {
+    "/": ("single", "0.1cm", 450), "\\": ("single", "0.1cm", 1350), "x": ("double", "0.1cm", 450),
+    "-": ("single", "0.1cm", 0), "|": ("single", "0.1cm", 900), "+": ("double", "0.1cm", 0),
+    ".": ("triple", "0.1cm", 450),
+}  # fmt: skip
+
+
+def _hatch_name(fill: SeriesFill) -> str:
+    return f"h{list(_HATCHES).index(fill.pattern)}{fill.colour.removeprefix('#').lower()}"
+
+
+def _fill(fill: SeriesFill) -> dict[str, str]:
+    if not fill.pattern:
+        return {"draw:fill": "solid", "draw:fill-color": fill.colour}
+    return {
+        "draw:fill": "hatch",
+        "draw:fill-hatch-name": _hatch_name(fill),
+        "draw:fill-hatch-solid": "false",
+        "draw:fill-color": fill.colour,
+    }
+
+
+def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
+    """The ``styles.xml`` of the embedded chart: the hatches its series are drawn in, or ``None`` when all are solid."""
+    fills = [series_fill(number) for number in range(len(model.chart_figure(spec.id)["data"]))]
+    hatches = ""
+    for fill in fills:
+        if fill.pattern:
+            style, distance, angle = _HATCHES[fill.pattern]
+            hatches += (
+                f'<draw:hatch draw:name="{_hatch_name(fill)}" draw:style="{style}" draw:color="{fill.colour}" '
+                f'draw:distance="{distance}" draw:rotation="{angle}"/>'
+            )
+    if not hatches:
+        return None
+    content = (
+        f'{_DECLARATION}<office:document-styles {_DECLARED} office:version="1.3"><office:styles>{hatches}'
+        "</office:styles></office:document-styles>"
+    )
+    return content.encode()
+
+
 def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:
     """The ``content.xml`` of the embedded chart for ``spec`` drawn at ``width`` by ``height`` pixels, or ``None`` when
     the chart reads nothing (a named source that is gone)."""
@@ -159,12 +202,11 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     ]
     series_xml = ""
     for number, one in enumerate(plan.series):
-        color = series_fill(number).colour
         styles.append(
             _style(
                 f"chs{number}",
                 "chart",
-                ("graphic-properties", {"draw:stroke": "none", "draw:fill": "solid", "draw:fill-color": color}),
+                ("graphic-properties", {"draw:stroke": "none", **_fill(series_fill(number))}),
             )
         )
         label = f' chart:label-cell-address="{address(sheet, (one.label, one.label))}"' if one.label else ""
@@ -387,6 +429,9 @@ def a_chart(model: WorkbookModel, spec: ChartSpec, number: int, placed: Placed) 
         return None
     folder = f"Object {number}"
     parts: Parts = {f"{folder}/": (None, CHART_MEDIA), f"{folder}/content.xml": (document, "text/xml")}
+    styles = chart_styles(model, spec)
+    if styles is not None:
+        parts[f"{folder}/styles.xml"] = (styles, "text/xml")
     return ChartOut(frame_element(folder, placed.obj.body.name or f"Chart {number}", placed), parts)
 
 

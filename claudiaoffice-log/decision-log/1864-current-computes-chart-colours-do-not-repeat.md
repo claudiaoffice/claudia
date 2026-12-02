@@ -23,3 +23,8 @@ eight colours pass, the owner decides. An xlsx or ods exported before with five 
 as drawn by claudia and keeps its drawing until the chart's definition changes (D462, D463). Not chosen for #605: one
 colour per concept (D1862), because any two colours can then be neighbours, and teal and rose fail that check for
 red-green colour blindness (ΔE 4.5 against a target of 8).
+
+**As built (2026-12-02).** Five to eight are brick, blue, olive and plum (`#B03A2E, #2A78D6, #7A5A00, #A02D7A`); the eight pass
+the validator in order (colour blindness ΔE 10.2, normal vision ΔE 15.5 between neighbours, light surface). Seven patterns
+follow the solid fills, so 64 series differ; a larger chart begins again. An ods defines its hatches in the `styles.xml`
+of the chart's folder. `claudia_computes.chart_colours`.

@@ -887,7 +887,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def chart_figure(self, chart_id: str) -> dict:
         """The Plotly figure (``{"data": [...], "layout": {...}}``) a chart draws right now, read live off its
         sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows. How the cells are read is the
-        kind's (:func:`~claudia_computes.chart_kinds.data.read_series` for a bar chart)."""
+        kind's (``chart_kinds.data.read_series`` for a bar chart)."""
         return self._figure(_chart_spec(self.charts[chart_id]))
 
     def draft_figure(self, definition: dict) -> dict:
