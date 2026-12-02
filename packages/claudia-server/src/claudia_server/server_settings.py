@@ -130,9 +130,9 @@ class SecuritySettings:
 
 
 GOT_FONTS_LIMIT = 2 * 1024**3
-"""The space fonts got from font sources may take on a server unless an administrator changes it (D1803): 2 GB."""
+"""The space fonts got from font sources may take on a server, 2 GB, unless an administrator changes it (D1803)."""
 LEAST_GOT_FONTS_LIMIT = 100 * 1024**2
-"""The smallest limit an administrator may set: 100 MB, a few families."""
+"""The smallest limit an administrator may set, 100 MB (a few families)."""
 
 
 @dataclass

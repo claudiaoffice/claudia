@@ -62,7 +62,7 @@ class Studio:
         self.client.headers["authorization"] = f"Bearer {token}"
         self._made = 0
 
-    def got(self, family: str, *styles: str, folder_name: str | None = None) -> str:
+    def got(self, family: str, *styles: str) -> str:
         """``family`` got from Google Fonts (as d2's Get adds it); its card's id."""
         files = []
         for style in styles or ("Regular",):

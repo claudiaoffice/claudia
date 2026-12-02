@@ -381,6 +381,7 @@
    "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "listing": "(self) -> 'list[dict]'",
    "open": "(self, doc_id: 'str', create: 'bool' = False) -> 'HostedDocument'",
+   "open_documents_asking_for": "(self, families: 'Collection[str]') -> 'int'",
    "original": "(self, doc_id: 'str') -> 'bytes | None'",
    "place": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
    "share_room": "(self, room: 'Room') -> 'None'",
@@ -695,7 +696,7 @@
   "class": [
    "object"
   ],
-  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
+  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
   "methods": {
    "dump": "(self) -> 'dict'",
    "load": "(data: 'dict') -> 'ServerSettings'",
