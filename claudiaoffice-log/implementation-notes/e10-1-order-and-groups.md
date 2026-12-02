@@ -545,6 +545,11 @@ Run: the `@io` tests, and by hand through LibreOffice 24.2 here: a deck of claud
 written as pptx and as odp and converted to the other format, and a kept pptx and a kept odp with a group made,
 converted: LibreOffice reads every group as a group, and a turned group of shapes to the unit where claudia drew it.
 
+After merging `main` (E10.31, E10.32: turned objects through the office files), the readers and the patches of this
+step take main's turn and flip handling: a shape's turning angle is read once (D1721), a flip is not read (D1722), a
+kept pptx or odp writes only what the person changed of an object's frame (D1720), and the group shapes a patch
+rewrites keep their members' flips. The round trips through LibreOffice were run again after the merge.
+
 Not run: PowerPoint (not here).
 
 ## Code review of steps 1 to 7 (2026-12-02)
@@ -577,3 +582,10 @@ three bugs and everything of the standards' review after step 8.
   decision on how plurals are written (proposed for the backlog, not built here).
 - `SlideCanvas.vue` is still long (about 1300 lines): the Objects here list could become a composable of its own;
   proposed for the backlog.
+
+### What could not be run (step 8 and the review, after merging `main` and `backlog`)
+
+Run: the gate, `nuxt typecheck`, the whole `@core` suite in Chromium (290 passed, 23 expected failures, 106 skipped,
+none failed), the LibreOffice round trips of step 8. Not run: Firefox (UX-117 is a browser that does not let a page read
+the clipboard), PowerPoint, the desktop clients (they show the same web app), the documentation build, `@extended`.
+
