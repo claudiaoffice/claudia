@@ -46,6 +46,7 @@ from claudia_fonts import (
     collection_folders,
     to_woff2,
 )
+from claudia_fonts.font import FONT_SUFFIXES
 
 #: The format of ``GET /api/fonts``; it rises when a field changes meaning or goes away.
 FONTS_FORMAT = 1
@@ -105,6 +106,24 @@ class FontService:
         """Where a collection of the catalogue comes from (*operator* for one the service was not built with)."""
         return self._origins.get(collection.folder, "operator")
 
+    def got_bytes(self) -> int:
+        """The bytes the font files of every collection got from a font source take on the disk (D1803: what the
+        limit for fonts got from font sources counts)."""
+        return sum(
+            path.stat().st_size
+            for collection in self.catalogue.collections
+            if collection.record.got
+            for path in font_files_of(collection)
+        )
+
+    def forget_copies(self, sha256s: Iterable[str]) -> None:
+        """Delete the WOFF2 copies made for browsers of the font files with these hashes, each only if no font of the
+        catalogue has the same file any more (D1805). Call it after :meth:`reload`."""
+        cache = WebFontCache(self.webfont_dir)
+        for sha256 in set(sha256s):
+            if self.catalogue.by_hash(sha256) is None:
+                cache.forget(sha256)
+
     def servable(self, *, local: bool = False) -> list[FontFile]:
         """The fonts that may be handed out, by family, weight and slant: those that may go anywhere, and with
         ``local`` (the request comes from this server's own people) those for this server too."""
@@ -132,6 +151,11 @@ class FontService:
             )
         families = len({f.family.casefold() for f in fonts})
         return f"fonts: {len(fonts)} files in {families} families for clients (/api/fonts)"
+
+
+def font_files_of(collection: Collection) -> list[Path]:
+    """The font files in a collection's folder and its subfolders, used or not: what removing it deletes."""
+    return sorted(p for p in collection.folder.rglob("*") if p.is_file() and p.suffix.lower() in FONT_SUFFIXES)
 
 
 def _path(value: str | Path | None) -> Path | None:

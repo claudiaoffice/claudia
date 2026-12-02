@@ -347,3 +347,54 @@ def test_a_collection_of_only_windows_fonts_is_not_added(tmp_path):
             added="2026-12-01",
         )
     assert not (tmp_path / "added").exists() or not any((tmp_path / "added").iterdir())
+
+
+def test_a_collection_got_from_a_font_source_is_added_with_its_source_and_names_no_person(tmp_path):
+    folder = add_collection(
+        tmp_path / "added",
+        [font_bytes(tmp_path, "Lato-Regular.ttf", family="Lato")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        source="https://github.com/google/fonts/tree/3be84ec/ofl/lato",
+        version="google/fonts@3be84ec",
+        got=True,
+    )
+    record = Collection.from_folder(folder).record
+    assert record == CollectionRecord(
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        source="https://github.com/google/fonts/tree/3be84ec/ofl/lato",
+        version="google/fonts@3be84ec",
+        added="2026-12-01",
+        got=True,
+    )
+    assert "added_by" not in json.loads((folder / COLLECTION_FILE).read_text(encoding="utf-8"))
+
+
+def test_renaming_a_got_collection_keeps_everything_else_in_its_record(tmp_path):
+    folder = add_collection(
+        tmp_path,
+        [font_bytes(tmp_path, "a.ttf")],
+        Catalogue.from_collections([]),
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        added_by="",
+        added="2026-12-01",
+        source="https://github.com/google/fonts",
+        version="google/fonts@3be84ec",
+        got=True,
+    )
+    rename_collection(folder, "Lato")
+    record = Collection.from_folder(folder).record
+    assert (record.name, record.got, record.version, record.source) == (
+        "Lato",
+        True,
+        "google/fonts@3be84ec",
+        "https://github.com/google/fonts",
+    )

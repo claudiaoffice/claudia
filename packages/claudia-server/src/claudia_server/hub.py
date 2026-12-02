@@ -27,7 +27,7 @@ import logging
 import re
 import time
 from collections import deque
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -1086,6 +1086,18 @@ class Hub:
         """Publish an event of the server itself (no sender) to everybody in every document open now."""
         for hosted in list(self._documents.values()):
             hosted.document.publish(kind, None, data)
+
+    def open_documents_asking_for(self, families: Collection[str]) -> int:
+        """How many documents open now (a person has a window on one) have a style that asks for one of ``families``,
+        whatever the letters' case: a count for Server settings ▸ Fonts, which never says which documents (D1805,
+        D1804)."""
+        wanted = {family.casefold() for family in families}
+        return sum(
+            1
+            for hosted in self._documents.values()
+            if hosted.humans()
+            and any(need.family.casefold() in wanted for need in hosted.document.model.requirements().fonts)
+        )
 
     def is_loaded(self, doc_id: str) -> bool:
         """Is the document open in memory now?"""

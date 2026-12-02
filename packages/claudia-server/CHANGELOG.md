@@ -5,7 +5,19 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
+  (`server_settings.FontSettings`: `get_open_fonts`, on by default, and `got_fonts_limit`, 2 GB by default;
+  `checked_got_fonts_limit` refuses less than 100 MB). `GET /api/admin/fonts` answers `getting: {on, limit, used}` and
+  a collection's `got` and `version`; `PATCH /api/admin/fonts/getting`; `GET /api/admin/fonts/collections/{id}/removal`
+  says how many font files and bytes a removal deletes and how many documents open now ask for its fonts.
+  `FontService.got_bytes()`, `FontService.forget_copies()`, `fonts.font_files_of()`,
+  `Hub.open_documents_asking_for()`.
+
 ### Changed
+- Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
+  each only if no font the server still has is the same file (D1805). `font_admin_routes` takes a
+  `FontsPageServer` (the settings, how to save them, the documents open now) instead of `access_secret_set`.
 - `export_office` answers late (E3.17, D1822, D1823): the file is made in the worker pool while the server answers
   everybody else, from the document as it was when it was asked for; the answer names that `revision`, and always has
   `losses`. One export at a time per person and document, a full pool and a worker that died say so (`busy`,

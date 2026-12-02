@@ -31,7 +31,7 @@ from claudia_core.clock import utc_now
 from claudia_typeset.programs import EngineUnavailable, resolve_program
 
 from .admin import AdminAccount, AdminDirectory, needs_administrator
-from .admin_fonts import font_admin_routes
+from .admin_fonts import FontsPageServer, font_admin_routes
 from .admin_sessions import AdminSessions
 from .admin_start import ResetNote, dismiss_reset_note
 from .ai import Ai
@@ -616,6 +616,17 @@ def _security_routes(router: APIRouter, context: AdminContext, require_admin: Ca
         return settings_view(context)
 
 
+def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
+    """The server as Server settings ▸ Fonts needs it: its settings, and the documents open now in every app."""
+    return FontsPageServer(
+        settings=lambda: context.settings,
+        save_settings=lambda: save_settings(context.state_dir, context.settings),
+        open_documents_asking_for=lambda families: sum(
+            module.hub.open_documents_asking_for(families) for module in suite
+        ),
+    )
+
+
 def admin_router(
     suite: Suite,
     set_access_secret: Callable[[str | None], None],
@@ -643,5 +654,5 @@ def admin_router(
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     if context.fonts is not None:
-        font_admin_routes(router, context.fonts, require_admin, lambda: context.settings.access_secret is not None)
+        font_admin_routes(router, context.fonts, require_admin, _fonts_page_server(suite, context))
     return router

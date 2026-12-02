@@ -213,6 +213,7 @@ Server settings ▸ Fonts (E3.13 f, D1041): ``/api/admin/fonts``, its ``files``,
 .. automodule:: claudia_server.admin_fonts
    :no-index:
 .. autofunction:: claudia_server.admin_fonts.font_admin_routes
+.. autoclass:: claudia_server.admin_fonts.FontsPageServer
 .. autoclass:: claudia_server.admin_fonts.FontUploads
    :members:
 .. autodata:: claudia_server.admin_fonts.ADMIN_FONTS_FORMAT
@@ -232,6 +233,10 @@ The server's fonts and a document's kept fonts, for one open document (E3.13, D1
 .. autoclass:: claudia_server.TypesetSettings
 .. autoclass:: claudia_server.server_settings.RenderSettings
 .. autoclass:: claudia_server.server_settings.ClaudeSettings
+.. autoclass:: claudia_server.server_settings.FontSettings
+.. autofunction:: claudia_server.server_settings.checked_got_fonts_limit
+.. autodata:: claudia_server.server_settings.GOT_FONTS_LIMIT
+.. autodata:: claudia_server.server_settings.LEAST_GOT_FONTS_LIMIT
 .. autoclass:: claudia_server.Changed
 .. autofunction:: claudia_server.load_settings
 .. autofunction:: claudia_server.save_settings

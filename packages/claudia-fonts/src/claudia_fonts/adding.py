@@ -29,7 +29,7 @@ import tempfile
 import unicodedata
 import zipfile
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Literal
 
@@ -195,15 +195,24 @@ def add_collection(
     redistributable: bool,
     added_by: str,
     added: str,
+    source: str = "",
+    version: str = "",
+    got: bool = False,
 ) -> Path:
     """Add the fonts of ``files`` that :func:`~claudia_fonts.check_files` would add as a new collection under ``root``;
-    its folder. :class:`AddRefused` if none would be added, or the name or the licence is blank."""
+    its folder. :class:`AddRefused` if none would be added, or the name or the licence is blank.
+
+    A collection ``got`` from a font source (D1804) gives the source's address and pinned ``version``, and an empty
+    ``added_by``: it names no person."""
     record = CollectionRecord(
         name=_required(name, "name"),
         licence=_required(licence, "licence"),
         redistributable=redistributable,
+        source=source,
+        version=version,
         added_by=added_by,
         added=added,
+        got=got,
     )
     checks = check_files(files, catalogue)
     usable = [check for check in checks if check.verdict == "added"]
@@ -239,16 +248,7 @@ def add_collection(
 def rename_collection(folder: str | Path, name: str) -> None:
     """Give the collection in ``folder`` another name; its folder and everything else in its record stay."""
     folder = Path(folder)
-    record = Collection.from_folder(folder).record
-    renamed = CollectionRecord(
-        name=_required(name, "name"),
-        licence=record.licence,
-        redistributable=record.redistributable,
-        source=record.source,
-        version=record.version,
-        added_by=record.added_by,
-        added=record.added,
-    )
+    renamed = replace(Collection.from_folder(folder).record, name=_required(name, "name"))
     text = json.dumps(renamed.to_data(), indent=2, ensure_ascii=False) + "\n"
     write_atomically(folder / COLLECTION_FILE, text.encode("utf-8"), mode=_PUBLIC)
 

@@ -14,7 +14,9 @@ people using this server only (a licence for one organisation: the files are han
 server's access secret, and never go into an export). A font the catalogue cannot use is the third answer, "not
 usable", which no record gives: :class:`~claudia_fonts.Problem` says why. ``licence`` is free text for people,
 normally an SPDX identifier. ``added_by`` and ``added`` (an ISO date) say who added a collection through the server
-settings and when; a collection an operator put on the disk has neither.
+settings and when; a collection an operator put on the disk has neither. ``got`` (written only when true) says the
+collection was got on request from a font source (D1804): its ``source`` is the font source's address at its pinned
+``version``, ``added`` the day it was got, and it names no person, so ``added_by`` stays empty.
 """
 
 from __future__ import annotations
@@ -61,6 +63,8 @@ class CollectionRecord:
     version: str = ""
     added_by: str = ""
     added: str = ""
+    got: bool = False
+    """Got on request from a font source (D1804)."""
 
     @property
     def may_go(self) -> MayGo:
@@ -78,6 +82,8 @@ class CollectionRecord:
         for key in ("source", "version", "added_by", "added"):
             if getattr(self, key):
                 data[key] = getattr(self, key)
+        if self.got:
+            data["got"] = True
         return data
 
     @classmethod
@@ -96,6 +102,9 @@ class CollectionRecord:
             raise RecordError(f"{COLLECTION_FILE}: redistributable is missing")
         if not isinstance(redistributable, bool):
             raise RecordError(f"{COLLECTION_FILE}: redistributable must be true or false")
+        got = data.get("got", False)
+        if not isinstance(got, bool):
+            raise RecordError(f"{COLLECTION_FILE}: got must be true or false")
         return cls(
             name=_text(data, "name", required=True),
             licence=_text(data, "licence", required=True),
@@ -104,6 +113,7 @@ class CollectionRecord:
             version=_text(data, "version", required=False),
             added_by=_text(data, "added_by", required=False),
             added=_text(data, "added", required=False),
+            got=got,
         )
 
 

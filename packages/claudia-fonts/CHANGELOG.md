@@ -18,6 +18,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `comes_with_windows(family, data)` and `claudia_fonts.windows`: a font Windows or Office supplies, which a document
   may keep and no server may take (D1806, CODE-148); `check_files` leaves it out with the code `comes-with-windows`
   (`COMES_WITH_WINDOWS`). `claudia_fonts.testing.make_font` takes `vendor`, `copyright` and `trademark`.
+- `CollectionRecord.got`, written as `"got": true` only when true: a collection got on request from a font source
+  (D1804). `add_collection` takes `source`, `version` and `got` (keyword-only, optional). The record keeps format 1.
+- `WebFontCache.forget(sha256)`: deletes the WOFF2 copy of a font file, if there is one (D1805).
 
 ### Changed
 - The starter set is at `google/fonts@38f49ace70ad`, the commit of the list of font sources (the files are the same).
