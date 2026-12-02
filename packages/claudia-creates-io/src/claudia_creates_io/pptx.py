@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import posixpath
 import zipfile
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from io import BytesIO
 from itertools import count
 
@@ -44,7 +44,7 @@ from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.opc.package import Part
 from pptx.util import Emu, Pt
 
-from claudia_core import Rasterise, blank_png, nudge_into, picture_body
+from claudia_core import Rasterise, blank_png, frame_changed, nudge_into, picture_body
 from claudia_core.assets import MAX_ALT_CHARS
 from claudia_core.stand_ins import file_font
 from claudia_creates import (
@@ -64,11 +64,15 @@ from claudia_opc_io import (
     PRESET,
     ThemeFonts,
     add_svg,
+    flipped,
     mark_decorative,
     owns,
     parse_xml,
     read_parts,
     reconcile,
+    set_turn,
+    turning_angle,
+    unflip,
 )
 
 from ._file_looks import LookBook
@@ -115,6 +119,8 @@ _DEFAULT_TEXT_STYLE, _DEFAULT_SHAPE_STYLE, _DEFAULT_LABEL_STYLE = "body-text", "
 _DEFAULT_BOX_STYLE = "plain-box"
 
 _TRANSITIONS = ("fade", "wipe", "push", "none")
+#: The transform of a text box, a shape or a picture: where it is, how big and how turned and flipped.
+_TRANSFORM = etree.XPath("./p:spPr/a:xfrm", namespaces={"p": PNS, "a": ANS})
 _SPEEDS = ("fast", "med", "slow")
 
 
@@ -289,10 +295,11 @@ def pptx_unwritten_changes(model: SlideModel, baseline: SlideModel | None = None
 def pptx_import_losses(pptx_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`pptx_to_slides` does not show of the file, each as a code (``"picture"``, ``"table"``, ``"chart"``,
     ``"group"``, ``"object"`` for any other shape, ``"transition"``, ``"animation"``, ``"notes"`` too long for the
-    model, ``"turn"`` an object turned so far that it cannot lie on the slide, which is read upright, and on the objects
-    it models ``"look"``, ``"formatting"`` and ``"link"``: what the model, which gives every object the default look,
-    does not show) with how many there are, in the order they come. None of it is lost from
-    the *file*: an edit exported with :func:`apply_edits_to_pptx` keeps all of it."""
+    model, ``"turn"`` an object turned so far that it cannot lie on the slide, which is read upright, ``"flip"`` a text
+    box or a shape that is flipped, which is read unflipped (D1722), and on the objects it models ``"look"``,
+    ``"formatting"`` and ``"link"``: what the model, which gives every object the default look, does not show) with how
+    many there are, in the order they come. None of it is lost from the *file*: an edit exported with
+    :func:`apply_edits_to_pptx` keeps all of it."""
     prs = Presentation(BytesIO(pptx_bytes))
     losses = LossLog()
     scale_x, scale_y = _slide_scale(prs)
@@ -302,10 +309,14 @@ def pptx_import_losses(pptx_bytes: bytes) -> tuple[Loss, ...]:
         if _background(prs, pptx_slide, colours) != page:
             losses.add("look")  # one palette for the deck: the page colour of another slide is not shown
         for shape in pptx_slide.shapes:
-            if _classify(shape) is None and not for_words(shape):  # an empty title or body shows nothing
-                losses.add(_UNMODELED.get(shape.shape_type, "object"))
-            elif _cannot_turn(shape, scale_x, scale_y):
-                losses.add("turn")
+            if _classify(shape) is None:
+                if not for_words(shape):  # an empty title or body shows nothing, and is not read in (CODE-123)
+                    losses.add(_UNMODELED.get(shape.shape_type, "object"))
+                continue
+            read = _read_turn(shape, scale_x, scale_y)
+            for code, lost in (("turn", read.lost_turn), ("flip", read.flipped)):
+                if lost:
+                    losses.add(code)
         for shape in pptx_slide.shapes:
             if (kind := _classify(shape)) is not None:
                 _note_words_and_look(shape, kind, losses, theme, colours, scale_x)
@@ -359,16 +370,6 @@ def _note_words_and_look(  # noqa: ANN001
                 losses.add("formatting")
             if run.hyperlink.address is not None:
                 losses.add("link")
-
-
-def _cannot_turn(shape, scale_x: float, scale_y: float) -> bool:  # noqa: ANN001
-    """Is ``shape`` turned so far that its outline cannot lie on the slide, so that it is read upright (D1022)?"""
-    rotation = round(shape.rotation) % 360
-    if rotation == 0:
-        return False
-    x, y = round(shape.left / scale_x), round(shape.top / scale_y)
-    w, h = round(shape.width / scale_x), round(shape.height / scale_y)
-    return nudge_into(x, y, w, h, rotation, SLIDE_WIDTH, SLIDE_HEIGHT) is None
 
 
 #: The kinds of shape a pptx has that the model does not show, by the code they are reported under.
@@ -560,14 +561,35 @@ def _modeled_shape_indices(pptx_slide) -> list[int]:  # noqa: ANN001
     return [index for index, shape in enumerate(pptx_slide.shapes) if _classify(shape) is not None]
 
 
-def _turned_place(x: int, y: int, w: int, h: int, rotation: int) -> tuple[int, int, int]:
-    """Where an object read from a file goes and how it is turned, as ``(x, y, rotation)``. A turned object has to lie
-    on the slide by its outline (D1022), which PowerPoint does not ask: an outline that sticks out is moved the least
-    that brings it back, and one that cannot fit at all (it would be too large turned) is read upright."""
-    if rotation == 0:
-        return x, y, 0
-    place = nudge_into(x, y, w, h, rotation, SLIDE_WIDTH, SLIDE_HEIGHT)
-    return (*place, rotation) if place is not None else (x, y, 0)
+@dataclass(frozen=True)
+class _ReadTurn:
+    """Where a shape of a file the model holds goes on the slide (in units) and how it is turned, and what the model
+    leaves out of it: a turn whose outline cannot lie on the slide (the shape is read upright, D1022, D1721) and a flip
+    (D1722)."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+    rotation: int
+    lost_turn: bool
+    flipped: bool
+
+
+def _read_turn(shape, scale_x: float, scale_y: float) -> _ReadTurn:  # noqa: ANN001
+    """How :func:`pptx_to_slides` reads the frame of ``shape``, and :func:`pptx_import_losses` what it leaves out of it:
+    one function, so that the two cannot disagree (CODE-123). A turned shape has to lie on the slide by its outline
+    (D1022), which PowerPoint does not ask: an outline that sticks out is moved the least that brings it back, and one
+    that cannot fit at all (it would be too large turned) is read upright. A flipped one is read unflipped, at its
+    turning angle."""
+    x, y = round(shape.left / scale_x), round(shape.top / scale_y)
+    w, h = round(shape.width / scale_x), round(shape.height / scale_y)
+    transform = _own_transform(shape)
+    rotation, flip = turning_angle(transform), flipped(transform)
+    place = nudge_into(x, y, w, h, rotation, SLIDE_WIDTH, SLIDE_HEIGHT) if rotation else (x, y)
+    if place is None:
+        return _ReadTurn(x, y, w, h, 0, lost_turn=True, flipped=flip)
+    return _ReadTurn(place[0], place[1], w, h, rotation, lost_turn=False, flipped=flip)
 
 
 def pptx_to_slides(pptx_bytes: bytes) -> SlideModel:
@@ -605,15 +627,14 @@ def pptx_to_slides(pptx_bytes: bytes) -> SlideModel:
             shape = pptx_slide.shapes[index]
             kind = _classify(shape)
             assert kind is not None  # index came from _modeled_shape_indices, which keeps only classified shapes
-            x, y = round(shape.left / scale_x), round(shape.top / scale_y)
-            w, h = round(shape.width / scale_x), round(shape.height / scale_y)
+            read = _read_turn(shape, scale_x, scale_y)
+            x, y, w, h, rotation = read.x, read.y, read.w, read.h, read.rotation
             text = shape.text_frame.text if shape.has_text_frame else ""
             said = (
                 read_pptx_mark(shape.text_frame.paragraphs[0]._p, inherited_list_styles(shape))  # noqa: SLF001
                 if shape.has_text_frame
                 else None
             )
-            x, y, rotation = _turned_place(x, y, w, h, round(shape.rotation) % 360)
             object_id = f"o{next(object_ids)}"
             if kind == "image":
                 asset = held_picture(shape)
@@ -754,6 +775,40 @@ def _patch_notes(
     }
 
 
+def _patch_frame(  # noqa: ANN001 (python-pptx's own shape classes are not one type)
+    shape, before: VisualObject, after: VisualObject, scale: tuple[float, float], losses: LossLog
+) -> None:
+    """Write what the person changed of the frame of ``shape`` (D1720): a move its place, a new size its size, a turn
+    its turning angle; what was not changed stays as the file has it, though the model may hold it otherwise (an object
+    nudged onto the slide, read upright, unflipped). Changed, an object is written as the model holds it: one read
+    upright loses the file's turn and one flipped its flip, and ``losses`` says so (``turn``, ``flip``). A shape with
+    no place and size of its own (a placeholder takes them from its layout) gets all of them once its frame changes."""
+    change = frame_changed(before, after)
+    if not change.any:
+        return
+    anchor, body = after.anchor, after.body
+    transform = _own_transform(shape)
+    whole = transform is None or transform.find(f"{{{ANS}}}off") is None or transform.find(f"{{{ANS}}}ext") is None
+    if change.moved or whole:
+        shape.left, shape.top = Emu(round(anchor.x * scale[0])), Emu(round(anchor.y * scale[1]))
+    if change.resized or whole:
+        shape.width, shape.height = Emu(round(body.w * scale[0])), Emu(round(body.h * scale[1]))
+    transform = _own_transform(shape)
+    assert transform is not None  # (python-pptx made it for the place or the size, or it was there)
+    if not change.turned and turning_angle(transform) != body.rotation:
+        losses.add("turn")  # read upright, now moved or made another size: written as claudia holds it (CODE-119)
+    set_turn(transform, body.rotation)
+    if unflip(transform):
+        losses.add("flip")
+
+
+def _own_transform(shape) -> etree._Element | None:  # noqa: ANN001 (python-pptx's own shape classes are not one type)
+    """The ``a:xfrm`` a text box, a shape or a picture has of its own (``None``: it takes its frame from its layout)."""
+    found = _TRANSFORM(shape._element)  # noqa: SLF001 (python-pptx does not show a flip)
+    first = found[0] if isinstance(found, list) and found else None
+    return first if isinstance(first, etree._Element) else None
+
+
 def _patch_shape(  # noqa: ANN001, PLR0913
     shape,
     before: VisualObject,
@@ -761,15 +816,15 @@ def _patch_shape(  # noqa: ANN001, PLR0913
     scale: tuple[float, float],
     pt_per_unit: float,
     current: SlideModel,
+    losses: LossLog,
 ) -> None:
-    """Make ``shape`` what ``after`` says: where it is, how big and how turned, what it says to someone who cannot see
-    it and -- for an object with words -- the words and their look, resolved against the document's own palette and
-    style book as :func:`slides_to_pptx` does it (*computed* CSS still holds palette roles such as ``@accent/14``, which
-    no file format can hold: a patched file came out with its colours missing, bugtracker UX-15)."""
-    anchor, body = after.anchor, after.body
-    shape.left, shape.top = Emu(round(anchor.x * scale[0])), Emu(round(anchor.y * scale[1]))
-    shape.width, shape.height = Emu(round(body.w * scale[0])), Emu(round(body.h * scale[1]))
-    shape.rotation = body.rotation
+    """Make ``shape`` what ``after`` says where it differs from ``before``: its frame (:func:`_patch_frame`), what it
+    says to someone who cannot see it and -- for an object with words -- the words and their look, resolved against the
+    document's own palette and style book as :func:`slides_to_pptx` does it (*computed* CSS still holds palette roles
+    such as ``@accent/14``, which no file format can hold: a patched file came out with its colours missing,
+    bugtracker UX-15)."""
+    body = after.body
+    _patch_frame(shape, before, after, scale, losses)
     if (before.body.description, before.body.decorative) != (body.description, body.decorative):
         _describe(shape, body)
     if before.body.name != body.name:
@@ -784,7 +839,9 @@ def _patch_shape(  # noqa: ANN001, PLR0913
         _style_shape(shape, look(current, body.style), pt_per_unit, page)
 
 
-def apply_edits_to_pptx(original_bytes: bytes, baseline: SlideModel, current: SlideModel) -> bytes:
+def apply_edits_to_pptx(
+    original_bytes: bytes, baseline: SlideModel, current: SlideModel, *, losses: LossLog | None = None
+) -> bytes:
     """Re-export ``current`` to pptx by patching only the slides whose objects actually changed since
     ``baseline`` (the model as it stood right after :func:`pptx_to_slides` imported ``original_bytes``) onto
     those same bytes, instead of rebuilding the file from the model alone -- so a table, a picture, any slide
@@ -799,7 +856,8 @@ def apply_edits_to_pptx(original_bytes: bytes, baseline: SlideModel, current: Sl
     cannot see it), or if an object's kind or shape outline changed. Moving, resizing, retexting or restyling an
     existing object is supported, and so are the notes of a slide: they are written to its notes page (a slide's first
     notes make one), and the notes page is the only part that changes -- unless the file's notes were too long for
-    the model to read, which are not replaced (:class:`UnsupportedEdit`)."""
+    the model to read, which are not replaced (:class:`UnsupportedEdit`). An object's place, size and turn are written
+    only where the person changed them (D1720); what the file loses by it goes to ``losses`` (``turn``, ``flip``)."""
     if baseline.order != current.order:
         raise UnsupportedEdit("adding, removing or reordering a slide cannot be patched onto the original file yet")
     baseline_by_id, current_by_id = dict(baseline.objects), dict(current.objects)
@@ -820,6 +878,7 @@ def apply_edits_to_pptx(original_bytes: bytes, baseline: SlideModel, current: Sl
     pt_per_unit = (slide_height / 914_400 * 72) / SLIDE_HEIGHT
 
     touched_parts: set[str] = set()
+    lost = losses if losses is not None else LossLog()
     marks_before, marks_after = marks_of(baseline), marks_of(current)
     for slide_number, slide_id in enumerate(baseline.order):
         touched_parts |= _patch_notes(prs, members, slide_number, baseline, current, slide_id)
@@ -839,7 +898,7 @@ def apply_edits_to_pptx(original_bytes: bytes, baseline: SlideModel, current: Sl
                     "changing an object's kind or shape outline cannot be patched onto the original file yet"
                 )
             shape = prs.slides[slide_number].shapes[shape_indices[position]]
-            _patch_shape(shape, before, after, (scale_x, scale_y), pt_per_unit, current)
+            _patch_shape(shape, before, after, (scale_x, scale_y), pt_per_unit, current, lost)
             if after.body.kind != "image":
                 paragraph = shape.text_frame.paragraphs[0]._p  # noqa: SLF001
                 write_pptx_mark(paragraph, marks_after.get(object_id), inherited_list_styles(shape))

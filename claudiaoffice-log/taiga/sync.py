@@ -25,9 +25,10 @@ from datetime import date
 
 import backlog as bl
 import bugs as bt
+import git_branches
 from client import Taiga, equal, load_state, mark, same, save_state, split_footer
 
-FOOTER = {"progress": "0", "priority": "medium", "use_cases": "", "decisions": "", "risks": ""}  # and their defaults
+FOOTER = {"progress": "0", "priority": "medium", "use_cases": "", "decisions": "", "risks": "", "branches": ""}  # and their defaults
 E_NUM = re.compile(r"^E\d+(\.\d+)?$")
 
 
@@ -73,6 +74,7 @@ class Run:
             return entry
         rv = bl.fields_of(bl.view_of(tf))
         b = entry["h"]
+        b.setdefault("branches", mark("branches", ""))  # states before 2026-12-03 have none
         applied = []
         before = len(self.conflicts)
         footer = bool(split_footer(d.get("description") or "")[1])
@@ -83,6 +85,12 @@ class Run:
                 continue  # the footer was taken out in Taiga: that says nothing about its fields
             if equal(f, rv[f], tv[f]):
                 b[f] = mark(f, tv[f])
+                continue
+            if f == "branches" and not same(f, rv[f], b.get(f)):  # both sides named some: all of them count
+                tv[f] = ", ".join(bl.names_of(f"{tv[f]}, {rv[f]}"))
+                tf.set_custom(bl.F_BRANCH, tv[f])
+                b[f] = mark(f, bl.fields_of(self.task_view(kind, d))[f])  # what a push still has to bring to Taiga
+                applied.append(f)
                 continue
             if not same(f, rv[f], b.get(f)) and not self.args.theirs:
                 self.conflicts.append(f"{tv['num']} {f}: changed in Taiga and in the repo ({tf.path.name})")
@@ -117,6 +125,8 @@ class Run:
             tf.set("priority", tv["priority"])
         elif f in ("use_cases", "decisions", "risks"):
             tf.set_custom({"use_cases": bl.F_USE, "decisions": bl.F_DEC, "risks": bl.F_RISK}[f], tv[f])
+        elif f == "branches":
+            tf.set_custom(bl.F_BRANCH, tv["branches"])
         elif f == "tags":  # use cases and priority as tags, when their footer lines were not edited
             uses = [u for u in bl.USE_CASES if u.lower() in tv["tags"]]
             if [u.strip().lower() for u in rv["use_cases"].split(",") if u.strip()] != [u.lower() for u in uses] \
@@ -273,7 +283,26 @@ class Run:
                 del items[key]
         if self.want("backlog"):
             self.mirror_tasks()
+            self.name_branches()
         self.finish()
+
+    def name_branches(self) -> None:
+        """Writes the branches git knows into the stories. A branch is added once: a name a person took out stays out."""
+        found = git_branches.found()
+        for key, entry in self.state["items"].items():
+            tf = self.backlog.by_id(entry["key"]) if key.startswith("us:") else None
+            if tf is None:
+                continue
+            num = bl.num_of(tf.get("title"))
+            added = entry.setdefault("branches_added", []) if num in found else []
+            names = bl.names_of(tf.custom().get(bl.F_BRANCH, ""))
+            new = [n for n in found.get(num, []) if n not in added]
+            added += new
+            if todo := [n for n in new if n not in names]:
+                tf.set_custom(bl.F_BRANCH, ", ".join([*names, *todo]))
+                self.say(f"  {num:<8} branches: + {', '.join(todo)}  ({tf.path.name})")
+            if tf.get("status") in ("in-progress", "review") and not tf.custom().get(bl.F_BRANCH):
+                print(f"  ? {num}: {tf.get('status')}, and no branch is named")
 
     def mirror_tasks(self) -> None:
         by_story: dict[int, list[dict]] = {}
@@ -314,10 +343,11 @@ class Run:
         if entry["modified"] == d["modified_date"]:  # else Taiga has changes a pull has not seen yet
             entry["modified"] = new["modified_date"]
 
-    def update_task(self, kind: str, i: int, entry: dict, tf: bl.TaskFile) -> None:
-        fields = ("title", "status", "body", *FOOTER)
+    def update_task(self, kind: str, i: int, entry: dict, tf: bl.TaskFile,
+                    fields: tuple[str, ...] = ("title", "status", "body", *FOOTER)) -> None:
         view = bl.view_of(tf)
         rv, b = bl.fields_of(view), entry["h"]
+        b.setdefault("branches", mark("branches", ""))
         if all(same(f, rv[f], b.get(f)) for f in fields):
             return
         d = self.t.req("GET", f"/{kind}/{i}")
@@ -373,6 +403,12 @@ class Run:
             todo.append("tpri")
         self.patch("issues", entry, d, body, rv, todo)
 
+    def push_branches(self) -> None:
+        for key, entry in list(self.state["items"].items()):
+            tf = self.backlog.by_id(entry["key"]) if key.startswith("us:") else None
+            if tf is not None:
+                self.update_task("userstories", int(key.split(":")[1]), entry, tf, ("branches",))
+
     def push_updates(self) -> None:
         items = self.state["items"]
         for key, entry in list(items.items()):
@@ -391,6 +427,8 @@ class Run:
         items = self.state["items"]
         if self.args.update or self.args.item:
             self.push_updates()
+        elif self.want("backlog"):
+            self.push_branches()
         bound = {v["key"] for v in items.values()}
         if self.want("backlog"):
             taiga_nums = {x["subject"].split()[0]: x for k in ("epics", "userstories") for x in self.t.listing(k)}

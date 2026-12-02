@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `claudia_opc_io.drawingml`: `flipped`, `turning_angle`, `transform_in`, `set_turn` and `unflip`: an `a:xfrm`'s turn
+  and flip read apart, a missing transform made, a turn written and a flip taken off (D1720, D1722, D1725).
 - `add_svg`: an SVG beside a picture, as Office 2016 and later draw it (CODE-84, D1480).
 - `claudia_opc_io.drawingml`: `solid`, `outline`, `look_in`, `PRESET`, `SHAPE_OF`, `UNKNOWN`, `EMU_PER_POINT`: how a
   DrawingML shape is filled and outlined, and what its properties say of that (D1479; composes' docx had them).

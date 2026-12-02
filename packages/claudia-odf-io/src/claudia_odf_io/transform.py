@@ -9,12 +9,21 @@ comes out of it as ``rotate (-0.523598775598299) translate (2.929cm 1.2cm)``).
 
 A transform of any other kind (a skew, a scale, a translation alone) is not a rotation the model can hold.
 All lengths here are in centimetres, except what :func:`inches` reads.
+
+:func:`own_box` is the one reader of where a drawing is as its file says it (D1724), and :func:`turned_in_place` what a
+kept file writes for an object that was turned or made another size in claudia but not moved: about the centre, at the
+corner, it has in the file, in the file's own coordinates.
 """
 
 from __future__ import annotations
 
 import math
 import re
+from dataclasses import dataclass
+
+from lxml import etree
+
+from .names import NS
 
 #: Centimetres in an inch, and in a pixel (96 to the inch).
 CM_PER_INCH = 2.54
@@ -100,3 +109,74 @@ def turned_box(transform: str, w: float, h: float) -> tuple[float, float, float]
     centre_x = corner_x + cos * half_w - sin * half_h
     centre_y = corner_y + sin * half_w + cos * half_h
     return math.degrees(angle) % 360, centre_x - half_w, centre_y - half_h
+
+
+@dataclass(frozen=True)
+class OwnBox:
+    """A drawing's frame as its file says it, in centimetres, in the file's own coordinates (from whatever the file
+    measures it from): the corner of the frame before it is turned, its size and the angle it is turned by (degrees
+    clockwise). ``None`` where the file does not say; an ``angle`` of ``None`` is a transform that is no rotation (or
+    one beside a ``svg:x`` or ``svg:y``, which LibreOffice never writes)."""
+
+    x: float | None
+    y: float | None
+    w: float | None
+    h: float | None
+    angle: float | None
+
+    @property
+    def degrees(self) -> int:
+        """The angle in whole degrees, 0 to 359 (0 for none, or for a transform that is no rotation)."""
+        return round(self.angle or 0.0) % 360
+
+
+def _length(element: etree._Element, name: str) -> float | None:
+    found = inches(element.get(f"{{{NS['svg']}}}{name}"))
+    return None if found is None else found * CM_PER_INCH
+
+
+def own_box(element: etree._Element) -> OwnBox:
+    """Where a frame or a shape is, as its attributes say (D1724): its ``svg:x``, ``svg:y``, ``svg:width`` and
+    ``svg:height``, or for a turned one the corner its ``draw:transform`` puts the unturned frame at."""
+    x, y, w, h = (_length(element, name) for name in ("x", "y", "width", "height"))
+    transform = element.get(f"{{{NS['draw']}}}transform")
+    if transform is None:
+        return OwnBox(x, y, w, h, 0.0)
+    turned = None if x is not None or y is not None or w is None or h is None else turned_box(transform, w, h)
+    if turned is None:
+        return OwnBox(x, y, w, h, None)
+    angle, corner_x, corner_y = turned
+    return OwnBox(corner_x, corner_y, w, h, angle)
+
+
+#: What to write on a drawing: the attributes to set (by ``prefix:name``) and those to take off.
+Placing = tuple[dict[str, str], tuple[str, ...]]
+
+
+def turned_in_place(element: etree._Element, rotation: int, size: tuple[float, float] | None = None) -> Placing:
+    """What to write on a frame or a shape of a kept file that was turned by ``rotation`` degrees in claudia, or made
+    ``size`` (cm) there, but not moved (D1724): it keeps the corner of its unturned frame in the file's own
+    coordinates -- so a turn alone turns it about the centre it has in the file -- and the size the file gives it
+    unless ``size`` is another. Turned back to 0° it stands where the file has its unturned frame, by ``svg:x`` and
+    ``svg:y``. Nothing else of it changes: its style, so what its place is measured from, is the file's."""
+    box = own_box(element)
+    w, h = size if size is not None else (box.w or 0.0, box.h or 0.0)
+    attributes = {} if size is None else {"svg:width": f"{_text(w)}cm", "svg:height": f"{_text(h)}cm"}
+    corner = (box.x or 0.0, box.y or 0.0)
+    transform = transform_of(rotation, (*corner, w, h))
+    if transform is None:
+        return {**attributes, "svg:x": f"{_text(corner[0])}cm", "svg:y": f"{_text(corner[1])}cm"}, ("draw:transform",)
+    return {**attributes, "draw:transform": transform}, ("svg:x", "svg:y")
+
+
+def place_on(element: etree._Element, placing: Placing) -> None:
+    """Write ``placing`` on ``element`` itself (a copy that is not yet in the file: one in the file is changed through
+    its part, :meth:`~claudia_odf_io.XmlPart.set_attributes`)."""
+    attributes, taken = placing
+    for name in taken:
+        prefix, local = name.split(":")
+        if (key := f"{{{NS[prefix]}}}{local}") in element.attrib:
+            del element.attrib[key]
+    for name, value in attributes.items():
+        prefix, local = name.split(":")
+        element.set(f"{{{NS[prefix]}}}{local}", value)

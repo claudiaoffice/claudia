@@ -10,7 +10,8 @@ meta       new_meta, stamp_office_meta, update_meta, update_package_meta, user_d
 people, the user-defined properties
 package    new_package, update_manifest, problems -- a package from its parts, its manifest changed, and a check
 language   default_style_xml, read_language, patch_language -- the language of a file, in its default style
-transform  inches, pixels, transform_of, turned_box, angle_of -- lengths of the format, how a drawing object is turned
+transform  inches, pixels, transform_of, turned_box, angle_of, own_box, turned_in_place, place_on -- lengths of the
+format, how a drawing object is turned, where a kept file's drawing is, and turned in place (D1724)
 lists      list_style, level_style, read_levels -- the levels of a numbering scheme as list styles say them (E9.22)
 boxes      BoxLook, look_of, is_written, held_box, box_element, default_name, graphic_properties -- text boxes, shapes
 in a file: their look, and their OpenDocument elements (D465, D1479)
@@ -79,7 +80,20 @@ from .paragraph import (
 )
 from .pictures import description_element, description_of, graphic_styles, held_frame, name_of, picture_of
 from .splice import OdfError, Span, XmlPart
-from .transform import CM_PER_INCH, CM_PER_PIXEL, angle_of, inches, pixels, transform_of, turned_box
+from .transform import (
+    CM_PER_INCH,
+    CM_PER_PIXEL,
+    OwnBox,
+    Placing,
+    angle_of,
+    inches,
+    own_box,
+    pixels,
+    place_on,
+    transform_of,
+    turned_box,
+    turned_in_place,
+)
 
 __all__ = [
     "OdfFonts",
@@ -158,6 +172,11 @@ __all__ = [
     "update_package_meta",
     "user_defined",
     "transform_of",
+    "turned_in_place",
+    "own_box",
+    "place_on",
+    "OwnBox",
+    "Placing",
     "turned_box",
     "xml_safe",
 ]

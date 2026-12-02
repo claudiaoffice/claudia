@@ -15,13 +15,18 @@ from claudia_opc_io import (
     UNKNOWN,
     add_svg,
     cropped,
+    flipped,
     is_decorative,
     look_in,
     mark_decorative,
     outline,
+    set_turn,
     shown_part,
     solid,
+    transform_in,
     turn_of,
+    turning_angle,
+    unflip,
 )
 
 A, R = DRAWINGML["a"], DRAWINGML["r"]
@@ -108,3 +113,43 @@ def test_an_svg_put_beside_a_picture_is_the_part_it_draws():
     add_svg(blip, "rId3")
     assert shown_part(blip) == "rId3"
     assert blip.find(f"{{{A}}}extLst/{{{A}}}ext").get("uri") == SVG_URI
+
+
+@pytest.mark.parametrize(
+    ("xml", "flip", "angle"),
+    [
+        ('<a:xfrm rot="1800000"/>', False, 30),
+        ('<a:xfrm flipH="1" rot="1800000"/>', True, 30),
+        ('<a:xfrm flipV="true"/>', True, 0),
+        ('<a:xfrm flipH="0" rot="x"/>', False, 0),
+    ],
+)
+def test_a_flip_and_the_turning_angle_are_read_apart(xml, flip, angle):
+    """D1722: a flipped text box comes in at its turning angle, only the flip is lost."""
+    assert (flipped(element(xml)), turning_angle(element(xml))) == (flip, angle)
+    assert not flipped(None) and turning_angle(None) == 0
+
+
+def test_a_shape_without_a_transform_gets_one_as_its_first_child_and_one_it_has_is_kept():
+    properties = element('<a:spPr><a:prstGeom prst="rect"/></a:spPr>')
+    made = transform_in(properties, 100, 50)
+    assert properties[0] is made
+    assert etree.tostring(made) == etree.tostring(
+        element('<a:xfrm><a:off x="0" y="0"/><a:ext cx="100" cy="50"/></a:xfrm>')
+    )
+    assert transform_in(properties, 1, 1) is made
+
+
+def test_a_turn_is_set_in_sixty_thousandths_and_upright_is_none():
+    transform = element('<a:xfrm rot="60000"/>')
+    set_turn(transform, 390)
+    assert transform.get("rot") == "1800000"
+    set_turn(transform, 0)
+    assert "rot" not in transform.attrib
+
+
+def test_a_flip_is_taken_off_and_says_whether_there_was_one():
+    transform = element('<a:xfrm flipH="1" flipV="1" rot="60000"/>')
+    assert unflip(transform) and dict(transform.attrib) == {"rot": "60000"}
+    assert not unflip(transform)
+    assert not unflip(None)
