@@ -24,6 +24,9 @@
  "COLLECTION_FILE": {
   "value": "'collection.json'"
  },
+ "COMES_WITH_WINDOWS": {
+  "value": "'comes-with-windows'"
+ },
  "Catalogue": {
   "class": [
    "object"
@@ -199,6 +202,9 @@
  },
  "collection_folders": {
   "function": "(path: 'str | Path') -> 'list[Path]'"
+ },
+ "comes_with_windows": {
+  "function": "(family: 'str', data: 'bytes') -> 'bool'"
  },
  "embedding_rights": {
   "function": "(data: 'bytes') -> 'str'"

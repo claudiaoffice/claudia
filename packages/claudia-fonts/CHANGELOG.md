@@ -8,6 +8,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Added
 - `to_woff2(data)`, and `WebFontCache(directory, compress=to_woff2)`: how a WOFF2 file is made can be given (CODE-106).
 - `python -m claudia_fonts`'s `main(argv, download=)`: the download function, as `fetch` takes it.
+- `comes_with_windows(family, data)` and `claudia_fonts.windows`: a font Windows or Office supplies, which a document
+  may keep and no server may take (D1806, CODE-148); `check_files` leaves it out with the code `comes-with-windows`
+  (`COMES_WITH_WINDOWS`). `claudia_fonts.testing.make_font` takes `vendor`, `copyright` and `trademark`.
 
 ## [0.4.0] - 2026-11-16
 

@@ -12221,6 +12221,10 @@ msgstr "[{doc} càn bé réàd ànd édîtéd às ûsûàl whîlé thîs rûns. 
 msgid "{doc} on {host}"
 msgstr "[{doc} ôn {host}~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py web/app/lib/fonts-in-document.ts
+msgid "{family} comes with Windows or Office; its licence lets it travel inside a document, not onto a server."
+msgstr "[{family} cômés wîth Wîndôws ôr Ôffîcé; îts lîcéncé léts ît tràvél însîdé à dôcûmént, nôt ôntô à sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PivotMembersDialog.vue
 msgid "{field} has more different members than can be listed here, so the filter keeps them all."
 msgstr "[{field} hàs môré dîfférént mémbérs thàn càn bé lîstéd héré, sô thé fîltér kééps thém àll.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"

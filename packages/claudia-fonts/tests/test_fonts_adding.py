@@ -290,3 +290,60 @@ def test_a_collection_that_cannot_be_written_leaves_nothing_behind(tmp_path, mon
             added="2026-11-16",
         )
     assert list(root.iterdir()) == []
+
+
+#: The notices of a font as Windows and Office have it (D1806): Microsoft's own, and those Monotype made for Windows.
+MICROSOFT = {"vendor": "MS  ", "copyright": "© 2014 Microsoft Corporation. All Rights Reserved."}
+MONOTYPE_FOR_WINDOWS = {
+    "vendor": "TMC ",
+    "copyright": "© 2017 The Monotype Corporation. All Rights Reserved.",
+    "trademark": "Arial is a trademark of The Monotype Corporation in the United States and/or other countries.",
+}
+
+
+def test_a_font_that_comes_with_windows_or_office_is_left_out_and_the_others_are_added(tmp_path):
+    files = [
+        font_bytes(tmp_path, "calibri.ttf", "Calibri", **MICROSOFT),
+        font_bytes(tmp_path, "Lato-Regular.ttf", "Lato"),
+    ]
+    checks = check_files(files, Catalogue.from_collections([]))
+    assert verdicts(checks) == [
+        ("calibri.ttf", "left-out", "comes-with-windows"),
+        ("Lato-Regular.ttf", "added", ""),
+    ]
+    assert (checks[0].family, checks[0].style) == ("Calibri", "Regular")
+
+
+def test_a_font_monotype_made_for_windows_is_left_out_too(tmp_path):
+    files = [font_bytes(tmp_path, "arial.ttf", "Arial", **MONOTYPE_FOR_WINDOWS)]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("left-out", "comes-with-windows")
+
+
+def test_a_font_with_a_microsoft_familys_name_made_by_someone_else_may_go_to_the_server(tmp_path):
+    files = [font_bytes(tmp_path, "Arial-Clone.ttf", "Arial", vendor="OFLF", copyright="© 2026 A free foundry")]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("added", "")
+
+
+def test_a_font_microsoft_made_that_windows_does_not_supply_is_not_refused(tmp_path):
+    # Selawik is Microsoft's own open font (OFL): its notices name Microsoft, but no Windows family is called that
+    files = [font_bytes(tmp_path, "selawk.ttf", "Selawik", **MICROSOFT)]
+    [check] = check_files(files, Catalogue.from_collections([]))
+    assert (check.verdict, check.code) == ("added", "")
+
+
+def test_a_collection_of_only_windows_fonts_is_not_added(tmp_path):
+    files = [font_bytes(tmp_path, "calibri.ttf", "Calibri", **MICROSOFT)]
+    with pytest.raises(AddRefused, match="Windows or Office"):
+        add_collection(
+            tmp_path / "added",
+            files,
+            Catalogue.from_collections([]),
+            name="Calibri",
+            licence="licence not stated",
+            redistributable=False,
+            added_by="admin",
+            added="2026-12-01",
+        )
+    assert not (tmp_path / "added").exists() or not any((tmp_path / "added").iterdir())
