@@ -393,6 +393,14 @@ msgstr "[À lîst stàrts àt à nûmbér frôm 1 tô {limit}, gôt {stàrt!r}~~
 msgid "A list uses this scheme"
 msgstr "[À lîst ûsés thîs schémé~~~~~~~~~]"
 
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty."
+msgstr "[À nàmé cànnôt bé émpty.~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty: {name} keeps its name."
+msgstr "[À nàmé cànnôt bé émpty: {name} kééps îts nàmé.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/NameDefinePopover.vue
 msgid "A name like this exists already and will point here."
 msgstr "[À nàmé lîké thîs éxîsts àlréàdy ànd wîll pôînt héré.~~~~~~~~~~~~~~~~~~~~~]"
@@ -3829,6 +3837,10 @@ msgstr "[Nàmé ôf thîs sérvér~~~~~~~~]"
 msgid "Name of this state (you can leave it empty)"
 msgstr "[Nàmé ôf thîs stàté (yôû càn léàvé ît émpty)~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/NameField.vue
+msgid "Name of {name}"
+msgstr "[Nàmé ôf {name}~~~~~~]"
+
 #: web/app/components/SqlEditor.vue
 msgid "Name some cells with a header row to query them."
 msgstr "[Nàmé sômé célls wîth à héàdér rôw tô qûéry thém.~~~~~~~~~~~~~~~~~~~]"
@@ -5368,6 +5380,10 @@ msgstr "[Rénàmé shéét~~~~~]"
 #: web/app/components/SlideWorkspace.vue
 msgid "Rename slide"
 msgstr "[Rénàmé slîdé~~~~~]"
+
+#: web/app/components/NameField.vue
+msgid "Rename {name}"
+msgstr "[Rénàmé {name}~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Rename {server}"
@@ -13132,6 +13148,10 @@ msgstr "[{type} côntàînér: {words}~~~~~~~~~~]"
 #: web/app/components/TopBar.vue
 msgid "{user} (you)"
 msgstr "[{user} (yôû)~~~~~]"
+
+#: web/app/components/NameField.vue
+msgid "{user} holds {name}"
+msgstr "[{user} hôlds {name}~~~~~~~~]"
 
 #: web/app/components/OtherOnObject.vue
 msgid "{user} is working on this"

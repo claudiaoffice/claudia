@@ -120,7 +120,8 @@ def _rename_thing(ctx: Context, *, id: str, name: str, base) -> dict:  # noqa: A
     problem = name_problem(name)
     if problem is not None:
         raise RequestError("bad_request", message_of(problem))
-    applied = ctx.document.execute(RenameThing(id, cleaned), author=ctx.user, base=base)
+    was = _model(ctx).thing_name(id) if _model(ctx).has_thing(id) else ""
+    applied = ctx.document.execute(RenameThing(id, cleaned, was=was), author=ctx.user, base=base)
     return {"revision": applied.revision.to_data()}
 
 

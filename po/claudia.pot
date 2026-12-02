@@ -393,6 +393,14 @@ msgstr ""
 msgid "A list uses this scheme"
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty."
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty: {name} keeps its name."
+msgstr ""
+
 #: web/app/components/NameDefinePopover.vue
 msgid "A name like this exists already and will point here."
 msgstr ""
@@ -3829,6 +3837,10 @@ msgstr ""
 msgid "Name of this state (you can leave it empty)"
 msgstr ""
 
+#: web/app/components/NameField.vue
+msgid "Name of {name}"
+msgstr ""
+
 #: web/app/components/SqlEditor.vue
 msgid "Name some cells with a header row to query them."
 msgstr ""
@@ -5367,6 +5379,10 @@ msgstr ""
 
 #: web/app/components/SlideWorkspace.vue
 msgid "Rename slide"
+msgstr ""
+
+#: web/app/components/NameField.vue
+msgid "Rename {name}"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
@@ -13131,6 +13147,10 @@ msgstr ""
 
 #: web/app/components/TopBar.vue
 msgid "{user} (you)"
+msgstr ""
+
+#: web/app/components/NameField.vue
+msgid "{user} holds {name}"
 msgstr ""
 
 #: web/app/components/OtherOnObject.vue

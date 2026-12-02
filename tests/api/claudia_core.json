@@ -2033,7 +2033,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', name: 'str', legacy_names: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', legacy_names: 'bool' = False, was: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RenameThing'",

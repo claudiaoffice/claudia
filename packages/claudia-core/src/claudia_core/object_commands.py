@@ -943,6 +943,7 @@ class RenameThing(Command):
     id: str
     name: str
     legacy_names: bool = False  # written before ranges shared the names: the others are not looked at again
+    was: str = ""  # the name it had, for the history's words ("Rename Picture 1 → Logo", D1752); not checked
 
     @property
     def label(self) -> str:
@@ -950,7 +951,7 @@ class RenameThing(Command):
 
     @property
     def summary(self) -> str:
-        return f"Renamed something to “{self.name}”"
+        return f"Rename {self.was} → {self.name}" if self.was else f"Renamed something to “{self.name}”"
 
     def apply(self, ctx: Context) -> Command:
         model = object_model_of(ctx)
@@ -961,18 +962,20 @@ class RenameThing(Command):
         if self.id in model.objects:
             changed = model.objects[self.id]
             ctx.emit(model.objects_changed(changed.holder, changed=(changed,)))
-        undo = RenameThing(self.id, old)
+        undo = RenameThing(self.id, old, was=name)
         return Batch((undo, *restores)) if restores else undo
 
     def to_data(self) -> dict:
         data: dict = {"id": self.id, "name": self.name}
         if self.legacy_names:
             data["legacy_names"] = True
+        if self.was:
+            data["was"] = self.was
         return data
 
     @classmethod
     def from_data(cls, data: dict, registry: CommandRegistry) -> RenameThing:
-        return cls(data["id"], data["name"], data.get("legacy_names", False))
+        return cls(data["id"], data["name"], data.get("legacy_names", False), data.get("was", ""))
 
     def regions(self, model: object) -> tuple[ObjectSet, ...]:
         return model.selection_of(self.id) if isinstance(model, ObjectModel) else ()

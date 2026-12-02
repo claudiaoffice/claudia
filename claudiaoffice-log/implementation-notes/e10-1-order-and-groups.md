@@ -453,3 +453,39 @@ the list's status by a locator that found the second status message step 6 had a
 again, and `stack-order.feature` and `groups.feature` pass whole); a look at a group forming in the list and at the
 notice after the drop. Not run: Firefox, the desktop clients, the documentation build.
 
+## Step 7: the name chip and names in the rows (E10.35, D1752)
+
+**Core and server.** No new name logic: `rename_thing` (D550) does the renaming and refusing. `RenameThing` gains `was`,
+the name it had, for the history's words ("Rename Picture 1 → Logo", as the scenario says); written only when set,
+not checked, and the undo carries the other name back.
+
+**Web.** `NameField.vue` is the one click zone of D1752: the name as a button ("Rename Picture 1", underlined with a
+drawn pencil where pointed at or focused); a click opens a field with the whole name selected; Enter saves, and a name
+the server refuses keeps the field open with the entry (the server's sentence says who has the name); Esc cancels; a
+click elsewhere saves a name that is fine and otherwise gives the old one back, saying so for an empty one; Tab saves
+and asks for the next name; 60 characters at most, a counter from 50. Held by a colleague or for a viewer it is text
+(with "Ben holds Picture 1" where pointed at). `SlideCanvas.vue` puts it on a chip above the top-left corner of the
+selected object's outline (`name-chip`); `ObjectsList.vue` puts it in each row, where F2 opens it and Tab goes on to the
+next row's name. A row is now dragged by its grip, its glyph or its kind, not by its name.
+
+Found on the way and fixed: after a drop that made a group, the list of a spot showed nothing, as it kept the ids of
+the rows that went into the group; it now shows the spot as its stack has it (`rowsHere`), and a member taken out stays
+a row.
+
+**Spec.** `object-names.feature` is bound, `@draft` taken off: all 13 scenarios pass. The reference scenario said
+"selects the picture", while a reference marks what it points at and selects nothing (E5.20, D551): it says "points
+at" now, **to be confirmed by the owner**. Its background file has a second slide "Agenda" for the scenario of a taken
+name.
+
+### Assumptions
+
+- The chip is on one selected object only, not on several; it sits over the outline's corner of a turned object.
+- The bar inside a group (way bar) shows names as text still; D1752 lists it as a click zone too: left for later, as
+  it is a status message whose words a screen reader reads.
+- Keyboard: Ctrl+Alt+D (Name & describe…) is the way to rename on the slide; Tab on the slide steps through objects
+  (D1740), so the chip is reached by the pointer, and in the list by F2.
+
+### What could not be run
+
+Run: the gate, `nuxt typecheck`, in Chromium `object-names.feature`, `stack-order.feature` and `groups.feature`.
+
