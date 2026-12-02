@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (267)
+### Fixed (268)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -138,6 +138,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-115 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-116 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3253,3 +3254,10 @@ one is gone). **Test:** `test_stack_order.py` (creates), three cases.
 group kept its frame and the members could lie outside it (D1746); `move_object` refits. Members moved together are now
 one command whose groups are refitted once around all of them (`ObjectModel.members_command`). **Test:**
 `test_members_moved_together_keep_their_group_around_them` (server).
+
+### UX-116 · Paste of copied objects needed the clipboard's permission · P3 · size 3 · fixed
+**Read** 2026-12-02 while folding the object clipboard's two holds into one (code review): where the page may not read
+the system clipboard (a browser that does not grant it), a paste falls back to what this window copied last, but looked
+for it among pictures only, so copied objects (D1751) were not pasted. The clipboard now holds a picture or objects in one
+place, and the fallback finds either. **Test:** the object clipboard's unit tests; not reproduced in a browser here.
+

@@ -1393,7 +1393,7 @@ msgstr "Ändern…"
 msgid "Characters from the middle of the text: where to start (from 1) and how many."
 msgstr "Zeichen aus der Mitte des Textes: wo es beginnt (ab 1) und wie viele."
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SheetChartInsertDialog.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Chart"
 msgstr "Diagramm"
 
@@ -1685,7 +1685,7 @@ msgstr "Verbindungsdetails"
 msgid "Connection to {label}: {word}. Show details."
 msgstr "Verbindung zu {label}: {word}. Details anzeigen."
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
 msgid "Container"
 msgstr "Container"
 
@@ -2773,13 +2773,9 @@ msgstr "Gitter"
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "Gruppe"
-
-#: web/app/components/SlideCanvas.vue
-msgid "Group {n}"
-msgstr "Gruppe {n}"
 
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "Groups go {limit} deep at most."
@@ -2837,7 +2833,7 @@ msgstr "Kopfzeilen (auf jeder Seite wiederholt)"
 msgid "Header rows, banding, look, width and the columns of this table"
 msgstr "Kopfzeilen, Einfärbung, Aussehen, Breite und die Spalten dieser Tabelle"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue web/app/components/StyleSpec.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts
 msgid "Heading"
 msgstr "Überschrift"
 
@@ -3465,7 +3461,7 @@ msgstr "Links in Referentennotizen"
 msgid "List"
 msgstr "Liste"
 
-#: web/app/components/SidePanel.vue
+#: web/app/lib/chat-references.ts
 msgid "List item"
 msgstr "Listenpunkt"
 
@@ -4689,7 +4685,7 @@ msgstr "Palette…"
 msgid "Paper"
 msgstr "Papier"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts web/app/lib/text-style-host.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts web/app/lib/object-style-host.ts web/app/lib/text-style-host.ts
 msgid "Paragraph"
 msgstr "Absatz"
 
@@ -4797,7 +4793,7 @@ msgstr "Auswählen, was geschwärzt wird"
 msgid "Picked to redact: {n}"
 msgstr "Zum Schwärzen ausgewählt: {n}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
 msgid "Picture"
 msgstr "Bild"
 
@@ -5129,7 +5125,7 @@ msgstr "Zufallsgenerator"
 msgid "Random generator"
 msgstr "Zufallsgenerator"
 
-#: web/app/components/SidePanel.vue
+#: web/app/lib/chat-references.ts
 msgid "Range"
 msgstr "Bereich"
 
@@ -5853,7 +5849,7 @@ msgstr "Keine auswählen"
 msgid "Select one object first."
 msgstr "Wählen Sie zuerst ein einzelnes Objekt aus."
 
-#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+#: web/app/lib/fits/conditions.ts
 msgid "Select one object for this."
 msgstr "Wählen Sie dafür ein einzelnes Objekt aus."
 
@@ -5949,7 +5945,7 @@ msgstr "Breite festlegen"
 msgid "Setup code"
 msgstr "Einrichtungscode"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Shape"
 msgstr "Form"
 
@@ -5973,7 +5969,7 @@ msgstr "Geteilt auf diesem Computer"
 msgid "Share…"
 msgstr "Teilen…"
 
-#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/SidePanel.vue web/app/components/Workspace.vue web/app/lib/session.ts
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/Workspace.vue web/app/lib/chat-references.ts web/app/lib/session.ts
 msgid "Sheet"
 msgstr "Blatt"
 
@@ -6157,7 +6153,7 @@ msgstr "Vorerst überspringen"
 msgid "Skipped {where}"
 msgstr "{where} übersprungen"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts
 msgid "Slide"
 msgstr "Folie"
 
@@ -6469,7 +6465,7 @@ msgstr "Tab / Umschalt + Tab"
 msgid "Tab menu"
 msgstr "Registermenü"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue web/app/lib/chat-references.ts
 msgid "Table"
 msgstr "Tabelle"
 
@@ -6589,7 +6585,7 @@ msgstr "Text nach Ebene {level}"
 msgid "Text before level {level}"
 msgstr "Text vor Ebene {level}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/SlideCanvas.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Text box"
 msgstr "Textfeld"
 
@@ -12881,7 +12877,7 @@ msgstr "{name}, {kind}"
 msgid "{name}, {kind}, held by {user}"
 msgstr "{name}, {kind}, gehalten von {user}"
 
-#: web/app/components/SlideCanvas.vue
+#: web/app/lib/objects-list.ts
 msgid "{name}, {place} of {of} from the front"
 msgstr "{name}, {place} von {of} von vorne"
 
