@@ -2,7 +2,8 @@
 
 What the person did to the charts since the file was read is put into the file's own XML: a chart that was added is a
 new frame (in the ``table:shapes`` of its sheet) with a new part, one that was removed is taken out with its part, one
-that was moved or made another size has its frame changed, and one whose definition changed -- or whose numbers did,
+that was moved or made another size has its frame changed (written upright, as the model holds it: a turn the file gave
+it is lost and said, D1723), and one whose definition changed -- or whose numbers did,
 for a chart that carries a copy of them -- has its part drawn again. A chart the model does not hold, and every chart
 that was not touched, stays byte for byte as it was. A chart somebody else's program drew that is drawn again is drawn
 the way this program draws a bar chart, and says so (``chart``, ``look``); a chart this program wrote is not changed by
@@ -18,12 +19,14 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, VisualObject, WorkbookModel
-from claudia_odf_io import NS, XmlPart, local_name, qname, update_manifest, xml_safe
+from claudia_core import frame_changed
+from claudia_odf_io import CM_PER_PIXEL, NS, XmlPart, local_name, qname, turned_in_place, update_manifest, xml_safe
 
 from ._charts import chart_change, definition_of
 from ._placed import placed_on_its_sheet
 from .ods_chart_files import FileChart
 from .ods_charts import Parts, a_chart, chart_document, new_shapes, place_of
+from .ods_layout import text_of
 
 #: What a table of a file holds that comes after its drawings.
 _AFTER_SHAPES = (
@@ -196,12 +199,13 @@ class ChartPatch:
         before, after = (change.before, was), (change.after, now)
         if change.redraw and not self._redraw(file, before, after, drawn_differently=change.redefined):
             return
-        place = place_of(placed_on_its_sheet(self.current, now))
-        if was.anchor != now.anchor:
-            self._relocate(file, now, place)
-        elif (was.body.w, was.body.h) != (now.body.w, now.body.h):
-            self.part.set_attributes(file.frame, {key: place[key] for key in ("svg:width", "svg:height")})
-            self.changed = True
+        framed = frame_changed(was, now)
+        if framed.moved:
+            self._relocate(file, now, place_of(placed_on_its_sheet(self.current, now)))
+        elif framed.resized:
+            self._resize(file, now)
+        if (framed.moved or framed.resized) and file.turn:
+            self.lose("turn", "")  # (written upright, as the model holds it: D1723)
         if was.body.description != now.body.description:
             self._describe(file.frame, now.body.description)
 
@@ -235,6 +239,17 @@ class ChartPatch:
     def _relocate(self, file: FileChart, now: VisualObject, place: Mapping[str, str]) -> None:
         """The frame at another cell, or on another sheet (:meth:`SheetShapes.move`)."""
         self.shapes.move(file.frame, now.anchor.sheet, place)
+        self.changed = True
+
+    def _resize(self, file: FileChart, now: VisualObject) -> None:
+        """The frame as big as the chart is now, where it is: an upright one keeps its ``svg:x`` and ``svg:y``, a turned
+        one is written upright at the corner of its unturned frame (D1723, D1724)."""
+        width, height = now.body.w * CM_PER_PIXEL, now.body.h * CM_PER_PIXEL
+        if file.turn:
+            attributes, remove = turned_in_place(file.frame, 0, (width, height))
+            self.part.set_attributes(file.frame, attributes, remove=remove)
+        else:
+            self.part.set_attributes(file.frame, {"svg:width": text_of(now.body.w), "svg:height": text_of(now.body.h)})
         self.changed = True
 
     def _describe(self, frame: etree._Element, text: str) -> None:

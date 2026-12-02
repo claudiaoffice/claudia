@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 import csv
-import shutil
-import subprocess
 from io import BytesIO
 
 import openpyxl
-import pytest
 from claudia_computes_io import apply_edits_to_xlsx, workbook_to_xlsx, xlsx_export_losses, xlsx_to_workbook
 from openpyxl.comments import Comment
 
 from claudia_computes import Sheet, SheetId, WorkbookModel
+from claudia_test_documents.libreoffice import round_trip
 
 
 def model_of(cells: dict[tuple[int, int], dict]) -> WorkbookModel:
@@ -140,7 +138,6 @@ def test_editing_an_imported_file_writes_the_same_way():
     assert again[(0, 2)] == formula('=RANDOM("lognormal",0,0.5)')
 
 
-@pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice is not installed")
 def test_libreoffice_calculates_every_distribution_we_write(tmp_path):
     """A real spreadsheet program reads the formulas and draws plausible numbers from them."""
     lines = {
@@ -159,15 +156,8 @@ def test_libreoffice_calculates_every_distribution_we_write(tmp_path):
         "cut pert": ('=RANDOM("pert",10,12,20,11,15)', 11, 15),
     }
     model = model_of({(i, 0): formula(text) for i, (text, _, _) in enumerate(lines.values())})
-    path = tmp_path / "draws.xlsx"
-    path.write_bytes(workbook_to_xlsx(model))
-    subprocess.run(
-        ["soffice", "--headless", "--convert-to", "csv", "--outdir", str(tmp_path), str(path)],
-        check=True,
-        capture_output=True,
-        timeout=180,
-    )
-    shown = [row[0] for row in csv.reader((tmp_path / "draws.csv").open())]
+    table = round_trip(workbook_to_xlsx(model), "draws.xlsx", "csv", tmp_path).decode()
+    shown = [row[0] for row in csv.reader(table.splitlines())]
     for (name, (_, low, high)), text in zip(lines.items(), shown, strict=True):
         value = float(text)
         assert low <= value <= high, f"{name}: {text}"

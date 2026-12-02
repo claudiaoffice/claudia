@@ -62,7 +62,8 @@ def chart_change(baseline: WorkbookModel, current: WorkbookModel, was: VisualObj
 class FileChart:
     """One chart of a file, pinned to the cell ``row``, ``col`` of ``sheet`` (``corner``: how far from the corner of
     the sheet, in pixels); what the model makes of it (``None``: one the model does not hold) and the ids it has
-    there. Each format adds where its chart is in the file."""
+    there, and how the file turns it (``turn``, which the model reads upright, D1723). Each format adds where its chart
+    is in the file."""
 
     sheet: SheetId
     row: int
@@ -76,6 +77,8 @@ class FileChart:
     description: str = ""
     object_id: str = ""
     spec_id: str = ""
+    #: The degrees the file turns it by, which the model does not hold: a chart does not turn (D1021, D1723).
+    turn: int = 0
 
     @property
     def spec(self) -> ChartSpec:
@@ -97,4 +100,6 @@ class FileChart:
             name=self.name,
             description=self.description,
         )
-        return FileObject(self.sheet, self.row, self.col, self.corner, body, "chart", self.order, chart=self.spec)
+        return FileObject(
+            self.sheet, self.row, self.col, self.corner, body, "chart", self.order, chart=self.spec, turn=self.turn
+        )
