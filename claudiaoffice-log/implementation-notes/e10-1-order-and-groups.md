@@ -447,7 +447,9 @@ row a colleague holds, a group made by keyboard.
 
 ### What could not be run
 
-Run: the gate except `npm audit` (SEC-34); `nuxt typecheck`; in Chromium the scenarios of `groups.feature` and
-`stack-order.feature`; a look at a group forming in the list and at the notice after the drop. Not run: Firefox, the
-desktop clients, the documentation build.
+Run: the whole gate, green (`main` has fixed SEC-34 meanwhile, merged in); `nuxt typecheck`; in Chromium the whole
+`@core` suite after merging `main` (257 passed, 23 expected failures, 102 skipped, 1 failed: "The list by keyboard" read
+the list's status by a locator that found the second status message step 6 had added; the list has one status message
+again, and `stack-order.feature` and `groups.feature` pass whole); a look at a group forming in the list and at the
+notice after the drop. Not run: Firefox, the desktop clients, the documentation build.
 
