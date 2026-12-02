@@ -548,3 +548,9 @@ The architecture review of 2026-12-01 found the six office formats wired by hand
 owner on 2026-12-01: D1820 (one `OfficeFormat` per format, in the new package claudia-office-io), D1821 (one rule for a
 file changed in place or written anew), D1822 (the export made in the worker pool from the document as asked for),
 D1823 (a method may answer late), D1824 (one export at a time per person and document).
+
+## Charts: the catalogue of chart kinds (E6.33, task #605, branch e6-33-charts)
+
+Grilled with the owner on 2026-12-02: D1860 (the catalogue of chart kinds), D1861 (format 2, a list of subplots), D1862
+(what a channel points to, and which concepts may own a colour), D1863 (the figure of a draft), D1864 (colours do not
+repeat; D206 in part), D1865 (the panel), D1866 (the conformance suite and the recordings).

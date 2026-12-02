@@ -891,7 +891,6 @@ def _library_charts_through_libreoffice(to: str) -> bytes:
     from claudia_computes import (
         CellAnchor,
         CellRef,
-        ChartSpec,
         ObjectBody,
         RangeRef,
         Sheet,
@@ -899,6 +898,7 @@ def _library_charts_through_libreoffice(to: str) -> bytes:
         VisualObject,
         WorkbookModel,
     )
+    from claudia_computes.testing import a_chart
 
     sheet_id = SheetId("s1")
     model = WorkbookModel()
@@ -912,8 +912,8 @@ def _library_charts_through_libreoffice(to: str) -> bytes:
             )
     model._calculate_loaded()  # noqa: SLF001
     whole = RangeRef(CellRef(0, 0, sheet_id), CellRef(3, 2, sheet_id))
-    first = ChartSpec(id="c1", kind="bar", range=whole, title="Sales", x_title="Region", y_title="Euro")
-    second = ChartSpec(id="c2", kind="bar", range=whole, series_in="rows", legend=False)
+    first = a_chart("c1", range=whole, title="Sales", x_title="Region", y_title="Euro")
+    second = a_chart("c2", range=whole, series_in="rows", legend=False)
     for spec, object_id, anchor in ((first, "o1", (6, 1)), (second, "o2", (6, 8))):
         model.charts.define(spec)
         body = ObjectBody(object_id, "chart", 480, 300, "plain-image", ref=spec.id)

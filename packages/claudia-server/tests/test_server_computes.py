@@ -7,6 +7,7 @@ import pytest
 
 from claudia_computes import AddSheet, CellRegion, NumberFormat, WorkbookModel
 from claudia_computes.model import MAX_ROWS
+from claudia_computes.testing import chart_definition
 from claudia_core import Document, MemoryStore
 from claudia_search.testing import STOPPED_IN_TIME
 from claudia_server.auth import Account
@@ -655,14 +656,17 @@ def cell_range(sheet="s1", first=(0, 0), last=(2, 2)):
     return {"first": ref(*first), "last": ref(*last)}
 
 
+PLACE = {"sheet": "s1", "row": 1, "col": 1, "w": 300, "h": 200}
+
+
 def define_chart(doc, **changes):
-    given = {"kind": "bar", "range": cell_range(), "series_in": "columns", **changes}
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
     return call(doc, "define_chart", {"definition": given})["chart"]
 
 
 def chart_on_sheet(doc, row=1, col=1, w=300, h=200, **changes):
     """A chart floating on the sheet s1 with a definition of its own; its `{object, chart}`."""
-    given = {"kind": "bar", "range": cell_range(), "series_in": "columns", **changes}
+    given = chart_definition(**{"range": cell_range(), "series_in": "columns", **changes})
     place = {"sheet": "s1", "row": row, "col": col, "w": w, "h": h}
     return call(doc, "insert_chart", {"definition": given, "show_as": "sheet", "place": place})
 
@@ -684,20 +688,20 @@ def test_a_chart_definition_is_taken_in_and_listed(book):
     call(book, "add_sheet", {"name": "S"})
     chart_id = define_chart(book, title="Sales")
     (listed,) = call(book, "charts")
-    assert listed["id"] == chart_id and listed["title"] == "Sales" and listed["kind"] == "bar"
+    assert listed["id"] == chart_id and listed["title"] == "Sales" and listed["subplots"][0]["kind"] == "bar"
 
 
 def test_define_chart_assigns_the_id_the_client_may_not(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="assigned by the server") as caught:
-        call(book, "define_chart", {"definition": {"id": "g1", "kind": "bar", "range": cell_range()}})
+        call(book, "define_chart", {"definition": {"id": "g1", **chart_definition(range=cell_range())}})
     assert caught.value.code == "bad_request"
 
 
 def test_a_malformed_chart_definition_is_a_command_error(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": {"kind": "pie", "range": cell_range()}})
+        call(book, "define_chart", {"definition": chart_definition("pie", range=cell_range())})
     assert caught.value.code == "command_error"
 
 
@@ -736,7 +740,7 @@ def test_update_chart_redefines_it_in_place_for_every_viewer(book):
     call(
         book,
         "update_chart",
-        {"id": chart_id, "definition": {"kind": "bar", "range": cell_range(), "title": "Second"}},
+        {"id": chart_id, "definition": chart_definition(range=cell_range(), title="Second")},
     )
     (listed,) = call(book, "charts")
     assert listed["title"] == "Second"
@@ -745,7 +749,43 @@ def test_update_chart_redefines_it_in_place_for_every_viewer(book):
 def test_update_chart_refuses_an_unknown_id(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError, match="does not know the chart"):
-        call(book, "update_chart", {"id": "nope", "definition": {"kind": "bar", "range": cell_range()}})
+        call(book, "update_chart", {"id": "nope", "definition": chart_definition(range=cell_range())})
+
+
+def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
+    (bar,) = call(book, "chart_kinds")
+    assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
+    assert [c["id"] for c in bar["channels"]] == ["category", "value"]
+    assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True}]
+    assert bar["sample"]["data"]
+
+
+def test_a_preview_is_the_figure_of_the_inserted_chart_and_changes_nothing(book):
+    call(book, "add_sheet", {"name": "S"})
+    fill_table(book)
+    draft = chart_definition(range=cell_range(), title="Sales")
+    before = call(book, "preview_figure", {"draft": draft})
+    assert call(book, "charts") == []
+    chart = call(book, "insert_chart", {"definition": draft, "show_as": "sheet", "place": PLACE})["chart"]
+    assert before["figure"] == call(book, "chart_figure", {"chart": chart})["figure"]
+
+
+def test_a_preview_says_why_a_draft_is_refused_and_is_not_for_viewers(book):
+    call(book, "add_sheet", {"name": "S"})
+    with pytest.raises(RequestError, match="inside the sheet") as caught:
+        far = cell_range(first=(0, 0), last=(MAX_ROWS, 1))
+        call(book, "preview_figure", {"draft": chart_definition(range=far)})
+    assert caught.value.code == "command_error"
+    for malformed in ({}, {"subplots": [None]}, {"subplots": [{"source": {"range": {}}, "kind": "bar"}]}):
+        with pytest.raises(RequestError) as caught:
+            call(book, "preview_figure", {"draft": malformed})
+        assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": {"id": "g1"}})
+    assert caught.value.code == "bad_request"
+    with pytest.raises(RequestError) as caught:
+        call(book, "preview_figure", {"draft": chart_definition(range=cell_range())}, account=VERA)
+    assert caught.value.code == "forbidden"
 
 
 def test_chart_figure_reads_the_headers_and_the_data_with_series_in_columns(book):
@@ -861,7 +901,7 @@ def test_viewers_may_read_charts_and_figures_but_not_change_them(book):
     assert call(book, "charts", account=VERA)
     assert call(book, "chart_figure", {"chart": chart_id}, account=VERA)
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": {"kind": "bar", "range": cell_range()}}, account=VERA)
+        call(book, "define_chart", {"definition": chart_definition(range=cell_range())}, account=VERA)
     assert caught.value.code == "forbidden"
 
 

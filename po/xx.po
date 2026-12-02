@@ -337,7 +337,7 @@ msgstr "[À fîlé nàmé wîth * ôr ? cànnôt bé ûséd; rénàmé thé fîl
 msgid "A file was not the one expected, so it was not used. Nothing changed. Tell an administrator."
 msgstr "[À fîlé wàs nôt thé ôné éxpéctéd, sô ît wàs nôt ûséd. Nôthîng chàngéd. Téll àn àdmînîstràtôr.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "A floating object on the sheet"
 msgstr "[À flôàtîng ôbjéct ôn thé shéét~~~~~~~~~~~~]"
 
@@ -473,7 +473,7 @@ msgstr "[À schémé's gàp îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}
 msgid "A scheme's indent is from 0 to {largest:g} em, got {value!r}"
 msgstr "[À schémé's îndént îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "A slide"
 msgstr "[À slîdé~~~]"
 
@@ -488,10 +488,6 @@ msgstr "[À stànd-în îs ûséd whén à dôcûmént àsks fôr à fàmîly th
 #: packages/claudia-core/src/claudia_core/styles.py
 msgid "A style name is one line of 1 to {limit} characters, got {name!r}"
 msgstr "[À stylé nàmé îs ôné lîné ôf 1 tô {limit} chàràctérs, gôt {nàmé!r}~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "A table always has its header row."
-msgstr "[À tàblé àlwàys hàs îts héàdér rôw.~~~~~~~~~~~~~~]"
 
 #: web/app/components/TextWorkspace.vue
 msgid "A table cannot go into a table."
@@ -1065,6 +1061,14 @@ msgstr "[Àûthôrs~~~]"
 msgid "Auto"
 msgstr "[Àûtô~~]"
 
+#: web/app/components/ChartPanel.vue
+msgid "Automatic"
+msgstr "[Àûtômàtîc~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "Automatic ({column})"
+msgstr "[Àûtômàtîc ({column})~~~~~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "Average"
 msgstr "[Àvéràgé~~~]"
@@ -1125,17 +1129,9 @@ msgstr "[Bàckspàcé / Délété~~~~~~~]"
 msgid "Banded rows"
 msgstr "[Bàndéd rôws~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
 msgid "Bar"
 msgstr "[Bàr~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Bar chart of {name}: it follows the table as rows are added, and as a query result changes size."
-msgstr "[Bàr chàrt ôf {name}: ît fôllôws thé tàblé às rôws àré àddéd, ànd às à qûéry résûlt chàngés sîzé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Bar chart over {rows} rows × {columns} columns."
-msgstr "[Bàr chàrt ôvér {rows} rôws × {columns} côlûmns.~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/style-deletion.ts
 msgid "Based on it: 1 style ({names})"
@@ -1249,9 +1245,13 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "Category"
+msgstr "[Càtégôry~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/cell-style-host.ts
 msgid "Cell"
@@ -1297,7 +1297,7 @@ msgstr "[Célls ôn thé shéét ôn shôw~~~~~~~~~~]"
 msgid "Cells that are worked out from others"
 msgstr "[Célls thàt àré wôrkéd ôût frôm ôthérs~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/cell-style-host.ts
+#: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
 msgid "Cells {range}"
 msgstr "[Célls {range}~~~~~]"
 
@@ -1373,7 +1373,7 @@ msgstr "[Chàngé…~~~]"
 msgid "Characters from the middle of the text: where to start (from 1) and how many."
 msgstr "[Chàràctérs frôm thé mîddlé ôf thé téxt: whéré tô stàrt (frôm 1) ànd hôw màny.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/ChartPanel.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
 msgid "Chart"
 msgstr "[Chàrt~~]"
 
@@ -1420,6 +1420,10 @@ msgstr "[Chôôsé à fîlé…~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Choose a new password of your own for this document"
 msgstr "[Chôôsé à néw pàsswôrd ôf yôûr ôwn fôr thîs dôcûmént~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "Choose a source"
+msgstr "[Chôôsé à sôûrcé~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Choose a style for the selection, each drawn in its own look"
@@ -1513,7 +1517,7 @@ msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé t
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "[Clîck {what} în thé dôcûmént tô pîck thém · {n} pîckéd~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "[Clôsé~~]"
 
@@ -1617,13 +1621,17 @@ msgstr "[Côlûmn {name} séléctéd~~~~~~~~~]"
 msgid "Column {n}"
 msgstr "[Côlûmn {n}~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue web/app/components/TableDialog.vue web/app/lib/pivots.ts
+#: web/app/components/ChartPanel.vue web/app/components/TableDialog.vue web/app/lib/pivots.ts
 msgid "Columns"
 msgstr "[Côlûmns~~~]"
 
 #: web/app/components/SlideNotes.vue
 msgid "Common times"
 msgstr "[Cômmôn tîmés~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "Compare categories"
+msgstr "[Cômpàré càtégôrîés~~~~~~~]"
 
 #: web/app/components/SearchPanel.vue
 msgid "Condition"
@@ -1856,10 +1864,6 @@ msgstr "[Dàrk Môdé~~~~]"
 #: web/app/lib/names.ts
 msgid "Data"
 msgstr "[Dàtà~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Data from"
-msgstr "[Dàtà frôm~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "Decline"
@@ -2457,7 +2461,7 @@ msgstr "[Fînds {parts}.~~~~~~]"
 msgid "First number"
 msgstr "[Fîrst nûmbér~~~~~]"
 
-#: web/app/components/NameDefinePopover.vue web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue web/app/components/NameDefinePopover.vue
 msgid "First row is a header"
 msgstr "[Fîrst rôw îs à héàdér~~~~~~~~]"
 
@@ -2793,7 +2797,7 @@ msgstr "[Gréén~~]"
 msgid "Grid"
 msgstr "[Grîd~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
 msgid "Gridlines"
 msgstr "[Grîdlînés~~~~]"
 
@@ -3145,7 +3149,7 @@ msgstr "[Înpût ôf thé cômpûtàtîôn~~~~~~~~~~]"
 msgid "Input {n}"
 msgstr "[Înpût {n}~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/ImageImportDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/TableDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ChartPanel.vue web/app/components/ImageImportDialog.vue web/app/components/TableDialog.vue
 msgid "Insert"
 msgstr "[Însért~~]"
 
@@ -3185,7 +3189,7 @@ msgstr "[Însért à rôw bélôw thé séléctîôn~~~~~~~~~~~~~]"
 msgid "Insert an image from disk"
 msgstr "[Însért àn îmàgé frôm dîsk~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "Insert chart"
 msgstr "[Însért chàrt~~~~~]"
 
@@ -3205,7 +3209,7 @@ msgstr "[Însért thé clîpbôàrd~~~~~~~~]"
 msgid "Insert the clipboard without formatting; with no text on it, says so"
 msgstr "[Însért thé clîpbôàrd wîthôût fôrmàttîng; wîth nô téxt ôn ît, sàys sô~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/ImageImportDialog.vue web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue web/app/components/ImageImportDialog.vue
 msgid "Inserting…"
 msgstr "[Însértîng…~~~~]"
 
@@ -3425,7 +3429,7 @@ msgstr "[Léft ôût ({count})~~~~~~~]"
 msgid "Legal"
 msgstr "[Légàl~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "Legend"
 msgstr "[Légénd~~]"
 
@@ -3472,10 +3476,6 @@ msgstr "[Lîght ûp thé célls thàt tàké pàrt în thîs céll's cômpûtàt
 #: web/app/components/AdminFonts.vue
 msgid "Limit changed."
 msgstr "[Lîmît chàngéd.~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Line · soon"
-msgstr "[Lîné · sôôn~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "Links in speaker notes"
@@ -3825,7 +3825,7 @@ msgstr "[Nàmé ît~~~]"
 msgid "Name it…"
 msgstr "[Nàmé ît…~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "Name of the chart"
 msgstr "[Nàmé ôf thé chàrt~~~~~~~]"
 
@@ -4321,10 +4321,6 @@ msgstr "[Ôbjécts àddéd tô à fîlé thàt wàs împôrtéd~~~~~~~~~~~~~~~~]
 msgid "Off by default. Only the owner can change it."
 msgstr "[Ôff by défàûlt. Ônly thé ôwnér càn chàngé ît.~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Off reads every row as data — no row is skipped. On fills the axis titles below, for a field still blank."
-msgstr "[Ôff réàds évéry rôw às dàtà — nô rôw îs skîppéd. Ôn fîlls thé àxîs tîtlés bélôw, fôr à fîéld stîll blànk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/StyleColorPicker.vue
 msgid "Off the palette…"
 msgstr "[Ôff thé pàlétté…~~~~~~]"
@@ -4345,7 +4341,7 @@ msgstr "[Ôn thîs sérvér~~~~~~]"
 msgid "On this sheet at"
 msgstr "[Ôn thîs shéét àt~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "On this slide"
 msgstr "[Ôn thîs slîdé~~~~~]"
 
@@ -4420,14 +4416,6 @@ msgstr "[Ônly în téxts thàt…~~~~~~~~]"
 #: web/app/components/NameDefinePopover.vue
 msgid "Only on {sheet}"
 msgstr "[Ônly ôn {sheet}~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Only one column — no room for a header there; a label is made up."
-msgstr "[Ônly ôné côlûmn — nô rôôm fôr à héàdér théré; à làbél îs màdé ûp.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Only one row — no room for a header there either."
-msgstr "[Ônly ôné rôw — nô rôôm fôr à héàdér théré éîthér.~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "Only people using this server receive them."
@@ -4737,10 +4725,6 @@ msgstr "[Péôplé ûsîng thîs sérvér~~~~~~~~~~]"
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr "[Pîck à dîstrîbûtîôn ànd pût RÀNDÔM întô thé céll~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Pick cells instead…"
-msgstr "[Pîck célls înstéàd…~~~~~~~~]"
-
 #: web/app/components/SidePanel.vue
 msgid "Pick for redaction"
 msgstr "[Pîck fôr rédàctîôn~~~~~~~]"
@@ -4920,6 +4904,10 @@ msgstr "[Préséntér vîéw (P)~~~~~~~]"
 #: web/app/components/DetailsFields.vue
 msgid "Preview"
 msgstr "[Prévîéw~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "Preview of the chart"
+msgstr "[Prévîéw ôf thé chàrt~~~~~~~~]"
 
 #: web/app/components/DocumentFrame.vue
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
@@ -5597,7 +5585,7 @@ msgstr "[Rôw {n}~~~]"
 msgid "Row {n} selected"
 msgstr "[Rôw {n} séléctéd~~~~~~]"
 
-#: web/app/components/NamesDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/TableDialog.vue web/app/lib/pivots.ts
+#: web/app/components/ChartPanel.vue web/app/components/NamesDialog.vue web/app/components/TableDialog.vue web/app/lib/pivots.ts
 msgid "Rows"
 msgstr "[Rôws~~]"
 
@@ -5617,7 +5605,7 @@ msgstr "[Rûns ôn thé sàmé réàd-ônly éngîné às SQL().~~~~~~~~~~~~~~~~
 msgid "SELECT Region, SUM(Amount) AS Revenue FROM Sales GROUP BY Region"
 msgstr "[SÉLÉCT Régîôn, SÛM(Àmôûnt) ÀS Révénûé FRÔM Sàlés GRÔÛP BY Régîôn~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/NamesDialog.vue web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/NamesDialog.vue
 msgid "SQL"
 msgstr "[SQL~]"
 
@@ -5640,6 +5628,10 @@ msgstr "[Sàmé {pct} àpplîéd tô éàch côlûmn's ôwn sîzé:~~~~~~~~~~~~~
 #: web/app/components/LineSizeDialog.vue
 msgid "Same {pct} applied to each row's own size:"
 msgstr "[Sàmé {pct} àpplîéd tô éàch rôw's ôwn sîzé:~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "Sample data"
+msgstr "[Sàmplé dàtà~~~~]"
 
 #: web/app/components/AdminTypesetting.vue
 msgid "Sandbox"
@@ -5692,10 +5684,6 @@ msgstr "[Sày ît ôn à slîdé.~~~~~~~]"
 #: web/app/components/PrintPreview.vue
 msgid "Scale"
 msgstr "[Scàlé~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Scatter · soon"
-msgstr "[Scàttér · sôôn~~~~~~]"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Schemes"
@@ -5833,7 +5821,7 @@ msgstr "[Séndîng {percent}%~~~~~~~]"
 msgid "Sent"
 msgstr "[Sént~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "Series are in"
 msgstr "[Sérîés àré în~~~~~]"
 
@@ -5957,7 +5945,7 @@ msgstr "[Shôw à slîdé fîrst.~~~~~~~~]"
 msgid "Show all levels"
 msgstr "[Shôw àll lévéls~~~~~~]"
 
-#: web/app/components/ReferencePicker.vue web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "[Shôw às~~~]"
 
@@ -6169,7 +6157,7 @@ msgstr "[Sôrts à ràngé by thé vàlûés ôf ôthér ràngés ôf thé sàm�
 msgid "Sorts the rows of a range by a column (the first unless given), up or down; with by_col TRUE it sorts the columns by a row."
 msgstr "[Sôrts thé rôws ôf à ràngé by à côlûmn (thé fîrst ûnléss gîvén), ûp ôr dôwn; wîth by_côl TRÛÉ ît sôrts thé côlûmns by à rôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/ImagePropertiesDialog.vue web/app/components/PivotPanel.vue
+#: web/app/components/ChartPanel.vue web/app/components/ImagePropertiesDialog.vue web/app/components/PivotPanel.vue
 msgid "Source"
 msgstr "[Sôûrcé~~]"
 
@@ -6885,14 +6873,6 @@ msgstr "[Thé fîlés, chéckéd~~~~~~~]"
 msgid "The first characters of the text (one unless a number is given)."
 msgstr "[Thé fîrst chàràctérs ôf thé téxt (ôné ûnléss à nûmbér îs gîvén).~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "The first column is read as category names."
-msgstr "[Thé fîrst côlûmn îs réàd às càtégôry nàmés.~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "The first column is read as category or series names."
-msgstr "[Thé fîrst côlûmn îs réàd às càtégôry ôr sérîés nàmés.~~~~~~~~~~~~~~~~~~~~~]"
-
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The first letter of every word in a capital, the others small."
 msgstr "[Thé fîrst léttér ôf évéry wôrd în à càpîtàl, thé ôthérs smàll.~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7528,6 +7508,10 @@ msgstr "[Thé shàré ôf thé Stûdént t dîstrîbûtîôn béyônd x ôr -x (
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The share of the standard normal distribution below z (the old name of NORM.S.DIST)."
 msgstr "[Thé shàré ôf thé stàndàrd nôrmàl dîstrîbûtîôn bélôw z (thé ôld nàmé ôf NÔRM.S.DÎST).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "The sheet of these cells is gone. Choose another source."
+msgstr "[Thé shéét ôf thésé célls îs gôné. Chôôsé ànôthér sôûrcé.~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The sine of an angle in radians."
@@ -8293,7 +8277,7 @@ msgstr "[Thîs téxt bôx ônly~~~~~~~]"
 msgid "This value is not in the pivot table (any more)."
 msgstr "[Thîs vàlûé îs nôt în thé pîvôt tàblé (àny môré).~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "This workbook has no table or query result yet: select the cells on a sheet first."
 msgstr "[Thîs wôrkbôôk hàs nô tàblé ôr qûéry résûlt yét: séléct thé célls ôn à shéét fîrst.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8321,7 +8305,7 @@ msgstr "[Tîméôût (sécônds)~~~~~~~]"
 msgid "Title"
 msgstr "[Tîtlé~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
+#: web/app/components/ChartPanel.vue
 msgid "Title (optional)"
 msgstr "[Tîtlé (ôptîônàl)~~~~~~]"
 
@@ -8489,6 +8473,10 @@ msgstr "[Ûsé ànôthér côdé~~~~~~]"
 msgid "Use https:// — plain http is only allowed for this computer."
 msgstr "[Ûsé https:// — plàîn http îs ônly àllôwéd fôr thîs cômpûtér.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/ChartPanel.vue
+msgid "Use selection"
+msgstr "[Ûsé séléctîôn~~~~~]"
+
 #: web/app/components/FontsDialog.vue
 msgid "Use this version"
 msgstr "[Ûsé thîs vérsîôn~~~~~~]"
@@ -8516,6 +8504,10 @@ msgstr "[Ûséd by: {uses}~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Valid."
 msgstr "[Vàlîd.~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "Value"
+msgstr "[Vàlûé~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/PivotPanel.vue
 msgid "Value Field Settings…"
@@ -8917,13 +8909,13 @@ msgstr "[Wrîté tô évérybôdy, ôr {ask} tô àsk thé àî. Sày {help} tô
 msgid "Write together."
 msgstr "[Wrîté tôgéthér.~~~~~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "X axis (optional)"
-msgstr "[X àxîs (ôptîônàl)~~~~~~~]"
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "X axis"
+msgstr "[X àxîs~~]"
 
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "Y axis (optional)"
-msgstr "[Y àxîs (ôptîônàl)~~~~~~~]"
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "Y axis"
+msgstr "[Y àxîs~~]"
 
 #: web/app/components/RedactionDialog.vue
 msgid "You are an editor."
@@ -9652,10 +9644,6 @@ msgstr "[chàngé_rôlé: rôlé mûst bé édîtôr ôr vîéwér~~~~~~~~~~~~~~
 #: web/app/lib/noun-phrases.ts
 msgid "chart"
 msgstr "[chàrt~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "chart type"
-msgstr "[chàrt typé~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "charts"
@@ -10949,6 +10937,10 @@ msgstr "[pîvôt tàblé vàlûé~~~~~~~]"
 msgid "portrait"
 msgstr "[pôrtràît~~~]"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "preview_figure: id and format are assigned by the server"
+msgstr "[prévîéw_fîgûré: îd ànd fôrmàt àré àssîgnéd by thé sérvér~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/audit.ts
 msgid "printed"
 msgstr "[prîntéd~~~]"
@@ -11648,10 +11640,6 @@ msgstr "[thé sàmé fîlé, frôm thé sérvér; ît mày ônly stày ôn thîs
 #: packages/claudia-computes/src/claudia_computes/printing.py
 msgid "the scale is between {min_percent} % and {max_percent} %"
 msgstr "[thé scàlé îs bétwéén {min_percent} % ànd {max_percent} %~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "the selection, as it is now"
-msgstr "[thé séléctîôn, às ît îs nôw~~~~~~~~~~~]"
 
 #: web/app/lib/print/assets.ts
 msgid "the server has no fonts to lay out with; its administrator can add some (python -m claudia_fonts fetch)"
@@ -12361,6 +12349,10 @@ msgstr "[{author} prôpôsés~~~~~~~]"
 msgid "{author}, from a proposal by {via}"
 msgstr "[{author}, frôm à prôpôsàl by {via}~~~~~~~~~~~~~~]"
 
+#: web/app/components/ChartPanel.vue
+msgid "{axis} (optional)"
+msgstr "[{axis} (ôptîônàl)~~~~~~~]"
+
 #: web/app/components/OutcomePopover.vue
 msgid "{below} of {total} outcomes, {percent} %"
 msgstr "[{below} ôf {total} ôûtcômés, {percent} %~~~~~~~~~~~~~~~~]"
@@ -12861,7 +12853,7 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"
 msgstr "[{name} nééds thé édîtôr rôlé~~~~~~~~~~~]"
 
@@ -13068,10 +13060,6 @@ msgstr "[{program} dôés nôt sày ît îs {setting}: àskéd wîth {asked}, î
 #: web/app/lib/grid-a11y.ts
 msgid "{range} selected, {count} cells"
 msgstr "[{range} séléctéd, {count} célls~~~~~~~~~~~~]"
-
-#: web/app/components/SheetChartInsertDialog.vue
-msgid "{range} · {rows} rows · {purpose}"
-msgstr "[{range} · {rows} rôws · {purpose}~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotCreateDialog.vue
 msgid "{range} · {rows} · {fields}"
@@ -13424,6 +13412,10 @@ msgstr "[“{name}” îs à {kind} stylé ànd dôés nôt fît {where}~~~~~~~~
 #: packages/claudia-server/src/claudia_server/admin.py
 msgid "“{name}” is already an administrator"
 msgstr "[“{name}” îs àlréàdy àn àdmînîstràtôr~~~~~~~~~~~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "“{name}” is gone. Choose another source."
+msgstr "[“{name}” îs gôné. Chôôsé ànôthér sôûrcé.~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/styles.py
 msgid "“{name}” is in use: say which style takes its place"

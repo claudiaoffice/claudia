@@ -10,6 +10,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   D1820).
 
 ### Fixed
+- A chart's fifth and later series no longer repeat the colours of the first four; from the ninth on they have a pattern
+  (E6.33, D1864).
 - CODE-66: a picture added to an imported xlsx or ods, or one of its pictures moved, resized, turned, renamed,
   described or removed, is written into the kept file by `apply_edits_to_xlsx` / `apply_edits_to_ods`, and no longer
   reported as `object` by `xlsx_unwritten_changes` / `ods_unwritten_changes`. The patch reports what a fresh export

@@ -29,6 +29,7 @@ from claudia_core import (
 )
 from claudia_core.asset_store import CHART
 
+from .charts import FORMAT
 from .commands import AddSlide, RemoveSlide
 from .model import CellAnchor, WorkbookModel
 
@@ -49,7 +50,7 @@ class NewChart:
     def made(self, anchor: dict, w: int, h: int) -> tuple[Command, Command]:
         """Its definition and its object at ``anchor``, ``w`` by ``h``."""
         body = ObjectBody(self.object_id, "chart", w, h, CHART_STYLE, ref=self.spec_id, name=self.name)
-        definition = DefineAsset(CHART.name, {**self.definition, "id": self.spec_id, "format": 1})
+        definition = DefineAsset(CHART.name, {**self.definition, "id": self.spec_id, "format": FORMAT})
         return definition, AddObject(body, anchor)
 
 

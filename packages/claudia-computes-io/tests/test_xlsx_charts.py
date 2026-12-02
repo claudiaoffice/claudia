@@ -24,13 +24,13 @@ from test_ods_charts import S1, a_chart_workbook, a_range, a_workbook, put_chart
 
 from claudia_computes import (
     CellAnchor,
-    ChartSpec,
     NamedRange,
     ObjectBody,
     Sheet,
     VisualObject,
     WorkbookModel,
 )
+from claudia_computes.testing import a_chart
 from claudia_opc_io import read_parts, write_parts
 from claudia_test_documents.libreoffice import round_trip
 
@@ -259,18 +259,18 @@ def test_the_import_counts_only_the_charts_the_model_does_not_hold():
 def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     model = a_workbook()
     model.names.put(NamedRange("Sales", None, a_range(), header=True))
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Sales"))
+    model.charts.define(a_chart("c1", source="Sales"))
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1")
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     spec, _ = the_chart(xlsx_to_workbook(workbook_to_xlsx(model)))
-    assert (spec.range, spec.source) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.name) == (a_range(), "")
     assert kinds(xlsx_export_losses(model)) == {"chart:source": 1}
 
 
 def test_a_chart_that_reads_nothing_is_not_written_and_that_is_said():
     model = WorkbookModel()
     model.add_sheet(Sheet(S1, "Data"), None)
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Gone"))
+    model.charts.define(a_chart("c1", source="Gone"))
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1")
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     data = workbook_to_xlsx(model)
@@ -363,7 +363,7 @@ def test_a_new_chart_is_a_new_anchor_and_a_new_part_in_a_kept_file():
     back = xlsx_to_workbook(patched)
     second = back.objects["o2"]
     assert (second.anchor, second.body.w, second.body.h) == (CellAnchor(S1, 12, 2), 300, 200)
-    assert back.charts["c2"].title == "Rows" and back.charts["c2"].series_in == "rows"
+    assert back.charts["c2"].title == "Rows" and back.charts["c2"].subplot.source.series_in == "rows"
 
 
 def test_the_first_chart_of_a_kept_file_that_has_none_makes_the_drawing_of_the_sheet():
@@ -448,8 +448,8 @@ def test_a_chart_libreoffice_saved_is_held_with_the_definition_it_has():
     original = LIBRARY.read_bytes()
     model = xlsx_to_workbook(original)
     first, second = model.charts["c1"], model.charts["c2"]
-    assert (first.title, first.x_title, first.y_title, first.series_in) == ("Sales", "Region", "Euro", "columns")
-    assert (second.series_in, second.legend) == ("rows", False)
+    assert first == a_chart(first.id, range=first.subplot.source.range, title="Sales", x_title="Region", y_title="Euro")
+    assert (second.subplot.source.series_in, second.legend) == ("rows", False)
     assert xlsx_import_losses(original) == ()
 
 
