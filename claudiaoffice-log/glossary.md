@@ -353,6 +353,11 @@ _avoid_: slot, frame
 How the value of a cell reads (a percentage, an amount in euros, a date, a number of decimals), chosen for the cell itself, apart from its style, and never changing the value.
 _avoid_: format (on its own), cell format, number style
 
+**Language**
+What a text is written in, stated by a person for the whole document, a paragraph, a cell, or a few words, apart from
+its style; the most specific statement wins. "No language" means the words are never checked.
+_avoid_: locale (that is the interface's language), dictionary language
+
 **Container**
 An object whose content is supplied and drawn by software outside claudia, such as LaTeX or Mermaid; its drawing is kept in the document, so that anyone can open it without that software.
 _avoid_: rendered, rendered picture, embed, plug-in
@@ -407,20 +412,25 @@ _avoid_: ping, address
 
 ### Writing tools
 
-**Reader**
-A writing tool a person switches on for herself that reads her text along with her (for spelling, readability, prose,
-or alternative words) in the text's language, and leaves glosses; it changes nothing in the document, and only she
-sees what it leaves.
-_avoid_: checker, annotator, lens; "style" for the prose reader (a Style is a named look)
+**Glasses**
+A writing tool a person puts on for herself to see her text in one way (for spelling, readability, prose, or
+alternative words) in the text's language; they leave glosses, change nothing in the document, and only she sees what
+they show.
+_avoid_: reader, checker, annotator, lens; "style" for the prose glasses (a Style is a named look)
 
 **Gloss**
-What a reader leaves at a word or several words in a row: a short note, sometimes with alternatives; she takes an
-alternative or dismisses the gloss.
+What glasses leave at a word or several words in a row, like a proofreader's mark or note in the margin: it says what is
+worth a second look and why, sometimes with alternatives; she takes an alternative or dismisses the gloss.
 _avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (for the words it covers)
 
 **Alternative**
 A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
 _avoid_: suggestion, proposal, correction
+
+**Document-specific dictionary**
+Words a document accepts as correct for everyone working on it (names, terms of its subject), each with its
+hyphenation if needed; owners and editors add to it.
+_avoid_: own words, custom dictionary, user dictionary, exception list
 
 ### Menus
 

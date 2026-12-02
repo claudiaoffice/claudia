@@ -35,8 +35,11 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
-- [Who sees the glosses?](issues/07-who-sees-the-marks.md): glosses are never stored and only she sees them; each reader's on/off is kept per person per document like AI mode, all off at first; no document-wide setting
-- [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Readers (Lektor) that leave Glosses (Randglosse) with Alternatives, private to the person; prose reader instead of style checker; View ▸ Writing ▸ …
+- [Personal dictionary and "ignore"](issues/10-personal-dictionary-and-ignore.md): dismissals and ignores are private per person per document; a document-specific dictionary is shared in the document (with E9.27's hyphenations); a server word list from the administrator; the personal dictionary waits for the vault
+- [Word language vs paragraph language](issues/09-word-language-vs-paragraph-language.md): Language is stated apart from Style for document, paragraph or words (most specific wins, "no language" = never checked); detection feeds only the glasses, with the stated languages as prior; docx/odt map run, paragraph and style languages onto it
+- [The glasses contract](issues/08-the-annotator-contract.md): any text in, paragraph optional; words and languages first, then the glasses; nesting glosses with kind, note saying why, degree, alternatives; readability colours by degree and explains, no figures; re-read on pause, read once per revision
+- [Who sees the glosses?](issues/07-who-sees-the-marks.md): glosses are never stored and only she sees them; each pair of glasses' on/off is kept per person per document like AI mode, all off at first; no document-wide setting
+- [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Glasses (Brille; first named Reader) that leave Glosses (Randglosse) with Alternatives, private to the person; prose glasses instead of style checker; View ▸ Writing ▸ …
 
 - [Word boundaries per language](issues/05-word-boundaries-per-language.md): Unicode word rules (UAX #29) plus an optional dictionary per language; a splitter takes text and language and returns typed segments; the repo has four unrelated word rules today
 - [Language detection libraries](issues/02-language-detection-libraries.md): lingua-py (Apache-2.0, ~170 MB) is the one fit; every detector is weak on a single word, so neighbours and dictionaries must carry E17.2
@@ -52,7 +55,7 @@ epic as a whole.
   how an administrator adds a language.
 - A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
   formula, style rules).
-- Prose reader flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
+- Prose glasses flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
 - How the ai reaches the tools (kept possible, see Notes).
 
 ## Out of scope
@@ -62,4 +65,4 @@ epic as a whole.
 - Translation.
 - Hyphenation: already E9.27.
 - The vault: a person's own data across documents and servers (habits, preferences, the documents she opened). Its own
-  effort; readers keep their on/off per person per document until then (see Who sees the glosses?).
+  effort; glasses keep their on/off per person per document until then (see Who sees the glosses?).
