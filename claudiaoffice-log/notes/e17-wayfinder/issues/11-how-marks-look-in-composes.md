@@ -20,3 +20,7 @@ keyboard-only use and screen readers (BITV: never colour alone). Output: SVG moc
 
 **2026-12-02, from Word language vs paragraph language:** also mock where a person states a language for the document,
 a paragraph and a few words ("no language" included), consistent with the menus workbook.
+
+**2026-12-02, prototype for review:** [mock](../../mockups/e17-glosses-in-composes.svg) (PNG beside it): A spelling
+glasses (quiet), B readability glasses with nested glosses (quiet), C proofreader variant with three glasses on, D menus,
+context menu and keys; six open points at the bottom. Generator on the throwaway branch `prototype/e17-glosses`.
