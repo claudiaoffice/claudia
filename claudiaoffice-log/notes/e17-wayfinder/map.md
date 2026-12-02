@@ -35,6 +35,8 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [Which sources and libraries we choose](issues/13-which-sources-and-libraries-we-choose.md): Hunspell packages (igerman98, SCOWL + our additions) read by spylls; OpenThesaurus and OEWN as WN-LMF; own pluggable detector (script, dictionary window, letter patterns, Viterbi) with a test bench; own HIX/Hemingway; wordfreq for rare words; own prose checks
+- [Glasses made by power users](issues/12-annotators-made-by-power-users.md): Python glasses only, installed by the administrator from a server folder; a language is an installed package; installed glasses join View ▸ Writing with Ctrl+Alt+Shift+1…9; built-ins use the same interface
 - [How glosses look in composes](issues/11-how-marks-look-in-composes.md): quiet marks, gloss on hover/focus/context menu; View ▸ Writing switches with F7 keys; Format ▸ Language; light and dark gloss palette; colours overridable in a server theme.css
 - [Personal dictionary and "ignore"](issues/10-personal-dictionary-and-ignore.md): dismissals and ignores are private per person per document; a document-specific dictionary is shared in the document (with E9.27's hyphenations); a server word list from the administrator; the personal dictionary waits for the vault
 - [Word language vs paragraph language](issues/09-word-language-vs-paragraph-language.md): Language is stated apart from Style for document, paragraph or words (most specific wins, "no language" = never checked); detection feeds only the glasses, with the stated languages as prior; docx/odt map run, paragraph and style languages onto it
@@ -48,16 +50,14 @@ epic as a whole.
 - [Language in imported and exported files](issues/06-language-in-imported-and-exported-files.md): both formats state a language per run, style and document, with a no-check flag; no custom dictionaries; Claudia keeps only a document language today and loses run-level marks on a .docx edit
 - [Readability and style rule sources](issues/04-readability-and-style-rule-sources.md): neither HIX nor "Hemingway" is available as an open algorithm; public formulas (Flesch-DE, Wiener Sachtextformel, ARI) are simple counts; LanguageTool alone has a large German rule set, Vale the most data-like rule format
 - [HIX as published](issues/14-hix-as-published.md): the structure is public (four formulas and five or six measures, each 0–10, two averages added to 0–20); the reference values and mapping are not, so an own implementation is HIX-like, not identical
+- [Language data: maintenance, frequencies, rights](issues/15-language-data-sources-and-rights.md): igerman98 is frozen, so our additions file carries new German words; wordfreq (CC BY-SA, data to 2021) or our own Wikipedia counts for frequency; derived lists cost credits and share-alike, not permission
 
 ## Not yet specified
 
 - The writing tools' UI in computes (cell text) and creates (text boxes).
-- Install size: how dictionaries and models ship with the Docker image, the .deb, .pkg and Windows installers, and
-  how an administrator adds a language.
-- A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
-  formula, style rules).
-- Prose glasses flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
-- How the ai reaches the tools (kept possible, see Notes).
+- Install size: which language packages ship with the Docker image, the .deb, .pkg and Windows installers, and which
+  an administrator fetches when installing or updating.
+- A third language (what a language package holds is decided in Glasses made by power users).
 
 ## Out of scope
 
