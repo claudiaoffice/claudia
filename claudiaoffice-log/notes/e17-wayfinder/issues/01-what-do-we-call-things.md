@@ -40,3 +40,7 @@ Resolved with the owner on 2026-12-01; written into `glossary.md`, new section *
 - The language detector is code only: people never see it.
 - "reader" for a person reading a document stays as it is in the interface (owner: the risk of confusion is very
   small).
+
+## Comments
+
+**2026-12-02, in The glasses contract:** the owner renamed Reader to **Glasses** (German *Brille*); Lektor is dropped. Read "reader" above as "glasses".
