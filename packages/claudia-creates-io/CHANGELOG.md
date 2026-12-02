@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `PPTX` and `ODP`, the deck's formats as `claudia_office_io.OfficeFormat`s (`PptxFormat`, `OdpFormat`; E3.17,
+  D1820).
 - The title, subtitle and body placeholders of a pptx come in (CODE-45): `pptx_to_slides` reads one with words as a
   text box in the place and size its layout gives it, the title's words in the theme's heading font and a body's first
   paragraph with the bullet of its master; `pptx_import_losses` no longer counts them as `object`, and an empty one

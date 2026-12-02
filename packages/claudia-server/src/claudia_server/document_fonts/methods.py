@@ -18,7 +18,7 @@ from claudia_core import (
 from claudia_fonts import AddRefused
 
 from ..i18n import message_of, msg
-from ..office_export import import_of
+from ..imported import import_of
 from ..protocol import Context, Limits, MethodTable, RequestError
 from .adding import windows_family
 from .fonts import DocumentFonts

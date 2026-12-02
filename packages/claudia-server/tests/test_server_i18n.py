@@ -84,3 +84,13 @@ def test_a_request_error_is_sent_in_the_connections_language() -> None:
 def test_a_request_error_keeps_its_english_text_for_logs() -> None:
     error = RequestError("bad_request", msg("this document has no styles"))
     assert str(error) == error.message == "this document has no styles"
+
+
+def test_a_message_goes_to_a_worker_process_and_keeps_its_template():  # E3.17: an export's reasons travel with its job
+    import pickle
+
+    from claudia_server.i18n import Message, msg
+
+    again = pickle.loads(pickle.dumps(msg("{name} cannot be read", name="plan.docx")))
+    assert isinstance(again, Message) and again == "plan.docx cannot be read"
+    assert (again.template, again.params) == ("{name} cannot be read", {"name": "plan.docx"})

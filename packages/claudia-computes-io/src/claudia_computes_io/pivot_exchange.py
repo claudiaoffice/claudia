@@ -23,6 +23,8 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from claudia_office_io import Loss, LossLog
+
 from claudia_computes import (
     CellRef,
     NamedRange,
@@ -46,7 +48,6 @@ from claudia_computes import sql as engine
 from claudia_computes.model import Content
 from claudia_computes.names import key_of, name_problem
 from claudia_computes.values import Value, format_value
-from claudia_odf_io import Loss, LossLog
 
 #: The loss code of every problem with a pivot, and the details it comes with (``losses.add(PIVOT_LOSS, detail)``).
 PIVOT_LOSS = "pivot-table"

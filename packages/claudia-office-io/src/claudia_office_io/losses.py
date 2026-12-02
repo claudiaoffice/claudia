@@ -1,4 +1,5 @@
-"""What could not be kept when a file was read or written: a list a person can read (D401, E12.6).
+"""What could not be kept when a file was read or written: a list a person can read (D401, E12.6; moved here from
+claudia-odf-io by E3.17, D1820, since every office format says it).
 
 A loss is a *code* for what it is (``"table"``, ``"footnote"``, ``"style"``...), an optional detail that goes with
 it (the name of a style) and how many there were. The code is for the interface to put into words in the person's

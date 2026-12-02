@@ -6741,6 +6741,10 @@ msgstr "[Thé fàctôrîàl ôf thé sûm ôf thé nûmbérs dîvîdéd by thé 
 msgid "The field has no members."
 msgstr "[Thé fîéld hàs nô mémbérs.~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The file could not be made. Try again."
+msgstr "[Thé fîlé côûld nôt bé màdé. Try àgàîn.~~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/files.py web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/PrintPreview.vue
 msgid "The file could not be saved: {reason}"
 msgstr "[Thé fîlé côûld nôt bé sàvéd: {reason}~~~~~~~~~~~~~~~]"
@@ -6756,6 +6760,10 @@ msgstr "[Thé fîlé fôrbîds émbéddîng (fsTypé {fsType}), sô nô PDF cô�
 #: web/app/components/ExportFormatDialog.vue
 msgid "The file holds the content as it is now. History and chat can only be exported by owners."
 msgstr "[Thé fîlé hôlds thé côntént às ît îs nôw. Hîstôry ànd chàt càn ônly bé éxpôrtéd by ôwnérs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ExportFormatDialog.vue
+msgid "The file is being made. It will be saved when it is ready, even if you close this window."
+msgstr "[Thé fîlé îs béîng màdé. Ît wîll bé sàvéd whén ît îs réàdy, évén îf yôû clôsé thîs wîndôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/open.ts
 msgid "The file is too large for this server."
@@ -7392,6 +7400,10 @@ msgstr "[Thé sérvér dîd nôt ûndérstànd thé réqûést.~~~~~~~~~~~~~~~~~
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
 msgstr "[Thé sérvér dôés nôt kéép ît ànd wîll {never}: wrîté ît dôwn ôr pût ît în yôûr pàsswôrd mànàgér, ànd kéép ît àwày frôm thé dôcûmént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The server is busy, try again in a moment."
+msgstr "[Thé sérvér îs bûsy, try àgàîn în à mômént.~~~~~~~~~~~~~~~~~]"
 
 #: clients/linux/src/claudia_shell_gtk/server.py
 msgid "The server stopped at start-up (exit code {code})."
@@ -8896,6 +8908,10 @@ msgstr "[Yôûr chàngés tô thé pàttérn àré drôppéd.~~~~~~~~~~~~~~~~]"
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your documents are in use by another Claudia server on this computer: most likely your own, of an older version, which is still running."
 msgstr "[Yôûr dôcûménts àré în ûsé by ànôthér Clàûdîà sérvér ôn thîs cômpûtér: môst lîkély yôûr ôwn, ôf àn ôldér vérsîôn, whîch îs stîll rûnnîng.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "Your export is still being made."
+msgstr "[Yôûr éxpôrt îs stîll béîng màdé.~~~~~~~~~~~~~]"
 
 #: web/app/lib/protocol.ts
 msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."

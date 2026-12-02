@@ -14,9 +14,10 @@ range and the table; what it cannot hold of a name it is told so with a loss (co
 
 from __future__ import annotations
 
+from claudia_office_io import LossLog
+
 from claudia_computes import NamedRange, WorkbookModel
 from claudia_computes.names import DEFAULT_PURPOSE
-from claudia_odf_io import LossLog
 
 RESULT, PURPOSE, TABLE_SCOPE = "result", "purpose", "table-scope"
 

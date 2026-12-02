@@ -22,6 +22,7 @@ from claudia_computes_io import (
     xlsx_to_workbook,
     xlsx_unwritten_changes,
 )
+from claudia_office_io import Loss, LossLog
 from lxml import etree
 from test_ods_charts import S1, a_workbook, put_chart
 
@@ -29,7 +30,7 @@ from claudia_computes import CellAnchor, ObjectBody, SheetId, VisualObject, Work
 from claudia_computes.model import Sheet
 from claudia_core import ContainerDefinition, ImageAsset, ImageImport, Paragraph, blank_png, decode_image
 from claudia_odf_io import NS as ODF
-from claudia_odf_io import Loss, LossLog, problems, read_manifest
+from claudia_odf_io import problems, read_manifest
 from claudia_opc_io import DECORATIVE_URI, read_parts, write_parts
 
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"

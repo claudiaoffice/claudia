@@ -11,8 +11,10 @@ from __future__ import annotations
 from collections.abc import Collection
 from typing import cast
 
+from claudia_office_io import Loss, unwritten_changes
+
 from claudia_computes import WorkbookModel
-from claudia_odf_io import Loss, is_written, unwritten_changes
+from claudia_odf_io import is_written
 
 from ._named import unheld
 from ._pictures import PICTURE_KINDS

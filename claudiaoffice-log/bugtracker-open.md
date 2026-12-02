@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (120)
+### Open (122)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -43,8 +43,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
-| PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **new, open** (read) | 2026-11-25 |  |
-| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **new, open** (read) | 2026-11-30 |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
@@ -55,7 +53,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | **new, open** (measured) | 2026-11-25 |  |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
-| CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **new, open** (read) | 2026-11-25 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
@@ -73,7 +70,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
-| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **in progress**: fixed on branch `font-sources`, waiting for the owner's acceptance (read; size 2; D1806) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -119,7 +115,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-103 | P3 | computes I/O | The ods chart patch: a chart in a cell that is moved and described in one export makes overlapping edits, so the kept file is written anew | **new, open** (read) | 2026-11-25 |  |
 | CODE-104 | P3 | computes I/O | The pictures of an xlsx that LibreOffice wrote are not read in, nor the turned ones of such an ods | **new, open** (measured) | 2026-11-25 |  |
 | CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | **new, open** (measured) | 2026-11-25 |  |
-| CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **new, open** (read) | 2026-11-25 |  |
 | CODE-110 | P3 | Code / desktop clients | Both desktop shells cut a path longer than 4096 characters without a word; such a picture path would be saved wrong | **new, open** (read) | 2026-11-26 |  |
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
@@ -144,6 +139,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-114 | P3 | Code / i18n | The web client has no plural forms: about 35 places pick a singular or a plural text with `=== 1`, which only fits languages with two forms | **new, open** (read) | 2026-11-30 |  |
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
+| PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
@@ -153,6 +149,12 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
 | UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
+| CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
+| UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
+| UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
 
@@ -538,6 +540,55 @@ command has to carry the name it had then, and a redaction has to take that name
 for now (2026-12-01); `stack-order.feature` says it. Related: UX-60 (a drag in composes names no object either), CODE-31
 (summaries are not translated). **Acceptance:** the entry names the object as it was called when the command ran, a
 redaction removes the name, and the scenario "Bring to front puts an object in front, for good" asks for it.
+
+## Found while building E3.17 (2026-12-02)
+
+Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
+**Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
+when it is ready, even if you close this window." Closing the dialog keeps the file coming; closing the browser tab or
+window ends the connection, and the server drops the answer (D1823). **Acceptance:** the sentence says what is true
+(the dialog), in English and German.
+
+### CODE-151 · A full pool makes an import say the file cannot be read · P3 · size 3 · open
+**Read** (2026-12-02): `app._read_upload` turns every exception of the worker pool into "{name} cannot be read",
+`PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
+try again in a moment."), and the upload is still there to try again.
+
+### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
+**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
+event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
+original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
+safe there), and another document's ping stays within 50 ms while it is.
+
+### PERF-18 · An import parses its file twice · P3 · size 3 · open
+**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
+now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
+`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
+not show in one pass; the import tests show the same documents and the same losses.
+
+## Found while grilling E3.17 (2026-12-01)
+
+Logged by the owner's word of 2026-12-01, in the grilling of E3.17 (one office format interface; import and export on
+the worker pool). CODE-150 is fixed by E3.17; CODE-149 waits for the owner's decision (D411 keeps a kept docx's
+core properties as the file had it); UX-113 is left out of E3.17 on purpose.
+
+### CODE-149 · A kept docx, xlsx or pptx is patched without the document's dates and authors · P3 · size 3 · open
+**Read** (2026-12-01): `apply_edits_to_odt`, `apply_edits_to_ods` and `apply_edits_to_odp` take `info` (who made and
+last changed the document, and when, from `Reader.log`, D411, D2008); `apply_edits_to_docx`, `apply_edits_to_xlsx` and
+`apply_edits_to_pptx` take none, so a patched Word, Excel or PowerPoint file keeps whatever its original said. Not
+measured whether that shows anything a reader's role may not read (it is the original's, not the history's).
+**Acceptance:** the six formats are given the same export job; a kept docx, xlsx and pptx are dated and authored as a
+fresh one is, and a viewer's carry no creator, changer or date from the history (as SEC-26 asks of the fresh files).
+
+### UX-113 · An export to another office format shows no progress · P3 · size 2 · open
+**Asked for** by the owner (2026-12-01): once exports run on the worker pool (E3.17) a large file is made for as long as
+it takes (no time limit), and the Export dialog shows only a busy button and the sentence that the file is saved when it
+is ready. The dialog needs a progress bar. Not part of E3.17. Open for the design: what the converters can report
+(paragraphs, cells, slides written), how often it is sent, and how it is said to a screen reader (BITV 4.1.3).
+**Acceptance:** while an export to docx, odt, xlsx, ods, pptx or odp is being made, the Export dialog shows how far it is,
+and a screen reader is told without being flooded.
 
 ## Round of 2026-11-13 at `cfa2d91`
 
@@ -1061,39 +1112,6 @@ The per-person mask (`ImageImport.masked`, `to_data_for`) is gone: a kept path i
 server (everyone sees the same path; an empty one is nowhere), core, web (`images`, `shell-bridge`, `local-files`),
 both shells' `picked`; each seen red first.
 
-### CODE-109 · The patch of a kept odt drops the losses it reports · P3 · size 3 · open
-**Read** (architecture review of 2026-11-25): `apply_edits_to_odt` takes a `losses` log and adds `style` and
-`removed-<kind>` losses to it (`odt.py`), but the server's patch lambda in `composes.py` (`_export_office`, the odt
-branch of `export_with_original`) ignores the log it is given (`_`), so these losses never reach the Export dialog.
-`apply_edits_to_pptx` takes no log at all. **First test:** a kept odt whose edit removes a part with a comment says
-`removed-comment` in `export_office`'s `losses`.
-
-### CODE-107 · A kept xlsx loses formulas without a word · P2 · size 2 · open
-**Read** (architecture review of 2026-11-25): in the patch of a kept xlsx, `written()` (`xlsx_patch.py`) returns the
-cell's value and `lost` for a formula Excel cannot say, but `_write_sheet` (`xlsx.py`) never looks at `lost`, so the
-formula is written as its value and no `formula` loss is reported; a fresh export reports it (`xlsx_export_losses`).
-The same holds for `authorship`, `notes-…`, `agenda` and `reference` on every kept file: a patched export never calls
-`*_export_losses`. **First test:** a kept xlsx with a formula Excel cannot say reports `formula` in `export_office`.
-
-### PERF-15 · Exporting a kept workbook recalculates the live model on the event loop · P2 · size 2 · open
-**Read** (architecture review of 2026-11-25): `export_office` runs synchronously in `dispatch`; the patch path hands the
-live model to the xlsx and ods patches, which both call `current.calc.recalculate_all()` (`xlsx.py`, `ods.py`): a full
-recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
-translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
-person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
-
-### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
-**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
-only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
-`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
-`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
-other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
-is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
-in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
-**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
-to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
-and the answer must be checked against the revision before it is handed out.
-
 ## Found in batch 5 of the bug eater (2026-11-26)
 
 Logged by the owner's word of 2026-11-26. Found while fixing SEC-25 and SEC-27 and in the code review of batch 5
@@ -1185,19 +1203,6 @@ drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`
 a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
 English, the style's size changed and the file exported, still say the style is English.
 
-### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · in progress
-**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
-licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
-and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
-server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
-converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
-**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
-words in all three ways, and nothing is added; keeping it only in the document still works.
-**Fix (2026-12-01, branch `font-sources`):** `claudia_fonts.windows.comes_with_windows`, checked in `check_files`
-(code `comes-with-windows`), the one door every server add passes; `server_problem` on Add font…'s check and on the
-rows of Fonts…; the dialogs say why. Escaped because of a **spec gap**: D1057 and D1058 never asked which fonts a
-server may not take. Details: `implementation-notes/e3-13-code-148-windows-fonts.md`.
-
 ### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
 **Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
 letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
@@ -1211,3 +1216,14 @@ leaves the group. The dialog is rendered inside the slide's element (`SlideCanva
 bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
 element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
 slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
+
+## Found while working the E17 map (2026-12-02; branch `e17-wayfinder`)
+
+### PROC-78 · Literal colours in web components bypass the tokens · P3 · size 3 · open
+**Read:** besides `web/app/assets/tokens.css`, 21 components carry literal `#rrggbb` colours (BackChip, DocDetails,
+PaletteDialog, PivotPanel, PresentShow, RedactionDialog, SidePanel, StyleColorPicker, StyleMenu, TextObjectLayer,
+Workspace, AppIcon, DeleteStyleDialog, DocumentFrame, PivotSqlDialog, PrintPreview, SlideNotes, StyleCssEditor,
+TableDialog, TextEditor, ToggleSwitch). Some are deliberate (the app icons' brand colours, the palette's own default
+swatches); the others cannot follow the dark scheme (UX-05) or the server's theme file agreed in the E17 map (How
+glosses look in composes). **Acceptance:** every interface colour outside the deliberate cases comes from a token; a
+test lists the files allowed to hold literal colours and fails on any other.

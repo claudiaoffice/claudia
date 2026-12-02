@@ -6741,6 +6741,10 @@ msgstr "Die Fakultät der Summe der Zahlen geteilt durch das Produkt ihrer Fakul
 msgid "The field has no members."
 msgstr "Das Feld hat keine Elemente."
 
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The file could not be made. Try again."
+msgstr "Die Datei konnte nicht erstellt werden. Versuchen Sie es noch einmal."
+
 #: clients/linux/src/claudia_shell_gtk/files.py web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/PrintPreview.vue
 msgid "The file could not be saved: {reason}"
 msgstr "Die Datei konnte nicht gespeichert werden: {reason}"
@@ -6756,6 +6760,10 @@ msgstr "Die Datei verbietet das Einbetten (fsType {fsType}), also könnte kein P
 #: web/app/components/ExportFormatDialog.vue
 msgid "The file holds the content as it is now. History and chat can only be exported by owners."
 msgstr "Die Datei enthält den Inhalt, wie er jetzt ist. Verlauf und Chat können nur Eigentümer exportieren."
+
+#: web/app/components/ExportFormatDialog.vue
+msgid "The file is being made. It will be saved when it is ready, even if you close this window."
+msgstr "Die Datei wird erstellt. Sie wird gespeichert, sobald sie fertig ist, auch wenn Sie dieses Fenster schließen."
 
 #: web/app/lib/open.ts
 msgid "The file is too large for this server."
@@ -7392,6 +7400,10 @@ msgstr "Der Server hat die Anfrage nicht verstanden."
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
 msgstr "Der Server bewahrt ihn nicht auf und wird ihn {never}: Schreiben Sie ihn auf oder legen Sie ihn in Ihrem Passwortmanager ab, und halten Sie ihn vom Dokument fern."
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The server is busy, try again in a moment."
+msgstr "Der Server ist ausgelastet, versuchen Sie es gleich noch einmal."
 
 #: clients/linux/src/claudia_shell_gtk/server.py
 msgid "The server stopped at start-up (exit code {code})."
@@ -8896,6 +8908,10 @@ msgstr "Ihre Änderungen am Muster gehen verloren."
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your documents are in use by another Claudia server on this computer: most likely your own, of an older version, which is still running."
 msgstr "Ihre Dokumente werden von einem anderen Claudia-Server auf diesem Computer verwendet: höchstwahrscheinlich von Ihrem eigenen in einer älteren Version, der noch läuft."
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "Your export is still being made."
+msgstr "Ihr Export wird noch erstellt."
 
 #: web/app/lib/protocol.ts
 msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."

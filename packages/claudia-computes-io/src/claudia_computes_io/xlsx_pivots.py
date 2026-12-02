@@ -25,6 +25,7 @@ from collections.abc import Collection
 from dataclasses import dataclass, field
 from typing import cast
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_computes import (
@@ -41,7 +42,7 @@ from claudia_computes import (
 from claudia_computes.names import key_of
 from claudia_computes.refs import column_name
 from claudia_computes.values import ErrorValue, Value
-from claudia_odf_io import LossLog, xml_safe
+from claudia_odf_io import xml_safe
 from claudia_opc_io import write_parts
 
 from .pivot_exchange import PIVOT_LOSS, FilePivot, WrittenPivots, source_table, written_pivots

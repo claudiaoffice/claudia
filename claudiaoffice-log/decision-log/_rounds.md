@@ -540,3 +540,11 @@ font never leaves with a document, not even inside its kept original).
 
 Owner's answers of 2026-11-30 (after the review): D1060 (a server has a name of its own, given in Server settings; a
 history line names the server by it or says "this server", never an account's name; changes D1057's history line).
+
+## One office format interface; import and export on the worker pool (E3.17, branch e3-17-office-formats)
+
+The architecture review of 2026-12-01 found the six office formats wired by hand in each app, and the wiring drifting
+(CODE-107, CODE-109); every export was made on the event loop every document shares (PERF-15, PERF-16). Grilled with the
+owner on 2026-12-01: D1820 (one `OfficeFormat` per format, in the new package claudia-office-io), D1821 (one rule for a
+file changed in place or written anew), D1822 (the export made in the worker pool from the document as asked for),
+D1823 (a method may answer late), D1824 (one export at a time per person and document).

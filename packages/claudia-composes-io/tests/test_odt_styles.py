@@ -4,12 +4,13 @@ and replaced in a kept file when the model changed them (D455)."""
 from __future__ import annotations
 
 from claudia_composes_io import apply_edits_to_odt, odt_export_losses, odt_to_text, text_to_odt
+from claudia_office_io import Loss
 from lxml import etree
 from test_odt import model_of
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import StyleDef
-from claudia_odf_io import NS, Loss
+from claudia_odf_io import NS
 from claudia_opc_io import read_parts
 
 

@@ -14,11 +14,11 @@ from claudia_computes_io import (
     xlsx_unwritten_changes,
 )
 from claudia_computes_io.xlsx_names import reference_of
+from claudia_office_io import Loss
 from lxml import etree
 from test_xlsx_real_world import NAMED
 
 from claudia_computes import CellRef, NamedRange, RangeRef, Sheet, SheetId, WorkbookModel
-from claudia_odf_io import Loss
 
 DATA, OTHER = SheetId("s1"), SheetId("s2")
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"

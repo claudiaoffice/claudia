@@ -3,9 +3,10 @@ the picture last made from its text (D394)."""
 
 from __future__ import annotations
 
+from claudia_office_io import LossLog
+
 from claudia_composes import TextModel
 from claudia_core import ImageAsset, VisualObject
-from claudia_odf_io import LossLog
 
 #: The kinds of object a converter writes as a picture.
 PICTURE_KINDS = frozenset({"image", "container"})

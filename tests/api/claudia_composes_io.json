@@ -8,6 +8,42 @@
   "methods": {},
   "properties": []
  },
+ "DOCX": {
+  "value": "<DocxFormat>"
+ },
+ "DocxFormat": {
+  "class": [
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "fonts_in": "(self, data: 'bytes') -> 'tuple[EmbeddedFont, ...]'",
+   "model": "(paragraphs: 'list[Paragraph] | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, page: 'PageSetup | None' = None, language: 'str | None' = None, lists: 'ListBook | None' = None, schemes: 'SchemeBook | None' = None)"
+  },
+  "properties": []
+ },
+ "ODT": {
+  "value": "<OdtFormat>"
+ },
+ "OdtFormat": {
+  "class": [
+   "OdfFonts",
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(paragraphs: 'list[Paragraph] | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, page: 'PageSetup | None' = None, language: 'str | None' = None, lists: 'ListBook | None' = None, schemes: 'SchemeBook | None' = None)"
+  },
+  "properties": []
+ },
+ "TextOptions": {
+  "class": [
+   "object"
+  ],
+  "init": "(track_proposals: 'bool' = False, change_times: 'Mapping[str, str]' = <factory>, annotations: 'Annotations | None' = None) -> None",
+  "methods": {},
+  "properties": []
+ },
  "UnsupportedEdit": {
   "class": [
    "Exception"

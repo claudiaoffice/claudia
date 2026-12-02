@@ -17,13 +17,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 import openpyxl
+from claudia_office_io import LossLog
 from lxml import etree
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.table import Table, TableColumn
 
 from claudia_computes import NamedRange, RangeRef, SheetId, WorkbookModel
 from claudia_computes.refs import column_name, quote_sheet_name
-from claudia_odf_io import LossLog
 
 from ._named import is_table, writable
 from .xlsx_patch import PackagePatch, serialized

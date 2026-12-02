@@ -16,12 +16,12 @@ from claudia_creates_io import (
     pptx_unwritten_changes,
     slides_to_pptx,
 )
+from claudia_office_io import NOT_WRITTEN, Loss
 from pptx import Presentation
 from pptx.util import Inches
 
 from claudia_core import ObjectBody, VisualObject, paragraph_for
 from claudia_creates import SlideAnchor, SlideModel
-from claudia_odf_io import NOT_WRITTEN, Loss
 
 BOTH = pytest.mark.parametrize("unwritten", [odp_unwritten_changes, pptx_unwritten_changes])
 

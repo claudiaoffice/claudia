@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (256)
+### Fixed (263)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -54,6 +54,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PERF-11 | P3 | Performance | Search preview and replace have no time budget at all | **fixed** 2026-11-13 |  | 2026-11-13 |
 | PERF-13 | P3 | Performance / computes | Calculating a chain of formulas is quadratic: `Waiting.done` deletes from the front of a sorted list once per formula | **fixed** 2026-11-25 (on `main` ahead of batch 3, `a5f5aa14`) | 2026-11-25 | 2026-11-25 |
 | PERF-14 | P3 | Performance / tests | The performance guards measured wall time: a busy machine reads as super-linear cost | **fixed** 2026-11-25 (`test-quality`, D1661) | 2026-11-25 | 2026-11-25 |
+| PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-30 | 2026-12-02 |
 | UX-01 | P2 | UX | Menus cannot be operated with the keyboard | fixed (read 2026-11-12, not screen-reader tested) |  |  |
 | UX-02 | P2 | UX | The grid has no accessible structure | fixed, merged at `cfa2d91` (`grid-a11y.cjs` passes; no screen reader run yet) |  |  |
 | UX-03 | P2 | UX | Dialogs do not manage focus | fixed (native `<dialog>`, read 2026-11-12) |  |  |
@@ -280,8 +282,13 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | DOC-05 | P3 | Docs | The docs build of the gate failed: Sphinx could not resolve `T` and `asset_store.Asset` in `AssetStore[T: Asset]` | **fixed** on `architecture-improvements` | 2026-11-21 | 2026-11-21 |
 | WEB-02 | P3 | Website | Download buttons are `#` placeholders | **closed** 2026-11-25: the website is not in this repository |  |  |
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
+| CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
+| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
+| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
 
 ---
 
@@ -3150,3 +3157,71 @@ fix` takes ws to 8.23.1 in both lockfiles; minimatch cannot be overridden (TypeD
 is in `[[tool.claudia.npm-audit-allow]]` of `pyproject.toml` with that reason, next to GHSA-g3hv-75wg-m249.
 **Then** (the next run, `f18f6dfa`): terser (moderate, GHSA-6jpm-p5cq-9q44, source maps' `sourcesContent` leaks) in
 `web` through vite; `npm audit fix` takes it to 5.51.4.
+
+## Fixed by E3.17 (2026-12-02)
+
+One office format interface; import and export on the worker pool (branch `e3-17-office-formats`, D1820–D1824),
+merged into `main` at `7a944ad6`; the owner agreed to close these on 2026-12-02.
+
+### CODE-107 · A kept xlsx loses formulas without a word · P2 · size 2 · open
+**Read** (architecture review of 2026-11-25): in the patch of a kept xlsx, `written()` (`xlsx_patch.py`) returns the
+cell's value and `lost` for a formula Excel cannot say, but `_write_sheet` (`xlsx.py`) never looks at `lost`, so the
+formula is written as its value and no `formula` loss is reported; a fresh export reports it (`xlsx_export_losses`).
+The same holds for `authorship`, `notes-…`, `agenda` and `reference` on every kept file: a patched export never calls
+`*_export_losses`. **First test:** a kept xlsx with a formula Excel cannot say reports `formula` in `export_office`.
+
+### CODE-109 · The patch of a kept odt drops the losses it reports · P3 · size 3 · open
+**Read** (architecture review of 2026-11-25): `apply_edits_to_odt` takes a `losses` log and adds `style` and
+`removed-<kind>` losses to it (`odt.py`), but the server's patch lambda in `composes.py` (`_export_office`, the odt
+branch of `export_with_original`) ignores the log it is given (`_`), so these losses never reach the Export dialog.
+`apply_edits_to_pptx` takes no log at all. **First test:** a kept odt whose edit removes a part with a comment says
+`removed-comment` in `export_office`'s `losses`.
+
+### CODE-150 · An export can miss the words typed last · P3 · size 3 · open
+**Read** (2026-12-01): composes sends typed words in batches through its job queue (`TextSession.run`, `sendPending`);
+`exportOffice` uses `attempt`, which does not wait in that queue, so `export_office` can reach the server before the
+last words do. **Acceptance (first test):** words typed and not yet sent are in the exported file; a word typed while the
+file is being made does not wait for the export.
+
+### PERF-15 · Exporting a kept workbook recalculates the live model on the event loop · P2 · size 2 · open
+**Read** (architecture review of 2026-11-25): `export_office` runs synchronously in `dispatch`; the patch path hands the
+live model to the xlsx and ods patches, which both call `current.calc.recalculate_all()` (`xlsx.py`, `ods.py`): a full
+recalculation on the loop for every export of a kept workbook, while everybody else's edits wait. The loss walk
+translates every formula a second time. Not timed. Belongs with A1 (the execution model). **First test:** another
+person's `ping` is answered within 50 ms while a kept 10,000-formula workbook is exported.
+
+### PERF-16 · Exports to foreign office formats are built on the event loop · P2 · size 2 · open
+**Read** (2026-11-30, while designing the fix of PERF-02; not timed). `hub.workers.submit(...)` is used for the import
+only (`app.py`, the upload route). Every export is built inside the request method, synchronously, on the loop:
+`export_with_original` / `office_export` (`office_export.py`) are called from `composes.py`, `computes.py` and
+`creates.py`. Building a docx, odt, pptx or odp is CPU-bound work (translation, zipping), so a large document stops every
+other document on the server while it is made. PERF-15 is the part of this that recalculates a kept workbook; this item
+is the building itself, for every app and format. The owner's rule of 2026-11-30: converting foreign office formats,
+in and out, runs on the worker pool. Belongs with A1 (the execution model); not part of the fix of PERF-02.
+**Acceptance (first test).** Another person's `ping` is answered within 50 ms while a 5,000-paragraph document is exported
+to docx. **Open question for the design.** The worker needs the document's state as plain data (no live model, no keys),
+and the answer must be checked against the revision before it is handed out.
+
+### SEC-34 · npm audit fails on advisories of tar · P2 · size 2 · open
+**Measured** (2026-12-02, `scripts/check_debt.py`): the `npm audit` check reports some twenty advisories of `tar` (most
+of them high) in the web app's dependencies; nothing of E3.17 changed a `package-lock.json`. **Acceptance:** the
+audit is green: `tar` updated through what depends on it, or an override, or an advisory that cannot be fixed recorded
+with its reason in `pyproject.toml` (SEC-08).
+**Fixed** (2026-12-02): `tar` reaches the web app only through Nuxt's build (`nitropack` → `@vercel/nft` →
+`@mapbox/node-pre-gyp`, which asks for tar 7); `web/package.json` overrides it to `^8.0.5`, which has none of the
+advisories (Node 22 or newer, as every CI job has). The web app builds, its tests and types pass, `npm audit` finds
+nothing.
+
+### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · fixed 2026-12-02
+**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
+licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
+and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
+server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
+converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
+**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
+words in all three ways, and nothing is added; keeping it only in the document still works.
+**Fix (2026-12-01, branch `font-sources`, accepted 2026-12-02):** `claudia_fonts.windows.comes_with_windows`, checked in
+`check_files` (code `comes-with-windows`), the one door every server add passes; `server_problem` on Add font…'s check
+and on the rows of Fonts…; `add_font_to_server` refuses a family with any such file, in the person's language; the
+dialogs say why. Escaped because of a **spec gap**: D1057 and D1058 never asked which fonts a server may not take.
+Details: `implementation-notes/e3-13-code-148-windows-fonts.md`.

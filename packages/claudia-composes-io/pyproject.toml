@@ -3,7 +3,7 @@ name = "claudia-composes-io"
 dynamic = ["version"]
 description = "claudia-composes-io"
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-composes", "claudia-opc-io", "claudia-odf-io", "python-docx>=1.1"]
+dependencies = ["claudia-core", "claudia-composes", "claudia-opc-io", "claudia-odf-io", "python-docx>=1.1", "claudia-office-io"]
 
 [build-system]
 requires = ["hatchling"]
@@ -16,6 +16,7 @@ path = "src/claudia_composes_io/_version.py"
 packages = ["src/claudia_composes_io"]
 
 [tool.uv.sources]
+claudia-office-io = { workspace = true }
 claudia-core = { workspace = true }
 claudia-composes = { workspace = true }
 claudia-opc-io = { workspace = true }

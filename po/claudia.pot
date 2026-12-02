@@ -6741,6 +6741,10 @@ msgstr ""
 msgid "The field has no members."
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The file could not be made. Try again."
+msgstr ""
+
 #: clients/linux/src/claudia_shell_gtk/files.py web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/PrintPreview.vue
 msgid "The file could not be saved: {reason}"
 msgstr ""
@@ -6755,6 +6759,10 @@ msgstr ""
 
 #: web/app/components/ExportFormatDialog.vue
 msgid "The file holds the content as it is now. History and chat can only be exported by owners."
+msgstr ""
+
+#: web/app/components/ExportFormatDialog.vue
+msgid "The file is being made. It will be saved when it is ready, even if you close this window."
 msgstr ""
 
 #: web/app/lib/open.ts
@@ -7391,6 +7399,10 @@ msgstr ""
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "The server is busy, try again in a moment."
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/server.py
@@ -8895,6 +8907,10 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your documents are in use by another Claudia server on this computer: most likely your own, of an older version, which is still running."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/office_export.py
+msgid "Your export is still being made."
 msgstr ""
 
 #: web/app/lib/protocol.ts

@@ -13,12 +13,13 @@ from claudia_composes_io import (
     odt_to_text,
     text_to_odt,
 )
+from claudia_office_io import Loss
 from lxml import etree
 from test_odt import DECLS, HEAD, an_odt
 
 from claudia_composes import PageSetup, TextModel
 from claudia_core import Run
-from claudia_odf_io import NS, Loss, problems
+from claudia_odf_io import NS, problems
 from claudia_opc_io import read_parts
 
 

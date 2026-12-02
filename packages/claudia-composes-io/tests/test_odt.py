@@ -14,22 +14,12 @@ from claudia_composes_io import (
     odt_to_text,
     text_to_odt,
 )
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
 from claudia_composes import DEFAULT_STYLE, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import StyleDef
-from claudia_odf_io import (
-    MIME,
-    NS,
-    DocumentInfo,
-    Loss,
-    LossLog,
-    OdfError,
-    new_package,
-    problems,
-    read_info,
-    xml_safe,
-)
+from claudia_odf_io import MIME, NS, OdfError, new_package, problems, read_info, xml_safe
 from claudia_opc_io import read_parts
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")
