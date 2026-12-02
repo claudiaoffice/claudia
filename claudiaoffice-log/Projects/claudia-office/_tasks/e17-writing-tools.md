@@ -21,11 +21,9 @@ updatedAt: "2026-12-02T12:00:00.000Z"
 Claudia offers a number of writing tools to make it easier for users to write understandable, readable, enjoyable and multi-faceted texts, and improve their writing style.
 
 Writing tools are **glasses** a person puts on for herself (spelling, readability, prose, thesaurus); they leave
-**glosses** that say what is worth a second look and why, seen only by her and never stored. Built for composes
-first, on a shared layer that computes and creates take up later. Refined with the owner on 2026-12-01/02 through the
-wayfinder map in `notes/e17-wayfinder/` (decisions D1840–D1851, glossary section "Writing tools", Language,
-Document-specific dictionary). Order: E17.9 and E17.2 (language packages, detector) and E17.6 (the shared layer), then
-E17.3 spelling, then E17.1, E17.4, E17.5, E17.7, E17.8; E17.10–E17.12 later.
+**glosses** that say what is worth a second look and why, seen only by her and never stored. Built for composes first,
+on a shared layer that computes and creates take up later. Order: E17.9 and E17.2 (language packages, detector) and
+E17.6 (the shared layer), then E17.3 spelling, then E17.1, E17.4, E17.5, E17.7, E17.8; E17.10–E17.12 later.
 
 Project: [[claudia-office|claudia-office]]
 

@@ -38,7 +38,7 @@ empties no field.
 | subject | `title`, and every `[[file\|title]]` link to it (epic lists, `## Subtasks`, `Parent:`) |
 | status (and *blocked*) | `status`, and the checkbox in the epic's `## Subtasks` |
 | description, above the rule | the body; paragraphs not edited keep their lines and `[[links]]` |
-| footer: Progress, Priority, Use cases, Decisions, Risks | `progress`, `priority`, the custom fields |
+| footer: Progress, Priority, Use cases, Decisions, Risks, Branches | `progress`, `priority`, the custom fields |
 | tags `all`, `edu`, … / `priority-high`, `priority-low` | use cases / priority (when their footer lines were not edited) |
 | a new story linked to an epic | a new file with the next E-number of that epic (the subject in Taiga gets the number) |
 | a new epic | a new file with the next E-number, listed in the project |
@@ -56,6 +56,15 @@ Not synced by a pull, but reported: a story moved to another epic or renumbered 
 and the epic belong together), a changed issue ID, anything deleted in Taiga (the repo keeps it). Comments,
 assignees and attachments stay in Taiga. Tasks are listed in the story's file under `## Tasks in Taiga` by every pull;
 that list is read-only, change the tasks in Taiga.
+
+### Branches
+
+Every story has the branches its work is on, in the footer's *Branches* line and the `branches` custom field. A pull adds
+the ones git knows (`git fetch` first): a branch whose name starts with the story's number (`e3-17-office-formats`), and
+a branch a merge commit brought in while citing the story (`Merge font-sources into main: E3.13 slice d`). All others are
+named by hand, on either side; names from both sides are kept. A branch stays after it is merged or deleted, and one a
+person took out is not added again. A pull names the stories that are in progress or in review without a branch (`?`).
+Every push brings the branches to Taiga, also without `--update`.
 
 ## Statuses
 
