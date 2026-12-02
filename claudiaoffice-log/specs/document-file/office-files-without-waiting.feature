@@ -91,9 +91,9 @@ Feature: Exporting to and importing from other office formats does not stop anyb
   @extended @app:composes
   Scenario: A kept OpenDocument text says what went with a paragraph I deleted
     Given I opened an OpenDocument text "notes.odt" in composes and kept the file
-    And I deleted a paragraph that had a comment in the file
+    And I deleted a paragraph that had a footnote in the file
     When I export it as "OpenDocument text (.odt)"
-    Then the dialog says the line "Went with what you deleted: comments"
+    Then the dialog says the line "Went with what you deleted: footnotes"
 
   @extended @io:packages/claudia-server/tests/test_office_formats.py
   Scenario Outline: A file changed in place and a file written anew say the same about the document as a whole

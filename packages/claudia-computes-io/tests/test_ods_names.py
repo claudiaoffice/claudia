@@ -11,10 +11,10 @@ from claudia_computes_io import (
     workbook_to_ods,
 )
 from claudia_computes_io.ods_names import address_of, range_of
+from claudia_office_io import Loss
 from test_ods import an_ods, blank, content_of, formula, kinds, num, row, table, text
 
 from claudia_computes import CellRef, NamedRange, RangeRef, Sheet, SheetId, WorkbookModel
-from claudia_odf_io import Loss
 
 DATA, OTHER = SheetId("s1"), SheetId("s2")
 

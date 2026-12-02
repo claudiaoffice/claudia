@@ -39,8 +39,14 @@ from .odt import (
     odt_unwritten_changes,
     text_to_odt,
 )
+from .office import DOCX, ODT, DocxFormat, OdtFormat, TextOptions
 
 __all__ = [
+    "DOCX",
+    "ODT",
+    "DocxFormat",
+    "OdtFormat",
+    "TextOptions",
     "__version__",
     "Annotations",
     "UnsupportedEdit",

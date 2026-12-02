@@ -8,13 +8,13 @@ from io import BytesIO
 
 import pytest
 from claudia_composes_io import apply_edits_to_docx, docx_import_losses, docx_to_text, text_to_docx
+from claudia_office_io import Loss
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.oxml.ns import qn
 from docx.shared import Twips
 
 from claudia_composes import PageSetup, Paragraph, TextModel
-from claudia_odf_io import Loss
 
 
 def parts(data: bytes) -> dict[str, bytes]:

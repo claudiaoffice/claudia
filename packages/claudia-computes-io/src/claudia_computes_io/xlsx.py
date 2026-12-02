@@ -29,6 +29,7 @@ from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
 
 import openpyxl
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 from openpyxl.comments import Comment
 
@@ -36,7 +37,7 @@ from claudia_computes import Content, Sheet, WorkbookModel
 from claudia_computes.cellstyles import DEFAULT_CELL_STYLE
 from claudia_computes.values import ErrorValue, Value
 from claudia_core import Rasterise
-from claudia_odf_io import DocumentInfo, Loss, LossLog, look_of, stamp_office_meta
+from claudia_odf_io import look_of, stamp_office_meta
 from claudia_opc_io import custom_properties, read_parts, set_custom_properties, write_parts
 
 from ._boxes import authorship_lost, box_names, box_styles, words_css, written_boxes

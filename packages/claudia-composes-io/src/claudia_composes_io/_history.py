@@ -6,9 +6,10 @@ in the log, which stamps every entry with the server's time and the author's nam
 
 from __future__ import annotations
 
+from claudia_office_io import DocumentInfo
+
 from claudia_composes import Propose
 from claudia_core import Batch, Command, CommandLog
-from claudia_odf_io import DocumentInfo
 
 
 def _proposals(command: Command) -> list[Propose]:

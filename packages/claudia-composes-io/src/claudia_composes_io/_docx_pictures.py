@@ -18,6 +18,7 @@ from io import BytesIO
 from typing import Any
 from xml.sax.saxutils import escape
 
+from claudia_office_io import LossLog
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.opc.part import Part
 from docx.oxml import parse_xml
@@ -36,7 +37,6 @@ from claudia_core import (
     keeps_proportions,
     picture_body,
 )
-from claudia_odf_io import LossLog
 from claudia_opc_io import ANGLE, DECORATIVE_URI, EMU_PER_PIXEL, SVG_URI, cropped, is_decorative, shown_part, turn_of
 
 from ._pictures import all_pictures

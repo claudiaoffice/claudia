@@ -3,7 +3,7 @@ name = "claudia-computes-io"
 dynamic = ["version"]
 description = "claudia-computes-io"
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-computes", "claudia-opc-io", "claudia-odf-io", "openpyxl>=3.1"]
+dependencies = ["claudia-core", "claudia-computes", "claudia-opc-io", "claudia-odf-io", "openpyxl>=3.1", "claudia-office-io"]
 
 [build-system]
 requires = ["hatchling"]
@@ -16,6 +16,7 @@ path = "src/claudia_computes_io/_version.py"
 packages = ["src/claudia_computes_io"]
 
 [tool.uv.sources]
+claudia-office-io = { workspace = true }
 claudia-core = { workspace = true }
 claudia-computes = { workspace = true }
 claudia-opc-io = { workspace = true }

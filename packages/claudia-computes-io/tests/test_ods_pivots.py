@@ -14,6 +14,7 @@ from claudia_computes_io import (
     ods_unwritten_changes,
     workbook_to_ods,
 )
+from claudia_office_io import LossLog
 from pivot_helpers import a_headerless_pivot_model, a_pivot_model, by_region_and_quarter, grid_of
 from test_ods import an_ods, content_of, kinds, num, row, table, text
 
@@ -29,7 +30,7 @@ from claudia_computes import (
     create_pivot,
 )
 from claudia_core import Document, MemoryStore
-from claudia_odf_io import LossLog, OdfError, problems
+from claudia_odf_io import OdfError, problems
 
 PILOT = "table:data-pilot-tables"
 

@@ -20,12 +20,13 @@ from claudia_composes_io import (
     text_to_docx,
     text_to_odt,
 )
+from claudia_office_io import Loss, LossLog
 from docx import Document
 from docx.oxml.ns import qn
 
 from claudia_composes import DEFAULT_STYLE, Paragraph, ParagraphAnchor, TextModel
 from claudia_core import ImageAsset, ImageImport, ObjectBody, VisualObject, decode_image
-from claudia_odf_io import Loss, LossLog, problems, read_manifest
+from claudia_odf_io import problems, read_manifest
 from claudia_opc_io import read_parts
 
 

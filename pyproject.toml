@@ -3,7 +3,7 @@ name = "claudia-monorepo"
 version = "0.0.0"
 description = "Claudia: a privacy-first open source office suite (composes, computes, creates)."
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer"]
+dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-office-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer"]
 
 [tool.uv]
 package = false
@@ -27,6 +27,7 @@ claudia-composes-io = { workspace = true }
 claudia-creates-io = { workspace = true }
 claudia-opc-io = { workspace = true }
 claudia-odf-io = { workspace = true }
+claudia-office-io = { workspace = true }
 claudia-test-documents = { workspace = true }
 claudia-search = { workspace = true }
 claudia-file-writer = { workspace = true }
@@ -151,6 +152,7 @@ function"). Remove with the entry above, when a TypeDoc release accepts minimatc
 "claudia-file-writer" = 100
 "claudia-fonts" = 98
 "claudia-odf-io" = 97
+"claudia-office-io" = 100
 "claudia-opc-io" = 100
 "claudia-render" = 92
 "claudia-search" = 99

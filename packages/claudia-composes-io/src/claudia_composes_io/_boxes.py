@@ -4,9 +4,11 @@ box looks like in a file is shared with the other apps (:mod:`claudia_odf_io.box
 
 from __future__ import annotations
 
+from claudia_office_io import LossLog
+
 from claudia_composes import TextModel
 from claudia_core import FIELD_CHAR, Paragraph, VisualObject
-from claudia_odf_io import LossLog, authored, is_written
+from claudia_odf_io import authored, is_written
 
 
 def boxes_of(model: TextModel, paragraph_id: str) -> list[VisualObject]:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from claudia_odf_io import Loss, LossLog, unwritten_changes
+from claudia_office_io import Loss, LossLog, unwritten_changes
 
 
 def test_a_loss_names_what_and_how_many():

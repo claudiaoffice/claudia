@@ -22,8 +22,10 @@ import logging
 from collections.abc import Callable, Iterable
 from typing import cast
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
+
 from claudia_core import CommandLog, DocumentModel, Import
-from claudia_odf_io import DocumentInfo, Loss, LossLog, odf_fonts, with_odf_fonts
+from claudia_odf_io import odf_fonts, with_odf_fonts
 from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
 
 log = logging.getLogger("claudia_server")

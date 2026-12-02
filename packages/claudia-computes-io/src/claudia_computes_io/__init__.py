@@ -36,6 +36,7 @@ from .ods import (
     ods_unwritten_changes,
     workbook_to_ods,
 )
+from .office import ODS, XLSX, OdsFormat, XlsxFormat
 from .openformula import Untranslatable, from_openformula, to_openformula
 from .xlsx import (
     UnsupportedEdit,
@@ -50,6 +51,10 @@ from .xlsx import (
 from .xlsx_read import XlsxError
 
 __all__ = [
+    "ODS",
+    "XLSX",
+    "OdsFormat",
+    "XlsxFormat",
     "__version__",
     "SlideSize",
     "UnsupportedEdit",

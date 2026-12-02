@@ -16,10 +16,11 @@ from claudia_computes_io import (
     ods_to_workbook,
     workbook_to_ods,
 )
+from claudia_office_io import DocumentInfo, LossLog
 
 from claudia_computes import CellAnchor, ObjectBody, Sheet, SheetId, VisualObject, WorkbookModel
 from claudia_core import Paragraph
-from claudia_odf_io import NS, DocumentInfo, LossLog, OdfError, new_package, problems, read_info
+from claudia_odf_io import NS, OdfError, new_package, problems, read_info
 from claudia_opc_io import read_parts, write_parts
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")
