@@ -1,7 +1,7 @@
 # Which sources and libraries we choose
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 02, 03, 04
 Map: [E17 Writing tools](../map.md)
 
