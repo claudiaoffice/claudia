@@ -411,6 +411,11 @@ _avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (
 A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
 _avoid_: suggestion, proposal, correction
 
+**Document-specific dictionary**
+Words a document accepts as correct for everyone working on it (names, terms of its subject), each with its
+hyphenation if needed; owners and editors add to it.
+_avoid_: own words, custom dictionary, user dictionary, exception list
+
 ### Menus
 
 **Menu entry**
