@@ -134,7 +134,7 @@ from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg, translate
 from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_office
+from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -262,7 +262,7 @@ def _slide(ctx, *, slide):
     return {"revision": current_revision(ctx), "slide": slide, "objects": objects}
 
 
-@computes_methods.method("export_office", "format:str", leaves="export")
+@computes_methods.method("export_office", "format:str", leaves="export", late=True)
 def _export_office(ctx, *, format):
     """The document's current content as bytes of an Excel file (`format` `"xlsx"`) or an OpenDocument
     spreadsheet (`"ods"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer
@@ -274,7 +274,7 @@ def _export_office(ctx, *, format):
     if format not in ("xlsx", "ods"):
         raise RequestError("bad_request", msg('export_office: format must be "xlsx" or "ods"'))
     info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
-    return export_office(ctx, format, info)
+    return export_later(ctx, format, info)
 
 
 MAX_RESAMPLE = 1_000  # draws one ``resample`` may skip

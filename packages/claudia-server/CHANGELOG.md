@@ -5,6 +5,16 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Changed
+- `export_office` answers late (E3.17, D1822, D1823): the file is made in the worker pool while the server answers
+  everybody else, from the document as it was when it was asked for; the answer names that `revision`, and always has
+  `losses`. One export at a time per person and document, a full pool and a worker that died say so (`busy`,
+  `internal`); the export is recorded when its file reaches the window. `MethodTable.method(..., late=True)` and
+  `Later` are how a method answers late; `describe` says `late` of every method; `answered` does a late answer's work
+  for a caller with no window. `ERROR_CODES["busy"]` says what else is busy now.
+- Every office format is reached through its `claudia_office_io.OfficeFormat` (`office_formats.FORMATS`, D1821): one
+  rule for what a file changed in place and a file written anew say they do not hold (CODE-107, CODE-109).
+
 ### Removed
 - **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
   `fonts_in_document` (E3.13 slice i, D1051).

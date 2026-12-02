@@ -12,7 +12,7 @@ from claudia_opc_io import read_parts
 from claudia_server.apps import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.composes import composes_methods
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -28,7 +28,7 @@ def paper():
 
 def call(doc, name, params=None, account=ANN):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0)
-    return composes_methods.dispatch(ctx, name, params)
+    return answered(composes_methods.dispatch(ctx, name, params))
 
 
 def type_(doc, text, at=0, *, paragraph="b1", account=ANN, end=None, end_paragraph=None):

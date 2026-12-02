@@ -12,16 +12,21 @@ travel back as base64 text, the mirror image of ``images.py``'s decode."""
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import logging
+from concurrent.futures.process import BrokenProcessPool
 from typing import Any
 
 from claudia_office_io import DocumentInfo, Exported, ExportJob, Kept
 
 from claudia_core import CommandLog, Import
 
-from .office_formats import FORMATS
+from .i18n import msg
+from .office_formats import FORMATS, export_file
+from .protocol import Later, RequestError
+from .workers import PoolBusy
 
 log = logging.getLogger("claudia_server")
 
@@ -108,6 +113,54 @@ def answer_of(fmt: str, exported: Exported) -> dict:
     return answer
 
 
-def export_office(ctx, fmt: str, info: DocumentInfo, options: Any = None, *, not_patched: str = "") -> dict:  # noqa: ANN001
-    """The file of format ``fmt`` of the document, as ``export_office`` answers it."""
-    return answer_of(fmt, FORMATS[fmt].write(export_job(ctx, fmt, info, options, not_patched=not_patched)))
+class Exports:
+    """Who is having a file of one document made now: one export at a time each (E3.17, D1824), so that nobody fills
+    the worker pool every document on the server shares."""
+
+    def __init__(self) -> None:
+        self._making: set[str] = set()
+
+    def take(self, user: str) -> bool:
+        """Note that ``user`` has a file made; ``False`` if one is being made for her already."""
+        if user in self._making:
+            return False
+        self._making.add(user)
+        return True
+
+    def give_back(self, user: str) -> None:
+        """``user``'s file is made, or will not be."""
+        self._making.discard(user)
+
+
+STILL_BEING_MADE = msg("Your export is still being made.")
+POOL_BUSY = msg("The server is busy, try again in a moment.")
+NOT_MADE = msg("The file could not be made. Try again.")
+
+
+def export_later(ctx, fmt: str, info: DocumentInfo, options: Any = None, *, not_patched: str = "") -> Later:  # noqa: ANN001
+    """The file of format ``fmt`` of the document, as ``export_office`` answers it, made in the worker pool while the
+    server answers everybody else (E3.17, D1822, D1823). It shows the document as it is now: the job is taken at once,
+    and the answer names its revision. One person has one file of a document made at a time (D1824); a full pool
+    refuses at once, and nothing is made on the event loop instead (D1316)."""
+    user, slots = ctx.user, ctx.exports if ctx.exports is not None else Exports()  # (a context built by hand has none)
+    if not slots.take(user):
+        raise RequestError("busy", STILL_BEING_MADE)
+    try:
+        job = export_job(ctx, fmt, info, options, not_patched=not_patched)
+    except BaseException:
+        slots.give_back(user)
+        raise
+    return Later(_made(ctx.workers, fmt, job), settle=lambda: slots.give_back(user))
+
+
+async def _made(workers, fmt: str, job: ExportJob) -> dict:  # noqa: ANN001 - workers.WorkerPool
+    try:
+        if workers is None:  # a document hosted without the server's pool (built by hand): a thread, not the loop
+            exported = await asyncio.to_thread(export_file, fmt, job)
+        else:
+            exported = await workers.submit(export_file, fmt, job)
+    except PoolBusy as exc:
+        raise RequestError("busy", POOL_BUSY) from exc
+    except BrokenProcessPool as exc:
+        raise RequestError("internal", NOT_MADE) from exc
+    return answer_of(fmt, exported)

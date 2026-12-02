@@ -10,7 +10,7 @@ from claudia_core import Document, MemoryStore
 from claudia_creates import ShapeLibrary, SlideModel
 from claudia_server.auth import Account
 from claudia_server.creates import creates_methods, creates_methods_with
-from claudia_server.protocol import Context, Limits, RequestError
+from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -24,7 +24,7 @@ def deck():
 
 def call(doc, name, params=None, account=ANN, methods=creates_methods):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0)
-    return methods.dispatch(ctx, name, params)
+    return answered(methods.dispatch(ctx, name, params))
 
 
 def add_text(doc, **params):

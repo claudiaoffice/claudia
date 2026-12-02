@@ -214,9 +214,16 @@ Every format package shares the Open Packaging Conventions mechanics of ``claudi
    :members:
 .. autodata:: claudia_opc_io.MAX_EMBEDDED_FONTS
 
+Every format is one ``OfficeFormat`` of ``claudia_office_io`` (E3.17, D1820): it reads a file and writes one, and
+whether the kept original is changed in place, the fonts the file carries and what it says it does not hold are
+decided the same way for every format, in ``FormatTemplate`` (D1821). The server reaches the formats only through it:
+
+.. automodule:: claudia_office_io
+   :members:
+
 and the OpenDocument formats (odt, ods, odp) share ``claudia_odf_io``: a package from its parts, a part edited
-by splicing bytes so that everything outside the edit stays the original's, the text of one paragraph changed in
-place, and the list of what a file could not hold (D401):
+by splicing bytes so that everything outside the edit stays the original's, and the text of one paragraph changed in
+place (D401):
 
 .. automodule:: claudia_odf_io
    :members:

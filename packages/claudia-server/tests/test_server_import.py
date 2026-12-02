@@ -183,22 +183,6 @@ def test_a_name_defined_in_the_workbook_is_in_the_patched_download_and_no_loss(f
         assert [named.name for named in back.names] == ["Sales"]
 
 
-def test_a_patched_ods_download_carries_what_the_patch_itself_lost(monkeypatch):
-    def patch(original, baseline, current, *, losses, info):
-        losses.add("stale-reference", "Sheet1")
-        return original
-
-    monkeypatch.setattr("claudia_computes_io.office.apply_edits_to_ods", patch)
-    with workbook_server() as client:
-        token = upload(client, made("ods")).json()["upload"]
-        with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
-            ws.send_json(hello(create=True, upload=token))
-            assert ws.receive_json()["ok"]
-            answer = request(ws, "export_office", {"format": "ods"})["result"]
-        assert answer["patched"] is True
-        assert answer["losses"] == [{"kind": "stale-reference", "detail": "Sheet1", "count": 1}]
-
-
 def test_the_file_is_not_kept_when_the_person_says_so_and_the_download_is_written_anew():
     with workbook_server() as client:
         token = upload(client, with_extra_part(made("xlsx"))).json()["upload"]

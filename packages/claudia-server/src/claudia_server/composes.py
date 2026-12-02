@@ -83,7 +83,7 @@ from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
-from .office_export import export_office
+from .office_export import export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -210,7 +210,10 @@ def _export_choices(ctx):
 
 
 @composes_methods.method(
-    "export_office", "format:str tracked_changes:bool=false description_comments:bool=false", leaves="export"
+    "export_office",
+    "format:str tracked_changes:bool=false description_comments:bool=false",
+    leaves="export",
+    late=True,
 )
 def _export_office(ctx, *, format, tracked_changes, description_comments):
     """The document's current content as bytes of a Word file (`format` `"docx"`) or an OpenDocument text (`"odt"`),
@@ -236,7 +239,7 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     # the file an import kept cannot be patched with comments: a new one is written, and the answer says so
     why = msg("the descriptions are written as comments, which the kept file cannot take") if notes.comments else ""
     options = TextOptions(track_proposals=tracked_changes, change_times=times, annotations=notes)
-    return export_office(ctx, format, info, options, not_patched=why)
+    return export_later(ctx, format, info, options, not_patched=why)
 
 
 # ------------------------------------------------------------------------------ writing

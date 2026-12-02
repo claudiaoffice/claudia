@@ -1,7 +1,6 @@
 # Files of other programs are made and read without stopping anybody, and say the same about what they do not hold
 # (E3.17; CODE-107, CODE-109, CODE-149, CODE-150, PERF-15, PERF-16; the progress bar is UX-113, not this story).
-# Approved by the owner on 2026-12-01; @draft comes off in the commit that binds the file to its step code.
-@draft
+# Approved by the owner on 2026-12-01; bound to tests/e2e/specs/test_office_files_without_waiting.py.
 Feature: Exporting to and importing from other office formats does not stop anybody else, and every export says what it does not hold
 
   # -- nobody waits for somebody else's file ---------------------------------------------------------------------------
@@ -13,7 +12,7 @@ Feature: Exporting to and importing from other office formats does not stop anyb
     When Ann exports it as "Word document (.docx)"
     And Ben types "still here" while Ann's file is being made
     Then Ben's words appear in his text at once
-    And Ann sees Ben's words in her text before her file is saved
+    And Ann sees Ben's words in her text at once
     And Ann's file ending in ".docx" is saved
 
   @extended @two-users @app:computes
