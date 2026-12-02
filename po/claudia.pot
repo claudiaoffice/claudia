@@ -12066,6 +12066,10 @@ msgid "today's date as a day number (the time of day is left out)."
 msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
+msgid "too large to get from a font source ({size})"
+msgstr ""
+
+#: web/app/lib/fonts-in-document.ts
 msgid "too large to keep"
 msgstr ""
 
@@ -12179,6 +12183,10 @@ msgstr ""
 
 #: web/app/components/LineSizeDialog.vue
 msgid "was {size} px wide"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/admin_fonts.py
+msgid "what removing this collection deletes has changed; look again"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
@@ -12570,6 +12578,10 @@ msgid "{fonts} from {source}"
 msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
+msgid "{font} could not be got: something went wrong on the server. Nothing changed. Tell an administrator."
+msgstr ""
+
+#: web/app/lib/fonts-in-document.ts
 msgid "{font} is Microsoft's font: no font source has it, so no Get. Add font… keeps it in this document where its maker allows it."
 msgstr ""
 
@@ -12599,6 +12611,10 @@ msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{font}: widths differ"
+msgstr ""
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: {said}"
 msgstr ""
 
 #: web/app/components/PaletteDialog.vue
@@ -12869,11 +12885,11 @@ msgstr ""
 msgid "{n} / {total}"
 msgstr ""
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/sizes.ts
 msgid "{n} GB"
 msgstr ""
 
-#: web/app/lib/admin-fonts.ts web/app/lib/fonts-in-document.ts
+#: web/app/lib/sizes.ts
 msgid "{n} MB"
 msgstr ""
 
@@ -13319,6 +13335,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not shown in another version"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
+msgid "“{family}” is too large to get from a font source"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/pivot.py

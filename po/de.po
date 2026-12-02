@@ -12066,6 +12066,10 @@ msgid "today's date as a day number (the time of day is left out)."
 msgstr "das heutige Datum als Tageszahl (die Uhrzeit wird weggelassen)."
 
 #: web/app/lib/fonts-in-document.ts
+msgid "too large to get from a font source ({size})"
+msgstr "zu groß, um sie aus einer Schriftquelle zu holen ({size})"
+
+#: web/app/lib/fonts-in-document.ts
 msgid "too large to keep"
 msgstr "zu groß zum Mitführen"
 
@@ -12180,6 +12184,10 @@ msgstr "war {size} px hoch"
 #: web/app/components/LineSizeDialog.vue
 msgid "was {size} px wide"
 msgstr "war {size} px breit"
+
+#: packages/claudia-server/src/claudia_server/admin_fonts.py
+msgid "what removing this collection deletes has changed; look again"
+msgstr "was das Entfernen dieser Sammlung löscht, hat sich geändert; sehen Sie es sich noch einmal an"
 
 #: web/app/lib/fits/conditions.ts
 msgid "when a merged box of a table is selected"
@@ -12570,6 +12578,10 @@ msgid "{fonts} from {source}"
 msgstr "{fonts} von {source}"
 
 #: web/app/lib/fonts-in-document.ts
+msgid "{font} could not be got: something went wrong on the server. Nothing changed. Tell an administrator."
+msgstr "{font} konnte nicht geholt werden: Auf dem Server ist etwas schiefgegangen. Nichts wurde geändert. Sagen Sie es einer Administratorin oder einem Administrator."
+
+#: web/app/lib/fonts-in-document.ts
 msgid "{font} is Microsoft's font: no font source has it, so no Get. Add font… keeps it in this document where its maker allows it."
 msgstr "{font} ist eine Schrift von Microsoft: Keine Schriftquelle hat sie, daher kein „Holen“. Schrift hinzufügen… behält sie in diesem Dokument, wo ihr Hersteller es erlaubt."
 
@@ -12600,6 +12612,10 @@ msgstr "{font}: gleiche Breiten, gleiche Umbrüche"
 #: web/app/lib/fonts-in-document.ts
 msgid "{font}: widths differ"
 msgstr "{font}: andere Breiten"
+
+#: web/app/lib/fonts-in-document.ts
+msgid "{font}: {said}"
+msgstr "{font}: {said}"
 
 #: web/app/components/PaletteDialog.vue
 msgid "{foreground} on {background}"
@@ -12869,11 +12885,11 @@ msgstr "{name}: {role}"
 msgid "{n} / {total}"
 msgstr "{n} / {total}"
 
-#: web/app/lib/admin-fonts.ts
+#: web/app/lib/sizes.ts
 msgid "{n} GB"
 msgstr "{n} GB"
 
-#: web/app/lib/admin-fonts.ts web/app/lib/fonts-in-document.ts
+#: web/app/lib/sizes.ts
 msgid "{n} MB"
 msgstr "{n} MB"
 
@@ -13320,6 +13336,10 @@ msgstr "„{family}“ ist nicht auf diesem Server"
 #: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” is not shown in another version"
 msgstr "„{family}“ wird nicht in einer anderen Version gezeigt"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py
+msgid "“{family}” is too large to get from a font source"
+msgstr "„{family}“ ist zu groß, um sie aus einer Schriftquelle zu holen"
 
 #: packages/claudia-computes/src/claudia_computes/pivot.py
 msgid "“{field}” is in two places: a field is in rows, columns or filters, not in more"
