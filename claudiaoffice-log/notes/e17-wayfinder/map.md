@@ -35,6 +35,7 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [The glasses contract](issues/08-the-annotator-contract.md): any text in, paragraph optional; words and languages first, then the glasses; nesting glosses with kind, note saying why, degree, alternatives; readability colours by degree and explains, no figures; re-read on pause, read once per revision
 - [Who sees the glosses?](issues/07-who-sees-the-marks.md): glosses are never stored and only she sees them; each pair of glasses' on/off is kept per person per document like AI mode, all off at first; no document-wide setting
 - [What do we call things?](issues/01-what-do-we-call-things.md): writing tools are Glasses (Brille; first named Reader) that leave Glosses (Randglosse) with Alternatives, private to the person; prose glasses instead of style checker; View ▸ Writing ▸ …
 
