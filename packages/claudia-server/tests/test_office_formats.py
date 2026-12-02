@@ -213,3 +213,11 @@ def test_a_cell_nobody_changed_keeps_the_original_s_own_formula_and_is_not_count
     sheet = openpyxl.load_workbook(io.BytesIO(exported.data)).worksheets[0]
     assert exported.patched is True and sheet["A2"].value == "=A1*21"
     assert not [loss for loss in exported.losses if loss.kind == "formula"]
+
+
+def test_an_excel_file_given_fonts_carries_none_and_is_written_all_the_same():
+    font = EmbeddedFont("Caladea", "normal", 700, False, CALADEA.read_bytes())
+    state = _workbook({(0, 0): {"t": "int", "v": 1}}).serialize()
+    exported = FORMATS["xlsx"].write(ExportJob(state=state, fonts=(font,)))
+    assert FORMATS["xlsx"].fonts_in(exported.data) == ()
+    assert exported.data == FORMATS["xlsx"].write(ExportJob(state=state)).data

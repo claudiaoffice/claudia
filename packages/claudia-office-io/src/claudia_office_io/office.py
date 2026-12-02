@@ -86,13 +86,12 @@ class Reading:
 
 
 class OfficeFormat(Protocol):
-    """A file format of another program that one app reads and writes."""
+    """A file format of another program that one app reads and writes. ``name`` is its short name (``"docx"``,
+    ``"odt"``, ``"xlsx"``, ``"ods"``, ``"pptx"`` or ``"odp"``), ``app`` the app whose documents it holds
+    (``"composes"``, ``"computes"`` or ``"creates"``), ``content_type`` its media type."""
 
-    #: The format's short name: ``"docx"``, ``"odt"``, ``"xlsx"``, ``"ods"``, ``"pptx"`` or ``"odp"``.
     name: str
-    #: The app whose documents it holds: ``"composes"``, ``"computes"`` or ``"creates"``.
     app: str
-    #: Its media type.
     content_type: str
 
     def read(self, data: bytes) -> Reading:
@@ -114,9 +113,9 @@ class FormatTemplate[M: DocumentModel](ABC):
     a new file, changing the kept original in place, and what a new file loses; carrying fonts is optional.
 
     What a file says it does not hold is the same rule for both ways of making it (A3): a new file says what
-    :meth:`_export_losses` says of the document. The kept original changed in place keeps whatever it held that the
+    ``_export_losses`` says of the document. The kept original changed in place keeps whatever it held that the
     model does not show, so it says only what the edits since the import added to that: what the patch itself could
-    not keep, what changed in a part the patch has no place for (:meth:`_unwritten`), and of what a new file would lose,
+    not keep, what changed in a part the patch has no place for (``_unwritten``), and of what a new file would lose,
     as much as the document loses now beyond what it lost as it was imported."""
 
     name: str

@@ -6,10 +6,12 @@
  "OdsFormat": {
   "class": [
    "OdfFonts",
-   "_Workbooks"
+   "FormatTemplate"
   ],
   "init": "()",
-  "methods": {},
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
   "properties": []
  },
  "SlideSize": {
@@ -49,10 +51,12 @@
  },
  "XlsxFormat": {
   "class": [
-   "_Workbooks"
+   "FormatTemplate"
   ],
   "init": "()",
-  "methods": {},
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
   "properties": []
  },
  "add_pivot_table": {

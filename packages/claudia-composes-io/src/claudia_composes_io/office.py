@@ -45,15 +45,12 @@ def _options(job: ExportJob) -> TextOptions:
     return job.options if isinstance(job.options, TextOptions) else TextOptions()
 
 
-class _Texts(FormatTemplate[TextModel]):
-    app = "composes"
-    model = TextModel
-
-
-class DocxFormat(_Texts):
+class DocxFormat(FormatTemplate[TextModel]):
     """Word's document, ``.docx``."""
 
     name = "docx"
+    app = "composes"
+    model = TextModel
     content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
     def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
@@ -99,10 +96,12 @@ class DocxFormat(_Texts):
         return tuple(docx_fonts(data))
 
 
-class OdtFormat(OdfFonts, _Texts):
+class OdtFormat(OdfFonts, FormatTemplate[TextModel]):
     """The OpenDocument text, ``.odt``."""
 
     name = "odt"
+    app = "composes"
+    model = TextModel
     content_type = "application/vnd.oasis.opendocument.text"
 
     def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:

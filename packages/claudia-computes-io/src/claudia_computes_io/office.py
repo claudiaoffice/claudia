@@ -26,15 +26,12 @@ from .xlsx import (
 )
 
 
-class _Workbooks(FormatTemplate[WorkbookModel]):
-    app = "computes"
-    model = WorkbookModel
-
-
-class XlsxFormat(_Workbooks):
+class XlsxFormat(FormatTemplate[WorkbookModel]):
     """Excel's workbook, ``.xlsx``. It carries no fonts (not built, E3.13)."""
 
     name = "xlsx"
+    app = "computes"
+    model = WorkbookModel
     content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
@@ -55,10 +52,12 @@ class XlsxFormat(_Workbooks):
         return xlsx_unwritten_changes(current, baseline)
 
 
-class OdsFormat(OdfFonts, _Workbooks):
+class OdsFormat(OdfFonts, FormatTemplate[WorkbookModel]):
     """The OpenDocument spreadsheet, ``.ods``."""
 
     name = "ods"
+    app = "computes"
+    model = WorkbookModel
     content_type = "application/vnd.oasis.opendocument.spreadsheet"
 
     def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:

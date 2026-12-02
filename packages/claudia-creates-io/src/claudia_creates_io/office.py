@@ -26,15 +26,12 @@ from .pptx import (
 )
 
 
-class _Decks(FormatTemplate[SlideModel]):
-    app = "creates"
-    model = SlideModel
-
-
-class PptxFormat(_Decks):
+class PptxFormat(FormatTemplate[SlideModel]):
     """PowerPoint's presentation, ``.pptx``. It carries no fonts (not built, E3.13)."""
 
     name = "pptx"
+    app = "creates"
+    model = SlideModel
     content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
     def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
@@ -55,10 +52,12 @@ class PptxFormat(_Decks):
         return pptx_unwritten_changes(current, baseline)
 
 
-class OdpFormat(OdfFonts, _Decks):
+class OdpFormat(OdfFonts, FormatTemplate[SlideModel]):
     """The OpenDocument presentation, ``.odp``."""
 
     name = "odp"
+    app = "creates"
+    model = SlideModel
     content_type = "application/vnd.oasis.opendocument.presentation"
 
     def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:

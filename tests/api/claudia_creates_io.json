@@ -6,10 +6,12 @@
  "OdpFormat": {
   "class": [
    "OdfFonts",
-   "_Decks"
+   "FormatTemplate"
   ],
   "init": "()",
-  "methods": {},
+  "methods": {
+   "model": "(styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, print_setup: 'PrintSetup | None' = None, language: 'str | None' = None) -> 'None'"
+  },
   "properties": []
  },
  "PPTX": {
@@ -17,10 +19,12 @@
  },
  "PptxFormat": {
   "class": [
-   "_Decks"
+   "FormatTemplate"
   ],
   "init": "()",
-  "methods": {},
+  "methods": {
+   "model": "(styles: 'StyleBook | None' = None, palette: 'Palette | None' = None, print_setup: 'PrintSetup | None' = None, language: 'str | None' = None) -> 'None'"
+  },
   "properties": []
  },
  "Rasterise": {

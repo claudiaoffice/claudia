@@ -391,8 +391,9 @@ class Method:
     """``export`` for a method whose answer is the document in a form that can be read outside Claudia: the server
     records it in the audit chain, for the person who asked, once the answer is made (D1271, E2.9)."""
     late: bool = False
-    """The method answers late (E3.17, D1823): it returns a :class:`Later`, whose work the connection awaits off the
-    request, answering when it is done; other requests are answered meanwhile."""
+    """Whether the method answers late (E3.17, D1823). Such a method returns a
+    ``Later``, whose work the connection awaits off the request, answering when it is
+    done; other requests are answered meanwhile."""
 
 
 @dataclass(frozen=True)
@@ -409,7 +410,7 @@ class Later:
 
 
 def answered(result: Any) -> Any:
-    """The answer of a request handled with no window to answer late (a test, a tool): a :class:`Later`'s work done
+    """The answer of a request handled with no window to answer late (a test, a tool): a ``Later``'s work done
     here and now, refused as it would be (D1823); any other answer as it is. Not for the event loop's own thread."""
     if not isinstance(result, Later):
         return result
@@ -474,7 +475,7 @@ class MethodTable:
         confirms by hashing (``"@user"`` stands for the person asking), so that the server can do that slow work
         outside its event loop first (SEC-21, ``hashes_of``). ``leaves="export"`` marks a method whose answer is the
         document in a readable form: after it succeeds the server records the export (D1271). ``late=True`` marks a
-        method that returns a :class:`Later` (D1823)."""
+        method that returns a ``Later`` (D1823)."""
         if reads not in tuple(Part):
             raise ValueError(f"reads must be one of {', '.join(Part)}, not {reads!r}")
 
