@@ -1,7 +1,7 @@
 # Personal dictionary and "ignore"
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 07
 Map: [E17 Writing tools](../map.md)
 
