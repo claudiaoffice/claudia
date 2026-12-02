@@ -12,7 +12,7 @@ import subprocess
 from datetime import date
 
 from client import FIXED_MD, LOG, OPEN_MD, REPO, join_footer, split_footer
-from merge import merge, rewrap, unwrap, unwrap_units
+from merge import merge, rewrap, tidy, unwrap, unwrap_units
 
 ID_RE = r"[A-Z]+-\d+"
 ROW = re.compile(rf"^\| ({ID_RE}) \|")
@@ -48,6 +48,8 @@ def status_for(status_cell: str, closed_file: bool) -> str:
         return "Needs Info"
     if "postponed" in s or "deferred" in s:
         return "Postponed"
+    if "ready for test" in s:
+        return "Ready for test"
     if "in progress" in s or "partly fixed" in s:
         return "In progress"
     return "New"
@@ -59,6 +61,14 @@ def fields_of(view: dict) -> dict:
     return {"id": ident, "title": title.strip(), "state": view["status"], "status_text": meta.get("Tracker status", ""),
             "pri": meta.get("Priority", ""), "tpri": view["priority"], "category": meta.get("Category", ""),
             "opened": meta.get("Opened", ""), "fixed": meta.get("Fixed", ""), "body": body, "tags": view["tags"]}
+
+
+def description(fields: dict, old: str) -> str:
+    """A description from its fields; the footer's Source line stays as it was."""
+    source = split_footer(old)[1].get("Source", "(index row only)")
+    meta = [("Tracker status", fields["status_text"]), ("Priority", fields["pri"]), ("Category", fields["category"])]
+    meta += [(k, fields[f]) for k, f in (("Opened", "opened"), ("Fixed", "fixed")) if fields[f]]
+    return join_footer(fields["body"], [*meta, ("Source", source)])
 
 
 class TrackerFile:
@@ -249,7 +259,7 @@ class Tracker:
         """Merge Taiga's text into the item's sections; the units keep the tracker's own wraps."""
         raw = self.section_lines(ident)
         units = unwrap_units(raw, [demote(l) for l in raw])
-        lines = merge(units, new_body, render=rewrap)
+        lines = merge(units, new_body, render=lambda line: rewrap(tidy(line)))
         lines = [l[1:] if re.match(rf"#### {re.escape(ident)}\b", l) else l for l in lines]
         # split back into sections
         parts: list[list[str]] = []

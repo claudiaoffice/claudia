@@ -46,6 +46,34 @@ def unwrap_units(lines: list[str], keyed: list[str] | None = None) -> list[Unit]
     return units
 
 
+def tidy(line: str) -> str:
+    """One line the way the repo writes it: Taiga's editor writes ``*   `` and ``1.  `` for list items, ``* * *`` for a
+    rule, and spaces at line ends."""
+    if re.fullmatch(r"\s*\* \* \*\s*", line):
+        return "---"
+    line = re.sub(r"^(\s*)[*+] +(?=\S)", r"\1- ", line.rstrip())
+    return re.sub(r"^(\s*\d+[.)]) +(?=\S)", r"\1 ", line)
+
+
+def plain_line(line: str) -> str:
+    """A line without what Taiga's editor changes by itself: list marks, bold marks, escapes, spaces, linked URLs."""
+    line = re.sub(r"\[([^\]]+)\]\(\1\)", r"\1", tidy(line))
+    line = re.sub(r"\\([\\`*_{}\[\]()#+.!>~|-])", r"\1", line).replace("**", "")
+    return re.sub(r"\s+", " ", line).strip()
+
+
+def plain(text: str) -> str:
+    """A text for comparing: two texts that differ only in how they are formatted have the same plain form."""
+    out, code = [], False
+    for unit in unwrap_units([tidy(line) for line in text.replace("\r\n", "\n").split("\n")]):
+        fence = unit.key.strip().startswith("```")
+        code ^= fence
+        line = unit.key.rstrip() if code or fence else plain_line(unit.key)
+        if line.strip():
+            out.append(line)
+    return "\n".join(out)
+
+
 def unwrap(md: str) -> str:
     return "\n".join(u.key for u in unwrap_units(md.split("\n")))
 
@@ -60,7 +88,7 @@ def rewrap(line: str, width: int = 120) -> list[str]:
                          break_long_words=False, break_on_hyphens=False) or [line]
 
 
-def merge(units: list[Unit], new_text: str, render=lambda line: [line]) -> list[str]:
+def merge(units: list[Unit], new_text: str, render=lambda line: [tidy(line)]) -> list[str]:
     """The repo's units with Taiga's ``new_text`` merged in. Leading and trailing blank units stay fixed."""
     keyed = [i for i, u in enumerate(units) if u.key is not None]
     while keyed and not units[keyed[0]].key.strip():
@@ -69,7 +97,8 @@ def merge(units: list[Unit], new_text: str, render=lambda line: [line]) -> list[
         keyed.pop()
     is_keyed = set(keyed)
     new_lines = new_text.split("\n") if new_text else []
-    ops = difflib.SequenceMatcher(None, [units[i].key for i in keyed], new_lines, autojunk=False).get_opcodes()
+    ops = difflib.SequenceMatcher(None, [plain_line(units[i].key) for i in keyed],
+                                  [plain_line(line) for line in new_lines], autojunk=False).get_opcodes()
     out: list[str] = []
     nxt = 0  # the next unit not yet written
 

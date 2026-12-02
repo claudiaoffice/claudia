@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (263)
+### Fixed (264)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -47,6 +47,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-23 | P3 | Security | Two objects that hold a document's keys printed them in their text (`repr`): `_Held` in `claudia_server/sealed.py` and `Renewed` in `claudia_document_file/renewal.py`; nothing logged them yet, but one `logger.debug(held)` or a traceback with locals would have | **fixed** 2026-11-22 on branch `e2-7-close` | 2026-11-22 | 2026-11-22 |
 | SEC-29 | P2 | Security / Windows | Every account of a Windows PC with the service could read its setup code and name herself its first administrator | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
 | PERF-01 | P2 | Performance | `cells` window cost grows with the whole sheet | **fixed** (re-measured 2026-11-12) |  |  |
+| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | fixed 2026-12-02 (closed in Taiga) |  | 2026-12-02 |
 | PERF-03 | P3 | Performance | `users.json` rewritten and fsynced in full on every user added | superseded by the container |  |  |
 | PERF-04 | P3 | Performance | `GET /api/docs` scans the disk on every request | fixed (listing cache) |  |  |
 | PERF-05 | P2 | Performance | `sheets` recomputes the extent by scanning every cell | **fixed** (re-measured 2026-11-12) |  |  |
@@ -3225,3 +3226,16 @@ words in all three ways, and nothing is added; keeping it only in the document s
 and on the rows of Fonts…; `add_font_to_server` refuses a family with any such file, in the person's language; the
 dialogs say why. Escaped because of a **spec gap**: D1057 and D1058 never asked which fonts a server may not take.
 Details: `implementation-notes/e3-13-code-148-windows-fonts.md`.
+
+## Synced from Taiga, 2026-12-02
+
+### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
+`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
+keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
+**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
+loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
+and on a network volume.
+**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
