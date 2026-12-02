@@ -74,7 +74,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
-| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **new, open** (measured 2026-12-02; size 2) | 2026-12-02 |  |
+| SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **open** (fixed on `e3-17-office-formats`: `tar` overridden to ^8.0.5; size 2) | 2026-12-02 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -556,6 +556,10 @@ Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
 of them high) in the web app's dependencies; nothing of E3.17 changed a `package-lock.json`. **Acceptance:** the
 audit is green: `tar` updated through what depends on it, or an override, or an advisory that cannot be fixed recorded
 with its reason in `pyproject.toml` (SEC-08).
+**Fixed** (2026-12-02): `tar` reaches the web app only through Nuxt's build (`nitropack` → `@vercel/nft` →
+`@mapbox/node-pre-gyp`, which asks for tar 7); `web/package.json` overrides it to `^8.0.5`, which has none of the
+advisories (Node 22 or newer, as every CI job has). The web app builds, its tests and types pass, `npm audit` finds
+nothing.
 
 ### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
 **Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
