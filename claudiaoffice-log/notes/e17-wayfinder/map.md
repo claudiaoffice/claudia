@@ -49,6 +49,7 @@ epic as a whole.
 - [Language in imported and exported files](issues/06-language-in-imported-and-exported-files.md): both formats state a language per run, style and document, with a no-check flag; no custom dictionaries; Claudia keeps only a document language today and loses run-level marks on a .docx edit
 - [Readability and style rule sources](issues/04-readability-and-style-rule-sources.md): neither HIX nor "Hemingway" is available as an open algorithm; public formulas (Flesch-DE, Wiener Sachtextformel, ARI) are simple counts; LanguageTool alone has a large German rule set, Vale the most data-like rule format
 - [HIX as published](issues/14-hix-as-published.md): the structure is public (four formulas and five or six measures, each 0–10, two averages added to 0–20); the reference values and mapping are not, so an own implementation is HIX-like, not identical
+- [Language data: maintenance, frequencies, rights](issues/15-language-data-sources-and-rights.md): igerman98 is frozen, so our additions file carries new German words; wordfreq (CC BY-SA, data to 2021) or our own Wikipedia counts for frequency; derived lists cost credits and share-alike, not permission
 
 ## Not yet specified
 
