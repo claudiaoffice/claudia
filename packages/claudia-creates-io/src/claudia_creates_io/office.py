@@ -46,7 +46,7 @@ class PptxFormat(FormatTemplate[SlideModel]):
     def _patch(
         self, original: bytes, baseline: SlideModel, current: SlideModel, job: ExportJob, losses: LossLog
     ) -> bytes:
-        return apply_edits_to_pptx(original, baseline, current)
+        return apply_edits_to_pptx(original, baseline, current, losses=losses)
 
     def _unwritten(self, current: SlideModel, baseline: SlideModel) -> tuple[Loss, ...]:
         return pptx_unwritten_changes(current, baseline)

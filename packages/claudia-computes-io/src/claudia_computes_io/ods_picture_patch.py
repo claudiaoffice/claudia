@@ -6,9 +6,10 @@ frame in the ``table:shapes`` of its sheet with its bytes under ``Pictures/``, a
 (:func:`~.ods_pictures.picture_frame`); one that was removed is taken out with the bytes nothing else shows; one that
 was moved, made another size or turned gets its place (``svg:x`` and ``svg:y``, or the ``draw:transform`` of a turned
 one); one that was renamed or described its ``draw:name`` and ``svg:desc``. A picture a file has in a cell that is
-moved or turned is taken out of the cell onto the sheet, as a chart is. ODF 1.3 has no way to say a picture is
-decorative: that is reported (``decorative``). The rest of a picture of the file and every picture nobody touched stay
-byte for byte as they were.
+moved or made another size is taken out of the cell onto the sheet, as a chart is; one only turned turns about the
+centre it has in the file and stays where it is, in its cell too (D1724, CODE-122). ODF 1.3 has no way to say a
+picture is decorative: that is reported (``decorative``). The rest of a picture of the file and every picture nobody
+touched stay byte for byte as they were.
 """
 
 from __future__ import annotations
@@ -18,7 +19,8 @@ from collections.abc import Callable, Mapping
 from lxml import etree
 
 from claudia_computes import VisualObject, WorkbookModel
-from claudia_odf_io import NS, XmlPart, qname, update_manifest, xml_safe
+from claudia_core import frame_changed
+from claudia_odf_io import NS, XmlPart, qname, turned_in_place, update_manifest, xml_safe
 
 from ._pictures import MEDIA_TYPES, picture_losses, pictures_of, written_pictures
 from ._placed import placed_on_its_sheet, placed_on_their_sheets
@@ -120,15 +122,21 @@ class PicturePatch:
 
     # -- what is changed ---------------------------------------------------------------------------------------
     def _change(self, drawn: DrawnFrame, was: VisualObject, now: VisualObject) -> None:
+        """What the person changed of a picture of the file (D1720): moved or made another size, it is placed again
+        where claudia holds it; turned alone, it turns about the centre it has in the file and keeps its place in its
+        cell (D1724, CODE-122); renamed or described, its ``draw:name`` and ``svg:desc``."""
         before, after = was.body, now.body
-        placed = (was.anchor, before.w, before.h, before.rotation) != (now.anchor, after.w, after.h, after.rotation)
+        change = frame_changed(was, now)
+        placed = change.moved or change.resized
         named = before.name != after.name
         said = "" if after.decorative else after.description
         described = ("" if before.decorative else before.description) != said
-        attributes = place_of(placed_on_its_sheet(self.current, now), after.rotation) if placed else {}
+        attributes, remove = turned_in_place(drawn.frame, after.rotation) if change.turned and not placed else ({}, ())
+        if placed:
+            attributes = place_of(placed_on_its_sheet(self.current, now), after.rotation)
         if named and after.name:
             attributes["draw:name"] = xml_safe(after.name)
-        remove = ["draw:name"] if named and not after.name else []
+        remove = (*remove, "draw:name") if named and not after.name else remove
         frame = drawn.frame
         if placed:
             frame = self.shapes.move(frame, now.anchor.sheet, attributes, remove)
@@ -138,7 +146,7 @@ class PicturePatch:
             describe(self.part, frame, said)
         elif described:
             _say(frame, said)
-        self.changed |= placed or named or described
+        self.changed |= change.any or named or described
 
 
 def _say(frame: etree._Element, text: str) -> None:

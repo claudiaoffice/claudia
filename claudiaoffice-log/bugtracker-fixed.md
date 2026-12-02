@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (268)
+### Fixed (270)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -47,6 +47,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-23 | P3 | Security | Two objects that hold a document's keys printed them in their text (`repr`): `_Held` in `claudia_server/sealed.py` and `Renewed` in `claudia_document_file/renewal.py`; nothing logged them yet, but one `logger.debug(held)` or a traceback with locals would have | **fixed** 2026-11-22 on branch `e2-7-close` | 2026-11-22 | 2026-11-22 |
 | SEC-29 | P2 | Security / Windows | Every account of a Windows PC with the service could read its setup code and name herself its first administrator | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
 | PERF-01 | P2 | Performance | `cells` window cost grows with the whole sheet | **fixed** (re-measured 2026-11-12) |  |  |
+| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | fixed 2026-12-02 (closed in Taiga) |  | 2026-12-02 |
 | PERF-03 | P3 | Performance | `users.json` rewritten and fsynced in full on every user added | superseded by the container |  |  |
 | PERF-04 | P3 | Performance | `GET /api/docs` scans the disk on every request | fixed (listing cache) |  |  |
 | PERF-05 | P2 | Performance | `sheets` recomputes the extent by scanning every cell | **fixed** (re-measured 2026-11-12) |  |  |
@@ -137,8 +138,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
 | CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
-| UX-115 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
-| UX-116 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -294,6 +295,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 | SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
+| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
 
 ---
 
@@ -3219,10 +3221,10 @@ nothing.
 
 ## Fixed by E10.1, order and groups (branch `e10-1-order-and-groups`, 2026-12-02)
 
-Fixed on the branch, waiting for the owner's acceptance. UX-115, CODE-152 and CODE-153 were found by the code review of
+Fixed on the branch, waiting for the owner's acceptance. UX-116, CODE-152 and CODE-153 were found by the code review of
 the branch on 2026-12-02; the owner chose to fix all three in this work.
 
-### UX-115 · A screen reader read a slide's objects back to front · P2 · size 2 · fixed
+### UX-116 · A screen reader read a slide's objects back to front · P2 · size 2 · fixed
 **Measured** 2026-12-02: `SlideCanvas.vue` listed the slide's objects in the order they are painted (the back one
 first), so a screen reader read them back to front, against D1740 and BITV 1.3.2 (meaningful sequence). The page now
 lists them front first and paints each at its place in the stack (`z-index`, in a layer of its own under the frames
@@ -3255,9 +3257,35 @@ group kept its frame and the members could lie outside it (D1746); `move_object`
 one command whose groups are refitted once around all of them (`ObjectModel.members_command`). **Test:**
 `test_members_moved_together_keep_their_group_around_them` (server).
 
-### UX-116 · Paste of copied objects needed the clipboard's permission · P3 · size 3 · fixed
+### UX-117 · Paste of copied objects needed the clipboard's permission · P3 · size 3 · fixed
 **Read** 2026-12-02 while folding the object clipboard's two holds into one (code review): where the page may not read
 the system clipboard (a browser that does not grant it), a paste falls back to what this window copied last, but looked
 for it among pictures only, so copied objects (D1751) were not pasted. The clipboard now holds a picture or objects in one
 place, and the fallback finds either. **Test:** the object clipboard's unit tests; not reproduced in a browser here.
 
+### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · fixed 2026-12-02
+**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
+licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
+and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
+server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
+converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
+**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
+words in all three ways, and nothing is added; keeping it only in the document still works.
+**Fix (2026-12-01, branch `font-sources`, accepted 2026-12-02):** `claudia_fonts.windows.comes_with_windows`, checked in
+`check_files` (code `comes-with-windows`), the one door every server add passes; `server_problem` on Add font…'s check
+and on the rows of Fonts…; `add_font_to_server` refuses a family with any such file, in the person's language; the
+dialogs say why. Escaped because of a **spec gap**: D1057 and D1058 never asked which fonts a server may not take.
+Details: `implementation-notes/e3-13-code-148-windows-fonts.md`.
+
+## Synced from Taiga, 2026-12-02
+
+### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
+**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
+`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
+does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
+`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
+keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
+**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
+loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
+and on a network volume.
+**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.

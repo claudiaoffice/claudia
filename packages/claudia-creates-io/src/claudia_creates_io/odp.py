@@ -35,6 +35,7 @@ import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from html import escape
+from typing import NamedTuple
 from zipfile import BadZipFile
 
 from claudia_office_io import DocumentInfo, Loss, LossLog
@@ -48,6 +49,7 @@ from claudia_core import (
     ObjectBody,
     Rasterise,
     VisualObject,
+    frame_changed,
     name_key,
     nudge_into,
     paragraph_for,
@@ -78,6 +80,7 @@ from claudia_odf_io import (
     new_package,
     odf_properties,
     outline_element,
+    own_box,
     patch_language,
     picture_of,
     put_words,
@@ -85,7 +88,7 @@ from claudia_odf_io import (
     read_text,
     set_text,
     transform_of,
-    turned_box,
+    turned_in_place,
     update_package_meta,
     xml_safe,
 )
@@ -212,6 +215,7 @@ class _Object:
     description: str = ""  # what an "image" says to someone who cannot see it
     look: Look = field(default_factory=Look)  # how it looks, as far as the model has properties for it (D467)
     overhanging: bool = False  # cut back to the slide: it hung over an edge
+    lost_turn: bool = False  # turned so far in the file that it cannot lie on the slide: read upright (D1721)
 
 
 @dataclass
@@ -265,25 +269,24 @@ class _Probe:
         self,
         kind: str,
         shape: str | None,
-        box: tuple[int, int, int, int, int],
+        box: _Place,
         text: str,
         asset: ImageAsset | None = None,
     ) -> bool:
-        """Whether the model takes an object of this kind at ``box`` (``x, y, w, h, rotation``): a turned one is judged
-        by its outline (D1022)."""
+        """Whether the model takes an object of this kind at ``box``: a turned one is judged by its outline (D1022)."""
         if kind == "image":
             if asset is None:
                 return False
             if asset.id not in self.model.images:
                 self.model.images.define(asset)
-            body = picture_body("o0", asset, (box[2], box[3]), rotation=box[4])
+            body = picture_body("o0", asset, (box.w, box.h), rotation=box.rotation)
         else:
             style, words = _default_styles(kind)
             body = ObjectBody(
-                "o0", kind, box[2], box[3], style, paragraph_for("o0", words, text), ref=shape, rotation=box[4]
+                "o0", kind, box.w, box.h, style, paragraph_for("o0", words, text), ref=shape, rotation=box.rotation
             )
         try:
-            self.model.check_object(VisualObject(body, SlideAnchor("probe", box[0], box[1])))
+            self.model.check_object(VisualObject(body, SlideAnchor("probe", box.x, box.y)))
         except ValueError:
             return False
         return True
@@ -409,38 +412,44 @@ def _own_words(paragraph: etree._Element, owner: etree._Element) -> bool:
     return True
 
 
-def _box(element: etree._Element, size: tuple[float, float]) -> tuple[int, int, int, int, int, bool] | str:
-    """Where an element is, in slide units, how far it is turned (whole degrees clockwise) and whether it was cut
-    back to the slide (an unturned box that hangs over an edge, as a placeholder sized for another slide shape does),
-    or why it has no place (``"rotated"``: a transform that is more than a rotation, ``"unplaced"``, ``"off-slide"``:
-    nothing of it, or too little, is on the slide). A turned element is placed by its outline, as the model asks
-    (D1022): one whose outline sticks out of the slide is off it."""
-    transform = element.get(_q("draw", "transform"))
-    values = [inches(element.get(_q("svg", name))) for name in ("x", "y", "width", "height")]
-    turn = 0
-    if transform is not None:
-        if values[0] is not None or values[1] is not None or values[2] is None or values[3] is None:
-            return "rotated"
-        turned = turned_box(transform, values[2] * 2.54, values[3] * 2.54)
-        if turned is None:
-            return "rotated"
-        degrees, x_cm, y_cm = turned
-        turn = round(degrees) % 360
-        values[0], values[1] = x_cm / 2.54, y_cm / 2.54
-    if any(value is None for value in values):
+class _Place(NamedTuple):
+    """Where an element of a file goes on the slide: its frame in slide units and its turn (whole degrees clockwise),
+    whether it was cut back to the slide, and whether its turn was left out (it is read upright, D1721)."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+    rotation: int
+    cut: bool = False
+    lost_turn: bool = False
+
+
+def _box(element: etree._Element, size: tuple[float, float]) -> _Place | str:
+    """Where an element is, in slide units, how far it is turned (whole degrees clockwise), whether it was cut back to
+    the slide (an unturned box that hangs over an edge, as a placeholder sized for another slide shape does) and whether
+    its turn was left out; or why it has no place (``"rotated"``: a transform that is more than a rotation,
+    ``"unplaced"``, ``"off-slide"``: nothing of it, or too little, is on the slide). A turned element is placed by its
+    outline, as in a pptx (D1022, D1721): one whose outline sticks out is moved the least that brings it in, and one
+    whose outline can never lie on the slide is read upright, its turn left out."""
+    own = own_box(element)
+    if own.angle is None:
+        return "rotated"
+    if own.x is None or own.y is None or own.w is None or own.h is None:
         return "unplaced"
-    x, y, w, h = (value for value in values if value is not None)
-    per_x, per_y = size[0] / SLIDE_WIDTH, size[1] / SLIDE_HEIGHT
-    box = (round(x / per_x), round(y / per_y), round(w / per_x), round(h / per_y))
-    if nudge_into(*box, turn, SLIDE_WIDTH, SLIDE_HEIGHT) == box[:2]:
-        return (*box, turn, False)
-    if turn:
-        return "off-slide"
+    per_x, per_y = size[0] * CM_PER_INCH / SLIDE_WIDTH, size[1] * CM_PER_INCH / SLIDE_HEIGHT
+    box = (round(own.x / per_x), round(own.y / per_y), round(own.w / per_x), round(own.h / per_y))
+    turn = own.degrees
+    if turn and (place := nudge_into(*box, turn, SLIDE_WIDTH, SLIDE_HEIGHT)) is not None:
+        return _Place(*place, box[2], box[3], turn)
+    lost = bool(turn)
+    if nudge_into(*box, 0, SLIDE_WIDTH, SLIDE_HEIGHT) == box[:2]:
+        return _Place(*box, 0, lost_turn=lost)
     left, top = max(box[0], 0), max(box[1], 0)
     cut = (left, top, min(box[0] + box[2], SLIDE_WIDTH) - left, min(box[1] + box[3], SLIDE_HEIGHT) - top)
     if min(cut[2], cut[3]) < MIN_OBJECT_SIZE:
         return "off-slide"
-    return (*cut, 0, True)
+    return _Place(*cut, 0, cut=True, lost_turn=lost)
 
 
 class _TextLooks:
@@ -644,15 +653,15 @@ class _Scanner:
         if isinstance(box, str):
             left_out.append((f"{box}-object", kind))
             return None
-        if len(slide.objects) >= _MAX_OBJECTS or not self.probe.holds(kind, shape, box[:5], text, asset):
+        if len(slide.objects) >= _MAX_OBJECTS or not self.probe.holds(kind, shape, box, text, asset):
             left_out.append(("unfit-object", kind))
             return None
         description = description_of(element) if kind == "image" else ""
-        found = _Object("", element, kind, shape, *box[:4], text, paragraphs, box[4], asset, description)
-        found.overhanging = box[5]
+        found = _Object("", element, kind, shape, *box[:4], text, paragraphs, box.rotation, asset, description)
+        found.overhanging, found.lost_turn = box.cut, box.lost_turn
         if kind != "image":
             found.look = read_look(element, paragraphs, self.index, slide.size, shape=kind == "shape")
-        return Placed(found, Frame(*box[:4]), box[4])
+        return Placed(found, Frame(*box[:4]), box.rotation)
 
 
 def _drawn_children(element: etree._Element) -> list[etree._Element]:
@@ -794,12 +803,13 @@ def _item_of(found: _Object, items: OdpListReader) -> ListItem | None:
 def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`odp_to_slides` does not show of the file, each as a code (``"picture"``, ``"table"``, ``"group"``,
     ``"notes"``, ``"transition"``, ``"rotated-object"``, ``"overhanging-object"`` (cut back to the slide)...) with how
-    many there are, in the order they come. None of it is lost from the *file*: an edit exported with
-    :func:`apply_edits_to_odp` keeps all of it."""
+    many there are, in the order they come; ``"turn"`` an object turned so far that it cannot lie on the slide, which is
+    read upright (D1721). None of it is lost from the *file*: an edit exported with :func:`apply_edits_to_odp` keeps
+    all of it."""
     _, content, styles, slides = _document(odp_bytes)
     fonts = DeckFonts(content, styles)
     losses = LossLog()
-    looks = formatting = links = 0
+    looks = formatting = links = turns = 0
     items = OdpListReader(list_styles(content, styles))
     hidden: dict[str, int] = {}
     page = slides[0].background if slides else None
@@ -808,6 +818,7 @@ def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
             losses.add(kind, detail)
         looks += slide.background != page  # one palette for the deck: the colour of another slide's page is not shown
         for found in slide.objects:
+            turns += found.lost_turn
             if found.kind == "image":
                 continue  # a picture has no look of its own that the model leaves out
             _item_of(found, items)
@@ -822,7 +833,13 @@ def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
                 links += sum(1 for _ in paragraph.iter(_q("text", "a")))
                 for kind in hidden_content(paragraph):
                     hidden[kind] = hidden.get(kind, 0) + 1
-    counted = (("look", looks), ("formatting", formatting), ("link", links), ("list-look", items.odd_looks))
+    counted = (
+        ("turn", turns),
+        ("look", looks),
+        ("formatting", formatting),
+        ("link", links),
+        ("list-look", items.odd_looks),
+    )
     for code, number in counted:
         if number:
             losses.add(code, count=number)
@@ -1604,7 +1621,7 @@ class _Patch:
             return
         if before.body.kind != after.body.kind or before.body.shape != after.body.shape:
             raise UnsupportedEdit("changing an object's kind or shape outline cannot be patched onto the file yet")
-        attributes, taken = self._moved(before, after, self._per_cm(slide.size))
+        attributes, taken = self._framed(found, before, after, self._per_cm(slide.size))
         if before.body.name != after.body.name:
             if after.body.name:
                 attributes["draw:name"] = after.body.name
@@ -1649,16 +1666,27 @@ class _Patch:
         else:
             self.part.insert_into(frame, new)
 
-    @staticmethod
-    def _moved(
-        before: VisualObject, after: VisualObject, per_cm: tuple[float, float]
+    def _framed(
+        self, found: _Object, before: VisualObject, after: VisualObject, per_cm: tuple[float, float]
     ) -> tuple[dict[str, str], tuple[str, ...]]:
-        """The attributes to set and those to take off for the new place, size and turn of an object (D459): only what
-        differs between where the object was and where it is, so a turn alone leaves the file's own size as it is
-        (D1021). Turning an object takes ``svg:x`` and ``svg:y`` off, turning it back upright the transform."""
+        """The attributes to set and those to take off for what the person changed of an object's frame (D1720): a
+        moved object is written where it is now, as the model holds it (only the values that changed, or that the
+        element does not have: the file's own lengths stay, D1021), with a place it no longer has taken off (a
+        transform of an object read upright, an ``svg:x`` of one turned now); one turned or made another size but
+        not moved keeps the corner of its unturned frame in the file (D1724). An object read upright (D1721) that is
+        moved or made another size loses the file's turn, and that is said (``turn``)."""
+        change = frame_changed(before, after)
+        if not change.any:
+            return {}, ()
+        if found.lost_turn and not change.turned and self.losses is not None:
+            self.losses.add("turn")
+        if not change.moved:
+            size = (after.body.w * per_cm[0], after.body.h * per_cm[1]) if change.resized else None
+            return turned_in_place(found.element, after.body.rotation, size)
         then, now = _placing(before.anchor, before.body, per_cm), _placing(after.anchor, after.body, per_cm)
-        return {name: value for name, value in now.items() if then.get(name) != value}, tuple(
-            name for name in then if name not in now
+        has = {name for name in now if found.element.get(_q(*name.split(":"))) is not None}
+        return {name: value for name, value in now.items() if then.get(name) != value or name not in has}, tuple(
+            name for name in ("svg:x", "svg:y", "draw:transform") if name not in now
         )
 
     def _retext(self, found: _Object, text: str, style_name: str | None | bool) -> None:

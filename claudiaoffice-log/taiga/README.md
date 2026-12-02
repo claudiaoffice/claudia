@@ -2,12 +2,14 @@
 
 The backlog (`Projects/claudia-office/`) and the bug tracker (`bugtracker-open.md`, `bugtracker-fixed.md`) are
 mirrored in the Taiga project *claudia-office*: epics and stories as Taiga epics and user stories, tracker items as
-Taiga issues. The Markdown files stay the record; Taiga is where people can also work on them.
+Taiga issues. For stories Taiga is the master and the files are a mirror (owner, 2026-12-02; `../README.md`, "The backlog").
 
 ```sh
 claudiaoffice-log/taiga/sync.sh pull --dry-run   # what changed in Taiga, and what a pull would write
 claudiaoffice-log/taiga/sync.sh pull             # bring it into the files
 claudiaoffice-log/taiga/sync.sh push --dry-run   # what is new in the repo and not yet in Taiga
+claudiaoffice-log/taiga/sync.sh push --item E3.13 --dry-run   # one story or bug, new or changed
+claudiaoffice-log/taiga/sync.sh push --update --dry-run       # everything new or changed
 ```
 
 `sync.sh` passes everything on to `sync.py` (`--theirs`, `--only backlog|bugs` too); `init` is only reachable
@@ -25,14 +27,18 @@ Differential twice over:
 2. Of those, only the fields that changed in Taiga are written. `sync-state.json` keeps a fingerprint of every field
    as it was at the last sync. A field changed in Taiga only is written; a field changed in the repo only is left
    alone; a field changed on both sides is reported as a **CONFLICT** and left alone (`--theirs` takes Taiga's).
-   The exit code is 1 while conflicts remain.
+   The exit code is 1 while conflicts remain, and every pull reports them again.
+
+A body counts as changed when its words change: what Taiga's editor does by itself (list marks, blank lines, spaces,
+escapes, bold marks, `* * *` for a rule) is no change, so dropping bold alone is not synced. A footer taken out in Taiga
+empties no field.
 
 | Taiga | Backlog file |
 |---|---|
 | subject | `title`, and every `[[file\|title]]` link to it (epic lists, `## Subtasks`, `Parent:`) |
 | status (and *blocked*) | `status`, and the checkbox in the epic's `## Subtasks` |
 | description, above the rule | the body; paragraphs not edited keep their lines and `[[links]]` |
-| footer: Progress, Priority, Use cases, Decisions, Risks | `progress`, `priority`, the custom fields |
+| footer: Progress, Priority, Use cases, Decisions, Risks, Branches | `progress`, `priority`, the custom fields |
 | tags `all`, `edu`, … / `priority-high`, `priority-low` | use cases / priority (when their footer lines were not edited) |
 | a new story linked to an epic | a new file with the next E-number of that epic (the subject in Taiga gets the number) |
 | a new epic | a new file with the next E-number, listed in the project |
@@ -48,7 +54,17 @@ Differential twice over:
 
 Not synced by a pull, but reported: a story moved to another epic or renumbered in Taiga (do it by hand, the E-number
 and the epic belong together), a changed issue ID, anything deleted in Taiga (the repo keeps it). Comments,
-assignees and attachments stay in Taiga.
+assignees and attachments stay in Taiga. Tasks are listed in the story's file under `## Tasks in Taiga` by every pull;
+that list is read-only, change the tasks in Taiga.
+
+### Branches
+
+Every story has the branches its work is on, in the footer's *Branches* line and the `branches` custom field. A pull adds
+the ones git knows (`git fetch` first): a branch whose name starts with the story's number (`e3-17-office-formats`), and
+a branch a merge commit brought in while citing the story (`Merge font-sources into main: E3.13 slice d`). All others are
+named by hand, on either side; names from both sides are kept. A branch stays after it is merged or deleted, and one a
+person took out is not added again. A pull names the stories that are in progress or in review without a branch (`?`).
+Every push brings the branches to Taiga, also without `--update`.
 
 ## Statuses
 
@@ -69,8 +85,9 @@ sees a difference between them, and a `todo` story stays in whichever of the two
 ## Push (repo → Taiga)
 
 Creates in Taiga what is new in the repo: epics, stories (linked to their epic) and tracker items, the way the first
-export of 2026-11-26 wrote them. It does not change items Taiga already has; a change made in the repo reaches
-Taiga only when somebody makes it there too.
+export of 2026-11-26 wrote them. With `--update`, or `--item` for one, it also writes to the
+items Taiga already has: only fields changed in the repo since the last sync and not changed in Taiga. A field changed
+on both sides is a conflict and left alone, so pull first.
 
 ## Init
 

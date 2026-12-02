@@ -310,6 +310,12 @@ outline, worked out in whole numbers from a table of sines (D910, D1022).
 .. autofunction:: claudia_core.turned_extent
 .. autofunction:: claudia_core.nudge_into
 
+What a person changed of an object's frame is the one rule a kept office file's turn and place follow (D1720):
+
+.. autofunction:: claudia_core.frame_changed
+.. autoclass:: claudia_core.FrameChange
+   :members:
+
 Slides
 ------
 
@@ -651,8 +657,8 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. rubric:: ``claudia_core.object_parts``
 
 .. autodata:: claudia_core.ARRANGE_TO
-.. autoclass:: claudia_core.FrameChange
 .. autoclass:: claudia_core.MemberPlace
+.. autoclass:: claudia_core.Refit
 .. autodata:: claudia_core.ASPECT_TOLERANCE
 .. autodata:: claudia_core.MAX_OBJECTS_PER_HOLDER
 .. autodata:: claudia_core.MAX_SELECTION

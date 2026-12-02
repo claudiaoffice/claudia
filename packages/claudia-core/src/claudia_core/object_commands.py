@@ -17,11 +17,11 @@ from .fields import plain
 from .names import clean_name
 from .object_groups import GROUP
 from .object_parts import (
-    FrameChange,
     HoldsObjects,
     MemberPlace,
     ObjectBody,
     ObjectSet,
+    Refit,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
@@ -78,15 +78,15 @@ def _body_of(data: dict) -> dict:
     return {name: value for name, value in data.items() if name != "anchor"}
 
 
-def _refit_data(refit: tuple[FrameChange, ...]) -> list:
+def _refit_data(refit: tuple[Refit, ...]) -> list:
     return [[object_id, dict(anchor), w, h] for object_id, anchor, w, h in refit]
 
 
-def _refit_from(data: Any) -> tuple[FrameChange, ...]:
-    return tuple(FrameChange(item[0], dict(item[1]), item[2], item[3]) for item in data)
+def _refit_from(data: Any) -> tuple[Refit, ...]:
+    return tuple(Refit(item[0], dict(item[1]), item[2], item[3]) for item in data)
 
 
-def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[FrameChange, ...]) -> None:
+def _emit_frames(ctx: Context, model: ObjectModel, frames: tuple[Refit, ...]) -> None:
     """Tell views of every object whose frame changed, holder by holder."""
     by_holder: dict[str, list] = {}
     for object_id, *_ in frames:
@@ -272,7 +272,7 @@ class MoveObject(Command):
     at: int | None = None
     #: The frames the move changes besides the object's own (id, anchor, width, height): a member's move refits the
     #: groups around it, and its fellow members move with their group's corner (D1746). Written only when set.
-    refit: tuple[FrameChange, ...] = ()
+    refit: tuple[Refit, ...] = ()
 
     @property
     def label(self) -> str:
@@ -286,7 +286,7 @@ class MoveObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            before = model.reframe((FrameChange(self.id, self.anchor, old.body.w, old.body.h), *self.refit))
+            before = model.reframe((Refit(self.id, self.anchor, old.body.w, old.body.h), *self.refit))
             _emit_frames(ctx, model, before)
             return MoveObject(self.id, before[0].anchor, refit=before[1:])
         new = replace(old, anchor=_anchor_of(ctx, self.anchor))
@@ -342,7 +342,7 @@ class ResizeObject(Command):
     h: int
     #: The frames the resize changes besides the object's own (id, anchor, width, height): the members of a group that
     #: is scaled, or the groups around a member, refitted (D1746). Written only when set.
-    refit: tuple[FrameChange, ...] = ()
+    refit: tuple[Refit, ...] = ()
 
     @property
     def label(self) -> str:
@@ -356,7 +356,7 @@ class ResizeObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            before = model.reframe((FrameChange(self.id, self.anchor, self.w, self.h), *self.refit))
+            before = model.reframe((Refit(self.id, self.anchor, self.w, self.h), *self.refit))
             _emit_frames(ctx, model, before)
             _id, anchor, w, h = before[0]
             return ResizeObject(self.id, anchor, w, h, before[1:])
@@ -563,7 +563,7 @@ class ChangeGroup(Command):
     anchor: dict
     rotation: int
     at: int
-    refit: tuple[FrameChange, ...] = ()
+    refit: tuple[Refit, ...] = ()
 
     @property
     def label(self) -> str:
@@ -627,7 +627,7 @@ class RotateObject(Command):
     rotation: int
     anchor: dict | None = None
     #: A member's turn refits the groups around it (id, anchor, width, height), D1746. Written only when set.
-    refit: tuple[FrameChange, ...] = ()
+    refit: tuple[Refit, ...] = ()
 
     @property
     def label(self) -> str:
@@ -641,7 +641,7 @@ class RotateObject(Command):
         model = object_model_of(ctx)
         old = model.get_object(self.id)
         if self.refit:
-            own = FrameChange(self.id, self.anchor or old.anchor.to_data(), old.body.w, old.body.h)
+            own = Refit(self.id, self.anchor or old.anchor.to_data(), old.body.w, old.body.h)
             before = model.reframe((own, *self.refit), (self.id, self.rotation))
             _emit_frames(ctx, model, before)
             return RotateObject(self.id, old.body.rotation, before[0][1], before[1:])

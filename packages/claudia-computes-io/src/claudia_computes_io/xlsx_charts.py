@@ -32,7 +32,7 @@ from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_index, column_name
 from claudia_core.assets import MAX_ALT_CHARS
 from claudia_odf_io import xml_safe
-from claudia_opc_io import EMU_PER_PIXEL
+from claudia_opc_io import EMU_PER_PIXEL, turning_angle
 
 from ._charts import FileChart as SharedFileChart
 from ._placed import Pin, Placed
@@ -528,6 +528,7 @@ def file_charts(
             anchor=drawn.anchor,
             frame=frame,
             part=target,
+            turn=turning_angle(frame.find("xdr:xfrm", NS)),
         )
         data = package.parts.get(target)
         read = None if data is None else read_chart(data, sheet_ids)

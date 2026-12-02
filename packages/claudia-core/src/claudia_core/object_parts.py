@@ -297,7 +297,7 @@ class ObjectSet:
         return cls(holder, frozenset(ids))
 
 
-class FrameChange(NamedTuple):
+class Refit(NamedTuple):
     """A frame a command gives an object besides the one it is about (a group refitted around its members, D1746):
     the object's id, its anchor's plain data, its width and its height."""
 

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (121)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -41,7 +41,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **new, open** (measured; no app sends a path today) | 2026-11-25 |  |
 | SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **new, open** (read) | 2026-11-26 |  |
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
-| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
@@ -70,7 +69,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
-| CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **new, open** (read; size 2; decision D1806) | 2026-12-01 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -152,6 +150,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
+| UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -170,17 +169,6 @@ An administrator is trusted, but with SEC-12 that is anyone, and even without it
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
 
 ## Performance
-
-### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
-`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
-does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
-`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
-keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
-**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
-loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
-and on a network volume.
-**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
 ### PERF-06 · Threshold packing blocks the event loop · P3 · verified open (narrowed 2026-11-22)
 **Narrowed 2026-11-22 (E2.1 closed).** Rewriting the whole zip is accepted up to about 50 MB (D1269); above that,
@@ -536,6 +524,15 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
+**Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled
+when this page cannot sign in to the server and when the font comes with Windows or Office (D1806); only the radio
+button greys, while its label ("Add to Studio server") and its description ("Every document on Studio server can use
+it. Needs the server administrator's sign-in.") keep their full colour. The reason under it is given in words, so
+nothing is hidden, but the choice looks available. **Acceptance:** a disabled choice's label and description are drawn
+in the muted text colour (contrast still at least 4.5:1, BITV 9.1.4.3), in Add font… and every dialog using the same
+`.choice` pattern.
 
 ### UX-114 · "even if you close this window" is true of the dialog only · P3 · size 3 · open
 **Read** (2026-12-02): the Export dialog says, while a file is made (D1824), "The file is being made. It will be saved
@@ -1194,15 +1191,6 @@ states no East Asian or complex-script language Claudia did not set, and no proo
 drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`odt.py`, around line 1330); either way
 a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
 English, the style's size changed and the file exported, still say the style is English.
-
-### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · open
-**Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the
-licence allows (D1048, D1056); but the same dialog's *Add to <server>* (D1057), *Add to server…* on a Kept row (D1058)
-and Server settings ▸ Fonts ▸ Add fonts… copy it into the server's fonts as a *This server* font collection, and the
-server then makes WOFF2 copies of it for browsers. Microsoft's font FAQ forbids copying its fonts to a server and
-converting them. Nothing in `claudia_fonts` or `admin_fonts` recognises a Microsoft font. **Decision:** D1806.
-**Acceptance:** with an administrator signed in, adding Calibri (and Arial) from a file to the server is refused in
-words in all three ways, and nothing is added; keeping it only in the document still works.
 
 ### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
 **Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII

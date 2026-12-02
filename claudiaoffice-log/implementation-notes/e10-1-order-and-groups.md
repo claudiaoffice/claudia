@@ -553,14 +553,14 @@ Two reviews, one against the coding standards and one against the specs, at `c77
 three bugs and everything of the standards' review after step 8.
 
 **Fixed.**
-- UX-115 (a screen reader read a slide's objects back to front), CODE-152 (undoing a move in the stack after a
-  colleague's change), CODE-153 (`move_objects` did not refit groups); UX-116, found on the way (a paste of copied
+- UX-116 (a screen reader read a slide's objects back to front), CODE-152 (undoing a move in the stack after a
+  colleague's change), CODE-153 (`move_objects` did not refit groups); UX-117, found on the way (a paste of copied
   objects needed the clipboard's permission). Each with a test that failed first; see `bugtracker-fixed.md`.
 - The cycle between `objects.py` and `object_commands.py` (coding standards §3): the parts of the object layer are in
   `object_parts.py`, which both are built on; `objects.py` went from 1944 to about 1600 lines.
 - No flag arguments: `member_command` and `member_resize_command`; `_move_command` and `_resize_command`; the menus
   take the entries an app arranges with (`ARRANGING`) instead of `arrange: bool`.
-- Named tuples for the bare `(id, anchor, …)` tuples: `FrameChange`, `MemberPlace`.
+- Named tuples for the bare `(id, anchor, …)` tuples: `Refit`, `MemberPlace`.
 - What existed twice exists once: the forget sequence of the model, the refit entries, the turn maths (core and
   `groups.ts`), the no-step answer of the server, `ARRANGE_TO`, the kind labels (`thingKindLabel`), the one-object words
   (`oneObjectOnly`), Arrange (always `restack_objects`), the name of a forming group (the server's `free_name`),

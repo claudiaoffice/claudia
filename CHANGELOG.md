@@ -18,7 +18,7 @@ While the major version is 0, a minor version may break the API; every break is 
   are both built on, so that the two no longer import each other. What `claudia_core` exports is the same; an import
   from `claudia_core.objects` of one of these moves to `claudia_core.object_parts`.
 - **Breaking** — `ObjectModel.member_command(object_id, x, y)` moves a member; `member_resize_command(object_id, x, y,
-  w, h)` resizes one (it was `member_command` with `w` and `h`). A command's `refit` holds `FrameChange`s and
+  w, h)` resizes one (it was `member_command` with `w` and `h`). A command's `refit` holds `Refit`s and
   `UngroupObject.members` `MemberPlace`s: named tuples, the same plain data as before.
 - **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
   objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
@@ -77,6 +77,8 @@ While the major version is 0, a minor version may break the API; every break is 
 - `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
   command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
   log holds one cannot be opened and its file is left as it is.
+- `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
+  object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).
 - `Command.sender` and `CommandRegistry.for_persons()` (SEC-25, D2007): a command kind says who may send it,
   `"person"` (the default) or `"server"` (made only through the server's own methods: `Import`, `Setup`,

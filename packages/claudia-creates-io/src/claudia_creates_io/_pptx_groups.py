@@ -53,21 +53,23 @@ def is_group(shape) -> bool:  # noqa: ANN001 (python-pptx's own shape classes ar
     return shape.shape_type == MSO_SHAPE_TYPE.GROUP
 
 
-def placed(shape, plane: Plane, modeled: Callable[[object], bool]) -> Placed | None:  # noqa: ANN001
+def placed(  # noqa: ANN001
+    shape, plane: Plane, modeled: Callable[[object], bool], turn_of: Callable[[object], int]
+) -> Placed | None:
     """``shape`` as the model will hold it, placed in ``plane``; ``None`` for what it does not hold (``modeled`` says
-    which shapes that are no group it does). A group is held when it holds two or more shapes and all of them are held:
-    otherwise it stays whole in the file."""
+    which shapes that are no group it does, ``turn_of`` how one is turned). A group is held when it holds two or more
+    shapes and all of them are held: otherwise it stays whole in the file."""
     if not is_group(shape):
         if not modeled(shape) or None in (shape.left, shape.top, shape.width, shape.height):
             return None
-        return Placed(shape, plane.frame(shape.left, shape.top, shape.width, shape.height), round(shape.rotation) % 360)
+        return Placed(shape, plane.frame(shape.left, shape.top, shape.width, shape.height), turn_of(shape))
     xfrm = shape._element.find(f"{_p('grpSpPr')}/{_a('xfrm')}")  # noqa: SLF001 (python-pptx reads no child space)
     numbers = _group_frame(xfrm)
     if numbers is None:
         return None
     off_x, off_y, cx, cy, ch_x, ch_y, ch_cx, ch_cy, turn = numbers
     inner = Plane(ch_x, ch_y, plane.scale_x * cx / ch_cx, plane.scale_y * cy / ch_cy)
-    members = [placed(member, inner, modeled) for member in shape.shapes]
+    members = [placed(member, inner, modeled, turn_of) for member in shape.shapes]
     if any(member is None for member in members):
         return None
     return fitted(shape, plane.frame(off_x, off_y, cx, cy), turn, [m for m in members if m is not None])

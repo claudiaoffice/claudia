@@ -9213,6 +9213,10 @@ msgstr "[à fîlé bécômés à néw dôcûmént: héllô nééds créàté~~~~
 msgid "a file is no longer held; choose it again"
 msgstr "[à fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "a floating table is printed in the flow, below its paragraph"
+msgstr "[à flôàtîng tàblé îs prîntéd în thé flôw, bélôw îts pàràgràph~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
@@ -9324,6 +9328,10 @@ msgstr "[à pàstéd ôbjéct îs àn ôbjéct ànd thé mémbérs ît hôlds~~~
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "a pasted object is an object as the document sends it"
 msgstr "[à pàstéd ôbjéct îs àn ôbjéct às thé dôcûmént sénds ît~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "a picture inside it cannot be read"
+msgstr "[à pîctûré însîdé ît cànnôt bé réàd~~~~~~~~~~~~~~]"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
@@ -9765,6 +9773,14 @@ msgstr "[chàrt typé~~~~]"
 msgid "charts"
 msgstr "[chàrts~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "charts cannot be printed from a presentation yet"
+msgstr "[chàrts cànnôt bé prîntéd frôm à préséntàtîôn yét~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "charts cannot be printed from a text yet"
+msgstr "[chàrts cànnôt bé prîntéd frôm à téxt yét~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/SidePanel.vue
 msgid "chat message"
 msgstr "[chàt méssàgé~~~~~]"
@@ -9989,6 +10005,10 @@ msgstr "[édîtîng céll~~~~~]"
 msgid "editors and owners"
 msgstr "[édîtôrs ànd ôwnérs~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "embedded HTML (foreignObject) is left out"
+msgstr "[émbéddéd HTML (fôréîgnÔbjéct) îs léft ôût~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/FooterBar.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/lib/grid-a11y.ts
 msgid "empty"
 msgstr "[émpty~~]"
@@ -10072,6 +10092,10 @@ msgstr "[fîlés mûst bé à lîst ôf tôkéns frôm /àpî/àdmîn/fônts/fî
 #: web/app/lib/export-losses.ts
 msgid "fills"
 msgstr "[fîlls~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "filters (blurs, shadows) are left out"
+msgstr "[fîltérs (blûrs, shàdôws) àré léft ôût~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotPanel.vue
 msgid "find a field"
@@ -10285,9 +10309,41 @@ msgstr "[învàlîd cômmànd: {réàsôn!r}~~~~~~~~~~~]"
 msgid "is working"
 msgstr "[îs wôrkîng~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "it is nested too deeply to draw completely"
+msgstr "[ît îs néstéd tôô dééply tô dràw cômplétély~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/style-deletion.ts
 msgid "italic"
 msgstr "[îtàlîc~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its SVG picture cannot be read"
+msgstr "[îts SVG pîctûré cànnôt bé réàd~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its container has not been drawn yet"
+msgstr "[îts côntàînér hàs nôt béén dràwn yét~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its outline cannot be read"
+msgstr "[îts ôûtlîné cànnôt bé réàd~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its outline is missing"
+msgstr "[îts ôûtlîné îs mîssîng~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its picture is missing"
+msgstr "[îts pîctûré îs mîssîng~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its table is missing"
+msgstr "[îts tàblé îs mîssîng~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "its text is left out: no font to draw it with"
+msgstr "[îts téxt îs léft ôût: nô fônt tô dràw ît wîth~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/Workspace.vue
 msgid "jump to the edge of a block of data"
@@ -10408,6 +10464,14 @@ msgstr "[lôôks thé vàlûé ûp în thé fîrst rôw ôf thé tàblé.~~~~~~~
 #: web/app/components/RandomDialog.vue
 msgid "low"
 msgstr "[lôw~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "markers (arrowheads) are left out"
+msgstr "[màrkérs (àrrôwhéàds) àré léft ôût~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "masks are left out"
+msgstr "[màsks àré léft ôût~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "max_documents must be a whole number of at least 1"
@@ -10873,6 +10937,10 @@ msgstr "[ôthér wîdths~~~~~]"
 msgid "outcome_table: combine must be \"all\" or \"pair\""
 msgstr "[ôûtcômé_tàblé: cômbîné mûst bé \"àll\" ôr \"pàîr\"~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "outlined text is drawn filled"
+msgstr "[ôûtlînéd téxt îs dràwn fîlléd~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "overview"
 msgstr "[ôvérvîéw~~~]"
@@ -10917,6 +10985,10 @@ msgstr "[pàràms mûst bé àn ôbjéct~~~~~~~~~~]"
 msgid "part of a result"
 msgstr "[pàrt ôf à résûlt~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "pattern fills are left out"
+msgstr "[pàttérn fîlls àré léft ôût~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "patterns"
 msgstr "[pàttérns~~~]"
@@ -10948,6 +11020,10 @@ msgstr "[pîctûré~~~]"
 #: web/app/lib/export-losses.ts
 msgid "pictures"
 msgstr "[pîctûrés~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "pictures linked from outside the file are left out"
+msgstr "[pîctûrés lînkéd frôm ôûtsîdé thé fîlé àré léft ôût~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/pivots.ts
 msgid "pivot table column header"
@@ -11060,6 +11136,10 @@ msgstr "[rémàrk~~]"
 #: web/app/components/AdminAi.vue web/app/lib/ai-provider.ts
 msgid "remote"
 msgstr "[rémôté~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "repeating gradients are drawn as plain ones"
+msgstr "[répéàtîng gràdîénts àré dràwn às plàîn ônés~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "report_output: kind must be print or pdf"
@@ -11241,6 +11321,14 @@ msgstr "[slîdés~~]"
 msgid "slides and objects"
 msgstr "[slîdés ànd ôbjécts~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "some of its style rules are not understood"
+msgstr "[sômé ôf îts stylé rûlés àré nôt ûndérstôôd~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "some text spacing is simplified"
+msgstr "[sômé téxt spàcîng îs sîmplîfîéd~~~~~~~~~~~~]"
+
 #: web/app/components/TextEditor.vue
 msgid "someone"
 msgstr "[sôméôné~~~]"
@@ -11316,6 +11404,10 @@ msgstr "[tàrgéts îs à lîst ôf 1 tô {limit} tàrgéts~~~~~~~~~~~~~~~~]"
 #: web/app/components/SearchPanel.vue web/app/lib/export-losses.ts
 msgid "text"
 msgstr "[téxt~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "text along a path is left out"
+msgstr "[téxt àlông à pàth îs léft ôût~~~~~~~~~~~~]"
 
 #: web/app/components/InsertBar.vue web/app/lib/noun-phrases.ts
 msgid "text box"
@@ -11424,6 +11516,10 @@ msgstr "[thé célls ôf à nàmé mûst bé însîdé thé shéét~~~~~~~~~~~~~
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the cells that the text names (``\"B\"&A1``, ``\"Sheet2!A1:A5\"``). Its dependencies are found while it runs."
 msgstr "[thé célls thàt thé téxt nàmés (``\"B\"&À1``, ``\"Shéét2!À1:À5\"``). Îts dépéndéncîés àré fôûnd whîlé ît rûns.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the chart has no picture to print"
+msgstr "[thé chàrt hàs nô pîctûré tô prînt~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the column number."
@@ -11561,6 +11657,10 @@ msgstr "[thé nûmbér ôf thé shéét (côûntîng frôm 1) thé référéncé
 msgid "the object must stay on the slide ({slide_width} by {slide_height} units)"
 msgstr "[thé ôbjéct mûst stày ôn thé slîdé ({slide_width} by {slide_height} ûnîts)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "the page references did not settle in three passes; some may be one page off"
+msgstr "[thé pàgé référéncés dîd nôt séttlé în thréé pàssés; sômé mày bé ôné pàgé ôff~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "the parts of this document the ai looks at to answer her"
 msgstr "[thé pàrts ôf thîs dôcûmént thé àî lôôks àt tô ànswér hér~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11592,6 +11692,10 @@ msgstr "[thé pôsîtîôn (frôm 1) ôf thé vàlûé în à rôw ôr côlûmn.
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the position (from 1) of the value. Match mode 0 is exact, -1 the exact value or else the next smaller, 1 or else the next larger, 2 exact with wildcards. Search mode 1 looks from the first, -1 from the last. Not found is #N/A."
 msgstr "[thé pôsîtîôn (frôm 1) ôf thé vàlûé. Màtch môdé 0 îs éxàct, -1 thé éxàct vàlûé ôr élsé thé néxt smàllér, 1 ôr élsé thé néxt làrgér, 2 éxàct wîth wîldcàrds. Séàrch môdé 1 lôôks frôm thé fîrst, -1 frôm thé làst. Nôt fôûnd îs #N/À.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the presentation has no language set"
+msgstr "[thé préséntàtîôn hàs nô làngûàgé sét~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the provider must be one of: {providers}"
@@ -11713,9 +11817,17 @@ msgstr "[thé téxt~~~]"
 msgid "the text changed since this was proposed; look at it again"
 msgstr "[thé téxt chàngéd sîncé thîs wàs prôpôséd; lôôk àt ît àgàîn~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/print/note-reasons.ts
+msgid "the text has no language set"
+msgstr "[thé téxt hàs nô làngûàgé sét~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the text if the value is text, otherwise empty text."
 msgstr "[thé téxt îf thé vàlûé îs téxt, ôthérwîsé émpty téxt.~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "the text round the objects did not settle in six passes; a line may be a page off"
+msgstr "[thé téxt rôûnd thé ôbjécts dîd nôt séttlé în sîx pàssés; à lîné mày bé à pàgé ôff~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/search.ts
 msgid "the text “{text}”"
@@ -11744,6 +11856,10 @@ msgstr "[thé whôlé tàblé, héàdér înclûdéd~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/composes_words.py
 msgid "the words {find!r} are not in paragraph {paragraph}; read it again and quote it exactly"
 msgstr "[thé wôrds {fînd!r} àré nôt în pàràgràph {paragraph}; réàd ît àgàîn ànd qûôté ît éxàctly~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "there are no hyphenation patterns for {language}"
+msgstr "[théré àré nô hyphénàtîôn pàttérns fôr {language}~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/composes_contents.py
 msgid "there is a table of contents here already"
@@ -11816,6 +11932,10 @@ msgstr "[théré îs nôbôdy càlléd {name} în thîs dôcûmént~~~~~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/thing_names.py
 msgid "there is nothing called {id!r} in this document"
 msgstr "[théré îs nôthîng càlléd {îd!r} în thîs dôcûmént~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "there is nothing to print"
+msgstr "[théré îs nôthîng tô prînt~~~~~~~~~~]"
 
 #: web/app/lib/cell-styles.ts
 msgid "these cells’ own style"
@@ -12500,6 +12620,10 @@ msgstr "[{doc} càn bé réàd ànd édîtéd às ûsûàl whîlé thîs rûns. 
 #: web/app/components/RedactionDialog.vue
 msgid "{doc} on {host}"
 msgstr "[{doc} ôn {host}~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_fonts/methods.py web/app/lib/fonts-in-document.ts
+msgid "{family} comes with Windows or Office; its licence lets it travel inside a document, not onto a server."
+msgstr "[{family} cômés wîth Wîndôws ôr Ôffîcé; îts lîcéncé léts ît tràvél însîdé à dôcûmént, nôt ôntô à sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotMembersDialog.vue
 msgid "{field} has more different members than can be listed here, so the filter keeps them all."
@@ -13432,6 +13556,18 @@ msgstr "[“{name}” séts {what} îtsélf, ànd thàt stàys. Évérythîng é
 #: web/app/components/PrintPreview.vue
 msgid "“{requested}” is not on this server; the preview and the PDF use {used} for it."
 msgstr "[“{requested}” îs nôt ôn thîs sérvér; thé prévîéw ànd thé PDF ûsé {used} fôr ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” has nothing to print"
+msgstr "[“{sheet}” hàs nôthîng tô prînt~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” makes more than {pages} pages; the rest is not printed"
+msgstr "[“{sheet}” màkés môré thàn {pages} pàgés; thé rést îs nôt prîntéd~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/print/note-reasons.ts
+msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
+msgstr "[“{sheet}” wôûld nééd léss thàn 10 % tô fît thé pàgé, sô ît îs prîntéd àt 10 % ànd cût întô pàgés~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

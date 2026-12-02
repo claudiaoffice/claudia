@@ -1157,6 +1157,62 @@
       }
     },
     {
+      "id": "odt-boxes-turned",
+      "format": "odt",
+      "feature": "boxes-turned",
+      "source": "odt/boxes/source.odt",
+      "spec": "odt/boxes-turned/spec.py",
+      "summary": "The text box and the turned rectangle LibreOffice wrote, placed from their paragraph, turned in claudia (30\u00b0, and back to 0\u00b0): each turns about the centre it has in the file and keeps its style (CODE-120).",
+      "backlog": "E10.32",
+      "tags": [
+        "tier1",
+        "boxes",
+        "turning"
+      ],
+      "enabled": true,
+      "last_run": {
+        "at": "2026-11-30T14:14:02Z",
+        "commit": "11a6570",
+        "status": "pass",
+        "stages": {
+          "import": "n/a",
+          "round_trip": "pass",
+          "preserve": "pass",
+          "visual": "not_run"
+        },
+        "duration_s": 0.039,
+        "detail": null
+      }
+    },
+    {
+      "id": "docx-boxes-turned",
+      "format": "docx",
+      "feature": "boxes-turned",
+      "source": "docx/boxes/source.docx",
+      "spec": "docx/boxes-turned/spec.py",
+      "summary": "The text box and the turned rectangle LibreOffice wrote turned in claudia (30\u00b0, 20\u00b0 to 25\u00b0): turned in the file at the same place, with the box Word wraps the words round (CODE-121).",
+      "backlog": "E10.32",
+      "tags": [
+        "tier1",
+        "boxes",
+        "turning"
+      ],
+      "enabled": true,
+      "last_run": {
+        "at": "2026-11-30T14:14:02Z",
+        "commit": "11a6570",
+        "status": "pass",
+        "stages": {
+          "import": "n/a",
+          "round_trip": "pass",
+          "preserve": "pass",
+          "visual": "not_run"
+        },
+        "duration_s": 0.104,
+        "detail": null
+      }
+    },
+    {
       "id": "xlsx-stand-in-fonts",
       "format": "xlsx",
       "feature": "stand-in-fonts",

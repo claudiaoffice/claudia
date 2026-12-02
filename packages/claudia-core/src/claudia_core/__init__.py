@@ -228,11 +228,11 @@ from .object_parts import (
     OBJECT_KINDS,
     Anchor,
     ChartDefinition,
-    FrameChange,
     MemberPlace,
     ObjectBody,
     ObjectsChanged,
     ObjectSet,
+    Refit,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
@@ -363,7 +363,7 @@ from .tables import (
     parse_entry_id,
     parse_number,
 )
-from .turning import SINE_MILLIONTHS, nudge_into, turned_extent
+from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
 from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
 
@@ -553,8 +553,8 @@ __all__ = [
     "MAX_CONTAINER_SOURCE",
     "MAX_SELECTION",
     "ARRANGE_TO",
-    "FrameChange",
     "MemberPlace",
+    "Refit",
     "MAX_THING_NAME",
     "MemoryStore",
     "MIN_OBJECT_SIZE",
@@ -567,6 +567,8 @@ __all__ = [
     "assign_changes_look",
     "held_look",
     "nudge_into",
+    "frame_changed",
+    "FrameChange",
     "object_texts",
     "replace_spans",
     "normalize_language",

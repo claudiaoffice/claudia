@@ -44,6 +44,8 @@ class FileObject:
     image: ImageAsset | None = None
     #: For a text box or a shape: the look the file gives it.
     look: BoxLook | None = None
+    #: The degrees the file turns it by and the model does not (a chart, D1723).
+    turn: int = 0
 
 
 def within_limit(found: Iterable[FileObject]) -> list[FileObject]:
@@ -128,6 +130,11 @@ def lost_looks(held: Iterable[FileObject], tabs: FileTabs) -> int:
     """How many boxes of ``held`` look otherwise in the file than their style says (``look``)."""
     model = WorkbookModel()
     return sum(styled(model, one.body, one.look, tabs.mark)[1] for one in held if one.look is not None)
+
+
+def lost_turns(held: Iterable[FileObject]) -> int:
+    """How many drawings of ``held`` the file turns and the model holds upright (``turn``): a turned chart (D1723)."""
+    return sum(1 for one in held if one.turn)
 
 
 def hold(model: WorkbookModel, sheets: Sequence[Sheet], held: Sequence[FileObject], tabs: FileTabs) -> None:

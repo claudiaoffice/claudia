@@ -7,7 +7,8 @@ reconcile   owns/reconcile -- restore whatever a format library's save() was not
 properties  stamp_core_properties/stamp_package -- who made a fresh file and when (D466)
 custom      custom_properties/set_custom_properties -- the custom properties of a file (D1478)
 drawingml   turn_of/cropped/shown_part/is_decorative/look_in, solid/outline -- what a DrawingML drawing says of itself
-and how a shape is filled and outlined (D1478, D1479)
+and how a shape is filled and outlined (D1478, D1479); turning_angle/flipped, transform_in/set_turn/unflip -- its turn
+and flip, read and written (D1720, D1722, D1725)
 theme       ThemeFonts -- the heading and body fonts of the Office theme docx and pptx share (E3.13)
 fonts       EmbeddedFont, docx_fonts/with_docx_fonts, style_name -- the font files a Word file carries, read and
 written, and the style an embedded file's weight and slant name (E3.13)
@@ -31,13 +32,18 @@ from .drawingml import (
     UNKNOWN,
     add_svg,
     cropped,
+    flipped,
     is_decorative,
     look_in,
     mark_decorative,
     outline,
+    set_turn,
     shown_part,
     solid,
+    transform_in,
     turn_of,
+    turning_angle,
+    unflip,
 )
 from .fonts import MAX_EMBEDDED_FONTS, EmbeddedFont, docx_fonts, style_name, with_docx_fonts
 from .limits import DEFAULT_LIMITS, PackageLimits, PackageRefused, check_package
@@ -73,6 +79,7 @@ __all__ = [
     "cropped",
     "custom_properties",
     "docx_fonts",
+    "flipped",
     "is_decorative",
     "look_in",
     "mark_decorative",
@@ -82,12 +89,16 @@ __all__ = [
     "read_parts",
     "reconcile",
     "set_custom_properties",
+    "set_turn",
     "shown_part",
     "solid",
     "stamp_core_properties",
     "stamp_package",
     "style_name",
+    "transform_in",
     "turn_of",
+    "turning_angle",
+    "unflip",
     "utc_second",
     "with_docx_fonts",
     "write_parts",

@@ -76,11 +76,11 @@ from .object_parts import (
     OBJECT_KINDS,
     Anchor,
     ChartDefinition,
-    FrameChange,
     MemberPlace,
     ObjectBody,
     ObjectsChanged,
     ObjectSet,
+    Refit,
     VisualObject,
     blank_body,
     object_styles,
@@ -1157,10 +1157,10 @@ class ObjectModel[A: Anchor]:
             holders.add(group.holder)
         return frames
 
-    def _changes(self, frames: Mapping[str, Frame], but: str) -> tuple[FrameChange, ...]:
+    def _changes(self, frames: Mapping[str, Frame], but: str) -> tuple[Refit, ...]:
         """``frames`` (each in its object's holder's plane) as the frames a command gives besides ``but``'s own."""
         return tuple(
-            FrameChange(other, self._anchor_at(other, frame), frame.w, frame.h)
+            Refit(other, self._anchor_at(other, frame), frame.w, frame.h)
             for other, frame in frames.items()
             if other != but
         )
@@ -1345,8 +1345,8 @@ class ObjectModel[A: Anchor]:
         return body.w, body.h
 
     def change_group(
-        self, object_id: str, anchor: dict, rotation: int, at: int, refit: Sequence[FrameChange]
-    ) -> tuple[dict, int, int, tuple[FrameChange, ...]]:
+        self, object_id: str, anchor: dict, rotation: int, at: int, refit: Sequence[Refit]
+    ) -> tuple[dict, int, int, tuple[Refit, ...]]:
         """Put an object, with whatever it holds, into another holder: ``anchor`` there, turned ``rotation``, at place
         ``at`` of that holder's stack, and give the groups around the frames ``refit``. Returns its anchor, angle and
         place as they were and the frames ``refit`` replaced, for the inverse. All or nothing."""
@@ -1384,12 +1384,12 @@ class ObjectModel[A: Anchor]:
         self.paragraph_order += 1
         return (*was, old)
 
-    def reframe(self, frames: Sequence[FrameChange], turn: tuple[str, int] | None = None) -> tuple[FrameChange, ...]:
+    def reframe(self, frames: Sequence[Refit], turn: tuple[str, int] | None = None) -> tuple[Refit, ...]:
         """Give these objects new frames all at once (id, anchor, width, height), each in its own holder, and ``turn``
         one of them to an angle, and check them together; returns the frames they had, for the inverse. All or
         nothing."""
         old = tuple(
-            FrameChange(
+            Refit(
                 object_id,
                 self.objects[object_id].anchor.to_data(),
                 self.objects[object_id].body.w,

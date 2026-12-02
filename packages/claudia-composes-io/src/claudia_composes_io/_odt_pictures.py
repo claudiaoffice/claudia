@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import count
 
 from claudia_office_io import LossLog
@@ -49,6 +49,7 @@ from ._wrap import (
     odf_name,
     odf_offset_of,
     odf_place,
+    odf_reframe,
     odf_wrap_of,
 )
 
@@ -221,10 +222,9 @@ class PictureWriter:
 
 
 # ------------------------------------------------------------------------------------------------------ changing
-def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None:
-    """Give the frame of ``picture`` (a copy) the description, the size and the turn of ``after``; what did not change
-    from ``before`` stays as the file has it."""
-    frame = picture.frame
+def restyle(frame: etree._Element, before: ObjectBody, after: ObjectBody) -> None:
+    """Give ``frame`` (a copy of a picture's) the description of ``after``; what did not change from ``before`` stays as
+    the file has it (its frame: :func:`~._wrap.odf_reframe`)."""
     if (before.description, before.decorative) != (after.description, after.decorative):
         found = description_element(frame)
         wanted = "" if after.decorative else after.description
@@ -234,12 +234,6 @@ def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None
             found.text = xml_safe(wanted)
         elif found is not None:
             frame.remove(found)
-    if (before.w, before.h) != (after.w, after.h) or before.rotation != after.rotation:
-        x, y = frame.get(_q("svg", "x")), frame.get(_q("svg", "y"))
-        odf_place(frame, after.w, after.h, after.rotation, dx=picture.dx, dy=picture.dy)
-        if after.rotation % 360 == 0 and x is not None and y is not None:  # (a place the file has stays as it is)
-            frame.set(_q("svg", "x"), x)
-            frame.set(_q("svg", "y"), y)
 
 
 def _look(body: ObjectBody) -> tuple[str, bool, int, int, int]:
@@ -311,15 +305,9 @@ class PicturePlan:
             if picture is not None:
                 frame = copy.deepcopy(picture.frame)
                 frame.tail = None
-                restyle(replace(picture, frame=frame), self.baseline.get_object(obj.id).body, obj.body)
-                before = self.baseline.get_object(obj.id).anchor
-                wrapped = (obj.anchor.wrap, obj.anchor.gap) != (before.wrap, before.gap)
-                moved = (obj.anchor.dx, obj.anchor.dy) != (before.dx, before.dy)
-                if wrapped or moved:
-                    self.wraps.give(frame, obj.anchor, wrap=wrapped, position=moved)
-                if moved:
-                    body = obj.body
-                    odf_place(frame, body.w, body.h, body.rotation, dx=obj.anchor.dx, dy=obj.anchor.dy)
+                before = self.baseline.get_object(obj.id)
+                restyle(frame, before.body, obj.body)
+                odf_reframe(frame, before, obj, self.wraps)
             else:
                 frame = self.writer.frame(obj, asset)
                 self.written += 1

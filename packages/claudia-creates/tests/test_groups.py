@@ -111,7 +111,7 @@ def test_groups_go_eight_deep_at_most(doc):
     for level in range(2, 9):
         put(doc, text_box(f"x{level}", x=100 * level, y=300, w=60, h=60))
         group(doc, f"g{level - 1}", f"x{level}", group_id=f"g{level}", name=f"Group {level}")
-    with pytest.raises(Refusal, match="eight deep"):
+    with pytest.raises(Refusal, match="8 deep"):
         group(doc, "g8", "c", group_id="g9", name="Group 9")
 
 

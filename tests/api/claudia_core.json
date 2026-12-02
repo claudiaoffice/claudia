@@ -160,7 +160,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[FrameChange, ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ChangeGroup'",
@@ -940,11 +940,13 @@
  },
  "FrameChange": {
   "class": [
-   "tuple"
+   "object"
   ],
-  "init": "(id: str, anchor: dict, w: int, h: int)",
+  "init": "(moved: 'bool', resized: 'bool', turned: 'bool') -> None",
   "methods": {},
-  "properties": []
+  "properties": [
+   "any"
+  ]
  },
  "FunctionInfo": {
   "class": [
@@ -1453,7 +1455,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[FrameChange, ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
@@ -1514,7 +1516,7 @@
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "blank_objects": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "carry_object": "(self, obj: 'VisualObject[A]') -> 'None'",
-   "change_group": "(self, object_id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'Sequence[FrameChange]') -> 'tuple[dict, int, int, tuple[FrameChange, ...]]'",
+   "change_group": "(self, object_id: 'str', anchor: 'dict', rotation: 'int', at: 'int', refit: 'Sequence[Refit]') -> 'tuple[dict, int, int, tuple[Refit, ...]]'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartDefinition'",
    "check_anchor": "(self, anchor: 'A', body: 'ObjectBody') -> 'None'",
    "check_entry_edit": "(self, paragraph_id: 'str') -> 'None'",
@@ -1577,7 +1579,7 @@
    "put_object_generated": "(self, object_id: 'str', generated: 'Generated | None') -> 'ObjectsChanged'",
    "put_object_item": "(self, object_id: 'str', item: 'ListItem | None') -> 'ObjectsChanged'",
    "read_anchor": "(self, data: 'dict') -> 'Any'",
-   "reframe": "(self, frames: 'Sequence[FrameChange]', turn: 'tuple[str, int] | None' = None) -> 'tuple[FrameChange, ...]'",
+   "reframe": "(self, frames: 'Sequence[Refit]', turn: 'tuple[str, int] | None' = None) -> 'tuple[Refit, ...]'",
    "rehang_object": "(self, obj: 'VisualObject[A]', at: 'int | None' = None) -> 'int'",
    "remove_command": "(self, object_id: 'str') -> 'Command'",
    "remove_object_text": "(self, object_id: 'str', start: 'int', end: 'int') -> 'tuple[str, list[Run], tuple[Field, ...], ObjectsChanged]'",
@@ -1937,6 +1939,14 @@
   },
   "properties": []
  },
+ "Refit": {
+  "class": [
+   "tuple"
+  ],
+  "init": "(id: str, anchor: dict, w: int, h: int)",
+  "methods": {},
+  "properties": []
+ },
  "Refusal": {
   "class": [
    "ValueError"
@@ -2117,7 +2127,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[FrameChange, ...]' = ()) -> None",
+  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
@@ -2207,7 +2217,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[FrameChange, ...]' = ()) -> None",
+  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",
@@ -3286,6 +3296,9 @@
  },
  "format_number": {
   "function": "(value: 'Decimal', language: 'str | None' = None) -> 'str'"
+ },
+ "frame_changed": {
+  "function": "(before: 'VisualObject', after: 'VisualObject') -> 'FrameChange'"
  },
  "free_name": {
   "function": "(label: 'str', taken: 'Iterable[str]') -> 'str'"
