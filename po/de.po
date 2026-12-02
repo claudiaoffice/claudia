@@ -101,6 +101,14 @@ msgstr "1 Sammlung"
 msgid "1 column"
 msgstr "1 Spalte"
 
+#: web/app/lib/admin-fonts.ts
+msgid "1 document open now asks for {families}: it will show a stand-in instead and offer Get again."
+msgstr "1 gerade geöffnetes Dokument verlangt {families}: Es zeigt stattdessen einen Ersatz und bietet wieder „Holen“ an."
+
+#: web/app/lib/admin-fonts.ts
+msgid "1 document open now asks for {families}: it will show a stand-in instead."
+msgstr "1 gerade geöffnetes Dokument verlangt {families}: Es zeigt stattdessen einen Ersatz."
+
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
 msgid "1 family"
 msgstr "1 Familie"
@@ -124,6 +132,10 @@ msgstr "1 Datei wird nicht genutzt."
 #: web/app/lib/admin-fonts.ts
 msgid "1 font"
 msgstr "1 Schrift"
+
+#: web/app/lib/admin-fonts.ts
+msgid "1 font file ({size})"
+msgstr "1 Schriftdatei ({size})"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "1 for a number (and an empty cell), 2 for text, 4 for TRUE/FALSE, 16 for an error, 64 for several values."
@@ -1233,7 +1245,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/ShareDialog.vue web/app/components/SheetChartInsertDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1293,6 +1305,10 @@ msgstr "Zentriert"
 msgid "Chain"
 msgstr "Kette"
 
+#: web/app/components/AdminFonts.vue
+msgid "Change"
+msgstr "Ändern"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Change how the object you have selected looks"
 msgstr "Das Aussehen des ausgewählten Objekts ändern"
@@ -1308,6 +1324,14 @@ msgstr "Ändern"
 #: web/app/components/DetailsFields.vue
 msgid "Change it as you like."
 msgstr "Ändern Sie es nach Belieben."
+
+#: web/app/components/AdminFonts.vue
+msgid "Change limit"
+msgstr "Grenze ändern"
+
+#: web/app/components/AdminFonts.vue
+msgid "Change limit…"
+msgstr "Grenze ändern …"
 
 #: web/app/components/AdminAccessDocuments.vue web/app/components/ChangePasswordDialog.vue
 msgid "Change password"
@@ -1905,6 +1929,10 @@ msgstr "{id} vom Server löschen"
 msgid "Delete {id} from the server…"
 msgstr "{id} vom Server löschen…"
 
+#: web/app/lib/admin-fonts.ts
+msgid "Deleted from the server's disk: {files} and their copies for browsers."
+msgstr "Von der Festplatte des Servers gelöscht: {files} und ihre Kopien für Browser."
+
 #: web/app/components/SidePanel.vue
 msgid "Deleted. Show the last moment it was there."
 msgstr "Gelöscht. Den letzten Moment zeigen, in dem es da war."
@@ -2501,6 +2529,14 @@ msgstr "Schriften"
 msgid "Fonts added. Documents laid out from now on use them, and so do LaTeX formulas."
 msgstr "Schriften hinzugefügt. Dokumente, die ab jetzt gesetzt werden, nutzen sie, und LaTeX-Formeln ebenso."
 
+#: web/app/components/AdminFonts.vue
+msgid "Fonts got from font sources may take at most this many megabytes (at least 100):"
+msgstr "So viele Megabyte dürfen Schriften aus Schriftquellen höchstens belegen (mindestens 100):"
+
+#: web/app/lib/admin-fonts.ts
+msgid "Fonts got from font sources: {used} of {limit}"
+msgstr "Schriften aus Schriftquellen: {used} von {limit}"
+
 #: web/app/components/FontsDialog.vue
 msgid "Fonts in this document"
 msgstr "Schriften in diesem Dokument"
@@ -2581,6 +2617,10 @@ msgstr "Aus Dateien"
 msgid "From now on {user} cannot read what is written to the history or the chat. {user} keeps what has already been seen and any copy that was saved. The document’s keys are renewed; for this document that takes about a second."
 msgstr "Ab jetzt kann {user} nicht mehr lesen, was in den Verlauf oder den Chat geschrieben wird. {user} behält, was bereits gesehen wurde, und jede gespeicherte Kopie. Die Schlüssel des Dokuments werden erneuert; bei diesem Dokument dauert das etwa eine Sekunde."
 
+#: web/app/components/AdminFonts.vue
+msgid "From the font sources Claudia knows: Google Fonts and the Liberation fonts. Any editor of a document may get a font it asks for."
+msgstr "Aus den Schriftquellen, die Claudia kennt: Google Fonts und die Liberation-Schriften. Wer ein Dokument bearbeiten darf, kann eine Schrift holen, die es verlangt."
+
 #: web/app/components/FirstAdminSetup.vue
 msgid "From the link you opened."
 msgstr "Aus dem Link, den Sie geöffnet haben."
@@ -2613,6 +2653,22 @@ msgstr "Erzeugen…"
 msgid "Get back in"
 msgstr "Wieder anmelden"
 
+#: web/app/components/AdminFonts.vue
+msgid "Get open fonts when a document asks for them"
+msgstr "Offene Schriften holen, wenn ein Dokument sie verlangt"
+
+#: web/app/components/AdminFonts.vue
+msgid "Getting open fonts"
+msgstr "Offene Schriften holen"
+
+#: web/app/components/AdminFonts.vue
+msgid "Getting open fonts is off."
+msgstr "Offene Schriften werden nicht mehr geholt."
+
+#: web/app/components/AdminFonts.vue
+msgid "Getting open fonts is on."
+msgstr "Offene Schriften werden geholt, wenn ein Dokument sie verlangt."
+
 #: web/app/components/ShareDialog.vue
 msgid "Give a colleague a name and a password for {doc}. They open the document with them, like you did. Tell them the password yourself: the server never shows it again."
 msgstr "Geben Sie einer Kollegin oder einem Kollegen einen Namen und ein Passwort für {doc}. Damit wird das Dokument geöffnet, so wie bei Ihnen. Teilen Sie das Passwort selbst mit: Der Server zeigt es nie wieder an."
@@ -2620,6 +2676,10 @@ msgstr "Geben Sie einer Kollegin oder einem Kollegen einen Namen und ein Passwor
 #: web/app/components/SidePanel.vue
 msgid "Give names to {n} things without one"
 msgstr "{n} Dingen ohne Namen einen Namen geben"
+
+#: web/app/components/AdminFonts.vue
+msgid "Give the limit as a number of megabytes, such as 2048."
+msgstr "Geben Sie die Grenze als Zahl von Megabyte an, etwa 2048."
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Give the sheet you are on another name; the formulas that read it follow"
@@ -2700,6 +2760,10 @@ msgstr "Kommt in den Lizenzeintrag der Sammlung, mit Ihrem Namen und dem heutige
 #: web/app/components/RedactionDialog.vue
 msgid "Goes with it, because it needs what you picked"
 msgstr "Wird mit geschwärzt, weil es das Ausgewählte braucht"
+
+#: web/app/lib/admin-fonts.ts
+msgid "Got on request, {date}."
+msgstr "Auf Anfrage geholt, {date}."
 
 #: web/app/lib/palette.ts
 msgid "Green"
@@ -3177,6 +3241,10 @@ msgstr "Ihre Lizenz erlaubt nur Anzeigen und Drucken; weder dieses Dokument noch
 msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
 msgstr "Ihr Hersteller verbietet, sie in Dokumente einzubetten; weder dieses Dokument noch der Server können sie verwenden. {family} bleibt, wie es ist."
 
+#: web/app/lib/admin-fonts.ts
+msgid "Its text is not changed."
+msgstr "Sein Text wird nicht geändert."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Joins texts, numbers and TRUE/FALSE into one text (one value each: CONCAT takes ranges)."
 msgstr "Fügt Texte, Zahlen und TRUE/FALSE zu einem Text zusammen (je ein Wert: CONCATENATE nimmt Bereiche)."
@@ -3380,6 +3448,10 @@ msgstr "Lizenz, in Ihren Worten"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Light up the cells that take part in this cell's computation"
 msgstr "Die Zellen hervorheben, die an der Berechnung dieser Zelle beteiligt sind"
+
+#: web/app/components/AdminFonts.vue
+msgid "Limit changed."
+msgstr "Grenze geändert."
 
 #: web/app/components/SheetChartInsertDialog.vue
 msgid "Line · soon"
@@ -3868,6 +3940,10 @@ msgstr "Keine Aktion enthält diese Wörter."
 #: web/app/components/DocDetails.vue
 msgid "No description yet"
 msgstr "Noch keine Beschreibung"
+
+#: web/app/lib/admin-fonts.ts
+msgid "No document open now asks for its fonts."
+msgstr "Kein gerade geöffnetes Dokument verlangt ihre Schriften."
 
 #: web/app/components/AdminFonts.vue
 msgid "No family matches."
@@ -5165,7 +5241,7 @@ msgstr "Verweis entfernen"
 msgid "Remove Row"
 msgstr "Zeile entfernen"
 
-#: web/app/components/AdminFonts.vue
+#: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "Sammlung entfernen"
 
@@ -5204,6 +5280,10 @@ msgstr "Diese Bedingung entfernen"
 #: web/app/components/SearchPanel.vue
 msgid "Remove this part"
 msgstr "Diesen Teil entfernen"
+
+#: web/app/lib/admin-fonts.ts
+msgid "Remove {name}?"
+msgstr "{name} entfernen?"
 
 #: web/app/components/ShareDialog.vue
 msgid "Remove {user}"
@@ -7717,6 +7797,10 @@ msgstr "Zur „)“ bei Zeichen {position} fehlt die „(“. Es wird nichts ers
 msgid "The “[” at character {position} has no “]”. Nothing is replaced."
 msgstr "Zur „[“ bei Zeichen {position} fehlt die „]“. Es wird nichts ersetzt."
 
+#: web/app/lib/admin-fonts.ts
+msgid "Their text is not changed."
+msgstr "Ihr Text wird nicht geändert."
+
 #: web/app/lib/fits/conditions.ts
 msgid "There are no random numbers here."
 msgstr "Hier gibt es keine Zufallszahlen."
@@ -8068,10 +8152,6 @@ msgstr "Diese Präsentation hat keine Folie."
 #: web/app/components/PivotSqlDialog.vue
 msgid "This query"
 msgstr "Diese Abfrage"
-
-#: web/app/components/AdminFonts.vue
-msgid "This removes {collection} from {server}, with its families: {families}. Documents that ask for them are shown with a stand-in from now on. The files are deleted from the server; there is no undo."
-msgstr "Das entfernt {collection} von {server}, mit ihren Familien: {families}. Dokumente, die sie verlangen, werden ab jetzt mit einem Ersatz gezeigt. Die Dateien werden vom Server gelöscht; das lässt sich nicht rückgängig machen."
 
 #: web/app/components/DeleteFromListDialog.vue
 msgid "This removes {doc} from the server for good — its content, its history and its chat, and everybody's access to it. There is no way back: no recycle bin, no undo. Make sure everybody who needs something from it has it first (File ▸ Download)."
@@ -9900,6 +9980,10 @@ msgstr "von"
 #: web/app/components/DetailsFields.vue
 msgid "from the file"
 msgstr "aus der Datei"
+
+#: web/app/lib/admin-fonts.ts
+msgid "from {version}"
+msgstr "aus {version}"
 
 #: web/app/components/PresentShow.vue
 msgid "full screen"
@@ -12229,6 +12313,10 @@ msgstr "{doc} kann währenddessen wie gewohnt gelesen und bearbeitet werden. Ein
 msgid "{doc} on {host}"
 msgstr "{doc} auf {host}"
 
+#: web/app/lib/admin-fonts.ts
+msgid "{families} will no longer be on this server."
+msgstr "{families} wird es auf diesem Server nicht mehr geben."
+
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py web/app/lib/fonts-in-document.ts
 msgid "{family} comes with Windows or Office; its licence lets it travel inside a document, not onto a server."
 msgstr "{family} gehört zu Windows oder Office; ihre Lizenz erlaubt, sie in einem Dokument mitzunehmen, aber nicht, sie auf einen Server zu legen."
@@ -12581,7 +12669,11 @@ msgstr "{name}: {role}"
 msgid "{n} / {total}"
 msgstr "{n} / {total}"
 
-#: web/app/lib/fonts-in-document.ts
+#: web/app/lib/admin-fonts.ts
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: web/app/lib/admin-fonts.ts web/app/lib/fonts-in-document.ts
 msgid "{n} MB"
 msgstr "{n} MB"
 
@@ -12596,6 +12688,14 @@ msgstr "{n} Berechnungen"
 #: web/app/components/AdminFonts.vue
 msgid "{n} collections"
 msgstr "{n} Sammlungen"
+
+#: web/app/lib/admin-fonts.ts
+msgid "{n} documents open now ask for {families}: they will show a stand-in instead and offer Get again."
+msgstr "{n} gerade geöffnete Dokumente verlangen {families}: Sie zeigen stattdessen einen Ersatz und bieten wieder „Holen“ an."
+
+#: web/app/lib/admin-fonts.ts
+msgid "{n} documents open now ask for {families}: they will show a stand-in instead."
+msgstr "{n} gerade geöffnete Dokumente verlangen {families}: Sie zeigen stattdessen einen Ersatz."
 
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
 msgid "{n} families"
@@ -12616,6 +12716,10 @@ msgstr "{n} Dateien nicht nutzbar"
 #: web/app/lib/admin-fonts.ts
 msgid "{n} files not used."
 msgstr "{n} Dateien werden nicht genutzt."
+
+#: web/app/lib/admin-fonts.ts
+msgid "{n} font files ({size})"
+msgstr "{n} Schriftdateien ({size})"
 
 #: web/app/lib/admin-fonts.ts
 msgid "{n} fonts"
