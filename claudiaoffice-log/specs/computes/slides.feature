@@ -18,12 +18,12 @@ Feature: Slides in computes (E6.31)
   @core @firefox
   Rule: Insert ▸ Chart… shows a chart as a slide of its own, right after the tab I am on
 
-    # Step 3, owner 2026-11-23: the new slide gets the next free generic name "Slide n"; the name in the dialog is the
+    # Step 3, owner 2026-11-23: the new slide gets the next free generic name "Slide n"; the name in the panel is the
     # chart's, as with "Move to Slide" (Q1 of the review of 2026-11-22).
 
-    Scenario: "A slide" is what the dialog offers first
+    Scenario: "A slide" is what the panel offers first
       When I select A1:B4 and choose Insert ▸ Chart…
-      Then the dialog offers to show the chart as "A slide" or as "A floating object on the sheet"
+      Then the panel offers to show the chart as "A slide" or as "A floating object on the sheet"
       And "A slide" is chosen
       And the name field asks for the name of the chart
 
@@ -66,9 +66,9 @@ Feature: Slides in computes (E6.31)
     Background:
       Given I inserted a bar chart "Sales" of A1:B4 as a slide
 
-    Scenario: The dialog offers "On this slide" instead of the sheet
+    Scenario: The panel offers "On this slide" instead of the sheet
       When I choose Insert ▸ Chart… while the slide "Slide 1" is shown
-      Then the dialog offers to show the chart as "A slide" or "On this slide"
+      Then the panel offers to show the chart as "A slide" or "On this slide"
 
   # ================================================================ Move to Slide
 

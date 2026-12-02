@@ -26,7 +26,7 @@ from xml.sax.saxutils import escape
 from lxml import etree
 
 from claudia_computes import MAX_OBJECTS_PER_SHEET, ChartSpec, SheetId, WorkbookModel
-from claudia_computes.charts import BAR_COLORS
+from claudia_computes.chart_colours import series_fill
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_index, column_name
@@ -143,12 +143,13 @@ def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     area, header_row = cells
     assert area.sheet is not None  # (a chart's range always names its sheet)
     sheet = model.sheets[area.sheet].name
-    plan = plan_of(area.first, area.last, series_in=spec.series_in, header_row=header_row)
+    plan = plan_of(area.first, area.last, series_in=spec.subplot.source.series_in, header_row=header_row)
     figure = model.chart_figure(spec.id)
+    x_title, y_title = spec.subplot.axis_titles["x"], spec.subplot.axis_titles["y"]
     series = ""
     for number, (one, drawn) in enumerate(zip(plan.series, figure["data"], strict=False)):
         name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn['name']])}</c:tx>"
-        color = BAR_COLORS[number % len(BAR_COLORS)].removeprefix("#").upper()
+        color = series_fill(number).colour.removeprefix("#").upper()
         categories = (
             ""
             if plan.categories is None
@@ -162,7 +163,7 @@ def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     grid = (
         '<c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln>'
         "</c:spPr></c:majorGridlines>"
-        if spec.gridlines
+        if spec.subplot.options["gridlines"]
         else ""
     )
     legend = '<c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend>' if spec.legend else ""
@@ -174,12 +175,12 @@ def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
         f'<c:varyColors val="0"/>{series}<c:gapWidth val="100"/><c:axId val="500000001"/><c:axId val="500000002"/>'
         "</c:barChart>"
         '<c:catAx><c:axId val="500000001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>'
-        f'<c:axPos val="b"/>{_title(spec.x_title) if spec.x_title else ""}'
+        f'<c:axPos val="b"/>{_title(x_title) if x_title else ""}'
         '<c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/>'
         '<c:tickLblPos val="nextTo"/><c:crossAx val="500000002"/><c:crosses val="autoZero"/><c:auto val="1"/>'
         '<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'
         '<c:valAx><c:axId val="500000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>'
-        f'<c:axPos val="l"/>{grid}{_title(spec.y_title, vertical=True) if spec.y_title else ""}'
+        f'<c:axPos val="l"/>{grid}{_title(y_title, vertical=True) if y_title else ""}'
         '<c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/>'
         '<c:tickLblPos val="nextTo"/><c:crossAx val="500000001"/><c:crosses val="autoZero"/>'
         '<c:crossBetween val="between"/></c:valAx></c:plotArea>'

@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
-from claudia_computes.charts import BAR_COLORS
+from claudia_computes.chart_colours import series_fill
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_name
 from claudia_odf_io import CM_PER_PIXEL, NS, local_name, qname, transform_of, xml_safe
@@ -136,8 +136,9 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     area, header_row = cells
     assert area.sheet is not None  # (a chart's range always names its sheet)
     sheet = model.sheets[area.sheet].name
-    plan = plan_of(area.first, area.last, series_in=spec.series_in, header_row=header_row)
+    plan = plan_of(area.first, area.last, series_in=spec.subplot.source.series_in, header_row=header_row)
     figure = model.chart_figure(spec.id)
+    x_title, y_title = spec.subplot.axis_titles["x"], spec.subplot.axis_titles["y"]
     whole = ((area.first.row, area.first.col), (area.last.row, area.last.col))
     styles = [
         _style(
@@ -158,7 +159,7 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     ]
     series_xml = ""
     for number, one in enumerate(plan.series):
-        color = BAR_COLORS[number % len(BAR_COLORS)]
+        color = series_fill(number).colour
         styles.append(
             _style(
                 f"chs{number}",
@@ -175,16 +176,16 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     categories = (
         f'<chart:categories table:cell-range-address="{address(sheet, plan.categories)}"/>' if plan.categories else ""
     )
-    rows = ' chart:series-source="rows"' if spec.series_in == "rows" else ""
+    rows = ' chart:series-source="rows"' if spec.subplot.source.series_in == "rows" else ""
     labels = _LABELS[(plan.first_row_is_header, plan.first_column_is_header)]
     x_axis = (
         '<chart:axis chart:dimension="x" chart:name="primary-x" chart:style-name="ch4">'
-        f"{_title(spec.x_title) if spec.x_title else ''}{categories}</chart:axis>"
+        f"{_title(x_title) if x_title else ''}{categories}</chart:axis>"
     )
-    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if spec.gridlines else ""
+    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if spec.subplot.options["gridlines"] else ""
     y_axis = (
         '<chart:axis chart:dimension="y" chart:name="primary-y" chart:style-name="ch5">'
-        f"{_title(spec.y_title) if spec.y_title else ''}{grid}</chart:axis>"
+        f"{_title(y_title) if y_title else ''}{grid}</chart:axis>"
     )
     legend = (
         '<chart:legend chart:legend-position="end" style:legend-expansion="high" chart:style-name="ch2"/>'

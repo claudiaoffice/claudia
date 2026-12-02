@@ -1,5 +1,4 @@
-# Charts in computes. Approved by the owner 2026-12-02; @draft comes off in the commit that binds the file to its step code.
-@draft
+# Charts in computes. Approved by the owner 2026-12-02.
 Feature: Charts in computes (E6.33, task #605)
   As someone with numbers in a workbook, I want to see my chart while I describe it, so that I need not insert it to
   find out whether it shows what I mean. The screen is `notes/mockups/computes-chart-panel.svg`; the decisions are D1860
@@ -111,6 +110,7 @@ Feature: Charts in computes (E6.33, task #605)
   @extended
   Rule: No two series of a chart look alike
 
+    @io:packages/claudia-computes-io/tests/test_chart_colours_in_files.py
     Scenario Outline: Many series
       Given a table of <series> series over three regions
       When I insert a bar chart of it
@@ -130,6 +130,7 @@ Feature: Charts in computes (E6.33, task #605)
   @extended
   Rule: A bar chart is what it was
 
+    @io:packages/claudia-computes-io/tests/test_bar_recordings.py
     Scenario Outline: Files
       Given a bar chart "Sales" of A1:B4 with a title, axis titles and gridlines
       When I export the workbook to <format> and import it again

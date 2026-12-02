@@ -6,6 +6,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — a chart's `definition` is `{title, legend, subplots}` (D1861).
 - `export_office` answers late (E3.17, D1822, D1823): the file is made in the worker pool while the server answers
   everybody else, from the document as it was when it was asked for; the answer names that `revision`, and always has
   `losses`. One export at a time per person and document, a full pool and a worker that died say so (`busy`,
@@ -20,6 +21,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `fonts_in_document` (E3.13 slice i, D1051).
 
 ### Added
+- `chart_kinds` (the catalogue of chart kinds, D1860) and `preview_figure` (the figure of a draft, D1863).
 - `fonts_in_document` in every app: every font the styles ask for and what it is shown with here, in five words
   (E3.13 slice g, D1042); a step that first asks for a font pins its files (D1043); documents keep fonts beside their
   history, and a download carries only those a style or checkpoint asks for (D1044).

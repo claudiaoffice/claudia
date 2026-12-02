@@ -6,12 +6,14 @@ from __future__ import annotations
 from claudia_computes import (
     CellAnchor,
     CellRef,
+    ChartSource,
     ChartSpec,
     NamedRange,
     ObjectBody,
     RangeRef,
     Sheet,
     SheetId,
+    Subplot,
     VisualObject,
     WorkbookModel,
 )
@@ -56,17 +58,28 @@ CASES: dict[str, tuple[tuple[int, int, int, int] | None, dict]] = {
 
 def a_spec(case: str) -> ChartSpec:
     cells, said = CASES[case]
-    fields = {**DEFAULTS, **said}
-    if cells is None:
-        fields["source"] = "Sales"
-    return ChartSpec(id="c1", kind="bar", range=None if cells is None else _range(*cells), **fields)
+    f = {**DEFAULTS, **said}
+    where = {"name": "Sales"} if cells is None else {"range": _range(*cells)}
+    source = ChartSource(**where, series_in=f["series_in"], header_row=f["header_row"])
+    options, titles = {"gridlines": f["gridlines"]}, {"x": f["x_title"], "y": f["y_title"]}
+    return ChartSpec("c1", (Subplot(source, "bar", options, titles),), f["title"], f["legend"])
 
 
 def said_by(spec: ChartSpec) -> dict:
     """A definition in the flat form of the cases."""
-    area = None if spec.range is None else spec.range
-    cells = None if area is None else [area.first.row, area.first.col, area.last.row, area.last.col]
-    return {"cells": cells, **{name: getattr(spec, name) for name in DEFAULTS}}
+    one = spec.subplot
+    area = one.source.range
+    return {
+        "cells": None if area is None else [area.first.row, area.first.col, area.last.row, area.last.col],
+        "source": one.source.name,
+        "series_in": one.source.series_in,
+        "header_row": one.source.header_row,
+        "title": spec.title,
+        "x_title": one.axis_titles["x"],
+        "y_title": one.axis_titles["y"],
+        "legend": spec.legend,
+        "gridlines": one.options["gridlines"],
+    }
 
 
 def a_workbook(case: str) -> WorkbookModel:

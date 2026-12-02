@@ -196,16 +196,29 @@
   "methods": {},
   "properties": []
  },
+ "ChartSource": {
+  "class": [
+   "object"
+  ],
+  "init": "(range: 'RangeRef | None' = None, name: 'str' = '', scope: 'SheetId | None' = None, series_in: 'str' = 'columns', header_row: 'bool' = True) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'ChartSource'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "ChartSpec": {
   "class": [
    "object"
   ],
-  "init": "(id: 'str', kind: 'str', range: 'RangeRef | None' = None, source: 'str' = '', source_scope: 'SheetId | None' = None, series_in: 'str' = 'columns', header_row: 'bool' = True, title: 'str' = '', x_title: 'str' = '', y_title: 'str' = '', legend: 'bool' = True, gridlines: 'bool' = True) -> None",
+  "init": "(id: 'str', subplots: 'tuple[Subplot, ...]', title: 'str' = '', legend: 'bool' = True) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'ChartSpec'",
    "to_data": "(self) -> 'dict'"
   },
-  "properties": []
+  "properties": [
+   "subplot"
+  ]
  },
  "Content": {
   "value": "<Union>"
@@ -1033,6 +1046,17 @@
    "summary"
   ]
  },
+ "Subplot": {
+  "class": [
+   "object"
+  ],
+  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'dict[str, bool]' = <factory>, axis_titles: 'dict[str, str]' = <factory>) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'Subplot'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "Swing": {
   "class": [
    "object"
@@ -1121,6 +1145,7 @@
    "check_new_tab": "(self, tab_id: 'str', index: 'int | None') -> 'None'",
    "check_writable": "(self, sheet: 'Sheet', positions) -> 'None'",
    "columns_of": "(self, named: 'NamedRange', sample: 'int' = 2000) -> 'list[tuple[str, str]]'",
+   "draft_figure": "(self, definition: 'dict') -> 'dict'",
    "drop_sheet": "(self, sheet_id: 'SheetId') -> 'tuple[dict[SheetId, Cells], NameRestores]'",
    "empty": "() -> 'Self'",
    "get": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Content'",
