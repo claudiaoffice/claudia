@@ -353,6 +353,11 @@ _avoid_: slot, frame
 How the value of a cell reads (a percentage, an amount in euros, a date, a number of decimals), chosen for the cell itself, apart from its style, and never changing the value.
 _avoid_: format (on its own), cell format, number style
 
+**Language**
+What a text is written in, stated by a person for the whole document, a paragraph, a cell, or a few words, apart from
+its style; the most specific statement wins. "No language" means the words are never checked.
+_avoid_: locale (that is the interface's language), dictionary language
+
 **Container**
 An object whose content is supplied and drawn by software outside claudia, such as LaTeX or Mermaid; its drawing is kept in the document, so that anyone can open it without that software.
 _avoid_: rendered, rendered picture, embed, plug-in
@@ -421,6 +426,11 @@ _avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (
 **Alternative**
 A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
 _avoid_: suggestion, proposal, correction
+
+**Document-specific dictionary**
+Words a document accepts as correct for everyone working on it (names, terms of its subject), each with its
+hyphenation if needed; owners and editors add to it.
+_avoid_: own words, custom dictionary, user dictionary, exception list
 
 ### Menus
 
