@@ -17,6 +17,7 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
+from claudia_computes.testing import a_chart
 from claudia_core import (
     Batch,
     CommandLog,
@@ -133,8 +134,7 @@ def put_image(doc, object_id: str = "i1", author: str = "ana", asset: ImageAsset
 def chart_spec(spec_id: str = "c1", *, sheet: str = S1, first=(0, 0), last=(2, 1), **changes) -> ChartSpec:
     """A minimal, valid bar chart over ``sheet``'s cells from ``first`` to ``last`` (row, col), inclusive."""
     range_ = RangeRef(CellRef(first[0], first[1], SheetId(sheet)), CellRef(last[0], last[1], SheetId(sheet)))
-    fields = {"id": spec_id, "kind": "bar", "range": range_}
-    return ChartSpec(**{**fields, **changes})
+    return a_chart(spec_id, **{"range": range_, **changes})
 
 
 def chart_object(object_id: str = "d1", sheet: str = S1, spec_id: str = "c1", **changes) -> SheetObject:

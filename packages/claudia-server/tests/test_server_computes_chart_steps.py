@@ -7,6 +7,7 @@ import pytest
 from test_server_computes import VERA, call, typed
 
 from claudia_computes import AddSheet, WorkbookModel
+from claudia_computes.testing import chart_definition
 from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, Document, MemoryStore
 from claudia_server.protocol import RequestError
 
@@ -15,7 +16,7 @@ def _ref(row: int, col: int) -> dict:
     return {"row": row, "col": col, "sheet": "s1", "row_abs": False, "col_abs": False}
 
 
-BAR = {"kind": "bar", "range": {"first": _ref(0, 0), "last": _ref(3, 1)}, "series_in": "columns", "title": "Sales"}
+BAR = chart_definition(range={"first": _ref(0, 0), "last": _ref(3, 1)}, series_in="columns", title="Sales")
 
 
 @pytest.fixture

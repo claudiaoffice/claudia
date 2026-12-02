@@ -8,6 +8,7 @@ from claudia_computes import (
     AddSheet,
     CellRef,
     ChartError,
+    ChartSource,
     ChartSpec,
     DeleteRows,
     InsertRows,
@@ -18,10 +19,12 @@ from claudia_computes import (
     Sheet,
     SheetId,
     Structure,
+    Subplot,
     WorkbookModel,
 )
 from claudia_computes.events import ObjectsChanged
 from claudia_computes.names import key_of
+from claudia_computes.testing import a_chart, chart_definition
 from claudia_core import AssetsChanged, Batch, DefineAsset, Document, ForgetAsset, MemoryStore, UpdateAsset, encode
 
 
@@ -37,34 +40,65 @@ def test_a_chart_definition_round_trips_through_plain_data():
     assert ChartSpec.from_data(spec.to_data()) == spec
 
 
+def subplot_data(**changes) -> dict:
+    return {**chart_spec().subplot.to_data(), **changes}
+
+
+def source_data(**changes) -> dict:
+    return {**chart_spec().subplot.source.to_data(), **changes}
+
+
 def test_a_chart_definition_defaults_to_a_header_row_but_may_say_it_has_none():
-    assert chart_spec().header_row is True  # the old, implied behaviour stays the default
+    assert chart_spec().subplot.source.header_row is True  # the old, implied behaviour stays the default
     turned_off = chart_spec(header_row=False)
-    assert turned_off.header_row is False
     assert ChartSpec.from_data(turned_off.to_data()) == turned_off
-    assert ChartSpec.from_data({**chart_spec().to_data(), "header_row": False}) == turned_off
+    assert ChartSource.from_data(source_data(header_row=False)) == turned_off.subplot.source
     with pytest.raises(ChartError, match="header_row"):
-        ChartSpec.from_data({**chart_spec().to_data(), "header_row": "no"})
+        ChartSource.from_data(source_data(header_row="no"))
 
 
 def test_a_chart_definition_needs_a_known_kind():
     with pytest.raises(ChartError, match="kind"):
-        ChartSpec.from_data({**chart_spec().to_data(), "kind": "pie"})  # not yet a kind this version offers
+        Subplot.from_data(subplot_data(kind="pie"))  # not yet a kind this version offers
 
 
 def test_a_chart_definitions_range_must_name_its_sheet():
     """Unlike a formula, a definition has no "current sheet" to default to: it may be shown from elsewhere
-    entirely, or from no sheet at all (a tab), so its range always says which sheet it reads."""
+    entirely, or from no sheet at all (a slide), so its range always says which sheet it reads."""
     homeless = RangeRef(CellRef(0, 0, None), CellRef(2, 1, None))
     with pytest.raises(ChartError, match="name its sheet"):
-        ChartSpec.from_data({**chart_spec().to_data(), "range": homeless.to_dict()})
+        ChartSource.from_data(source_data(range=homeless.to_dict()))
 
 
 def test_a_chart_definition_rejects_unknown_keys_and_a_wrong_format():
+    data = chart_spec().to_data()
     with pytest.raises(ChartError, match="unknown key"):
-        ChartSpec.from_data({**chart_spec().to_data(), "surprise": True})
+        ChartSpec.from_data({**data, "surprise": True})
+    with pytest.raises(ChartError, match="unknown key"):
+        Subplot.from_data(subplot_data(options={"shadow": True}))
+    with pytest.raises(ChartError, match="unknown key"):
+        Subplot.from_data(subplot_data(axis_titles={"z": "Depth"}))
+    with pytest.raises(ChartError, match="gridlines"):
+        Subplot.from_data(subplot_data(options={"gridlines": "yes"}))
     with pytest.raises(ChartError, match="format"):
-        ChartSpec.from_data({**chart_spec().to_data(), "format": 2})
+        ChartSpec.from_data({**data, "format": 1})
+
+
+def test_a_chart_has_one_subplot_whose_channels_are_inferred():
+    data = chart_spec().to_data()
+    for wrong in ([], data["subplots"] * 2, "one"):
+        with pytest.raises(ChartError, match="subplots"):
+            ChartSpec.from_data({**data, "subplots": wrong})
+    with pytest.raises(ChartError, match="channels"):
+        Subplot.from_data(subplot_data(channels={"value": 1}))
+
+
+def test_a_draft_has_the_figure_the_chart_will_have_and_leaves_no_trace(doc):
+    draft = chart_definition(range=chart_spec().subplot.source.to_data()["range"], title="Sales")
+    figure = doc.model.draft_figure(draft)
+    assert not list(doc.model.charts.values())
+    put_chart_spec(doc, title="Sales")
+    assert figure == doc.model.chart_figure("c1")
 
 
 # -- the model is the one door a definition's own geometry enters through ---------------------------------------
@@ -234,9 +268,9 @@ def test_a_charts_range_does_not_follow_a_structural_edit():
     doc.execute(AddSheet(S1, "Sheet1"), author="ana")
     spec = put_chart_spec(doc, first=(5, 0), last=(7, 1))
     doc.execute(Structure(InsertRows(S1, 0, 3)), author="ana")
-    assert doc.model.charts[spec.id].range.to_dict() == spec.range.to_dict()
+    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
     doc.execute(Structure(DeleteRows(S1, 0, 3)), author="ana")
-    assert doc.model.charts[spec.id].range.to_dict() == spec.range.to_dict()
+    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
 
 
 def test_a_charts_range_may_end_up_pointing_at_rows_that_no_longer_exist():
@@ -246,7 +280,7 @@ def test_a_charts_range_may_end_up_pointing_at_rows_that_no_longer_exist():
     doc.execute(AddSheet(S1, "Sheet1"), author="ana")
     spec = put_chart_spec(doc, first=(0, 0), last=(2, 1))
     doc.execute(Structure(DeleteRows(S1, 0, 5)), author="ana")
-    assert doc.model.charts[spec.id].range.to_dict() == spec.range.to_dict()
+    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
     assert doc.model.sheet(SheetId(S1)).rows_used == 0  # the sheet itself is now empty where the range still points
 
 
@@ -271,7 +305,7 @@ def test_a_chart_that_follows_a_name_says_the_cells_the_name_is_today_and_none_w
     model.names.put(
         NamedRange("Sales", None, RangeRef(CellRef(1, 1, SheetId(S1)), CellRef(4, 2, SheetId(S1))), header=True)
     )
-    model.charts.define(ChartSpec(id="c1", kind="bar", source="Sales"))
+    model.charts.define(a_chart(source="Sales"))
     cells = model.chart_cells("c1")
     assert cells is not None and (cells[0].first, cells[0].last, cells[1]) == (
         CellRef(1, 1, SheetId(S1)),

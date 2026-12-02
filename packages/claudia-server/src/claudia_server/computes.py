@@ -2,7 +2,8 @@
 
 ``computes_methods`` is ``core_methods`` plus ``sheets``, ``cells``, ``set_cells``, ``add_sheet``, ``structure``,
 ``sizes``, ``resize_lines``, ``objects``, ``images``, ``styles``, ``add_image``, ``move_object``, ``resize_object``,
-``rotate_object``, ``remove_object``, ``charts``, ``chart_figure``, ``define_chart``, ``update_chart``,
+``rotate_object``, ``remove_object``, ``charts``, ``chart_figure``, ``chart_kinds``,
+``preview_figure``, ``define_chart``, ``update_chart``,
 ``forget_chart``, ``insert_chart``, ``move_to_slide``, for named ranges, tables and queries (E6.5) ``names``,
 ``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables (E6.30)
 ``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and
@@ -99,7 +100,10 @@ from claudia_computes import (
     update_pivot,
 )
 from claudia_computes.cellstyles import check_area
+from claudia_computes.chart_kinds import CATALOGUE
 from claudia_computes.chart_steps import NewChart
+from claudia_computes.charts import FORMAT as CHART_FORMAT
+from claudia_computes.charts import sample_figure
 from claudia_computes.distributions import DISTRIBUTIONS, check_parameters, quantile
 from claudia_computes.model import (
     MAX_COL_WIDTH,
@@ -637,11 +641,12 @@ def _objects(ctx, *, sheet):
 
 @computes_methods.method("charts")
 def _charts(ctx):
-    """The chart definitions this document knows (E6.6), each as `{format, id, kind, range, series_in, title,
-    x_title, y_title, legend, gridlines}` — a chart that reads a named table or result has `source` and
-    `source_scope` (a sheet id, or null for a workbook-wide name) where `range` would be (E6.5) — what a chart
-    shows. `range` is `{first, last}`, each a cell reference naming its own
-    sheet; a definition is not itself placed anywhere."""
+    """The chart definitions this document knows (E6.6), each as `{format, id, title, legend, subplots}` (D1861). A
+    subplot, of which there is one, is `{source, kind, channels, options, axis_titles}`: `source` is `{range}`, or
+    `{name, scope}` for one that follows a named table or result (`scope` a sheet id, or null for a workbook-wide
+    name, E6.5), with `series_in` and `header_row`; `range` is `{first, last}`, each a cell reference naming its own
+    sheet; `channels` is empty (they are inferred); `options` and `axis_titles` are those of the kind (`chart_kinds`).
+    A definition is not itself placed anywhere."""
     return [spec.to_data() for spec in _workbook(ctx).charts.values()]
 
 
@@ -657,18 +662,49 @@ def _chart_figure(ctx, *, chart):
     return {"revision": current_revision(ctx), "figure": workbook.chart_figure(chart)}
 
 
+@lru_cache(maxsize=8)
+def _chart_kinds_in(locale: str) -> list[dict]:
+    return [
+        {**kind.described(lambda text: translate(text, locale)), "sample": sample_figure(kind.id)}
+        for kind in CATALOGUE.values()
+    ]
+
+
+@computes_methods.method("chart_kinds")
+def _chart_kinds(ctx):
+    """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
+    options, axes, sample}`: `channels` as `{id, name, required, many}`, `options` as `{id, name, default}`, `axes` as
+    `{id, name}`, and `sample` the figure of the kind's sample data. The words are in the language of the connection."""
+    return _chart_kinds_in(ctx.locale)
+
+
+@computes_methods.method("preview_figure", "draft:dict")
+def _preview_figure(ctx, *, draft):
+    """The figure of a chart that is not in the document (D1863), as `{revision, figure}`: `draft` is a `definition` as
+    `insert_chart` takes it, and the figure the one the chart has once it is inserted. Nothing in the document is
+    changed. For those who may insert a chart; `command_error` with the reason for a draft that would be refused."""
+    if not ctx.account.can_write:
+        raise RequestError("forbidden", msg("{name} needs the editor role", name="preview_figure"))
+    if "id" in draft or "format" in draft:
+        raise RequestError("bad_request", msg("preview_figure: id and format are assigned by the server"))
+    try:
+        figure = _workbook(ctx).draft_figure(draft)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+    return {"revision": current_revision(ctx), "figure": figure}
+
+
 @computes_methods.method("define_chart", "definition:dict base:revision?", write=True)
 def _define_chart(ctx, *, definition, base):
-    """Take a new chart definition into the document: `definition` is `{kind, range, series_in, title, x_title,
-    y_title, legend, gridlines}` (E6.6); give `source` (and `source_scope`) instead of `range` to draw a named
-    table or `SQL()` result that the chart then follows as it grows or moves (E6.5) — the id and format are this
-    server's to assign, not the client's, so neither is sent. Returns the new definition's id and the revision.
+    """Take a new chart definition into the document: `definition` is `{subplots, title, legend}` as `charts` lists it
+    (E6.6) — the id and format are this server's to assign, not the client's, so neither is sent. Returns
+    the new definition's id and the revision.
     A chart is made with its definition in one step by `insert_chart`; this is for a definition shown nowhere yet."""
     if "id" in definition or "format" in definition:
         raise RequestError("bad_request", msg("define_chart: id and format are assigned by the server"))
     workbook = _workbook(ctx)
     chart_id = fresh_id("g", workbook.charts)
-    command = DefineAsset(CHART.name, {**definition, "id": chart_id, "format": 1})
+    command = DefineAsset(CHART.name, {**definition, "id": chart_id, "format": CHART_FORMAT})
     return done(ctx, command, base, chart=chart_id)
 
 
@@ -677,7 +713,7 @@ def _update_chart(ctx, *, id, definition, base):
     """Redefine a chart in place (E6.6): what a chart already showing `id` updates to, with nothing to re-place. Same
     shape as `define_chart`'s `definition`; the id and format are unchanged."""
     _chart_definition(_workbook(ctx), id, "update_chart")
-    command = UpdateAsset(CHART.name, id, {**definition, "id": id, "format": 1})
+    command = UpdateAsset(CHART.name, id, {**definition, "id": id, "format": CHART_FORMAT})
     return done(ctx, command, base)
 
 
