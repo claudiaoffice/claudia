@@ -16,3 +16,5 @@ superseded-by: []
 **Notes.** A language per paragraph style (CSS has no property for it; HTML's `lang` attribute is what browsers use) is left for later: one document language covers the common case, and a style override can be added without changing this. Older texts have none and are not hyphenated until someone sets it; their pages look as they did.
 
 *2026-11-13:* the language moved to the kernel (`claudia_core.SetLanguage`) and a presentation has one too (**D917**).
+
+*2026-12-02:* a language per paragraph is stated apart from style, and also for a few words (**D1843**, E17.7).

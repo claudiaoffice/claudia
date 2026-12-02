@@ -15,6 +15,11 @@ architecture decided and in the decision log, the glossary terms approved, and t
 each story can enter the normal per-story process (mocks, class diagram, Gherkin) with no open question about the
 epic as a whole.
 
+**Reached 2026-12-02:** every ticket resolved; the stories E17.1–E17.12 refined in
+`Projects/claudia-office/_tasks/`, decisions D1840–D1851 in `decision-log/`, glossary section "Writing tools" plus
+Language and Document-specific dictionary. Next is the per-story process (Gherkin, class diagram), starting with
+E17.9, E17.2 and E17.6; the menu entries go into `notes/claudia-menus.xlsx` with E17.6, once the keys are checked.
+
 ## Notes
 
 - Process: tickets are decisions, not build work. Grilling tickets call the grilling and domain-modeling skills;
