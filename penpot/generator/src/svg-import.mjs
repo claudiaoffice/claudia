@@ -22,6 +22,7 @@ export const MOCK_FONTS = {
   Carlito: { family: 'Carlito', fontId: 'gfont-carlito' },
   'Liberation Sans': { family: 'Arimo', fontId: 'gfont-arimo' },
   'Liberation Serif': { family: 'Tinos', fontId: 'gfont-tinos' },
+  Tinos: { family: 'Tinos', fontId: 'gfont-tinos' },
   'DejaVu Sans': { family: 'Noto Sans', fontId: 'gfont-noto-sans' },
   'DejaVu Serif': { family: 'Noto Serif', fontId: 'gfont-noto-serif' },
   'DejaVu Sans Mono': { family: 'JetBrains Mono', fontId: 'gfont-jetbrains-mono' },

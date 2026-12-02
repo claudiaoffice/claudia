@@ -40,6 +40,9 @@ Pages:
   the mock-up 9.
 - **Server settings ▸ Fonts (built)**: the settings page and the check step of Add fonts… (slice f, D1041); the three
   screenshots of slice f; the mock-ups 1 and 2.
+- **Get from a font source (agreed)**: E3.13 slice d (D1800–D1806), agreed 2026-12-01 and not built yet: the mock-up 11
+  (Get and Get all N in Fonts…, while getting, failures, the history lines, Server settings ▸ Fonts with the switch,
+  the space line and Remove collection…).
 - **Earlier explorations**: the mock-ups 4 to 8 (not built: board 4's parts went other ways, 5–7 are the "three
   moments" of slice c, out of the g–k build, 8 waits for the owner) and the font banner (`requirements-01`,
   superseded by the notice, D1051).

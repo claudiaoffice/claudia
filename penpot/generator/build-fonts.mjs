@@ -41,6 +41,7 @@ const PAGES = {
   docs: 'Fonts in the document (built)',
   add: 'Add font & Add to server (built)',
   settings: 'Server settings ▸ Fonts (built)',
+  get: 'Get from a font source (agreed)',
   earlier: 'Earlier explorations',
   arch: 'Architecture',
 }
@@ -80,6 +81,7 @@ const items = [
   { page: PAGES.settings, title: 'Mock-up: Server settings ▸ Fonts (board 1)', status: 'built', decisions: 'D1041 (three answers instead of D94’s yes/no), D430', source: mock('fonts-1-server-settings.svg'), note: 'Built as slice f with the owner’s answers; the fetch of open collections and Edit stand-ins… are backlog (f2).', design: () => svgBoard(`${MOCKS}/fonts-1-server-settings.svg`, 'fonts-1-server-settings', measurer) },
   { page: PAGES.settings, title: 'Mock-up: Add fonts…, check first, then add (board 2)', status: 'built', decisions: 'D1041, D94', source: mock('fonts-2-add-fonts.svg'), design: () => svgBoard(`${MOCKS}/fonts-2-add-fonts.svg`, 'fonts-2-add-fonts', measurer) },
   // earlier explorations
+  { page: PAGES.get, title: 'Mock-up: Get open fonts from font sources (board 11)', status: 'agreed', decisions: 'D1800–D1806', source: mock('fonts-11-get-from-a-font-source.svg'), note: 'E3.13 slice d, agreed 2026-12-01. A: Get and Get all N in Fonts…; B: while getting and after; C: failures in words; D: the history lines; E: Server settings ▸ Fonts with the switch, the space line, a got font collection and Remove collection… that deletes for real. The board says Get on the row and puts the source under Laid out with (the owner agreed the board as drawn).', design: () => svgBoard(`${MOCKS}/fonts-11-get-from-a-font-source.svg`, 'fonts-11-get-from-a-font-source', measurer) },
   { page: PAGES.earlier, title: 'Fonts where people meet them: on opening, the style’s font field, adding a missing one (board 4)', status: 'exploration', decisions: 'D1306 (its notice superseded by D1051); D1056 (adding a font)', source: mock('fonts-4-open-picker-add.svg'), note: 'Proposal of 2026-11-16. Since then: the notice on opening is D1051 (page “Fonts in the document”), the style’s font field is fed by the catalogue (StyleFontPicker.vue), adding a font is Add font… (D1056); the desktop clients’ list of installed fonts is out of the g–k build.', design: () => svgBoard(`${MOCKS}/fonts-4-open-picker-add.svg`, 'fonts-4-open-picker-add', measurer) },
   { page: PAGES.earlier, title: 'Importing a file: its fonts and what stands in for each (board 5)', status: 'exploration', decisions: 'none yet (E3.13 slice c)', source: mock('fonts-5-import.svg'), note: 'One of the “three moments” (import, while working, export) the owner asked for; out of the g–k build, not built.', design: () => svgBoard(`${MOCKS}/fonts-5-import.svg`, 'fonts-5-import', measurer) },
   { page: PAGES.earlier, title: 'While working: “Arial, shown as Liberation Sans” (board 6)', status: 'exploration', decisions: 'none yet (E3.13 slice c)', source: mock('fonts-6-while-working.svg'), note: 'The stand-in chip, View ▸ Show Stand-in Fonts and the font field’s note; out of the g–k build, not built.', design: () => svgBoard(`${MOCKS}/fonts-6-while-working.svg`, 'fonts-6-while-working', measurer) },
@@ -108,6 +110,7 @@ const pageList = [
   [PAGES.docs, 'Format ▸ Style ▸ Fonts… (editor, viewer), the notice on opening, Replace…; the mock-ups 3 and 10'],
   [PAGES.add, 'Add font… with the sign-in, Add to server…; the mock-up 9'],
   [PAGES.settings, 'the settings page and Add fonts…, the screenshots of slice f; the mock-ups 1 and 2'],
+  [PAGES.get, 'E3.13 slice d: Get open fonts from font sources, agreed and not built yet; the mock-up 11'],
   [PAGES.earlier, 'the proposals of 2026-11-16 and 2026-11-17 that were not built, and the font banner that the notice replaced'],
   [PAGES.arch, 'the architecture pictures of E3.13 and E1'],
   ['Fonts · Components', 'the components the screens are made of'],
