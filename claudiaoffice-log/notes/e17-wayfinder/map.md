@@ -35,6 +35,7 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [Glasses made by power users](issues/12-annotators-made-by-power-users.md): Python glasses only, installed by the administrator from a server folder; a language is an installed package; installed glasses join View ▸ Writing with Ctrl+Alt+Shift+1…9; built-ins use the same interface
 - [How glosses look in composes](issues/11-how-marks-look-in-composes.md): quiet marks, gloss on hover/focus/context menu; View ▸ Writing switches with F7 keys; Format ▸ Language; light and dark gloss palette; colours overridable in a server theme.css
 - [Personal dictionary and "ignore"](issues/10-personal-dictionary-and-ignore.md): dismissals and ignores are private per person per document; a document-specific dictionary is shared in the document (with E9.27's hyphenations); a server word list from the administrator; the personal dictionary waits for the vault
 - [Word language vs paragraph language](issues/09-word-language-vs-paragraph-language.md): Language is stated apart from Style for document, paragraph or words (most specific wins, "no language" = never checked); detection feeds only the glasses, with the stated languages as prior; docx/odt map run, paragraph and style languages onto it
@@ -52,12 +53,9 @@ epic as a whole.
 ## Not yet specified
 
 - The writing tools' UI in computes (cell text) and creates (text boxes).
-- Install size: how dictionaries and models ship with the Docker image, the .deb, .pkg and Windows installers, and
-  how an administrator adds a language.
-- A third language, and what "a language" brings with it as a package (dictionary, word boundaries, readability
-  formula, style rules).
-- Prose glasses flavours per type of text ("thesis", "novel", "corporate"), and how a company derives its own.
-- How the ai reaches the tools (kept possible, see Notes).
+- Install size: which language packages ship with the Docker image, the .deb, .pkg and Windows installers, and which
+  an administrator fetches when installing or updating.
+- A third language (what a language package holds is decided in Glasses made by power users).
 
 ## Out of scope
 
