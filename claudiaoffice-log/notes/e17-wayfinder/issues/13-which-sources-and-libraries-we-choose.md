@@ -1,7 +1,7 @@
 # Which sources and libraries we choose
 
 Type: grilling
-Status: claimed
+Status: resolved
 Blocked by: 02, 03, 04
 Map: [E17 Writing tools](../map.md)
 
@@ -38,3 +38,31 @@ About dialog, share-alike for derived word lists)? Which are fetched at install 
   repetition; skips Quote, Code, Citation, Bibliography purposes, headings only for fillers; word knowledge from
   package lists derived from Wiktionary plus hand-written lists that are Claudia's own, under its licence.
 - Research asked for: Language data: maintenance, frequencies, rights.
+
+## Answer
+
+Resolved with the owner on 2026-12-02 (the interim notes above are part of it).
+
+- **Spelling:** Hunspell-format dictionaries in each language package: igerman98 (German, GPL; frozen upstream, so
+  Claudia's additions file carries newer words) and SCOWL (English, MIT-like), plus Claudia's additions and a forbidden
+  list, merged on load, behind a dictionary interface. Read first with spylls (pure Python); a misspelling is marked by
+  lookup at once, its alternatives worked out when she opens the gloss; a native reader can replace spylls behind the
+  same interface if measurements miss the targets.
+- **Thesaurus:** WN-LMF synsets as package format; OpenThesaurus (LGPL option) converted at package-build time; Open
+  English WordNet (CC BY 4.0) as published; OdeNet-style linking later.
+- **Language detector:** Claudia's own and pluggable: one interface (words of a stretch plus stated languages in, a
+  language and confidence per word out); the first detector weighs script (high weight, never a hard rule, so nobody
+  marks English words by hand), dictionary hits for the word and its neighbours, and letter-pattern scores learnt from
+  the dictionaries, then smooths over the sentence with a penalty for switching language (Viterbi). The administrator
+  picks the detector in the server settings; a new one is a Python class installed from a folder; a test bench of
+  mixed-language sentences scores every detector.
+- **Readability:** Claudia's own tweaked versions of the Hemingway re-engineering (English) and the HIX (German);
+  syllables from the layout's hyphenation patterns; sentences and subclauses from own rules and word lists.
+- **Rare word:** wordfreq (CC BY-SA 4.0, credited, kept as its own file) in the first build; counts from Wikipedia come
+  with the update pipeline. A word missing from the list that splits into known parts takes the rarity of its rarest
+  part; its length counts separately.
+- **Prose glasses:** see the interim notes (four checks, light marks plus dense-paragraph glosses, mechanical
+  alternatives only, purposes respected, own word lists).
+- **Credits:** Help ▸ About ▸ Data and licences, read from each package's notice files; a published list of the
+  libraries Claudia uses.
+- Lists that forbid commercial use (DeReWo, SUBTLEX-DE, Leipzig Wortschatz) are not shipped; see the comment below.

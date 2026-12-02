@@ -35,6 +35,7 @@ epic as a whole.
 
 <!-- one line per resolved ticket: [title](issues/NN-slug.md): gist -->
 
+- [Which sources and libraries we choose](issues/13-which-sources-and-libraries-we-choose.md): Hunspell packages (igerman98, SCOWL + our additions) read by spylls; OpenThesaurus and OEWN as WN-LMF; own pluggable detector (script, dictionary window, letter patterns, Viterbi) with a test bench; own HIX/Hemingway; wordfreq for rare words; own prose checks
 - [Glasses made by power users](issues/12-annotators-made-by-power-users.md): Python glasses only, installed by the administrator from a server folder; a language is an installed package; installed glasses join View ▸ Writing with Ctrl+Alt+Shift+1…9; built-ins use the same interface
 - [How glosses look in composes](issues/11-how-marks-look-in-composes.md): quiet marks, gloss on hover/focus/context menu; View ▸ Writing switches with F7 keys; Format ▸ Language; light and dark gloss palette; colours overridable in a server theme.css
 - [Personal dictionary and "ignore"](issues/10-personal-dictionary-and-ignore.md): dismissals and ignores are private per person per document; a document-specific dictionary is shared in the document (with E9.27's hyphenations); a server word list from the administrator; the personal dictionary waits for the vault
