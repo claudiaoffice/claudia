@@ -280,7 +280,8 @@ pasted whole with names of its own, and Cut and Copy for a shape, a text box, a 
 
 ### Assumptions
 
-- A pasted object lies where the copied one lay (on the same slide over it); it is not shifted. To be confirmed.
+- A pasted object lies where the copied one lay (on the same slide over it); it is not shifted. *Superseded:* the
+  owner chose a shift of one grid step (D1757, step 5).
 - Inside a group a press on another member selects it alone; several members inside a group cannot be selected yet
   (the objects list of step 5 is where that may come).
 - Several members moved together (the arrow keys on a selection inside a group) are not refitted by the server; a
@@ -545,3 +546,34 @@ written as pptx and as odp and converted to the other format, and a kept pptx an
 converted: LibreOffice reads every group as a group, and a turned group of shapes to the unit where claudia drew it.
 
 Not run: PowerPoint (not here).
+
+## Code review of steps 1 to 7 (2026-12-02)
+
+Two reviews, one against the coding standards and one against the specs, at `c778231e`. The owner chose to fix the
+three bugs and everything of the standards' review after step 8.
+
+**Fixed.**
+- UX-115 (a screen reader read a slide's objects back to front), CODE-152 (undoing a move in the stack after a
+  colleague's change), CODE-153 (`move_objects` did not refit groups); UX-116, found on the way (a paste of copied
+  objects needed the clipboard's permission). Each with a test that failed first; see `bugtracker-fixed.md`.
+- The cycle between `objects.py` and `object_commands.py` (coding standards §3): the parts of the object layer are in
+  `object_parts.py`, which both are built on; `objects.py` went from 1944 to about 1600 lines.
+- No flag arguments: `member_command` and `member_resize_command`; `_move_command` and `_resize_command`; the menus
+  take the entries an app arranges with (`ARRANGING`) instead of `arrange: bool`.
+- Named tuples for the bare `(id, anchor, …)` tuples: `FrameChange`, `MemberPlace`.
+- What existed twice exists once: the forget sequence of the model, the refit entries, the turn maths (core and
+  `groups.ts`), the no-step answer of the server, `ARRANGE_TO`, the kind labels (`thingKindLabel`), the one-object words
+  (`oneObjectOnly`), Arrange (always `restack_objects`), the name of a forming group (the server's `free_name`),
+  `placeIn` and `placeSaid`, `nameable` and `movable`, Take out's notice.
+- The depth limit is said from `MAX_GROUP_DEPTH`; `can_turn_object` (only a test used it) is gone; `object_groups`
+  lists what it offers; no `as never` casts in `SlideCanvas.vue`; the menu facts use the cached count.
+
+**Not changed, and why.**
+- The six one-line methods of `session.ts` and `slide-session.ts` are the `SlideHost` seam: the canvas talks to one
+  interface for the slides of creates and of computes, as it does for `select`, `move` and `resize`.
+- `reordered` in `objects-list.ts` mirrors `reorder_command` to show the order while a row is dragged, before anything
+  is sent; it is one copy, in the shared library every client uses (coding standards §3 asks for that).
+- Plural forms: counts are said as "{count} objects"; the web app has no plural support at all, so this needs a
+  decision on how plurals are written (proposed for the backlog, not built here).
+- `SlideCanvas.vue` is still long (about 1300 lines): the Objects here list could become a composable of its own;
+  proposed for the backlog.
