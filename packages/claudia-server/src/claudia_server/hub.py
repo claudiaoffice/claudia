@@ -56,17 +56,21 @@ from .document_fonts import DocumentFonts
 from .heavy_dispatch import HeavyDispatcher
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
+from .office_export import Exports
 from .protocol import (
     DEFAULT_LOCALE,
     NOT_SAVED_CLOSE,
     PROTOCOL_VERSION,
     Context,
+    Later,
     Limits,
     MethodTable,
     RequestError,
     core_methods,
+    leaving_of,
     normalize_locale,
     parse_request,
+    refusal_of,
 )
 from .restore import Resolution, RestoreCoordinator
 from .what_if import drop_person
@@ -297,6 +301,7 @@ class Connection:
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
         self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
+        self._late: set[asyncio.Task] = set()  # the answers still to come (E3.17, D1823), held so they are not lost
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
@@ -453,9 +458,14 @@ class Connection:
                 hosted.offers_claude,
                 hosted.document_fonts,
                 hosted.server_fonts,
+                hosted.workers,
+                hosted.exports,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
+            if isinstance(result, Later):
+                self._answer_later(request_id, result, context)
+                return
             frame = {"id": request_id, "ok": True, "result": result}
             _as_text(frame)  # make sure it can be sent before claiming success
         except RequestError as error:
@@ -469,6 +479,41 @@ class Connection:
             hosted.acting_user = None
         hosted.touch()
         self.deliver(frame)
+
+    def _answer_later(self, request_id: int | str | None, later: Later, context: Context) -> None:
+        """Answer ``later`` when its work is done (E3.17, D1823), meanwhile answering this window's other requests.
+        Without a running event loop (a test that drives the hub by hand) the work is done here and now."""
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            asyncio.run(self._finish_late(request_id, later, context))
+            return
+        task = loop.create_task(self._finish_late(request_id, later, context))
+        self._late.add(task)
+        task.add_done_callback(self._late.discard)
+
+    async def _finish_late(self, request_id: int | str | None, later: Later, context: Context) -> None:
+        result: dict | None = None
+        try:
+            result = await later.work
+            frame = {"id": request_id, "ok": True, "result": result}
+            _as_text(frame)  # make sure it can be sent before claiming success
+        except Exception as exc:  # noqa: BLE001 - refused as a request that raised it would be
+            refused = refusal_of(exc)
+            if isinstance(refused, RequestError):
+                frame = self._refusal(request_id, refused)
+            else:
+                log.error("late answer failed in %s", self.hosted.id, exc_info=exc)
+                frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
+                result = None
+        finally:
+            later.settle()
+        if self.closed or self.removed:
+            return  # the window is gone: nothing reaches it, so nothing left the document
+        self.deliver(frame)
+        if result is not None and frame["ok"] and later.leaves is not None:
+            context.record_leaving(later.leaves, *leaving_of(result, later.method))
+        self.hosted.touch()
 
     def set_locale(self, locale: str) -> None:
         """The person chose another interface language in this window (D323): later answers are in it."""
@@ -544,6 +589,8 @@ class HostedDocument:
         self._locked: set[str] = set()  # who held a lock at the last look, to tell the others when one lapses
         self.restore = RestoreCoordinator(self._apply_proposal, clock=clock)
         self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the ai (D262), until it is heard
+        self.workers = workers  # the server's pool, for work off the event loop: an export (E3.17)
+        self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
         # Only a workbook has heavy formula calls to dispatch (D37, D1314); any other app's document gets none.
         self.heavy_dispatch = (
             HeavyDispatcher(document, workers)

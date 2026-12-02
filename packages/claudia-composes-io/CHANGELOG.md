@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- `DOCX` and `ODT`, the text's formats as `claudia_office_io.OfficeFormat`s (`DocxFormat`, `OdtFormat`), and
+  `TextOptions`, what an export of a text is asked for besides the text (E3.17, D1820).
+
 ### Changed
 - **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is
   `track_proposals`; what a file is written with does not change.

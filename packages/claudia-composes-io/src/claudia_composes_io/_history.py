@@ -6,9 +6,10 @@ in the log, which stamps every entry with the server's time and the author's nam
 
 from __future__ import annotations
 
+from claudia_office_io import DocumentInfo
+
 from claudia_composes import Propose
 from claudia_core import Batch, Command, CommandLog
-from claudia_odf_io import DocumentInfo
 
 
 def _proposals(command: Command) -> list[Propose]:
@@ -20,7 +21,7 @@ def _proposals(command: Command) -> list[Propose]:
 
 
 def export_info(log: CommandLog, branch: str | None = None) -> tuple[DocumentInfo, dict[str, str]]:
-    """The :class:`~claudia_odf_io.DocumentInfo` of the document the log makes on ``branch`` (the active line), and
+    """The :class:`~claudia_office_io.DocumentInfo` of the document the log makes on ``branch`` (the active line), and
     when each proposal was proposed, as ``{proposal id: time}``.
 
     The document was made, by whom, with its first change, and last changed, by whom, with its last. An empty log

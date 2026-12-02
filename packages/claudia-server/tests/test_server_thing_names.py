@@ -11,7 +11,7 @@ from claudia_creates import SlideModel
 from claudia_server.auth import Account
 from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError
+from claudia_server.protocol import Context, Limits, RequestError, answered
 
 BEN = Account("ben", "editor")
 VERA = Account("vera", "viewer")
@@ -258,7 +258,7 @@ def on_text(doc, name, params=None, account=ANN, locale="en"):
     from claudia_server.composes import composes_methods
 
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
-    return composes_methods.dispatch(ctx, name, params)
+    return answered(composes_methods.dispatch(ctx, name, params))
 
 
 def test_a_heading_is_called_by_its_words_and_pointing_at_it_writes_nothing(text):

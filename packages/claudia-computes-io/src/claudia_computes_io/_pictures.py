@@ -11,9 +11,10 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
+from claudia_office_io import Loss, LossLog
+
 from claudia_computes import WorkbookModel
 from claudia_core import ImageAsset, Rasterise, VisualObject, blank_png
-from claudia_odf_io import Loss, LossLog
 
 from ._placed import Placed
 

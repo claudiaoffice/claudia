@@ -16,6 +16,7 @@ from claudia_computes_io import (
     ods_to_workbook,
     workbook_to_ods,
 )
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_computes import (
@@ -30,7 +31,7 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
-from claudia_odf_io import NS, LossLog, problems, read_manifest
+from claudia_odf_io import NS, problems, read_manifest
 from claudia_opc_io import read_parts
 
 S1 = SheetId("s1")

@@ -19,11 +19,12 @@ from claudia_creates_io import (
     odp_to_slides,
     slides_to_odp,
 )
+from claudia_office_io import DocumentInfo, LossLog
 from lxml import etree
 
 from claudia_core import ImageAsset, ImageImport, ObjectBody, StyleDef, VisualObject, decode_image, paragraph_for
 from claudia_creates import ShapeLibrary, SlideAnchor, SlideModel
-from claudia_odf_io import NS, DocumentInfo, LossLog, OdfError, new_package, problems, read_info
+from claudia_odf_io import NS, OdfError, new_package, problems, read_info
 from claudia_opc_io import read_parts
 
 DECLS = " ".join(f'xmlns:{p}="{u}"' for p, u in NS.items() if p != "xml")

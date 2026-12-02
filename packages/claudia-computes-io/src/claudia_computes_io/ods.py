@@ -39,6 +39,7 @@ from dataclasses import dataclass, field, replace
 from functools import cache, partial
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
 from claudia_computes import (
@@ -58,9 +59,6 @@ from claudia_core import Rasterise
 from claudia_odf_io import (
     MIME,
     NS,
-    DocumentInfo,
-    Loss,
-    LossLog,
     OdfError,
     XmlPart,
     graphic_styles,

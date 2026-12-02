@@ -198,10 +198,10 @@ class DocumentFonts:
         kept = self._kept()
         return [kept[digest] for digest in sorted(hashes) if digest in kept]
 
-    def carries_what_stays_here(self, files: Iterable[bytes]) -> bool:
-        """Whether one of ``files`` (the fonts a kept original carries) may only stay on this server (D1059)."""
-        here = self._now()
-        return any(here.stays_here(hashlib.sha256(data).hexdigest()) for data in files)
+    def staying_here(self) -> frozenset[str]:
+        """The hashes of this server's font files that may only stay on it (D1041): a kept original that carries one
+        is not changed in place, and does not leave with a copy (D1059)."""
+        return self._now().staying()
 
     def to_embed(self, model: DocumentModel) -> list[EmbeddedFont]:
         """The kept fonts an ODF or Word export of ``model`` carries (D1044, D1048): those its styles ask for whose

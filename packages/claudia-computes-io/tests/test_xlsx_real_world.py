@@ -20,10 +20,10 @@ from claudia_computes_io import (
     xlsx_import_losses,
     xlsx_to_workbook,
 )
+from claudia_office_io import Loss
 from lxml import etree
 
 from claudia_computes import Sheet, SheetId, WorkbookModel
-from claudia_odf_io import Loss
 from claudia_opc_io import read_parts
 
 X = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"

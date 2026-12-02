@@ -18,13 +18,13 @@ from .thing_names import is_generic_name
 def export_annotations(model: TextModel, author: str, *, comments: bool, now: datetime | None = None) -> Annotations:
     """The names and, when ``comments``, the descriptions of the paragraphs of ``model`` as an export writes them,
     the comments by ``author`` at ``now`` (the current time when ``None``)."""
-    names = {
+    names = {  # the cheap tests first: ``name_is_fixed`` looks the paragraph up (E3.17: 5,000 paragraphs took 0.4 s)
         paragraph.id: name
         for paragraph in model.paragraphs
         if paragraph.generated is None
-        and not model.name_is_fixed(paragraph.id)
         and (name := model.paragraph_names.get(paragraph.id))
         and not is_generic_name(name)
+        and not model.name_is_fixed(paragraph.id)
     }
     notes = (
         {

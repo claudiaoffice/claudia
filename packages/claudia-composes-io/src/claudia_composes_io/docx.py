@@ -23,6 +23,7 @@ from io import BytesIO
 from itertools import count
 from typing import Any, cast
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
@@ -41,7 +42,7 @@ from claudia_composes import (
     builtin_styles,
 )
 from claudia_core import MAX_LIST_LEVEL, ListItem, Rasterise, StyleBook, TableDef, VisualObject, plain, primitive
-from claudia_odf_io import DocumentInfo, Loss, LossLog, is_written, look_of, stamp_office_meta
+from claudia_odf_io import is_written, look_of, stamp_office_meta
 from claudia_opc_io import owns, reconcile
 
 from ._annotations import Annotations, name_paragraphs, word_bookmark_names

@@ -20,10 +20,10 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import cast
 from xml.sax.saxutils import escape
 
+from claudia_office_io import DocumentInfo
 from lxml import etree
 
 from claudia_opc_io import stamp_package, utc_second
@@ -37,18 +37,6 @@ GENERATOR = "Claudia"
 _DECLARATION = b'<?xml version="1.0" encoding="UTF-8"?>\n'
 _MANIFEST = "META-INF/manifest.xml"
 _QUOTE = {'"': "&quot;"}
-
-
-@dataclass(frozen=True)
-class DocumentInfo:
-    """What a document says about itself. Dates are ISO 8601 (any zone; no zone means UTC, as every time the server
-    stamps is); ``None`` is "not known" and leaves the file's own value alone."""
-
-    title: str | None = None
-    created: str | None = None
-    creator: str | None = None
-    modified: str | None = None
-    modifier: str | None = None
 
 
 def odf_date(moment: str) -> str:

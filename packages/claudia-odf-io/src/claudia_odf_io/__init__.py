@@ -6,16 +6,15 @@ paragraph  read_text/set_text/insert_elements/hidden_content/frames_of/shapes_of
 paragraph, changing it in place, putting change marks between its characters, and what it shows that is not its text
 pictures   graphic_styles, picture_of, held_frame, name_of, description_of, description_element -- the picture a
 draw:frame holds, as the model holds it, and what it says
-meta       DocumentInfo, new_meta, stamp_office_meta, update_meta, update_package_meta, user_defined -- title, dates,
+meta       new_meta, stamp_office_meta, update_meta, update_package_meta, user_defined -- title, dates,
 people, the user-defined properties
 package    new_package, update_manifest, problems -- a package from its parts, its manifest changed, and a check
 language   default_style_xml, read_language, patch_language -- the language of a file, in its default style
-report     Loss, LossLog, unwritten_changes -- what could not be kept, as a list, and what a writer left out
 transform  inches, pixels, transform_of, turned_box, angle_of -- lengths of the format, how a drawing object is turned
 lists      list_style, level_style, read_levels -- the levels of a numbering scheme as list styles say them (E9.22)
 boxes      BoxLook, look_of, is_written, held_box, box_element, default_name, graphic_properties -- text boxes, shapes
 in a file: their look, and their OpenDocument elements (D465, D1479)
-fonts      font_faces, font_of, odf_fonts, with_odf_fonts -- the font faces of a file, the font a style's text
+fonts      OdfFonts, font_faces, font_of, odf_fonts, with_odf_fonts -- the font faces of a file, the font a style's text
 properties name, and the font files a package carries (E3.13)
 """
 
@@ -38,7 +37,7 @@ from .boxes import (
     outline_element,
     put_words,
 )
-from .fonts import font_faces, font_of, odf_fonts, with_odf_fonts
+from .fonts import OdfFonts, font_faces, font_of, odf_fonts, with_odf_fonts
 from .language import (
     NO_LANGUAGE,
     default_style_xml,
@@ -57,7 +56,6 @@ from .lists import (
 )
 from .meta import (
     GENERATOR,
-    DocumentInfo,
     new_meta,
     odf_date,
     read_info,
@@ -80,11 +78,11 @@ from .paragraph import (
     xml_safe,
 )
 from .pictures import description_element, description_of, graphic_styles, held_frame, name_of, picture_of
-from .report import NOT_WRITTEN, Loss, LossLog, unwritten_changes
 from .splice import OdfError, Span, XmlPart
 from .transform import CM_PER_INCH, CM_PER_PIXEL, angle_of, inches, pixels, transform_of, turned_box
 
 __all__ = [
+    "OdfFonts",
     "OUTLINES",
     "fill_and_line",
     "hex_of",
@@ -111,13 +109,9 @@ __all__ = [
     "read_levels",
     "GENERATOR",
     "MIME",
-    "NOT_WRITTEN",
     "NO_LANGUAGE",
     "NS",
     "VERSION",
-    "DocumentInfo",
-    "Loss",
-    "LossLog",
     "OdfError",
     "Span",
     "XmlPart",
@@ -161,7 +155,6 @@ __all__ = [
     "set_text",
     "update_manifest",
     "update_meta",
-    "unwritten_changes",
     "update_package_meta",
     "user_defined",
     "transform_of",

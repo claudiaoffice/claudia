@@ -23,6 +23,7 @@ from claudia_computes_io import (
     xlsx_import_losses,
     xlsx_to_workbook,
 )
+from claudia_office_io import Loss
 from lxml import etree
 from test_ods_charts import a_range, a_workbook
 from test_pictures import a_png, an_import
@@ -31,7 +32,7 @@ from claudia_computes import CellAnchor, ChartSpec, ObjectBody, VisualObject, Wo
 from claudia_computes.model import Sheet
 from claudia_core import Slide, SlideAnchor, paragraph_for, primitive
 from claudia_odf_io import NS as ODF
-from claudia_odf_io import Loss, problems, user_defined
+from claudia_odf_io import problems, user_defined
 from claudia_opc_io import read_parts, write_parts
 
 FORMATS = {

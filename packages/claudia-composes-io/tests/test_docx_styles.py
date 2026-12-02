@@ -7,12 +7,12 @@ import zipfile
 from io import BytesIO
 
 from claudia_composes_io import apply_edits_to_docx, docx_export_losses, docx_to_text, text_to_docx
+from claudia_office_io import Loss
 from docx import Document
 from docx.oxml.ns import qn
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import StyleDef
-from claudia_odf_io import Loss
 
 
 def model_of(*paragraphs: tuple[str, str]) -> TextModel:

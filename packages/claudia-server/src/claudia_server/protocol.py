@@ -30,12 +30,13 @@ This module has no web framework in it, so it is tested without sockets.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import math
 import re
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Coroutine
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
@@ -74,7 +75,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
-from .office_export import original_may_go
+from .imported import original_may_go
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -120,8 +121,9 @@ ERROR_CODES = {
     "wait. Nothing is locked: the same login is looked at when the wait is over",
     "too_many": "more of this than the server allows in a minute; nothing was done. Try again a little later",
     "internal": "a server error; the request may or may not have been applied, check the revision",
-    "busy": "the server's disk has not caught up with the edits of this document; nothing was done. Try again in a "
-    "moment",
+    "busy": "the server cannot take this now: its disk has not caught up with the edits of this document, all its "
+    "workers are busy, or the person's last export of the document is still being made; nothing was done. Try again "
+    "in a moment",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
 }
@@ -346,6 +348,8 @@ class Context:
     # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
     # (D1057), or ``None`` for a server without its settings.
     server_fonts: Callable[[], Any] = field(default=lambda: None)
+    workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
+    exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
 
     @property
     def user(self) -> str:
@@ -386,6 +390,62 @@ class Method:
     leaves: str | None = None
     """``export`` for a method whose answer is the document in a form that can be read outside Claudia: the server
     records it in the audit chain, for the person who asked, once the answer is made (D1271, E2.9)."""
+    late: bool = False
+    """Whether the method answers late (E3.17, D1823). Such a method returns a
+    ``Later``, whose work the connection awaits off the request, answering when it is
+    done; other requests are answered meanwhile."""
+
+
+@dataclass(frozen=True)
+class Later:
+    """The answer of a method registered with ``late=True``, still to come (E3.17, D1823): ``work`` is awaited by the
+    connection, and what it returns is the result; what it raises is refused as a sync method's would be.
+    ``settle`` runs when the work is over, answered or not. ``leaves`` and ``method`` are the method's, filled in by
+    ``dispatch``: an export is recorded when its answer reaches the window, and not at all if the window is gone."""
+
+    work: Coroutine[Any, Any, dict]
+    settle: Callable[[], None] = field(default=lambda: None)
+    leaves: str | None = None
+    method: str = ""
+
+
+def answered(result: Any) -> Any:
+    """The answer of a request handled with no window to answer late (a test, a tool): a ``Later``'s work done
+    here and now, refused as it would be (D1823); any other answer as it is. Not for the event loop's own thread."""
+    if not isinstance(result, Later):
+        return result
+    try:
+        return asyncio.run(result.work)
+    except Exception as exc:
+        refused = refusal_of(exc)
+        if refused is exc:
+            raise
+        raise refused from exc
+    finally:
+        result.settle()
+
+
+def refusal_of(exc: Exception) -> Exception:
+    """What a request that raised ``exc`` is refused with: a ``RequestError`` as it is, the kernel's refusals as theirs
+    (``stale``, ``locked``, ``conflict``, ``command_error``); anything else as it is, for the caller to treat as an
+    internal error."""
+    if isinstance(exc, RequestError):
+        return exc
+    if isinstance(exc, StaleEdit):
+        return RequestError("stale", message_of(exc), detail=exc.code)
+    if isinstance(exc, RegionHeld):  # (and UndoRefused, which is one)
+        return RequestError("locked", message_of(exc), detail=exc.code)
+    if isinstance(exc, UndoConflict):
+        return RequestError("conflict", message_of(exc), detail=exc.code)
+    if isinstance(exc, (KernelError, ValueError, LookupError)):
+        # a command refuses with ValueError / IndexError / KeyError; only KernelError has a `code`
+        return RequestError("command_error", message_of(exc), detail=getattr(exc, "code", None))
+    return exc
+
+
+def leaving_of(result: dict, method: str) -> tuple[str, tuple[str, ...]]:
+    """The format and the parts of the document an answer that leaves it took out (D1271)."""
+    return str(result.get("format", method)), tuple(result.get("parts", ("content",)))
 
 
 class MethodTable:
@@ -405,6 +465,7 @@ class MethodTable:
         reads: str = "content",
         hashes: tuple[tuple[str, str], ...] = (),
         leaves: str | None = None,
+        late: bool = False,
     ):
         """Decorator: register ``fn(ctx, **params)`` as method ``name``.
 
@@ -413,13 +474,14 @@ class MethodTable:
         that part (a viewer) is refused it (D1261). ``hashes`` names the ``(name, password)`` parameter pairs a method
         confirms by hashing (``"@user"`` stands for the person asking), so that the server can do that slow work
         outside its event loop first (SEC-21, ``hashes_of``). ``leaves="export"`` marks a method whose answer is the
-        document in a readable form: after it succeeds the server records the export (D1271)."""
+        document in a readable form: after it succeeds the server records the export (D1271). ``late=True`` marks a
+        method that returns a ``Later`` (D1823)."""
         if reads not in tuple(Part):
             raise ValueError(f"reads must be one of {', '.join(Part)}, not {reads!r}")
 
         def register(fn):
             self._methods[name] = Method(
-                name, _parse_params(spec), write, (fn.__doc__ or "").strip(), fn, reads, hashes, leaves
+                name, _parse_params(spec), write, (fn.__doc__ or "").strip(), fn, reads, hashes, leaves, late
             )
             return fn
 
@@ -532,24 +594,16 @@ class MethodTable:
         args = self.bind(entry, params, ctx.limits)
         try:
             result = entry.fn(ctx, **args)
-            if entry.leaves is not None:
-                parts = tuple(result.get("parts", ("content",)))
-                ctx.record_leaving(entry.leaves, str(result.get("format", entry.name)), parts)
-            return result
-        except RequestError:
-            raise
-        except StaleEdit as exc:
-            raise RequestError("stale", message_of(exc), detail=exc.code) from exc
-        except RegionHeld as exc:  # (and UndoRefused, which is one)
-            raise RequestError("locked", message_of(exc), detail=exc.code) from exc
-        except UndoConflict as exc:
-            raise RequestError("conflict", message_of(exc), detail=exc.code) from exc
-        except (
-            KernelError,
-            ValueError,
-            LookupError,
-        ) as exc:  # a command refuses with ValueError / IndexError / KeyError; only KernelError has a `code`
-            raise RequestError("command_error", message_of(exc), detail=getattr(exc, "code", None)) from exc
+        except Exception as exc:
+            refused = refusal_of(exc)
+            if refused is exc:
+                raise
+            raise refused from exc
+        if entry.late:
+            return replace(result, leaves=entry.leaves, method=entry.name)
+        if entry.leaves is not None:
+            ctx.record_leaving(entry.leaves, *leaving_of(result, entry.name))
+        return result
 
     def describe(self, limits: Limits | None = None) -> dict:
         """A machine-readable description of the protocol (served at /api/protocol)."""
@@ -558,7 +612,13 @@ class MethodTable:
             "framing": "JSON text frames; requests {id, method, params}; responses {id, ok, result | error}; "
             "pushed {event, data}",
             "methods": {
-                m.name: {"write": m.write, "reads": m.reads, "doc": m.doc, "params": [p.to_dict() for p in m.params]}
+                m.name: {
+                    "write": m.write,
+                    "reads": m.reads,
+                    "late": m.late,
+                    "doc": m.doc,
+                    "params": [p.to_dict() for p in m.params],
+                }
                 for m in self._methods.values()
             },
             "param_types": {

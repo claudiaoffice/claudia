@@ -20,7 +20,7 @@ from claudia_server.composes import composes_methods
 from claudia_server.computes import computes_methods
 from claudia_server.containers import RenderDesk
 from claudia_server.creates import creates_methods
-from claudia_server.protocol import Context, Limits, RequestError
+from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
@@ -71,7 +71,7 @@ def desk(service):
 
 def call(doc, methods, name, params=None, account=ANN, desk=None):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann"], lock_seconds=30.0, renderings=desk)
-    return methods.dispatch(ctx, name, params)
+    return answered(methods.dispatch(ctx, name, params))
 
 
 @pytest.fixture

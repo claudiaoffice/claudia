@@ -37,6 +37,7 @@ from dataclasses import dataclass, field, replace
 from html import escape
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
 from claudia_core import (
@@ -59,9 +60,6 @@ from claudia_odf_io import (
     NS,
     OUTLINES,
     BoxLook,
-    DocumentInfo,
-    Loss,
-    LossLog,
     OdfError,
     XmlPart,
     default_style_xml,

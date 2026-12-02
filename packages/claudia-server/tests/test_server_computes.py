@@ -12,7 +12,7 @@ from claudia_search.testing import STOPPED_IN_TIME
 from claudia_server.auth import Account
 from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -26,7 +26,7 @@ def book():
 
 def call(doc, name, params=None, account=ANN, locale="en"):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, locale=locale)
-    return computes_methods.dispatch(ctx, name, params)
+    return answered(computes_methods.dispatch(ctx, name, params))
 
 
 def typed(doc, sheet, cells):

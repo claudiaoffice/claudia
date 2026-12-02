@@ -14,13 +14,13 @@ from claudia_composes_io import (
     docx_to_text,
     text_to_docx,
 )
+from claudia_office_io import Loss
 from docx import Document
 from docx.oxml.ns import qn
 from test_odt_lists import shape, text_of
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import ListDef, ListItem
-from claudia_odf_io import Loss
 from claudia_opc_io import read_parts, write_parts
 
 

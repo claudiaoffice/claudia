@@ -41,17 +41,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
-from claudia_composes_io import (
-    apply_edits_to_docx,
-    apply_edits_to_odt,
-    docx_export_losses,
-    docx_unwritten_changes,
-    export_info,
-    odt_export_losses,
-    odt_unwritten_changes,
-    text_to_docx,
-    text_to_odt,
-)
+from claudia_composes_io import TextOptions, export_info
 
 from claudia_composes import (
     DEFAULT_STYLE,
@@ -94,7 +84,7 @@ from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
-from .office_export import export_with_original, office_export
+from .office_export import export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -221,7 +211,10 @@ def _export_choices(ctx):
 
 
 @composes_methods.method(
-    "export_office", "format:str tracked_changes:bool=false description_comments:bool=false", leaves="export"
+    "export_office",
+    "format:str tracked_changes:bool=false description_comments:bool=false",
+    leaves="export",
+    late=True,
 )
 def _export_office(ctx, *, format, tracked_changes, description_comments):
     """The document's current content as bytes of a Word file (`format` `"docx"`) or an OpenDocument text (`"odt"`),
@@ -243,67 +236,11 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     info, times = export_info(ctx.reader.log(ctx.document), ctx.document.branch)
     if not ctx.reader.holds(HISTORY):  # a history she cannot read dates nothing: her export does (SEC-26, D2008)
         times = dict.fromkeys(model.proposals, ctx.document.now())
-    draw = None if ctx.renderings is None else ctx.renderings.rasteriser  # draws an SVG picture as a PNG (D464)
     notes = export_annotations(model, ctx.user, comments=description_comments)
     # the file an import kept cannot be patched with comments: a new one is written, and the answer says so
     why = msg("the descriptions are written as comments, which the kept file cannot take") if notes.comments else ""
-    if format == "docx":
-        return export_with_original(
-            ctx,
-            format,
-            TextModel,
-            lambda original, baseline, current, losses: apply_edits_to_docx(
-                original,
-                baseline,
-                current,
-                track_proposals=tracked_changes,
-                change_times=times,
-                losses=losses,
-                rasterise=draw,
-            ),
-            lambda: office_export(
-                format,
-                text_to_docx(
-                    model,
-                    track_proposals=tracked_changes,
-                    change_times=times,
-                    rasterise=draw,
-                    info=info,
-                    annotations=notes,
-                ),
-                docx_export_losses(model, track_proposals=tracked_changes, rasterised=draw is not None),
-            ),
-            docx_unwritten_changes,
-            not_patched=why,
-        )
-    return export_with_original(
-        ctx,
-        format,
-        TextModel,
-        lambda original, baseline, current, _: apply_edits_to_odt(
-            original,
-            baseline,
-            current,
-            track_proposals=tracked_changes,
-            info=info,
-            change_times=times,
-            rasterise=draw,
-        ),
-        lambda: office_export(
-            format,
-            text_to_odt(
-                model,
-                track_proposals=tracked_changes,
-                info=info,
-                change_times=times,
-                rasterise=draw,
-                annotations=notes,
-            ),
-            odt_export_losses(model, track_proposals=tracked_changes, rasterised=draw is not None),
-        ),
-        odt_unwritten_changes,
-        not_patched=why,
-    )
+    options = TextOptions(track_proposals=tracked_changes, change_times=times, annotations=notes)
+    return export_later(ctx, format, info, options, not_patched=why)
 
 
 # ------------------------------------------------------------------------------ writing

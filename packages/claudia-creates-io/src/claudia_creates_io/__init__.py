@@ -24,6 +24,7 @@ from .odp import (
     odp_unwritten_changes,
     slides_to_odp,
 )
+from .office import ODP, PPTX, OdpFormat, PptxFormat
 from .pptx import (
     UnsupportedEdit,
     add_transition,
@@ -36,6 +37,10 @@ from .pptx import (
 )
 
 __all__ = [
+    "ODP",
+    "PPTX",
+    "OdpFormat",
+    "PptxFormat",
     "Rasterise",
     "__version__",
     "UnsupportedEdit",
