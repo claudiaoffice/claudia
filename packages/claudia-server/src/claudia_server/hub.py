@@ -82,6 +82,7 @@ if TYPE_CHECKING:
     from .admin_fonts import ServerFonts
     from .ai import Ai
     from .containers import RenderDesk
+    from .font_getting import FontGetter
 
 log = logging.getLogger("claudia_server")
 
@@ -460,6 +461,7 @@ class Connection:
                 hosted.server_fonts,
                 hosted.workers,
                 hosted.exports,
+                font_getter=hosted.font_getter,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -560,9 +562,11 @@ class HostedDocument:
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
         keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
+        font_getter: Callable[[], FontGetter | None] = lambda: None,
     ):
         self.id = doc_id
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
+        self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
         self.document = document
         # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
@@ -944,6 +948,8 @@ class Hub:
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
         # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
         self.server_fonts: ServerFonts | None = None
+        # Getting open fonts from font sources (D1800): set by ``create_app`` for a server with its settings and fonts.
+        self.font_getter: FontGetter | None = None
         self.provider = provider
         self.renderings = renderings  # what makes containers (D395); ``None``: this server makes none
         self.methods = methods
@@ -1177,6 +1183,7 @@ class Hub:
                 kept_fonts=lambda: self.kept_fonts(doc_id),
                 keep_fonts=lambda files: self.keep_fonts(doc_id, files),
                 server_fonts=lambda: self.server_fonts,
+                font_getter=lambda: self.font_getter,
             )
             journal = journal_of(document)
             if journal is not None:

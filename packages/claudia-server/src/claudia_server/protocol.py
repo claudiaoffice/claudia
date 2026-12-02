@@ -161,6 +161,8 @@ EVENTS = {
     "changed (see `propose_restore`): the proposal, as `answer_restore` returns it",
     "restore_resolved": "the open proposal closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
     "`branch` and `rebuilt`, same as any restore or switch",
+    "fonts_getting": "a Get of a font from a font source goes on (`get_fonts`, D1802): {family, source, state "
+    "(getting|waiting|done|failed), done, total, code?}; every window of the document hears it",
 }
 
 
@@ -350,6 +352,9 @@ class Context:
     server_fonts: Callable[[], Any] = field(default=lambda: None)
     workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
     exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
+    # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
+    # server without its settings.
+    font_getter: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:

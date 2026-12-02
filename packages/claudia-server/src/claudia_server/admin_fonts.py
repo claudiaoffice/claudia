@@ -39,7 +39,7 @@ import hashlib
 import secrets
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from collections.abc import Collection as Several
 from dataclasses import dataclass, field
 from typing import Annotated
@@ -353,14 +353,20 @@ class _Page:
         return out
 
 
+async def _nothing_to_wait_for(_families: Several[str]) -> None:
+    return None
+
+
 @dataclass(frozen=True)
 class FontsPageServer:
-    """What Server settings ▸ Fonts needs of the server besides its fonts: its settings, how to save them, and how many
-    documents open now ask for some families (``open_documents_asking_for``, over every app)."""
+    """What Server settings ▸ Fonts needs of the server besides its fonts: its settings, how to save them, how many
+    documents open now ask for some families (``open_documents_asking_for``, over every app), and when no Get of some
+    families runs any more (``gets_settled``, edge case 22)."""
 
     settings: Callable[[], ServerSettings]
     save_settings: Callable[[], None]
     open_documents_asking_for: Callable[[Several[str]], int]
+    gets_settled: Callable[[Several[str]], Awaitable[None]] = _nothing_to_wait_for
 
 
 def font_admin_routes(
@@ -495,22 +501,23 @@ def _collection_routes(
             raise HTTPException(400, message_of(exc)) from exc
         return page()
 
-    # Edge case 22 (EDGE-CASES.md): a removal while a Get of one of the collection's families runs waits for the Get to
-    # end, then asks again with the new count. The register of Gets is the font getting's (d2, D1802), which hooks in
-    # here: in `removal` (answer that a Get runs) and in `remove` (wait for it before `_change`).
+    def families_in(collection: Collection) -> set[str]:
+        return {f.family for f in service.catalogue.fonts() if f.path.is_relative_to(collection.folder)}
+
     @router.get("/fonts/collections/{card}/removal")
     async def removal(card: str, admin: Signedin):
         collection = editable(card)
         files = font_files_of(collection)
-        families = {f.family for f in service.catalogue.fonts() if f.path.is_relative_to(collection.folder)}
         return {
             "files": len(files),
             "bytes": sum(path.stat().st_size for path in files),
-            "open_documents": server.open_documents_asking_for(families),
+            "open_documents": server.open_documents_asking_for(families_in(collection)),
         }
 
     @router.delete("/fonts/collections/{card}")
     async def remove(card: str, admin: Signedin):
+        # Edge case 22: a removal while a Get of one of the collection's families runs waits for that Get to end.
+        await server.gets_settled(families_in(editable(card)))
         hashes: list[str] = []
 
         def removed() -> None:

@@ -84,6 +84,7 @@ from .admin_api import AdminContext, admin_router
 from .admin_fonts import ServerFonts
 from .auth import Account, AuthRefused, Credentials, RecoverableDirectory, UserDirectory
 from .client_address import ClientAddress
+from .font_getting import FontGetter
 from .fonts import FontService, font_router
 from .formats import CLAUDIA, CLAUDIA_EXPORT, Imported, import_state
 from .hosts import AllowedHosts, HostGuard
@@ -842,8 +843,10 @@ def create_app(
     _fixed_routes(app, suite, gateway, presence, list_documents)
     if admin is not None:
         if admin.fonts is not None:
+            getter = FontGetter(admin.fonts, lambda: admin.settings.fonts)  # one per server (D1802)
             for module in suite:
                 module.hub.server_fonts = ServerFonts(admin.sessions, admin.fonts, lambda: admin.settings.name)
+                module.hub.font_getter = getter
         app.include_router(
             admin_router(
                 suite,

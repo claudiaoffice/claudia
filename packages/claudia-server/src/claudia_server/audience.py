@@ -97,6 +97,7 @@ EVENT_RULES: dict[str, Rule] = {
     "rebuilt": _CONTENT,  # "reload": the state was rebuilt (no word of why)
     "stale": _CONTENT,  # functions the document uses changed
     "render_result": _CONTENT,  # what the last try to draw a container said
+    "fonts_getting": _CONTENT,  # how a Get of a font the document asks for goes (D1802): a viewer sees the row too
     "joined": _CONTENT,  # the names of the people in the document (D111) and presence
     "left": _CONTENT,
     "ephemeral": _CONTENT,  # by its ``kind``, below

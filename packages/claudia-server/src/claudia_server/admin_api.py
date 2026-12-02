@@ -17,7 +17,7 @@ import asyncio
 import logging
 import math
 import secrets
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated
@@ -617,13 +617,21 @@ def _security_routes(router: APIRouter, context: AdminContext, require_admin: Ca
 
 
 def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
-    """The server as Server settings ▸ Fonts needs it: its settings, and the documents open now in every app."""
+    """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
+    of fonts from font sources (one getter for every app, ``Hub.font_getter``)."""
+
+    async def gets_settled(families: Collection[str]) -> None:
+        getter = suite.first.hub.font_getter
+        if getter is not None:
+            await getter.settled(families)
+
     return FontsPageServer(
         settings=lambda: context.settings,
         save_settings=lambda: save_settings(context.state_dir, context.settings),
         open_documents_asking_for=lambda families: sum(
             module.hub.open_documents_asking_for(families) for module in suite
         ),
+        gets_settled=gets_settled,
     )
 
 
