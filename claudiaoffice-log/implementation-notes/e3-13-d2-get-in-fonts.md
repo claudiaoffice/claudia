@@ -37,13 +37,39 @@ with `tests/e2e/font_sources` on its `PYTHONPATH` and `CLAUDIA_E2E_FONT_SOURCES`
 `FontSources.shipped` the test's list and `claudia_file_writer.download` answer from the folder (as `tests/e2e/disk`
 does for the disk; the server has no switch for it). Its `orders` file makes downloads `slow <s>` or `unreachable`.
 
+## After the review of the slice (d1–d3)
+
+| Finding | What it became |
+|---|---|
+| Style-linked names never pinned | `claudia_fonts.linked_families`; `Here.server_of` finds "Open Sans Light" in Open Sans, so the pin and the row follow the family the source answered for. |
+| Families with a file over 16 MB failed as `unreachable` | `MAX_FILE_BYTES` (one cap, also the starter set's), `SourceFamily.largest_download`/`fits`, `get_family(max_file_bytes=)`; `FontGetter.find`/`fits`/`offer`; the row's `too_large` and "too large to get from a font source (… MB)"; `get_fonts` refuses it in words. |
+| "Waiting" in a second window of the same document | `FontGetter.get(..., document)`: `waiting` only when the running Get is another document's; a second Get of one document pins nothing twice (`got_step` leaves out a pin already so). |
+| Get all from one source | "got 3 fonts from Google Fonts for Studio server: Lato, Roboto and Lora" (D1802); several sources keep the board's form. |
+| One "the server's fonts changed" | `FontService.watch`/`changed`, called after every change of the catalogue (settings, Add to server…, a Get) and of the getting settings; `create_app` sends the ephemeral `server_fonts_changed` to every open document of every app (`Hub.tell_open_documents`); the session counts it as a fonts change, so Fonts… and the notice on opening (now watching too) ask again. Edge case 21, the stale notice and d3's removal bug. |
+| Edge case 22 | `FontGetter.removing(families)` holds them: Gets of them end first, a Get asked for meanwhile waits for the removal. `DELETE` carries `{removal}` as shown; when it changed, 409 `Refused` with the new counts, nothing removed; the dialog shows them with why and asks again. |
+| Exceptions in the Get thread | anything but `GetRefused` is logged and becomes `server-error`; the web says it in its own words (and any unknown code so). |
+| Loop closed under a Get thread | `tell_soon` ignores a closed loop. |
+| Hash-less git-tree file | refused when the list is read (`Delivery.checks_each_file`, `folder_of`: no `isinstance` switch in `lock`). |
+| `to_get` | docstring and code: Missing/Stand-in (pinned or not) and unpinned As written may be got; Kept, Other version and pinned As written are refused. |
+| Blocking walks on the loop | the space check runs in the Get's thread; the settings page, the removal's walk and forgetting copies in threads. |
+| i18n | sizes through `lib/sizes.ts` (`Intl.NumberFormat`, "1,5 GB"); lists through `listed()` (`getAll`, `removalWords`); history lines stay English by D1060 (see below), built from named templates and `i18n.listed_in_english`. |
+| Public surface | `font_getting` uses only `claudia_fonts.__all__` (`Download`, `MAX_FAMILY_BYTES`, `MAX_FILE_BYTES` exported; codes are `GetRefused` attributes). No shared error hierarchy exists (coding standards §6 is *Planned*): noted on `GetRefused`. |
+| Duplication | one per-file cap, one `SHA256_HEX`, starter uses `sha256_matches`, one size formatter on the web, `at_once` from the server's `getting`. |
+| Names | `adding.any_file_from_windows`; no `Several` alias. |
+| Accessibility | row ids by index (`getting-<n>`), one polite live region for the dialog's progress (`gettingAnnouncement`), `fontGettingOf` checks the event's payload. |
+
+**Not done as asked, on purpose:** history lines are not translated. D1060 decides that history lines are English,
+like every step's summary, whatever the page's language (the decision log comes before the coding standards); there is
+no mechanism that translates summaries. They are named templates now, not sentences built from pieces.
+
 ## Assumptions (and accepted defaults of EDGE-CASES.md relied on)
 
-- Rows 19 (no Get over 64 MB; the row has no "too large" words of its own, `source` is just `null`), 20 (partial
-  success, one line), 21 (a running Get finishes; the buttons go when the rows are asked for again), 22 (`remove`
-  waits for a running Get of the collection's families; the page is not asked to look again: such a Get cannot be
-  running for a family the server already has, so the wait is for the moment between the add and the end of the Get),
-  23 (the ai is refused `forbidden`), 25 (no folder: no Get), 27 (redo pins again, nothing downloaded).
+- Rows 19 (no Get over 64 MB or with a download over 16 MB), 20 (partial
+  success, one line), 21 (a running Get finishes; the buttons go at once, `server_fonts_changed`), 22,
+  23 (the ai is refused `forbidden`), 25 (no folder: no Get), 27 (redo pins again, nothing downloaded). Row 19 now says
+  "too large to get from a font source (… MB)"; row 22 asks again with the new counts (above).
+- A style-linked row ("Open Sans Light") is pinned to every file of the family (Open Sans); which weight draws it is
+  the style's.
 - A row *as written* without a pin may be got (only pinned): another document got the family since the page looked
   (D1802). A pinned row (kept, as written, other version) is refused.
 - Get all gets its families at once (each a thread); several Gets may pass the space check together only by what the

@@ -272,7 +272,8 @@ class DocumentFonts:
         (``getting.got_summary``); the author is the person who pressed Get. A family already pinned so (another window
         of the document got it a moment ago) is left out; ``None`` when nothing is left. Undo takes the pins back; the
         server keeps the fonts (D1802)."""
-        on_server = tuple(family for family, _ in got if self._now().server_of(family).files)
+        here = self._now()
+        on_server = tuple(family for family, _ in got if here.server_of(family).files)
         pins = (self.kept_pins_for if model.font_pins.keep_server else self.pins_for)(on_server)
         fresh = [pin for pin in pins if model.font_pins.get(pin.family) != pin]
         if not fresh:
