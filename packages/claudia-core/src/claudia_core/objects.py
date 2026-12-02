@@ -673,8 +673,8 @@ class ObjectModel[A: Anchor]:
 
     def drawn_on(self, holder: str) -> list[VisualObject[A]]:
         """What is drawn on a holder, back to front, with every group opened: each member where it lies on the holder,
-        at the angle it has there, as an object of the holder (its anchor the app's). What an office file that has no
-        groups yet is written from (D1755 adds them)."""
+        at the angle it has there, as an object of the holder (its anchor the app's): what a file that keeps no frame
+        for a group (odp, D1755) writes its members as."""
         drawn: list[VisualObject[A]] = []
         for obj in self.painting_order(holder):
             x, y = self.corner_of(obj)

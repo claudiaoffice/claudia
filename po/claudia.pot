@@ -7358,6 +7358,10 @@ msgid "The numbers that occur most often, in order of first appearance, as a col
 msgstr ""
 
 #: web/app/lib/export-losses.ts
+msgid "The objects in them are turned where they lie; the group itself comes back upright."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
 msgid "The only time the format holds is when a slide moves on by itself."
 msgstr ""
 
@@ -8499,6 +8503,10 @@ msgstr ""
 
 #: web/app/components/ObjectFrame.vue
 msgid "Turn: drag, or arrow keys (Shift for 15°)"
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "Turned groups"
 msgstr ""
 
 #: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue

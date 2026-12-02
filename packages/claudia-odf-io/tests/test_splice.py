@@ -49,6 +49,21 @@ def test_every_element_has_a_span_that_is_exactly_its_own_markup():
     assert cut(deep) == b"<t:p>deep</t:p>"
 
 
+def test_the_tags_of_an_element_are_as_the_original_writes_them():
+    part = XmlPart(DOC)
+    second = paragraphs(part)[1]
+    assert part.tags(second) == (b"<t:p b='say \"hi\" > bye'>", b"</t:p>")
+    with pytest.raises(OdfError):
+        part.tags(paragraphs(part)[2])  # written as one empty tag
+
+
+def test_new_markup_does_not_declare_again_what_the_part_declares():
+    part = XmlPart(DOC)
+    new = part.make("t:p", {"o:k": "v"}, "x")
+    assert part.markup(new) == b'<t:p o:k="v">x</t:p>'
+    assert part.markup(b"<t:p/>") == b"<t:p/>"
+
+
 def test_the_whole_document_element_spans_the_whole_body_of_the_file():
     part = XmlPart(DOC)
     start, end = part.span(part.root)

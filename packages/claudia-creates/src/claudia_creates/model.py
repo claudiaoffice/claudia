@@ -9,7 +9,7 @@ outline or picture — and a ``SlideAnchor``, the one part that is this app's ow
 Everything else about objects — placing, stacking, moving, resizing, styling — is :class:`~claudia_core.ObjectModel`
 and the core object commands, shared with composes and computes.
 
-What is not here yet: templates and layouts (E10.4), groups, free colours.
+What is not here yet: templates and layouts (E10.4), free colours.
 """
 
 from __future__ import annotations

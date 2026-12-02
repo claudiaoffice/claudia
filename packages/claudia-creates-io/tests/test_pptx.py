@@ -318,7 +318,7 @@ def test_apply_edits_raises_unsupported_edit_when_an_object_is_removed():
         apply_edits_to_pptx(original_bytes, baseline, current)
 
 
-def test_apply_edits_raises_unsupported_edit_when_objects_are_reordered():
+def test_apply_edits_writes_objects_in_another_order():  # D1755; D219 refused it
     prs = pptx.Presentation()
     prs.slide_width, prs.slide_height = _DECK_WIDTH, _DECK_HEIGHT
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -332,10 +332,10 @@ def test_apply_edits_raises_unsupported_edit_when_objects_are_reordered():
     current = pptx_to_slides(original_bytes)
     first, second = current.objects_on("s1")
     current.delete_object(first.id)
-    current.insert_object(first, at=1)  # same two objects, swapped stacking order -- not a per-object content change
+    current.insert_object(first, at=1)  # same two objects, swapped stacking order
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    patched = pptx_to_slides(apply_edits_to_pptx(original_bytes, baseline, current))
+    assert [o.body.paragraph.text for o in patched.objects_on("s1")] == ["One", "Two"]  # front first: "Two" went back
 
 
 def test_a_shapes_colours_reach_the_file_even_though_the_style_names_a_palette_role():

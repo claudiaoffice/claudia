@@ -492,3 +492,56 @@ Run: the gate, `nuxt typecheck`, and in Chromium the whole `@core` suite after m
 
 Not run: Firefox, the desktop clients (they show the same web app), the documentation build, `@extended` scenarios.
 
+
+## Step 8: groups and the order in pptx and odp (E10.34, D1755)
+
+**Shared** (`claudia_creates_io/_groups.py`). A reader turns what a file holds into `Placed` trees: an object of the
+file, its unturned frame in its holder's upright plane and its turn, a group with its members back to front.
+`fitted` fits a group read from a file around its members (D1746; a file need not keep its frame there), and gives
+`None` for what the model cannot hold as a group: fewer than two things, more than eight deep, or a member the model
+does not show. Such a group stays whole in the file with the loss `group` (owner, 2026-12-02). `insert_placed` puts
+a tree into the model through a `Maker` (the body of an object, the name of a group, the ids), the same for both
+formats. `reordered` and `holder_now` put the things of a holder of a kept file into the new order: what the model
+does not show keeps lying in front of the object it lay in front of, or of what holds that object now.
+
+**pptx** (`_pptx_groups.py`). A group shape is read with the space its members are placed in (`a:chOff`, `a:chExt`),
+so a group PowerPoint has resized shows its members resized; written, a group's frame and its members' space are
+the same, as PowerPoint writes a group it has just made (python-pptx's own fitting is written over: it fits the
+members' unturned frames, not their outlines). `apply_edits_to_pptx` pairs the file's shapes with the baseline's
+objects as the reader found them, puts the shape tree into the current order and groups when they changed (a new
+group shape, a group taken apart gone), writes where each object lies only when it or what it holds moved, and what it
+says only when that changed: **moving an object no longer rewrites its words** (it did, and took the file's own
+formatting of the words with it).
+
+**odp.** `draw:g` has no frame and no turn of its own (checked with LibreOffice 24.2: a turned group is written as
+its members turned). Read, a group is fitted around its members on the page and stands upright; written, its members
+lie where they are drawn (`drawn_on`), and a turned group is the loss `group-turn` ("Turned groups" in the Export
+dialog, translated). `apply_edits_to_odp` keeps its splicing (D401): a slide whose order or groups changed is patched
+on a copy of its page (`_PagePart`, the page's bytes in an element that declares what `content.xml` declares), first
+in place as any slide, then its drawn things are put in their new order and groups as the file writes them, and the
+page goes in place of the old one; every other page is byte for byte the original's. `XmlPart` gains `markup` and
+`tags` for that.
+
+**Spec.** The office-file scenarios of `groups.feature` are bound to `test_groups_files.py` (`@io`) and changed by the
+owner's answers of 2026-12-02, **to be confirmed**: the odp round trip says the turn is lost and the group comes back
+upright; the group from another program holds a circle and a triangle (a star is no shape of the model's, so its
+group would stay in the file); the scenario of a turned group with a chart became "a group with something the model
+does not show stays whole in the file"; two new scenarios say that the order and the groups are written into an
+imported file. D1755 says the same now. The catalogue document `odp-groups-notes-transitions` reads its group as a
+group. CODE-135 is fixed: no line says groups come later any more.
+
+### Assumptions
+
+- A group's description is written to pptx (`descr`, as for any shape) and not to odp, as for a text box or a shape.
+- A group in a file with only one thing in it stays whole in the file (the model's groups hold two or more).
+- In a kept file, a new group shape is called what the group is called, with the next free shape id of the slide.
+- A text box written to pptx and opened in LibreOffice is fitted to its words by LibreOffice (its height and width
+  change): that is how LibreOffice reads every text box python-pptx writes, not a matter of groups.
+
+### What could not be run
+
+Run: the `@io` tests, and by hand through LibreOffice 24.2 here: a deck of claudia's with nested and turned groups
+written as pptx and as odp and converted to the other format, and a kept pptx and a kept odp with a group made,
+converted: LibreOffice reads every group as a group, and a turned group of shapes to the unit where claudia drew it.
+
+Not run: PowerPoint (not here).

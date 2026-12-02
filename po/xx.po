@@ -7358,6 +7358,10 @@ msgid "The numbers that occur most often, in order of first appearance, as a col
 msgstr "[Thé nûmbérs thàt ôccûr môst ôftén, în ôrdér ôf fîrst àppéàràncé, às à côlûmn (#N/À îf nôné répéàts).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
+msgid "The objects in them are turned where they lie; the group itself comes back upright."
+msgstr "[Thé ôbjécts în thém àré tûrnéd whéré théy lîé; thé grôûp îtsélf cômés bàck ûprîght.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
 msgid "The only time the format holds is when a slide moves on by itself."
 msgstr "[Thé ônly tîmé thé fôrmàt hôlds îs whén à slîdé môvés ôn by îtsélf.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8500,6 +8504,10 @@ msgstr "[Tûrn thé ôbjéct yôû hàvé séléctéd tô àn ànglé, în whôl
 #: web/app/components/ObjectFrame.vue
 msgid "Turn: drag, or arrow keys (Shift for 15°)"
 msgstr "[Tûrn: dràg, ôr àrrôw kéys (Shîft fôr 15°)~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "Turned groups"
+msgstr "[Tûrnéd grôûps~~~~~]"
 
 #: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Turned to {degrees}"

@@ -7358,6 +7358,10 @@ msgid "The numbers that occur most often, in order of first appearance, as a col
 msgstr "Die Zahlen, die am häufigsten vorkommen, in der Reihenfolge ihres ersten Auftretens, als Spalte (#N/A, wenn keine sich wiederholt)."
 
 #: web/app/lib/export-losses.ts
+msgid "The objects in them are turned where they lie; the group itself comes back upright."
+msgstr "Die Objekte darin sind dort gedreht, wo sie liegen; die Gruppe selbst steht danach wieder aufrecht."
+
+#: web/app/lib/export-losses.ts
 msgid "The only time the format holds is when a slide moves on by itself."
 msgstr "Die einzige Zeit, die das Format fasst, ist, wann eine Folie von selbst weitergeht."
 
@@ -8500,6 +8504,10 @@ msgstr "Das ausgewählte Objekt auf einen Winkel in ganzen Grad drehen"
 #: web/app/components/ObjectFrame.vue
 msgid "Turn: drag, or arrow keys (Shift for 15°)"
 msgstr "Drehen: ziehen oder Pfeiltasten (mit Umschalt in 15°-Schritten)"
+
+#: web/app/lib/export-losses.ts
+msgid "Turned groups"
+msgstr "Gedrehte Gruppen"
 
 #: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Turned to {degrees}"

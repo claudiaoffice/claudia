@@ -557,7 +557,7 @@
       "feature": "groups-notes-transitions",
       "source": "odp/groups-notes-transitions/source.odp",
       "spec": "odp/groups-notes-transitions/spec.py",
-      "summary": "A group, a line, speaker notes, a transition and an animation sit on the edited slide; the model leaves them out, the file keeps all of it -- content.xml differs by the one edited paragraph.",
+      "summary": "A group, a line, speaker notes, a transition and an animation sit on the edited slide; the group comes in as a group (D1755), the model leaves the rest out, the file keeps all of it -- content.xml differs by the one edited paragraph.",
       "backlog": "E12.6",
       "tags": [
         "tier2",
