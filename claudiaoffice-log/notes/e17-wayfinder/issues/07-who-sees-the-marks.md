@@ -36,3 +36,5 @@ Resolved with the owner on 2026-12-01.
 - No document-wide setting: readers are always the person's own choice.
 - The owner's line: a person's data about one document lives in that document; data about the person (habits,
   preferences, documents across servers) belongs to the vault, which is out of scope here. No decision-log entry.
+
+**2026-12-02, in The glasses contract:** the owner renamed Reader to **Glasses** (German *Brille*); Lektor is dropped. Read "reader" above as "glasses".

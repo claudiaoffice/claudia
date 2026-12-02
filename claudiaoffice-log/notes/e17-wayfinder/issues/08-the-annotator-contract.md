@@ -1,4 +1,4 @@
-# The reader contract
+# The glasses contract
 
 Type: grilling
 Status: claimed
