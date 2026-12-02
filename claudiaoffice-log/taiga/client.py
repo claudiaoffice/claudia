@@ -40,12 +40,16 @@ def fingerprint(value: object) -> str:
 # ---------------------------------------------------------------- footer: the "**Key:** value" block under "---"
 
 FOOTER_SEP = "\n\n---\n\n"
+FOOTER_RULE = re.compile(r"\n[ \t]*\n[ \t]*(?:---|\* \* \*)[ \t]*\n[ \t]*\n")  # Taiga's editor rewrites --- as * * *
 
 
 def split_footer(description: str) -> tuple[str, dict[str, str]]:
     """A description as the exporters write it: the body, a rule, and ``**Key:** value`` lines."""
     description = (description or "").replace("\r\n", "\n")
-    head, sep, tail = description.rpartition(FOOTER_SEP)
+    rules = list(FOOTER_RULE.finditer(description))
+    head, sep, tail = "", "", description
+    if rules:
+        head, sep, tail = description[:rules[-1].start()], rules[-1].group(), description[rules[-1].end():]
     if not sep and description.lstrip().startswith("**"):  # an empty body: the footer alone, without its rule
         head, sep, tail = "", "-", description
     if sep:

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (121)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -41,7 +41,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **new, open** (measured; no app sends a path today) | 2026-11-25 |  |
 | SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **new, open** (read) | 2026-11-26 |  |
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
-| PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | verified open (2026-11-12; see CODE-13) |  |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
@@ -170,17 +169,6 @@ An administrator is trusted, but with SEC-12 that is anyone, and even without it
 XeTeX / pdftocairo banner (in the sandbox), and show what it answered on the settings page.
 
 ## Performance
-
-### PERF-02 · Journal `fsync` on the event loop for every edit · P2 · verified open
-**Evidence (read, `54d1245`; paths re-read 2026-11-30 at `9234615`).** `claudia_document_file/journal.py`
-`JournalWriter.append` does `flush()` then `os.fsync()` synchronously (line 194); `filestore.py` `JournalStore._write`
-does the same for the plain store (line 69), and so do the chat, branch, discard and snapshot writes. The call path is
-`_Live.run` → `connection.handle` (synchronous) → `methods.dispatch` → `document.execute` → store append. So every
-keystroke-sized edit fsyncs on the event loop and stalls every document the server holds.
-**Fix.** The group commit named in the E2 design (D76 of that document, renumbered D106 here): a writer task off the
-loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
-and on a network volume.
-**Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
 ### PERF-06 · Threshold packing blocks the event loop · P3 · verified open (narrowed 2026-11-22)
 **Narrowed 2026-11-22 (E2.1 closed).** Rewriting the whole zip is accepted up to about 50 MB (D1269); above that,
