@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (121)
+### Open (122)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -153,6 +153,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-155 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
@@ -544,6 +545,14 @@ window ends the connection, and the server drops the answer (D1823). **Acceptanc
 **Read** (2026-12-02): `app._read_upload` turns every exception of the worker pool into "{name} cannot be read",
 `PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
 try again in a moment."), and the upload is still there to try again.
+
+### CODE-155 · `SlideCanvas.vue` holds the Objects here list too · P3 · size 3 · open
+**Read** (2026-12-02, code review of `e10-1-order-and-groups`): `SlideCanvas.vue` grew from 772 to about 1,300 lines with
+E10.33 to E10.35; besides drawing the slide it keeps the Objects here list (D1742, D1744, D1750): where it is open, the
+order previewed while a row is dragged, the group forming on a drop, what the list says, and the handlers of its rows.
+Two reasons to change in one file. **Acceptance:** the list's state and handlers live in a component or composable of
+their own with unit tests of their own; `SlideCanvas.vue` only places it and draws what it previews; the stack-order,
+groups and object-names scenarios pass unchanged.
 
 ### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
 **Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
