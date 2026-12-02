@@ -20,8 +20,8 @@ from fontTools.ttLib import TTFont
 #: The code :func:`~claudia_fonts.check_files` leaves such a font out with, and the server's reason on the wire.
 COMES_WITH_WINDOWS = "comes-with-windows"
 
-#: The families Windows and Office supply (their legacy and typographic names alike: a family is listed when its
-#: name is one of these or starts with one of them and a space, so "Segoe UI Semibold" and "Aptos Display" count).
+#: The families Windows and Office supply, by their legacy and typographic names alike. A family is listed when its
+#: name is one of these, or one of these followed by a space and more, so "Segoe UI Semibold" and "Aptos Display" count.
 FAMILIES = frozenset(
     name.casefold()
     for name in (
