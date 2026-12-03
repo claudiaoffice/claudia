@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `chart_steps.to_sheet`, "Move to Sheet": a chart on a slide goes beside the cells it reads, where it can be seen, in one
+  step; a slide left empty goes with it (UX-119, D1867 to D1869). `limits.SHOWN_ROWS` and `SHOWN_COLS` are how much of a
+  sheet the web client shows.
 - The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_figure` (D1863).
 
 ### Security
@@ -13,6 +16,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   comes from the server's own worker, so a person cannot send one through `apply`.
 
 ### Changed
+- Undoing a step that would put a chart back on a slide that is gone says so in words (D1869).
 - **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
   20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).
 - **Breaking** — `SheetObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's

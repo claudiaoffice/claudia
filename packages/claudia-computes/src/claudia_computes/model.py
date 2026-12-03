@@ -664,10 +664,16 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         return CellAnchor.from_data(data)
 
     def may_change_holder(self, obj: VisualObject[CellAnchor | SlideAnchor], new: CellAnchor | SlideAnchor) -> bool:
-        """A chart moves from a sheet to a slide ("Move to Slide", E6.31 A4), and back when that is undone; nothing
-        else changes its holder, and nothing moves from one sheet to another or from one slide to another, so a slide
-        loses an object only when it is taken away (and goes with its last one)."""
+        """A chart moves from a sheet to a slide and from a slide to a sheet, by a chart step ("Move to Slide", "Move to
+        Sheet", D1868); nothing else changes its holder, and nothing moves from one sheet to another or from one slide
+        to another, so a slide loses an object only by a step that takes the empty slide along."""
         return obj.body.chart is not None and type(obj.anchor) is not type(new)
+
+    def rehang_object(self, obj: VisualObject[CellAnchor | SlideAnchor], at: int | None = None) -> int:
+        """As the core does; the undo of "Move to Sheet" says it in words when the slide has gone since (D1869)."""
+        if isinstance(obj.anchor, SlideAnchor) and obj.holder not in self.slides:
+            raise Refusal("the slide it was on is gone")
+        return super().rehang_object(obj, at)
 
     def check_anchor(self, anchor: CellAnchor | SlideAnchor, body: ObjectBody) -> None:
         """An object on a sheet hangs at a cell of it, and its size is not bounded (a sheet has no edge to fall off);

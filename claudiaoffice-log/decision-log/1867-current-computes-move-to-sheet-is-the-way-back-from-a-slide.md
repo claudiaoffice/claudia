@@ -20,6 +20,5 @@ superseded-by: []
 - **One undo step.** The chart keeps its name and what it reads. A slide left empty goes with it (D1472), and undo
   brings it back; a slide with other objects stays.
 
-**Notes.** Settled by the owner on 2026-12-03; answers UX-119. What these answers left open
-is decided in D1869. Only a name can be "gone": a sheet that a
-chart's range is on cannot be removed (`RemoveSheet`).
+**Notes.** Settled by the owner on 2026-12-03; answers UX-119. What these answers left open is decided in
+D1869. Only a name can be "gone": a sheet that a chart's range is on cannot be removed (`RemoveSheet`).

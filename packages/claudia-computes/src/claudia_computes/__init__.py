@@ -3,7 +3,8 @@
 refs      CellRef / RangeRef / structural edits (from the demo)
 model     WorkbookModel, CellAnchor, SheetObject, Tab: sheets and slides in one order of tabs, typed cells
 commands  AddSheet, AddSlide, SetCells, Structure, ResizeLines, SetCellStyle, their inverses (rest: core)
-chart_steps  NewChart, as_new_slide, on_slide, on_sheet, to_new_slide, removal: what a step with a chart takes along
+chart_steps  NewChart, as_new_slide, on_slide, on_sheet, to_new_slide, to_sheet, removal: what a chart step takes along
+chart_places  where a chart goes on a sheet when it comes off a slide (D1867, D1869)
 heavy     ApplyCalculated, in commands: a worker's result for a deferred heavy call (E4.4, D37, D1314)
 cellstyles CellStyles: a sheet's style ranges, in layers, for the box and the words of its cells (E6.13, D307)
 name_commands  DefineName, RemoveName, RenameName, RestoreNames: named ranges and tables (E6.5)

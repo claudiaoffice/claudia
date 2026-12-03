@@ -29,12 +29,16 @@ from claudia_core import (
 )
 from claudia_core.asset_store import CHART
 
+from .chart_places import beside_its_cells
 from .charts import FORMAT
 from .commands import AddSlide, RemoveSlide
 from .model import CellAnchor, WorkbookModel
 
 #: The style a chart object has; it carries its own colours, as a picture does.
 CHART_STYLE = "plain-image"
+
+#: The size a chart has that comes off a slide, the one an inserted chart has (D1867).
+SHEET_WIDTH, SHEET_HEIGHT = 480, 300
 
 
 @dataclass(frozen=True)
@@ -92,6 +96,19 @@ def to_new_slide(model: WorkbookModel, object_id: str, *, slide_id: str, slide_n
         ),
         "Move to slide",
     )
+
+
+def to_sheet(model: WorkbookModel, object_id: str) -> Batch:
+    """ "Move to Sheet" (D1867): the chart ``object_id`` of a slide beside the cells it reads, with its name and its
+    definition; the slide goes when it is left empty, and comes back with the undo."""
+    obj = model.get_object(object_id)
+    if obj.body.chart is None or not isinstance(obj.anchor, SlideAnchor):
+        raise Refusal("Only a chart on a slide moves to a sheet.")
+    at = beside_its_cells(model, object_id, SHEET_WIDTH, SHEET_HEIGHT).to_data()
+    steps: list[Command] = [MoveObject(object_id, at), ResizeObject(object_id, at, SHEET_WIDTH, SHEET_HEIGHT)]
+    if model.stack_of(obj.holder) == (object_id,):
+        steps.append(RemoveSlide(obj.holder))
+    return Batch(tuple(steps), "Move to sheet")
 
 
 def removal(model: WorkbookModel, object_ids: Iterable[str]) -> Batch:
