@@ -137,7 +137,7 @@ def _automatic(channel: ChannelDef, columns: Columns, filled: Mapping[str, tuple
     if not channel.many:
         return ()
     used = {column for each in filled.values() for column in each}
-    return tuple(c for c in columns.columns if c not in used and not c.total)
+    return tuple(c for c in columns.columns if c not in used and c.type in channel.accepts and not c.total)
 
 
 def _values(kind: ChartKind, filled: Mapping[str, tuple[Column, ...]]) -> list[tuple[ChannelDef, Column]]:
