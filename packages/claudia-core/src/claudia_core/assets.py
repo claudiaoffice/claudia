@@ -114,7 +114,8 @@ class ImageAsset:
 
     @classmethod
     def from_data(cls, data: dict) -> ImageAsset:
-        """Inverse of :meth:`to_data`; raises :class:`ImageError` naming the first thing that is wrong."""
+        """Inverse of :meth:`to_data`; raises :class:`ImageError` naming the first thing that is wrong. An SVG is
+        sanitised again (SEC-30); one that :func:`decode_image` made comes back as it was."""
         if not isinstance(data, dict):
             raise ImageError("an image asset is one JSON object")
         try:
@@ -147,7 +148,15 @@ class ImageAsset:
             raise ImageError(f"data is not valid base64: {error}") from None
         if len(raw) > MAX_IMAGE_BYTES or (raw_first is not None and len(raw_first) > MAX_IMAGE_BYTES):
             raise ImageError(f"an image is at most {MAX_IMAGE_BYTES // (1024 * 1024)} MB")
-        return cls(image_id, fmt, width, height, animated, raw, raw_first)
+        return cls(
+            image_id,
+            fmt,
+            width,
+            height,
+            animated,
+            _safe(raw, fmt),
+            None if raw_first is None else _safe(raw_first, fmt),
+        )
 
 
 @dataclass(frozen=True)
@@ -243,6 +252,16 @@ def decode_image(data: bytes, *, checked_drawing: bool = False) -> ImageAsset:
     sanitized = _sanitize_svg(data, keep=frozenset({"use"}) if checked_drawing else frozenset())
     width, height = _svg_dimensions(sanitized)
     return ImageAsset(image_id, "svg", width, height, False, sanitized)
+
+
+def _safe(data: bytes, fmt: str) -> bytes:
+    """``data`` of a stored asset as a document may hold it (SEC-30): an SVG is sanitised whichever way it comes in, for
+    an asset's data need not have been through :func:`decode_image`, and one that calls itself another format is
+    refused (a program it is exported to may look at the bytes instead). ``<use>`` stays: a typeset page is made
+    of it (D394)."""
+    if _sniff_format(data) != fmt:
+        raise ImageError(f"data is not a {fmt} image")
+    return _sanitize_svg(data, keep=frozenset({"use"})) if fmt == "svg" else data
 
 
 def _sniff_format(data: bytes) -> str:
