@@ -6,8 +6,8 @@
 ``preview_figure``, ``define_chart``, ``update_chart``,
 ``forget_chart``, ``insert_chart``, ``move_to_slide``, ``move_to_sheet``, for named ranges, tables and queries (E6.5)
 ``names``, ``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables
-(E6.30) ``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and
-replace (E6.20) ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.computes_search`), and
+(E6.30) ``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, for
+search and replace (E6.20) ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.computes_search`), and
 for printing (E6.19) ``print_setup``, ``set_print_page``, ``set_sheet_print``, ``language`` and ``set_language``. Cells
 travel as ``[row, column, content]`` with zero-based indexes and the content as a client shows it: ``{"t":
 "int"|"float"|"text"|"bool", "v": value}``, and for a formula the value it gave (``t`` may also be ``"error"``, with the

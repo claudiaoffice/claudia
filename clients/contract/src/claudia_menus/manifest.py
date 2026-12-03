@@ -1396,6 +1396,20 @@ def computes() -> Manifest:
             ),
         ),
     )
+    chart_on_slide = ContextMenu(
+        "chart-on-slide",
+        "Chart on a Slide",
+        (
+            (
+                _page(
+                    "edit.move-to-sheet",
+                    "Move to Sheet",
+                    "Put the chart back on a sheet, beside the cells it reads",
+                    fits=EDITORS,
+                ),
+            ),
+        ),
+    )
     return _manifest(
         "computes",
         "Claudia Computes",
@@ -1417,6 +1431,7 @@ def computes() -> Manifest:
             _thing("tab", "Sheet Tab"),
             *_header_menus(),
             chart,
+            chart_on_slide,
             pivot,
             _reference_menu(),
         ),

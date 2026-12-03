@@ -1381,6 +1381,10 @@ msgstr "[Chàrt~~]"
 msgid "Chart on a Sheet"
 msgstr "[Chàrt ôn à Shéét~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Chart on a Slide"
+msgstr "[Chàrt ôn à Slîdé~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "Charts"
 msgstr "[Chàrts~~]"
@@ -3762,6 +3766,10 @@ msgid "Move the selection to the clipboard"
 msgstr "[Môvé thé séléctîôn tô thé clîpbôàrd~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Move to Sheet"
+msgstr "[Môvé tô Shéét~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Move to Slide"
 msgstr "[Môvé tô Slîdé~~~~~]"
 
@@ -4364,6 +4372,10 @@ msgstr "[Ôné stép în thé hîstôry. Ûndô pûts évérythîng bàck.~~~~~~
 #: packages/claudia-computes/src/claudia_computes/chart_steps.py
 msgid "Only a chart on a sheet moves to a slide."
 msgstr "[Ônly à chàrt ôn à shéét môvés tô à slîdé.~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_steps.py
+msgid "Only a chart on a slide moves to a sheet."
+msgstr "[Ônly à chàrt ôn à slîdé môvés tô à shéét.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
@@ -5028,6 +5040,10 @@ msgstr "[Pût în {cell}~~~~~]"
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
 msgstr "[Pût ît în~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the chart back on a sheet, beside the cells it reads"
+msgstr "[Pût thé chàrt bàck ôn à shéét, bésîdé thé célls ît réàds~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/Workspace.vue
 msgid "Put the cursor in a pivot table first."
@@ -8276,6 +8292,10 @@ msgstr "[Thîs téxt bôx ônly~~~~~~~]"
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
 msgstr "[Thîs vàlûé îs nôt în thé pîvôt tàblé (àny môré).~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/Workspace.vue
+msgid "This workbook has no sheet."
+msgstr "[Thîs wôrkbôôk hàs nô shéét.~~~~~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue
 msgid "This workbook has no table or query result yet: select the cells on a sheet first."
@@ -11668,6 +11688,10 @@ msgstr "[thé shéét’s stylé~~~~~~~]"
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
 msgstr "[thé sîzé mûst bé àt léàst {least} by {least} ûnîts~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "the slide it was on is gone"
+msgstr "[thé slîdé ît wàs ôn îs gôné~~~~~~~~~~~]"
 
 #: web/app/lib/print/source.ts
 msgid "the slides"

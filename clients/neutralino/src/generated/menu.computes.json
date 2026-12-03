@@ -585,6 +585,26 @@
       ]
     },
     {
+      "id": "chart-on-slide",
+      "label": "Chart on a Slide",
+      "sections": [
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-to-sheet",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move to Sheet",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
       "id": "pivot",
       "label": "Pivot Table",
       "sections": [

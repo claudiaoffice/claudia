@@ -1381,6 +1381,10 @@ msgstr "Diagramm"
 msgid "Chart on a Sheet"
 msgstr "Diagramm auf einem Blatt"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Chart on a Slide"
+msgstr "Diagramm auf einer Folie"
+
 #: web/app/lib/export-losses.ts
 msgid "Charts"
 msgstr "Diagramme"
@@ -3762,6 +3766,10 @@ msgid "Move the selection to the clipboard"
 msgstr "Die Auswahl in die Zwischenablage verschieben"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Move to Sheet"
+msgstr "Auf Blatt verschieben"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Move to Slide"
 msgstr "Auf Folie verschieben"
 
@@ -4364,6 +4372,10 @@ msgstr "Ein Schritt im Verlauf. Mit „Rückgängig“ ist alles wieder da."
 #: packages/claudia-computes/src/claudia_computes/chart_steps.py
 msgid "Only a chart on a sheet moves to a slide."
 msgstr "Nur ein Diagramm auf einem Blatt lässt sich auf eine Folie verschieben."
+
+#: packages/claudia-computes/src/claudia_computes/chart_steps.py
+msgid "Only a chart on a slide moves to a sheet."
+msgstr "Nur ein Diagramm auf einer Folie lässt sich auf ein Blatt verschieben."
 
 #: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
@@ -5028,6 +5040,10 @@ msgstr "In {cell} einsetzen"
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
 msgstr "Ablegen in"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the chart back on a sheet, beside the cells it reads"
+msgstr "Das Diagramm zurück auf ein Blatt setzen, neben die Zellen, die es liest"
 
 #: web/app/components/Workspace.vue
 msgid "Put the cursor in a pivot table first."
@@ -8276,6 +8292,10 @@ msgstr "Nur dieses Textfeld"
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
 msgstr "Dieser Wert ist nicht (mehr) in der PivotTable."
+
+#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/Workspace.vue
+msgid "This workbook has no sheet."
+msgstr "Diese Arbeitsmappe hat kein Blatt."
 
 #: web/app/components/ChartPanel.vue
 msgid "This workbook has no table or query result yet: select the cells on a sheet first."
@@ -11668,6 +11688,10 @@ msgstr "das Format des Blatts"
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
 msgstr "Die Größe muss mindestens {least} mal {least} Einheiten betragen"
+
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "the slide it was on is gone"
+msgstr "die Folie, auf der es war, gibt es nicht mehr"
 
 #: web/app/lib/print/source.ts
 msgid "the slides"

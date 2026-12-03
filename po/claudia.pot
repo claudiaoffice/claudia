@@ -1381,6 +1381,10 @@ msgstr ""
 msgid "Chart on a Sheet"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Chart on a Slide"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "Charts"
 msgstr ""
@@ -3762,6 +3766,10 @@ msgid "Move the selection to the clipboard"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Move to Sheet"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Move to Slide"
 msgstr ""
 
@@ -4363,6 +4371,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_steps.py
 msgid "Only a chart on a sheet moves to a slide."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_steps.py
+msgid "Only a chart on a slide moves to a sheet."
 msgstr ""
 
 #: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
@@ -5027,6 +5039,10 @@ msgstr ""
 
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the chart back on a sheet, beside the cells it reads"
 msgstr ""
 
 #: web/app/components/Workspace.vue
@@ -8275,6 +8291,10 @@ msgstr ""
 
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/Workspace.vue
+msgid "This workbook has no sheet."
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
@@ -11667,6 +11687,10 @@ msgstr ""
 
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "the slide it was on is gone"
 msgstr ""
 
 #: web/app/lib/print/source.ts
