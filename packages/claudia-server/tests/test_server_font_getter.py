@@ -85,7 +85,8 @@ def test_get_offers_a_family_a_font_source_has_with_what_it_downloads(server):
     getter = server.getter()
     lato = getter.offer("Lato")
     assert (lato.family, lato.source.name) == ("Lato", "Google Fonts")
-    assert lato.download_size == sum(len(p.read_bytes()) for p in server.served.rglob("*") if "/ofl/lato/" in str(p))
+    lato_files = [p for p in server.served.rglob("*") if "/ofl/lato/" in p.as_posix()]
+    assert lato.download_size == sum(len(p.read_bytes()) for p in lato_files)
     assert getter.offer("lato bold").family == "Lato"  # Word's style-linked name: the whole family
     assert getter.offer("Liberation Serif").source.name == "the Liberation fonts"
     assert getter.offer("Calibri") is None
