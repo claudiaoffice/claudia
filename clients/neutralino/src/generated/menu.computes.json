@@ -573,6 +573,18 @@
             "accelerators": [],
             "checkable": false,
             "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.move-to-slide",
             "key_macos": null,
             "key_owner": "page",
@@ -589,6 +601,18 @@
       "label": "Chart on a Slide",
       "sections": [
         [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
           {
             "accelerators": [],
             "checkable": false,

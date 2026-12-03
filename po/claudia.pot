@@ -309,6 +309,10 @@ msgstr ""
 msgid "A chart that follows a name is written with the cells it reads now."
 msgstr ""
 
+#: web/app/lib/export-losses.ts
+msgid "A chart that is split, or whose columns do not lie together, is not in the file."
+msgstr ""
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr ""
@@ -1122,7 +1126,7 @@ msgid "Automatic"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
-msgid "Automatic ({column})"
+msgid "Automatic ({columns})"
 msgstr ""
 
 #: web/app/lib/pivots.ts
@@ -1373,6 +1377,10 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Change chart"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Change how the object you have selected looks"
 msgstr ""
@@ -1403,6 +1411,10 @@ msgstr ""
 
 #: web/app/components/ShareDialog.vue
 msgid "Change to only look"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Change what the chart draws and how"
 msgstr ""
 
 #: web/app/components/ChangePasswordDialog.vue
@@ -3281,6 +3293,10 @@ msgstr ""
 msgid "Insert image"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Insert or cancel this chart first."
+msgstr ""
+
 #: web/app/components/TableDialog.vue
 msgid "Insert table"
 msgstr ""
@@ -3375,6 +3391,10 @@ msgstr ""
 
 #: web/app/components/PivotMembersDialog.vue
 msgid "Keep at least one member."
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Keep mine"
 msgstr ""
 
 #: web/app/components/RedactionDialog.vue
@@ -3587,6 +3607,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "List, rename, delete and hide the styles of this document"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Load theirs"
 msgstr ""
 
 #: web/app/components/AdminApp.vue
@@ -4061,6 +4085,10 @@ msgstr ""
 msgid "No action has these words."
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "No column"
+msgstr ""
+
 #: web/app/components/DocDetails.vue
 msgid "No description yet"
 msgstr ""
@@ -4149,7 +4177,7 @@ msgstr ""
 msgid "Non-breaking Hyphen"
 msgstr ""
 
-#: web/app/components/SearchPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
+#: web/app/components/ChartPanel.vue web/app/components/SearchPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
 msgid "None"
 msgstr ""
 
@@ -4191,6 +4219,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "Not hyphenated: {reason}."
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Not in the chart: {columns}"
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -4463,6 +4495,10 @@ msgstr ""
 
 #: web/app/components/ReplaceFontDialog.vue
 msgid "On {server}"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "One column only, while the chart is split"
 msgstr ""
 
 #: web/app/lib/search.ts
@@ -6409,6 +6445,10 @@ msgstr ""
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Splitting needs one column for {channel}"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Splitting needs one column for “{channel}”"
 msgstr ""
@@ -6821,6 +6861,10 @@ msgstr ""
 msgid "The administrator decides: add credit, or choose another provider."
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "The ai changed this chart."
+msgstr ""
+
 #: web/app/lib/fits/conditions.ts
 msgid "The ai is not set up on this server."
 msgstr ""
@@ -6871,6 +6915,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "The cells of this chart were deleted"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "The cells of this chart were deleted. Choose another source."
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/connection.py
@@ -7905,6 +7953,10 @@ msgstr ""
 msgid "The table or query result of this chart is gone"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "The table or query result of this chart is gone. Choose another source."
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The tangent of an angle in radians."
 msgstr ""
@@ -7951,6 +8003,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The time of day a text names, as a fraction of a day. Read: 14:30, 14:30:15, 2:30 PM; a date before the time is ignored."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "The titles of the axes in the file no longer follow the headers."
 msgstr ""
 
 #: web/app/components/StyleSpec.vue
@@ -8303,6 +8359,14 @@ msgstr ""
 
 #: web/app/lib/noun-phrases.ts
 msgid "This chart only"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "This chart was changed."
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "This chart was deleted."
 msgstr ""
 
 #: web/app/components/StyleColorPicker.vue
@@ -8669,6 +8733,10 @@ msgstr ""
 msgid "Turned to {degrees}"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Two columns of the result have the same name. Write AS in the query to tell them apart."
+msgstr ""
+
 #: web/app/components/PrintPreview.vue
 msgid "Two pages"
 msgstr ""
@@ -8737,8 +8805,20 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Update"
+msgstr ""
+
 #: web/app/components/PresentShow.vue
 msgid "Update now"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Update or cancel this change first."
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Updating…"
 msgstr ""
 
 #: web/app/components/RotatePopover.vue
@@ -12686,7 +12766,7 @@ msgid "{author}, from a proposal by {via}"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
-msgid "{axis} (optional)"
+msgid "{axis} title"
 msgstr ""
 
 #: web/app/components/OutcomePopover.vue
@@ -13159,6 +13239,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "{name} cannot become a document of {app}"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "{name} changed this chart."
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/files.py

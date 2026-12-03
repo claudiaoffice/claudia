@@ -23,13 +23,11 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
         }
         for i, one in enumerate(bound.series)
     ]
+    x_axis: dict = {"title": {"text": axis_titles["x"]}, "showgrid": False}
+    if bound.dated:  # (as the sheet writes it: Plotly would read some of them as dates of its own)
+        x_axis["type"] = "category"
     layout = {
-        # (a date is drawn as the sheet writes it: Plotly would read some of them as dates of its own)
-        "xaxis": {
-            "title": {"text": axis_titles["x"]},
-            "showgrid": False,
-            **({"type": "category"} if bound.dated else {}),
-        },
+        "xaxis": x_axis,
         "yaxis": {"title": {"text": axis_titles["y"]}, "showgrid": options["gridlines"]},
         "barmode": "group",
         "bargap": 0.2,

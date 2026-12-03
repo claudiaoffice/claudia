@@ -1459,6 +1459,7 @@ def computes() -> Manifest:
         "Chart on a Sheet",
         (
             (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
                 _page(
                     "edit.move-to-slide",
                     "Move to Slide",
@@ -1473,6 +1474,7 @@ def computes() -> Manifest:
         "Chart on a Slide",
         (
             (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
                 _page(
                     "edit.move-to-sheet",
                     "Move to Sheet",

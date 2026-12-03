@@ -309,6 +309,10 @@ msgstr "Ein Diagramm wird in einem Text noch nicht angezeigt."
 msgid "A chart that follows a name is written with the cells it reads now."
 msgstr "Ein Diagramm, das einem Namen folgt, wird mit den Zellen geschrieben, die es jetzt liest."
 
+#: web/app/lib/export-losses.ts
+msgid "A chart that is split, or whose columns do not lie together, is not in the file."
+msgstr "Ein aufgeteiltes Diagramm, oder eines, dessen Spalten nicht beieinander liegen, ist nicht in der Datei."
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr "Eine schließende Klammer hat keine öffnende."
@@ -1122,8 +1126,8 @@ msgid "Automatic"
 msgstr "Automatisch"
 
 #: web/app/components/ChartPanel.vue
-msgid "Automatic ({column})"
-msgstr "Automatisch ({column})"
+msgid "Automatic ({columns})"
+msgstr "Automatisch ({columns})"
 
 #: web/app/lib/pivots.ts
 msgid "Average"
@@ -1373,6 +1377,10 @@ msgstr "Kette"
 msgid "Change"
 msgstr "Ändern"
 
+#: web/app/components/ChartPanel.vue
+msgid "Change chart"
+msgstr "Diagramm ändern"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Change how the object you have selected looks"
 msgstr "Das Aussehen des ausgewählten Objekts ändern"
@@ -1404,6 +1412,10 @@ msgstr "Passwort ändern"
 #: web/app/components/ShareDialog.vue
 msgid "Change to only look"
 msgstr "Auf „nur ansehen“ ändern"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Change what the chart draws and how"
+msgstr "Ändern, was das Diagramm zeichnet und wie"
 
 #: web/app/components/ChangePasswordDialog.vue
 msgid "Change your password"
@@ -3281,6 +3293,10 @@ msgstr "Diagramm einfügen"
 msgid "Insert image"
 msgstr "Bild einfügen"
 
+#: web/app/components/ChartPanel.vue
+msgid "Insert or cancel this chart first."
+msgstr "Fügen Sie erst dieses Diagramm ein, oder brechen Sie ab."
+
 #: web/app/components/TableDialog.vue
 msgid "Insert table"
 msgstr "Tabelle einfügen"
@@ -3376,6 +3392,10 @@ msgstr "Behalten"
 #: web/app/components/PivotMembersDialog.vue
 msgid "Keep at least one member."
 msgstr "Behalten Sie mindestens ein Element."
+
+#: web/app/components/ChartPanel.vue
+msgid "Keep mine"
+msgstr "Meine behalten"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Keep the message at {time} in the redaction"
@@ -3588,6 +3608,10 @@ msgstr "Die Objekte auflisten, die dort liegen, wo das ausgewählte liegt, das v
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "List, rename, delete and hide the styles of this document"
 msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblenden"
+
+#: web/app/components/ChartPanel.vue
+msgid "Load theirs"
+msgstr "Deren Fassung laden"
 
 #: web/app/components/AdminApp.vue
 msgid "Loading…"
@@ -4061,6 +4085,10 @@ msgstr "Nächste Folie"
 msgid "No action has these words."
 msgstr "Keine Aktion enthält diese Wörter."
 
+#: web/app/components/ChartPanel.vue
+msgid "No column"
+msgstr "Keine Spalte"
+
 #: web/app/components/DocDetails.vue
 msgid "No description yet"
 msgstr "Noch keine Beschreibung"
@@ -4149,7 +4177,7 @@ msgstr "Noch niemand bearbeitet dieses Dokument. Machen Sie zuerst jemanden zum 
 msgid "Non-breaking Hyphen"
 msgstr "Geschützter Bindestrich"
 
-#: web/app/components/SearchPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
+#: web/app/components/ChartPanel.vue web/app/components/SearchPanel.vue web/app/lib/print/setup.ts web/app/lib/roles.ts
 msgid "None"
 msgstr "Keine"
 
@@ -4192,6 +4220,10 @@ msgstr "Nichts gefunden? Sagen Sie {mention} im Chat."
 #: web/app/components/PrintPreview.vue
 msgid "Not hyphenated: {reason}."
 msgstr "Nicht silbengetrennt: {reason}."
+
+#: web/app/components/ChartPanel.vue
+msgid "Not in the chart: {columns}"
+msgstr "Nicht im Diagramm: {columns}"
 
 #: web/app/lib/export-losses.ts
 msgid "Not in the file: {what}"
@@ -4464,6 +4496,10 @@ msgstr "Auf dieser Folie"
 #: web/app/components/ReplaceFontDialog.vue
 msgid "On {server}"
 msgstr "Auf {server}"
+
+#: web/app/components/ChartPanel.vue
+msgid "One column only, while the chart is split"
+msgstr "Nur eine Spalte, solange das Diagramm aufgeteilt ist"
 
 #: web/app/lib/search.ts
 msgid "One match"
@@ -6409,6 +6445,10 @@ msgstr "Aufteilen nach"
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr "Teilt einen Text an den Spaltentrennzeichen in Spalten und an den Zeilentrennzeichen in Zeilen (jeweils auch mehrere in einem Bereich). ignore_empty TRUE lässt leere Stücke weg, match_mode 1 ignoriert die Groß-/Kleinschreibung; kürzere Zeilen werden mit pad_with (#N/A) aufgefüllt."
 
+#: web/app/components/ChartPanel.vue
+msgid "Splitting needs one column for {channel}"
+msgstr "Zum Aufteilen braucht {channel} genau eine Spalte"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Splitting needs one column for “{channel}”"
 msgstr "Zum Aufteilen braucht „{channel}“ genau eine Spalte"
@@ -6821,6 +6861,10 @@ msgstr "Die Adresse einer Zelle als Text, aus Zeilen- und Spaltennummer. Das dri
 msgid "The administrator decides: add credit, or choose another provider."
 msgstr "Die Administration entscheidet: Guthaben aufladen oder einen anderen Anbieter wählen."
 
+#: web/app/components/ChartPanel.vue
+msgid "The ai changed this chart."
+msgstr "Die KI hat dieses Diagramm geändert."
+
 #: web/app/lib/fits/conditions.ts
 msgid "The ai is not set up on this server."
 msgstr "Die KI ist auf diesem Server nicht eingerichtet."
@@ -6872,6 +6916,10 @@ msgstr "Der Browser hat das Kopieren nicht erlaubt."
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "The cells of this chart were deleted"
 msgstr "Die Zellen dieses Diagramms wurden gelöscht"
+
+#: web/app/components/ChartPanel.vue
+msgid "The cells of this chart were deleted. Choose another source."
+msgstr "Die Zellen dieses Diagramms wurden gelöscht. Wählen Sie eine andere Quelle."
 
 #: clients/linux/src/claudia_shell_gtk/connection.py
 msgid "The certificate of {host} has expired. Ask its administrator to renew it."
@@ -7905,6 +7953,10 @@ msgstr "Das t, jenseits dessen in beiden Richtungen zusammen der Anteil p der St
 msgid "The table or query result of this chart is gone"
 msgstr "Die Tabelle oder das Abfrageergebnis dieses Diagramms ist nicht mehr da"
 
+#: web/app/components/ChartPanel.vue
+msgid "The table or query result of this chart is gone. Choose another source."
+msgstr "Die Tabelle oder das Abfrageergebnis dieses Diagramms ist nicht mehr da. Wählen Sie eine andere Quelle."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The tangent of an angle in radians."
 msgstr "Der Tangens eines Winkels im Bogenmaß."
@@ -7952,6 +8004,10 @@ msgstr "Die Uhrzeit (ein Bruchteil eines Tages) aus Stunde, Minute und Sekunde. 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The time of day a text names, as a fraction of a day. Read: 14:30, 14:30:15, 2:30 PM; a date before the time is ignored."
 msgstr "Die Uhrzeit, die ein Text nennt, als Bruchteil eines Tages. Gelesen werden: 14:30, 14:30:15, 2:30 PM; ein Datum vor der Uhrzeit wird ignoriert."
+
+#: web/app/lib/export-losses.ts
+msgid "The titles of the axes in the file no longer follow the headers."
+msgstr "Die Achsentitel in der Datei folgen den Überschriften nicht mehr."
 
 #: web/app/components/StyleSpec.vue
 msgid "The top side"
@@ -8304,6 +8360,14 @@ msgstr "Jemand anderes hat dieses Diagramm geändert"
 #: web/app/lib/noun-phrases.ts
 msgid "This chart only"
 msgstr "Nur dieses Diagramm"
+
+#: web/app/components/ChartPanel.vue
+msgid "This chart was changed."
+msgstr "Dieses Diagramm wurde geändert."
+
+#: web/app/components/ChartPanel.vue
+msgid "This chart was deleted."
+msgstr "Dieses Diagramm wurde gelöscht."
 
 #: web/app/components/StyleColorPicker.vue
 msgid "This colour is not in the palette, so a palette change will leave it behind."
@@ -8669,6 +8733,10 @@ msgstr "Gedrehte Gruppen"
 msgid "Turned to {degrees}"
 msgstr "Gedreht auf {degrees}"
 
+#: web/app/components/ChartPanel.vue
+msgid "Two columns of the result have the same name. Write AS in the query to tell them apart."
+msgstr "Zwei Spalten des Ergebnisses heißen gleich. Schreiben Sie AS in die Abfrage, um sie zu unterscheiden."
+
 #: web/app/components/PrintPreview.vue
 msgid "Two pages"
 msgstr "Zwei Seiten"
@@ -8737,9 +8805,21 @@ msgstr "Gleichverteilung"
 msgid "Unknown"
 msgstr "Unbekannt"
 
+#: web/app/components/ChartPanel.vue
+msgid "Update"
+msgstr "Aktualisieren"
+
 #: web/app/components/PresentShow.vue
 msgid "Update now"
 msgstr "Jetzt aktualisieren"
+
+#: web/app/components/ChartPanel.vue
+msgid "Update or cancel this change first."
+msgstr "Aktualisieren Sie erst diese Änderung, oder brechen Sie sie ab."
+
+#: web/app/components/ChartPanel.vue
+msgid "Updating…"
+msgstr "Wird aktualisiert …"
 
 #: web/app/components/RotatePopover.vue
 msgid "Upright"
@@ -12686,8 +12766,8 @@ msgid "{author}, from a proposal by {via}"
 msgstr "{author}, aus einem Vorschlag von {via}"
 
 #: web/app/components/ChartPanel.vue
-msgid "{axis} (optional)"
-msgstr "{axis} (optional)"
+msgid "{axis} title"
+msgstr "Titel der {axis}"
 
 #: web/app/components/OutcomePopover.vue
 msgid "{below} of {total} outcomes, {percent} %"
@@ -13160,6 +13240,10 @@ msgstr "{name} kann nicht gelesen werden"
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "{name} cannot become a document of {app}"
 msgstr "aus {name} kann kein Dokument von {app} werden"
+
+#: web/app/components/ChartPanel.vue
+msgid "{name} changed this chart."
+msgstr "{name} hat dieses Diagramm geändert."
 
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "{name} could not be read: {reason}"
