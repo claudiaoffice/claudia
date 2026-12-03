@@ -26,6 +26,7 @@ from claudia_core import (
     FontPins,
     FontRequirement,
     Generated,
+    InsertText,
     Label,
     ListBook,
     ListItem,
@@ -628,13 +629,24 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         anchor.check_floating()
         anchor.check_wrap()
 
+    @staticmethod
+    def _typed_after(command: TextCommand, obj: TextObject) -> bool:
+        """Were the words typed at the very place ``obj`` floats from, to go on after it (D2018)? A table does not
+        float: it stays behind the words of its paragraph (D1781)."""
+        return (
+            isinstance(command, InsertText)
+            and command.keep
+            and obj.body.kind != "table"
+            and (obj.anchor.paragraph, obj.anchor.offset) == (command.paragraph, command.offset)
+        )
+
     def move_objects(self, command: TextCommand) -> list[dict]:
         """Let the objects follow ``command`` (see ``claudia_composes.anchors``); returns the ones that moved,
         as sent to clients. A paragraph that was joined away takes its objects with it to the surviving one."""
         moved: list[dict] = []
         for obj in list(self.objects.values()):
             span = command.follow(obj.anchor.span)
-            if span == obj.anchor.span:
+            if span == obj.anchor.span or self._typed_after(command, obj):
                 continue
             placed = obj.anchor.followed(span)
             was, now = obj.holder, placed.holder

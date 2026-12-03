@@ -312,6 +312,72 @@ Feature: Every object in a composes text behaves like an object
         | table             |
         | table of contents |
 
+    # UX-108 (2026-12-01, size 2): the object moved right as the words typed at its place came (reason: spec gap).
+    Scenario Outline: Typing at the place a <kind> hangs from leaves the <kind> where it is (D2018)
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, and type "Below"
+      Then "Below" is shown below the <kind>
+      And the <kind> is where it was on the page
+      And after undo and redo the <kind> is still where it was on the page
+
+      Examples:
+        | kind            |
+        | text box        |
+        | rectangle       |
+        | picture         |
+        | LaTeX container |
+
+    Scenario: Typing at an object's place in the middle of words goes on after its place (D2018)
+      Given my caret is in the middle of "Before"
+      And I have inserted a rectangle there
+      When I press Esc and type "xyz" at its place
+      Then the text reads "Befxyzore", "After"
+      And the rectangle is where it was on the page
+
+    # UX-109 (2026-12-01, size 3): the caret jumped into the paragraph made late, and keys typed before it was there were
+    # lost (reason: missing test; the steps above wait for the paragraph before the next key).
+    Scenario Outline: A click elsewhere while the paragraph after a <kind> is being made keeps the caret where I clicked
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I press Esc, then Ctrl+End, click at the end of "Before" at once, and the paragraph has been made
+      Then my caret is at the end of "Before"
+      And when I press Ctrl+End twice more, exactly one empty paragraph comes after the <kind>
+
+      Examples:
+        | kind              |
+        | table             |
+        | table of contents |
+
+    Scenario Outline: Ctrl+End again while the paragraph after a <kind> is being made makes no second one
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I press Esc, then Ctrl+End, click at the end of "Before" at once, press Ctrl+End, and type "Next"
+      Then the text reads <then>
+
+      Examples:
+        | kind              | then                                                          |
+        | table             | "Before", "After", the table, "Next"                          |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next" |
+
+    Scenario Outline: What I type before the paragraph after a <kind> is made is written in it
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I <way> and type "Next" at once
+      Then the text reads <then>
+
+      Examples:
+        | kind              | way                                       | then                                                          |
+        | table             | click in the empty space below it         | "Before", "After", the table, "Next"                          |
+        | table             | press the down arrow in its last box      | "Before", "After", the table, "Next"                          |
+        | table             | press Esc, then Ctrl+End                  | "Before", "After", the table, "Next"                          |
+        | table of contents | click in the empty space below it         | "Before", "After", "Contents", the table of contents, "Next" |
+        | table of contents | press Esc, then Ctrl+End                  | "Before", "After", "Contents", the table of contents, "Next" |
+
     Scenario Outline: Undo takes back what going past a <kind> made, and the <kind> stays the last thing in the text
       Given my caret is at the end of "After"
       And I have inserted a <kind> there

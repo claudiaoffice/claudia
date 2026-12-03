@@ -732,6 +732,21 @@ def test_an_object_in_a_text_turns_and_keeps_its_anchor(paper):
     assert obj["anchor"]["dx"] == 40 and obj["anchor"]["offset"] == 7
 
 
+def test_what_a_person_types_at_an_objects_place_goes_after_it(paper):
+    """UX-108 (D2018)."""
+    text_with_a_note(paper)
+    call(paper, "move_object", {"id": "o1", "paragraph": "b1", "offset": 7})
+    type_(paper, "typed ", at=7)
+    assert call(paper, "objects")["objects"][0]["anchor"]["offset"] == 7
+
+
+def test_words_put_in_place_of_others_stay_in_front_of_the_object_behind_them(paper):
+    text_with_a_note(paper)
+    call(paper, "move_object", {"id": "o1", "paragraph": "b1", "offset": 4})
+    type_(paper, "Longer", at=0, end=4)
+    assert call(paper, "objects")["objects"][0]["anchor"]["offset"] == 6
+
+
 def test_the_ai_as_deployed_does_not_turn_objects_in_a_text(paper):
     text_with_a_note(paper)
     with pytest.raises(RequestError) as caught:
