@@ -115,8 +115,8 @@ class AddObject(Command):
     The body is the shared part; ``anchor`` is plain data the app reads back (see the module description)."""
 
     kind: ClassVar[str] = "core.AddObject"
-    #: 7: ``at`` counts from the front (D1740). A step of an older schema is refused, not read (D1753): its place was
-    #: counted from the back, and its body may be of a form that is no longer read.
+    #: Schema 7 counts ``at`` from the front (D1740). A step of an older schema is refused, not read (D1753), as its
+    #: place was counted from the back and its body may be of a form that is no longer read.
     schema: ClassVar[int] = 7
     body: ObjectBody
     anchor: dict
@@ -262,7 +262,7 @@ class MoveObject(Command):
     """Put an object at a new place; its size stays. ``anchor`` is the app's own, as plain data."""
 
     kind: ClassVar[str] = "core.MoveObject"
-    #: 2: ``at`` counts from the front (D1740); a step of schema 1 is refused, not read (D1753).
+    #: Schema 2 counts ``at`` from the front (D1740); a step of schema 1 is refused, not read (D1753).
     schema: ClassVar[int] = 2
     id: str
     anchor: dict
@@ -270,8 +270,8 @@ class MoveObject(Command):
     #: ``None``: in front.
     #: Set by the inverse of such a move, so that undo puts the object back at its place; written only when set.
     at: int | None = None
-    #: The frames the move changes besides the object's own (id, anchor, width, height): a member's move refits the
-    #: groups around it, and its fellow members move with their group's corner (D1746). Written only when set.
+    #: The frames the move changes besides the object's own, each a ``Refit``. A member's move refits the groups
+    #: around it, and its fellow members move with their group's corner (D1746). Written only when set.
     refit: tuple[Refit, ...] = ()
 
     @property
@@ -340,8 +340,8 @@ class ResizeObject(Command):
     anchor: dict
     w: int
     h: int
-    #: The frames the resize changes besides the object's own (id, anchor, width, height): the members of a group that
-    #: is scaled, or the groups around a member, refitted (D1746). Written only when set.
+    #: The frames the resize changes besides the object's own, each a ``Refit``. The members of a group that is
+    #: scaled, or the groups around a member, are refitted (D1746). Written only when set.
     refit: tuple[Refit, ...] = ()
 
     @property
@@ -626,7 +626,8 @@ class RotateObject(Command):
     id: str
     rotation: int
     anchor: dict | None = None
-    #: A member's turn refits the groups around it (id, anchor, width, height), D1746. Written only when set.
+    #: The frames a member's turn changes besides its own, each a ``Refit``. The groups around it are refitted
+    #: (D1746). Written only when set.
     refit: tuple[Refit, ...] = ()
 
     @property
