@@ -137,7 +137,10 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       And there is a second sheet "Costs" with numbers in A1:C5
 
     Scenario: The name the chart reads was deleted
+      # a sheet to the right does not count, though it is nearer
       Given I inserted a bar chart "Sales" of "Regions" as a slide after "Costs"
+      And I inserted a bar chart "Other" of A1:B4 as a slide after "Costs"
+      And there is a third sheet "Notes" with nothing on it
       And I deleted the name "Regions"
       When I choose "Move to Sheet" in the object menu of the chart
       Then "Costs" is shown, with the chart "Sales" on it, 480 wide and 300 high

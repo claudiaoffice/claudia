@@ -179,6 +179,15 @@ def test_when_its_source_is_gone_it_goes_to_the_nearest_sheet_to_the_left(region
     assert at(regions) == (S2, 0, 4) and size(regions) == (480, 300)  # E1
 
 
+def test_a_sheet_to_the_left_comes_before_a_nearer_one_to_the_right(regions):
+    gone(regions)
+    as_slide(regions, chart("Other", 2), after=S2, slide="p2")
+    regions.execute(AddSheet("s3", "Notes"), author="ana")
+    assert tabs(regions) == [S1, S2, "p2", "p1", "s3"]
+    to_sheet(regions)
+    assert at(regions)[0] == S2
+
+
 def test_on_an_empty_sheet_it_goes_to_a1(regions):
     gone(regions)
     to_sheet(regions)
