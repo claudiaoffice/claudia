@@ -1163,6 +1163,7 @@
    "query": "(self, text: 'str', home: 'SheetId', parameters: 'Sequence[object]' = ()) -> 'Table'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
    "region_of": "(self, named: 'NamedRange') -> 'Rect | None'",
+   "rehang_object": "(self, obj: 'VisualObject[CellAnchor | SlideAnchor]', at: 'int | None' = None) -> 'int'",
    "remove_slide": "(self, slide_id: 'str') -> 'tuple[Slide, int]'",
    "rename_command": "(self, thing_id: 'str', name: 'str')",
    "rename_name": "(self, scope: 'SheetId | None', old: 'str', new: 'str', *, shared: 'bool' = True) -> 'dict[SheetId, Cells]'",

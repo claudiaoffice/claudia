@@ -138,6 +138,7 @@ CONTEXTS = {
     "Row header (computes, and tables in composes)": "row-header",
     "Column header (computes, and tables in composes)": "column-header",
     "Object (chart, on a sheet)": "chart",
+    "Object (chart, on a slide)": "chart-on-slide",
     "Pivot table (computes)": "pivot",
     "Reference (in the text or in a text box)": "reference",
 }
