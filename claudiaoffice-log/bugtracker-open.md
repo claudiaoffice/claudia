@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (130)
+### Open (131)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -155,6 +155,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
 | UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **new, open** (reported by the owner; cause read) | 2026-12-02 |  |
 | UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
+| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **new, open** (measured) | 2026-12-04 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -559,6 +560,13 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-120 · Removing a sheet that a chart reads is refused with an internal id · P3 · size 3 · open
+**Measured** 2026-12-04 at the model (found by the draft of slice A of #606): removing a sheet that a chart reads answers "the
+sheet “Sheet1” still has the data of the chart “g2” on it". "g2" is the id of the chart's definition, which a person never
+sees; she knows the chart by its name. A person cannot reach `RemoveSheet` from the menus today (UX-68), so it shows with
+that fix, or through `apply`. **Acceptance:** the refusal names the chart as Name & Describe… does, in English and German, and
+says so for each chart when several read the sheet; a definition no chart shows is named in words without an id.
 
 ### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · open
 **Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header

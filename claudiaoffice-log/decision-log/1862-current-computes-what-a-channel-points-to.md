@@ -22,3 +22,5 @@ was deleted is empty and the panel says so, as a chart of a deleted name is (D60
 a concept, and positions and ranges that follow inserted and deleted columns and rows are #606; in #605 every list of
 channels is empty. Not chosen: header text, because two unrelated "Total" columns would be one concept and retyping a
 header would break a chart (D602).
+
+**Superseded in part, 2026-12-04, by D1878:** there are no concepts; a series takes the background of its name cell.
