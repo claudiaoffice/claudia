@@ -13,7 +13,7 @@ from conftest import chart_spec, reopen
 from names_helpers import fill
 
 from claudia_computes import CHART_KINDS
-from claudia_computes.chart_kinds import CATALOGUE
+from claudia_computes.chart_kinds import CATALOGUE, Bound
 from claudia_computes.charts import sample_figure
 from claudia_computes.testing import a_chart, chart_definition
 from claudia_core import DefineAsset
@@ -64,7 +64,7 @@ def test_an_entry_is_translated(kind):
 def test_the_sample_and_an_empty_source_have_a_figure(kind):
     sample = sample_figure(kind.id)
     assert sample["data"] and json.loads(json.dumps(sample)) == sample
-    empty = kind.draw(kind.empty, kind.defaults(), {axis.id: "" for axis in kind.axes})
+    empty = kind.draw(Bound(), kind.defaults(), {axis.id: "" for axis in kind.axes})
     assert empty.data == []
 
 

@@ -43,12 +43,12 @@ from claudia_core import (
 )
 from claudia_core.slides import Slide, SlideAnchor, Slides, check_on_slide, room_on_slide, turned_on_slide
 
+from . import chart_reader
 from .calc import Calculator
 from .cellstyles import CellStyles, Piece
-from .chart_kinds import CATALOGUE, SeriesData
-from .chart_kinds.data import SourceCells
+from .chart_kinds import Columns
 from .charts import FORMAT as CHART_FORMAT
-from .charts import ChartSource, ChartSpec, Subplot, figure_of, in_bounds
+from .charts import ChartSource, ChartSpec, figure_of, in_bounds
 from .formula.rewrite import adjusted, renamed_name, reprinted, without_sheet
 from .functions.registry import FunctionRegistry
 from .limits import MAX_COLS, MAX_ROWS  # noqa: F401  (the names have lived here: other packages import them from here)
@@ -894,7 +894,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def chart_figure(self, chart_id: str) -> dict:
         """The Plotly figure (``{"data": [...], "layout": {...}}``) a chart draws right now, read live off its
         sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows. How the cells are read is the
-        kind's (``chart_kinds.data.read_series`` for a bar chart)."""
+        reader's (:mod:`~claudia_computes.chart_reader`)."""
         return self._figure(_chart_spec(self.charts[chart_id]))
 
     def draft_figure(self, definition: dict) -> dict:
@@ -903,22 +903,17 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         return self._figure(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}))
 
     def _figure(self, spec: ChartSpec) -> dict:
-        return figure_of(spec, [self._chart_data(subplot) for subplot in spec.subplots])
+        return figure_of(spec, [self._chart_columns(subplot.source) for subplot in spec.subplots])
 
-    def _chart_data(self, subplot: Subplot) -> SeriesData | None:
-        """What a subplot's kind reads of its source, ``None`` when its named source has no cells right now (an empty
-        chart, not an error)."""
-        window = self._chart_window(subplot.source)
-        if window is None:
+    def _chart_columns(self, source: ChartSource) -> Columns | None:
+        """The columns of a source, ``None`` when its name has no cells right now (an empty chart, not an error)."""
+        found = self._chart_window(source)
+        if found is None:
             return None
-        sheet, first, last, header_row = window
-
-        def value_at(row: int, col: int) -> object:
-            content = sheet.view((row, col))
-            return None if content is None else content["v"]
-
-        cells = SourceCells(value_at, first, last, header_row)
-        return CATALOGUE[subplot.kind].read(cells, subplot.source.series_in)
+        sheet, first, last, header_row = found
+        return chart_reader.read(
+            chart_reader.Window(sheet, first.row, first.col, last.row, last.col, header_row, source.series_in == "rows")
+        )
 
     def chart_cells(self, chart_id: str) -> tuple[RangeRef, bool] | None:
         """The cells a chart reads right now, as a range that names its sheet, and whether its first row is a header

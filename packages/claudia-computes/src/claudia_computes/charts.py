@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 
 from claudia_core import N_, Refusal
 
-from .chart_kinds import CATALOGUE, SeriesData
+from .chart_kinds import CATALOGUE, Bound, Columns, bind
 from .limits import MAX_COLS, MAX_ROWS
 from .refs import RangeRef, SheetId
 
@@ -268,13 +268,14 @@ def in_bounds(range_: RangeRef) -> bool:
     return range_.last.row < MAX_ROWS and range_.last.col < MAX_COLS
 
 
-def figure_of(spec: ChartSpec, data: Sequence[SeriesData | None]) -> dict:
-    """A chart's Plotly figure — ``{"data": [...], "layout": {...}}`` — from its definition plus what was read for each
-    of its subplots (``None``: nothing, its source has no cells). The **server** builds this, not the client, so every
+def figure_of(spec: ChartSpec, read: Sequence[Columns | None]) -> dict:
+    """A chart's Plotly figure — ``{"data": [...], "layout": {...}}`` — from its definition plus the columns of each of
+    its subplots (``None``: nothing, its source has no cells). The **server** builds this, not the client, so every
     shell draws the same chart from the same JSON (`e0-3-web-surface-notes.md`)."""
-    subplot, (read,) = spec.subplot, data
+    subplot, (columns,) = spec.subplot, read
     kind = CATALOGUE[subplot.kind]
-    drawn = kind.draw(kind.empty if read is None else read, subplot.options, subplot.axis_titles)
+    bound = Bound() if columns is None else bind(kind, columns, {})
+    drawn = kind.draw(bound, subplot.options, subplot.axis_titles)
     return {
         "data": drawn.data,
         "layout": {"title": {"text": spec.title}, "showlegend": spec.legend and drawn.legend, **drawn.layout},
@@ -284,5 +285,5 @@ def figure_of(spec: ChartSpec, data: Sequence[SeriesData | None]) -> dict:
 def sample_figure(kind: str) -> dict:
     """The figure of a kind's sample data: what the preview shows while there is nothing to draw (D1863)."""
     entry = CATALOGUE[kind]
-    drawn = entry.draw(entry.sample, entry.defaults(), {axis.id: "" for axis in entry.axes})
+    drawn = entry.draw(bind(entry, entry.sample, {}), entry.defaults(), {axis.id: "" for axis in entry.axes})
     return {"data": drawn.data, "layout": {"title": {"text": ""}, "showlegend": drawn.legend, **drawn.layout}}

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
-from .data import SeriesData, SourceCells
+from .binder import Bound
+from .columns import Columns, ColumnType
 
 #: What a file makes of a kind: a chart of that format, or a picture of it.
 FileForm = Literal["native", "picture"]
@@ -14,12 +15,17 @@ FileForm = Literal["native", "picture"]
 
 @dataclass(frozen=True)
 class ChannelDef:
-    """A role a column or row of the source plays in a chart."""
+    """A role columns of the source play in a chart. ``accepts`` are the types of column it takes; ``leads`` says the
+    first column plays it unless another is chosen, whatever it holds (D207); ``missing`` what an empty, text or error
+    cell does: it is drawn as 0, or left out."""
 
     id: str
     name: str
     required: bool = True
     many: bool = False
+    accepts: frozenset[ColumnType] = frozenset(("number", "date", "category"))
+    leads: bool = False
+    missing: Literal["zero", "gap"] = "zero"
 
 
 @dataclass(frozen=True)
@@ -54,9 +60,9 @@ class Traces:
 class ChartKind:
     """One chart kind. Names are English templates marked with ``N_``; :meth:`described` translates them.
 
-    ``read`` turns the cells of the source into data, and ``draw`` turns data, the options and the axis titles into
-    :class:`Traces`. ``colours`` is the job colour does in the kind; ``print_as`` how it is put on paper; ``module`` the
-    part of Plotly that draws it."""
+    The binder fills the channels (:func:`~claudia_computes.chart_kinds.binder.bind`); ``draw`` turns what it filled,
+    the options and the axis titles into :class:`Traces`. ``colours`` is the job colour does in the kind; ``print_as``
+    how it is put on paper; ``module`` the part of Plotly that draws it."""
 
     id: str
     purpose: str
@@ -68,10 +74,8 @@ class ChartKind:
     files: Mapping[str, FileForm]
     print_as: Literal["svg", "raster"]
     module: str
-    sample: SeriesData
-    read: Callable[[SourceCells, str], SeriesData]
-    draw: Callable[[SeriesData, Mapping[str, bool], Mapping[str, str]], Traces]
-    empty: SeriesData = field(default_factory=SeriesData)
+    sample: Columns
+    draw: Callable[[Bound, Mapping[str, bool], Mapping[str, str]], Traces]
 
     def defaults(self) -> dict[str, bool]:
         """Every option at its default."""
