@@ -7,6 +7,28 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Changed
+- **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
+  had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
+  that one, whatever colleagues added or removed meanwhile (CODE-156).
+- **Breaking** — `ObjectModel.can_turn(body)` is gone: whether an object turns depends on what it holds (a group,
+  D1748), which `stiff_kind(object_id)` says (`None`: it turns).
+- **Breaking** — the parts of the object layer (`ObjectBody`, `VisualObject`, `ObjectSet`, the anchor protocols, the
+  events `ObjectsChanged`, `ThingRenamed`, `ThingDescribed`, the limits and `blank_body`) are in the new module
+  `claudia_core.object_parts`, which the model (`claudia_core.objects`) and the commands (`claudia_core.object_commands`)
+  are both built on, so that the two no longer import each other. What `claudia_core` exports is the same; an import
+  from `claudia_core.objects` of one of these moves to `claudia_core.object_parts`.
+- **Breaking** — `ObjectModel.member_command(object_id, x, y)` moves a member; `member_resize_command(object_id, x, y,
+  w, h)` resizes one (it was `member_command` with `w` and `h`). A command's `refit` holds `Refit`s and
+  `UngroupObject.members` `MemberPlace`s: named tuples, the same plain data as before.
+- **Breaking** — the object stack is front first (D1740, D1753): `ObjectModel.objects_on` and `stack_of` list a holder's
+  objects front first, `insert_object`'s `at` and `AddObject.at` / `MoveObject.at` count from the front, and
+  `ObjectsChanged.order` is the stack of the event's new `layer`, front first. `painting_order(holder)` and
+  `layer_painting_order(layer)` give the objects back to front, for painters and office files. The stacks are kept by
+  the new `ObjectStacks` (`ObjectModel.stacks`); `layer_of(holder)` says which stack a holder's objects lie in, and
+  `carry_object` puts an object the app itself carried to another holder. `AddObject` is schema 7 and `MoveObject`
+  schema 2; a log or snapshot written before is refused, not read: object bodies of older forms, `AddObject.legacy_names`
+  and the `shared_names` switch of `insert_object` and `check_object` are gone. State schemas: creates 19, composes 17,
+  computes 20.
 - **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
 
@@ -17,15 +39,53 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
+  them (D1746, CODE-157).
+- `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).
+- Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
+  (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on
+  `ObjectModel` `group_command`, `ungroup_command`, `form_group`, `dissolve_group`, `delete_tree`, `insert_tree`,
+  `walk`, `all_on`, `drawn_on`, `outermost`, `depth_of`, `nesting_of`, `key_of`, `is_group`, `stiff_kind`, and the
+  seam `point_of` / `anchor_at` an app whose holders are planes brings (creates does).
+  `AddObject` carries a group's `members`; `RemoveObject` of a group takes them with it; `selection_of` a member is
+  the hold of its outermost group; groups nest `MAX_GROUP_DEPTH` (8) deep.
+- `RenameThing.was` (E10.35, D1752): the name a thing had, written only when known, so that the history says
+  "Rename Picture 1 → Logo"; the server's `rename_thing` fills it, and the undo carries the new name back. A log
+  written before has no `was` and reads as before.
+- `core.ChangeGroup` and, on `ObjectModel`, `drop_command`, `join_command`, `take_out_command` and `change_group`
+  (E10.34, D1750): an object goes into a group or out of it in one command with an exact inverse, carrying the refit of
+  the groups around it; `object_groups.into_turned_group` is the inverse of `out_of_group`. The server's `drop_object`
+  and `take_out_object` use them.
+- `ObjectModel.reorder_command(rows, fixed=())` (E10.33, D1742): objects of one stack put in a new order using only the
+  places they have among themselves, an object in `fixed` (held by a colleague) keeping its own; one `Batch` of
+  `RestackObject`s, none of which moves a fixed object. The server's `reorder_objects` uses it.
+- `ObjectModel.paste_anchors`, `kept_in` and `paste_step` (D1757): a paste over its original is shifted by
+  `paste_step` (creates: 50 units, one grid step) right and down, again for each copy there, each object kept on its
+  holder.
+- A group always fits its members (E10.34, D1746, D1751): `MoveObject`, `ResizeObject` and `RotateObject` carry the
+  `refit` of the groups around the object (written only when there is one, so older logs read as before), and on
+  `ObjectModel` `member_command` (a member moved or resized in its group's plane), `turn_member_command`,
+  `scale_command` (a group's members scaled with it), `remove_command` (a member taken away refits its group, and the
+  group goes when one member would be left), `frame_in_holder`, and `reframe`, which sets several frames as one
+  checked step. `object_groups` gains `refitted` and `scaled`.
+- `ObjectModel.arrange_command(object_ids, to)` (E10.34, D1745): several objects brought to the `"front"` of their
+  stacks or sent to the `"back"`, in the order they lie in among themselves, as one command (a `Batch` of
+  `RestackObject`s for several, `None` where they lie already).
+- `RestackObject` and `ObjectModel.restack_command(object_id, place)` / `restack_object(object_id, place)` (E10.33,
+  D1741): one command puts an object at another place of its stack, counted from the front; a place it already has is
+  no command (`None`), a place outside the stack a `ValueError`.
+- `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
+  command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
+  log holds one cannot be opened and its file is left as it is.
 - `stand_ins.SAME_WIDTHS` has Segoe UI → Selawik (D1807): Selawik, which takes exactly the room of Segoe UI, ships in
   claudia-fonts' starter set now.
 - `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
   object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).
-- `Command.sender` and `CommandRegistry.for_persons()` (SEC-25, D2007): a command kind says who may send it,
-  `"person"` (the default) or `"server"` (made only through the server's own methods: `Import`, `Setup`,
-  `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`; claudia-computes adds `ApplyCalculated`). A registry `for_persons()` refuses a server-only kind
-  with the new `ServerOnly` error, at any depth (a `Batch` decodes its commands through the same registry).
+- `Command.sender` (SEC-25, D2007): a command kind says who may make it, `"person"` (the default) or `"server"` (made
+  only through the server's own methods: `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`,
+  `Switch`; claudia-computes adds `ApplyCalculated`). The `CommandRegistry.for_persons()` and `ServerOnly` error
+  added with it are gone again before a release (D2016): no method takes a command from outside any more.
 - `OriginalLine` and `Import.original` (PROC-37, D2005): the import of an owner's export carries the history and chat
   of the original as one read-only note, text only (`when`, `who`, `what`, `said`). It is stored only when there is one,
   so an import without it is written as before; blanking the whole import takes it away, blanking in parts keeps it.

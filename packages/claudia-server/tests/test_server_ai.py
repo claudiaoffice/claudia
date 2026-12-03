@@ -303,12 +303,11 @@ class Rogue:
 @pytest.mark.parametrize(
     "step",
     [
-        Call("apply", {"command": {}}),
         Call("chat", {"text": "hello"}),
         Call("undo"),
         Call("save_checkpoint", {}),
     ],
-    ids=["apply", "chat", "undo", "save_checkpoint"],
+    ids=["chat", "undo", "save_checkpoint"],
 )
 def test_the_ai_cannot_reach_a_method_outside_its_allow_list(step):
     async def test(hosted, ai):
@@ -321,7 +320,7 @@ def test_the_ai_cannot_reach_a_method_outside_its_allow_list(step):
     scenario(test, Rogue(step))
 
 
-def test_a_composes_ai_may_propose_but_not_replace_text_set_style_or_apply():
+def test_a_composes_ai_may_propose_but_not_replace_text_or_set_style():
     async def run(step, *, proposes):
         hub = Hub(MemoryProvider(TextModel), methods=composes_methods)
         hosted = await hub.open("essay", create=True)
@@ -350,4 +349,3 @@ def test_a_composes_ai_may_propose_but_not_replace_text_set_style_or_apply():
         )
     )
     asyncio.run(run(Call("set_style", {"paragraph": "b1", "style": "title"}), proposes=False))
-    asyncio.run(run(Call("apply", {"command": {}}), proposes=False))

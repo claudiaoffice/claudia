@@ -157,11 +157,11 @@ def test_removing_a_sheet_removes_its_objects_and_undo_restores_them_in_place(do
     asset = image_asset()
     put_image(doc, "i1", asset=asset)
     put_image(doc, "i2", asset=asset)
-    assert ids(doc) == ["i1", "i2"]
+    assert ids(doc) == ["i2", "i1"], "front first (D1740)"
     doc.execute(RemoveSheet(S1), author="ana")
     assert doc.model.objects == {}
     doc.undo("ana")
-    assert ids(doc) == ["i1", "i2"]
+    assert ids(doc) == ["i2", "i1"]
     assert doc.model.get_object("i1").body.image in doc.model.images
 
 

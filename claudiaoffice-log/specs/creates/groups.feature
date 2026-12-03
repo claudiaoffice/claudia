@@ -1,6 +1,7 @@
 # Several objects at once, and groups of objects (E10.34; the design is in notes/e10-1-order-and-groups.md and
 # notes/e10-1-architecture.md). Reviewed by the owner 2026-12-01, every proposal accepted; decisions D1745 to D1751, D1755.
-@draft
+# Bound 2026-12-01 (step 3 of the build order, several objects at once): tests/e2e/specs/test_groups.py. The scenarios
+# of groups skip until their steps are built (step 4 and later).
 Feature: I choose several objects, put them together as a group and take the group apart again
   A group is an object made of other objects, its members. It moves, turns, scales, is held and is copied as one, it
   has a name of its own, and it can be a member of another group. Several objects can be chosen at once, and a group is
@@ -147,6 +148,9 @@ Feature: I choose several objects, put them together as a group and take the gro
     When I turn "Group 1" back to 0°
     Then "Head" and "Body" lie exactly where they lay before, "Body" at 10°
 
+  # The next four scenarios wait for a chart (or a table) on a slide of creates, which E10.1 does not bring: they stay out
+  # of E10.1 (owner, 2026-12-01) and unbound until a story puts charts on slides. The rule itself is built and tested
+  # in the core (`can_turn_object`, `stiff_kind`).
   @core
   Scenario: A group with a chart does not turn
     Given a chart "Sales" and "Head" are a group "Group 1"
@@ -196,7 +200,7 @@ Feature: I choose several objects, put them together as a group and take the gro
   Scenario: A copied group is pasted whole, with names of its own
     Given "Head" and "Body" are a group "Group 1"
     When I select "Group 1", copy it and paste it
-    Then a second group lies on the slide in front of everything, with two members that look like "Head" and "Body"
+    Then a second group lies on the slide in front of everything, one step of the grid lower and to the right, with two members that look like "Head" and "Body"
     And they are called "Group 2", "Shape 1" and "Shape 2", the first free names of their kinds
     And the history has one entry for the paste
 
@@ -267,32 +271,70 @@ Feature: I choose several objects, put them together as a group and take the gro
     Then "Group 1" holds "Head" and "Arm", and I hear "Group 1 made from Head and Arm"
 
   # ---------------------------------------------------------------- office files
+  # An odp group (draw:g) has no turn of its own: a turned group is written as its members, turned where they lie, and
+  # comes back upright (owner, 2026-12-02). A group in a file that holds something the model does not show stays
+  # whole in the file, as a table does (owner, 2026-12-02).
 
-  @core
-  Scenario Outline: Groups go through <format> as groups
+  @core @io:packages/claudia-creates-io/tests/test_groups_files.py
+  Scenario: Groups go through pptx as groups
     Given "Head" and "Body" are a group "Group 1", and "Group 1" and "Arm" are a group "Group 2" turned by 20°
-    When I export the presentation as <format> and import the file
+    When I export the presentation as pptx and import the file
     Then "Group 2" holds "Group 1" and "Arm", and is turned by 20°
     And "Group 1" holds "Head" and "Body", and every object lies where it lay
 
-    Examples:
-      | format |
-      | pptx   |
-      | odp    |
+  @core @io:packages/claudia-creates-io/tests/test_groups_files.py
+  Scenario: Groups go through odp as groups, and a turned group comes back upright
+    Given "Head" and "Body" are a group "Group 1", and "Group 1" and "Arm" are a group "Group 2" turned by 20°
+    When I export the presentation as odp
+    Then the export reports that the turn of a group is not kept
+    When I import the file
+    Then "Group 2" holds "Group 1" and "Arm", and stands upright
+    And "Group 1" holds "Head" and "Body", and every object lies where it lay, turned as it was
 
-  @core
+  @core @io:packages/claudia-creates-io/tests/test_groups_files.py
   Scenario Outline: A group from another program comes in as a group
-    Given a <format> file written by <program> with a group of a circle and a star
+    Given a <format> file written by <program> with a group of a circle and a triangle
     When I import it
-    Then the slide has a group that holds the circle and the star, and the import reports no loss for it
+    Then the slide has a group that holds the circle and the triangle, and the import reports no loss for it
 
     Examples:
       | format | program     |
       | pptx   | PowerPoint  |
       | odp    | LibreOffice |
 
-  @extended
-  Scenario: A turned group with a chart in a file comes in upright
-    Given a pptx file with a group of a chart and a circle, the group turned by 15°
+  @extended @io:packages/claudia-creates-io/tests/test_groups_files.py
+  Scenario Outline: A group with something the model does not show stays whole in the file
+    Given a <format> file with a group of a circle and <thing>
     When I import it
-    Then the group stands upright, holds the chart and the circle, and the import reports that a turn was lost
+    Then the slide shows neither of them, and the import reports a group
+
+    Examples:
+      | format | thing   |
+      | pptx   | a chart |
+      | odp    | a star  |
+
+  @core @io:packages/claudia-creates-io/tests/test_groups_files.py
+  Scenario Outline: The order of the objects is written into an imported <format> file
+    Given a <format> file with a circle, a table and a triangle, each in front of the one before
+    When I import it, bring the circle to the front and export the presentation onto the file
+    Then the file has the triangle, the circle and the table, from the back to the front
+
+    Examples:
+      | format |
+      | pptx   |
+      | odp    |
+
+  @core @io:packages/claudia-creates-io/tests/test_groups_files.py
+  Scenario Outline: Grouping and ungrouping are written into an imported <format> file
+    Given a <format> file with a circle, a table and a triangle, each in front of the one before
+    When I import it, group the circle and the triangle and export the presentation onto the file
+    Then the file has a group of the circle and the triangle, and the table in front of it
+    And every object lies where it lay
+    Given a <format> file with a table and, in front of it, a group of a circle and a triangle
+    When I import it, ungroup the group and export the presentation onto the file
+    Then the file has the table, the circle and the triangle, from the back to the front, each where it lay
+
+    Examples:
+      | format |
+      | pptx   |
+      | odp    |

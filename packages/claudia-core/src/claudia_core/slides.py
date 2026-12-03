@@ -15,7 +15,8 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from .errors import Refusal
-from .objects import _ID, ObjectBody, VisualObject, _is_whole
+from .object_parts import ObjectBody, VisualObject
+from .objects import _ID, _is_whole
 from .turning import nudge_into, turned_extent
 
 #: The frame of a slide, in whole units: an anchor and an object body are measured in it; a view scales it and a file

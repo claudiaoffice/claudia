@@ -153,3 +153,22 @@ def test_the_hub_opens_a_stored_document(tmp_path):
     provider = FileProvider(tmp_path, ListModel)
     fill(provider.create("plan"))
     assert isinstance(reopen(tmp_path).open("plan"), Document)
+
+
+def test_a_presentation_written_before_the_stack_was_front_first_is_refused_and_left_as_it_was(tmp_path):
+    """D1753: a document whose log counts places in the stack from the back is refused with a reason a person can read,
+    and its file is not touched. Old files are not read before the first stable release."""
+    from claudia_core import AddObject, ObjectBody, SlideAnchor, paragraph_for
+    from claudia_creates import SlideModel
+
+    provider = FileProvider(tmp_path, SlideModel)
+    deck = provider.create("talk")
+    body = ObjectBody("t1", "text", 200, 80, "plain-box", paragraph_for("t1", "body-text", "hi"))
+    deck.execute(AddObject(body, SlideAnchor("s1", 10, 10).to_data()), author="ann")
+    journal = tmp_path / "docs" / "talk" / "journal.jsonl"
+    old = journal.read_text().replace('"k":"core.AddObject","s":7', '"k":"core.AddObject","s":6')
+    assert old != journal.read_text(), "the step is in the journal as the test expects"
+    journal.write_text(old)
+    with pytest.raises(ValueError, match="earlier version of claudia"):
+        FileProvider(tmp_path, SlideModel).open("talk")
+    assert journal.read_text() == old

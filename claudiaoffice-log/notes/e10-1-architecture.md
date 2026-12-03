@@ -154,7 +154,7 @@ classDiagram
         objects_on(key) front first
         walk(key) groups opened, front first
         selection_of(id) the hold of the outermost group
-        can_turn_object(id) every member can turn
+        stiff_kind(id)       what keeps it from turning (every member counts)
         group_command(ids) the one rule for Group and for a drop
         restack_command(id, place)
     }
@@ -278,7 +278,7 @@ already lives; that is what makes it one implementation.
 
 ## The turn rule (unchanged from the first draft)
 
-- `ObjectModel.can_turn_object(id)`: a chart or a table cannot turn; a group only if every member, nested included, can.
+- `ObjectModel.stiff_kind(id)`: a chart or a table cannot turn; a group only if every member, nested included, can (it was `can_turn_object`, dropped by the code review: only a test used it).
   `turn_command` refuses with the sentence for the kind found ("A group with a chart does not turn.").
 - `check_group`: a group with an angle other than 0° holds no chart or table at any depth. This refuses "A turned group cannot
   hold a chart." for a drop, a paste and an import alike.

@@ -27,7 +27,7 @@ def box(object_id: str, words_style: str = "body") -> ObjectBody:
 
 @pytest.fixture
 def text():
-    """Three paragraphs; two objects hang from the first, o1 behind o2."""
+    """Three paragraphs; two objects hang from the first, o2 in front of o1."""
     d = Document(TextModel(), store=MemoryStore())
     d.execute(InsertText("b1", 0, "The gardens"), author="ann")
     d.execute(SplitParagraph("b1", 11, "b2", "body"), author="ann")
@@ -39,17 +39,29 @@ def text():
     return d
 
 
+def text_stack(document) -> tuple[str, ...]:
+    """The one object stack of the text, front first (D1754)."""
+    return document.model.stacks.stack_of(document.model.layer_of("b1"))
+
+
 def move(document, object_id: str, paragraph: str, offset: int, author: str = "ann") -> None:
     document.execute(MoveObject(object_id, ParagraphAnchor(paragraph, offset).to_data()), author=author)
 
 
-def test_an_object_moved_to_another_paragraph_hangs_from_it_on_top_of_its_stack(text):
+def test_the_objects_of_all_paragraphs_lie_in_one_stack_the_newest_in_front(text):
+    text.model.insert_object(VisualObject(box("o3"), ParagraphAnchor("b3", 0)))
+    assert text_stack(text) == ("o3", "o2", "o1")
+    assert text.model.stack_of("b1") == ("o2", "o1") and text.model.stack_of("b3") == ("o3",)
+
+
+def test_an_object_moved_to_another_paragraph_keeps_its_place_in_the_stack(text):
     text.model.insert_object(VisualObject(box("o3"), ParagraphAnchor("b3", 0)))
     move(text, "o1", "b3", 4)
     anchor = text.model.objects["o1"].anchor
     assert (anchor.paragraph, anchor.offset) == ("b3", 4)
     assert text.model.stack_of("b1") == ("o2",)
-    assert text.model.stack_of("b3") == ("o3", "o1"), "on top of what hangs there already"
+    assert text.model.stack_of("b3") == ("o3", "o1"), "still at the back of the text's one stack (D1754)"
+    assert text_stack(text) == ("o3", "o2", "o1")
 
 
 def test_the_clients_hear_both_paragraphs_and_the_object_is_never_removed(text):
@@ -57,7 +69,9 @@ def test_the_clients_hear_both_paragraphs_and_the_object_is_never_removed(text):
     text.subscribe(lambda e: events.append(e) if isinstance(e, ObjectsChanged) else None)
     move(text, "o1", "b3", 4)
     by_holder = {e.holder: e for e in events}
-    assert by_holder["b1"].order == ("o2",) and by_holder["b1"].removed == ()
+    assert by_holder["b1"].removed == ()
+    assert by_holder["b1"].layer == by_holder["b3"].layer == text.model.layer_of("b1")
+    assert by_holder["b1"].order == by_holder["b3"].order == ("o2", "o1"), "the order of the text's one stack (D1754)"
     assert [o.id for o in by_holder["b3"].changed] == ["o1"]
 
 
@@ -65,7 +79,7 @@ def test_undo_puts_it_back_in_its_place_in_the_old_stack_and_redo_moves_it_again
     move(text, "o1", "b3", 4)
     text.undo("ann")
     assert text.model.objects["o1"].anchor.paragraph == "b1"
-    assert text.model.stack_of("b1") == ("o1", "o2"), "behind o2 again, as it was"
+    assert text.model.stack_of("b1") == ("o2", "o1"), "behind o2 again, as it was"
     assert text.model.stack_of("b3") == ()
     text.redo("ann")
     assert text.model.objects["o1"].anchor.paragraph == "b3"
@@ -74,7 +88,7 @@ def test_undo_puts_it_back_in_its_place_in_the_old_stack_and_redo_moves_it_again
 
 def test_a_move_inside_its_paragraph_keeps_its_place_in_the_stack(text):
     move(text, "o1", "b1", 9)
-    assert text.model.stack_of("b1") == ("o1", "o2")
+    assert text.model.stack_of("b1") == ("o2", "o1")
 
 
 def test_a_move_into_a_paragraph_a_colleague_is_writing_in_is_refused(text):

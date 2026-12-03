@@ -123,6 +123,14 @@ class XmlPart:
         found = self._span(element)
         return found.start, found.end
 
+    def tags(self, element: etree._Element) -> tuple[bytes, bytes]:
+        """The start tag and the end tag of ``element`` as the original writes them, to wrap other markup in (an
+        element written as one empty tag has none: ``OdfError``)."""
+        found = self._span(element)
+        if found.close < 0:
+            raise OdfError("an element written as one empty tag holds nothing to wrap")
+        return self.raw[found.start : found.open_end], self.raw[found.close : found.end]
+
     def _span(self, element: etree._Element) -> Span:
         try:
             return self._spans[self._index[element]]
@@ -143,7 +151,9 @@ class XmlPart:
         element.text = text
         return element
 
-    def _bytes_of(self, new: etree._Element | bytes) -> bytes:
+    def markup(self, new: etree._Element | bytes) -> bytes:
+        """``new`` as the bytes an edit puts into this part: an element without the namespaces the part declares at its
+        root (they need not be said again); bytes as they are."""
         if isinstance(new, bytes):
             return new
         data = etree.tostring(new, encoding="utf-8", with_tail=False)
@@ -164,7 +174,7 @@ class XmlPart:
         ``element``; with ``more``, those after it, as siblings in the order given (a run of repeated cells split
         in three is one replacement)."""
         span = self._span(element)
-        self._edit(span.start, span.end, lambda: b"".join(self._bytes_of(item) for item in (new, *more)))
+        self._edit(span.start, span.end, lambda: b"".join(self.markup(item) for item in (new, *more)))
 
     def remove(self, element: etree._Element) -> None:
         """Take ``element`` out, with what is inside it."""
@@ -174,13 +184,13 @@ class XmlPart:
     def insert_before(self, element: etree._Element, new: etree._Element | bytes) -> None:
         """Put ``new`` right before ``element``, as its sibling."""
         start = self._span(element).start
-        self._edit(start, start, lambda: self._bytes_of(new))
+        self._edit(start, start, lambda: self.markup(new))
 
     def insert_after(self, element: etree._Element, new: etree._Element | bytes) -> None:
         """Put ``new`` right after ``element``, as its sibling. Several inserts at one place come out in the order
         they were made."""
         end = self._span(element).end
-        self._edit(end, end, lambda: self._bytes_of(new))
+        self._edit(end, end, lambda: self.markup(new))
 
     def insert_into(self, parent: etree._Element, *new: etree._Element | bytes, at_start: bool = False) -> None:
         """Put ``new`` in ``parent`` as its last children (its first, with ``at_start``), in the order given. A
@@ -189,7 +199,7 @@ class XmlPart:
         span = self._span(parent)
 
         def data() -> bytes:
-            return b"".join(self._bytes_of(item) for item in new)
+            return b"".join(self.markup(item) for item in new)
 
         if span.close < 0:
             tag = self.raw[span.start : span.end].rstrip(b">").rstrip(b"/").rstrip()

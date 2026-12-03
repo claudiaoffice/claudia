@@ -9,7 +9,7 @@ outline or picture — and a ``SlideAnchor``, the one part that is this app's ow
 Everything else about objects — placing, stacking, moving, resizing, styling — is :class:`~claudia_core.ObjectModel`
 and the core object commands, shared with composes and computes.
 
-What is not here yet: templates and layouts (E10.4), groups, free colours.
+What is not here yet: templates and layouts (E10.4), free colours.
 """
 
 from __future__ import annotations
@@ -46,6 +46,8 @@ from claudia_core import (
     new_registry,
 )
 from claudia_core.slides import (
+    SLIDE_HEIGHT,
+    SLIDE_WIDTH,
     Slide,
     SlideAnchor,
     Slides,
@@ -53,6 +55,7 @@ from claudia_core.slides import (
     room_on_slide,
     turned_on_slide,
 )
+from claudia_core.turning import nudge_into
 
 from .printing import PrintSetup
 from .styles import builtin_styles
@@ -102,6 +105,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     :class:`~claudia_core.ObjectModel`."""
 
     app: ClassVar[str] = "creates"
+    #: A paste over its original moves one step of the slide's grid (E10.15) right and down (D1757).
+    paste_step: ClassVar[int] = 50
     name_taken: ClassVar[Mapping[str, str]] = {
         **ObjectModel.name_taken,
         "slide": N_("There is already a slide called “{name}”"),
@@ -119,7 +124,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # 16: an object body has one ``ref`` instead of a field per kind
     # 17: slides may have descriptions, by their id (D1317, D1318)
     # 18: the slides are records (the core's Slide, D1470), in the order of the presentation
-    state_schema: ClassVar[int] = 18
+    # 19: each slide's objects are stored front first (D1740)
+    state_schema: ClassVar[int] = 19
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -225,7 +231,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if parts is None:
             self.blank_objects(None)
             return
-        on_slides = {obj.id for slide in chosen for obj in self.objects_on(slide)}
+        on_slides = {obj.id for slide in chosen for obj in self.all_on(slide)}
         self.blank_objects(frozenset(on_slides | (parts & set(self.objects))))
 
     def region_from_data(self, data: dict) -> Region:
@@ -247,6 +253,19 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def check_anchor(self, anchor: SlideAnchor, body: ObjectBody) -> None:
         """An object must stay on its slide (the core's rule for every slide, D1470)."""
         check_on_slide(anchor, body)
+
+    def point_of(self, anchor: SlideAnchor) -> tuple[int, int]:
+        """A slide is a plane: the anchor is the corner (D1746)."""
+        return anchor.x, anchor.y
+
+    def anchor_at(self, like: SlideAnchor, x: int, y: int) -> SlideAnchor:
+        """The corner ``(x, y)`` on the slide of ``like``."""
+        return SlideAnchor(like.slide, x, y)
+
+    def kept_in(self, anchor: SlideAnchor, body: ObjectBody) -> SlideAnchor:
+        """The corner nearest ``anchor`` at which ``body``'s outline is wholly on the slide."""
+        corner = nudge_into(anchor.x, anchor.y, body.w, body.h, body.rotation, SLIDE_WIDTH, SLIDE_HEIGHT)
+        return anchor if corner is None else SlideAnchor(anchor.slide, *corner)
 
     def turned_anchor(self, obj: SlideObject, rotation: int) -> SlideAnchor:
         """The nearest place for ``obj`` at which turned to ``rotation`` its outline is on the slide."""
@@ -303,10 +322,10 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # -- the shared text structure (step C): the presentation as a ParagraphHost ---------
     def reading_order(self) -> Iterator[Placed]:
         """The words of the objects in the order they are read: slide by slide, on each slide in stacking order,
-        bottom first (as PowerPoint reads a slide to a screen reader; the owner's decision of 2026-11-16). The place a
+        front first (D1740; a screen reader, the ai and the counting of lists all read it so). The place a
         reader finds them at is the slide's number."""
         for number, slide in enumerate(self.order, start=1):
-            for obj in self.objects_on(slide):
+            for obj in self.all_on(slide):  # a group's members where the group lies (D1746)
                 if obj.body.paragraph is not None:
                     yield Placed(obj.body.paragraph, slide, True, str(number))
 

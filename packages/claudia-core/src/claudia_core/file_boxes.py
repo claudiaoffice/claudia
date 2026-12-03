@@ -11,7 +11,7 @@ reported as ``look`` where they differ. Everything else stays in the file and is
 from __future__ import annotations
 
 from .assets import MAX_ALT_CHARS
-from .objects import ObjectBody, paragraph_for
+from .object_parts import ObjectBody, paragraph_for
 
 #: The style a text box comes in with (its box: no background and no border) and the one of a shape (its outline).
 TEXT_BOX_STYLE = "plain-box"

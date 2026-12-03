@@ -132,7 +132,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
 | CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
-| CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **new, open** (read; to be fixed on `e10-1-order-and-groups`) | 2026-12-01 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
 | CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
 | UX-102 | P3 | UX / print | The preview says "An object cannot be printed: …" for the page-reference and wrap notes, which are not about an object | **new, open** (read) | 2026-11-30 |  |
@@ -157,6 +156,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -462,14 +462,6 @@ kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words
 changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
 look the file gave the words around them, unless the person changed it.
 
-### CODE-136 · Composes draws its objects in the order it learned of them · P3 · size 3 · open
-**Read** 2026-12-01 (branch `e10-1-order-and-groups`, E10.33): `TextObjectLayer.vue` builds the objects it draws from
-`Object.values(state.objects)`, the order in which the client learned of them, not from the stack the model keeps. Two
-objects that overlap can therefore lie one way for the person who placed them and the other way after a reload or for a
-colleague, and Bring to front (E10.33) would show no change. To be fixed in this work (owner, 2026-12-01).
-**Acceptance:** of two overlapping objects in a text, the one in front of the stack is drawn in front, the same for every
-user and after a reload.
-
 ### CODE-137 · `ObjectModel` holds the names of things and the words of an object · P3 · size 3 · open
 **Read** 2026-12-01 while deepening `ObjectModel` for E10.33 to E10.35 (`notes/e10-1-architecture.md`, *Deepening
 ObjectModel*). Two parts of the mixin in `claudia_core/objects.py` are modules of their own that live inside it:
@@ -594,6 +586,14 @@ window ends the connection, and the server drops the answer (D1823). **Acceptanc
 **Read** (2026-12-02): `app._read_upload` turns every exception of the worker pool into "{name} cannot be read",
 `PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
 try again in a moment."), and the upload is still there to try again.
+
+### CODE-158 · `SlideCanvas.vue` holds the Objects here list too · P3 · size 3 · open
+**Read** (2026-12-02, code review of `e10-1-order-and-groups`): `SlideCanvas.vue` grew from 772 to about 1,300 lines with
+E10.33 to E10.35; besides drawing the slide it keeps the Objects here list (D1742, D1744, D1750): where it is open, the
+order previewed while a row is dragged, the group forming on a drop, what the list says, and the handlers of its rows.
+Two reasons to change in one file. **Acceptance:** the list's state and handlers live in a component or composable of
+their own with unit tests of their own; `SlideCanvas.vue` only places it and draws what it previews; the stack-order,
+groups and object-names scenarios pass unchanged.
 
 ### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
 **Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
@@ -1047,6 +1047,8 @@ for the server's own use only.
 `registry.for_persons()`, which refuses `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`
 and computes' `ApplyCalculated` with `forbidden`, at any depth. `tests/command_senders.json` lists all 91 kinds. **Test:** an editor's `apply` of each
 of the seven, alone and inside a `Batch`, is refused and the history unchanged (red: all seven accepted).
+**Batch 6** (D2016, owner 2026-11-26): `apply` is gone; no method takes a raw change any more, so the way in is closed
+for every kind, not only the eight. **Test:** `test_no_method_takes_a_change_in_its_stored_form`.
 
 ### UX-93 · The font banner cannot be read · P2 · size 2 · open
 **Re-checked** (triage of 2026-11-25, computed from the CSS): 1.13:1. The same slip elsewhere: `--ink-soft` is used
@@ -1166,6 +1168,8 @@ but an export (odt, docx, pptx, odp, xlsx, ods) or a downloaded picture carries 
 may run it. **Acceptance:** an SVG with a script sent as a raw `DefineAsset` is refused or stored sanitised, the same as
 through `add_image`; the decision is whether the asset kinds become changes only the server makes (D2007) or whether
 `from_data` sanitises wherever an asset comes in (also a document file or an import).
+**Narrowed by batch 6** (D2016): the person's way in went with `apply`. What is left: an asset read from a document
+file or an import (`ImageAsset.from_data`) is still not sanitised.
 
 ### CODE-110 · The desktop shells cut a long path without a word · P3 · size 3 · open
 **Read** by the helper of batch 5 (SEC-27): the GTK shell's `file_result` and the Neutralino core's `fileResult` cut a

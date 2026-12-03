@@ -39,17 +39,6 @@ class UnknownCommand(KernelError):
         self.kind = kind
 
 
-class ServerOnly(KernelError):
-    """A change only the server makes, through its own methods and their checks, came from outside (SEC-25, D2007):
-    an import, a document's setup, a checkpoint, a redaction, a restore, a switch of line."""
-
-    code: ClassVar[str] = "server_only"
-
-    def __init__(self, kind: str):
-        super().__init__(f"The change {kind!r} is made by the server only, through its own methods.")
-        self.kind = kind
-
-
 class SchemaTooNew(KernelError):
     """A command was written by a newer version than this one understands."""
 
@@ -61,6 +50,21 @@ class SchemaTooNew(KernelError):
             f"schema {found}, this version understands up to {known}. Please update Claudia."
         )
         self.kind, self.found, self.known = kind, found, known
+
+
+class RetiredSchema(KernelError, ValueError):
+    """A command was written in a form this version no longer reads, on purpose: before the first stable release a
+    change may retire older forms instead of bringing them up to date (coding standards §4). A ``ValueError``, so a
+    document whose log holds one is refused with this reason, and its file is left as it is."""
+
+    code: ClassVar[str] = "retired_schema"
+
+    def __init__(self, kind: str, schema: int, reason: str):
+        super().__init__(
+            f"The document was written by an earlier version of claudia, whose files are not read any more: {reason} "
+            f"(command {kind!r} of schema {schema})."
+        )
+        self.kind, self.schema, self.reason = kind, schema, reason
 
 
 class MissingUpcaster(KernelError):

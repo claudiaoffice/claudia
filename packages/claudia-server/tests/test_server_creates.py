@@ -220,7 +220,7 @@ def test_an_object_is_removed_and_comes_back_on_undo(deck):
     call(deck, "remove_object", {"id": first})
     assert [o["id"] for o in objects(deck)] == [second]
     deck.undo("ann")
-    assert [o["id"] for o in objects(deck)] == [first, second], "it is back where it was in the stacking order"
+    assert [o["id"] for o in objects(deck)] == [second, first], "it is back where it was in the stack, front first"
 
 
 def test_moving_something_that_is_not_there_is_an_error_not_a_crash(deck):
@@ -357,7 +357,7 @@ def test_the_methods_are_described_for_client_developers(deck):
     ):
         assert described[name]["doc"], name
     assert described["add_object"]["write"] and not described["slide"]["write"]
-    assert {"ping", "apply", "undo", "lock"} <= set(described), "the core methods are all there"
+    assert {"ping", "undo", "lock"} <= set(described), "the core methods are all there"
 
 
 def test_a_stale_base_is_refused_like_everywhere(deck):
@@ -380,9 +380,10 @@ def test_a_presentation_comes_back_after_a_restart_with_its_shapes_and_order(tmp
     before = {"objects": objects(deck), "shapes": call(deck, "shapes")["document"], "slides": call(deck, "slides")}
 
     back = FileProvider(tmp_path, SlideModel).open("talk")
-    assert objects(back) == before["objects"] and [o["id"] for o in objects(back)] == [text, circle]
+    assert objects(back) == before["objects"] and [o["id"] for o in objects(back)] == [circle, text]
     assert call(back, "shapes")["document"] == before["shapes"] and call(back, "slides") == before["slides"]
-    assert objects(back)[0]["anchor"]["x"] == 30 and objects(back)[0]["paragraph"]["text"] == "Agenda"
+    agenda = objects(back)[1]  # behind the circle, which came later
+    assert agenda["anchor"]["x"] == 30 and agenda["paragraph"]["text"] == "Agenda"
 
 
 # -- images (E10.8): add_image, the plain-image style, and the source path ---------------------
@@ -742,4 +743,283 @@ def test_a_viewer_cannot_turn_an_object(deck):
     box = add_text(deck)
     with pytest.raises(RequestError) as caught:
         call(deck, "rotate_object", {"id": box, "rotation": 10}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
+# -- the stack (E10.33, D1741) ----------------------------------------------------------------------------------
+def test_an_object_is_brought_to_the_front_and_undo_puts_it_back(deck):
+    back, front = add_text(deck), add_text(deck, x=700)
+    assert [o["id"] for o in objects(deck)] == [front, back]
+    answer = call(deck, "restack_object", {"id": back, "place": 0})
+    assert answer["revision"]
+    assert [o["id"] for o in objects(deck)] == [back, front]
+    assert deck.history_for("ann").undo_label == "Bring to front"
+    deck.undo("ann")
+    assert [o["id"] for o in objects(deck)] == [front, back]
+
+
+def test_a_place_the_object_has_already_is_no_step(deck):
+    back, front = add_text(deck), add_text(deck, x=700)
+    before = call(deck, "slide", {"slide": "s1"})["revision"]
+    assert call(deck, "restack_object", {"id": front, "place": 0})["revision"] == before
+    assert [o["id"] for o in objects(deck)] == [front, back]
+
+
+def test_a_place_the_stack_does_not_have_is_a_command_error(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "restack_object", {"id": box, "place": 5})
+    assert caught.value.code == "command_error"
+
+
+def test_a_viewer_cannot_change_the_order(deck):
+    back, _front = add_text(deck), add_text(deck, x=700)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "restack_object", {"id": back, "place": 0}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
+# -- several objects at once (E10.34, D1745) ---------------------------------------------------------------------
+def test_several_objects_move_as_one_step(deck):
+    one, two = add_text(deck, x=0, y=0), add_text(deck, x=700, y=0)
+    call(deck, "move_objects", {"moves": [{"id": one, "x": 100, "y": 50}, {"id": two, "x": 800, "y": 50}]})
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((100, 50), (800, 50))
+    assert deck.history_for("ann").undo_label == "Moved 2 objects"
+    deck.undo("ann")
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((0, 0), (700, 0))
+
+
+def test_a_move_of_several_that_cannot_all_be_done_changes_nothing(deck):
+    one, two = add_text(deck, x=0, y=0), add_text(deck, x=700, y=0)
+    with pytest.raises(RequestError):
+        call(deck, "move_objects", {"moves": [{"id": one, "x": 100, "y": 50}, {"id": two, "x": 99999, "y": 0}]})
+    assert (frame_of(deck, one)[:2], frame_of(deck, two)[:2]) == ((0, 0), (700, 0))
+
+
+def test_members_moved_together_keep_their_group_around_them(deck):
+    """CODE-157: the members moved, and their group kept its frame, so that they lay outside it."""
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    model = deck.model
+    call(deck, "move_objects", {"moves": [{"id": back, "x": 0, "y": 300}, {"id": front, "x": 500, "y": 300}]})
+    assert frame_of(deck, group)[:2] == (0, 300), "the group lies where its members went"
+    assert {model.get_object(m).anchor.y for m in (back, front)} == {0}, "in the group's plane, they did not move"
+    deck.undo("ann")
+    assert frame_of(deck, group)[:2] == (0, 0)
+
+
+@pytest.mark.parametrize("moves", [[], ["o1"], [{"x": 1, "y": 1}]])
+def test_a_move_of_several_needs_an_id_and_a_place_for_each(deck, moves):
+    with pytest.raises(RequestError) as caught:
+        call(deck, "move_objects", {"moves": moves})
+    assert caught.value.code == "bad_request"
+
+
+def test_several_objects_are_removed_as_one_step_and_come_back_in_their_order(deck):
+    back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    call(deck, "remove_objects", {"ids": [front, back]})
+    assert [o["id"] for o in objects(deck)] == [middle]
+    assert deck.history_for("ann").undo_label == "Removed 2 objects"
+    deck.undo("ann")
+    assert [o["id"] for o in objects(deck)] == [front, middle, back]
+
+
+def test_several_objects_are_brought_to_the_front_together(deck):
+    back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    call(deck, "restack_objects", {"ids": [back, middle], "to": "front"})
+    assert [o["id"] for o in objects(deck)] == [middle, back, front]
+    assert deck.history_for("ann").undo_label == "Brought 2 objects to the front"
+
+
+def test_several_objects_that_lie_there_already_are_no_step(deck):
+    _back, middle, front = add_text(deck), add_text(deck, x=400), add_text(deck, x=800)
+    before = call(deck, "slide", {"slide": "s1"})["revision"]
+    assert call(deck, "restack_objects", {"ids": [front, middle], "to": "front"})["revision"] == before
+
+
+def test_a_viewer_cannot_move_remove_or_arrange_several(deck):
+    one, two = add_text(deck), add_text(deck, x=700)
+    for method, params in (
+        ("move_objects", {"moves": [{"id": one, "x": 5, "y": 5}]}),
+        ("remove_objects", {"ids": [one, two]}),
+        ("restack_objects", {"ids": [one], "to": "front"}),
+    ):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"
+
+
+# -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
+def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    answer = call(deck, "group_objects", {"ids": [back, front]})
+    group = answer["group"]
+    listed = objects(deck)
+    assert [o["id"] for o in listed] == [group, front, back], "a slide is sent with what its groups hold (D1746)"
+    assert [o["anchor"]["kind"] for o in listed] == ["slide", "group", "group"]
+    assert deck.model.get_object(group).body.name == "Group 1"
+    assert deck.history_for("ann").undo_label == "Group"
+    call(deck, "ungroup_object", {"id": group})
+    assert [o["id"] for o in objects(deck)] == [front, back]
+    assert deck.history_for("ann").undo_label == "Ungroup"
+
+
+def test_a_row_dropped_on_another_makes_a_group_or_joins_one_in_one_step(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=0) for n in (1, 2, 3))
+    made = call(deck, "drop_object", {"id": back, "on": front})
+    assert made["group"] and made["joined"] is None
+    assert deck.model.get_object(made["group"]).body.name == "Group 1"
+    assert [o.id for o in deck.model.objects_on(made["group"])] == [front, back]
+    joined = call(deck, "drop_object", {"id": middle, "on": made["group"]})
+    assert joined == {"revision": joined["revision"], "group": None, "joined": made["group"]}
+    assert [o.id for o in deck.model.objects_on(made["group"])] == [front, back, middle]
+    assert deck.history_for("ann").undo_label == "Change group"
+
+
+def test_a_member_taken_out_and_the_group_that_goes(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=0) for n in (1, 2, 3))
+    group = call(deck, "group_objects", {"ids": [back, middle, front]})["group"]
+    assert call(deck, "take_out_object", {"id": back})["gone"] is None
+    assert [o.id for o in deck.model.objects_on("s1")] == [group, back]
+    assert call(deck, "take_out_object", {"id": middle})["gone"] == group
+    assert [o.id for o in deck.model.objects_on("s1")] == [front, middle, back]
+
+
+def test_a_viewer_cannot_drop_or_take_out(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    for method, params in (("drop_object", {"id": back, "on": front}), ("take_out_object", {"id": back})):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"
+
+
+def test_one_object_is_no_group(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "group_objects", {"ids": [box]})
+    assert caught.value.code == "command_error"
+
+
+def test_only_a_group_is_ungrouped(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "ungroup_object", {"id": box})
+    assert caught.value.code == "command_error"
+
+
+def test_a_viewer_cannot_group_or_ungroup(deck):
+    one, two = add_text(deck), add_text(deck, x=700)
+    for method, params in (("group_objects", {"ids": [one, two]}), ("ungroup_object", {"id": one})):
+        with pytest.raises(RequestError) as caught:
+            call(deck, method, params, account=VERA)
+        assert caught.value.code == "forbidden"
+
+
+# -- cut, copy and paste of any object (E10.34, D1751) ------------------------------------------------------------
+def _tree(doc, object_id):
+    """What a client copies: the object as it was sent, and what it holds (members in walk order)."""
+    model = doc.model
+    return {
+        "object": model.get_object(object_id).to_data(),
+        "members": [model.get_object(m).to_data() for m in model.walk(object_id)],
+    }
+
+
+def test_a_copied_group_is_pasted_whole_in_front_with_free_generic_names(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    other = add_text(deck, x=900)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, group)], "holder": "s1"})
+    (pasted,) = answer["objects"]
+    model = deck.model
+    assert pasted != group and model.is_group(pasted)
+    assert [o.id for o in model.objects_on("s1")] == [pasted, other, group], "in front of everything"
+    members = model.stack_of(pasted)
+    assert len(members) == 2 and not set(members) & {back, front}
+    names = {model.get_object(i).body.name for i in (pasted, *members)}
+    assert "Group 2" in names and not names & {model.get_object(i).body.name for i in (group, back, front)}
+    for member in members:
+        assert model.get_object(member).body.paragraph.id == member
+    assert deck.history_for("ann").undo_label == "Paste"
+    deck.undo("ann")
+    assert [o.id for o in model.objects_on("s1")] == [other, group]
+
+
+def test_several_copied_objects_are_pasted_in_their_order(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, front), _tree(deck, back)], "holder": "s1"})
+    first, second = answer["objects"]
+    assert [o.id for o in deck.model.objects_on("s1")][:2] == [first, second]
+
+
+def test_each_pasted_object_gets_a_name_of_its_own_kind(deck):
+    back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    lone = add_text(deck, x=900)
+    answer = call(deck, "paste_objects", {"objects": [_tree(deck, group), _tree(deck, lone)], "holder": "s1"})
+    pasted_group, pasted_lone = answer["objects"]
+    model = deck.model
+    assert model.get_object(pasted_group).body.name.startswith("Group")
+    assert not model.get_object(pasted_lone).body.name.startswith("Group")
+
+
+def test_rows_of_the_objects_list_are_put_in_order_and_a_held_one_keeps_its_place(deck):
+    back, middle, front = (add_text(deck, x=100 * n, y=100) for n in (1, 2, 3))
+    deck.lock("ben", deck.model.selection_of(middle), 30)
+    call(deck, "reorder_objects", {"ids": [back, front, middle]})
+    assert [o.id for o in deck.model.objects_on("s1")] == [back, middle, front]
+    assert deck.history_for("ann").undo_label == "Changed the order of 2 objects"
+
+
+def test_rows_already_in_order_are_no_step(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    revision = call(deck, "reorder_objects", {"ids": [front, back]})["revision"]
+    assert revision == str(deck.revision) and deck.history_for("ann").undo_label != "Changed the order of 2 objects"
+
+
+def test_a_viewer_cannot_reorder(deck):
+    back, front = add_text(deck), add_text(deck, x=300)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "reorder_objects", {"ids": [back, front]}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
+def _corner(doc, object_id):
+    anchor = doc.model.get_object(object_id).anchor
+    return anchor.x, anchor.y
+
+
+def test_a_paste_over_its_original_is_shifted_one_grid_step_each_time(deck):
+    box = add_text(deck, x=100, y=100)
+    first = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    second = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    assert _corner(deck, first) == (150, 150)
+    assert _corner(deck, second) == (200, 200)
+
+
+def test_a_paste_where_nothing_lies_keeps_its_place(deck):
+    box = add_text(deck, x=100, y=100)
+    copied = _tree(deck, box)
+    call(deck, "remove_object", {"id": box})
+    pasted = call(deck, "paste_objects", {"objects": [copied], "holder": "s1"})["objects"][0]
+    assert _corner(deck, pasted) == (100, 100)
+
+
+def test_a_shifted_paste_stays_on_the_slide(deck):
+    box = add_text(deck, x=1200, y=780)  # 400 by 120: it touches the right and the bottom edge
+    pasted = call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"})["objects"][0]
+    assert _corner(deck, pasted) == (1200, 780)
+
+
+@pytest.mark.parametrize("objects", [[], ["o1"], [{"object": {}}]])
+def test_a_paste_needs_objects_as_they_were_sent(deck, objects):
+    with pytest.raises(RequestError) as caught:
+        call(deck, "paste_objects", {"objects": objects, "holder": "s1"})
+    assert caught.value.code in ("bad_request", "command_error")
+
+
+def test_a_viewer_cannot_paste(deck):
+    box = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "paste_objects", {"objects": [_tree(deck, box)], "holder": "s1"}, account=VERA)
     assert caught.value.code == "forbidden"
