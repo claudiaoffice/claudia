@@ -3,8 +3,11 @@ is shown with here, and the styles that use it."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from claudia_core import DocumentModel, FontPin, FontPins, FontUse, Import, StyleBook
 from claudia_core.stand_ins import fall_backs
+from claudia_fonts import SourceFamily, windows_family
 
 from .adding import server_problem_of_file
 from .here import Here, file_view
@@ -85,4 +88,23 @@ def with_came_with(found: list[dict], imported: Import | None) -> list[dict]:
         pinned = {f["sha256"] for f in row["written_with"] or ()}
         came = row["status"] == FontStatus.KEPT and pin is not None and pin.kept and pin.hashes == pinned
         row["came_with"] = imported.name if came and imported is not None else None
+    return found
+
+
+def with_sources(
+    found: list[dict], find: Callable[[str], SourceFamily | None], fits: Callable[[SourceFamily], bool]
+) -> list[dict]:
+    """``found`` (the rows) with what Get offers (D1800): ``source``, the name of the font source a *Stand-in* or
+    *Missing* row's family would be got from (``find`` says which, ``None`` while the server gets no fonts), and
+    ``source_size``, the bytes it downloads; both ``None`` on any other row, and on a row whose family a Get may not
+    download (``fits``: 64 MB, 16 MB a download, D1803), which says it in ``too_large``, the bytes it would download
+    (edge case 19). ``windows_family``: whether the family is one Windows or Office supplies, which no font source has
+    (D1806)."""
+    for row in found:
+        family = find(row["family"]) if row["status"] in (FontStatus.STAND_IN, FontStatus.MISSING) else None
+        offered = family if family is not None and fits(family) else None
+        row["source"] = None if offered is None else offered.source.name
+        row["source_size"] = None if offered is None else offered.download_size
+        row["too_large"] = family.download_size if family is not None and offered is None else None
+        row["windows_family"] = windows_family(row["family"])
     return found

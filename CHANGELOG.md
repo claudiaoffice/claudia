@@ -17,6 +17,8 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `stand_ins.SAME_WIDTHS` has Segoe UI → Selawik (D1807): Selawik, which takes exactly the room of Segoe UI, ships in
+  claudia-fonts' starter set now.
 - `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
   object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).

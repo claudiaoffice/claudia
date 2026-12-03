@@ -1,4 +1,5 @@
-"""The server's own settings: its name, the access secret, the document cap, the AI model and the LaTeX installation.
+"""The server's own settings: its name, the access secret, the document cap, the AI model, the LaTeX installation and
+getting open fonts from font sources.
 
 These belong to the server, never to a document (``admin.py`` explains why that is a different thing from D20 and
 D35). They are kept in memory while the server runs and written to ``settings.json`` under the server's state
@@ -25,6 +26,7 @@ from typing import Any
 
 from claudia_core.clock import utc_now
 
+from .i18n import msg
 from .state import private_dir, write_private
 
 ADMIN_SUBDIR = "admin"
@@ -127,6 +129,29 @@ class SecuritySettings:
     kdf_target_seconds: float = 0.75
 
 
+GOT_FONTS_LIMIT = 2 * 1024**3
+"""The space fonts got from font sources may take on a server, 2 GB, unless an administrator changes it (D1803)."""
+LEAST_GOT_FONTS_LIMIT = 100 * 1024**2
+"""The smallest limit an administrator may set, 100 MB (a few families)."""
+
+
+@dataclass
+class FontSettings:
+    """Server settings ▸ Fonts (D1803): whether an editor of a document may get an open font it asks for from a font
+    source (on by default, also on a public server), and how many bytes the fonts got that way may take together."""
+
+    get_open_fonts: bool = True
+    got_fonts_limit: int = GOT_FONTS_LIMIT
+
+
+def checked_got_fonts_limit(value: object) -> int:
+    """``value`` as the limit for fonts got from font sources, in bytes; ``ValueError`` with a sentence for anything
+    that is not a whole number of at least :data:`LEAST_GOT_FONTS_LIMIT`."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < LEAST_GOT_FONTS_LIMIT:
+        raise ValueError(msg("the limit for fonts got from font sources must be at least 100 MB"))
+    return value
+
+
 @dataclass
 class ServerSettings:
     """The mutable part of a server's configuration, plus who last changed each part of it. Nothing here is a
@@ -142,6 +167,7 @@ class ServerSettings:
     typeset: TypesetSettings = field(default_factory=TypesetSettings)
     render: RenderSettings = field(default_factory=RenderSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
+    fonts: FontSettings = field(default_factory=FontSettings)
     changed: dict[str, Changed] = field(default_factory=dict)
 
     def note_changed(self, key: str, by: str) -> None:
@@ -158,6 +184,7 @@ class ServerSettings:
             "typeset": asdict(self.typeset),
             "render": asdict(self.render),
             "security": asdict(self.security),
+            "fonts": asdict(self.fonts),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -172,6 +199,7 @@ class ServerSettings:
             "typeset": asdict(self.typeset),
             "render": asdict(self.render),
             "security": asdict(self.security),
+            "fonts": asdict(self.fonts),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -186,6 +214,7 @@ class ServerSettings:
             typeset=TypesetSettings(**data.get("typeset", {})),
             render=RenderSettings(**data.get("render", {})),
             security=SecuritySettings(**data.get("security", {})),
+            fonts=FontSettings(**data.get("fonts", {})),
         )
         settings.changed = {key: Changed(**value) for key, value in data.get("changed", {}).items()}
         return settings

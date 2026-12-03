@@ -105,3 +105,5 @@ owner, below).
   app's `insert`, and for the oversized record a method of that test's own) and the fonts scenarios' `add_style`
   (`tests/e2e/specs/fonts_world.py`; now `deviate_style` and `rename_style`, as the Style menu does; a style without a
   font of its own is italic, because a style that differs in nothing is refused).
+- E3.13 slice d reached `main` after that (merged 2026-12-03): `test_server_font_getting.py` and the steps of
+  `fonts-get.feature` make their styles with `deviate_style` / `deviate_object_style` too.

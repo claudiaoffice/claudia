@@ -12,7 +12,7 @@ superseded-by: []
 # D1800 · Any editor gets an open font the document asks for from a font source, with one click and without an administrator's sign-in
 
 **Settled by the owner on 2026-12-01 (E3.13 slice d, grilling Q1, Q3, Q5, Q17).** In Fonts… (Format ▸ Style ▸ Fonts…),
-a *Stand-in* or *Missing* row whose family is in the list of font sources (D1801) gets a **Get** button ("Get from
+a *Stand-in* or *Missing* row whose family is in the list of font sources (D1807) gets a **Get** button ("Get from
 Google Fonts") before Add font…; when more than one row can be got, **Get all N** stands under the sentence at the
 top. Editors and owners see them; a viewer sees no button. *Other version*, *Kept* and *As written* rows get none:
 getting cannot bring back the file a document was written with.
