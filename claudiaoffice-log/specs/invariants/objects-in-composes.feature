@@ -378,6 +378,14 @@ Feature: Every object in a composes text behaves like an object
         | table of contents | click in the empty space below it         | "Before", "After", "Contents", the table of contents, "Next" |
         | table of contents | press Esc, then Ctrl+End                  | "Before", "After", "Contents", the table of contents, "Next" |
 
+    Scenario: The up arrow before the paragraph after a table is made goes back into the table once it is
+      Given my caret is at the end of "After"
+      And I have inserted a table there
+      And the server takes a while to make a paragraph
+      When I press the down arrow in its last box and the up arrow at once
+      Then my caret is in the last row of the table
+      And the text reads "Before", "After", the table, ""
+
     Scenario Outline: Undo takes back what going past a <kind> made, and the <kind> stays the last thing in the text
       Given my caret is at the end of "After"
       And I have inserted a <kind> there
