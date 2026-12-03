@@ -4,7 +4,7 @@
   "class": [
    "Command"
   ],
-  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, legacy_names: 'bool' = False) -> None",
+  "init": "(body: 'ObjectBody', anchor: 'dict', at: 'int | None' = None, members: 'tuple[dict, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'AddObject'",
@@ -332,7 +332,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None) -> None",
+  "init": "(id: 'str', anchor: 'dict', at: 'int | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'MoveObject'",
@@ -416,7 +416,7 @@
   "properties": []
  },
  "OBJECT_KINDS": {
-  "value": "('text', 'shape', 'image', 'chart', 'container', 'table')"
+  "value": "('text', 'shape', 'image', 'chart', 'container', 'table', 'group')"
  },
  "ObjectBody": {
   "class": [
@@ -452,7 +452,7 @@
   "class": [
    "object"
   ],
-  "init": "(holder: 'str', changed: 'tuple[VisualObject, ...]', removed: 'tuple[str, ...]', order: 'tuple[str, ...]') -> None",
+  "init": "(holder: 'str', changed: 'tuple[VisualObject, ...]', removed: 'tuple[str, ...]', order: 'tuple[str, ...]', layer: 'str') -> None",
   "methods": {
    "to_data": "(self) -> 'dict'"
   },
@@ -777,7 +777,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int') -> None",
+  "init": "(id: 'str', anchor: 'dict', w: 'int', h: 'int', refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ResizeObject'",
@@ -811,7 +811,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None) -> None",
+  "init": "(id: 'str', rotation: 'int', anchor: 'dict | None' = None, refit: 'tuple[Refit, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'RotateObject'",

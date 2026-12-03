@@ -16,7 +16,7 @@ from claudia_test_documents.case import Case
 def import_checks(model: SlideModel) -> None:
     # the table is invisible to `pptx_to_slides`: only the text box becomes an object -- exactly the claim this
     # case is testing.
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [("text", "Status report.")]
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [("text", "Status report.")]
 
 
 def modify(model: SlideModel) -> SlideModel:
@@ -27,7 +27,7 @@ def modify(model: SlideModel) -> SlideModel:
 
 
 def after_checks(model: SlideModel) -> None:
-    assert [(o.body.kind, o.body.paragraph.text) for o in model.objects_on("s1")] == [
+    assert [(o.body.kind, o.body.paragraph.text) for o in model.painting_order("s1")] == [
         ("text", "Status report (updated).")
     ]
 

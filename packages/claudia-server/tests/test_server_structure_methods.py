@@ -25,11 +25,13 @@ def call(doc, name, params=None, account=ANN):
 
 @pytest.fixture
 def deck():
-    """Two slides; on the first a title and a text box, on the second a title and two text boxes."""
+    """Two slides; on the first a title and a text box, on the second a title and two text boxes. Each slide reads its
+    title first and then its boxes in the order of their names: the stack is read front first (D1740), so the one read
+    last is put in first."""
     doc = Document(SlideModel.empty(), store=MemoryStore())
     second = call(doc, "add_slide")["slide"]
     ids = {}
-    for name, slide in (("t1", "s1"), ("a", "s1"), ("t2", second), ("b", second), ("c", second)):
+    for name, slide in (("a", "s1"), ("t1", "s1"), ("c", second), ("b", second), ("t2", second)):
         given = {"slide": slide, "kind": "text", "x": 100, "y": 100, "w": 400, "h": 120, "text": name}
         ids[name] = call(doc, "add_object", given)["object"]
     for title in ("t1", "t2"):

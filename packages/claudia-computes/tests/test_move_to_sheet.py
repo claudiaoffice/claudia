@@ -120,9 +120,9 @@ def test_undo_puts_it_back_between_what_lies_over_and_under_it(doc):
     doc.execute(chart_steps.on_slide(doc.model, chart("More sales", 2), "p1"), author="ana")
     text_box(doc, "t2")
     to_sheet(doc, "o2")
-    assert doc.model.stack_of("p1") == ("o1", "t1", "t2") and tabs(doc) == [S1, "p1"]
+    assert doc.model.stack_of("p1") == ("t2", "t1", "o1") and tabs(doc) == [S1, "p1"]
     doc.undo("ana")
-    assert doc.model.stack_of("p1") == ("o1", "t1", "o2", "t2")
+    assert doc.model.stack_of("p1") == ("t2", "o2", "t1", "o1")
 
 
 def test_there_and_back_does_not_remember_the_old_place(doc):
@@ -255,7 +255,7 @@ def test_it_floats_over_cells_and_steps_past_an_object_at_exactly_that_cell(doc)
     to_sheet(doc, "o1")
     to_sheet(doc, "o2")
     assert at(doc, "o1") == (S1, 0, 3) and at(doc, "o2") == (S1, 1, 4)
-    assert doc.model.stack_of(S1) == ("o1", "o2")
+    assert doc.model.stack_of(S1) == ("o2", "o1")
 
 
 # -- undo never takes a colleague's work away -------------------------------------------------------------------------

@@ -955,6 +955,36 @@
             "role": null,
             "start": false
           }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Down"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-next-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Next Object",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Up"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-previous-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Previous Object",
+            "role": null,
+            "start": false
+          }
         ]
       ],
       "word": "edit"

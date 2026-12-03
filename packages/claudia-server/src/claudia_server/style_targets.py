@@ -87,7 +87,8 @@ class ObjectTargets:
     def uses(self, model: Any) -> Counter[str]:
         counted: Counter[str] = Counter()
         for obj in model.objects.values():
-            counted[obj.body.style] += 1
+            if obj.body.style:  # a group has none of its own (D1746)
+                counted[obj.body.style] += 1
             if obj.body.paragraph is not None:
                 counted[obj.body.paragraph.style] += 1
         return counted

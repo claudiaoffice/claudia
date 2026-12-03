@@ -138,7 +138,7 @@ def texts_of(fmt: str, model) -> list[str]:
     return [
         o.body.paragraph.text
         for slide in model.order
-        for o in model.objects_on(slide)
+        for o in model.painting_order(slide)  # as the file lists them, back to front
         if o.body.paragraph is not None and o.body.paragraph.text.strip()
     ]
 

@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar, Literal
 
-from .errors import MissingUpcaster, SchemaTooNew, UnknownCommand
+from .errors import MissingUpcaster, RetiredSchema, SchemaTooNew, UnknownCommand
 from .revision import Revision
 
 if TYPE_CHECKING:
@@ -142,6 +142,7 @@ class CommandRegistry:
     def __init__(self):
         self._classes: dict[str, type[Command]] = {}
         self._upcasters: dict[tuple[str, int], Callable[[dict], dict]] = {}
+        self._retired: dict[str, tuple[int, str]] = {}  # kind -> (the oldest schema still read, why)
 
     def register(self, cls: type[Command]) -> type[Command]:
         """Class decorator. Extensions (UserFunction/plugin commands) register the same way."""
@@ -161,6 +162,11 @@ class CommandRegistry:
             return fn
 
         return wrap
+
+    def retire(self, kind: str, below: int, reason: str) -> None:
+        """A command of ``kind`` written with a schema below ``below`` is not read any more, for ``reason``: decoding
+        it raises ``RetiredSchema`` (a document whose log holds one cannot be opened) instead of guessing."""
+        self._retired[kind] = (below, reason)
 
     def known(self, kind: str) -> bool:
         """Does the registry know this command kind?"""
@@ -183,6 +189,9 @@ class CommandRegistry:
         cls = self.class_of(kind)
         if schema > cls.schema:
             raise SchemaTooNew(kind, schema, cls.schema)
+        oldest, reason = self._retired.get(kind, (0, ""))
+        if schema < oldest:
+            raise RetiredSchema(kind, schema, reason)
         while schema < cls.schema:
             step = self._upcasters.get((kind, schema))
             if step is None:
@@ -196,6 +205,7 @@ class CommandRegistry:
         both = CommandRegistry()
         both._classes = {**self._classes, **other._classes}
         both._upcasters = {**self._upcasters, **other._upcasters}
+        both._retired = {**self._retired, **other._retired}
         return both
 
 

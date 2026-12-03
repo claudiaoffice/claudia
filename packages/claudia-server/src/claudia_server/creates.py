@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from claudia_core import (
     AddObject,
+    GroupAnchor,
     ObjectBody,
     PageSetupError,
     SetSnap,
@@ -68,9 +69,11 @@ def _set_snap(ctx, *, id, snap, base):
     return done(ctx, SetSnap(id, snap), base)
 
 
-def _on_slide(_deck: SlideModel, held: SlideAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
+def _on_slide(_deck: SlideModel, held: SlideAnchor | GroupAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
     """Where an object of a presentation is: its top left corner on a slide. A new one names its slide; a moved one
-    stays on its own."""
+    stays on its own, and a member of a group in its group's plane (D1746)."""
+    if isinstance(held, GroupAnchor):
+        return GroupAnchor(held.group, x, y).to_data()
     return SlideAnchor(slide if held is None else held.slide, x, y).to_data()
 
 
@@ -191,7 +194,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         deck = _deck(ctx)
         if slide not in deck.order:
             raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
-        objects = [obj.to_data() for obj in deck.objects_on(slide)]
+        objects = [obj.to_data() for obj in deck.all_on(slide)]  # a group with its members (D1746)
         return {
             "revision": current_revision(ctx),
             "slide": slide,

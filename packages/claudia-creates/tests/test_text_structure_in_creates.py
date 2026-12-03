@@ -1,8 +1,8 @@
 """The paragraphs of a presentation as the shared text structure reads them (step C, E10.21).
 
-A presentation is a ParagraphHost: its slides in order, on each slide the words of its objects in stacking order
-(bottom first: what PowerPoint reads to a screen reader, decided by the owner on 2026-11-16), and each slide's number
-as the place a reader finds them. A list continues from one text box to the next across slides."""
+A presentation is a ParagraphHost: its slides in order, on each slide the words of its objects in stacking order,
+front first (D1740, which replaces the owner's "bottom first, as PowerPoint reads" of 2026-11-16), and each slide's
+number as the place a reader finds them. A list continues from one text box to the next across slides."""
 
 from dataclasses import replace
 
@@ -44,7 +44,7 @@ def markers(deck):
 
 def test_the_words_are_read_slide_by_slide_in_stacking_order_with_the_slide_number_as_their_place(deck):
     deck.execute(add(text_box("a", text="A")), author="ann")
-    deck.execute(add(text_box("b", text="B"), at=0), author="ann")  # under "a": read first
+    deck.execute(add(text_box("b", text="B")), author="ann")  # in front of "a": read first
     deck.execute(add(text_box("c", slide="s2", text="C")), author="ann")
     read = [(p.paragraph.id, p.holder, p.main, p.place) for p in deck.model.reading_order()]
     assert read == [("b", SLIDE, True, "1"), ("a", SLIDE, True, "1"), ("c", "s2", True, "2")]
@@ -61,6 +61,12 @@ def test_a_list_continues_from_one_text_box_to_the_next_across_slides(deck):
     assert events[-1].to_data()["labels"] == {"b": {"marker": "a.", "path": [1, 1], "number": "1.a"}}
     deck.execute(RemoveObject("a"), author="ann")
     assert markers(deck) == {"b": "a.", "c": "1."}
+
+
+def test_the_items_of_one_list_on_a_slide_are_counted_from_the_front_box_to_the_back_one(deck):
+    deck.execute(add(item(text_box("a", text="put in first"))), author="ann")
+    deck.execute(add(item(text_box("b", text="put in second"))), author="ann")
+    assert markers(deck) == {"b": "1.", "a": "2."}, "D1740: what lies in front is read and counted first"
 
 
 def test_the_lists_are_part_of_the_presentation_and_survive_a_snapshot(deck):

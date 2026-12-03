@@ -277,12 +277,12 @@ def test_export_losses_name_what_the_file_cannot_hold():
 def test_a_slide_per_page_and_an_object_per_text_box_or_shape():
     model = odp_to_slides(RICH)
     assert list(model.order) == ["s1", "s2"]
-    assert [(o.id, o.body.kind, o.body.shape) for o in model.objects_on("s1")] == [
+    assert [(o.id, o.body.kind, o.body.shape) for o in model.painting_order("s1")] == [  # as the page lists them
         ("o1", "text", None),
         ("o2", "shape", "circle"),
         ("o3", "shape", "triangle"),
     ]
-    assert [(o.id, o.body.kind, o.body.shape) for o in model.objects_on("s2")] == [
+    assert [(o.id, o.body.kind, o.body.shape) for o in model.painting_order("s2")] == [
         ("o4", "text", None),
         ("o5", "shape", "rectangle"),
     ]
@@ -602,7 +602,7 @@ def test_a_new_object_goes_on_its_slide_in_front_and_before_the_notes():
     names = [etree.QName(child).localname for child in pages_of(edited)[0]]
     assert names[-1] == "notes" and names[-2] == "frame"
     assert "new" in content(edited) and problems(edited) == []
-    assert odp_to_slides(edited).objects_on("s1")[-1].body.paragraph.text == "new"
+    assert odp_to_slides(edited).objects_on("s1")[0].body.paragraph.text == "new", "front first (D1740)"
 
 
 def test_a_removed_object_is_gone_and_the_rest_is_as_it_was():

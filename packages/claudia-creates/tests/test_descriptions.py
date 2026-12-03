@@ -6,8 +6,7 @@ is where the objects of this package live."""
 import pytest
 from conftest import add, image_asset, image_import, image_object, move, put, put_image, reopen, shape_object, text_box
 
-from claudia_core import CommandLog, Document, UndoConflict, encode
-from claudia_core.testing import body_before_ref
+from claudia_core import UndoConflict, encode
 from claudia_creates import DescribeObject, RemoveObject, SlideModel
 
 
@@ -152,17 +151,6 @@ def test_a_description_survives_the_log_and_a_model_survives_its_snapshot(doc):
     assert SlideModel.restore(doc.model.serialize()).serialize() == doc.model.serialize()
 
 
-def test_a_snapshot_written_before_descriptions_existed_still_restores(doc):
-    put_image(doc)
-    state = doc.model.serialize()
-    state["objects"] = [
-        body_before_ref(body, "description", "decorative", "rendered", "name", "table") for body in state["objects"]
-    ]
-    restored = SlideModel.restore(state)
-    assert restored.get("i1").body.description == "a sample picture"
-    assert restored.get("i1").body.decorative is False
-
-
 def envelopes(node, kind):
     """Every stored command of ``kind`` in a log entry, however deep (a batch holds its steps)."""
     if isinstance(node, dict):
@@ -173,20 +161,6 @@ def envelopes(node, kind):
     elif isinstance(node, list):
         for value in node:
             yield from envelopes(value, kind)
-
-
-def test_a_log_written_before_descriptions_existed_still_replays(doc):
-    put_image(doc)
-    log = doc.log.to_data()
-    old = list(envelopes(log, "core.AddObject"))
-    assert old, "the log has the picture's AddObject (the test would prove nothing without it)"
-    for envelope in old:
-        envelope["s"] = 1
-        envelope["d"]["body"] = body_before_ref(
-            envelope["d"]["body"], "description", "decorative", "rendered", "name", "table"
-        )
-    replayed = Document.open(SlideModel, CommandLog.from_data(log, SlideModel.registry))
-    assert replayed.model.get("i1").body.description == "a sample picture"
 
 
 def test_the_redacted_description_keeps_the_flag_and_loses_the_words():

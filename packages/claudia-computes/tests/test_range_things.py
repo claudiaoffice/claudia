@@ -2,7 +2,7 @@
 tab or a slide never share a name. Old logs, written before that, still replay."""
 
 import pytest
-from conftest import S1, add, chart_object, image_asset, image_object, put_chart_spec, put_image, reopen
+from conftest import S1, add, chart_object, image_object, put_chart_spec, put_image, reopen
 from names_helpers import define, name
 
 from claudia_computes import (
@@ -13,7 +13,7 @@ from claudia_computes import (
     RenameName,
     WorkbookModel,
 )
-from claudia_core import DefineAsset, Document, MemoryStore, RenameThing
+from claudia_core import Document, MemoryStore, RenameThing
 
 
 def ids_of(doc) -> dict[str, str]:
@@ -174,24 +174,6 @@ def test_an_old_workbook_with_a_sheet_and_a_name_of_one_text_opens_and_still_wor
     assert [named.name for named in doc.model.names] == ["SALES"]
     assert doc.model.sheet("s1").name == "Sales"
     assert all(command.to_data().get("legacy_names") for command in commands)
-
-
-def test_an_old_object_added_under_the_text_of_a_name_replays():
-    registry = WorkbookModel.registry
-    doc = Document(WorkbookModel(), store=MemoryStore())
-    doc.execute(AddSheet(S1, "Sheet1"), author="ana")
-    doc.execute(
-        registry.decode({"k": "computes.DefineName", "s": 1, "d": {"name": old_name_data("Logo", "A1:B2")}}),
-        author="ana",
-    )
-    doc.execute(DefineAsset("image", image_asset().to_data()), author="ana")
-    obj = put_image_command(name="logo")
-    command = registry.decode({"k": "core.AddObject", "s": 4, "d": obj.to_data()})
-    assert command.legacy_names
-    doc.execute(command, author="ana")
-    assert doc.model.thing_name("i1") == "logo"
-    # (and what is there is not judged again when the object is changed for something else)
-    doc.execute(RenameThing("i1", "logo"), author="ana")
 
 
 def put_image_command(**changes):
