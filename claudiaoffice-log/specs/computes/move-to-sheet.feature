@@ -1,10 +1,9 @@
-# "Move to Sheet", the way back from a slide. Draft of 2026-12-03, waiting for the owner's review.
+# "Move to Sheet", the way back from a slide. Draft of 2026-12-03, accepted by the owner the same day.
 @draft
 Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
   As someone who builds charts in a workbook, I want to put a chart that is on a slide back beside its cells, so that
   I can try it on a slide without being stuck there. It is the counterpart of "Move to Slide" in `slides.feature`; the
-  decisions are D1867 and D1868. A scenario tagged `@needs-decision` shows a proposal: its `Q<n>` is the question in
-  `move-to-sheet.review.md`.
+  decisions are D1867, D1868 and D1869.
 
   Background:
     Given a new computes document "sales" in which I am Ann, an owner
@@ -41,9 +40,7 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       And the slide "Slide 1" shows the chart at the place and in the size it had
       And Sheet1 has no chart
 
-    @needs-decision
     Scenario: After the move the chart is selected
-      # Q6
       When I choose "Move to Sheet" in the object menu of the chart
       Then the chart is in view and selected
       When I press Delete
@@ -51,7 +48,6 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
 
     @extended
     Scenario: The history has one line for it
-      # Q9: the words
       When I choose "Move to Sheet" in the object menu of the chart
       Then the history shows one entry more, "Move to sheet"
 
@@ -118,9 +114,9 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       When I choose "Move to Sheet" in the object menu of the chart
       Then "Costs" is shown, with the chart "Best" at F3
 
-    @extended @needs-decision
+    @extended
     Scenario: The query has no result at the moment
-      # Q3: the cell the query is in stands for its result
+      # the cell the query is in stands for its result
       Given there is a second sheet "Costs" with the result "Top" of a SQL query in B3:D8
       And I inserted a bar chart "Best" of "Top" as a slide
       And the query in B3 now fails
@@ -155,49 +151,43 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       When I choose "Move to Sheet" in the object menu of the chart "Sales"
       Then "Costs" is shown, with the chart "Sales" on it
 
-    @needs-decision
     Scenario: The sheet has cells
-      # Q2: one empty column to the right of what is written there, in the first row
+      # one empty column to the right of what is written there, in the first row
       Given I inserted a bar chart "Sales" of "Regions" as a slide after "Costs"
       And I deleted the name "Regions"
       When I choose "Move to Sheet" in the object menu of the chart
       Then the chart "Sales" floats on "Costs" with its top left corner at E1
 
-    @needs-decision
     Scenario: The sheet is empty
-      # Q2
       Given there is a third sheet "Notes" with nothing on it
       And I inserted a bar chart "Sales" of "Regions" as a slide after "Notes"
       And I deleted the name "Regions"
       When I choose "Move to Sheet" in the object menu of the chart
       Then "Notes" is shown, with the chart "Sales" at A1
 
-    @needs-decision
     Scenario: No sheet stands to the left
-      # Q1: the nearest to the right
+      # the nearest to the right
       Given the tabs read "Slide 1", "Sheet1", and the name that the chart on "Slide 1" reads is gone
       When I choose "Move to Sheet" in the object menu of the chart
       Then Sheet1 is shown, with the chart on it
 
-    @needs-decision
     Scenario: The workbook has no sheet
-      # Q1
       Given the only tab is a slide with a chart whose source is gone
       When I open the object menu of the chart
       Then "Move to Sheet" is greyed and says "This workbook has no sheet."
 
-  @extended @needs-decision
+  @extended
   Rule: The chart can be seen where it lands
 
     Scenario: No room to the right of the source
-      # Q4: below the source, one empty row down, as far to the left as the whole chart needs
+      # below the source, one empty row down, as far to the left as the whole chart needs
       Given Sheet1 also has numbers in ZX1:ZZ4, its last three columns
       And I inserted a bar chart "Edge" of ZX1:ZZ4 as a slide
       When I choose "Move to Sheet" in the object menu of the chart
       Then the chart "Edge" floats on Sheet1 with its top left corner at ZV6, and all of it can be seen
 
     Scenario: Cells are written where it lands
-      # Q5: it floats over them, as an inserted chart does
+      # it floats over them, as an inserted chart does
       Given D1:H3 of Sheet1 has numbers
       And I inserted a bar chart "Sales" of A1:B4 as a slide
       When I choose "Move to Sheet" in the object menu of the chart
@@ -205,7 +195,7 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       And D1:H3 still has its numbers
 
     Scenario: A second chart of the same cells does not hide the first
-      # Q5: an object at exactly that cell is stepped past, one row down and one column to the right
+      # an object at exactly that cell is stepped past, one row down and one column to the right
       Given I inserted the bar charts "Sales" and "More sales" of A1:B4, each as a slide
       When I choose "Move to Sheet" for "Sales", then for "More sales"
       Then "Sales" is at D1 and "More sales" is at E2, in front of it
@@ -293,17 +283,13 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       And I undo
       Then I am told that Ben changed it after me, and the chart is at F10
 
-    @needs-decision
     Scenario: A colleague has since made a slide of the same name
-      # Q7
       When I choose "Move to Sheet" in the object menu of the chart
       And Ben inserts a chart "Other" as a slide, which is called "Slide 1"
       And I undo
       Then I am told that there is already a slide called "Slide 1", and the chart is still on Sheet1
 
-    @needs-decision
     Scenario: A colleague has since emptied the slide that stayed
-      # Q7
       Given I added a text box saying "Note" to the slide
       When I choose "Move to Sheet" in the object menu of the chart
       And Ben deletes the text box "Note", and "Slide 1" goes
