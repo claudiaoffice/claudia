@@ -5,15 +5,14 @@ from __future__ import annotations
 import time
 
 import pytest
+from chart_helpers import date_format
 from conftest import S1
 from names_helpers import fill
 
-from claudia_computes import NumberFormat, SetCellStyle
 from claudia_computes.chart_kinds import Columns
 from claudia_computes.charts import ChartSource
 from claudia_computes.numformats import GERMAN, symbols_of
 from claudia_computes.refs import SheetId, parse_range_ref
-from claudia_core import StyleDef
 
 CELLS = {
     "A1": "Region", "B1": "Manager", "C1": "Amount", "D1": "Costs",
@@ -27,16 +26,6 @@ def read(doc, area: str, *, series_in="columns", header_row=True, locale="en"):
     columns = doc.model.chart_columns(source, symbols_of(locale))
     assert isinstance(columns, Columns)
     return columns
-
-
-def date_format(doc, area: str, code: str, style: str = "day") -> None:
-    """Show the cells of ``area`` through ``code``."""
-    if style not in doc.model.styles:
-        doc.model.number_formats.add(NumberFormat(style, style.title(), code))
-        doc.model.styles.add(StyleDef(style, style.title(), "", "body-text", {}, number_format=style))
-    cells = parse_range_ref(area)
-    where = cells.first.row, cells.first.col, cells.last.row, cells.last.col
-    doc.execute(SetCellStyle.put(SheetId(S1), "words", where, style), author="ana")
 
 
 def test_a_source_is_read_as_columns_with_a_header_and_a_type(doc):

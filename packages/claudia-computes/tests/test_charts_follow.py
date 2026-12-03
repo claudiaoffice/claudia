@@ -4,9 +4,9 @@ document, in an undo that comes after a colleague's edit, and in the log."""
 from __future__ import annotations
 
 import pytest
+from chart_helpers import SALES, area, categories, drawing, put, said, series
 from conftest import S1, reopen
 from names_helpers import define, fill
-from test_chart_channels import SALES, area, categories, drawing, put, said, series
 
 from claudia_computes import DeleteCols, DeleteRows, InsertCols, InsertRows, RemoveSheet, Structure
 from claudia_computes.refs import SheetId
