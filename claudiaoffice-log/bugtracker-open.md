@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (124)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -151,6 +151,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **new, open** (reported by the owner; cause read) | 2026-12-02 |  |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-155 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -525,6 +527,21 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · open
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
+of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
+headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
+the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
+follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
+cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · open
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472). Where on which sheet it lands needs the owner's decision.
 
 ### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
 **Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled

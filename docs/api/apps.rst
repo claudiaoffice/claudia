@@ -156,6 +156,8 @@ The rest of what ``claudia_computes.__all__`` lists, by the module that defines 
 .. rubric:: ``claudia_computes.charts``
 
 .. autodata:: claudia_computes.CHART_KINDS
+.. autoclass:: claudia_computes.ChartSource
+.. autoclass:: claudia_computes.Subplot
 
 .. rubric:: ``claudia_computes.commands``
 

@@ -1,0 +1,91 @@
+"""What an entry of the catalogue of chart kinds is made of (E6.33, D1860)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from typing import Literal
+
+from .data import SeriesData, SourceCells
+
+#: What a file makes of a kind: a chart of that format, or a picture of it.
+FileForm = Literal["native", "picture"]
+
+
+@dataclass(frozen=True)
+class ChannelDef:
+    """A role a column or row of the source plays in a chart."""
+
+    id: str
+    name: str
+    required: bool = True
+    many: bool = False
+
+
+@dataclass(frozen=True)
+class OptionDef:
+    """Something a person can set for a kind. Yes or no is the only type so far; another type comes with the kind that
+    needs it."""
+
+    id: str
+    name: str
+    default: bool
+
+
+@dataclass(frozen=True)
+class AxisDef:
+    """An axis that can have a title."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Traces:
+    """What a kind draws: Plotly's traces, and what it says in Plotly's layout beside the title and the legend.
+    ``legend`` is whether there is anything for a legend to tell apart."""
+
+    data: list[dict]
+    layout: dict
+    legend: bool
+
+
+@dataclass(frozen=True)
+class ChartKind:
+    """One chart kind. Names are English templates marked with ``N_``; :meth:`described` translates them.
+
+    ``read`` turns the cells of the source into data, and ``draw`` turns data, the options and the axis titles into
+    :class:`Traces`. ``colours`` is the job colour does in the kind; ``print_as`` how it is put on paper; ``module`` the
+    part of Plotly that draws it."""
+
+    id: str
+    purpose: str
+    name: str
+    channels: tuple[ChannelDef, ...]
+    options: tuple[OptionDef, ...]
+    axes: tuple[AxisDef, ...]
+    colours: Literal["categorical", "sequential", "diverging"]
+    files: Mapping[str, FileForm]
+    print_as: Literal["svg", "raster"]
+    module: str
+    sample: SeriesData
+    read: Callable[[SourceCells, str], SeriesData]
+    draw: Callable[[SeriesData, Mapping[str, bool], Mapping[str, str]], Traces]
+    empty: SeriesData = field(default_factory=SeriesData)
+
+    def defaults(self) -> dict[str, bool]:
+        """Every option at its default."""
+        return {option.id: option.default for option in self.options}
+
+    def described(self, translated: Callable[[str], str] = str) -> dict:
+        """What a client builds its panel from, with the words run through ``translated``."""
+        return {
+            "id": self.id,
+            "purpose": translated(self.purpose),
+            "name": translated(self.name),
+            "channels": [
+                {"id": c.id, "name": translated(c.name), "required": c.required, "many": c.many} for c in self.channels
+            ],
+            "options": [{"id": o.id, "name": translated(o.name), "default": o.default} for o in self.options],
+            "axes": [{"id": a.id, "name": translated(a.name)} for a in self.axes],
+        }

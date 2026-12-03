@@ -23,6 +23,7 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
+from claudia_computes.testing import a_chart
 from claudia_core import Paragraph
 
 BOTH = pytest.mark.parametrize("unwritten", [ods_unwritten_changes, xlsx_unwritten_changes])
@@ -58,7 +59,7 @@ def test_column_widths_and_row_heights_are_written_so_they_are_no_loss(unwritten
 
 def a_chart_spec() -> ChartSpec:
     one = CellRef(0, 0, SheetId("s1"))
-    return ChartSpec(id="spec", kind="bar", range=RangeRef(one, one))
+    return a_chart("spec", range=RangeRef(one, one))
 
 
 @BOTH
@@ -92,6 +93,6 @@ def test_the_export_loss_lists_say_what_the_converters_do_not_write():
     body = ObjectBody("o1", "chart", 200, 100, "plain-image", ref="spec")
     model.charts.define(a_chart_spec())
     model.insert_object(VisualObject(body, CellAnchor(SheetId("s1"), 3, 3)))
-    model.charts.put(ChartSpec(id="spec", kind="bar", source="Gone"))
+    model.charts.put(a_chart("spec", source="Gone"))
     assert Loss("chart", "empty", 1) in ods_export_losses(model)  # (a chart with nothing to draw)
     assert Loss("chart", "empty", 1) in xlsx_export_losses(model)

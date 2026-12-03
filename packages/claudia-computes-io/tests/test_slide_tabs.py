@@ -28,8 +28,9 @@ from lxml import etree
 from test_ods_charts import a_range, a_workbook
 from test_pictures import a_png, an_import
 
-from claudia_computes import CellAnchor, ChartSpec, ObjectBody, VisualObject, WorkbookModel
+from claudia_computes import CellAnchor, ObjectBody, VisualObject, WorkbookModel
 from claudia_computes.model import Sheet
+from claudia_computes.testing import a_chart
 from claudia_core import Slide, SlideAnchor, paragraph_for, primitive
 from claudia_odf_io import NS as ODF
 from claudia_odf_io import problems, user_defined
@@ -50,7 +51,7 @@ def with_a_slide(name: str = "Sales chart", *, at: int = 1) -> WorkbookModel:
     model = a_workbook()
     model.add_slide(Slide("p1", name), at)
     model.add_sheet(Sheet("s2", "Costs"), None)
-    model.charts.define(ChartSpec(id="c1", kind="bar", range=a_range()))
+    model.charts.define(a_chart("c1", range=a_range()))
     chart = ObjectBody("o1", "chart", 800, 450, "plain-image", ref="c1", name="Sales")
     model.insert_object(VisualObject(chart, SlideAnchor("p1", 100, 50)))
     words = ObjectBody(
@@ -152,7 +153,7 @@ def test_how_big_a_slide_is_on_its_tab_is_a_setting_of_the_export():
 
 def test_an_object_on_a_sheet_is_pinned_to_its_cell_as_before():
     model = a_workbook()
-    model.charts.define(ChartSpec(id="c1", kind="bar", range=a_range()))
+    model.charts.define(a_chart("c1", range=a_range()))
     model.insert_object(VisualObject(ObjectBody("o1", "chart", 300, 200, "plain-image", ref="c1"), _cell(4, 2)))
     assert xlsx_anchors(workbook_to_xlsx(model)) == [(2, 0, 4, 0, 300, 200)]
     assert ods_frames(workbook_to_ods(model), "Data") == [(cm(2 * 96), cm(4 * 26), cm(300), cm(200))]

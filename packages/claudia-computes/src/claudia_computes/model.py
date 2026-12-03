@@ -45,7 +45,10 @@ from claudia_core.slides import Slide, SlideAnchor, Slides, check_on_slide, room
 
 from .calc import Calculator
 from .cellstyles import CellStyles, Piece
-from .charts import ChartSeries, ChartSpec, figure_of, in_bounds
+from .chart_kinds import CATALOGUE, SeriesData
+from .chart_kinds.data import SourceCells
+from .charts import FORMAT as CHART_FORMAT
+from .charts import ChartSource, ChartSpec, Subplot, figure_of, in_bounds
 from .formula.rewrite import adjusted, renamed_name, reprinted, without_sheet
 from .functions.registry import FunctionRegistry
 from .limits import MAX_COLS, MAX_ROWS  # noqa: F401  (the names have lived here: other packages import them from here)
@@ -443,8 +446,9 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     # 12: how it is printed, and its language (E6.19, D1001)
     # 13: names have ids (D552)
     state_schema: ClassVar[int] = (
-        20  # 20: each sheet's and slide's objects are stored front first (D1740); 19: the definitions of the charts
-        # are stored under ``charts`` and the object kind is ``chart`` (D1476);
+        21  # 21: each sheet's and slide's objects are stored front first (D1740); 20: a chart is a list of
+        # subplots (format 2, D1861); 19: the definitions of the charts are stored under ``charts`` and the object kind
+        # is ``chart`` (D1476);
         # 18: no chart tabs, a chart is an object on a sheet or a slide (E6.31 step 3, D1475); 17: tabs, one order
         # of sheets and slides, and the slides as records (E6.31, D1471); 16: sheets, chart tabs and named ranges may
         # have descriptions (D1317); 15: an object body has one ``ref``; 14: the workbook carries its pivot tables
@@ -590,7 +594,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def blank_chart(cls, definition: dict) -> dict:
         """A chart's definition without its titles: what it reads and how stay, so the chart still draws (D720)."""
         spec = ChartSpec.from_data(definition)
-        return replace(spec, title="", x_title="", y_title="").to_data()
+        subplots = tuple(replace(one, axis_titles={}) for one in spec.subplots)
+        return replace(spec, title="", subplots=subplots).to_data()
 
     def blank(self, parts: frozenset[str] | None) -> None:
         """Blank what ``parts`` names, for redacting an import (D723), or everything for ``None``: a sheet id empties
@@ -694,18 +699,21 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         """Read a chart definition; ``ValueError`` if the data is not one, or its range does not fit a sheet
         this workbook actually has (:class:`~claudia_computes.ChartSpec` alone cannot know that)."""
         spec = ChartSpec.from_data(data)
-        if spec.source:
-            if spec.source_scope is not None and spec.source_scope not in self.sheets:
-                raise ValueError(f"this document does not know the sheet {spec.source_scope!r}")
-            if self.names.get(key_of(spec.source_scope, spec.source)) is None:
-                raise Refusal("this document has no name “{source}” to draw a chart from", source=spec.source)
-            return spec
-        assert spec.range is not None  # (a spec reads a range or a source)
-        if spec.range.sheet not in self.sheets:
-            raise ValueError(f"this document does not know the sheet {spec.range.sheet!r}")
-        if not in_bounds(spec.range):
-            raise Refusal("a chart's range must be inside the sheet")
+        for subplot in spec.subplots:
+            self._check_chart_source(subplot.source)
         return spec
+
+    def _check_chart_source(self, source: ChartSource) -> None:
+        if source.range is None:
+            if source.scope is not None and source.scope not in self.sheets:
+                raise ValueError(f"this document does not know the sheet {source.scope!r}")
+            if self.names.get(key_of(source.scope, source.name)) is None:
+                raise Refusal("this document has no name “{source}” to draw a chart from", source=source.name)
+            return
+        if source.range.sheet not in self.sheets:
+            raise ValueError(f"this document does not know the sheet {source.range.sheet!r}")
+        if not in_bounds(source.range):
+            raise Refusal("a chart's range must be inside the sheet")
 
     def charts_reading(self, sheet_id: SheetId) -> list[str]:
         """Ids of the chart definitions whose range names ``sheet_id`` (E6.6): what ``RemoveSheet`` refuses
@@ -717,7 +725,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         return sorted(
             spec.id
             for spec in map(_chart_spec, self.charts.values())
-            if spec.range is not None and spec.range.sheet == sheet_id
+            if any(one.source.range is not None and one.source.range.sheet == sheet_id for one in spec.subplots)
         )
 
     # -- tabs and slides (E6.31, D1471) ---------------------------------------------------------------
@@ -879,91 +887,51 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
 
     def chart_figure(self, chart_id: str) -> dict:
         """The Plotly figure (``{"data": [...], "layout": {...}}``) a chart draws right now, read live off its
-        sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows.
+        sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows. How the cells are read is the
+        kind's (``chart_kinds.data.read_series`` for a bar chart)."""
+        return self._figure(_chart_spec(self.charts[chart_id]))
 
-        **The header convention:** the range's first column always names each category when ``series_in`` is
-        "columns" (the other way around for "rows") — read by the range's own shape, same as it always has been.
-        The first *row* is the same, except that ``spec.header_row`` can turn it off: a range with headers
-        already baked in (the usual "select your data including its headers") keeps ``header_row`` at its
-        default of ``True``, and a range that is data only, top to bottom, sets it to ``False`` so every row
-        feeds the chart rather than the first one being read as a header and dropped (the header-row bug this
-        field exists to fix: a 2-column, 3-row range of category/value pairs with no header line of its own used
-        to silently lose its first row to exactly this). Either way, a row or column that has only one line to
-        give has no room to be both the header and the data, so it is read as data only regardless of the
-        setting, with generated names ("Series 1", "1", "2", …) — this keeps a 1-row or 1-column range usable
-        rather than adding a minimum-size rule charts.py's range check does not have today. A text cell inside
-        the numeric data block plots as 0 rather than failing the whole chart; :meth:`chart_from_data` already
-        guarantees the range fits a sheet this document has."""
-        spec = _chart_spec(self.charts[chart_id])
-        window = self._chart_window(spec)
-        if window is None:  # the named result is gone (or has no table right now): an empty chart, not an error
-            return figure_of(spec, [], [])
+    def draft_figure(self, definition: dict) -> dict:
+        """The figure of a chart definition without an id and format that is not in the document (D1863): the same one
+        :meth:`chart_figure` gives of it once it is inserted. Refuses what :meth:`chart_from_data` refuses."""
+        return self._figure(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}))
+
+    def _figure(self, spec: ChartSpec) -> dict:
+        return figure_of(spec, [self._chart_data(subplot) for subplot in spec.subplots])
+
+    def _chart_data(self, subplot: Subplot) -> SeriesData | None:
+        """What a subplot's kind reads of its source, ``None`` when its named source has no cells right now (an empty
+        chart, not an error)."""
+        window = self._chart_window(subplot.source)
+        if window is None:
+            return None
         sheet, first, last, header_row = window
-        has_header_row = header_row and last.row > first.row
-        has_header_col = last.col > first.col
-        data_row0 = first.row + (1 if has_header_row else 0)
-        data_col0 = first.col + (1 if has_header_col else 0)
 
-        def text_at(row: int, col: int) -> str | None:
+        def value_at(row: int, col: int) -> object:
             content = sheet.view((row, col))
-            if content is None:
-                return None
-            value = content["v"]
-            return ("TRUE" if value else "FALSE") if isinstance(value, bool) else str(value)
+            return None if content is None else content["v"]
 
-        def number_at(row: int, col: int) -> float:
-            content = sheet.view((row, col))
-            value = None if content is None else content["v"]
-            if isinstance(value, bool):
-                return 1.0 if value else 0.0
-            return float(value) if isinstance(value, (int, float)) else 0.0
-
-        def labels(count: int, header: int | None, along: Callable[[int, int], tuple[int, int]]) -> list[str]:
-            if header is None:
-                return [str(i) for i in range(1, count + 1)]
-            return [text_at(*along(header, i)) or str(i + 1) for i in range(count)]
-
-        if spec.series_in == "columns":
-            rows, cols = range(data_row0, last.row + 1), range(data_col0, last.col + 1)
-            categories = labels(len(rows), first.col if has_header_col else None, lambda h, i: (data_row0 + i, h))
-            series = [
-                ChartSeries(
-                    (text_at(first.row, c) or f"Series {i + 1}") if has_header_row else f"Series {i + 1}",
-                    tuple(number_at(r, c) for r in rows),
-                )
-                for i, c in enumerate(cols)
-            ]
-        else:
-            rows, cols = range(data_row0, last.row + 1), range(data_col0, last.col + 1)
-            categories = labels(len(cols), first.row if has_header_row else None, lambda h, i: (h, data_col0 + i))
-            series = [
-                ChartSeries(
-                    (text_at(r, first.col) or f"Series {i + 1}") if has_header_col else f"Series {i + 1}",
-                    tuple(number_at(r, c) for c in cols),
-                )
-                for i, r in enumerate(rows)
-            ]
-        return figure_of(spec, categories, series)
+        cells = SourceCells(value_at, first, last, header_row)
+        return CATALOGUE[subplot.kind].read(cells, subplot.source.series_in)
 
     def chart_cells(self, chart_id: str) -> tuple[RangeRef, bool] | None:
         """The cells a chart reads right now, as a range that names its sheet, and whether its first row is a header
         row; ``None`` when a named source has no cells at the moment. A named source answers with the range it is
         today, so a file that cannot follow a name (D462) can hold the chart as it looks now."""
-        window = self._chart_window(_chart_spec(self.charts[chart_id]))
+        window = self._chart_window(_chart_spec(self.charts[chart_id]).subplot.source)
         if window is None:
             return None
         sheet, first, last, header_row = window
         return RangeRef(CellRef(first.row, first.col, sheet.id), CellRef(last.row, last.col, sheet.id)), header_row
 
-    def _chart_window(self, spec: ChartSpec) -> tuple[Sheet, CellRef, CellRef, bool] | None:
+    def _chart_window(self, source: ChartSource) -> tuple[Sheet, CellRef, CellRef, bool] | None:
         """The cells a chart reads right now: ``(sheet, first, last, header_row)``, or ``None`` when its named
         source has no cells (the name is gone, or a ``SQL()`` result is not a table at the moment). A named source
         is a table, so it always has its header row; a range has it when the definition says so."""
-        if not spec.source:
-            assert spec.range is not None
-            sheet_id = cast(SheetId, spec.range.sheet)  # a chart's range always names its sheet (charts.py)
-            return self.sheet(sheet_id), spec.range.first, spec.range.last, spec.header_row
-        named = self.names.get(key_of(spec.source_scope, spec.source))
+        if source.range is not None:
+            sheet_id = cast(SheetId, source.range.sheet)  # a chart's range always names its sheet (charts.py)
+            return self.sheet(sheet_id), source.range.first, source.range.last, source.header_row
+        named = self.names.get(key_of(source.scope, source.name))
         region = None if named is None else self.region_of(named)
         if named is None or region is None:
             return None
