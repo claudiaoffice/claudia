@@ -27,16 +27,56 @@ _SVG = etree.XPath("./a:extLst/a:ext/asvg:svgBlip/@r:embed", namespaces=DRAWINGM
 _DECORATIVE = etree.XPath("./a:extLst/a:ext/adec:decorative/@val", namespaces=DRAWINGML)
 
 
-def turn_of(transform: etree._Element | None) -> int | None:
-    """The whole degrees (clockwise, 0 to 359) an ``a:xfrm`` turns by; ``None`` when it flips the drawing."""
+def flipped(transform: etree._Element | None) -> bool:
+    """Does an ``a:xfrm`` flip its drawing (``flipH`` or ``flipV``)? Claudia has no flip (D1722)."""
+    return transform is not None and any(transform.get(side) in ("1", "true") for side in ("flipH", "flipV"))
+
+
+def turning_angle(transform: etree._Element | None) -> int:
+    """The whole degrees (clockwise, 0 to 359) an ``a:xfrm`` turns by, whether or not it flips the drawing too; 0 for
+    none or for a turn that is no number."""
     if transform is None:
         return 0
-    if transform.get("flipH") in ("1", "true") or transform.get("flipV") in ("1", "true"):
-        return None
     try:
         return round(int(transform.get("rot", "0")) / ANGLE) % 360
     except ValueError:
         return 0
+
+
+def turn_of(transform: etree._Element | None) -> int | None:
+    """The whole degrees (clockwise, 0 to 359) an ``a:xfrm`` turns by; ``None`` when it flips the drawing."""
+    return None if flipped(transform) else turning_angle(transform)
+
+
+def transform_in(properties: etree._Element, cx: int | str, cy: int | str) -> etree._Element:
+    """The ``a:xfrm`` of a shape's properties (an ``spPr``), made as their first child, at no offset and ``cx`` by
+    ``cy`` EMU, when they have none: Word and Excel write some drawings without one (D1725)."""
+    transform = properties.find(f"{_A}xfrm")
+    if transform is None:
+        transform = etree.Element(f"{_A}xfrm")
+        etree.SubElement(transform, f"{_A}off", x="0", y="0")
+        etree.SubElement(transform, f"{_A}ext", cx=str(cx), cy=str(cy))
+        properties.insert(0, transform)
+    return transform
+
+
+def set_turn(transform: etree._Element, rotation: int) -> None:
+    """Turn an ``a:xfrm`` by ``rotation`` whole degrees clockwise (sixty thousandths of a degree); an upright one has
+    no ``rot``."""
+    if rotation % 360:
+        transform.set("rot", str(rotation % 360 * ANGLE))
+    elif "rot" in transform.attrib:
+        del transform.attrib["rot"]
+
+
+def unflip(transform: etree._Element | None) -> bool:
+    """Take the flip off an ``a:xfrm``; whether it had one (D1722: a changed object is written as claudia holds it)."""
+    had = flipped(transform)
+    if transform is not None:
+        for side in ("flipH", "flipV"):
+            if side in transform.attrib:
+                del transform.attrib[side]
+    return had
 
 
 def cropped(source: etree._Element | None) -> bool:

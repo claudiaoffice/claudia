@@ -3,8 +3,7 @@
 # tests a fake font source serves the files from the test's own folder; no scenario reaches the internet.
 # Here: "Studio server" gets open fonts (the switch is on), and the document "report" asks for Lato and Lora (missing,
 # on Google Fonts), Liberation Serif (drawn in Tinos, on the Liberation fonts) and Calibri (drawn in Carlito, no font
-# source has it).
-@draft
+# source has it). Approved by the owner on 2026-12-02 ("start coding").
 Feature: I get a missing open font onto the server with one click, and my document shows it as written
 
   Background:

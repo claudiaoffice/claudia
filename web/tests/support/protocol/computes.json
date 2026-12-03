@@ -1,7 +1,7 @@
 {
   "protocol": 2,
   "app": "computes",
-  "events": ["branch", "cell_styles", "cells", "chart", "chat", "checkpoint", "command", "container", "ephemeral", "fields", "font_pins", "generated", "history", "image", "item", "join", "joined", "labels", "language", "left", "lists", "names", "objects", "page", "palette", "paragraph_fields", "paragraph_generated", "pivots", "print_setup", "proposals", "random", "rebuilt", "redacted", "render_result", "restore_proposed", "restore_resolved", "schemes", "shape", "sizes", "slide_notes", "slide_time", "slides", "split", "stale", "structure", "style", "styles", "table", "tabs", "text", "thing_described", "thing_renamed"],
+  "events": ["branch", "cell_styles", "cells", "chart", "chat", "checkpoint", "command", "container", "ephemeral", "fields", "font_pins", "fonts_getting", "generated", "history", "image", "item", "join", "joined", "labels", "language", "left", "lists", "names", "objects", "page", "palette", "paragraph_fields", "paragraph_generated", "pivots", "print_setup", "proposals", "random", "rebuilt", "redacted", "render_result", "restore_proposed", "restore_resolved", "schemes", "shape", "sizes", "slide_notes", "slide_time", "slides", "split", "stale", "structure", "style", "styles", "table", "tabs", "text", "thing_described", "thing_renamed"],
   "errors": ["bad_request", "busy", "command_error", "conflict", "forbidden", "internal", "locked", "not_found", "not_saved", "sealed", "stale", "too_many", "too_many_tries", "unauthorized", "unavailable", "unknown_method"],
   "methods": {
     "accept_owner": {"write": false, "params": [{"name": "password", "type": "str", "required": true}]},
@@ -29,6 +29,7 @@
     "change_style": {"write": true, "params": [{"name": "style", "type": "str", "required": true}, {"name": "set", "type": "dict", "required": false}, {"name": "unset", "type": "list", "required": false}, {"name": "text", "type": "text", "required": false}, {"name": "base", "type": "revision", "required": false}]},
     "changes_since": {"write": false, "params": [{"name": "revision", "type": "revision", "required": true}]},
     "chart_figure": {"write": false, "params": [{"name": "chart", "type": "str", "required": true}]},
+    "chart_kinds": {"write": false, "params": []},
     "charts": {"write": false, "params": []},
     "chat": {"write": true, "params": [{"name": "text", "type": "text", "required": true}, {"name": "ai_mode", "type": "str", "required": false}]},
     "chat_log": {"write": false, "params": [{"name": "limit", "type": "int", "required": false}]},
@@ -59,6 +60,7 @@
     "free_name": {"write": false, "params": [{"name": "kind", "type": "str", "required": true}]},
     "function_help": {"write": false, "params": [{"name": "name", "type": "str", "required": true}]},
     "functions": {"write": false, "params": [{"name": "query", "type": "str", "required": false}]},
+    "get_fonts": {"write": true, "params": [{"name": "families", "type": "list", "required": true}, {"name": "base", "type": "revision", "required": false}]},
     "help_search": {"write": false, "params": [{"name": "query", "type": "str", "required": false}]},
     "help_topic": {"write": false, "params": [{"name": "id", "type": "str", "required": true}]},
     "hide_style": {"write": true, "params": [{"name": "style", "type": "str", "required": true}, {"name": "hidden", "type": "bool", "required": true}, {"name": "base", "type": "revision", "required": false}]},
@@ -89,6 +91,7 @@
     "pivot_to_sql": {"write": true, "params": [{"name": "name", "type": "str", "required": true}, {"name": "base", "type": "revision", "required": false}]},
     "pivots": {"write": false, "params": []},
     "presence": {"write": false, "params": [{"name": "regions", "type": "regions", "required": true}]},
+    "preview_figure": {"write": false, "params": [{"name": "draft", "type": "dict", "required": true}]},
     "print_setup": {"write": false, "params": []},
     "propose_owner": {"write": false, "params": [{"name": "name", "type": "str", "required": true}, {"name": "password", "type": "str", "required": true}]},
     "propose_restore": {"write": true, "params": [{"name": "checkpoint", "type": "int", "required": true}]},

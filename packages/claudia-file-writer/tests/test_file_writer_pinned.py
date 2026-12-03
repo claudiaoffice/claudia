@@ -2,6 +2,7 @@
 
 import hashlib
 import sys
+import urllib.request
 
 import pytest
 
@@ -101,3 +102,33 @@ def test_the_download_reads_at_most_the_limit(monkeypatch):
 def test_the_download_refuses_anything_but_https():
     with pytest.raises(FetchError, match="https"):
         download("file:///etc/passwd", max_bytes=4)
+
+
+class _Opener:
+    """What ``urllib.request.build_opener`` gives, with the handlers it was built with."""
+
+    def __init__(self, *handlers):
+        self.handlers = handlers
+
+    def open(self, url, timeout):
+        return _Answer(b"abcd")
+
+
+def test_a_download_for_some_hosts_reaches_only_those(monkeypatch):
+    """D1803: a server gets a font only from the hosts its font source names."""
+    monkeypatch.setattr("urllib.request.build_opener", _Opener)
+    assert download("https://raw.example.org/a", max_bytes=4, hosts=("raw.example.org",)) == b"abcd"
+    with pytest.raises(FetchError, match=r"evil\.example\.net is not one of the hosts"):
+        download("https://evil.example.net/a", max_bytes=4, hosts=("raw.example.org",))
+
+
+def test_a_download_for_some_hosts_follows_a_redirect_only_to_them(monkeypatch):
+    built = []
+    monkeypatch.setattr("urllib.request.build_opener", lambda *handlers: built.append(handlers) or _Opener())
+    download("https://github.com/a", max_bytes=4, hosts=("github.com", "objects.example.org"))
+    [(handler,)] = built
+    request = urllib.request.Request("https://github.com/a")
+    followed = handler.redirect_request(request, None, 302, "Found", {}, "https://objects.example.org/b")
+    assert followed.full_url == "https://objects.example.org/b"
+    with pytest.raises(FetchError, match=r"evil\.example\.net is not one of the hosts"):
+        handler.redirect_request(request, None, 302, "Found", {}, "https://evil.example.net/b")

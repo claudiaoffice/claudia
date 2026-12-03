@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from fontTools.ttLib import TTFont
 from .collection import Collection, CollectionRecord
 
 FONT_SUFFIXES = frozenset({".ttf", ".otf"})
+#: A SHA-256 as lower-case hex: how a font file, an archive and a WOFF2 copy are named and checked.
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 RESTRICTED_EMBEDDING = 0x0002  # OS/2 fsType: the font may not be embedded in documents
 PREVIEW_AND_PRINT_EMBEDDING = 0x0004  # OS/2 fsType: embedded, a document may be shown and printed but not edited
 EDITABLE_EMBEDDING = 0x0008  # OS/2 fsType: embedded, a document may be edited

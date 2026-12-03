@@ -18,3 +18,5 @@ superseded-by: []
 **Limitation, deliberate for now:** renaming a name does *not* rewrite the sources of charts that read it, so such a chart goes empty until it is pointed at the new name. Formulas are rewritten (D602); charts are not.
 
 **Web.** The insert-chart dialog lists the document's names ("Data from") with "Pick cells instead…" for a range. Bar is the only kind; Line and Scatter are shown disabled as "soon". A chart that reads a name is redrawn on any cell change and on any change to the names, because the client cannot tell which cells a name covers.
+
+**Superseded in part, 2026-12-02, by D1865:** the insert-chart dialog becomes a panel, and the "soon" kinds go.

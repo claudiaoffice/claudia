@@ -10,6 +10,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `TextOptions`, what an export of a text is asked for besides the text (E3.17, D1820).
 
 ### Changed
+- A turned frame of a kept odt turns about the centre it has in the file (D1724); a kept docx drawing without a
+  transform gets one to be turned, and a turned drawing's `wp:effectExtent` is the box Word wraps round (D1725).
 - **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is
   `track_proposals`; what a file is written with does not change.
 - The look and the OpenDocument elements of a text box or a shape come from `claudia_odf_io.boxes`, DrawingML's fills

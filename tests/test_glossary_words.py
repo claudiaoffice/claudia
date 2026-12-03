@@ -31,6 +31,8 @@ HISTORY = ("claudiaoffice-log/",)
 LIVE_IN_THE_LOG = ("claudiaoffice-log/specs/",)
 LIVE_SUFFIXES = (".feature",)
 HISTORY_FILES = ("CHANGELOG.md", "uv.lock", "package-lock.json")
+#: Names others chose, written by a script: the families of the list of font sources (Google Fonts has "Assistant").
+OTHERS_NAMES = ("packages/claudia-fonts/src/claudia_fonts/sources.lock.json",)
 BINARY = (".mo", ".png", ".jpg", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".docx", ".odt", ".xlsx", ".pptx")
 #: This file names the guarded words; it is the one place that has to.
 SELF = "tests/test_glossary_words.py"
@@ -161,6 +163,7 @@ def tracked_texts() -> list[Path]:
         and name != SELF
         and (not name.startswith(HISTORY) or (name.startswith(LIVE_IN_THE_LOG) and name.endswith(LIVE_SUFFIXES)))
         and not name.endswith(HISTORY_FILES)
+        and name not in OTHERS_NAMES
         and not name.endswith(BINARY)
         and (ROOT / name).is_file()
     ]

@@ -61,6 +61,7 @@ SAME_WIDTHS: Mapping[str, str] = MappingProxyType(
         "Calibri": "Carlito",
         "Cambria": "Caladea",
         "Georgia": "Gelasio",
+        "Segoe UI": "Selawik",
     }
 )
 """Open fonts that take exactly the room of a common office font, by the office font (``Arial`` → ``Arimo``), so lines

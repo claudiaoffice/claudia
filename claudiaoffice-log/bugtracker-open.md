@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (122)
+### Open (130)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -69,6 +69,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
+| CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -152,11 +153,36 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **new, open** (reported by the owner; cause read) | 2026-12-02 |  |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-19 | P3 | Performance | Server settings ▸ Fonts loads a preview font of every family when it opens, so the first change waits about 6 s | **new, open** (read; size 3) | 2026-12-02 |  |
+| PERF-20 | P3 | Performance | Gets running at once hold whole families in memory, bounded only by the space limit | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
+
+### CODE-152 · The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them · P2 · size 2 · open
+**Found** 2026-12-03 building E3.13 slice d (branch `font-sources`): `sources.lock.json` was generated with `--without liberation`, because the sandbox's network refused the release file `liberation-fonts-ttf-2.1.5.tar.gz`. So a document asking for Liberation Serif shows the same-widths stand-in Tinos and no Get, while D1807 and the switch's line on Server settings ▸ Fonts ("Google Fonts and the Liberation fonts") promise it; `ReleaseArchive` is used only by tests. **Acceptance:** `uv run python scripts/make_font_sources.py --commit 38f49ace70adb7c6cfa5953562eba3fd59a01cb7` run where the release file can be downloaded; the list holds Liberation Sans, Serif and Mono; Get on Liberation Serif works against the real host.
+
+### CODE-153 · A document unloaded while a long Get runs never gets its pin step · P3 · size 3 · open
+**Found** 2026-12-02 (E3.13 d2): `get_fonts` answers late; if the document's last window closes before the font has arrived, the document may be unloaded and the pin step is never applied. The font is on the server, so the row shows *As written* next time, but the history has no line saying who got it. **Acceptance:** the step is applied (the document kept loaded until the Get ends), or the case is decided as accepted.
+
+### CODE-154 · Hidden staging folders left by a server stopped mid-add are ignored but never deleted · P3 · size 3 · open
+**Found** 2026-12-02 (E3.13 d2): files of a Get or an add go into a hidden staging folder and move into place when checked; a server stopped in between leaves the folder, which the catalogue now ignores but nothing removes. **Acceptance:** the server deletes leftover staging folders when it starts.
+
+### CODE-155 · `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue · P3 · size 3 · open
+**Found** 2026-12-02 (E3.13 d1): a stale comment; the built-in families' files are committed since D500. **Acceptance:** the comment says how the layout tests find their fonts today.
+
+### PERF-19 · Server settings ▸ Fonts loads a preview font of every family when it opens, so the first change waits about 6 s · P3 · size 3 · open
+**Found** 2026-12-02 (E3.13 d3): the page requests a WOFF2 preview for every family at once; the browser queues the first PATCH behind them. **Acceptance:** previews load lazily (visible cards first) or after the page is usable; a change answers within 1 s on a server with the starter set and 20 added families.
+
+### PERF-20 · Gets running at once hold whole families in memory, bounded only by the space limit · P3 · size 3 · open
+**Found** 2026-12-02 in the review of E3.13 slice d: each Get holds its family's files (up to 64 MB) or a release archive in memory until they are checked, and only the server's total for got fonts (2 GB by default) bounds how many run at once. **Acceptance:** at most a few Gets download at the same time (the others wait in the register), or files stream to the staging folder.
 
 ### SEC-09 · User names can be confusable · P3 · unverified
 **Evidence (read).** `claudia_container.crypto._normalise_name` uses NFKC and `casefold`, which does not fold Cyrillic
@@ -533,6 +559,21 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
+
+### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · open
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
+of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
+headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
+the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
+follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
+cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · open
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472). Where on which sheet it lands needs the owner's decision.
 
 ### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
 **Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled

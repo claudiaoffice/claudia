@@ -5,7 +5,33 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
+  (`server_settings.FontSettings`: `get_open_fonts`, on by default, and `got_fonts_limit`, 2 GB by default;
+  `checked_got_fonts_limit` refuses less than 100 MB). `GET /api/admin/fonts` answers `getting: {on, limit, used}` and
+  a collection's `got` and `version`; `PATCH /api/admin/fonts/getting`; `GET /api/admin/fonts/collections/{id}/removal`
+  says how many font files and bytes a removal deletes and how many documents open now ask for its fonts.
+  `FontService.got_bytes()`, `FontService.forget_copies()`, `fonts.font_files_of()`,
+  `Hub.open_documents_asking_for()`.
+- Get and Get all in Fonts… (E3.13 slice d, D1800, D1802–D1804): `font_getting.FontGetter`, one per server (the register
+  of Gets in progress, its limits, a got family added as a font collection of its own); the method `get_fonts`
+  `families:list base:revision?` (editors and owners, never the ai; answers late, D1823) and the event `fonts_getting`
+  (`EVENTS`); each row of `fonts_in_document` says `source`, `source_size` and `windows_family`, and the answer
+  `getting {on, limit}`. `HostedDocument(font_getter=)`, `Hub.font_getter`, `Context.font_getter`. A removal of a
+  collection waits for a running Get of its families (edge case 22).
+- Fixes of the review of E3.13 slice d: a style-linked name ("Open Sans Light") is pinned to the family the source
+  answered for; a family over 64 MB, or with a download over 16 MB, is not offered and its row says `too_large`;
+  `waiting` only for another document's Get; Get all's line names one source once; any failure of a Get's thread ends
+  it as `server-error`; `FontService.watch`/`changed` and the ephemeral `server_fonts_changed` tell every open document
+  when the server's fonts or the getting of fonts change; `DELETE /api/admin/fonts/collections/{id}` takes the counts
+  the page showed (`removal`) and answers 409 with the new ones when they changed; `FontGetter.removing(families)` holds
+  them; the page, the removal's walk and forgetting copies run in a thread; `fonts_in_document`'s `getting.at_once`.
+
 ### Changed
+- Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
+  each only if no font the server still has is the same file (D1805). `font_admin_routes` takes a
+  `FontsPageServer` (the settings, how to save them, the documents open now) instead of `access_secret_set`.
+- **Breaking** — a chart's `definition` is `{title, legend, subplots}` (D1861).
 - `export_office` answers late (E3.17, D1822, D1823): the file is made in the worker pool while the server answers
   everybody else, from the document as it was when it was asked for; the answer names that `revision`, and always has
   `losses`. One export at a time per person and document, a full pool and a worker that died say so (`busy`,
@@ -20,6 +46,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `fonts_in_document` (E3.13 slice i, D1051).
 
 ### Added
+- `chart_kinds` (the catalogue of chart kinds, D1860) and `preview_figure` (the figure of a draft, D1863).
 - `fonts_in_document` in every app: every font the styles ask for and what it is shown with here, in five words
   (E3.13 slice g, D1042); a step that first asks for a font pins its files (D1043); documents keep fonts beside their
   history, and a download carries only those a style or checkpoint asks for (D1044).
@@ -43,6 +70,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   takes the empty one in and the table hangs from its end, in the one history entry "Add table"; undo gives the empty
   paragraph back. An empty first paragraph, one after a table of contents and one something hangs from stay.
   `add_table_methods` takes `make_room` for this (default: nothing to make room for).
+- `export_office` of a kept pptx says what the patch could not keep (`turn`, `flip`), as odp, docx, xlsx and ods do
+  (D1722).
 - **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
   `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
   `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or

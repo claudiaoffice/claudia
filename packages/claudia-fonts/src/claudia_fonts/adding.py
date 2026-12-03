@@ -29,7 +29,7 @@ import tempfile
 import unicodedata
 import zipfile
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Literal
 
@@ -51,6 +51,9 @@ MAX_BYTES = 128 * 1024 * 1024
 _PUBLIC = 0o644
 
 Verdict = Literal["added", "left-out"]
+
+#: A licence file's name: it stays in the collection's folder on every system (no separators, not hidden).
+_LICENCE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 #: Licences a font names in its name table (ID 13), as the record's licence: the first that matches.
 _LICENCES = (
@@ -179,6 +182,11 @@ def _free_folder(root: Path, name: str) -> Path:
     return candidate
 
 
+def _check_licence_name(name: str) -> None:
+    if not _LICENCE_NAME.fullmatch(name) or name == COLLECTION_FILE or Path(name).suffix.lower() in FONT_SUFFIXES:
+        raise AddRefused(f"{name!r} cannot be a collection's licence file")
+
+
 def _required(value: str, what: str) -> str:
     if not value.strip():
         raise AddRefused(f"a collection needs a {what}")
@@ -195,15 +203,28 @@ def add_collection(
     redistributable: bool,
     added_by: str,
     added: str,
+    source: str = "",
+    version: str = "",
+    got: bool = False,
+    licence_file: tuple[str, bytes] | None = None,
 ) -> Path:
     """Add the fonts of ``files`` that :func:`~claudia_fonts.check_files` would add as a new collection under ``root``;
-    its folder. :class:`AddRefused` if none would be added, or the name or the licence is blank."""
+    its folder. :class:`AddRefused` if none would be added, or the name or the licence is blank.
+
+    A collection ``got`` from a font source (D1804) gives the source's address and pinned ``version``, and an empty
+    ``added_by``: it names no person. Its ``licence_file`` (``("OFL.txt", bytes)``) goes into the folder beside the
+    fonts; a name that could leave the folder or take the place of a font or the record is refused."""
+    if licence_file is not None:
+        _check_licence_name(licence_file[0])
     record = CollectionRecord(
         name=_required(name, "name"),
         licence=_required(licence, "licence"),
         redistributable=redistributable,
+        source=source,
+        version=version,
         added_by=added_by,
         added=added,
+        got=got,
     )
     checks = check_files(files, catalogue)
     usable = [check for check in checks if check.verdict == "added"]
@@ -226,6 +247,8 @@ def add_collection(
                 file_name = f"{stem.replace('*', '_').replace('?', '_')}-{number}{suffix}"
             names.add(file_name.casefold())
             write_atomically(staging / file_name, check.data, mode=_PUBLIC)
+        if licence_file is not None:
+            write_atomically(staging / licence_file[0], licence_file[1], mode=_PUBLIC)
         record_bytes = (json.dumps(record.to_data(), indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         write_atomically(staging / COLLECTION_FILE, record_bytes, mode=_PUBLIC)
         staging.chmod(0o755)
@@ -239,16 +262,7 @@ def add_collection(
 def rename_collection(folder: str | Path, name: str) -> None:
     """Give the collection in ``folder`` another name; its folder and everything else in its record stay."""
     folder = Path(folder)
-    record = Collection.from_folder(folder).record
-    renamed = CollectionRecord(
-        name=_required(name, "name"),
-        licence=record.licence,
-        redistributable=record.redistributable,
-        source=record.source,
-        version=record.version,
-        added_by=record.added_by,
-        added=record.added,
-    )
+    renamed = replace(Collection.from_folder(folder).record, name=_required(name, "name"))
     text = json.dumps(renamed.to_data(), indent=2, ensure_ascii=False) + "\n"
     write_atomically(folder / COLLECTION_FILE, text.encode("utf-8"), mode=_PUBLIC)
 

@@ -86,7 +86,7 @@ function server(link: FakeServer, extra: Record<string, (p: any) => any> = {}) {
     style_model: () => ({ ...STYLE_MODEL, facets: { box: ['background', 'border', 'padding'], text: ['font-family', 'font-size', 'font-weight', 'color'] } }),
     palette: () => ({ type: 'palette', roles: [], readings: [] }),
     objects: (p: any) => ({ revision: 'main:3', sheet: p.sheet, objects: p.sheet === 's1' ? [OBJECT('o1'), OBJECT('o2', { kind: 'chart', ref: 'd1', w: 300, h: 200 })] : [] }),
-    charts: () => [{ id: 'd1', format: 1, kind: 'bar' }],
+    charts: () => [{ id: 'd1', format: 2, title: '', legend: true, subplots: [] }],
     names: () => ({ revision: 'main:3', names: [{ name: 'Rents', scope: null, kind: 'range', purpose: 'input', column_purposes: [], sheet: 's1', sheet_name: 'Budget', region: { sheet: 's1', row0: 1, col0: 1, row1: 1, col1: 1 } }] }),
     random_state: () => ({ seed: 0, draw: 0 }),
     number_formats: () => FORMATS,
@@ -266,9 +266,10 @@ describe('the workbook as the layout library reads it', () => {
     expect(sheet.rowHeights).toEqual([[0, 40]])
     expect(sheet.print.orientation).toBe('landscape')
     expect(sheet.area).toBeNull()
-    expect(sheet.objects.map((o) => [o.id, o.kind, o.image, o.anchor])).toEqual([
+    // as the server sent them, pinned to their cell: the layout reads what each points at (D1701)
+    expect(sheet.objects.map((o) => [o.id, o.kind, o.ref, o.anchor])).toEqual([
       ['o1', 'image', 'pic', { kind: 'cell', row: 2, col: 1 }],
-      ['o2', 'chart', 'chart:d1', { kind: 'cell', row: 2, col: 1 }],
+      ['o2', 'chart', 'd1', { kind: 'cell', row: 2, col: 1 }],
     ])
     expect(doc.images.find((i) => i.id === 'chart:d1')).toEqual({ id: 'chart:d1', format: 'svg', svg: '<svg/>' })
     expect(doc.images.find((i) => i.id === 'pic')).toEqual({ id: 'pic', format: 'gif' })
@@ -276,12 +277,16 @@ describe('the workbook as the layout library reads it', () => {
     expect(doc.language).toBe('de')
   })
 
-  it('leaves a chart that has no picture without an image, so the layout library can say so', async () => {
+  it('gives no picture for a chart none was made of, so the layout library can say so', async () => {
     const { session } = await opened()
     const doc = sheetDocument(session, ask('workbook'))
-    const sheet = doc.sheets[0]!
-    if (sheet.kind !== 'sheet') throw new Error('a sheet')
-    expect(sheet.objects.find((o) => o.id === 'o2')!.image).toBeNull()
+    expect(doc.images.map((i) => i.id)).not.toContain('chart:d1')
+  })
+
+  it('gives the containers with the picture last drawn of each, so a container prints (CODE-117, D1701)', async () => {
+    const { session } = await opened()
+    session.state.containers = { c1: { format: 1, id: 'c1', type: 'latex', source: 'x^2', params: {}, image: 'pic', renderer: 'xelatex' } }
+    expect(sheetDocument(session, ask('sheet')).containers).toEqual([{ id: 'c1', image: 'pic' }])
   })
 
   it('knows which charts it needs and how big to draw them', async () => {
@@ -495,7 +500,8 @@ describe('a slide among the sheets', () => {
     const slide = doc.sheets[0]!
     expect(slide).toMatchObject({ kind: 'slide', id: 'p1', name: 'Sales chart' })
     if (slide.kind !== 'slide') return
-    expect(slide.objects.map((o) => [o.id, o.image])).toEqual([['o9', 'pic'], ['o8', 'chart:d1']])
+    expect(slide.objects.map((o) => [o.id, o.ref])).toEqual([['o9', 'pic'], ['o8', 'd1']])
+    expect(doc.images.map((i) => i.id)).toContain('chart:d1')
   })
 
   it('offers "This slide" while a slide is shown, and no selection (UX-73)', async () => {

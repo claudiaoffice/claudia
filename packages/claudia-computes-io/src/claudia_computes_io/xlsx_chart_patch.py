@@ -6,7 +6,8 @@ the standard has it), a part for the chart, its relationship from the drawing an
 it to add the charts to the file openpyxl wrote; :class:`ChartPatch` uses it to change a kept file the way
 :class:`~claudia_computes_io.ods_chart_patch.ChartPatch` changes an ods: a chart that was added is a new anchor with a
 new part, one that was removed is taken out with its part, one that was moved or made another size has its anchor
-changed, and one whose definition changed -- or whose numbers did, for a chart that carries a copy of them -- has its
+changed (written upright, as the model holds it: a turn the file gave it is lost and said, D1723), and one whose
+definition changed -- or whose numbers did, for a chart that carries a copy of them -- has its
 part drawn again. A chart the model does not hold, and every chart nobody touched, stays byte for byte as it was. A
 chart another program drew that is drawn again is drawn the way this program draws a bar chart, and says so (``chart``,
 ``look``).
@@ -19,6 +20,8 @@ from collections.abc import Callable, Sequence
 from lxml import etree
 
 from claudia_computes import ChartSpec, VisualObject, WorkbookModel
+from claudia_core import frame_changed
+from claudia_opc_io import set_turn
 
 from ._charts import chart_change, definition_of
 from ._pictures import MEDIA_TYPES, WrittenPicture
@@ -246,7 +249,8 @@ class ChartPatch:
         change = chart_change(self.baseline, self.current, was, now)
         if change.redraw and not self._redraw(file, (change.before, change.after), redefined=change.redefined):
             return
-        if was.anchor != now.anchor or (was.body.w, was.body.h) != (now.body.w, now.body.h):
+        framed = frame_changed(was, now)
+        if framed.moved or framed.resized:
             self._place(file, now)
         if was.body.description != now.body.description:
             self._describe(file, now.body.description)
@@ -272,8 +276,13 @@ class ChartPatch:
         return True
 
     def _place(self, file: FileChart, now: VisualObject) -> None:
-        """The chart pinned to the cell it is at now and as big as it is now."""
+        """The chart pinned to the cell it is at now and as big as it is now, upright as the model holds it: a turn the
+        file gave it is lost, and that is said (``turn``, D1723)."""
         file.anchor = self.drawings.pin(file.drawing, file.anchor, file.frame, placed_on_its_sheet(self.current, now))
+        transform = file.frame.find("xdr:xfrm", NS)
+        if file.turn and transform is not None:
+            set_turn(transform, 0)
+            self.lose("turn", "")
         self.changed = True
 
     def _describe(self, file: FileChart, text: str) -> None:

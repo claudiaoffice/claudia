@@ -17,13 +17,15 @@ from claudia_core import (
 )
 from claudia_fonts import AddRefused
 
+from ..font_getting import MAX_FAMILIES, FontGetter
 from ..i18n import message_of, msg
 from ..imported import import_of
-from ..protocol import Context, Limits, MethodTable, RequestError
-from .adding import windows_family
+from ..protocol import Context, Later, Limits, MethodTable, RequestError
+from . import getting
+from .adding import any_file_from_windows
 from .fonts import DocumentFonts
 from .here import file_view
-from .rows import with_came_with
+from .rows import with_came_with, with_sources
 
 _HASH = re.compile(r"[0-9a-f]{64}")
 #: What a document may keep, as ``fonts_in_document`` tells the windows (they say it in words, D1048).
@@ -45,6 +47,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     """Add the methods of a document's fonts to an app's method table: the Fonts… dialog's list and its steps, Add
     font… and Add to server…, and the files the windows draw with."""
     table.kind("font")(_font_bytes)
+    _add_get_fonts(table)
 
     @table.method("fonts_in_document")
     def fonts_in_document(ctx: Context) -> dict:
@@ -71,24 +74,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         `limits` is `{font, document}`: the most bytes a document keeps of one font file, and of all together. `checked`
         is false for a server that cannot say what it has (nothing is listed then). A read for anybody, a viewer too; it
         changes nothing."""
-        fonts = ctx.document_fonts()
-        if fonts is None or not fonts.checked:
-            return {
-                "checked": False,
-                "fonts": [],
-                "keep_server": {"on": False, "cost": 0, "kept": 0},
-                "imported_from": None,
-                "limits": _LIMITS,
-            }
-        model = ctx.document.model
-        imported = import_of(ctx.document.log, ctx.document.branch)
-        return {
-            "checked": True,
-            "fonts": with_came_with(fonts.rows(model), imported),
-            "keep_server": fonts.keep_server(model),
-            "imported_from": None if imported is None else imported.name,
-            "limits": _LIMITS,
-        }
+        return _listing(ctx)
 
     @table.method("replace_font", "family:str by:str base:revision?", write=True)
     def replace_font(ctx: Context, family: str, by: str, base) -> dict:
@@ -158,7 +144,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         fonts = _fonts(ctx)
         model = ctx.document.model
         going = fonts.kept_to_server(model, family) if files is None else fonts.checked_to_server(model, family, files)
-        if windows_family(going):
+        if any_file_from_windows(going):
             raise RequestError(
                 "command_error",
                 msg(
@@ -194,6 +180,80 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
             "outlines": found.font.outlines,
             "data": base64.b64encode(found.data).decode("ascii"),
         }
+
+
+def _none(_anything: object) -> None:
+    return None
+
+
+def _listing(ctx: Context) -> dict:
+    """The answer of ``fonts_in_document``."""
+    fonts = ctx.document_fonts()
+    getter = ctx.font_getter()
+    on = getter is not None and getter.on
+    offered = {"on": on, "limit": getter.limit if getter is not None else 0, "at_once": MAX_FAMILIES}
+    if fonts is None or not fonts.checked:
+        return {
+            "checked": False,
+            "fonts": [],
+            "keep_server": {"on": False, "cost": 0, "kept": 0},
+            "imported_from": None,
+            "limits": _LIMITS,
+            "getting": offered,
+        }
+    model = ctx.document.model
+    imported = import_of(ctx.document.log, ctx.document.branch)
+    rows = with_came_with(fonts.rows(model), imported)
+    return {
+        "checked": True,
+        "fonts": with_sources(rows, getter.find if getter is not None else _none, FontGetter.fits),
+        "keep_server": fonts.keep_server(model),
+        "imported_from": None if imported is None else imported.name,
+        "limits": _LIMITS,
+        "getting": offered,
+    }
+
+
+def _add_get_fonts(table: MethodTable) -> None:
+    """Get and Get all in Fonts… (D1800, D1802)."""
+
+    @table.method("get_fonts", "families:list base:revision?", write=True, late=True)
+    def get_fonts(ctx: Context, families: list, base) -> Later:
+        """Get and Get all in Fonts… (D1800, D1802): get each of `families` (the names the rows of `fonts_in_document`
+        give, at most 20) from the font source that has it onto this server, and pin it in the document. Answers late
+        (D1823), when every family is got or has failed: `{revision, got: [family...], failed: [{family, code}]}`, one
+        step for everything got, whose history line names the person, the fonts, their sources and the server ("got
+        Lato from Google Fonts for Studio server"); `code` is `unreachable`, `not-expected`, `too-large` or
+        `space-full`, and a family that failed changed nothing. Meanwhile every window of the document is sent
+        `fonts_getting` `{family, source, state, done, total, code?}`: `state` `getting` (its download, `done` of
+        `total` bytes), `waiting` (another document's Get of the family runs), `done` or `failed` (with `code`).
+        Editors and owners; never the ai. `command_error` for a family no style asks for, one the document pins, one
+        no font source has, more than 20, and while the server gets no fonts (switched off, or no folder to add
+        to)."""
+        if ctx.account.is_ai:
+            raise RequestError("forbidden", msg("the ai does not get fonts; a person gets them in Fonts…"))
+        getter = ctx.font_getter()
+        if getter is None or not getter.on:
+            raise RequestError("command_error", msg("this server does not get fonts from font sources"))
+        if not families:
+            raise RequestError("command_error", msg("choose a font to get"))
+        if len(families) > MAX_FAMILIES:
+            raise RequestError("command_error", msg("at most {n} fonts can be got at once", n=MAX_FAMILIES))
+        fonts = _fonts(ctx)
+        wanted = {}  # by the family as the styles name it: "lato" and "Lato" are one
+        for name in families:
+            asked = fonts.to_get(ctx.document.model, str(name))
+            found = getter.find(asked)
+            if found is None:
+                raise RequestError("command_error", msg("no font source has “{family}”", family=asked))
+            if not getter.fits(found):
+                raise RequestError(
+                    "command_error", msg("“{family}” is too large to get from a font source", family=asked)
+                )
+            wanted[asked] = found
+        adder = ctx.server_fonts()
+        server = adder.name() if adder is not None else "this server"
+        return Later(getting.get_fonts(ctx, fonts, getter, list(wanted.items()), server, base))
 
 
 def _fonts(ctx: Context) -> DocumentFonts:

@@ -8,6 +8,7 @@ heavy     ApplyCalculated, in commands: a worker's result for a deferred heavy c
 cellstyles CellStyles: a sheet's style ranges, in layers, for the box and the words of its cells (E6.13, D307)
 name_commands  DefineName, RemoveName, RenameName, RestoreNames: named ranges and tables (E6.5)
 names     NamedRange, Names: what a name is, where it is looked up, and which cells ``Sales[Amount]`` means
+chart_kinds  CATALOGUE: every chart kind a person can choose, one module each (E6.33, D1860)
 charts    ChartSpec: what a chart draws, computes' own ``ChartDefinition`` (E6.6)
 region    CellRegion: moves with structural edits (core's ``ObjectSet``, re-exported, does not)
 styles    BUILTIN_STYLES: the styles a workbook starts with, as core StyleDef entries in the document's own book
@@ -55,7 +56,7 @@ from claudia_core import (  # noqa: F401
 from . import commands, name_commands, pivot_commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .cellstyles import CELL_SLOTS, DEFAULT_CELL_STYLE, LAYERS, MAX_STYLE_RANGES, CellStyles, layer_of
-from .charts import CHART_KINDS, ChartError, ChartSpec
+from .charts import CHART_KINDS, ChartError, ChartSource, ChartSpec, Subplot
 from .commands import (
     AddSheet,
     AddSlide,
@@ -166,6 +167,7 @@ __all__ = [
     "CellStylesChanged",
     "CHART_KINDS",
     "ChartError",
+    "ChartSource",
     "ChartSpec",
     "column_name",
     "Content",
@@ -223,6 +225,7 @@ __all__ = [
     "SheetId",
     "SheetObject",
     "Structure",
+    "Subplot",
     "Tab",
     "TabsChanged",
     "VisualObject",

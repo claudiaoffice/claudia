@@ -7,13 +7,14 @@ from conftest import S1, chart_spec, reopen
 from names_helpers import SALES, define, fill
 from test_sql import QUERY, result_name
 
-from claudia_computes import ChartError, ChartSpec, RemoveName
+from claudia_computes import ChartError, ChartSource, ChartSpec, RemoveName
 from claudia_computes.refs import SheetId
+from claudia_computes.testing import a_chart
 from claudia_core import DefineAsset, UpdateAsset
 
 
 def sourced(spec_id="c1", source="Sales", scope=None, **changes) -> ChartSpec:
-    return ChartSpec(spec_id, "bar", source=source, source_scope=scope, **changes)
+    return a_chart(spec_id, source=source, source_scope=scope, **changes)
 
 
 def draw(doc, spec: ChartSpec) -> dict:
@@ -31,15 +32,16 @@ def sales(doc):
 def test_a_chart_reads_either_a_range_or_a_source_and_never_both_or_neither():
     spec = sourced()
     assert ChartSpec.from_data(spec.to_data()) == spec
-    assert "range" not in spec.to_data()
+    assert "range" not in spec.subplot.source.to_data()
     with pytest.raises(ChartError, match="either a range or a named source"):
-        ChartSpec("c1", "bar")
+        a_chart("c1")
+    cells = chart_spec().subplot.source.to_data()
     with pytest.raises(ChartError, match="either a range or a named source"):
-        ChartSpec.from_data({**spec.to_data(), "range": chart_spec().to_data()["range"]})
-    with pytest.raises(ChartError, match="source_scope"):
-        ChartSpec.from_data({**chart_spec().to_data(), "source_scope": "s1"})
+        ChartSource.from_data({**spec.subplot.source.to_data(), "range": cells["range"]})
+    with pytest.raises(ChartError, match="scope"):
+        ChartSource.from_data({**cells, "scope": "s1"})
     with pytest.raises(ChartError, match="source"):
-        ChartSpec.from_data({**spec.to_data(), "source": "  "})
+        ChartSource.from_data({**spec.subplot.source.to_data(), "name": "  "})
 
 
 def test_a_chart_draws_the_columns_of_a_named_table(sales):

@@ -281,6 +281,22 @@ _avoid_: rotation, angle (on its own), turn (for the angle)
 A picture drawn from a document's data, specified by its data, kind and titles; an object on a sheet or a slide.
 _avoid_: diagram, graph, plot
 
+**Chart kind**
+One way of drawing data, such as a bar chart, known by its purpose.
+_avoid_: chart type, plot type, trace
+
+**Catalogue of chart kinds**
+All the chart kinds a person can choose from, arranged by purpose.
+_avoid_: chart library, gallery
+
+**Channel**
+A role that a column or row of the source plays in a chart, such as x, y, size or colour; which channels there are depends on the chart kind.
+_avoid_: encoding, dimension, mapping
+
+**Subplot**
+One of the pictures a chart is made of, with a source, a chart kind and channels of its own.
+_avoid_: panel (part of the window), facet (a side of a look), small chart
+
 **Table**
 A named grid of cells whose first row names its columns: a named range in computes, an object in composes and creates.
 _avoid_: grid, list

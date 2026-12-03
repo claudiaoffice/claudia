@@ -77,7 +77,17 @@ from ._boxes import authorship_lost, box_names, box_styles, written_boxes
 from ._charts import written_charts
 from ._pictures import MEDIA_TYPES, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
-from ._read_back import FileObject, FileTabs, file_tabs_of, found_objects, held_of, hold, lost_looks, still_lost
+from ._read_back import (
+    FileObject,
+    FileTabs,
+    file_tabs_of,
+    found_objects,
+    held_of,
+    hold,
+    lost_looks,
+    lost_turns,
+    still_lost,
+)
 from ._unwritten import FRESH_ONLY, ODS_WRITTEN, workbook_unwritten_changes
 from .cell_looks import Dressing, Lines, LookExport, SheetLooks, changed_styles, restyling, sheet_styling
 from .chart_plan import chart_losses
@@ -666,6 +676,8 @@ def ods_import_losses(ods_bytes: bytes) -> tuple[Loss, ...]:
     losses = LossLog()
     if box_looks := lost_looks(held, tabs):
         losses.add("look", count=box_looks)
+    if turns := lost_turns(held):
+        losses.add("turn", count=turns)
     dressing = Dressing(WorkbookModel(), looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
     for table in tables:
         for kind, detail, count in _left_out(table, held):
