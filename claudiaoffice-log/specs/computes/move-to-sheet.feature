@@ -1,5 +1,4 @@
 # "Move to Sheet", the way back from a slide. Draft of 2026-12-03, accepted by the owner the same day.
-@draft
 Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
   As someone who builds charts in a workbook, I want to put a chart that is on a slide back beside its cells, so that
   I can try it on a slide without being stuck there. It is the counterpart of "Move to Slide" in `slides.feature`; the

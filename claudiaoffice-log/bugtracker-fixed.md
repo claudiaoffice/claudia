@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (264)
+### Fixed (265)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -136,6 +136,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
 | CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, not merged (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3239,3 +3240,17 @@ keystroke-sized edit fsyncs on the event loop and stalls every document the serv
 loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
 and on a network volume.
 **Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
+
+## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, not merged
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472).
+**Decided** 2026-12-03: where it lands and what it does at the edges (D1867, D1868, D1869).
+**Fixed** 2026-12-03: `chart_steps.to_sheet` and `chart_places` in computes, the method `move_to_sheet`, the context menu
+"Chart on a Slide". **Tests:** `specs/computes/move-to-sheet.feature` (`tests/e2e/specs/test_move_to_sheet.py`),
+`packages/claudia-computes/tests/test_move_to_sheet.py`, `test_server_computes_chart_steps.py`. **Why it escaped:** spec
+gap: E6.31 specified the move onto a slide and no way back.
