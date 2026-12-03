@@ -573,7 +573,8 @@ cells with "First row is a header"; a label she typed herself stays. Belongs wit
 back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
 back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
 way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
-(D1472). Where on which sheet it lands needs the owner's decision.
+(D1472). **Decided** 2026-12-03: where it lands (D1867, D1868); the scenarios in `specs/computes/move-to-sheet.feature` are a
+draft waiting for review.
 
 ### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
 **Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled
