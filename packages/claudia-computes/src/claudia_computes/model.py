@@ -53,7 +53,7 @@ from .formula.rewrite import adjusted, renamed_name, reprinted, without_sheet
 from .functions.registry import FunctionRegistry
 from .limits import MAX_COLS, MAX_ROWS  # noqa: F401  (the names have lived here: other packages import them from here)
 from .names import NamedRange, NameKey, Names, Rect, key_of, name_problem
-from .numformats import NumberFormatBook
+from .numformats import ENGLISH, NumberFormatBook, Symbols, kind_of, render
 from .outcomes import InputCell, OutcomeTable, Summary
 from .pivots import PivotEntry, Pivots
 from .printing import DEFAULT_SHEET_PRINT, SheetPrintSetup, sheet_print_to_data
@@ -891,29 +891,57 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             return self.slides.rename(thing_id, name)
         return super().set_thing_name(thing_id, name)
 
-    def chart_figure(self, chart_id: str) -> dict:
+    def chart_figure(self, chart_id: str, symbols: Symbols = ENGLISH) -> dict:
         """The Plotly figure (``{"data": [...], "layout": {...}}``) a chart draws right now, read live off its
         sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows. How the cells are read is the
-        reader's (:mod:`~claudia_computes.chart_reader`)."""
-        return self._figure(_chart_spec(self.charts[chart_id]))
+        reader's (:mod:`~claudia_computes.chart_reader`); dates read as ``symbols`` writes them."""
+        return self._figure(_chart_spec(self.charts[chart_id]), symbols)
 
-    def draft_figure(self, definition: dict) -> dict:
+    def draft_figure(self, definition: dict, symbols: Symbols = ENGLISH) -> dict:
         """The figure of a chart definition without an id and format that is not in the document (D1863): the same one
         :meth:`chart_figure` gives of it once it is inserted. Refuses what :meth:`chart_from_data` refuses."""
-        return self._figure(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}))
+        return self._figure(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}), symbols)
 
-    def _figure(self, spec: ChartSpec) -> dict:
-        return figure_of(spec, [self._chart_columns(subplot.source) for subplot in spec.subplots])
+    def _figure(self, spec: ChartSpec, symbols: Symbols) -> dict:
+        return figure_of(spec, [self.chart_columns(subplot.source, symbols) for subplot in spec.subplots])
 
-    def _chart_columns(self, source: ChartSource) -> Columns | None:
+    def chart_columns(self, source: ChartSource, symbols: Symbols) -> Columns | None:
         """The columns of a source, ``None`` when its name has no cells right now (an empty chart, not an error)."""
         found = self._chart_window(source)
         if found is None:
             return None
         sheet, first, last, header_row = found
+        cells = first.row, first.col, last.row, last.col
         return chart_reader.read(
-            chart_reader.Window(sheet, first.row, first.col, last.row, last.col, header_row, source.series_in == "rows")
+            chart_reader.Window(
+                sheet, *cells, header_row, source.series_in == "rows", self._dates_in(sheet, cells, symbols)
+            )
         )
+
+    def _code_of_style(self, style: str) -> str | None:
+        """The code of the number format a cell whose words have this style has, ``None`` for none."""
+        format_id = self.styles.number_format(style)
+        return (
+            None
+            if format_id is None or format_id not in self.number_formats
+            else self.number_formats.get(format_id).code
+        )
+
+    def _dates_in(
+        self, sheet: Sheet, cells: tuple[int, int, int, int], symbols: Symbols
+    ) -> Callable[[int, int, float], str | None] | None:
+        """What says how a number of these cells reads as a date (``Window.date_at`` of the reader): the number format
+        of many cells, asking only for the style ranges that meet them."""
+        styles, style_at = sheet.cell_styles.styles_in(cells, "words")
+        codes = {style: code for style in styles if (code := self._code_of_style(style)) and kind_of(code) == "date"}
+        if not codes:
+            return None
+
+        def date_at(row: int, col: int, value: float) -> str | None:
+            code = codes.get(style_at(row, col))
+            return None if code is None else render(value, code, symbols)
+
+        return date_at
 
     def chart_cells(self, chart_id: str) -> tuple[RangeRef, bool] | None:
         """The cells a chart reads right now, as a range that names its sheet, and whether its first row is a header

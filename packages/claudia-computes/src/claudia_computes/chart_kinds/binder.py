@@ -33,6 +33,8 @@ class Bound:
     categories: tuple[str, ...] = ()
     series: tuple[BoundSeries, ...] = ()
     left_out: tuple[Column, ...] = ()
+    #: Whether the categories are words as they stand, dates among them, which nobody may read as numbers again.
+    dated: bool = False
 
 
 def bind(kind: ChartKind, columns: Columns, channels: Channels) -> Bound:
@@ -48,6 +50,7 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels) -> Bound:
         categories=tuple(_category(leading, index) for index in range(len(columns))),
         series=tuple(_series(kind, filled)),
         left_out=tuple(column for column in columns.columns if column not in used),
+        dated=bool(leading) and leading[0].type == "date",
     )
 
 

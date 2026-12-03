@@ -3,7 +3,7 @@ the cells of a chart's source, turned once when the series are in rows."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -25,6 +25,9 @@ class Window:
     col1: int
     header_row: bool
     rows: bool = False
+    #: What a number in a cell (row, column, number) shows if its format is a date, else ``None``; ``None`` when no cell
+    #: of the source has a date format.
+    date_at: Callable[[int, int, float], str | None] | None = None
 
 
 def read(window: Window) -> Columns:
@@ -52,8 +55,28 @@ def read(window: Window) -> Columns:
     for place, line in enumerate(lines):
         header = None if header_line is None else text_of(value_at(line, header_line)) or None
         values = tuple(value_at(line, index) for index in range(first, last + 1))
-        columns.append(Column(place, line, header, _type(values), values))
+        shown = _dates(window, line, first, values)
+        columns.append(Column(place, line, header, "date" if shown else _type(values), values, shown))
     return Columns(tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads)
+
+
+def _dates(window: Window, line: int, first: int, values: Sequence[Value]) -> tuple[str | None, ...] | None:
+    """What the cells of a date column show: one whose numbers all have a date format (D1872). ``None`` for another."""
+    if window.date_at is None:
+        return None
+    shown: list[str | None] = []
+    dated = False
+    for index, value in enumerate(values, start=first):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            shown.append(text_of(value))
+            continue
+        row, col = (line, index) if window.rows else (index, line)
+        text = window.date_at(row, col, value)
+        if text is None:
+            return None
+        shown.append(text)
+        dated = True
+    return tuple(shown) if dated else None
 
 
 def _value(sheet: Sheet, position: tuple[int, int]) -> Value:
