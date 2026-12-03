@@ -84,11 +84,12 @@ from .admin_api import AdminContext, admin_router
 from .admin_fonts import ServerFonts
 from .auth import Account, AuthRefused, Credentials, RecoverableDirectory, UserDirectory
 from .client_address import ClientAddress
+from .font_getting import FontGetter
 from .fonts import FontService, font_router
 from .formats import CLAUDIA, CLAUDIA_EXPORT, Imported, import_state
 from .hosts import AllowedHosts, HostGuard
 from .http_refusal import install as install_refusals
-from .hub import Hub, HubError, same_document_message
+from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
 from .i18n import localized, message_of, msg, translate
 from .idle import IdleMiddleware, IdleWatch
@@ -842,8 +843,11 @@ def create_app(
     _fixed_routes(app, suite, gateway, presence, list_documents)
     if admin is not None:
         if admin.fonts is not None:
+            getter = FontGetter(admin.fonts, lambda: admin.settings.fonts)  # one per server (D1802)
+            admin.fonts.watch(lambda: _tell_fonts_changed(suite))
             for module in suite:
                 module.hub.server_fonts = ServerFonts(admin.sessions, admin.fonts, lambda: admin.settings.name)
+                module.hub.font_getter = getter
         app.include_router(
             admin_router(
                 suite,
@@ -863,6 +867,12 @@ def create_app(
     api_docs_link = f' &middot; <a href="{API_DOCS}">API description</a>' if api_docs else ""
     _web_routes(app, web_dir, more_links=api_docs_link)
     return app
+
+
+def _tell_fonts_changed(suite: Suite) -> None:
+    """Every window of every open document, in every app: the server's fonts changed (``FontService.changed``)."""
+    for module in suite:
+        module.hub.tell_open_documents(SERVER_FONTS_CHANGED, {})
 
 
 def _as_suite(hub: Hub | Suite, directory: UserDirectory | None) -> Suite:

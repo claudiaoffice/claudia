@@ -4,11 +4,13 @@
 # Words (glossary): "as written" = the very file the document was written with is here; "stand-in" = not here, a font
 # with the same widths is shown; "missing" = not here, nothing with its widths; "kept" = the file is inside the document.
 # "Other version" = the same family, another file than the one the document was written with.
+# The missing font of these scenarios is Aptos (Office's default since 2023): since Selawik ships, Segoe UI is a same-widths
+# stand-in and no longer missing (D1807, 2026-12-02).
 Feature: I can see which fonts my document asks for and whether it looks as it was written
 
   Background:
-    Given "Studio server" has Inter and Fraunces, and has neither Calibri nor Segoe UI
-    And the document "report" was imported from report.docx, whose styles ask for Fraunces, Inter, Calibri and Segoe UI
+    Given "Studio server" has Inter and Fraunces, and has neither Calibri nor Aptos
+    And the document "report" was imported from report.docx, whose styles ask for Fraunces, Inter, Calibri and Aptos
 
   # -- the way in ---------------------------------------------------------------------------------------------------
   @core @firefox @desktop @app:composes
@@ -39,7 +41,7 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
     When I open Fonts…
     Then the line of Fraunces says "✓ As written" and "the same file, from the server"
     And the line of Calibri says "≈ Stand-in" and "Carlito: same widths, same breaks"
-    And the line of Segoe UI says "✗ Missing" and "Inter: widths differ"
+    And the line of Aptos says "✗ Missing" and "Inter: widths differ"
 
   @core @firefox @app:composes
   Scenario: One sentence first says whether the document looks as written
@@ -71,9 +73,9 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
 
   @extended @firefox @app:computes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: In a workbook the styles are those of cells and of text on slides
-    Given a workbook whose cell style "Total" is set in Segoe UI
+    Given a workbook whose cell style "Total" is set in Aptos
     When I open Fonts…
-    Then Segoe UI is used by "Total"
+    Then Aptos is used by "Total"
 
   @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: A style nothing is applied to still counts
@@ -84,12 +86,12 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
   # -- Replace… ------------------------------------------------------------------------------------------------------
   @core @firefox @app:composes
   Scenario: Replace… changes the font of the styles that set it, as one step
-    Given I am an editor of "report" and "Footer" sets Segoe UI
-    When I open Fonts…, choose Replace… on Segoe UI and pick Inter
-    Then the line of Segoe UI is gone and Inter is used by Footer as well
-    And the history has one entry "Segoe UI replaced by Inter in 1 style"
+    Given I am an editor of "report" and "Footer" sets Aptos
+    When I open Fonts…, choose Replace… on Aptos and pick Inter
+    Then the line of Aptos is gone and Inter is used by Footer as well
+    And the history has one entry "Aptos replaced by Inter in 1 style"
     When I undo
-    Then the line of Segoe UI is back, as missing
+    Then the line of Aptos is back, as missing
 
   @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: Styles based on the replaced style follow it
@@ -99,26 +101,26 @@ Feature: I can see which fonts my document asks for and whether it looks as it w
 
   @extended @firefox @app:composes @unit:packages/claudia-server/tests/test_server_fonts_dialog.py
   Scenario: Later families of a style's list are left alone
-    Given a style asks for "Segoe UI, Arial, sans-serif"
-    When I replace Segoe UI with Inter
+    Given a style asks for "Aptos, Arial, sans-serif"
+    When I replace Aptos with Inter
     Then the style asks for "Inter, Arial, sans-serif"
 
   @extended @firefox @app:composes
   Scenario: A name that is not here can be typed
-    When I choose Replace… on Segoe UI and type "Segoe UI Variable"
-    Then the document asks for "Segoe UI Variable" and its line says missing
+    When I choose Replace… on Aptos and type "Aptos Display"
+    Then the document asks for "Aptos Display" and its line says missing
 
   @extended @firefox @app:composes
   Scenario: A replaced font is exported under its new name
-    Given I replaced Segoe UI with Inter
+    Given I replaced Aptos with Inter
     When I export the document as .docx
-    Then the file names Inter and not Segoe UI
+    Then the file names Inter and not Aptos
 
   # -- the notice on opening ---------------------------------------------------------------------------------------------
   @core @firefox @app:composes
   Scenario: Opening a document that may break shows one notice with a way to the dialog
     When I open "report"
-    Then under the header bar a notice says Segoe UI is missing
+    Then under the header bar a notice says Aptos is missing
     When I press Fonts… in the notice
     Then the dialog "Fonts in this document" opens
 

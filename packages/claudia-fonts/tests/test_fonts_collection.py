@@ -80,3 +80,34 @@ def test_a_record_that_is_not_an_object_is_refused(tmp_path):
     (tmp_path / COLLECTION_FILE).write_text("[1, 2]", encoding="utf-8")
     with pytest.raises(RecordError, match="object"):
         Collection.from_folder(tmp_path)
+
+
+# -- a collection got from a font source (D1804) ----------------------------------------------------------------------
+
+
+def test_a_collection_got_from_a_font_source_says_so_in_its_record(tmp_path):
+    record = CollectionRecord(
+        name="Lato · Google Fonts",
+        licence="OFL-1.1",
+        redistributable=True,
+        source="https://github.com/google/fonts/tree/3be84ec/ofl/lato",
+        version="google/fonts@3be84ec",
+        added="2026-12-01",
+        got=True,
+    )
+    assert record.to_data()["got"] is True
+    (tmp_path / COLLECTION_FILE).write_text(json.dumps(record.to_data()), encoding="utf-8")
+    assert Collection.from_folder(tmp_path).record == record
+
+
+def test_a_collection_not_got_writes_no_got_and_reads_as_not_got(tmp_path):
+    write_record(tmp_path)
+    record = Collection.from_folder(tmp_path).record
+    assert record.got is False
+    assert "got" not in record.to_data()
+
+
+def test_got_must_be_a_real_yes_or_no(tmp_path):
+    write_record(tmp_path, got="yes")
+    with pytest.raises(RecordError, match="got"):
+        Collection.from_folder(tmp_path)

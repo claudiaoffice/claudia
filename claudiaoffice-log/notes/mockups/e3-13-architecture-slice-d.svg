@@ -1,82 +1,88 @@
-<svg viewBox="0 0 1640 880" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
-<rect x="0" y="0" width="1640" height="880" rx="0" fill="#f3f1ea"/>
+<svg viewBox="0 0 1640 900" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect x="0" y="0" width="1640" height="900" rx="0" fill="#f3f1ea"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6e6880"/></marker></defs>
-<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — Get open fonts from font sources: where each piece goes (E3.13 slice d), proposed 2026-12-02</text>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia — Get open fonts from font sources: where each piece goes (E3.13 slice d), proposed 2026-12-02 (revised: delivery kinds, D1807)</text>
 <text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">iris = new · teal = changed · grey = kept as it is. Boxes are packages; each line is a class, function or file. Tasks: d1 (left column), d2 (middle), d3 (right).</text>
-<rect x="40" y="96" width="500" height="268" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="40" y="96" width="500" height="292" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="56" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-fonts (no server, no network of its own)</text>
 <rect x="54" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">sources.lock.json: family → files (path, size, git hash), licence</text>
+<text x="70" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">sources.lock.json: the font sources, in order (D1807)</text>
 <rect x="54" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontSources: load the list; find(family) by exact name</text>
+<text x="70" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    name, delivery kind, pinned version, hosts, families</text>
 <rect x="54" y="184" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">SourceFamily · SourceFile: one family of a font source</text>
+<text x="70" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontSources: load; find(family): the first source that has it</text>
 <rect x="54" y="208" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">get_family(family, download, limits) → [(name, bytes)]</text>
+<text x="70" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">sources.Delivery: get(family, download, limits) → files</text>
 <rect x="54" y="232" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    checks size and git blob hash; GetRefused(code)</text>
+<text x="70" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    GitTree: files at a commit, size + git blob hash</text>
 <rect x="54" y="256" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">git_blob_hash(data): SHA-1 of &quot;blob &lt;size&gt;\0&quot; + bytes</text>
-<rect x="54" y="280" width="8" height="18" rx="3" fill="#13917f"/>
-<text x="70" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">starter.lock.json + builtin/selawik: Selawik for Segoe UI</text>
-<rect x="54" y="304" width="8" height="18" rx="3" fill="#9a93b0"/>
-<text x="70" y="318" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">add_collection · check_files (D1806) · WebFontCache</text>
-<rect x="54" y="328" width="8" height="18" rx="3" fill="#13917f"/>
-<text x="70" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">WebFontCache.forget(sha256): drop a WOFF2 copy (D1805)</text>
-<rect x="40" y="400" width="500" height="124" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="56" y="428" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">scripts (maintainer, run by hand or as a CI job)</text>
-<rect x="54" y="440" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="454" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">make_font_sources.py --commit &lt;sha&gt;: GitHub tree + METADATA.pb</text>
+<text x="70" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    ReleaseArchive: archive SHA-256, named members only</text>
+<rect x="54" y="280" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GetRefused(code): unreachable · not-expected · too-large</text>
+<rect x="54" y="304" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="70" y="318" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">starter: a file from a release archive (Selawik)</text>
+<rect x="54" y="328" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="70" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">add_collection · check_files (D1806)</text>
+<rect x="54" y="352" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="70" y="366" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">WebFontCache.forget(sha256): drop a WOFF2 copy (D1805)</text>
+<rect x="40" y="424" width="500" height="148" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="56" y="452" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">scripts (maintainer, run by hand or as a CI job)</text>
 <rect x="54" y="464" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="70" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    → sources.lock.json; moves the starter set to the same commit</text>
-<rect x="54" y="488" width="8" height="18" rx="3" fill="#9a93b0"/>
-<text x="70" y="502" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">python -m claudia_fonts fetch: the starter set, by SHA-256</text>
-<rect x="40" y="556" width="500" height="100" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="56" y="584" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-core</text>
-<rect x="54" y="596" width="8" height="18" rx="3" fill="#9a93b0"/>
-<text x="70" y="610" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontPins · FontStatus · StyleBook.font_usage()</text>
+<text x="70" y="478" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">make_font_sources.py: one reader per delivery kind</text>
+<rect x="54" y="488" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="502" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    git tree: GitHub&#x27;s tree + METADATA.pb, no font downloaded</text>
+<rect x="54" y="512" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="70" y="526" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    release archive: download once, record SHA-256 + members</text>
+<rect x="54" y="536" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="70" y="550" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">python -m claudia_fonts fetch: the starter set, by SHA-256</text>
+<rect x="40" y="580" width="500" height="100" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="56" y="608" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-core</text>
 <rect x="54" y="620" width="8" height="18" rx="3" fill="#9a93b0"/>
-<text x="70" y="634" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">stand_ins: Segoe UI → Selawik (already there, now shipped)</text>
-<rect x="570" y="96" width="520" height="196" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="70" y="634" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontPins · FontStatus · StyleBook.font_usage()</text>
+<rect x="54" y="644" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="70" y="658" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">stand_ins: Segoe UI → Selawik (already there, now shipped)</text>
+<rect x="570" y="96" width="520" height="220" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="586" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server: font_getting.py (new)</text>
 <rect x="584" y="136" width="8" height="18" rx="3" fill="#5b4bc4"/>
 <text x="600" y="150" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">FontGetter: the register of Gets in progress (D1802)</text>
 <rect x="584" y="160" width="8" height="18" rx="3" fill="#5b4bc4"/>
 <text x="600" y="174" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    get(family, on_progress) → awaitable, one per family</text>
 <rect x="584" y="184" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    runs get_family in a thread; adds the font collection</text>
+<text x="600" y="198" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    runs the source&#x27;s Delivery in a thread; knows no kind</text>
 <rect x="584" y="208" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    &quot;Lato · Google Fonts&quot;, Anywhere, source + commit (D1804)</text>
+<text x="600" y="222" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    adds the font collection when the files are checked</text>
 <rect x="584" y="232" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    limits: 64 MB a family, the server&#x27;s total (D1803)</text>
+<text x="600" y="246" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    &quot;Lato · Google Fonts&quot;, Anywhere, source + commit (D1804)</text>
 <rect x="584" y="256" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GettingSettings: on/off and the total, in ServerSettings</text>
-<rect x="570" y="322" width="520" height="220" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="586" y="350" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server: document_fonts (changed)</text>
-<rect x="584" y="362" width="8" height="18" rx="3" fill="#13917f"/>
-<text x="600" y="376" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">rows: &quot;source&quot; on a Stand-in or Missing row a source has</text>
-<rect x="584" y="386" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="400" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">DocumentFonts.got_step(families, source, server): the pin step</text>
+<text x="600" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    limits: 64 MB a family, the server&#x27;s total (D1803)</text>
+<rect x="584" y="280" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="600" y="294" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GettingSettings: on/off and the total, in ServerSettings</text>
+<rect x="570" y="346" width="520" height="220" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="586" y="374" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server: document_fonts (changed)</text>
+<rect x="584" y="386" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="600" y="400" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">rows: &quot;source&quot; on a Stand-in or Missing row a source has</text>
 <rect x="584" y="410" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    &quot;Ann got Lato from Google Fonts for Studio server&quot;</text>
+<text x="600" y="424" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">DocumentFonts.got_step(families, source, server): the pin step</text>
 <rect x="584" y="434" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="448" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">method get_fonts(families) · late=True (D1823) · editors</text>
+<text x="600" y="448" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    &quot;Ann got Lato from Google Fonts for Studio server&quot;</text>
 <rect x="584" y="458" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="472" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    only families the styles ask for; at most 20 (D1800)</text>
+<text x="600" y="472" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">method get_fonts(families) · late=True (D1823) · editors</text>
 <rect x="584" y="482" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="496" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    event fonts_getting {family, state, done, total}</text>
-<rect x="584" y="506" width="8" height="18" rx="3" fill="#9a93b0"/>
-<text x="600" y="520" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">on_server_step · add_font_to_server (D1057) · D1806 check</text>
-<rect x="570" y="574" width="520" height="148" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
-<text x="586" y="602" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server: admin_fonts (changed)</text>
-<rect x="584" y="614" width="8" height="18" rx="3" fill="#13917f"/>
-<text x="600" y="628" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GET /api/admin/fonts: + getting {on, limit, used}</text>
-<rect x="584" y="638" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="652" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">PATCH /api/admin/fonts/getting {on, limit}</text>
+<text x="600" y="496" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    only families the styles ask for; at most 20 (D1800)</text>
+<rect x="584" y="506" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="600" y="520" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">    event fonts_getting {family, state, done, total}</text>
+<rect x="584" y="530" width="8" height="18" rx="3" fill="#9a93b0"/>
+<text x="600" y="544" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">on_server_step · add_font_to_server (D1057) · D1806 check</text>
+<rect x="570" y="598" width="520" height="148" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="586" y="626" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">claudia-server: admin_fonts (changed)</text>
+<rect x="584" y="638" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="600" y="652" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GET /api/admin/fonts: + getting {on, limit, used}</text>
 <rect x="584" y="662" width="8" height="18" rx="3" fill="#5b4bc4"/>
-<text x="600" y="676" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GET …/collections/{id}/removal: files, bytes, open documents</text>
-<rect x="584" y="686" width="8" height="18" rx="3" fill="#13917f"/>
-<text x="600" y="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">DELETE …/collections/{id}: + forget the WOFF2 copies (D1805)</text>
+<text x="600" y="676" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">PATCH /api/admin/fonts/getting {on, limit}</text>
+<rect x="584" y="686" width="8" height="18" rx="3" fill="#5b4bc4"/>
+<text x="600" y="700" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">GET …/collections/{id}/removal: files, bytes, open documents</text>
+<rect x="584" y="710" width="8" height="18" rx="3" fill="#13917f"/>
+<text x="600" y="724" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">DELETE …/collections/{id}: + forget the WOFF2 copies (D1805)</text>
 <rect x="1120" y="96" width="480" height="220" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
 <text x="1136" y="124" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="600" fill="#1f1a33" text-anchor="start">web (the same in the three desktop clients)</text>
 <rect x="1134" y="136" width="8" height="18" rx="3" fill="#13917f"/>
@@ -103,17 +109,17 @@
 <text x="1150" y="442" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">the CODE-148 scenarios and tests</text>
 <line x1="540" y1="200" x2="570" y2="200" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
 <text x="545" y="192" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">uses</text>
-<line x1="1000" y1="292" x2="1000" y2="322" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
-<text x="1008" y="312" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">awaits</text>
-<line x1="1000" y1="542" x2="1000" y2="574" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
-<text x="1008" y="562" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">the same catalogue</text>
+<line x1="1000" y1="316" x2="1000" y2="346" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="1008" y="336" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">awaits</text>
+<line x1="1000" y1="566" x2="1000" y2="598" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="1008" y="586" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">the same catalogue</text>
 <line x1="1090" y1="430" x2="1120" y2="300" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
 <text x="1030" y="316" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">answers, events</text>
-<line x1="520" y1="400" x2="520" y2="364" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
-<text x="470" y="388" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">writes</text>
-<text x="40" y="760" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">1  Getting never runs inside a document&#x27;s turn: get_fonts answers late, the download runs in a thread, and the pin</text>
-<text x="40" y="780" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">   step is applied on the server&#x27;s loop when the font collection is in place (D1802, D1823).</text>
-<text x="40" y="800" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">2  Tests never reach the internet: get_family takes the download function, as fetch does; a fake source serves files.</text>
-<text x="40" y="820" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">3  The register is in memory in the main process (module workers, E3.15, move it with the catalogue).</text>
-<text x="40" y="840" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">4  Liberation and Selawik have no font files in a git tree (only release archives): see the open question.</text>
+<line x1="520" y1="424" x2="520" y2="388" stroke="#6e6880" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="470" y="412" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">writes</text>
+<text x="40" y="780" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">1  Getting never runs inside a document&#x27;s turn: get_fonts answers late, the download runs in a thread, and the pin</text>
+<text x="40" y="800" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">   step is applied on the server&#x27;s loop when the font collection is in place (D1802, D1823).</text>
+<text x="40" y="820" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">2  Tests never reach the internet: a Delivery takes the download function, as fetch does; a fake source serves files.</text>
+<text x="40" y="840" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">3  The register is in memory in the main process (module workers, E3.15, move it with the catalogue).</text>
+<text x="40" y="860" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">4  A new delivery kind is one adapter in claudia_fonts.sources and one reader in the script; the server does not change.</text>
 </svg>

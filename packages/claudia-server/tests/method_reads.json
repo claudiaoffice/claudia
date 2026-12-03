@@ -64,6 +64,7 @@
  "export_office": "content",
  "fields": "content",
  "font_file": "content",
+ "get_fonts": "content",
  "fonts_in_document": "content",
  "forget_chart": "content",
  "function_help": "content",

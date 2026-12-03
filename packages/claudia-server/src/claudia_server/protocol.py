@@ -147,7 +147,8 @@ EVENTS = {
     "for everybody",
     "ephemeral": "something that is not stored: {kind: presence|preview|typing|person_left|owner_changed|"
     "document_deleted|..., sender, data}. person_left: {user}; owner_changed: {owner}; role_changed: {user, role}; "
-    "person_removed: {user}; document_deleted: {}, and "
+    "person_removed: {user}; server_fonts_changed: {} (the server's fonts or the getting of fonts changed: ask "
+    "`fonts_in_document` again); document_deleted: {}, and "
     "nothing else will ever be stored or delivered for this document — close and forget it",
     "branch": "the document moved to another line (a checkpoint was restored, or the way back was taken): {old, new, "
     "fork_point}. Everything you hold is stale: call snapshot",
@@ -161,6 +162,8 @@ EVENTS = {
     "changed (see `propose_restore`): the proposal, as `answer_restore` returns it",
     "restore_resolved": "the open proposal closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
     "`branch` and `rebuilt`, same as any restore or switch",
+    "fonts_getting": "a Get of a font from a font source goes on (`get_fonts`, D1802): {family, source, state "
+    "(getting|waiting|done|failed), done, total, code?}; every window of the document hears it",
 }
 
 
@@ -350,6 +353,9 @@ class Context:
     server_fonts: Callable[[], Any] = field(default=lambda: None)
     workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
     exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
+    # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
+    # server without its settings.
+    font_getter: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:

@@ -1,15 +1,19 @@
 ---
 id: D1801
 title: "The list of font sources ships with Claudia, pinned to one commit and checked by size and git's hash; it names no Microsoft font"
-status: current
+status: superseded
 applies-to: all
 date: 2026-12-01
 round: "Get open fonts from font sources (E3.13 slice d, branch font-sources)"
 supersedes: []
-superseded-by: []
+superseded-by: [D1807]
 ---
 
 # D1801 · The list of font sources ships with Claudia, pinned to one commit and checked by size and git's hash; it names no Microsoft font
+
+**Superseded by D1807 (2026-12-02):** the Liberation fonts and Selawik ship their fonts only inside release archives,
+so "checked by git hash" could not hold for every source; the owner wants several font sources, each got in the way it
+provides its fonts.
 
 **Settled by the owner on 2026-12-01 (grilling Q2, Q4, Q11, Q18).**
 

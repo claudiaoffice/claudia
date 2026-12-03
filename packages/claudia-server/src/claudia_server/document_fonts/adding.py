@@ -117,7 +117,7 @@ def server_problem_of_file(here: Here, font: FontFile) -> ServerProblem | None:
     return _BY_HASH[font.sha256]
 
 
-def windows_family(going: ToServer) -> bool:
+def any_file_from_windows(going: ToServer) -> bool:
     """Whether any file that would go to the server is one Windows or Office supplies: then none goes (D1806)."""
     return any(server_problem_of(going.family, data) is not None for _, data in going.files)
 

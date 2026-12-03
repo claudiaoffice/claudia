@@ -77,6 +77,8 @@ While the major version is 0, a minor version may break the API; every break is 
 - `RetiredSchema` (a `KernelError` and a `ValueError`) and `CommandRegistry.retire(kind, below, reason)` (D1753): a
   command written in a form this version no longer reads is refused with a reason a person can read, so a document whose
   log holds one cannot be opened and its file is left as it is.
+- `stand_ins.SAME_WIDTHS` has Segoe UI → Selawik (D1807): Selawik, which takes exactly the room of Segoe UI, ships in
+  claudia-fonts' starter set now.
 - `frame_changed(before, after)` and `FrameChange` (`moved`, `resized`, `turned`, `any`): what a person changed of an
   object's frame, by its anchor's own place (D1720, E10.32).
 - `Document.now()`: the time as the document's clock says it, for what is dated outside the log (SEC-26, D2008).

@@ -16,7 +16,7 @@ from fontTools.ttLib import TTFont
 from claudia_file_writer import write_once
 
 from .catalogue import Catalogue
-from .font import FontFile
+from .font import SHA256_HEX, FontFile
 
 
 class NotServable(Exception):
@@ -66,6 +66,14 @@ class WebFontCache:
         # the hash, so whichever is there is right (CODE-34).
         write_once(target, self._compress(data))
         return target
+
+    def forget(self, sha256: str) -> None:
+        """Delete the WOFF2 copy made of the font file with this hash, if there is one (D1805: a removed collection's
+        copies go too). Whether another font still needs it is the caller's to know. ``ValueError`` for anything
+        that is not a SHA-256 in hex, so no other file can be named."""
+        if not SHA256_HEX.fullmatch(sha256):
+            raise ValueError(f"not a SHA-256 hash: {sha256!r}")
+        (self._directory / f"{sha256}.woff2").unlink(missing_ok=True)
 
 
 def _rule(font: FontFile, url: str) -> str:
