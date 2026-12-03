@@ -36,7 +36,7 @@ def test_bring_to_front_puts_an_object_in_front_for_good_and_undo_puts_it_back(t
 
 
 def test_undo_after_a_colleague_added_an_object_puts_it_back_behind_its_neighbour(three):
-    """CODE-152: the undo put the object back at the place it had, which was one off once Ben had added an object."""
+    """CODE-156: the undo put the object back at the place it had, which was one off once Ben had added an object."""
     three.execute(three.model.restack_command("back", 0), author="ana")
     put(three, text_box("new"), author="ben")
     three.undo("ana")
@@ -44,7 +44,7 @@ def test_undo_after_a_colleague_added_an_object_puts_it_back_behind_its_neighbou
 
 
 def test_undo_after_a_colleague_removed_an_object_puts_it_back_behind_its_neighbour(three):
-    """CODE-152: the undo was refused once Ben had removed an object (the place it had was not there any more)."""
+    """CODE-156: the undo was refused once Ben had removed an object (the place it had was not there any more)."""
     three.execute(three.model.restack_command("middle", 0), author="ana")
     three.execute(RemoveObject("back"), author="ben")
     three.undo("ana")

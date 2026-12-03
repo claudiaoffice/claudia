@@ -9,7 +9,7 @@ While the major version is 0, a minor version may break the API; every break is 
 ### Changed
 - **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
   had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
-  that one, whatever colleagues added or removed meanwhile (CODE-152).
+  that one, whatever colleagues added or removed meanwhile (CODE-156).
 - **Breaking** — `ObjectModel.can_turn(body)` is gone: whether an object turns depends on what it holds (a group,
   D1748), which `stiff_kind(object_id)` says (`None`: it turns).
 - **Breaking** — the parts of the object layer (`ObjectBody`, `VisualObject`, `ObjectSet`, the anchor protocols, the
@@ -40,7 +40,7 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ### Added
 - `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
-  them (D1746, CODE-153).
+  them (D1746, CODE-157).
 - `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).
 - Object groups (E10.34, D1746 to D1749): the kind `"group"` in `OBJECT_KINDS` (`GROUP`), a member's `GroupAnchor`
   (read by `ObjectModel.read_anchor` before the app's reader), `GroupObjects` and `UngroupObject`, and on

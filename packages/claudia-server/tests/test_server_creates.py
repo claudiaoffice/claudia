@@ -797,7 +797,7 @@ def test_a_move_of_several_that_cannot_all_be_done_changes_nothing(deck):
 
 
 def test_members_moved_together_keep_their_group_around_them(deck):
-    """CODE-153: the members moved, and their group kept its frame, so that they lay outside it."""
+    """CODE-157: the members moved, and their group kept its frame, so that they lay outside it."""
     back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)
     group = call(deck, "group_objects", {"ids": [back, front]})["group"]
     model = deck.model

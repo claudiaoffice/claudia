@@ -1208,7 +1208,7 @@ class ObjectModel[A: Anchor]:
 
     def members_command(self, places: Mapping[str, tuple[int, int]]) -> Command:
         """The move of several members of groups, each to ``(x, y)`` of its group's plane, as one step: the groups
-        around them are refitted once, around all of them (D1746, CODE-153)."""
+        around them are refitted once, around all of them (D1746, CODE-157)."""
         if not places or any(not self.is_group(self.get_object(i).holder) for i in places):
             raise ValueError("only members of groups are placed in their groups' planes")
         moved = {i: Frame(x, y, self.objects[i].body.w, self.objects[i].body.h) for i, (x, y) in places.items()}
@@ -1516,7 +1516,7 @@ class ObjectModel[A: Anchor]:
     def restack_object(self, object_id: str, place: int, under: str = "") -> tuple[int, str]:
         """Put an object at ``place`` of its stack (0 is the front), or right behind ``under`` while that lies in the
         same stack: an undo puts an object back behind the one it lay behind, whatever colleagues added or removed
-        meanwhile (CODE-152); with ``under`` gone, at ``place`` as far as the stack reaches. Returns the place it had
+        meanwhile (CODE-156); with ``under`` gone, at ``place`` as far as the stack reaches. Returns the place it had
         and what lay right in front of it there (``""`` for the front), which the inverse gives back. What is read
         follows the stack (D1740), so the reading order changes with it."""
         key = self.key_of(self.get_object(object_id).holder)

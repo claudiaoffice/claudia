@@ -290,8 +290,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
-| CODE-152 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
-| CODE-153 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| CODE-157 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 | SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
@@ -3221,7 +3221,7 @@ nothing.
 
 ## Fixed by E10.1, order and groups (branch `e10-1-order-and-groups`, 2026-12-02)
 
-Fixed on the branch, waiting for the owner's acceptance. UX-116, CODE-152 and CODE-153 were found by the code review of
+Fixed on the branch, waiting for the owner's acceptance. UX-116, CODE-156 and CODE-157 were found by the code review of
 the branch on 2026-12-02; the owner chose to fix all three in this work.
 
 ### UX-116 · A screen reader read a slide's objects back to front · P2 · size 2 · fixed
@@ -3245,13 +3245,13 @@ colleague, and Bring to front (E10.33) would show no change. To be fixed in this
 user and after a reload.
 Fixed in step 1: composes draws its objects in the order of its one stack (D1754).
 
-### CODE-152 · Undoing a move in the stack after a colleague's change · P3 · size 3 · fixed
+### CODE-156 · Undoing a move in the stack after a colleague's change · P3 · size 3 · fixed
 **Read** 2026-12-02 (code review): `RestackObject` undid to the place the object had, so after a colleague added an
 object the undo put it one place off, and after one removed an object the undo was refused. The inverse now says the
 object it lay right behind (`under`) and goes back behind it (at the place it had, as far as the stack reaches, when that
 one is gone). **Test:** `test_stack_order.py` (creates), three cases.
 
-### CODE-153 · `move_objects` did not refit groups · P3 · size 3 · fixed
+### CODE-157 · `move_objects` did not refit groups · P3 · size 3 · fixed
 **Read** 2026-12-02 (code review): the server's `move_objects` sent a plain `MoveObject` for members of a group, so their
 group kept its frame and the members could lie outside it (D1746); `move_object` refits. Members moved together are now
 one command whose groups are refitted once around all of them (`ObjectModel.members_command`). **Test:**

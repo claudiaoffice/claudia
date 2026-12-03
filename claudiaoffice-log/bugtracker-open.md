@@ -155,7 +155,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
-| CODE-155 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 
 ## Security
@@ -563,7 +563,7 @@ window ends the connection, and the server drops the answer (D1823). **Acceptanc
 `PoolBusy` too. **Acceptance (first test):** an import while the pool is full is refused as busy ("The server is busy,
 try again in a moment."), and the upload is still there to try again.
 
-### CODE-155 · `SlideCanvas.vue` holds the Objects here list too · P3 · size 3 · open
+### CODE-158 · `SlideCanvas.vue` holds the Objects here list too · P3 · size 3 · open
 **Read** (2026-12-02, code review of `e10-1-order-and-groups`): `SlideCanvas.vue` grew from 772 to about 1,300 lines with
 E10.33 to E10.35; besides drawing the slide it keeps the Objects here list (D1742, D1744, D1750): where it is open, the
 order previewed while a row is dragged, the group forming on a drop, what the list says, and the handlers of its rows.

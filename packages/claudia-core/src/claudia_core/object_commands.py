@@ -392,7 +392,7 @@ class RestackObject(Command):
     Send to back the last place (E10.33, D1741). ``was`` and ``of`` are where it lay and how many objects the stack
     held when the command was made, for the history's words; the command itself moves the object to ``place``. An
     undo is said by ``under``, the object it lay right behind: it goes back behind that one, wherever colleagues have
-    put things since (CODE-152)."""
+    put things since (CODE-156)."""
 
     kind: ClassVar[str] = "core.RestackObject"
     id: str
