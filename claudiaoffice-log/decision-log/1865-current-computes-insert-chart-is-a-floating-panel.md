@@ -23,3 +23,5 @@ preview, then source, kind, channels, options, titles, "Show as" (D1475) and the
 
 **Notes.** Settled by the owner on 2026-12-02 (grilling Q2, Q3, Q4, Q14). "Chart…" in a chart's context menu, which
 opens the panel on an existing chart, is #606.
+
+**Extended, 2026-12-03, by D1876:** the panel also changes a chart that exists.

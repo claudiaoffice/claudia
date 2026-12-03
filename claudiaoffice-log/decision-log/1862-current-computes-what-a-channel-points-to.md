@@ -24,3 +24,5 @@ channels is empty. Not chosen: header text, because two unrelated "Total" column
 header would break a chart (D602).
 
 **Superseded in part, 2026-12-04, by D1878:** there are no concepts; a series takes the background of its name cell.
+
+**Built on, 2026-12-03, by D1873 and D1874:** where the ids of columns live, `SQL()` results, and ranges that follow.
