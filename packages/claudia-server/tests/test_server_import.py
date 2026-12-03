@@ -2,6 +2,8 @@
 
 import base64
 import io
+import re
+import sys
 import zipfile
 
 import pytest
@@ -548,3 +550,47 @@ def test_a_docx_with_descriptions_as_comments_is_written_anew_and_says_the_kept_
     assert [loss["kind"] for loss in commented["losses"]] == ["not-patched"]
     back = docx.Document(io.BytesIO(base64.b64decode(commented["data"])))
     assert [c.text for c in back.comments] == ["Says hello"]
+
+
+# --------------------------------------------------------------------------------- how much memory an import may take
+def hungry_workbook() -> bytes:
+    """A small xlsx whose sheet is 100,000 cells: some 100 MiB of memory to read."""
+    cells = "".join(
+        f'<row r="{row}">' + "".join(f'<c r="{column}{row}"><v>{row}</v></c>' for column in "ABCDEFGHIJ") + "</row>"
+        for row in range(1, 10_001)
+    )
+    buffer = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(made("xlsx"))) as source,
+        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as target,
+    ):
+        for info in source.infolist():
+            data = source.read(info)
+            if info.filename == "xl/worksheets/sheet1.xml":
+                data = re.sub(
+                    rb"<sheetData.*</sheetData>", f"<sheetData>{cells}</sheetData>".encode(), data, flags=re.S
+                )
+            target.writestr(info, data)
+    return buffer.getvalue()
+
+
+MEMORY = 40 * 2**20
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="only Linux holds a process to an address space")
+def test_a_file_that_needs_too_much_memory_is_refused_and_the_server_goes_on():
+    """SEC-19: a small file may build a model of gigabytes. It is refused in words, nothing is made of it, and the
+    same workers read the next file."""
+    hub = Hub(
+        MemoryProvider(WorkbookModel), methods=methods_for(WorkbookModel), max_workers=1, import_memory=40 * 2**20
+    )
+    with TestClient(create_app(Suite([Module(hub, _directory())]))) as client:
+        token = upload(client, hungry_workbook(), "hungry.xlsx").json()["upload"]
+        with client.websocket_connect("/api/computes/docs/hungry/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            refused = ws.receive_json()["error"]
+        assert refused["code"] == "bad_request" and "memory" in refused["message"]
+        token = upload(client, made("xlsx")).json()["upload"]
+        with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            assert ws.receive_json()["ok"]

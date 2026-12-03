@@ -23,6 +23,7 @@ from claudia_document_file import MAX_DESCRIPTION, MAX_TAGS, clean_details, read
 from claudia_opc_io import EmbeddedFont, check_package
 
 from .i18n import DEFAULT_LOCALE
+from .memory_cap import package_limits
 from .office_formats import FORMATS
 from .thing_names import name_unnamed_things
 
@@ -156,7 +157,7 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
         return Imported(exported.state, [], exported.history, exported.chat, kept_fonts=tuple(exported.fonts.values()))
     if fmt not in FORMATS:
         raise UnknownFormat(f"{fmt} cannot be imported")
-    check_package(data)
+    check_package(data, package_limits())
     reading = FORMATS[fmt].read(data)
     name_unnamed_things(reading.model, locale)
     losses = [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in reading.losses]

@@ -56,6 +56,7 @@ from .document_fonts import DocumentFonts
 from .heavy_dispatch import HeavyDispatcher
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
+from .memory_cap import DEFAULT_IMPORT_MEMORY
 from .office_export import Exports
 from .protocol import (
     DEFAULT_LOCALE,
@@ -927,7 +928,8 @@ class Hub:
     is otherwise served from (D134); it starts no process until something is first submitted to it. ``max_waiting``
     bounds that pool's own queue (``WorkerPool``, D37): every document this server holds shares the one pool, so past
     that many submissions in flight the pool refuses the next one at once (``PoolBusy``) rather than queuing behind
-    it, the same way ``Ai.max_waiting`` bounds its own queue of questions."""
+    it, the same way ``Ai.max_waiting`` bounds its own queue of questions. ``import_memory``
+    is how many bytes reading one file may take in a worker (D2017)."""
 
     def __init__(
         self,
@@ -948,6 +950,7 @@ class Hub:
         renderings: RenderDesk | None = None,
         max_waiting: int | None = DEFAULT_MAX_WAITING,
         font_catalogue: Callable[[], Any] = lambda: None,
+        import_memory: int = DEFAULT_IMPORT_MEMORY,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
         # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
@@ -959,6 +962,7 @@ class Hub:
         self.methods = methods
         self.limits = limits or Limits()
         self.allow_create = allow_create
+        self.import_memory = import_memory
         self.workers = WorkerPool(max_workers=max_workers, max_waiting=max_waiting)
         self.journal_threads = journal_threads()  # write the journals of every document here (PERF-02, D2011)
         self._known: set[str] = (

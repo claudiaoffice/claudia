@@ -94,6 +94,7 @@ from .hyphenation import HyphenationService, hyphenation_router
 from .i18n import localized, message_of, msg, translate
 from .idle import IdleMiddleware, IdleWatch
 from .login_throttle import LoginThrottle
+from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
 from .owner_proof import owner_router
 from .protocol import DEFAULT_LOCALE, RequestError, normalize_locale, parse_request
@@ -444,8 +445,18 @@ class Gateway:
             raise HubError("bad_request", msg("{id} is here already: give the new document another name", id=doc_id))
         try:
             imported = await module.hub.workers.submit(
-                import_state, upload.fmt, upload.data, locale, state_schema=module.hub.state_schema
+                within_memory,
+                module.hub.import_memory,
+                import_state,
+                upload.fmt,
+                upload.data,
+                locale,
+                state_schema=module.hub.state_schema,
             )
+        except TooMuchMemory as exc:
+            log.info("cannot import %s: %s", upload.name, exc)
+            message = msg("{name} needs more memory to read than one file may take on this server", name=upload.name)
+            raise HubError("bad_request", message) from exc
         except Exception as exc:  # noqa: BLE001 - whatever a reader raises, the file is not one it can read
             log.info("cannot import %s: %s", upload.name, exc)
             raise HubError("bad_request", msg("{name} cannot be read", name=upload.name)) from exc
