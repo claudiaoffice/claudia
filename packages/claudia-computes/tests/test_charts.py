@@ -10,21 +10,14 @@ from claudia_computes import (
     ChartError,
     ChartSource,
     ChartSpec,
-    DeleteRows,
-    InsertRows,
-    NamedRange,
     RangeRef,
     RemoveObject,
     RemoveSheet,
-    Sheet,
-    SheetId,
-    Structure,
     Subplot,
     WorkbookModel,
 )
 from claudia_computes.events import ObjectsChanged
-from claudia_computes.names import key_of
-from claudia_computes.testing import a_chart, chart_definition
+from claudia_computes.testing import chart_definition
 from claudia_core import AssetsChanged, Batch, DefineAsset, Document, ForgetAsset, MemoryStore, UpdateAsset, encode
 
 
@@ -81,21 +74,47 @@ def test_a_chart_definition_rejects_unknown_keys_and_a_wrong_format():
     with pytest.raises(ChartError, match="gridlines"):
         Subplot.from_data(subplot_data(options={"gridlines": "yes"}))
     with pytest.raises(ChartError, match="format"):
-        ChartSpec.from_data({**data, "format": 1})
+        ChartSpec.from_data({**data, "format": 2})
 
 
-def test_a_chart_has_one_subplot_whose_channels_are_inferred():
+def test_a_chart_has_one_subplot():
     data = chart_spec().to_data()
     for wrong in ([], data["subplots"] * 2, "one"):
         with pytest.raises(ChartError, match="subplots"):
             ChartSpec.from_data({**data, "subplots": wrong})
+
+
+@pytest.mark.parametrize(
+    "channels",
+    [
+        {"value": 1},
+        {"value": []},
+        {"value": [1, 1]},
+        {"value": [-1]},
+        {"value": [True]},
+        {"value": [" "]},
+        {"category": [0, 1]},  # takes one
+        {"size": [1]},  # a channel the kind does not have
+        {"value": [1, 2], "split": [0]},  # splitting takes one column of values
+    ],
+    ids=str,
+)
+def test_channels_that_are_not_right_are_refused(channels):
     with pytest.raises(ChartError, match="channels"):
-        Subplot.from_data(subplot_data(channels={"value": 1}))
+        Subplot.from_data(subplot_data(channels=channels))
+
+
+def test_channels_and_axis_titles_round_trip_in_all_their_states():
+    data = subplot_data(channels={"value": ["#3", None], "category": ["#1"]}, axis_titles={"x": None, "y": ""})
+    again = Subplot.from_data(data).to_data()
+    assert again["channels"] == {"category": ["#1"], "value": ["#3", None]}
+    assert again["axis_titles"] == {"x": None, "y": ""}
+    assert Subplot.from_data(subplot_data(axis_titles={})).axis_titles == {"x": None, "y": None}  # automatic
 
 
 def test_a_draft_has_the_figure_the_chart_will_have_and_leaves_no_trace(doc):
     draft = chart_definition(range=chart_spec().subplot.source.to_data()["range"], title="Sales")
-    figure = doc.model.draft_figure(draft)
+    figure = doc.model.draft_drawing(draft).figure
     assert not list(doc.model.charts.values())
     put_chart_spec(doc, title="Sales")
     assert figure == doc.model.chart_figure("c1")
@@ -194,8 +213,8 @@ def test_a_sheet_a_charts_range_still_reads_from_cannot_be_removed(doc):
 def test_removing_a_sheet_removes_its_chart_objects_but_not_their_definitions(doc):
     spec = put_chart_spec(doc)  # the definition's range is on S1, same as the object
     doc.execute(AddSheet("s2", "Sheet2"), author="ana")
-    doc.execute(add(chart_object(sheet="s2", spec_id=spec.id)), author="ana")
-    with pytest.raises(ValueError, match="still has the data of the chart"):
+    doc.execute(add(chart_object(sheet="s2", spec_id=spec.id, name="Chart 1")), author="ana")
+    with pytest.raises(ValueError, match="still has the data of the chart “Chart 1”"):  # its name, UX-120
         doc.execute(RemoveSheet(S1), author="ana")  # the definition's own range is still here
     doc.execute(RemoveSheet("s2"), author="ana")  # only the floating object sat here
     assert doc.model.objects == {}
@@ -258,59 +277,3 @@ def test_equal_states_serialize_equally_with_a_shared_definition_whatever_order(
     other.execute(AddSheet(S1, "Sheet1"), author="x")
     other.execute(Batch((DefineAsset("chart", spec.to_data()), add(chart_object("d1", spec_id=spec.id)))), author="x")
     assert other.model.serialize() == doc.model.serialize()
-
-
-# -- a chart's range is frozen, the same policy an object's anchor already has (an open decision, not a bug) ----
-def test_a_charts_range_does_not_follow_a_structural_edit():
-    """Documented, not (yet) resolved (see ``charts.py``): unlike a formula, inserting or deleting rows above a
-    chart's range leaves the range exactly as it was typed, even though the data it named has since moved."""
-    doc = Document(WorkbookModel(), store=MemoryStore())
-    doc.execute(AddSheet(S1, "Sheet1"), author="ana")
-    spec = put_chart_spec(doc, first=(5, 0), last=(7, 1))
-    doc.execute(Structure(InsertRows(S1, 0, 3)), author="ana")
-    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
-    doc.execute(Structure(DeleteRows(S1, 0, 3)), author="ana")
-    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
-
-
-def test_a_charts_range_may_end_up_pointing_at_rows_that_no_longer_exist():
-    """A consequence of the policy above, called out explicitly rather than silently tolerated: deleting the
-    rows a chart's range named leaves the range as it was, now describing cells that are gone."""
-    doc = Document(WorkbookModel(), store=MemoryStore())
-    doc.execute(AddSheet(S1, "Sheet1"), author="ana")
-    spec = put_chart_spec(doc, first=(0, 0), last=(2, 1))
-    doc.execute(Structure(DeleteRows(S1, 0, 5)), author="ana")
-    assert doc.model.charts[spec.id].subplot.source.range.to_dict() == spec.subplot.source.range.to_dict()
-    assert doc.model.sheet(SheetId(S1)).rows_used == 0  # the sheet itself is now empty where the range still points
-
-
-# -- the cells a chart reads, for the writers of files (D462) --------------------------------------------------
-def test_a_chart_says_which_cells_it_reads_now():
-    model = WorkbookModel()
-    model.add_sheet(Sheet(SheetId(S1), "Data"), None)
-    model.charts.define(chart_spec("c1", first=(0, 0), last=(3, 2), header_row=False))
-    cells = model.chart_cells("c1")
-    assert cells is not None
-    assert (cells[0].sheet, cells[0].first, cells[0].last, cells[1]) == (
-        SheetId(S1),
-        CellRef(0, 0, SheetId(S1)),
-        CellRef(3, 2, SheetId(S1)),
-        False,
-    )
-
-
-def test_a_chart_that_follows_a_name_says_the_cells_the_name_is_today_and_none_when_it_is_gone():
-    model = WorkbookModel()
-    model.add_sheet(Sheet(SheetId(S1), "Data"), None)
-    model.names.put(
-        NamedRange("Sales", None, RangeRef(CellRef(1, 1, SheetId(S1)), CellRef(4, 2, SheetId(S1))), header=True)
-    )
-    model.charts.define(a_chart(source="Sales"))
-    cells = model.chart_cells("c1")
-    assert cells is not None and (cells[0].first, cells[0].last, cells[1]) == (
-        CellRef(1, 1, SheetId(S1)),
-        CellRef(4, 2, SheetId(S1)),
-        True,
-    )
-    model.names.put(None, key_of(None, "Sales"))
-    assert model.chart_cells("c1") is None

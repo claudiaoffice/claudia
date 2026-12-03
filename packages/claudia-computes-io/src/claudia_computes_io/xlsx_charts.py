@@ -36,7 +36,7 @@ from claudia_opc_io import EMU_PER_PIXEL, turning_angle
 
 from ._charts import FileChart as SharedFileChart
 from ._placed import Pin, Placed
-from .chart_plan import Area, ReadChart, number_text, plan_from, plan_of, spec_of
+from .chart_plan import Area, ReadChart, drawn_chart, number_text, plan_from, spec_of
 from .xlsx_layout import PIXELS_PER_CHARACTER, POINTS_PER_PIXEL
 from .xlsx_read import Package, WorksheetPart, parse_xml, related, relationships
 
@@ -153,15 +153,11 @@ def _fill(fill: SeriesFill) -> str:
 
 def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     """The ``chart1.xml`` of ``spec``, or ``None`` when the chart reads nothing (a named source that is gone)."""
-    cells = model.chart_cells(spec.id)
-    if cells is None:
+    chart = drawn_chart(model, spec)
+    if chart is None:
         return None
-    area, header_row = cells
-    assert area.sheet is not None  # (a chart's range always names its sheet)
-    sheet = model.sheets[area.sheet].name
-    plan = plan_of(area.first, area.last, series_in=spec.subplot.source.series_in, header_row=header_row)
-    figure = model.chart_figure(spec.id)
-    x_title, y_title = spec.subplot.axis_titles["x"], spec.subplot.axis_titles["y"]
+    sheet, plan, figure = model.sheets[chart.sheet].name, chart.plan, chart.figure
+    x_title, y_title = chart.titles["x"], chart.titles["y"]
     series = ""
     for number, (one, drawn) in enumerate(zip(plan.series, figure["data"], strict=False)):
         name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn['name']])}</c:tx>"

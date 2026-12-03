@@ -3,11 +3,12 @@ the cells of a chart's source, turned once when the series are in rows."""
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
-from .chart_kinds.columns import Column, Columns, ColumnType, text_of
+from .chart_kinds.columns import Column, Columns, ColumnType, Pointer, text_of
 from .values import ErrorValue, Value
 
 if TYPE_CHECKING:
@@ -25,6 +26,12 @@ class Window:
     col1: int
     header_row: bool
     rows: bool = False
+    #: What a channel points to a column by: ``ids`` are those of a table's columns, ``name`` is that of a result.
+    by: Literal["id", "name", "position"] = "position"
+    ids: Sequence[str] = ()
+    name: str = ""
+    #: The last column is the total one of a pivot table.
+    total_column: bool = False
     #: What a number in a cell (row, column, number) shows if its format is a date, else ``None``; ``None`` when no cell
     #: of the source has a date format.
     date_at: Callable[[int, int, float], str | None] | None = None
@@ -51,13 +58,29 @@ def read(window: Window) -> Columns:
     def value_at(line: int, index: int) -> Value:
         return _value(window.sheet, (line, index) if window.rows else (index, line))
 
+    headers = [None if header_line is None else text_of(value_at(line, header_line)) or None for line in lines]
+    pointers = _pointers(window, headers)
     columns = []
     for place, line in enumerate(lines):
-        header = None if header_line is None else text_of(value_at(line, header_line)) or None
         values = tuple(value_at(line, index) for index in range(first, last + 1))
         shown = _dates(window, line, first, values)
-        columns.append(Column(place, line, header, "date" if shown else _type(values), values, shown))
-    return Columns(tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads)
+        kind = "date" if shown else _type(values)
+        total = window.total_column and place == len(lines) - 1
+        columns.append(Column(pointers[place], line, headers[place], kind, values, shown, total))
+    return Columns(
+        tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads, window.by, window.name
+    )
+
+
+def _pointers(window: Window, headers: Sequence[str | None]) -> Sequence[Pointer | None]:
+    """What a channel points to each column by; two columns of a result that share a name, without regard to case,
+    cannot be told apart, so nothing points to them."""
+    if window.by == "id":
+        return window.ids
+    if window.by == "position":
+        return range(len(headers))
+    counted = Counter((header or "").casefold() for header in headers)
+    return [header if header and counted[header.casefold()] == 1 else None for header in headers]
 
 
 def _dates(window: Window, line: int, first: int, values: Sequence[Value]) -> tuple[str | None, ...] | None:

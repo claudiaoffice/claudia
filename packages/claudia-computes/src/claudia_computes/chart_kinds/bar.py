@@ -47,7 +47,7 @@ BAR = ChartKind(
         ChannelDef("value", N_("Value"), many=True, accepts=frozenset({"number"})),
     ),
     options=(OptionDef("gridlines", N_("Gridlines"), default=True),),
-    axes=(AxisDef("x", N_("X axis")), AxisDef("y", N_("Y axis"))),
+    axes=(AxisDef("x", N_("X axis"), "category"), AxisDef("y", N_("Y axis"), "value")),
     colours="categorical",
     files={"xlsx": "native", "ods": "native"},
     print_as="svg",

@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
+from claudia_computes.chart_kinds import CATALOGUE, SPLIT
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 
 
@@ -58,6 +59,46 @@ def plan_of(first: CellRef, last: CellRef, *, series_in: str, header_row: bool) 
 
 
 Area = tuple[tuple[int, int], tuple[int, int]]
+
+
+class DrawnChart(NamedTuple):
+    """A chart as a file is given it: its figure, the sheet and the cells it names, the words of its axis titles, and
+    the range the cells are when they are together (``None``: each series names its own cells)."""
+
+    figure: dict
+    sheet: SheetId
+    plan: Plan
+    titles: dict[str, str]
+    whole: Area | None
+
+
+def drawn_chart(model: WorkbookModel, spec: ChartSpec) -> DrawnChart | None:
+    """A chart of the model as a file can hold it, or ``None`` when it reads nothing or a file has no such chart
+    (:func:`chart_losses`): one that is split, or whose channels were chosen so that its cells do not lie together
+    (D1877). The automatic channels may leave a column out between others."""
+    drawing = model.chart_drawing(spec.id)
+    columns, bound, subplot = drawing.columns, drawing.bound, spec.subplot
+    if columns is None or bound.blocked or SPLIT in subplot.channels:
+        return None
+    leading = [bound.channels[channel.id] for channel in CATALOGUE[subplot.kind].channels if channel.leads]
+    categories = next((columns.cells_of(column) for found in leading for column in found), None)
+    series = [(columns.cells_of(one.column), _cell(columns.header_of(one.column))) for one in bound.series]
+    together = plan_from(columns.sheet, categories, series, columns.rows)
+    if together is None and subplot.channels:
+        return None
+    named = tuple(Series(values, None if label is None else label[0]) for values, label in series)
+    has_row, has_col = (categories is not None, columns.header_line is not None)
+    if not columns.rows:
+        has_row, has_col = has_col, has_row
+    whole = None
+    if together is not None:
+        whole = ((together[0].row, together[0].col), (together[1].row, together[1].col))
+    titles = {axis: bound.axis_titles[axis] if typed is None else typed for axis, typed in subplot.axis_titles.items()}
+    return DrawnChart(drawing.figure, columns.sheet, Plan(categories, named, has_row, has_col), titles, whole)
+
+
+def _cell(cell: tuple[int, int] | None) -> Area | None:
+    return None if cell is None else (cell, cell)
 
 
 def plan_from(
@@ -132,17 +173,24 @@ def with_id(spec: ChartSpec, spec_id: str) -> ChartSpec:
 
 def chart_losses(model: WorkbookModel) -> list[str]:
     """What a file cannot keep of the charts of ``model``, one detail for each: ``source`` (a chart that follows a name
-    has the cells the name is now), ``rotation`` (a chart in a file stands upright) and ``empty`` (a chart that reads
-    nothing is not written)."""
+    has the cells the name is now), ``rotation`` (a chart in a file stands upright), ``titles`` (axis titles no longer
+    follow the headers), ``empty`` (a chart that reads nothing is not written) and ``cells`` (nor is one that is split
+    or whose cells do not lie together)."""
     lost: list[str] = []
     shown = [obj.body.chart for obj in model.objects.values() if obj.body.chart is not None]
     lost.extend("rotation" for obj in model.objects.values() if obj.body.chart is not None and obj.body.rotation)
     for spec_id in shown:
         spec = model.charts.get(spec_id)
-        if not isinstance(spec, ChartSpec) or model.chart_cells(spec_id) is None:
+        if not isinstance(spec, ChartSpec) or model.chart_drawing(spec_id).bound.categories == ():
             lost.append("empty")
             continue
-        lost.extend(["source"] if spec.subplot.source.name else [])
+        drawn = drawn_chart(model, spec)
+        if drawn is None:
+            lost.append("cells")
+            continue
+        lost.extend(["source"] if spec.subplot.source.named else [])
+        automatic = [axis for axis, typed in spec.subplot.axis_titles.items() if typed is None and drawn.titles[axis]]
+        lost.extend(["titles"] if automatic else [])
     return lost
 
 

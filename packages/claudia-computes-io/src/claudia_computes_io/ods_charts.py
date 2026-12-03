@@ -37,7 +37,7 @@ from claudia_computes.refs import column_name
 from claudia_odf_io import CM_PER_PIXEL, NS, local_name, qname, transform_of, xml_safe
 
 from ._placed import Placed
-from .chart_plan import Area, ReadChart, number_text, plan_from, plan_of, spec_of
+from .chart_plan import Area, ReadChart, drawn_chart, number_text, plan_from, spec_of
 from .ods_layout import pixels_of, text_of
 from .ods_names import range_of
 
@@ -172,17 +172,13 @@ def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
 
 def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:
     """The ``content.xml`` of the embedded chart for ``spec`` drawn at ``width`` by ``height`` pixels, or ``None`` when
-    the chart reads nothing (a named source that is gone)."""
-    cells = model.chart_cells(spec.id)
-    if cells is None:
+    a file has no such chart."""
+    chart = drawn_chart(model, spec)
+    if chart is None:
         return None
-    area, header_row = cells
-    assert area.sheet is not None  # (a chart's range always names its sheet)
-    sheet = model.sheets[area.sheet].name
-    plan = plan_of(area.first, area.last, series_in=spec.subplot.source.series_in, header_row=header_row)
-    figure = model.chart_figure(spec.id)
-    x_title, y_title = spec.subplot.axis_titles["x"], spec.subplot.axis_titles["y"]
-    whole = ((area.first.row, area.first.col), (area.last.row, area.last.col))
+    sheet, plan, figure = model.sheets[chart.sheet].name, chart.plan, chart.figure
+    x_title, y_title = chart.titles["x"], chart.titles["y"]
+    whole = "" if chart.whole is None else f' table:cell-range-address="{address(sheet, chart.whole)}"'
     styles = [
         _style(
             "ch1",
@@ -241,7 +237,7 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
         f'<chart:chart svg:width="{text_of(width)}" svg:height="{text_of(height)}" xlink:href=".." xlink:type="simple" '
         'chart:class="chart:bar" chart:style-name="ch1">'
         f"{_title(spec.title) if spec.title else ''}{legend}"
-        f'<chart:plot-area chart:style-name="ch3" table:cell-range-address="{address(sheet, whole)}" '
+        f'<chart:plot-area chart:style-name="ch3"{whole} '
         f'chart:data-source-has-labels="{labels}"{rows}>{x_axis}{y_axis}{series_xml}'
         '<chart:wall chart:style-name="ch7"/></chart:plot-area>'
         f"{_local_table(figure)}</chart:chart></office:chart></office:body></office:document-content>"

@@ -273,7 +273,7 @@ def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     back = ods_to_workbook(workbook_to_ods(model))
     spec, _ = the_chart(back)
-    assert (spec.subplot.source.range, spec.subplot.source.name) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.named) == (a_range(), "")
     assert kinds(ods_export_losses(model)) == {"chart:source": 1}
 
 

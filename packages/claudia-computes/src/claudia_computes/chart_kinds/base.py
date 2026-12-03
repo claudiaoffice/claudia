@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from .binder import Bound
+from .binder import SPLIT, SPLIT_NAME, Bound
 from .columns import Columns, ColumnType
 
 #: What a file makes of a kind: a chart of that format, or a picture of it.
@@ -28,6 +28,10 @@ class ChannelDef:
     missing: Literal["zero", "gap"] = "zero"
 
 
+#: The channel every kind has beside its own (D1871): it is not filled unless somebody chooses a column for it.
+SPLIT_CHANNEL = ChannelDef(SPLIT, SPLIT_NAME, required=False, accepts=frozenset(("category", "date", "number")))
+
+
 @dataclass(frozen=True)
 class OptionDef:
     """Something a person can set for a kind. Yes or no is the only type so far; another type comes with the kind that
@@ -40,10 +44,11 @@ class OptionDef:
 
 @dataclass(frozen=True)
 class AxisDef:
-    """An axis that can have a title."""
+    """An axis that can have a title; ``channel`` is the one its automatic title is read off."""
 
     id: str
     name: str
+    channel: str
 
 
 @dataclass(frozen=True)
@@ -88,7 +93,8 @@ class ChartKind:
             "purpose": translated(self.purpose),
             "name": translated(self.name),
             "channels": [
-                {"id": c.id, "name": translated(c.name), "required": c.required, "many": c.many} for c in self.channels
+                {"id": c.id, "name": translated(c.name), "required": c.required, "many": c.many}
+                for c in (*self.channels, SPLIT_CHANNEL)
             ],
             "options": [{"id": o.id, "name": translated(o.name), "default": o.default} for o in self.options],
             "axes": [{"id": a.id, "name": translated(a.name)} for a in self.axes],

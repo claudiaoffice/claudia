@@ -10,7 +10,7 @@ from claudia_core import Refusal
 from .charts import ChartSource, ChartSpec
 from .limits import SHOWN_COLS, SHOWN_ROWS
 from .model import DEFAULT_COL_WIDTH, DEFAULT_ROW_HEIGHT, CellAnchor, Sheet, WorkbookModel
-from .names import Rect, key_of
+from .names import Rect
 from .refs import SheetId
 
 
@@ -32,12 +32,12 @@ def beside_its_cells(model: WorkbookModel, object_id: str, w: int, h: int) -> Ce
 
 
 def _cells_of(model: WorkbookModel, source: ChartSource) -> Rect | None:
-    """The cells a chart reads; the cell of its query for a result that has none at the moment; ``None`` when the name
-    is gone."""
+    """The cells a chart reads; the cell of its query for a result that has none at the moment; ``None`` when the cells
+    or the name are gone."""
     if source.range is not None:
         first, last = source.range.first, source.range.last
         return cast(SheetId, source.range.sheet), first.row, first.col, last.row, last.col
-    named = model.names.get(key_of(source.scope, source.name))
+    named = model.name_with_id(source.named)
     if named is None:
         return None
     region = model.region_of(named)

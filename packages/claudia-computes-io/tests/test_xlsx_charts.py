@@ -146,7 +146,6 @@ def test_the_charts_of_a_workbook_get_one_part_each_and_one_drawing_for_a_sheet(
         {"range": a_range((1, 0), (3, 2)), "header_row": False, "legend": False, "gridlines": False},
         {"range": a_range((0, 1), (3, 1))},
         {"range": a_range((0, 0), (3, 2)), "title": "A & B <c>"},
-        {"range": a_range((0, 0), (3, 0))},
     ],
 )
 def test_a_chart_comes_back_as_it_went(spec):
@@ -263,7 +262,7 @@ def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1")
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     spec, _ = the_chart(xlsx_to_workbook(workbook_to_xlsx(model)))
-    assert (spec.subplot.source.range, spec.subplot.source.name) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.named) == (a_range(), "")
     assert kinds(xlsx_export_losses(model)) == {"chart:source": 1}
 
 

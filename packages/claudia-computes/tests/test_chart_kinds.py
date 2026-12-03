@@ -75,8 +75,8 @@ def test_the_preview_is_the_figure_of_the_chart_whatever_the_cells_hold(doc, kin
     fill(doc, CELLS)
     range_ = chart_spec(last=last).subplot.source.range
     draft = chart_definition(kind.id, range=range_.to_dict(), series_in=series_in, title="T")
-    preview = doc.model.draft_figure(draft)
-    doc.execute(DefineAsset("chart", {**draft, "id": "c1", "format": 2}), author="ana")
+    preview = doc.model.draft_drawing(draft).figure
+    doc.execute(DefineAsset("chart", {**draft, "id": "c1", "format": 3}), author="ana")
     assert preview == doc.model.chart_figure("c1")
     assert json.loads(json.dumps(preview, allow_nan=False)) == preview
 

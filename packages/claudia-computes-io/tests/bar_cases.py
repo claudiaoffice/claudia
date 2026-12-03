@@ -22,6 +22,7 @@ from claudia_computes import (
     WorkbookModel,
     content_of,
 )
+from claudia_computes.names import id_of
 from claudia_core import StyleDef
 
 S1 = SheetId("s1")
@@ -72,7 +73,7 @@ DEALS_AND_DAYS = {"a_column_of_texts", "dates_as_categories", "dates_as_values",
 def a_spec(case: str) -> ChartSpec:
     cells, said = CASES[case]
     f = {**DEFAULTS, **said}
-    where = {"name": f["source"] or "Sales"} if cells is None else {"range": _range(*cells)}
+    where = {"named": id_of(None, f["source"] or "Sales")} if cells is None else {"range": _range(*cells)}
     source = ChartSource(**where, series_in=f["series_in"], header_row=f["header_row"])
     options, titles = {"gridlines": f["gridlines"]}, {"x": f["x_title"], "y": f["y_title"]}
     return ChartSpec("c1", (Subplot(source, "bar", options, titles),), f["title"], f["legend"])
@@ -84,12 +85,12 @@ def said_by(spec: ChartSpec) -> dict:
     area = one.source.range
     return {
         "cells": None if area is None else [area.first.row, area.first.col, area.last.row, area.last.col],
-        "source": one.source.name,
+        "source": next((name for name in ("Sales", "ByManager") if one.source.named == id_of(None, name)), ""),
         "series_in": one.source.series_in,
         "header_row": one.source.header_row,
         "title": spec.title,
-        "x_title": one.axis_titles["x"],
-        "y_title": one.axis_titles["y"],
+        "x_title": one.axis_titles["x"] or "",
+        "y_title": one.axis_titles["y"] or "",
         "legend": spec.legend,
         "gridlines": one.options["gridlines"],
     }

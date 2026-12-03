@@ -23,6 +23,7 @@ from claudia_computes import (
 )
 from claudia_computes.chart_steps import NewChart
 from claudia_computes.limits import SHOWN_COLS, SHOWN_ROWS
+from claudia_computes.names import id_of
 from claudia_core import AddObject, MoveObject, ObjectBody, Refusal, SlideAnchor, UndoConflict, paragraph_for
 
 S2 = "s2"
@@ -36,7 +37,7 @@ def cells(first_row: int, first_col: int, last_row: int, last_col: int, sheet: s
 
 
 SALES = {"range": cells(0, 0, 3, 1)}  # A1:B4
-REGIONS = {"name": "Regions", "scope": None}
+REGIONS = {"named": id_of(None, "Regions")}
 
 
 def chart(title: str = "Sales", n: int = 1, **where) -> NewChart:
@@ -161,7 +162,7 @@ def test_a_name_is_the_cells_it_has_now(regions):
 def test_the_cell_of_a_query_stands_for_a_result_it_does_not_have(doc):
     doc.execute(AddSheet(S2, "Costs"), author="ana")
     doc.execute(DefineName(NamedRange("Top", None, anchor=(SheetId(S2), 2, 1))), author="ana")
-    as_slide(doc, chart(name="Top", scope=None))
+    as_slide(doc, chart(named=id_of(None, "Top")))
     to_sheet(doc)
     assert at(doc) == (S2, 2, 3)  # D3
 

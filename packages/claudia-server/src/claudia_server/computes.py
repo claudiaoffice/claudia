@@ -689,7 +689,7 @@ def _preview_figure(ctx, *, draft):
     if "id" in draft or "format" in draft:
         raise RequestError("bad_request", msg("preview_figure: id and format are assigned by the server"))
     try:
-        figure = _workbook(ctx).draft_figure(draft)
+        figure = _workbook(ctx).draft_drawing(draft).figure
     except (ValueError, KeyError, TypeError) as exc:
         raise RequestError("command_error", message_of(exc)) from None
     return {"revision": current_revision(ctx), "figure": figure}

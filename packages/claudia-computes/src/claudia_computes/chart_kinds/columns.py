@@ -70,6 +70,8 @@ class Columns:
     leads: bool
     #: What a pointer is.
     by: Literal["id", "name", "position"] = "position"
+    #: The name of the source, when it is a result.
+    name: str = ""
 
     def __len__(self) -> int:
         return self.last - self.first + 1

@@ -1,4 +1,4 @@
-"""Chart definitions: what a chart draws, in computes' own terms (E6.6, format 2: E6.33, D1861).
+"""Chart definitions: what a chart draws, in computes' own terms (E6.6, format 3: E6.33, D1861, D1875).
 
 A :class:`ChartSpec` is computes' :class:`~claudia_core.ChartDefinition` — the data a chart is drawn from, kept
 apart from where it is shown. A chart is an object on a sheet or a slide (``ObjectBody.chart``) with a ``ChartSpec``
@@ -7,39 +7,45 @@ through :meth:`~claudia_computes.WorkbookModel.chart_from_data`, the one door th
 
 A chart has a title, a legend and a list of **subplots**, exactly one for now. A subplot has a :class:`ChartSource`
 (which cells, and how they are read), a chart kind of the catalogue (:mod:`~claudia_computes.chart_kinds`), channels,
-options of that kind and axis titles. Channels are always empty so far: what plays which role is inferred from the kind
-and the shape of the source (D1862).
+options of that kind and axis titles. A channel points to columns of the source (D1873): by its stable id for a table,
+by its name for a ``SQL()`` result, else by its position. A channel that is not there is automatic, one that points to
+``None`` had a column that was deleted.
 
-A source may instead read a **named result or table** (E6.5): ``name`` names it, ``scope`` says which sheet's
-own name is meant (``None`` for a workbook-wide one), and the chart follows the name live — a ``SQL()`` result that
-grows or moves is still the chart's data, which a frozen range could never be. A source has exactly one of ``range``
-and ``name``.
+A source may instead read a **named result or table** (E6.5), by the id of the name, so that the chart follows it live
+and through a new name. A source whose cells were all deleted is neither: it is gone. An axis title is words, ``""`` for
+none, or ``None`` for the automatic one, the header of what is along the axis (D1875).
 
-A chart's range is frozen at the cells it was given, the same policy ``model.py`` already states for a floating
-object's anchor: nothing here makes it follow a row or column insert or delete. Ranges that do are #606 (D1862).
+A chart's range follows inserted and deleted rows and columns like a formula, and so do the positions of its channels
+(:func:`moved`, D1874).
 
-:func:`figure_of` turns a definition plus already-read data into the chart's Plotly figure — pure, so it needs no model.
+:func:`drawing_of` turns a definition plus already-read columns into the chart's Plotly figure and what there is to say
+of it — pure, so it needs no model.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+import textwrap
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from html import escape
 
 from claudia_core import N_, Refusal
 
-from .chart_kinds import CATALOGUE, Bound, Columns, bind
+from .chart_kinds import CATALOGUE, SPLIT, SPLIT_CHANNEL, Bound, ChannelDef, Columns, Pointer, Problem, bind
 from .limits import MAX_COLS, MAX_ROWS
-from .refs import RangeRef, SheetId
+from .numformats import ENGLISH, Symbols
+from .refs import CellRef, RangeRef, StructuralEdit
 
 #: The version of this definition's own data format (mirrors ``shapes.FORMAT``).
-FORMAT = 2
+FORMAT = 3
 #: The chart kinds this version understands: those of the catalogue.
 CHART_KINDS = tuple(CATALOGUE)
 #: How the chart reads its range: each column is a series, or each row is.
 SERIES_IN = ("columns", "rows")
 MAX_TITLE_CHARS = 120
+#: A column of a ``SQL()`` result may have a long name; nobody needs a longer one to point at.
+MAX_POINTER_CHARS = 1_000
 #: How many subplots a chart has, until subplots are built (D1861).
 MAX_SUBPLOTS = 1
 
@@ -97,18 +103,35 @@ def _check_range(value: object) -> RangeRef:
     return range_
 
 
-def _check_source(value: object) -> str:
+def _check_named(value: object) -> str:
     if not isinstance(value, str) or not value.strip() or not value.isprintable():
-        raise ChartError("source: must be the name of a named range or table")
+        raise ChartError("source: must be the id of a named range, table or result")
     return value
 
 
-def _check_source_scope(value: object) -> SheetId | None:
-    if value is None:
-        return None
-    if not isinstance(value, str) or not value:
-        raise ChartError("source_scope: a sheet id, or null for a name of the whole workbook")
-    return SheetId(value)
+def _check_pointer(value: object, name: str) -> Pointer | None:
+    if value is None or (type(value) is int and 0 <= value < max(MAX_ROWS, MAX_COLS)):
+        return value
+    if isinstance(value, str) and value.strip() and len(value) <= MAX_POINTER_CHARS:
+        return value
+    raise ChartError(f"{name}: each is the id, the name or the position of a column")
+
+
+def _check_channel(value: object, channel: ChannelDef) -> tuple[Pointer | None, ...]:
+    name = f"channels.{channel.id}"
+    if not isinstance(value, (list, tuple)) or not value:
+        raise ChartError(f"{name}: must be a list of columns")
+    if len(value) > 1 and not channel.many:
+        raise ChartError(f"{name}: takes one column")
+    pointers = tuple(_check_pointer(one, name) for one in value)
+    known = [one for one in pointers if one is not None]
+    if len(set(known)) < len(known):
+        raise ChartError(f"{name}: names a column twice")
+    return pointers
+
+
+def _check_axis_title(value: object, name: str) -> str | None:
+    return None if value is None else _check_title(value, name)
 
 
 def _keys(data: object, what: str, allowed: set[str], required: tuple[str, ...] = ()) -> dict:
@@ -129,11 +152,9 @@ class ChartSource:
     """Where a subplot's cells come from and how they are read."""
 
     range: RangeRef | None = None
-    #: The name of a named range or table (or a ``SQL()`` result) to read instead of ``range``; empty when the
-    #: source is a range. A named source always has a header row — a name is a table, and a table has headers.
-    name: str = ""
-    #: The sheet a sheet-scoped ``name`` belongs to; ``None`` for a name of the whole workbook.
-    scope: SheetId | None = None
+    #: The id of a named range or table (or a ``SQL()`` result) to read instead of ``range``; empty when the source is
+    #: a range. It has a header row when the name says so.
+    named: str = ""
     series_in: str = "columns"
     #: Whether the range's first row is a header — the series' names when ``series_in`` is "columns", the
     #: category labels when it is "rows" — rather than a row of data like every other (D208). A range with no room for
@@ -141,26 +162,32 @@ class ChartSource:
     header_row: bool = True
 
     def __post_init__(self) -> None:
-        if (self.range is None) == (not self.name):
+        if self.range is not None and self.named:
             raise ChartError("a chart reads either a range or a named source, one of the two")
-        if self.scope is not None and not self.name:
-            raise ChartError("scope: only a named source has a scope")
+
+    @property
+    def gone(self) -> bool:
+        """Whether the cells it read were all deleted."""
+        return self.range is None and not self.named
 
     def to_data(self) -> dict:
         """The plain-data form."""
-        where: dict = (
-            {"name": self.name, "scope": self.scope} if self.range is None else {"range": self.range.to_dict()}
-        )
+        where: dict = {"named": self.named} if self.named else {"gone": True}
+        if self.range is not None:
+            where = {"range": self.range.to_dict()}
         return {**where, "series_in": self.series_in, "header_row": self.header_row}
 
     @classmethod
     def from_data(cls, data: object) -> ChartSource:
         """Read the plain-data form; raises :class:`ChartError` naming the first thing that is wrong."""
-        given = _keys(data, "a source", {"range", "name", "scope", "series_in", "header_row"})
+        given = _keys(data, "a source", {"range", "named", "gone", "series_in", "header_row"})
+        if sum(given.get(key) is not None for key in ("range", "named", "gone")) != 1:
+            raise ChartError("a chart reads either a range or a named source, one of the two")
+        if given.get("gone", True) is not True:
+            raise ChartError("gone: says that the cells were deleted, or is not there")
         return cls(
             range=_check_range(given["range"]) if given.get("range") is not None else None,
-            name=_check_source(given["name"]) if given.get("name") is not None else "",
-            scope=_check_source_scope(given.get("scope")),
+            named=_check_named(given["named"]) if given.get("named") is not None else "",
             series_in=_check_series_in(given.get("series_in", "columns")),
             header_row=_check_bool(given.get("header_row", True), "header_row"),
         )
@@ -173,8 +200,9 @@ class Subplot:
 
     source: ChartSource
     kind: str = "bar"
-    options: dict[str, bool] = field(default_factory=dict)
-    axis_titles: dict[str, str] = field(default_factory=dict)
+    options: Mapping[str, bool] = field(default_factory=dict)
+    axis_titles: Mapping[str, str | None] = field(default_factory=dict)
+    channels: Mapping[str, tuple[Pointer | None, ...]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         kind = CATALOGUE[_check_kind(self.kind)]
@@ -182,15 +210,21 @@ class Subplot:
         titles = _keys(self.axis_titles, f"the axis titles of {self.kind!r}", {axis.id for axis in kind.axes})
         options = {key: _check_bool(value, key) for key, value in {**kind.defaults(), **given}.items()}
         object.__setattr__(self, "options", options)
-        axes = {axis.id: _check_title(titles.get(axis.id, ""), f"axis_titles.{axis.id}") for axis in kind.axes}
+        axes = {axis.id: _check_axis_title(titles.get(axis.id), f"axis_titles.{axis.id}") for axis in kind.axes}
         object.__setattr__(self, "axis_titles", axes)
+        known = {channel.id: channel for channel in (*kind.channels, SPLIT_CHANNEL)}
+        chosen = _keys(self.channels, f"the channels of {self.kind!r}", set(known))
+        channels = {key: _check_channel(chosen[key], known[key]) for key in known if key in chosen}
+        if SPLIT in channels and any(len(pointers) > 1 for pointers in channels.values()):
+            raise ChartError("channels: a chart that is split has one column of values")
+        object.__setattr__(self, "channels", channels)
 
     def to_data(self) -> dict:
         """The plain-data form."""
         return {
             "source": self.source.to_data(),
             "kind": self.kind,
-            "channels": {},
+            "channels": {key: list(pointers) for key, pointers in self.channels.items()},
             "options": dict(self.options),
             "axis_titles": dict(self.axis_titles),
         }
@@ -199,13 +233,12 @@ class Subplot:
     def from_data(cls, data: object) -> Subplot:
         """Read the plain-data form; raises :class:`ChartError` naming the first thing that is wrong."""
         given = _keys(data, "a subplot", {"source", "kind", "channels", "options", "axis_titles"}, ("source", "kind"))
-        if given.get("channels", {}) != {}:
-            raise ChartError("channels: this version infers the channels from the kind and the source")
         return cls(
             ChartSource.from_data(given["source"]),
             _check_kind(given["kind"]),
             given.get("options", {}),
             given.get("axis_titles", {}),
+            given.get("channels", {}),
         )
 
 
@@ -268,17 +301,123 @@ def in_bounds(range_: RangeRef) -> bool:
     return range_.last.row < MAX_ROWS and range_.last.col < MAX_COLS
 
 
-def figure_of(spec: ChartSpec, read: Sequence[Columns | None]) -> dict:
+# ------------------------------------------------------------------------------------ following edits (D1874)
+def moved(spec: ChartSpec, edit: StructuralEdit) -> ChartSpec:
+    """The definition after a structural edit: a range moves, grows and shrinks like the reference of a formula, and the
+    positions of its channels with it. A source that reads a name is moved by :func:`moved_in`."""
+    return replace(spec, subplots=tuple(_moved_subplot(one, edit) for one in spec.subplots))
+
+
+def moved_in(spec: ChartSpec, named: str, edit: StructuralEdit, before: RangeRef, after: RangeRef | None) -> ChartSpec:
+    """The definition after a structural edit moved the cells of the name ``named`` from ``before`` to ``after``: the
+    positions of its channels, for a chart that reads that name."""
+
+    def follow(one: Subplot) -> Subplot:
+        if one.source.named != named or after is None:
+            return one
+        return replace(one, channels=_moved_channels(one, edit, before, after))
+
+    return replace(spec, subplots=tuple(follow(one) for one in spec.subplots))
+
+
+def points_by_position(spec: ChartSpec) -> bool:
+    """Whether a channel of a chart that reads a name points to a position."""
+    return any(
+        one.source.named and any(isinstance(p, int) for pointers in one.channels.values() for p in pointers)
+        for one in spec.subplots
+    )
+
+
+def _moved_subplot(one: Subplot, edit: StructuralEdit) -> Subplot:
+    before = one.source.range
+    if before is None or before.sheet != edit.sheet:
+        return one
+    after = _inside(before.adjusted(edit, edit.sheet))
+    if after is None:
+        return replace(one, source=replace(one.source, range=None), channels={})
+    return replace(one, source=replace(one.source, range=after), channels=_moved_channels(one, edit, before, after))
+
+
+def _inside(range_: RangeRef | None) -> RangeRef | None:
+    """What of a range is still on a sheet."""
+    if range_ is None or range_.first.row >= MAX_ROWS or range_.first.col >= MAX_COLS:
+        return None
+    last = CellRef(min(range_.last.row, MAX_ROWS - 1), min(range_.last.col, MAX_COLS - 1), range_.last.sheet)
+    return range_ if in_bounds(range_) else RangeRef(range_.first, last)
+
+
+def _moved_channels(
+    one: Subplot, edit: StructuralEdit, before: RangeRef, after: RangeRef
+) -> Mapping[str, tuple[Pointer | None, ...]]:
+    along = "row" if one.source.series_in == "rows" else "col"
+    if edit.axis != along:
+        return one.channels
+    first, start = getattr(before.first, along), getattr(after.first, along)
+    end = getattr(after.last, along)
+
+    def follow(pointer: Pointer | None) -> Pointer | None:
+        if not isinstance(pointer, int):
+            return pointer
+        line = edit.map_index(first + pointer)
+        return None if line is None or line > end else line - start
+
+    return {key: tuple(follow(pointer) for pointer in pointers) for key, pointers in one.channels.items()}
+
+
+# ---------------------------------------------------------------------------------------------------- drawing
+@dataclass(frozen=True)
+class Reader:
+    """Who a chart is drawn for: how she writes dates, and what translates the words a chart says (those in no cell)."""
+
+    symbols: Symbols = ENGLISH
+    translate: Callable[[str], str] = str
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """A chart drawn: its Plotly figure, the columns of its source and how they were bound (``None``: there is no
+    source to read), and what there is to say of it."""
+
+    figure: dict
+    columns: Columns | None
+    bound: Bound
+    problems: tuple[Problem, ...]
+
+
+def drawing_of(spec: ChartSpec, read: Sequence[Columns | Problem], reader: Reader) -> Drawing:
     """A chart's Plotly figure — ``{"data": [...], "layout": {...}}`` — from its definition plus the columns of each of
-    its subplots (``None``: nothing, its source has no cells). The **server** builds this, not the client, so every
-    shell draws the same chart from the same JSON (`e0-3-web-surface-notes.md`)."""
-    subplot, (columns,) = spec.subplot, read
+    its subplots, or why there are none. The **server** builds this, not the client, so every shell draws the same chart
+    from the same JSON (`e0-3-web-surface-notes.md`)."""
+    subplot, (found,) = spec.subplot, read
     kind = CATALOGUE[subplot.kind]
-    bound = Bound() if columns is None else bind(kind, columns, {})
-    drawn = kind.draw(bound, subplot.options, subplot.axis_titles)
+    if isinstance(found, Problem):
+        return Drawing(_said(spec, [found], reader), None, Bound(), (found,))
+    bound = bind(kind, found, subplot.channels, reader.translate)
+    if bound.blocked:
+        figure = _said(spec, [problem for problem in bound.problems if problem.blocks], reader)
+    else:
+        titles = {
+            axis: bound.axis_titles[axis] if typed is None else typed for axis, typed in subplot.axis_titles.items()
+        }
+        drawn = kind.draw(bound, subplot.options, titles)
+        layout = {"title": {"text": spec.title}, "showlegend": spec.legend and drawn.legend, **drawn.layout}
+        figure = {"data": drawn.data, "layout": layout}
+    return Drawing(figure, found, bound, bound.problems)
+
+
+def _said(spec: ChartSpec, problems: Sequence[Problem], reader: Reader) -> dict:
+    """The figure of a chart that has nothing to draw: its frame says why."""
+    lines = [line for problem in problems for line in textwrap.wrap(problem.said(reader.translate), 44)]
+    place = {"xref": "paper", "yref": "paper", "x": 0.5, "y": 0.5, "showarrow": False}
     return {
-        "data": drawn.data,
-        "layout": {"title": {"text": spec.title}, "showlegend": spec.legend and drawn.legend, **drawn.layout},
+        "data": [],
+        "layout": {
+            "title": {"text": spec.title},
+            "showlegend": False,
+            "xaxis": {"visible": False},
+            "yaxis": {"visible": False},
+            "annotations": [{"text": "<br>".join(escape(line) for line in lines), **place}],
+        },
     }
 
 

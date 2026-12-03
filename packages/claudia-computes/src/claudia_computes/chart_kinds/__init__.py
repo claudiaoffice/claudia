@@ -14,15 +14,17 @@ bar       the bar chart
 from __future__ import annotations
 
 from .bar import BAR
-from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
-from .binder import Bound, bind
-from .columns import Column, Columns
+from .base import SPLIT_CHANNEL, AxisDef, ChannelDef, ChartKind, OptionDef, Traces
+from .binder import SPLIT, Bound, Problem, bind
+from .columns import Column, Columns, Pointer
 
 #: Every chart kind, by its id, in the order the panel shows them.
 CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR,)}
 
 __all__ = [
     "CATALOGUE",
+    "SPLIT",
+    "SPLIT_CHANNEL",
     "AxisDef",
     "Bound",
     "ChannelDef",
@@ -30,6 +32,8 @@ __all__ = [
     "Column",
     "Columns",
     "OptionDef",
+    "Pointer",
+    "Problem",
     "Traces",
     "bind",
 ]

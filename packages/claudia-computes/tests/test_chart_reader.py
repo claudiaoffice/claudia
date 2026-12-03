@@ -9,6 +9,7 @@ from conftest import S1
 from names_helpers import fill
 
 from claudia_computes import NumberFormat, SetCellStyle
+from claudia_computes.chart_kinds import Columns
 from claudia_computes.charts import ChartSource
 from claudia_computes.numformats import GERMAN, symbols_of
 from claudia_computes.refs import SheetId, parse_range_ref
@@ -24,7 +25,7 @@ CELLS = {
 def read(doc, area: str, *, series_in="columns", header_row=True, locale="en"):
     source = ChartSource(parse_range_ref(area).resolved(SheetId(S1)), series_in=series_in, header_row=header_row)
     columns = doc.model.chart_columns(source, symbols_of(locale))
-    assert columns is not None
+    assert isinstance(columns, Columns)
     return columns
 
 
@@ -134,7 +135,7 @@ def test_a_bar_chart_shows_dates_as_the_sheet_does(days):
     definition = {
         "subplots": [{"source": {"range": parse_range_ref("F1:G3").resolved(SheetId(S1)).to_dict()}, "kind": "bar"}]
     }
-    figure = days.model.draft_figure(definition)
+    figure = days.model.draft_drawing(definition).figure
     assert figure["data"][0]["x"] == ["2026-03-01", "2026-03-02"]
     assert figure["layout"]["xaxis"]["type"] == "category"  # or Plotly makes an axis of dates of them
 

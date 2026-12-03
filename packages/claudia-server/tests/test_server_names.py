@@ -210,10 +210,11 @@ def test_a_cell_that_shows_a_result_cannot_be_typed_into(book):
 
 def test_a_chart_may_read_a_named_table_and_follows_it(book):
     define(book)
-    given = chart_definition(source="Sales", source_scope=None)
+    (sales,) = call(book, "names")["names"]
+    given = chart_definition(named=sales["id"])
     chart = call(book, "define_chart", {"definition": given})["chart"]
     (listed,) = call(book, "charts")
-    assert listed["subplots"][0]["source"]["name"] == "Sales" and "range" not in listed["subplots"][0]["source"]
+    assert listed["subplots"][0]["source"]["named"] == sales["id"] and "range" not in listed["subplots"][0]["source"]
     first = call(book, "chart_figure", {"chart": chart})["figure"]
     assert first["data"][0]["x"] == ["North", "South"]
     typed(book, "s1", [(3, 0, "East"), (3, 1, "6"), (3, 2, "5")])  # typed right below: the table grows
@@ -221,10 +222,11 @@ def test_a_chart_may_read_a_named_table_and_follows_it(book):
     assert again["data"][0]["x"] == ["North", "South", "East"]
 
 
-def test_a_chart_cannot_read_a_name_that_does_not_exist(book):
+def test_a_chart_of_a_name_that_does_not_exist_is_not_inserted(book):
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": chart_definition(source="Nope")})
-    assert caught.value.code == "command_error" and "Nope" in str(caught.value)
+        place = {"sheet": "s1", "row": 0, "col": 0, "w": 400, "h": 300}
+        call(book, "insert_chart", {"definition": chart_definition(named="r99"), "show_as": "sheet", "place": place})
+    assert caught.value.code == "command_error" and "is gone" in str(caught.value)
 
 
 # -- names are things (D552) ------------------------------------------------------------------------------------
