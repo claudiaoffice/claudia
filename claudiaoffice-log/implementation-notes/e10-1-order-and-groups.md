@@ -589,3 +589,16 @@ Run: the gate, `nuxt typecheck`, the whole `@core` suite in Chromium (290 passed
 none failed), the LibreOffice round trips of step 8. Not run: Firefox (UX-117 is a browser that does not let a page read
 the clipboard), PowerPoint, the desktop clients (they show the same web app), the documentation build, `@extended`.
 
+## The owner's answers on the spec changes (2026-12-02)
+
+- D1756 (Shift+press takes an object out of the selection; an entry that acts on one object says "Select one object
+  for this." while several are selected): **yes**.
+- `groups.feature`, a turned group through odp comes back upright and the export says so: **yes**.
+- `groups.feature`, the group from another program holds a circle and a triangle (no star): **yes**, as long as tests
+  prove that a star survives where it cannot be part of a group. `test_groups_files.py` now proves it for pptx and odp:
+  a star on its own and a group of a circle and a star come back as the file wrote them, behind the others, after an
+  edit is written onto the file, once in place (a move) and once with the page rebuilt (a group made).
+- The other spec changes (a group with what the model does not show, the order and the groups written into a kept file,
+  "points at", "Middle", the composes scenario) were not gone through before the owner accepted the branch
+  (2026-12-03); they stay as written, to be gone through.
+

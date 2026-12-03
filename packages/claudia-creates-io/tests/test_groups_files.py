@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from io import BytesIO
 
+import pytest
 from claudia_creates_io import (
     apply_edits_to_odp,
     apply_edits_to_pptx,
@@ -440,6 +441,77 @@ def _page_bytes(data: bytes, index: int) -> bytes:
     starts = [m.start() for m in re.finditer(rb"<draw:page[ >]", raw)]
     end = starts[index + 1] if index + 1 < len(starts) else raw.index(b"</office:presentation>")
     return raw[starts[index] : end]
+
+
+# -- what the model does not show survives an edit written onto the file ----------------------------------------------
+def powerpoint_with_a_star_alone_and_in_a_group() -> bytes:
+    """A star, a group of a circle and a star, a circle and a triangle, back to front: the stars and their group are
+    nothing the model shows."""
+    prs, slide = _deck()
+    star = slide.shapes.add_shape(MSO_SHAPE.STAR_5_POINT, *map(Emu, _units(50, 50, 150, 150)))
+    star.name = "Star"
+    group = slide.shapes.add_group_shape()
+    group.name = "Starry"
+    group.shapes.add_shape(MSO_SHAPE.OVAL, *map(Emu, _units(250, 50, 150, 150)))
+    group.shapes.add_shape(MSO_SHAPE.STAR_5_POINT, *map(Emu, _units(450, 50, 150, 150)))
+    circle = slide.shapes.add_shape(MSO_SHAPE.OVAL, *map(Emu, _units(200, 400, 300, 300)))
+    circle.name = "Circle"
+    triangle = slide.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE, *map(Emu, _units(600, 400, 200, 200)))
+    triangle.name = "Triangle"
+    return _saved(prs)
+
+
+def _pptx_kept(data: bytes) -> dict[str, bytes]:
+    """The star and the group of the file as they are written, by name."""
+    tree_ = _slide_xml(data).find(f".//{{{PNS}}}spTree")
+    return {
+        child.find(f".//{{{PNS}}}cNvPr").get("name"): etree.tostring(child)
+        for child in tree_
+        if child.tag in SHAPES and child.find(f".//{{{PNS}}}cNvPr").get("name") in ("Star", "Starry")
+    }
+
+
+def _move_triangle(model: SlideModel) -> None:
+    run(model, MoveObject(by_name(model, "Triangle"), SlideAnchor("s1", 900, 450).to_data()))
+
+
+def _group_circle_and_triangle(model: SlideModel) -> None:
+    run(model, model.group_command([by_name(model, "Circle"), by_name(model, "Triangle")], "g1", "Group 1"))
+
+
+@pytest.mark.parametrize("edit", [_move_triangle, _group_circle_and_triangle])
+def test_a_shape_and_a_group_the_model_does_not_show_survive_an_edit_of_a_pptx(edit):  # noqa: ANN001
+    data = powerpoint_with_a_star_alone_and_in_a_group()
+    assert tree(pptx_to_slides(data)) == ["Triangle", "Circle"], "the premise: the stars and their group are not read"
+    patched, _ = edited(data, edit)
+    assert _pptx_kept(patched) == _pptx_kept(data)
+    assert [n if isinstance(n, str) else n[0] for n in shapes_on(patched)][:2] == ["Star", "Starry"], "still behind"
+
+
+ODP_STAR = custom("star5", x="1cm", y="1cm", w="2.625cm", h="2.625cm")
+ODP_STARRY = libreoffice_group(
+    ellipse(x="4.5cm", y="1cm", w="2.625cm", h="2.625cm") + custom("star5", x="8cm", y="1cm", w="2.625cm", h="2.625cm"),
+    "Starry",
+)
+
+
+def _odp_move_triangle(model: SlideModel) -> None:
+    run(model, MoveObject(shape_id(model, "triangle"), SlideAnchor("s1", 900, 450).to_data()))
+
+
+def _odp_group_circle_and_triangle(model: SlideModel) -> None:
+    run(model, model.group_command([shape_id(model, "circle"), shape_id(model, "triangle")], "g1", "Group 1"))
+
+
+@pytest.mark.parametrize("edit", [_odp_move_triangle, _odp_group_circle_and_triangle])
+def test_a_shape_and_a_group_the_model_does_not_show_survive_an_edit_of_an_odp(edit):  # noqa: ANN001
+    data = an_odp(page(ODP_STAR + ODP_STARRY + CIRCLE + TRIANGLE))
+    assert [o.body.shape for o in odp_to_slides(data).objects_on("s1")] == ["triangle", "circle"], "the premise"
+    patched, _ = odp_edited(data, edit)
+    after = read_parts(patched)["content.xml"].decode()
+    assert ODP_STAR in after and ODP_STARRY in after, "both as the file wrote them"
+    assert after.index(ODP_STAR) < after.index(ODP_STARRY) < after.index(CIRCLE), "still behind the circle"
+    assert problems(patched) == []
 
 
 # -- helpers ----------------------------------------------------------------------------------------------------------
