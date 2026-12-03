@@ -95,6 +95,7 @@
  "move_columns": "content",
  "move_object": "content",
  "move_rows": "content",
+ "move_to_sheet": "content",
  "move_to_slide": "content",
  "name_and_describe": "content",
  "name_and_describe_range": "content",

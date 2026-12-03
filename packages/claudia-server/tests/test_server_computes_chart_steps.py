@@ -1,14 +1,15 @@
 """A chart becomes a slide on the wire (E6.31 step 3, D1475): `insert_chart` makes a chart with its definition in one
-step, on a new slide, on the slide shown or on a sheet; `move_to_slide` puts a chart of a sheet on a new slide;
-`remove_object` takes a chart's definition and an emptied slide along. A slide made for a chart is the next free
-"Slide n" in the language of the one who asked, and the chart keeps its name."""
+step, on a new slide, on the slide shown or on a sheet; `move_to_slide` puts a chart of a sheet on a new slide,
+`move_to_sheet` a chart of a slide beside its cells (D1867); `remove_object` takes a chart's definition and an emptied
+slide along. A slide made for a chart is the next free "Slide n" in the language of the one who asked, and the chart
+keeps its name."""
 
 import pytest
 from test_server_computes import VERA, call, typed
 
 from claudia_computes import AddSheet, WorkbookModel
 from claudia_computes.testing import chart_definition
-from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, Document, MemoryStore
+from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, Document, MemoryStore, ObjectSet
 from claudia_server.protocol import RequestError
 
 
@@ -146,6 +147,43 @@ def test_a_viewer_moves_no_chart(book):
     made = on_sheet(book)
     with pytest.raises(RequestError, match="editor role"):
         call(book, "move_to_slide", {"object": made["object"]}, account=VERA)
+
+
+# -- move_to_sheet ----------------------------------------------------------------------------------------------------
+def test_a_chart_of_a_slide_moves_beside_its_cells_and_the_empty_slide_goes(book):
+    made = as_slide(book, after="s2")
+    moved = call(book, "move_to_sheet", {"object": made["object"]})
+    assert moved["sheet"] == "s1"
+    assert tab_names(book) == [("sheet", "Sheet1"), ("sheet", "Costs")]
+    (chart,) = call(book, "objects", {"sheet": "s1"})["objects"]
+    assert (chart["anchor"]["row"], chart["anchor"]["col"], chart["w"], chart["h"]) == (0, 3, 480, 300)
+    assert chart["name"] == "Sales" and chart["ref"] == made["chart"]
+    book.undo("ann")
+    assert frame_of(book, made["slide"], made["object"]) == (0, 0, SLIDE_WIDTH, SLIDE_HEIGHT)
+    assert tab_names(book) == [("sheet", "Sheet1"), ("sheet", "Costs"), ("slide", "Slide 1")]
+
+
+def test_only_a_chart_on_a_slide_moves_to_a_sheet(book):
+    made = on_sheet(book)
+    for wrong in (made["object"], "nothing"):
+        with pytest.raises(RequestError) as refused:
+            call(book, "move_to_sheet", {"object": wrong})
+        assert refused.value.code == "command_error"
+
+
+def test_a_viewer_moves_no_chart_to_a_sheet(book):
+    made = as_slide(book)
+    with pytest.raises(RequestError, match="editor role"):
+        call(book, "move_to_sheet", {"object": made["object"]}, account=VERA)
+
+
+def test_a_chart_a_colleague_holds_is_not_moved(book):
+    made = as_slide(book)
+    book.lock("ben", [ObjectSet(made["slide"], frozenset({made["object"]}))], 60)
+    with pytest.raises(RequestError, match="ben is working there") as refused:
+        call(book, "move_to_sheet", {"object": made["object"]})
+    assert refused.value.code == "locked"
+    assert ("slide", "Slide 1") in tab_names(book)
 
 
 # -- remove_object ----------------------------------------------------------------------------------------------------

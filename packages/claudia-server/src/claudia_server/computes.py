@@ -4,9 +4,9 @@
 ``sizes``, ``resize_lines``, ``objects``, ``images``, ``styles``, ``add_image``, ``move_object``, ``resize_object``,
 ``rotate_object``, ``remove_object``, ``charts``, ``chart_figure``, ``chart_kinds``,
 ``preview_figure``, ``define_chart``, ``update_chart``,
-``forget_chart``, ``insert_chart``, ``move_to_slide``, for named ranges, tables and queries (E6.5) ``names``,
-``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables (E6.30)
-``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and
+``forget_chart``, ``insert_chart``, ``move_to_slide``, ``move_to_sheet``, for named ranges, tables and queries (E6.5)
+``names``, ``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables
+(E6.30) ``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and
 replace (E6.20) ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.computes_search`), and
 for printing (E6.19) ``print_setup``, ``set_print_page``, ``set_sheet_print``, ``language`` and ``set_language``. Cells
 travel as ``[row, column, content]`` with zero-based indexes and the content as a client shows it: ``{"t":
@@ -41,10 +41,10 @@ to another cell) moves it, and ``resize_object`` resizes it (E6.17).
 A chart (E6.6) is a ``"chart"`` object on a sheet or a slide with a :class:`~claudia_computes.ChartSpec`
 *definition* of its own — a cell range plus how to read it and its titles (E6.31, D1475). ``insert_chart`` makes
 both in one step, on a new slide, on the slide shown or on a sheet; ``move_to_slide`` puts a chart of a sheet on a
-new slide; ``remove_object`` lets a chart's definition go with it, and a slide with its last object
-(:mod:`claudia_computes.chart_steps`). The server assigns the ids, the way ``add_sheet`` assigns a sheet id, rather
-than the client making them up; ``chart_figure`` turns a definition plus its sheet's
-*live* cells into the Plotly figure (``{"data": [...], "layout": {...}}``) both clients draw unchanged — a
+new slide, ``move_to_sheet`` a chart of a slide beside its cells; ``remove_object`` lets a chart's definition go with
+it, and a slide with its last object (:mod:`claudia_computes.chart_steps`). The server assigns the ids, the way
+``add_sheet`` assigns a sheet id, rather than the client making them up; ``chart_figure`` turns a definition plus its
+sheet's *live* cells into the Plotly figure (``{"data": [...], "layout": {...}}``) both clients draw unchanged — a
 client asks for it again after any ``cells`` push event whose ``sheet``/``positions`` could touch the chart's
 own range; move/resize/rotate/remove already work on a chart object with no code of their own (E10.16's
 generic object commands do not care what kind an object is).
@@ -805,6 +805,19 @@ def _move_to_slide(ctx, *, object, base):  # noqa: A002 - the wire name
     except ValueError as exc:
         raise RequestError("command_error", message_of(exc)) from None
     return done(ctx, step, base, slide=slide)
+
+
+@computes_methods.method("move_to_sheet", "object:str base:revision?", write=True)
+def _move_to_sheet(ctx, *, object, base):  # noqa: A002 - the wire name
+    """ "Move to Sheet" (UX-119, D1867, D1869): the chart `object` of a slide beside the cells it reads, 480 by 300
+    pixels, or, when the name it reads is gone, beside what is written on the nearest sheet, in one step. The chart
+    keeps its name and its definition; the slide goes when it is left empty, and undo brings it back. Returns
+    `{sheet, revision}`; `command_error` for anything but a chart on a slide, and in a workbook with no sheet."""
+    workbook = _workbook(ctx)
+    if object not in workbook.objects:
+        raise RequestError("command_error", msg("there is no object {id!r}", id=object))
+    answer = done(ctx, chart_steps.to_sheet(workbook, object), base)
+    return {**answer, "sheet": workbook.get_object(object).holder}
 
 
 @lru_cache(maxsize=8)
