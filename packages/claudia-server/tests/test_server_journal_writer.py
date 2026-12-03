@@ -14,6 +14,7 @@ import threading
 import time
 
 import pytest
+from list_app import list_methods
 from starlette.testclient import TestClient
 from test_server_app import Peer
 
@@ -30,6 +31,7 @@ from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueu
 from claudia_server.protocol import NOT_SAVED_CLOSE
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
+from claudia_server.wire import done
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -37,7 +39,7 @@ DEADLINE = 5.0
 
 
 def insert(value, index=0):
-    return {"command": {"k": "list.Insert", "s": 1, "d": {"index": index, "value": value}}}
+    return {"index": index, "value": value}
 
 
 class Client:
@@ -121,13 +123,13 @@ def test_a_slow_disk_under_one_document_does_not_hold_up_another(tmp_path, monke
         real(fd)
 
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         writer = Client(await hub.open("slow", create=True), ANN)
         asker = Client(await hub.open("quick", create=True), ANN)
         monkeypatch.setattr(os, "fsync", slow)
         loop = asyncio.get_running_loop()
         started = time.perf_counter()
-        loop.call_soon(writer.send, "apply", insert(5))
+        loop.call_soon(writer.send, "insert", insert(5))
         loop.call_soon(asker.send, "ping")
         await asker.answer(1)
         latency = time.perf_counter() - started
@@ -147,10 +149,10 @@ def test_the_authors_answer_waits_for_the_sync(tmp_path, latch):
     durable, so a crash loses an edit its author was told was made (D106, D2010)."""
 
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         ann = Client(await hub.open("plan", create=True), ANN)
         latch.arm()
-        ann.send("apply", insert(5))
+        ann.send("insert", insert(5))
         await latch.holding()
         await settle()
         assert ann.answered(1) is None, "answered before the edit was on disk"
@@ -163,13 +165,13 @@ def test_the_authors_answer_waits_for_the_sync(tmp_path, latch):
 
 def test_the_others_hear_of_an_edit_after_its_sync_in_order_and_presence_at_once(tmp_path, latch):
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         hosted = await hub.open("plan", create=True)
         ann, ben = Client(hosted, ANN), Client(hosted, BEN)
         latch.arm()
-        ann.send("apply", insert(5))
+        ann.send("insert", insert(5))
         await latch.holding()
-        ann.send("apply", insert(6))
+        ann.send("insert", insert(6))
         ann.send("presence", {"regions": []})
         await settle()
         assert [f["event"] for f in ben.frames] == ["ephemeral"], "only the presence has reached Ben"
@@ -188,13 +190,13 @@ def test_edits_queued_during_one_sync_are_written_with_the_next_one(tmp_path, la
     """Five edits: the first starts a sync, the four sent while it runs share the second."""
 
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         ann = Client(await hub.open("plan", create=True), ANN)
         latch.arm()
-        ann.send("apply", insert(1))
+        ann.send("insert", insert(1))
         await latch.holding()
         for value in (2, 3, 4, 5):
-            ann.send("apply", insert(value))
+            ann.send("insert", insert(value))
         latch.go.set()
         assert all([(await ann.answer(n))["ok"] for n in range(1, 6)])
         assert latch.calls == 2
@@ -208,11 +210,11 @@ def test_edits_queued_during_one_sync_are_written_with_the_next_one(tmp_path, la
 
 def test_a_read_waits_for_the_edit_before_it_and_does_not_wait_without_one(tmp_path, latch):
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         hosted = await hub.open("plan", create=True)
         ann, ben = Client(hosted, ANN), Client(hosted, BEN)
         latch.arm()
-        ann.send("apply", insert(5))
+        ann.send("insert", insert(5))
         await latch.holding()
         asked = ben.send("ping")
         await settle()
@@ -227,14 +229,14 @@ def test_a_read_waits_for_the_edit_before_it_and_does_not_wait_without_one(tmp_p
 
 
 def test_a_window_that_opens_while_an_edit_is_not_on_disk_is_welcomed_after_it(tmp_path, latch):
-    hub = Hub(FileProvider(tmp_path, ListModel))
+    hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
     with TestClient(create_app(hub, ScryptDirectory(cost=2**4))) as client:
         windows = [Peer(client, create=True)]
         welcomed = threading.Event()
         opening = threading.Thread(target=lambda: (windows.append(Peer(client)), welcomed.set()))
         try:
             latch.arm()
-            windows[0].socket.send_text(json.dumps({"id": 2, "method": "apply", "params": insert(5)}))
+            windows[0].socket.send_text(json.dumps({"id": 2, "method": "insert", "params": insert(5)}))
             assert latch.entered.wait(DEADLINE)
             opening.start()
             early = welcomed.wait(0.2)  # must not happen: a welcome that tells a revision not on disk
@@ -259,7 +261,7 @@ async def sealed_world(tmp_path, idle_unload=120.0, **options):
     """A hub over a sealed store with one document, its owner and an editor."""
     store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP, **options)
     store.add_user("plan", OWNER, OWNER_PW, "owner")
-    hub = Hub(store, directory=store, idle_unload=idle_unload)
+    hub = Hub(store, methods=list_methods, directory=store, idle_unload=idle_unload)
     hosted = await hub.open("plan", create=True)
     store.add_user("plan", EDITOR, EDITOR_PW, "editor")
     return store, hub, hosted
@@ -273,7 +275,7 @@ def test_a_person_removed_while_an_edit_waits_for_its_sync_is_still_told(tmp_pat
     async def scenario():
         _, hub, hosted = await sealed_world(tmp_path)
         owner, editor = Client(hosted, Account(OWNER, "owner")), Client(hosted, Account(EDITOR, "editor"))
-        owner.send("apply", insert(5))
+        owner.send("insert", insert(5))
         removal = owner.send("remove_person", {"name": EDITOR})
         assert not kinds(editor, "person_removed"), "held: the edit before it is not reported durable yet"
         assert editor.connection.removed
@@ -314,10 +316,10 @@ def test_a_failed_sync_tells_the_author_closes_the_windows_and_evicts_the_docume
     async def scenario():
         _, hub, hosted = await sealed_world(tmp_path)
         owner, editor = Client(hosted, Account(OWNER, "owner")), Client(hosted, Account(EDITOR, "editor"))
-        assert (await owner.answer(owner.send("apply", insert(5))))["ok"]
+        assert (await owner.answer(owner.send("insert", insert(5))))["ok"]
         editor.frames.clear()
         disk.arm()
-        lost = await owner.answer(owner.send("apply", insert(6)))
+        lost = await owner.answer(owner.send("insert", insert(6)))
         assert not lost["ok"] and lost["error"]["code"] == "not_saved"
         assert not [f for f in editor.frames if f.get("event") == "command"], "nobody else hears of it"
         assert not [f for f in editor.frames if "id" in f], "nor is anybody else told"
@@ -353,39 +355,47 @@ def test_the_ai_does_not_fall_over_when_what_it_says_cannot_be_saved(tmp_path, m
 
 def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_only_in_its_document(tmp_path, latch):
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         busy_doc = await hub.open("busy", create=True)
         busy, calm = Client(busy_doc, ANN), Client(await hub.open("calm", create=True), ANN)
         latch.arm()
-        busy.send("apply", insert(0))
+        busy.send("insert", insert(0))
         await latch.holding()
         for value in range(1, BOUND_RECORDS):
-            busy.send("apply", insert(value))
-        at_the_bound = busy.send("apply", insert(BOUND_RECORDS))  # 64 wait: at the bound, not over it
-        refused = busy.send("apply", insert(99))
+            busy.send("insert", insert(value))
+        at_the_bound = busy.send("insert", insert(BOUND_RECORDS))  # 64 wait: at the bound, not over it
+        refused = busy.send("insert", insert(99))
         assert 99 not in busy_doc.document.model.items, "refused before it was handled"
         asked = busy.send("ping")
-        elsewhere = calm.send("apply", insert(7))
+        elsewhere = calm.send("insert", insert(7))
         latch.go.set()
         assert (await busy.answer(at_the_bound))["ok"]
         answer = await busy.answer(refused)
         assert answer["error"]["code"] == "busy" and "try again" in answer["error"]["message"]
         assert (await busy.answer(asked))["ok"], "a request that writes nothing is not refused"
         assert (await calm.answer(elsewhere))["ok"], "another document is not held up"
-        assert busy.send("apply", insert(100)) and (await busy.answer(busy._next))["ok"], "admitted again once written"
+        assert busy.send("insert", insert(100)) and (await busy.answer(busy._next))["ok"], "admitted again once written"
         await hub.stop()
 
     asyncio.run(scenario())
 
 
 def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
+    table = list_methods.extended()
+
+    def insert_large(ctx, *, index, value):
+        """Put `value`, however large, in front of the item at `index` (`insert` takes whole numbers only)."""
+        return done(ctx, Insert(index, value), None)
+
+    table.method("insert_large", "index:int value:any", write=True)(insert_large)
+
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=table)
         ann = Client(await hub.open("plan", create=True), ANN)
         latch.arm()
-        large = ann.send("apply", insert("x" * (BOUND_BYTES + 1)))  # one record may be up to 16 MiB
+        large = ann.send("insert_large", insert("x" * (BOUND_BYTES + 1)))  # one record may be up to 16 MiB
         await latch.holding()
-        after = ann.send("apply", insert(1))
+        after = ann.send("insert", insert(1))
         latch.go.set()
         assert (await ann.answer(large))["ok"]
         assert (await ann.answer(after))["error"]["code"] == "busy", "the large record alone is over the bound"
@@ -459,7 +469,7 @@ def test_barriers_drain_first_and_every_acknowledged_edit_survives(tmp_path, mon
         positions, values = [hosted.journal_position()], iter(range(1, 100))
         for _ in range(3):  # each barrier meets a record that waits for its sync
             for _ in range(4):
-                owner.send("apply", insert(next(values)))  # the third packs
+                owner.send("insert", insert(next(values)))  # the third packs
             barrier(owner, hosted)
             positions.append(hosted.journal_position())
         for request_id in range(1, owner._next + 1):
@@ -484,12 +494,12 @@ def test_the_plain_store_writes_what_is_queued_before_a_redaction_writes_its_jou
         real(fd)
 
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         hosted = await hub.open("plan", create=True)
         ann = Client(hosted, ANN)
         monkeypatch.setattr(os, "fsync", slow)
-        ann.send("apply", insert(1))
-        ann.send("apply", insert(2))
+        ann.send("insert", insert(1))
+        ann.send("insert", insert(2))
         redact_latest(ann, hosted)
         assert (await ann.answer(3))["ok"]
         expected = seen(hosted.document)
@@ -513,7 +523,7 @@ def test_a_document_whose_only_edit_still_waits_for_its_sync_is_not_taken_for_em
         store, hub, hosted = await sealed_world(tmp_path)
         store.remove_user("plan", EDITOR)
         monkeypatch.setattr(SealedStore, "write_synced", slow)
-        Client(hosted, Account(OWNER, "owner")).send("apply", insert(5))
+        Client(hosted, Account(OWNER, "owner")).send("insert", insert(5))
         with pytest.raises(ValueError):
             store.remove_user("plan", OWNER)
         await hub.stop()
@@ -537,13 +547,13 @@ def test_stopping_the_server_writes_every_queue_and_leaves_no_thread(tmp_path, m
     async def scenario():
         loop_errors = []
         asyncio.get_running_loop().set_exception_handler(lambda _loop, context: loop_errors.append(context))
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         documents = {name: await hub.open(name, create=True) for name in ("one", "two")}
         monkeypatch.setattr(os, "fsync", slow)
         for hosted in documents.values():
             ann = Client(hosted, ANN)
             for value in range(5):
-                ann.send("apply", insert(value))
+                ann.send("insert", insert(value))
         expected = {name: seen(hosted.document) for name, hosted in documents.items()}
         await hub.stop()
         assert loop_errors == []
@@ -621,7 +631,7 @@ def test_a_failure_heard_after_the_document_was_let_go_and_opened_again_leaves_t
         fresh = await hub.open("plan")
         hub._lose("plan", stale)  # the old copy's failure, heard late
         owner = Client(fresh, Account(OWNER, "owner"))
-        assert (await owner.answer(owner.send("apply", insert(1))))["ok"]
+        assert (await owner.answer(owner.send("insert", insert(1))))["ok"]
         assert hub.is_loaded("plan")
         await hub.stop()
 
@@ -689,10 +699,10 @@ def test_an_inline_write_and_the_pool_never_write_one_journal_at_once_and_keep_t
 
 def test_the_durable_mark_is_heard_on_the_loops_thread_and_never_goes_back(tmp_path):
     async def scenario():
-        hub = Hub(FileProvider(tmp_path, ListModel))
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
         hosted = await hub.open("plan", create=True)
         ann = Client(hosted, ANN)
-        assert (await ann.answer(ann.send("apply", insert(1))))["ok"]  # the queue knows its loop now
+        assert (await ann.answer(ann.send("insert", insert(1))))["ok"]  # the queue knows its loop now
         heard_on = []
         hosted.journal.on_durable(lambda _mark: heard_on.append(threading.current_thread()))
         await asyncio.to_thread(hosted.document.execute, Insert(0, 2), author="ann")  # inline: no loop there
@@ -715,10 +725,10 @@ def test_a_request_handled_after_a_failed_sync_and_before_the_eviction_is_told_i
         _, hub, hosted = await sealed_world(tmp_path)
         owner = Client(hosted, Account(OWNER, "owner"))
         disk.arm()
-        owner.send("apply", insert(5))
+        owner.send("insert", insert(5))
         with pytest.raises(NotSaved):
             hosted.journal.drain()  # the sync has failed; the loop has not heard of it yet
-        late = owner.send("apply", insert(6))
+        late = owner.send("insert", insert(6))
         assert not [r for r in caplog.records if r.getMessage().startswith("request failed")], "not an internal error"
         assert (await owner.answer(late))["error"]["code"] == "not_saved"
         await hub.stop()
@@ -762,7 +772,7 @@ def test_the_ai_stops_its_plan_quietly_when_its_edit_cannot_be_saved(tmp_path, m
         ai.attach(hosted)
         disk.arm()
         owner = Client(hosted, Account(OWNER, "owner"))
-        owner.send("apply", insert(5))
+        owner.send("insert", insert(5))
         with pytest.raises(NotSaved):
             hosted.journal.drain()  # the sync failed
         stopped = ai._run(Call("save_checkpoint", {"label": "lost"}), OWNER, mode=ACT)

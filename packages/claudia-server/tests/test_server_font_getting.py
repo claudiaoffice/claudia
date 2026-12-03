@@ -18,7 +18,7 @@ import pytest
 from test_server_composes import ANN, BEN, VERA
 
 from claudia_composes import TextModel
-from claudia_core import CreateStyle, Document, MemoryStore, StyleDef, encode
+from claudia_core import Document, MemoryStore
 from claudia_fonts import COLLECTION_FILE, FontSources
 from claudia_fonts.testing import make_font, served_from, write_font_sources
 from claudia_server.admin_fonts import ServerFonts
@@ -80,8 +80,8 @@ class Studio:
         fonts = DocumentFonts(lambda: self.service.catalogue, lambda: kept or {})
         fonts.attach(doc)
         window = Window(self, doc, fonts)
-        for n, family in enumerate(families, start=1):
-            window.add_style(f"asks-{n}", f"'{family}', serif")
+        for family in families:
+            window.add_style(f"'{family}', serif")
         return window
 
 
@@ -94,10 +94,9 @@ class Window:
         self.fonts = fonts
         self.events: list[dict] = []
 
-    def add_style(self, style_id: str, font: str) -> None:
+    def add_style(self, font: str) -> None:
         """A style based on Body text that asks for ``font``, made by Ann."""
-        style = StyleDef(style_id, f"Asks for {font}", "", "body", {"font-family": font})
-        self.call("apply", {"command": encode(CreateStyle(style))}, ANN)
+        self.call("deviate_style", {"parent": "body", "paragraphs": [], "set": {"font-family": font}}, ANN)
 
     def context(self, account: Account) -> Context:
         return Context(
@@ -426,7 +425,7 @@ def test_at_most_20_fonts_at_a_time(tmp_path):
     ],
 )
 def test_get_is_refused_for_what_it_is_not_for(report, families, why):
-    report.add_style("pull-quote", "Fraunces")
+    report.add_style("Fraunces")
     refused = report.refused(families)
     assert refused.code == "command_error"
     assert why in refused.message

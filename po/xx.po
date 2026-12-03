@@ -10201,10 +10201,6 @@ msgstr "[întérnàl sérvér érrôr~~~~~~~~]"
 msgid "invalid administrator name “{name}”"
 msgstr "[învàlîd àdmînîstràtôr nàmé “{name}”~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "invalid command: {reason!r}"
-msgstr "[învàlîd cômmànd: {réàsôn!r}~~~~~~~~~~~]"
-
 #: web/app/components/SidePanel.vue
 msgid "is working"
 msgstr "[îs wôrkîng~~~~]"
@@ -11352,10 +11348,6 @@ msgstr "[thàt wôûld màké tôô màny pàràgràphs~~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "the access secret needs at least {count} characters"
 msgstr "[thé àccéss sécrét nééds àt léàst {count} chàràctérs~~~~~~~~~~~~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "the ai cannot apply a raw command; use the app's own methods"
-msgstr "[thé àî cànnôt àpply à ràw cômmànd; ûsé thé àpp's ôwn méthôds~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "the ai does not export the document"
@@ -12704,10 +12696,6 @@ msgstr "[{kind} (décôràtîvé)~~~~~~~~]"
 #: web/app/lib/descriptions.ts
 msgid "{kind} (no description)"
 msgstr "[{kind} (nô déscrîptîôn)~~~~~~~~~]"
-
-#: packages/claudia-server/src/claudia_server/protocol.py
-msgid "{kind} is made by the server only, through its own methods"
-msgstr "[{kind} îs màdé by thé sérvér ônly, thrôûgh îts ôwn méthôds~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/descriptions.ts
 msgid "{kind}: {words}"

@@ -589,10 +589,6 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. autodata:: claudia_core.FORMAT
 .. autodata:: claudia_core.MAX_CONTAINER_SOURCE
 
-.. rubric:: ``claudia_core.errors``
-
-.. autoexception:: claudia_core.ServerOnly
-
 .. rubric:: ``claudia_core.events``
 
 .. autoclass:: claudia_core.RedactedEvent

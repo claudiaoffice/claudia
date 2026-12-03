@@ -102,6 +102,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
   although the change had been refused. The journal is now cut back first (both stores).
 
+### Removed
+- **Breaking** — the protocol's `apply` method is gone (D2016; SEC-25, SEC-30). It ran a change sent in its stored
+  form `{k, s, d}` and so walked around the checks of every app's own methods; no client sent it. A person's change
+  comes in only through an app's named methods (`set_cells`, `replace_text`, `add_object`, ...). The messages of its
+  refusals left the catalogs. `PROTOCOL_VERSION` is 3.
+
 ## [0.47.0] - 2026-11-28
 
 ### Changed
