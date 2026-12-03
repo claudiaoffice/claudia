@@ -93,7 +93,13 @@ class ChartKind:
             "purpose": translated(self.purpose),
             "name": translated(self.name),
             "channels": [
-                {"id": c.id, "name": translated(c.name), "required": c.required, "many": c.many}
+                {
+                    "id": c.id,
+                    "name": translated(c.name),
+                    "required": c.required,
+                    "many": c.many,
+                    "accepts": sorted(c.accepts),
+                }
                 for c in (*self.channels, SPLIT_CHANNEL)
             ],
             "options": [{"id": o.id, "name": translated(o.name), "default": o.default} for o in self.options],

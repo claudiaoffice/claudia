@@ -26,6 +26,7 @@ from claudia_core import (
     RemoveObject,
     ResizeObject,
     SlideAnchor,
+    UpdateAsset,
 )
 from claudia_core.asset_store import CHART
 
@@ -78,6 +79,16 @@ def on_sheet(model: WorkbookModel, chart: NewChart, anchor: CellAnchor, w: int, 
     if str(anchor.sheet) not in model.sheets:
         raise ValueError(f"{anchor.sheet!r} is not a sheet")
     return Batch(chart.made(anchor.to_data(), w, h), "Insert chart")
+
+
+def changed(model: WorkbookModel, spec_id: str, definition: dict, name: str = "") -> Command:
+    """The chart ``spec_id`` with another definition, and with ``name`` (``""``: the one it has) another name, in one
+    step (D1876)."""
+    steps: list[Command] = [UpdateAsset(CHART.name, spec_id, {**definition, "id": spec_id, "format": FORMAT})]
+    shown_by = model.users_of(CHART, spec_id)
+    if name and shown_by and model.thing_name(shown_by[0]) != name:
+        steps.append(model.rename_command(shown_by[0], name))
+    return Batch(tuple(steps), "Change chart")
 
 
 def to_new_slide(model: WorkbookModel, object_id: str, *, slide_id: str, slide_name: str) -> Batch:

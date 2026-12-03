@@ -8,7 +8,17 @@ from conftest import S1, reopen
 from names_helpers import define, fill
 from test_chart_reader import date_format
 
-from claudia_computes import DeleteCols, DeleteRows, InsertCols, InsertRows, RemoveName, Structure
+from claudia_computes import (
+    DeleteCols,
+    DeleteRows,
+    InsertCols,
+    InsertRows,
+    PivotDefinition,
+    RemoveName,
+    Structure,
+    ValueField,
+    create_pivot,
+)
 from claudia_computes.chart_kinds.binder import MAX_SPLIT
 from claudia_computes.charts import Reader
 from claudia_computes.refs import SheetId, parse_range_ref
@@ -378,3 +388,45 @@ def test_words_in_a_frame_are_words_and_no_markup(sales):
     query = {"The table or query result of this chart is gone": "<b>weg</b> & fort"}.get
     text = drawing(sales, Reader(translate=query)).figure["layout"]["annotations"][0]["text"]
     assert text == "&lt;b&gt;weg&lt;/b&gt; &amp; fort"
+
+
+# ---------------------------------------------------------------------------------------------------- pivot tables
+def pivot(doc, *values: str, columns=("Manager",), rows=("Region",), **flat) -> None:
+    definition = PivotDefinition("Sales", tuple(rows), tuple(columns), tuple(ValueField(v) for v in values))
+    doc.execute(create_pivot(doc.model, "ByManager", (SheetId(S1), 10, 0), definition), author="ana")
+    put(doc, "ByManager", **flat)
+
+
+def test_a_pivot_table_is_read_by_its_last_header_row_without_its_totals(sales):
+    pivot(sales, "Amount")
+    assert categories(sales) == ["East", "North", "West"]
+    assert series(sales) == {"Kim": [300, 70, 0], "Lee": [0, 0, 120]}
+    assert left_out(sales) == ["Total"]
+
+
+def test_the_total_column_of_a_pivot_table_can_be_chosen(sales):
+    pivot(sales, "Amount", channels={"value": ("Total",)})
+    assert series(sales) == {"Total": [300, 70, 120]}
+
+
+def test_a_pivot_table_in_rows_leaves_its_totals_out_too(sales):
+    pivot(sales, "Amount", series_in="rows")
+    assert categories(sales) == ["Kim", "Lee"]
+    assert series(sales) == {"East": [300, 0], "North": [70, 0], "West": [0, 120]}
+
+
+def test_a_pivot_table_without_a_column_field_has_one_header_row(sales):
+    pivot(sales, "Amount", "Costs", columns=())
+    assert categories(sales) == ["East", "North", "West"]
+    assert list(series(sales)) == ["Sum of Amount", "Sum of Costs"]
+
+
+def test_the_values_under_the_members_of_a_pivot_table_share_their_names_and_cannot_be_chosen(sales):
+    pivot(sales, "Amount", "Costs")
+    assert [c.pointer for c in drawing(sales).columns.columns][:2] == ["Region", None]
+    assert [trace["name"] for trace in drawing(sales).figure["data"]] == ["Sum of Amount", "Sum of Costs"] * 2
+
+
+def test_a_pivot_table_without_a_row_field_is_its_one_row(sales):
+    pivot(sales, "Amount", rows=())
+    assert len(categories(sales)) == 1 and series(sales)["Kim"] == [370]

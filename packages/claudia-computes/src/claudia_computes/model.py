@@ -55,6 +55,7 @@ from .limits import MAX_COLS, MAX_ROWS  # noqa: F401  (the names have lived here
 from .names import NamedRange, NameKey, Names, Rect, key_of, name_problem
 from .numformats import ENGLISH, NumberFormatBook, Symbols, kind_of, render
 from .outcomes import InputCell, OutcomeTable, Summary
+from .pivot_render import PivotResult, PivotRole
 from .pivots import PivotEntry, Pivots
 from .printing import DEFAULT_SHEET_PRINT, SheetPrintSetup, sheet_print_to_data
 from .refs import CellRef, Position, RangeRef, SheetId, StructuralEdit, column_name, parse_range_ref
@@ -948,7 +949,9 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         sheet_id, row0, col0, row1, col1 = region
         cells = (self.sheets[sheet_id], row0, col0, row1, col1)
         if named.anchor is not None:
-            return chart_reader.Window(*cells, True, rows, "position" if rows else "name", name=named.name)
+            window = chart_reader.Window(*cells, True, rows, "position" if rows else "name", name=named.name)
+            pivot = self.pivots.result(named.name) if named.scope is None else None
+            return window if pivot is None else _of_pivot(window, pivot)
         if rows or not named.header:
             return chart_reader.Window(*cells, named.header, rows)
         return chart_reader.Window(*cells, True, rows, "id", named.columns)
@@ -1450,6 +1453,18 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         names = self.put_names(gone)
         calc.everything = True
         return restores, names
+
+
+def _of_pivot(window: chart_reader.Window, pivot: PivotResult) -> chart_reader.Window:
+    """The cells of a pivot table a chart reads: its last header row is the one that names its columns, and its totals
+    are not data (its total column can be chosen)."""
+    row0, row1, col1 = window.row0 + max(pivot.header_rows - 1, 0), window.row1, window.col1
+    body = pivot.roles[pivot.header_rows] if pivot.height > pivot.header_rows else ()
+    rows_total = int(pivot.total_row and row1 - row0 > 1)
+    columns_total = sum(role is PivotRole.TOTAL for role in body[1:]) if body[:1] == (PivotRole.LABEL,) else 0
+    if window.rows:  # (here the total columns are lines of the values, and the total row a column)
+        return replace(window, row0=row0, col1=col1 - columns_total, totals=rows_total)
+    return replace(window, row0=row0, row1=row1 - rows_total, totals=columns_total)
 
 
 def _chart_spec(definition: object) -> ChartSpec:

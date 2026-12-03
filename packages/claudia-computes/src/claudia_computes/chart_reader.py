@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from .chart_kinds.columns import Column, Columns, ColumnType, Pointer, text_of
 from .values import ErrorValue, Value
@@ -30,8 +30,8 @@ class Window:
     by: Literal["id", "name", "position"] = "position"
     ids: Sequence[str] = ()
     name: str = ""
-    #: The last column is the total one of a pivot table.
-    total_column: bool = False
+    #: How many of the last columns are totals of a pivot table.
+    totals: int = 0
     #: What a number in a cell (row, column, number) shows if its format is a date, else ``None``; ``None`` when no cell
     #: of the source has a date format.
     date_at: Callable[[int, int, float], str | None] | None = None
@@ -58,6 +58,10 @@ def read(window: Window) -> Columns:
     def value_at(line: int, index: int) -> Value:
         return _value(window.sheet, (line, index) if window.rows else (index, line))
 
+    def named(line: int) -> bool:
+        headed = not window.rows or window.header_row or header_line is None
+        return headed or isinstance(value_at(line, cast(int, header_line)), str)
+
     headers = [None if header_line is None else text_of(value_at(line, header_line)) or None for line in lines]
     pointers = _pointers(window, headers)
     columns = []
@@ -65,8 +69,8 @@ def read(window: Window) -> Columns:
         values = tuple(value_at(line, index) for index in range(first, last + 1))
         shown = _dates(window, line, first, values)
         kind = "date" if shown else _type(values)
-        total = window.total_column and place == len(lines) - 1
-        columns.append(Column(pointers[place], line, headers[place], kind, values, shown, total))
+        total = place >= len(lines) - window.totals
+        columns.append(Column(pointers[place], line, headers[place], kind, values, shown, total, named(line)))
     return Columns(
         tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads, window.by, window.name
     )
