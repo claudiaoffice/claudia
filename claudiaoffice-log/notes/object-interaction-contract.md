@@ -44,14 +44,15 @@ columns that differs from creates is a bug or a stated adaptation.
 | Release | The anchor is repositioned by the app's rule (below) | slide x/y, grid if the object snaps | the cell under the object's top left | the paragraph and character nearest the drop, plus the offset (D1023) |
 | Drag a corner or edge handle | Scales; preview, one command on release; an object that keeps an aspect (image, shape with `aspect`) shows corner handles only and keeps it, so the server never has to refuse | built | **missing** | one corner, no aspect: the server refuses an image's resize, so the size snaps back |
 | Drag the turn handle | Rotates about the centre, 3° snap near axes, Shift 15°, Alt free (D1024) | built | **missing** | **missing** |
-| Right press on an object | Selects it and opens the object menu at the pointer; the browser's menu, the paragraph menu, the cell menu and the row/column menu do not appear | built | **opens the cell menu** | **opens the paragraph style menu** |
+| Right press on an object | Where it lies alone: selects it and opens the object menu at the pointer. Where more than one object lies under the pointer (a group counted once): opens the *Objects here* list of them, front first, and selects nothing (D1742); a right press on a row opens that object's menu. The browser's menu, the paragraph menu, the cell menu and the row/column menu do not appear | built (the list since E10.33 step 5) | **opens the cell menu** | **opens the paragraph style menu** |
+| `Shift+F10`, the menu key | On a selected object, as a right press at its middle: the list where more than one lies there, else its menu (D1744) | built | – | – |
 | Right press elsewhere | The app's own menu (cells, headers, paragraphs) as today; Shift+right button still gives the browser's menu there | built | built | built |
 | Double click, `Enter`, `F2` | Writes in a text box, a shape or a rendered container; a picture or a chart has no words (D1225) | built | rendered only | rendered only |
 | `Delete` | Removes the selected object | built | built | built |
 | Arrow keys | Nudge the object (Shift: larger steps; the exact steps are for the shared module to fix). In composes up/down hang it from the previous or next paragraph, left/right change the offset by 10, with Shift by 1 (D1390) | built | **missing** | partly |
 | `Esc` | Drops a drag or a turn in progress; otherwise deselects; in a table cell it leaves the table for the text (D1224) | built | deselects | deselects |
 | Press elsewhere | Deselects | built | built | built |
-| `Tab`, Edit ▸ Select Next Object, Ctrl+Alt+PageUp/Down | Steps through the objects of the page, sheet or slide, so everything above works without a pointer (BITV) | to be checked | PageUp/Down only | Select Next Object |
+| `Tab`, Edit ▸ Select Next / Previous Object, Ctrl+Alt+PageDown / PageUp | Steps through the objects of the page, sheet or slide, front first, so everything above works without a pointer (BITV); next goes toward the back and wraps round (D1740). Tab only where Tab is not the words' or the cells' key: it leaves the slide after the last object (2.1.2) | built, Tab too; inside a group its members | built (the entries since E10.33) | built (the entries since E10.33) |
 
 "Elsewhere" for a keyboard user means the same: nothing in this table needs a pointer.
 

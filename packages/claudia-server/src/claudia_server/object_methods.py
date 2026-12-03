@@ -13,28 +13,34 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from claudia_core import (
+    ARRANGE_TO,
+    MAX_SELECTION,
     AddObject,
     Batch,
+    Command,
     DefineAsset,
     DescribeObject,
+    GroupAnchor,
     ImageImport,
     MoveObject,
     ObjectBody,
     ObjectModel,
-    RemoveObject,
     ResizeObject,
+    VisualObject,
     decode_image,
     new_object_size,
 )
 from claudia_core.asset_store import IMAGE
 from claudia_core.clock import utc_now
 
+from .i18n import msg
 from .images import image_bytes, picture_words
-from .protocol import Context, MethodTable
-from .thing_names import default_name
-from .wire import done, fresh_id
+from .protocol import Context, MethodTable, RequestError
+from .thing_names import default_name, default_names
+from .wire import current_revision, done, fresh_id
 
 IMAGE_STYLE = "plain-image"
 PICTURE = "w:int h:int data:image alt:str source_name:str source_path:str? decorative:bool? fit:bool?"
@@ -77,8 +83,9 @@ def add_object_methods(
     model_of: Callable[[Context], ObjectModel],
     placement: Placement,
 ) -> None:
-    """Register ``images``, ``add_image``, ``describe_object``, ``move_object``, ``resize_object``, ``rotate_object``
-    and ``remove_object`` on ``table``, and the ``image`` parameter kind they take."""
+    """Register ``images``, ``add_image``, ``describe_object``, ``move_object``, ``resize_object``, ``rotate_object``,
+    ``restack_object`` and ``remove_object`` on ``table``, the methods for several objects at once, and the ``image``
+    parameter kind they take."""
     table.kind("image")(image_bytes)
     say = placement.help
 
@@ -178,8 +185,11 @@ def add_object_methods(
 
     def move_object(ctx: Context, *, id, base, **where) -> dict:  # noqa: A002
         model = model_of(ctx)
-        anchor = placement.anchor(model, model.get_object(id).anchor, **where)
-        return done(ctx, MoveObject(id, anchor), base)
+        held = model.get_object(id).anchor
+        if isinstance(held, GroupAnchor):  # a member: its place in its group, which is refitted (D1746)
+            anchor = placement.anchor(model, held, **where)
+            return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
+        return done(ctx, MoveObject(id, placement.anchor(model, held, **where)), base)
 
     table.method("move_object", spec("id:str", placement.move, "base:revision?"), write=True)(
         _documented(move_object, say("move_object", "Move an object; its size stays."))
@@ -189,6 +199,11 @@ def add_object_methods(
         model = model_of(ctx)
         held = model.get_object(id).anchor
         anchor = placement.anchor(model, held, **frame) if placement.frame else held.to_data()
+        if isinstance(held, GroupAnchor):  # a member: its group is refitted (D1746)
+            return done(ctx, model.member_resize_command(id, anchor["x"], anchor["y"], w, h), base)
+        if model.is_group(id):  # a group: its members scale with it (D1746)
+            x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
+            return done(ctx, model.scale_command(id, x, y, w, h), base)
         return done(ctx, ResizeObject(id, anchor, w, h), base)
 
     table.method("resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?"), write=True)(
@@ -215,8 +230,26 @@ def add_object_methods(
         )
     )
 
+    def restack_object(ctx: Context, *, id, place, base) -> dict:  # noqa: A002
+        command = model_of(ctx).restack_command(id, place)
+        if command is None:
+            return _unchanged(ctx)  # it lies there already: no step
+        return done(ctx, command, base)
+
+    table.method("restack_object", "id:str place:int base:revision?", write=True)(
+        _documented(
+            restack_object,
+            say(
+                "restack_object",
+                "Put an object at `place` of the stack it lies in, counted from the front (0 is the front; the last "
+                "place, one less than the number of objects in the stack, is the back). A place it has already is no "
+                "step.",
+            ),
+        )
+    )
+
     def remove_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
-        return done(ctx, RemoveObject(id), base)
+        return done(ctx, model_of(ctx).remove_command(id), base)
 
     table.method("remove_object", "id:str base:revision?", write=True)(
         _documented(
@@ -227,6 +260,278 @@ def add_object_methods(
             ),
         )
     )
+    _add_several_methods(table, model_of=model_of, placement=placement)
+    _add_group_methods(table, model_of=model_of, placement=placement)
+    _add_paste_method(table, model_of=model_of, placement=placement)
+
+
+def _unchanged(ctx: Context) -> dict:
+    """The answer of a method that had nothing to do: the revision as it is, and no step."""
+    return {"revision": current_revision(ctx)}
+
+
+def _add_several_methods(
+    table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement
+) -> None:
+    """Several objects at once (E10.34, D1745), one command and one entry each: ``move_objects``, ``remove_objects``
+    and ``restack_objects``."""
+    say = placement.help
+
+    def move_objects(ctx: Context, *, moves, base) -> dict:
+        model = model_of(ctx)
+        steps: list[Command] = []
+        members: dict[str, tuple[int, int]] = {}  # placed in their groups' planes, the groups refitted once (D1746)
+        for move in _several(moves):
+            words = table.bound("move_object", move, ctx.limits)  # each as move_object takes it, its base left out
+            object_id, _base = words.pop("id"), words.pop("base")
+            held = model.get_object(object_id).anchor
+            anchor = placement.anchor(model, held, **words)
+            if isinstance(held, GroupAnchor):
+                members[object_id] = (anchor["x"], anchor["y"])
+            else:
+                steps.append(MoveObject(object_id, anchor))
+        if members:
+            steps.append(model.members_command(members))
+        return done(ctx, steps[0] if len(steps) == 1 else Batch(tuple(steps), f"Moved {len(moves)} objects"), base)
+
+    table.method("move_objects", "moves:list base:revision?", write=True)(
+        _documented(
+            move_objects,
+            say(
+                "move_objects",
+                "Move several objects as one step: `moves` holds, for each, its `id` and its new place in the words "
+                "of `move_object` (without `base`). All of them move, or none.",
+            ),
+        )
+    )
+
+    def remove_objects(ctx: Context, *, ids, base) -> dict:
+        chosen = _ids(ids)
+        model = model_of(ctx)
+        steps = tuple(model.remove_command(object_id) for object_id in chosen)
+        return done(ctx, steps[0] if len(steps) == 1 else Batch(steps, f"Removed {len(steps)} objects"), base)
+
+    table.method("remove_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            remove_objects,
+            say(
+                "remove_objects",
+                "Take several objects away as one step. Undo brings each back in its place of the stacking order.",
+            ),
+        )
+    )
+
+    def restack_objects(ctx: Context, *, ids, to, base) -> dict:
+        if to not in ARRANGE_TO:
+            raise RequestError("bad_request", msg("objects go to the front or the back"))
+        command = model_of(ctx).arrange_command(_ids(ids), to)
+        if command is None:
+            return _unchanged(ctx)  # they lie there already: no step
+        return done(ctx, command, base)
+
+    table.method("restack_objects", "ids:list to:str base:revision?", write=True)(
+        _documented(
+            restack_objects,
+            say(
+                "restack_objects",
+                'Bring several objects to the front of their stack (`to` "front") or send them to the back ("back"), '
+                "in the order they lie in among themselves, as one step. Where they lie already is no step.",
+            ),
+        )
+    )
+
+    def reorder_objects(ctx: Context, *, ids, base) -> dict:
+        model = model_of(ctx)
+        rows = _ids(ids)
+        # a row a colleague holds can be passed, not moved (D1742): it keeps its place
+        held = [i for i in rows if ctx.document.presence.conflicts(ctx.user, list(model.selection_of(i)))]
+        command = model.reorder_command(rows, held)
+        if command is None:
+            return _unchanged(ctx)  # they lie in this order already: no step
+        return done(ctx, command, base)
+
+    table.method("reorder_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            reorder_objects,
+            say(
+                "reorder_objects",
+                "Put objects of one stack in this order, front first, as one step: they take the places they have "
+                "among themselves, so an object not named keeps its place, and so does one a colleague holds (the "
+                "Objects here list). The order they lie in already is no step.",
+            ),
+        )
+    )
+
+
+def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
+    """Groups (E10.34, D1746, D1747): ``group_objects`` and ``ungroup_object``, one command and one entry each."""
+    say = placement.help
+
+    def group_objects(ctx: Context, *, ids, base) -> dict:
+        model = model_of(ctx)
+        group_id = fresh_id("o", model.objects)
+        command = model.group_command(_ids(ids), group_id, default_name(ctx, "group"))
+        return done(ctx, command, base, group=group_id)
+
+    table.method("group_objects", "ids:list base:revision?", write=True)(
+        _documented(
+            group_objects,
+            say(
+                "group_objects",
+                "Make a group of two or more objects of one slide, sheet or group: the group lies where the front-most "
+                'of them lay, they keep their order in it, and it gets the first free name "Group n". Answers with '
+                "its id as `group`.",
+            ),
+        )
+    )
+
+    def ungroup_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
+        return done(ctx, model_of(ctx).ungroup_command(id), base)
+
+    table.method("ungroup_object", "id:str base:revision?", write=True)(
+        _documented(
+            ungroup_object,
+            say(
+                "ungroup_object",
+                "Let a group go: its members take its place, in their order, where they lie now (a turned group's turn "
+                "is added to their own).",
+            ),
+        )
+    )
+
+    def drop_object(ctx: Context, *, id, on, base) -> dict:  # noqa: A002
+        model = model_of(ctx)
+        group_id = fresh_id("o", model.objects)
+        command, joined = model.drop_command(id, on, group_id, default_name(ctx, "group"))
+        return done(ctx, command, base, group=None if joined else group_id, joined=joined)
+
+    table.method("drop_object", "id:str on:str base:revision?", write=True)(
+        _documented(
+            drop_object,
+            say(
+                "drop_object",
+                "What a row of the Objects here list dropped on the middle of another row does, in one step: where "
+                "exactly one of the two is a group, the other joins it as its last member (answered as `joined`); two "
+                "objects or two groups make a new group with the first free name (answered as `group`); an object "
+                "dropped on a member makes a group inside that member's group.",
+            ),
+        )
+    )
+
+    def take_out_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
+        model = model_of(ctx)
+        group_id = model.get_object(id).holder
+        answer = done(ctx, model.take_out_command(id), base)
+        return {**answer, "gone": None if group_id in model.objects else group_id}
+
+    table.method("take_out_object", "id:str base:revision?", write=True)(
+        _documented(
+            take_out_object,
+            say(
+                "take_out_object",
+                "Take a member out of its group: it lies right behind the group, where it lies now, and the group fits "
+                "the rest; a group left with one object goes (answered as `gone`).",
+            ),
+        )
+    )
+
+
+def _add_paste_method(table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement) -> None:
+    """Paste (E10.34, D1751): objects copied, a group with what it holds, put back whole as new objects."""
+    say = placement.help
+
+    def paste_objects(ctx: Context, *, objects, holder, base) -> dict:
+        model = model_of(ctx)
+        trees = [_tree(item) for item in _several(objects)]
+        everything = [data for root, members in trees for data in (root, *members)]
+        taken = set(model.objects)
+        new_ids: dict[str, str] = {}
+        for data in everything:
+            new_ids[str(data.get("id"))] = fresh_id("o", taken | set(new_ids.values()))
+        kinds = [str(data.get("kind")) for data in everything]
+        name_of = dict(zip((str(data.get("id")) for data in everything), default_names(ctx, kinds), strict=True))
+        roots = [_renewed(root, new_ids, name_of[str(root.get("id"))]) for root, _members in trees]
+        placed = [(_read_anchor(model, {**anchor, "holder": holder}), body) for body, anchor in roots]
+        anchors = model.paste_anchors(placed)
+        steps = []
+        # the back one first, each put in front: they keep their order
+        for (_root, members), (body, _), anchor in reversed(list(zip(trees, roots, anchors, strict=True))):
+            inside = []
+            for member in members:
+                member_body, member_anchor = _renewed(member, new_ids, name_of[str(member.get("id"))])
+                held_by = str(member_anchor.get("holder"))
+                member_anchor["holder"] = new_ids.get(held_by, held_by)
+                inside.append({**member_body.to_data(), "anchor": member_anchor})
+            steps.append(AddObject(body, anchor.to_data(), 0, tuple(inside)))
+        pasted = [new_ids[str(root.get("id"))] for root, _members in trees]
+        return done(ctx, Batch(tuple(steps), "Paste"), base, objects=pasted)
+
+    table.method("paste_objects", "objects:list holder:str base:revision?", write=True)(
+        _documented(
+            paste_objects,
+            say(
+                "paste_objects",
+                "Put copied objects on `holder` (a slide, a sheet) in front of everything, in their order, in one "
+                "step: each of `objects` is `{object, members}`, an object as `slide` sends it and, for a group, "
+                "what it holds in the order the group lists it. Everything gets a new id and the first free "
+                'generic name ("Group 2", "Shape 4"). Answers with the new ids as `objects`.',
+            ),
+        )
+    )
+
+
+def _tree(item: object) -> tuple[dict, list[dict]]:
+    """An object copied and what it holds, as a paste sends them; ``bad_request`` for anything else."""
+    if (
+        not isinstance(item, dict)
+        or not isinstance(item.get("object"), dict)
+        or not isinstance(item.get("members", []), list)
+    ):
+        raise RequestError("bad_request", msg("a pasted object is an object and the members it holds"))
+    members = item.get("members", [])
+    if not all(isinstance(m, dict) for m in members):
+        raise RequestError("bad_request", msg("a pasted object is an object and the members it holds"))
+    return item["object"], members
+
+
+def _renewed(data: dict, new_ids: dict[str, str], name: str) -> tuple[ObjectBody, dict]:
+    """A copied object's body with its new id and name (its words' paragraph has the object's id), and its anchor."""
+    fields = {key: value for key, value in data.items() if key != "anchor"}
+    new_id = new_ids[str(data.get("id"))]
+    paragraph = fields.get("paragraph")
+    if isinstance(paragraph, dict):
+        fields["paragraph"] = {**paragraph, "id": new_id}
+    try:
+        body = ObjectBody.from_data({**fields, "id": new_id, "name": name})
+    except (KeyError, TypeError, ValueError) as error:
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it")) from error
+    anchor = data.get("anchor")
+    if not isinstance(anchor, dict):
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it"))
+    return body, dict(anchor)
+
+
+def _read_anchor(model: Any, data: dict) -> Any:
+    """A pasted object's anchor, or ``bad_request``."""
+    try:
+        return model.read_anchor(data)
+    except (KeyError, TypeError, ValueError) as error:
+        raise RequestError("bad_request", msg("a pasted object is an object as the document sends it")) from error
+
+
+def _several(items: object) -> list:
+    """A list of one to ``MAX_SELECTION`` items, or ``bad_request``."""
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_SELECTION:
+        raise RequestError("bad_request", msg("name one to {limit} objects", limit=MAX_SELECTION))
+    return items
+
+
+def _ids(ids: object) -> list[str]:
+    """Object ids, each once, in the order given."""
+    chosen = _several(ids)
+    if not all(isinstance(object_id, str) for object_id in chosen):
+        raise RequestError("bad_request", msg("an object is named by its id"))
+    return list(dict.fromkeys(chosen))
 
 
 __all__ = ["Placement", "add_object_methods", "spec"]

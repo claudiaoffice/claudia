@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import re
 
-from .objects import MIN_OBJECT_SIZE
+from .object_parts import MIN_OBJECT_SIZE
 
 #: A browser's default font size, which ``em``, ``rem`` and ``%`` are taken against when nothing else is known.
 BASE_FONT_PX = 16.0

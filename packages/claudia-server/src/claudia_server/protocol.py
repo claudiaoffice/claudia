@@ -540,6 +540,11 @@ class MethodTable:
         except (ValueError, KeyError, TypeError, AttributeError):
             return []
 
+    def bound(self, name: str, raw: Any, limits: Limits) -> dict[str, Any]:
+        """``raw`` checked as the params of a request to the method ``name`` would be, defaults filled in: for a method
+        that takes several of another method's requests at once (``move_objects``, D1745)."""
+        return self.bind(self._methods[name], raw, limits)
+
     def bind(self, entry: Method, raw: Any, limits: Limits) -> dict[str, Any]:
         """Validate the request's params against the method's spec and fill in defaults."""
         if raw is None:

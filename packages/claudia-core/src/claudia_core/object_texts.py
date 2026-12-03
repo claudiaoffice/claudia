@@ -16,7 +16,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from .commands import Command
-from .objects import DescribeObject, ObjectModel, SetParagraph
+from .object_commands import DescribeObject, SetParagraph
+from .objects import ObjectModel
 from .paragraphs import replace_spans
 
 #: What a text of an object is: the words of a text box, the label of any other object, or the description.
@@ -38,14 +39,14 @@ class ObjectText:
 
 def object_texts(model: ObjectModel, holders: Iterable[str], sources: Iterable[str] = SOURCES) -> Iterator[ObjectText]:
     """The texts the objects of these holders have, holder by holder (in the order given) and object by
-    object (back to front, as the model stacks them); an empty text is not offered. ``ValueError`` for a source that
-    does not exist."""
+    object (front first, as the model stacks them, D1740); an empty text is not offered. ``ValueError`` for a source
+    that does not exist."""
     wanted = set(sources)
     unknown = wanted - set(SOURCES)
     if unknown:
         raise ValueError(f"an object has {', '.join(SOURCES)}; not {sorted(unknown)[0]!r}")
     for holder in holders:
-        for obj in model.objects_on(holder):
+        for obj in model.all_on(holder):  # a group's members are read where the group lies (D1746)
             words = obj.body.paragraph
             source = BOX if obj.body.kind == "text" else LABEL
             if words is not None and words.text and source in wanted:

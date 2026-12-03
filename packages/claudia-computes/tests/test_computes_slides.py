@@ -197,7 +197,7 @@ def test_slides_and_their_objects_survive_being_stored_loaded_and_replayed(doc):
     assert replayed.model.serialize() == state
     # 17: tabs, one order of sheets and slides, and the slides as records (E6.31, D1471); 18: no chart tabs (D1475);
     # 19: the chart names (D1476)
-    assert WorkbookModel.state_schema == 20
+    assert WorkbookModel.state_schema == 21  # 21: objects stored front first (D1740); 20: charts as subplots (D1861)
 
 
 def test_a_stored_state_whose_tabs_miss_a_sheet_or_a_slide_is_refused(doc):

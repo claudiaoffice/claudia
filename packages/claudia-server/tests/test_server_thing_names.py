@@ -102,6 +102,16 @@ def test_anyone_who_may_edit_renames_a_thing_and_the_old_name_is_free_again(deck
     assert name_of(deck, other) == "Text box 1"
 
 
+def test_the_history_says_from_which_name_to_which_and_the_undo_says_it_back(deck):
+    box = add_text(deck)
+    call(deck, "rename_thing", {"id": box, "name": "Logo"})
+    assert deck.history_for("ann").undo_label == "Rename"
+    assert list(deck.log)[-1].command.summary == "Rename Text box 1 → Logo"
+    deck.undo("ann")
+    assert name_of(deck, box) == "Text box 1"
+    assert deck.history_for("ann").redo_label == "Rename"
+
+
 def test_a_slide_is_renamed_like_an_object(deck):
     call(deck, "rename_thing", {"id": "s1", "name": "Title"})
     assert call(deck, "slides")[0]["name"] == "Title"

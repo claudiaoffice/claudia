@@ -75,6 +75,81 @@
             "label": "Rotate By\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>Home"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
+                "id": "format.bring-to-front",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Bring to Front",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>End"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
+                "id": "format.send-to-back",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Send to Back",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>4"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object",
+                "id": "format.objects-here",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Objects Here\u2026",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Arrange"
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>2"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: two or more objects",
+            "id": "format.group",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Group",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>3"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object group",
+            "id": "format.ungroup",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Ungroup",
+            "role": null,
+            "start": false
           }
         ],
         [
@@ -734,6 +809,50 @@
             "label": "Rename Slide\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary>a"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-all-objects",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select All Objects",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Down"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-next-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Next Object",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>Page_Up"
+            ],
+            "checkable": false,
+            "fits": "role: anyone \u00b7 document: has objects here",
+            "id": "edit.select-previous-object",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Select Previous Object",
+            "role": null,
+            "start": false
           }
         ]
       ],
@@ -1108,6 +1227,81 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Palette\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>Home"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
+                "id": "format.bring-to-front",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Bring to Front",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>End"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
+                "id": "format.send-to-back",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Send to Back",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>4"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: an object",
+                "id": "format.objects-here",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Objects Here\u2026",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Arrange"
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>2"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: two or more objects",
+            "id": "format.group",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Group",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>3"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: an object group",
+            "id": "format.ungroup",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Ungroup",
             "role": null,
             "start": false
           }

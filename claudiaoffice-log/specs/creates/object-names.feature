@@ -1,6 +1,5 @@
 # The name of an object, shown where the object is and changed with a click (E10.35, on E1.13's names; the design is in
 # notes/e10-1-order-and-groups.md). Reviewed by the owner 2026-12-01, every proposal accepted; decision D1752.
-@draft
 Feature: A selected object shows its name, and a click on the name changes it
   Every object has a name, unique in the document (E1.13). A selected object wears it as a chip on its frame, the
   objects list shows it in each row, and a click on the name opens a field to change it, with the same rules as
@@ -73,7 +72,9 @@ Feature: A selected object shows its name, and a click on the name changes it
   Scenario: A reference in the chat follows the new name
     Given I wrote "#Picture 1 is too large" in the chat
     When I rename "Picture 1" to "Logo" on its chip
-    Then the message reads "#Logo is too large", and pressing the reference still selects the picture
+    # Step 7 (2026-12-02): "selects" read "points at": a reference marks what it points at and selects nothing (E5.20,
+    # D551). To be confirmed by the owner.
+    Then the message reads "#Logo is too large", and pressing the reference still points at the picture
 
   @extended @two-users
   Scenario: An object a colleague holds cannot be renamed

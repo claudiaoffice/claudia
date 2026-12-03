@@ -101,11 +101,13 @@
    "insert_before": "(self, element: 'etree._Element', new: 'etree._Element | bytes') -> 'None'",
    "insert_into": "(self, parent: 'etree._Element', *new: 'etree._Element | bytes', at_start: 'bool' = False) -> 'None'",
    "make": "(self, tag: 'str', attrib: 'Mapping[str, str] | None' = None, text: 'str | None' = None) -> 'etree._Element'",
+   "markup": "(self, new: 'etree._Element | bytes') -> 'bytes'",
    "remove": "(self, element: 'etree._Element') -> 'None'",
    "replace": "(self, element: 'etree._Element', new: 'etree._Element | bytes', *more: 'etree._Element | bytes') -> 'None'",
    "result": "(self) -> 'bytes'",
    "set_attributes": "(self, element: 'etree._Element', values: 'Mapping[str, str]', *, remove: 'Iterable[str]' = ()) -> 'None'",
-   "span": "(self, element: 'etree._Element') -> 'tuple[int, int]'"
+   "span": "(self, element: 'etree._Element') -> 'tuple[int, int]'",
+   "tags": "(self, element: 'etree._Element') -> 'tuple[bytes, bytes]'"
   },
   "properties": []
  },
