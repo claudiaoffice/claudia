@@ -164,6 +164,8 @@ Feature: "Move to Sheet" in computes (E6.33, task #606 slice D, UX-119)
       When I choose "Move to Sheet" in the object menu of the chart
       Then "Notes" is shown, with the chart "Sales" at A1
 
+    # (no client can take a workbook's first sheet away yet, UX-68)
+    @unit:packages/claudia-computes/tests/test_move_to_sheet.py
     Scenario: No sheet stands to the left
       # the nearest to the right
       Given the tabs read "Slide 1", "Sheet1", and the name that the chart on "Slide 1" reads is gone
