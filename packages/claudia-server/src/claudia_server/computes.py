@@ -56,6 +56,7 @@ from __future__ import annotations
 import time
 from collections import Counter
 from functools import lru_cache
+from typing import cast
 
 from claudia_computes_io import (
     Untranslatable,
@@ -66,6 +67,7 @@ from claudia_computes import (
     CELL_SLOTS,
     AddSheet,
     CellAnchor,
+    ChartSpec,
     DefineName,
     DeleteCols,
     DeleteRows,
@@ -101,10 +103,10 @@ from claudia_computes import (
     update_pivot,
 )
 from claudia_computes.cellstyles import check_area
-from claudia_computes.chart_kinds import CATALOGUE
+from claudia_computes.chart_kinds import CATALOGUE, Column
 from claudia_computes.chart_steps import NewChart
 from claudia_computes.charts import FORMAT as CHART_FORMAT
-from claudia_computes.charts import sample_figure
+from claudia_computes.charts import Drawing, Reader, sample_figure
 from claudia_computes.distributions import DISTRIBUTIONS, check_parameters, quantile
 from claudia_computes.model import (
     MAX_COL_WIDTH,
@@ -115,7 +117,8 @@ from claudia_computes.model import (
     MIN_ROW_HEIGHT,
 )
 from claudia_computes.names import PURPOSES, key_of  # noqa: F401
-from claudia_computes.refs import CellRef, RangeRef
+from claudia_computes.numformats import symbols_of
+from claudia_computes.refs import CellRef, RangeRef, column_name
 from claudia_computes.trace import REACHES
 from claudia_computes.values import ErrorValue, FormulaError
 from claudia_core import (
@@ -126,7 +129,7 @@ from claudia_core import (
     ForgetAsset,
     PageSetup,
     PageSetupError,
-    UpdateAsset,
+    Refusal,
     clean_name,
     name_problem,
 )
@@ -137,7 +140,7 @@ from claudia_creates import ShapeLibrary
 from .computes_search import add_search_methods
 from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
-from .i18n import message_of, msg, translate
+from .i18n import localized, message_of, msg, translate
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
@@ -644,10 +647,12 @@ def _objects(ctx, *, sheet):
 def _charts(ctx):
     """The chart definitions this document knows (E6.6), each as `{format, id, title, legend, subplots}` (D1861). A
     subplot, of which there is one, is `{source, kind, channels, options, axis_titles}`: `source` is `{range}`, or
-    `{name, scope}` for one that follows a named table or result (`scope` a sheet id, or null for a workbook-wide
-    name, E6.5), with `series_in` and `header_row`; `range` is `{first, last}`, each a cell reference naming its own
-    sheet; `channels` is empty (they are inferred); `options` and `axis_titles` are those of the kind (`chart_kinds`).
-    A definition is not itself placed anywhere."""
+    `{named}` for one that follows a named table or result (the id of the name, E6.5), or `{gone: true}` when its cells
+    were deleted, with `series_in` and `header_row`; `range` is `{first, last}`, each a cell reference naming its own
+    sheet. `channels` has a list of columns for each channel that is not automatic (D1873): the id of a table's column,
+    the name of a result's, else a position, `null` for one that was deleted. `options` and `axis_titles` are those of
+    the kind (`chart_kinds`); an axis title is a text, `""` for none, or `null` for the automatic one (D1875). A
+    definition is not itself placed anywhere."""
     return [spec.to_data() for spec in _workbook(ctx).charts.values()]
 
 
@@ -657,10 +662,70 @@ def _chart_figure(ctx, *, chart):
     `figure` for every client, computed once here rather than twice (`e0-3-web-surface-notes.md`). Ask again
     after any `cells` push event whose `sheet`/`positions` might overlap the chart's own range; this server
     does not push a fresh figure on its own, since working out which charts are even open to a given client is
-    the client's business, not this document's."""
+    the client's business, not this document's. Dates, and what an empty chart says, are in the language of the
+    connection."""
     workbook = _workbook(ctx)
     _chart_definition(workbook, chart, "chart_figure")
-    return {"revision": current_revision(ctx), "figure": workbook.chart_figure(chart)}
+    return {"revision": current_revision(ctx), "figure": workbook.chart_figure(chart, _reader(ctx))}
+
+
+def _reader(ctx) -> Reader:
+    return Reader(symbols_of(ctx.locale), lambda text: translate(text, ctx.locale))
+
+
+def _reading(ctx, drawing: Drawing) -> dict:
+    """What a panel shows beside a figure (see ``preview_figure``)."""
+    columns, bound = drawing.columns, drawing.bound
+    listed = () if columns is None else columns.columns
+    place = {column: index for index, column in enumerate(listed)}
+    return {
+        "columns": [
+            {
+                "pointer": column.pointer,
+                "name": _column_label(ctx, column, rows=columns is not None and columns.rows),
+                "type": column.type,
+            }
+            for column in listed
+        ],
+        "channels": {key: [place[one] for one in found] for key, found in bound.channels.items()},
+        "left_out": [place[one] for one in bound.left_out],
+        "axis_titles": dict(bound.axis_titles),
+        "problems": [
+            {
+                "text": problem.said(lambda text: translate(text, ctx.locale)),
+                "hint": translate(problem.hint, ctx.locale) if problem.hint else "",
+                "blocks": problem.blocks,
+            }
+            for problem in drawing.problems
+        ],
+    }
+
+
+def _column_label(ctx, column: Column, *, rows: bool) -> str:
+    """What a person calls a column of a source, in the language of the connection: its header, or its letter (the
+    number of a row)."""
+    if column.header and column.named:
+        return column.header
+    text = (
+        msg("Row {number}", number=column.line + 1) if rows else msg("Column {letter}", letter=column_name(column.line))
+    )
+    return localized(text, ctx.locale)
+
+
+def _check_drawable(workbook: WorkbookModel, definition: dict, before: ChartSpec | None = None) -> None:
+    """Refuse a chart that has nothing to draw, for the reason the preview says. A result that is none at the moment is
+    waited for, and a chart that is there (``before``) may be changed while what it reads is as it was."""
+    drawing = workbook.draft_drawing(definition)
+    blocking = next((problem for problem in drawing.problems if problem.blocks), None)
+    if blocking is None:
+        return
+    draft = ChartSpec.from_data({**definition, "id": "draft", "format": CHART_FORMAT})
+    waits = drawing.columns is None and workbook.name_with_id(draft.subplot.source.named) is not None
+    same = before is not None and all(
+        getattr(before.subplot, part) == getattr(draft.subplot, part) for part in ("source", "kind", "channels")
+    )
+    if not waits and not same:
+        raise Refusal(blocking.template, **blocking.params)
 
 
 @lru_cache(maxsize=8)
@@ -674,25 +739,30 @@ def _chart_kinds_in(locale: str) -> list[dict]:
 @computes_methods.method("chart_kinds")
 def _chart_kinds(ctx):
     """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
-    options, axes, sample}`: `channels` as `{id, name, required, many}`, `options` as `{id, name, default}`, `axes` as
-    `{id, name}`, and `sample` the figure of the kind's sample data. The words are in the language of the connection."""
+    options, axes, sample}`: `channels` as `{id, name, required, many, accepts}` (the types of column it takes; the last
+    one, `split`, is unset unless it is chosen), `options` as `{id, name, default}`, `axes` as `{id, name}`, and
+    `sample` the figure of the kind's sample data. The words are in the language of the connection."""
     return _chart_kinds_in(ctx.locale)
 
 
 @computes_methods.method("preview_figure", "draft:dict")
 def _preview_figure(ctx, *, draft):
-    """The figure of a chart that is not in the document (D1863), as `{revision, figure}`: `draft` is a `definition` as
-    `insert_chart` takes it, and the figure the one the chart has once it is inserted. Nothing in the document is
-    changed. For those who may insert a chart; `command_error` with the reason for a draft that would be refused."""
+    """The figure of a chart that is not in the document (D1863), as `{revision, figure, reading}`: `draft` is a
+    `definition` as `insert_chart` takes it, and the figure the one the chart has once it is inserted. `reading` is what
+    was read for it: `columns` of the source as `{pointer, name, type}` (`pointer` `null` for one that cannot be
+    chosen), which of them, by number, fill each of the `channels` and which are `left_out`, the automatic
+    `axis_titles`, and `problems`, each a sentence `text`, what to do about it (`hint`) and whether there is nothing to
+    draw (`blocks`), in the language of the connection. Nothing in the document is changed. For those who may insert a
+    chart; `command_error` with the reason for a draft that would be refused."""
     if not ctx.account.can_write:
         raise RequestError("forbidden", msg("{name} needs the editor role", name="preview_figure"))
     if "id" in draft or "format" in draft:
         raise RequestError("bad_request", msg("preview_figure: id and format are assigned by the server"))
     try:
-        figure = _workbook(ctx).draft_drawing(draft).figure
+        drawing = _workbook(ctx).draft_drawing(draft, _reader(ctx))
     except (ValueError, KeyError, TypeError) as exc:
         raise RequestError("command_error", message_of(exc)) from None
-    return {"revision": current_revision(ctx), "figure": figure}
+    return {"revision": current_revision(ctx), "figure": drawing.figure, "reading": _reading(ctx, drawing)}
 
 
 @computes_methods.method("define_chart", "definition:dict base:revision?", write=True)
@@ -709,13 +779,20 @@ def _define_chart(ctx, *, definition, base):
     return done(ctx, command, base, chart=chart_id)
 
 
-@computes_methods.method("update_chart", "id:str definition:dict base:revision?", write=True)
-def _update_chart(ctx, *, id, definition, base):
-    """Redefine a chart in place (E6.6): what a chart already showing `id` updates to, with nothing to re-place. Same
-    shape as `define_chart`'s `definition`; the id and format are unchanged."""
-    _chart_definition(_workbook(ctx), id, "update_chart")
-    command = UpdateAsset(CHART.name, id, {**definition, "id": id, "format": CHART_FORMAT})
-    return done(ctx, command, base)
+@computes_methods.method("update_chart", "id:str definition:dict was:dict? name:str? base:revision?", write=True)
+def _update_chart(ctx, *, id, definition, was, name, base):
+    """Redefine a chart in place (E6.6): what a chart already showing `id` updates to, with nothing to re-place, and
+    with `name` what it is called, in one step. `definition` as for `define_chart`; the id and format are unchanged.
+    `was` is the definition the one who changes it knows: `conflict` when the chart is another one by now, so that
+    nobody's change is overwritten unseen (D1876). `command_error` for a definition with nothing to draw, unless it
+    reads what the chart reads already."""
+    workbook = _workbook(ctx)
+    _chart_definition(workbook, id, "update_chart")
+    now = cast(ChartSpec, workbook.charts[id])
+    if was is not None and ChartSpec.from_data({**was, "id": id, "format": CHART_FORMAT}) != now:
+        raise RequestError("conflict", msg("This chart has been changed by someone else"), detail="chart_changed")
+    _check_drawable(workbook, definition, now)
+    return done(ctx, chart_steps.changed(workbook, id, definition, clean_name(name or "")), base)
 
 
 @computes_methods.method("forget_chart", "id:str base:revision?", write=True)
@@ -768,12 +845,13 @@ def _insert_chart(ctx, *, definition, show_as, place, name, base):
     frame), `on_slide` (on the slide `place.slide`, half the frame in its middle) or `sheet` (floating on
     `place.sheet` at `row`, `col`, `w` by `h` pixels). A new slide is the next free "Slide n" in the language of the
     request; the chart is called `name`, or the next free "Chart n". Returns `{object, slide, chart, revision}`
-    (`slide` is `null` for a chart on a sheet). `command_error` for a name another thing has, `bad_request` for a
-    place that does not fit `show_as`."""
+    (`slide` is `null` for a chart on a sheet). `command_error` for a name another thing has and for a chart with
+    nothing to draw, `bad_request` for a place that does not fit `show_as`."""
     if "id" in definition or "format" in definition:
         raise RequestError("bad_request", msg("insert_chart: id and format are assigned by the server"))
     workbook = _workbook(ctx)
     _check_place(workbook, show_as, place)
+    _check_drawable(workbook, definition)
     chosen = clean_name(name or "") or default_name(ctx, "chart")
     new_chart = NewChart(fresh_id("g", workbook.charts), fresh_id("o", workbook.objects), chosen, definition)
     slide: str | None = None

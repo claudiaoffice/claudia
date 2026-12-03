@@ -41,6 +41,10 @@ msgstr "(leer)"
 msgid "(delete)"
 msgstr "(löschen)"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "(empty)"
+msgstr "(leer)"
+
 #: web/app/components/AdminAi.vue
 msgid "(none — @ai gets the scripted stand-in)"
 msgstr "(keines – @ai nutzt den Skript-Ersatz)"
@@ -293,6 +297,10 @@ msgstr "Eine Änderung hier ändert jede Verwendung von „{name}“"
 msgid "A chart does not turn"
 msgstr "Ein Diagramm lässt sich nicht drehen"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "A chart has at most {limit} series"
+msgstr "Ein Diagramm hat höchstens {limit} Datenreihen"
+
 #: web/app/components/TextObjectLayer.vue
 msgid "A chart is not shown in a text yet."
 msgstr "Ein Diagramm wird in einem Text noch nicht angezeigt."
@@ -312,6 +320,10 @@ msgstr "Eine Farbe hat hier eine Bedeutung. Ändern Sie sie, und alles mit derse
 #: web/app/components/PivotSqlDialog.vue
 msgid "A column for each member of the column field; a new member adds a column."
 msgstr "Eine Spalte für jedes Element des Spaltenfelds; ein neues Element fügt eine Spalte hinzu."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "A column for “{channel}” is gone"
+msgstr "Eine Spalte für „{channel}“ ist nicht mehr da"
 
 #: web/app/lib/name-and-describe.ts
 msgid "A decoration has no description."
@@ -1668,6 +1680,10 @@ msgstr "Spaltenmenü"
 #: web/app/components/LineSizeDialog.vue
 msgid "Column width"
 msgstr "Spaltenbreite"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "Column {letter}"
+msgstr "Spalte {letter}"
 
 #: web/app/lib/grid-a11y.ts
 msgid "Column {name} selected"
@@ -5717,6 +5733,10 @@ msgstr "Zeilenmenü"
 msgid "Row or Column"
 msgstr "Zeile oder Spalte"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "Row {number}"
+msgstr "Zeile {number}"
+
 #: web/app/components/LineSizeDialog.vue web/app/components/TableView.vue
 msgid "Row {n}"
 msgstr "Zeile {n}"
@@ -6049,6 +6069,10 @@ msgstr "Breite festlegen"
 msgid "Setup code"
 msgstr "Einrichtungscode"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Several rows share a category: a chart does not add them up, a pivot table does"
+msgstr "Mehrere Zeilen haben dieselbe Kategorie: Ein Diagramm zählt sie nicht zusammen, eine Pivot-Tabelle schon"
+
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Shape"
 msgstr "Form"
@@ -6377,9 +6401,17 @@ msgstr "Referentennotizen von Folie {n}"
 msgid "Split Cell"
 msgstr "Zelle teilen"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Split by"
+msgstr "Aufteilen nach"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr "Teilt einen Text an den Spaltentrennzeichen in Spalten und an den Zeilentrennzeichen in Zeilen (jeweils auch mehrere in einem Bereich). ignore_empty TRUE lässt leere Stücke weg, match_mode 1 ignoriert die Groß-/Kleinschreibung; kürzere Zeilen werden mit pad_with (#N/A) aufgefüllt."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Splitting needs one column for “{channel}”"
+msgstr "Zum Aufteilen braucht „{channel}“ genau eine Spalte"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "Stand-in"
@@ -6837,6 +6869,10 @@ msgstr "Die untere Seite"
 msgid "The browser did not allow copying."
 msgstr "Der Browser hat das Kopieren nicht erlaubt."
 
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "The cells of this chart were deleted"
+msgstr "Die Zellen dieses Diagramms wurden gelöscht"
+
 #: clients/linux/src/claudia_shell_gtk/connection.py
 msgid "The certificate of {host} has expired. Ask its administrator to renew it."
 msgstr "Das Zertifikat von {host} ist abgelaufen. Bitten Sie die Administration, es zu erneuern."
@@ -6876,6 +6912,10 @@ msgstr "Die Farben, mit denen es begann"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "The colours of this document, by what each one means"
 msgstr "Die Farben dieses Dokuments, nach ihrer Bedeutung"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "The column for “{channel}” is gone"
+msgstr "Die Spalte für „{channel}“ ist nicht mehr da"
 
 #: web/app/lib/protocol.ts
 msgid "The connection to the server was lost."
@@ -7861,6 +7901,10 @@ msgstr "Das t, jenseits dessen in beiden Richtungen zusammen der Anteil p liegt 
 msgid "The t beyond which, in both directions together, the share p of the Student t distribution lies."
 msgstr "Das t, jenseits dessen in beiden Richtungen zusammen der Anteil p der Student-t-Verteilung liegt."
 
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "The table or query result of this chart is gone"
+msgstr "Die Tabelle oder das Abfrageergebnis dieses Diagramms ist nicht mehr da"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The tangent of an angle in radians."
 msgstr "Der Tangens eines Winkels im Bogenmaß."
@@ -8252,6 +8296,10 @@ msgstr "Diese Zelle gehört zu keiner Berechnung."
 #: web/app/lib/cell-style-host.ts web/app/lib/noun-phrases.ts
 msgid "This cell only"
 msgstr "Nur diese Zelle"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "This chart has been changed by someone else"
+msgstr "Jemand anderes hat dieses Diagramm geändert"
 
 #: web/app/lib/noun-phrases.ts
 msgid "This chart only"
@@ -9112,6 +9160,10 @@ msgstr "Langen Text umbrechen"
 #: web/app/components/DetailsFields.vue
 msgid "Write"
 msgstr "Schreiben"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Write AS in the query to give a column that name"
+msgstr "Schreiben Sie AS in die Abfrage, um einer Spalte diesen Namen zu geben"
 
 #: web/app/components/PivotCreateDialog.vue
 msgid "Write a cell of this sheet, like {example}."
@@ -12117,10 +12169,6 @@ msgstr "Dieses Dokument hat keinen Container mit der ID {id!r}"
 msgid "this document has no lists"
 msgstr "dieses Dokument hat keine Listen"
 
-#: packages/claudia-computes/src/claudia_computes/model.py
-msgid "this document has no name “{source}” to draw a chart from"
-msgstr "Dieses Dokument hat keinen Namen „{source}“, aus dem ein Diagramm entstehen könnte"
-
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no palette"
 msgstr "Dieses Dokument hat keine Palette"
@@ -13641,6 +13689,10 @@ msgstr "– eine Tabelle: {structured}, {sql}"
 msgid "— other sheets can have a name of their own"
 msgstr "– andere Blätter können einen eigenen Namen haben"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "“{channel}” needs a column of numbers"
+msgstr "„{channel}“ braucht eine Spalte mit Zahlen"
+
 #: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” cannot be kept in the document; check the files again"
 msgstr "„{family}“ kann nicht im Dokument mitgeführt werden; prüfen Sie die Dateien erneut"
@@ -13796,6 +13848,14 @@ msgstr "„{sheet}“ ergibt mehr als {pages} Seiten; der Rest wird nicht gedruc
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr "„{sheet}“ bräuchte weniger als 10 %, um auf die Seite zu passen, und wird daher mit 10 % gedruckt und auf Seiten aufgeteilt"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "“{table}” has no column “{column}”"
+msgstr "„{table}“ hat keine Spalte „{column}“"
+
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "“{table}” has no result"
+msgstr "„{table}“ hat kein Ergebnis"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

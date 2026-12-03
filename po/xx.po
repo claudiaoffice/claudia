@@ -41,6 +41,10 @@ msgstr "[(blànk)~~~]"
 msgid "(delete)"
 msgstr "[(délété)~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "(empty)"
+msgstr "[(émpty)~~~]"
+
 #: web/app/components/AdminAi.vue
 msgid "(none — @ai gets the scripted stand-in)"
 msgstr "[(nôné — @àî géts thé scrîptéd stànd-în)~~~~~~~~~~~~~~~~]"
@@ -293,6 +297,10 @@ msgstr "[À chàngé héré chàngés évéry ûsé ôf “{name}”~~~~~~~~~~~~
 msgid "A chart does not turn"
 msgstr "[À chàrt dôés nôt tûrn~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "A chart has at most {limit} series"
+msgstr "[À chàrt hàs àt môst {limit} sérîés~~~~~~~~~~~~~~]"
+
 #: web/app/components/TextObjectLayer.vue
 msgid "A chart is not shown in a text yet."
 msgstr "[À chàrt îs nôt shôwn în à téxt yét.~~~~~~~~~~~~~~]"
@@ -312,6 +320,10 @@ msgstr "[À côlôûr héré méàns sôméthîng. Chàngé ît ànd évérythî
 #: web/app/components/PivotSqlDialog.vue
 msgid "A column for each member of the column field; a new member adds a column."
 msgstr "[À côlûmn fôr éàch mémbér ôf thé côlûmn fîéld; à néw mémbér àdds à côlûmn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "A column for “{channel}” is gone"
+msgstr "[À côlûmn fôr “{channel}” îs gôné~~~~~~~~~~~~~]"
 
 #: web/app/lib/name-and-describe.ts
 msgid "A decoration has no description."
@@ -1668,6 +1680,10 @@ msgstr "[Côlûmn ménû~~~~]"
 #: web/app/components/LineSizeDialog.vue
 msgid "Column width"
 msgstr "[Côlûmn wîdth~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "Column {letter}"
+msgstr "[Côlûmn {letter}~~~~~~]"
 
 #: web/app/lib/grid-a11y.ts
 msgid "Column {name} selected"
@@ -5717,6 +5733,10 @@ msgstr "[Rôw ménû~~~]"
 msgid "Row or Column"
 msgstr "[Rôw ôr Côlûmn~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "Row {number}"
+msgstr "[Rôw {number}~~~~~]"
+
 #: web/app/components/LineSizeDialog.vue web/app/components/TableView.vue
 msgid "Row {n}"
 msgstr "[Rôw {n}~~~]"
@@ -6049,6 +6069,10 @@ msgstr "[Sét wîdth~~~~]"
 msgid "Setup code"
 msgstr "[Sétûp côdé~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Several rows share a category: a chart does not add them up, a pivot table does"
+msgstr "[Sévéràl rôws shàré à càtégôry: à chàrt dôés nôt àdd thém ûp, à pîvôt tàblé dôés~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Shape"
 msgstr "[Shàpé~~]"
@@ -6377,9 +6401,17 @@ msgstr "[Spéàkér nôtés ôf slîdé {n}~~~~~~~~~~]"
 msgid "Split Cell"
 msgstr "[Splît Céll~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Split by"
+msgstr "[Splît by~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Splits a text into columns at the column delimiters and into rows at the row delimiters (each may be several in a range). ignore_empty TRUE drops empty pieces, match_mode 1 ignores case; shorter rows are filled with pad_with (#N/A)."
 msgstr "[Splîts à téxt întô côlûmns àt thé côlûmn délîmîtérs ànd întô rôws àt thé rôw délîmîtérs (éàch mày bé sévéràl în à ràngé). îgnôré_émpty TRÛÉ drôps émpty pîécés, màtch_môdé 1 îgnôrés càsé; shôrtér rôws àré fîlléd wîth pàd_wîth (#N/À).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Splitting needs one column for “{channel}”"
+msgstr "[Splîttîng nééds ôné côlûmn fôr “{channel}”~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "Stand-in"
@@ -6837,6 +6869,10 @@ msgstr "[Thé bôttôm sîdé~~~~~~]"
 msgid "The browser did not allow copying."
 msgstr "[Thé brôwsér dîd nôt àllôw côpyîng.~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "The cells of this chart were deleted"
+msgstr "[Thé célls ôf thîs chàrt wéré délétéd~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/connection.py
 msgid "The certificate of {host} has expired. Ask its administrator to renew it."
 msgstr "[Thé cértîfîcàté ôf {host} hàs éxpîréd. Àsk îts àdmînîstràtôr tô rénéw ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -6876,6 +6912,10 @@ msgstr "[Thé côlôûrs ît stàrtéd wîth~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "The colours of this document, by what each one means"
 msgstr "[Thé côlôûrs ôf thîs dôcûmént, by whàt éàch ôné méàns~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "The column for “{channel}” is gone"
+msgstr "[Thé côlûmn fôr “{channel}” îs gôné~~~~~~~~~~~~~~]"
 
 #: web/app/lib/protocol.ts
 msgid "The connection to the server was lost."
@@ -7861,6 +7901,10 @@ msgstr "[Thé t béyônd whîch, în bôth dîréctîôns tôgéthér, thé shà
 msgid "The t beyond which, in both directions together, the share p of the Student t distribution lies."
 msgstr "[Thé t béyônd whîch, în bôth dîréctîôns tôgéthér, thé shàré p ôf thé Stûdént t dîstrîbûtîôn lîés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "The table or query result of this chart is gone"
+msgstr "[Thé tàblé ôr qûéry résûlt ôf thîs chàrt îs gôné~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The tangent of an angle in radians."
 msgstr "[Thé tàngént ôf àn ànglé în ràdîàns.~~~~~~~~~~~~~~]"
@@ -8252,6 +8296,10 @@ msgstr "[Thîs céll îs nôt pàrt ôf à cômpûtàtîôn.~~~~~~~~~~~~~~~~]"
 #: web/app/lib/cell-style-host.ts web/app/lib/noun-phrases.ts
 msgid "This cell only"
 msgstr "[Thîs céll ônly~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "This chart has been changed by someone else"
+msgstr "[Thîs chàrt hàs béén chàngéd by sôméôné élsé~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/noun-phrases.ts
 msgid "This chart only"
@@ -9112,6 +9160,10 @@ msgstr "[Wràp lông téxt~~~~~~]"
 #: web/app/components/DetailsFields.vue
 msgid "Write"
 msgstr "[Wrîté~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Write AS in the query to give a column that name"
+msgstr "[Wrîté ÀS în thé qûéry tô gîvé à côlûmn thàt nàmé~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotCreateDialog.vue
 msgid "Write a cell of this sheet, like {example}."
@@ -12117,10 +12169,6 @@ msgstr "[thîs dôcûmént hàs nô côntàînér wîth thé îd {îd!r}~~~~~~~~
 msgid "this document has no lists"
 msgstr "[thîs dôcûmént hàs nô lîsts~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/model.py
-msgid "this document has no name “{source}” to draw a chart from"
-msgstr "[thîs dôcûmént hàs nô nàmé “{source}” tô dràw à chàrt frôm~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "this document has no palette"
 msgstr "[thîs dôcûmént hàs nô pàlétté~~~~~~~~~~~]"
@@ -13641,6 +13689,10 @@ msgstr "[— à tàblé: {structured}, {sql}~~~~~~~~~~~~]"
 msgid "— other sheets can have a name of their own"
 msgstr "[— ôthér shééts càn hàvé à nàmé ôf théîr ôwn~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "“{channel}” needs a column of numbers"
+msgstr "[“{channel}” nééds à côlûmn ôf nûmbérs~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” cannot be kept in the document; check the files again"
 msgstr "[“{family}” cànnôt bé képt în thé dôcûmént; chéck thé fîlés àgàîn~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -13796,6 +13848,14 @@ msgstr "[“{sheet}” màkés môré thàn {pages} pàgés; thé rést îs nôt
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr "[“{sheet}” wôûld nééd léss thàn 10 % tô fît thé pàgé, sô ît îs prîntéd àt 10 % ànd cût întô pàgés~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "“{table}” has no column “{column}”"
+msgstr "[“{table}” hàs nô côlûmn “{column}”~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/model.py
+msgid "“{table}” has no result"
+msgstr "[“{table}” hàs nô résûlt~~~~~~~~~]"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

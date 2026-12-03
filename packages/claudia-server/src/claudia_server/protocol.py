@@ -113,7 +113,7 @@ ERROR_CODES = {
     "sealed": "the document is stored but nobody who holds all its keys has opened it since the server started; "
     "a viewer has to wait (and may try again) until an owner or editor has",
     "locked": "somebody else is working on that part of the document right now; nothing changed",
-    "conflict": "undo or redo would overwrite a colleague's later work; nothing changed",
+    "conflict": "undo or redo, or a change of a chart, would overwrite a colleague's later work; nothing changed",
     "stale": "the request was made against a view of the document that is gone (it went back to a checkpoint or "
     "changed line); reload the document and try again; nothing changed",
     "too_many_tries": "a login came too soon after failed ones; the error carries `retry_after`, the whole seconds to "
