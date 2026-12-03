@@ -6,6 +6,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- An object that floats stays where it is when words are typed at the place it hangs from (UX-108, D2018).
 - **Breaking** — the glossary's word is **proposal** (E1.18, D1439): `Suggestion` is `Proposal`, `ProposeSuggestion`,
   `AcceptSuggestion` and `ResolveSuggestion` are `Propose`, `AcceptProposal` and `ResolveProposal`, the event
   `SuggestionsChanged` is `ProposalsChanged` (its type `proposals`), `TextModel.suggestions` is `.proposals`, and every

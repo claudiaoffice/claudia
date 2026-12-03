@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
+  past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
   (`server_settings.FontSettings`: `get_open_fonts`, on by default, and `got_fonts_limit`, 2 GB by default;
   `checked_got_fonts_limit` refuses less than 100 MB). `GET /api/admin/fonts` answers `getting: {on, limit, used}` and

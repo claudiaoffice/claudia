@@ -12841,6 +12841,10 @@ msgstr ""
 msgid "{name} is not one of the methods this account may call"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "{name} needs more memory to read than one file may take on this server"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"
 msgstr ""

@@ -12841,6 +12841,10 @@ msgstr "{name} ist größer als {mb} MB."
 msgid "{name} is not one of the methods this account may call"
 msgstr "{name} gehört nicht zu den Methoden, die dieses Konto aufrufen darf"
 
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "{name} needs more memory to read than one file may take on this server"
+msgstr "{name} braucht zum Lesen mehr Arbeitsspeicher, als eine Datei auf diesem Server belegen darf"
+
 #: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"
 msgstr "{name} braucht die Rolle „editor“"
