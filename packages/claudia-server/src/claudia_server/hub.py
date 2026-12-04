@@ -31,7 +31,6 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
-from claudia_computes import WorkbookModel
 from claudia_core import (
     AssetsChanged,
     ChatPosted,
@@ -53,7 +52,6 @@ from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .document_fonts import DocumentFonts
-from .heavy_dispatch import HeavyDispatcher
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .memory_cap import DEFAULT_IMPORT_MEMORY
@@ -84,6 +82,7 @@ if TYPE_CHECKING:
     from .ai import Ai
     from .containers import RenderDesk
     from .font_getting import FontGetter
+    from .heavy_dispatch import HeavyDispatcher
 
 log = logging.getLogger("claudia_server")
 
@@ -545,6 +544,16 @@ class Connection:
         hosted.touch()
 
 
+def _heavy_dispatch_for(document: Document, workers: WorkerPool | None) -> HeavyDispatcher | None:
+    """Who runs a document's heavy formula calls on the pool: only a workbook has any (D37, D1314). The dispatcher, and
+    the workbook's model with it, is loaded for a workbook only: a text's process does not load computes (#705)."""
+    if workers is None or document.model.app != "computes":
+        return None
+    from .heavy_dispatch import HeavyDispatcher  # loads claudia_computes
+
+    return HeavyDispatcher(document, workers)
+
+
 class HostedDocument:
     """A kernel ``Document`` with the people connected to it."""
 
@@ -600,12 +609,7 @@ class HostedDocument:
         self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the ai (D262), until it is heard
         self.workers = workers  # the server's pool, for work off the event loop: an export (E3.17)
         self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
-        # Only a workbook has heavy formula calls to dispatch (D37, D1314); any other app's document gets none.
-        self.heavy_dispatch = (
-            HeavyDispatcher(document, workers)
-            if workers is not None and isinstance(document.model, WorkbookModel)
-            else None
-        )
+        self.heavy_dispatch = _heavy_dispatch_for(document, workers)
         self.journal = journal_of(document)
         self.durable_mark = self.journal_position()  # what was queued before the document was hosted is on disk
         if self.journal is not None:

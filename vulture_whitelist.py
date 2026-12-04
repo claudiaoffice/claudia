@@ -15,6 +15,8 @@ used.Thing  # registered with a CommandRegistry by a decorator (tests/test_comma
 used.Bad  # registered with a CommandRegistry by a decorator (tests/test_commands.py)
 
 # claudia-server: routes and protocol methods are registered by decorators and called by name
+used.__getattr__  # claudia_server/__init__.py: Python calls it for a name not loaded yet (PEP 562, #705)
+used.__dir__  # claudia_server/__init__.py: Python calls it for dir(claudia_server) (PEP 562)
 used.protocol  # FastAPI route /api/protocol in create_app
 used.live  # FastAPI WebSocket route in create_app
 used.app_protocol  # FastAPI route /api/{app}/protocol (D431)
