@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (270)
+### Fixed (298)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -42,10 +42,17 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-15 | P2 | Security | Office import reads every zip part whole and parses some XML with default parsers | **fixed** 2026-11-17 (`claudia_opc_io.check_package`, `parse_xml`) |  | 2026-11-17 |
 | SEC-17 | P2 | Security | A viewer's connection receives the whole history and chat (E2.4), which the file itself withholds | open since 2026-11-05; **fixed** 2026-11-19 (D1261; on `main` with `e2-document-sec` since 2026-11-20); one part left, see SEC-22 | 2026-11-05 | 2026-11-19 |
 | SEC-18 | **P1** | Security / Perf | A search pattern the static guard lets through freezes the whole server | **fixed** 2026-11-13 (D288) |  | 2026-11-13 |
+| SEC-19 | P1 | Security / Perf | Imports run on the worker pool with no memory cap; `check_package` bounds the input, not the parsed model | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`, D2017; on `main` 2026-12-04) |  | 2026-12-04 |
 | SEC-20 | P2 | Security | Behind `--behind-proxy` every client had the proxy's address, so the per-address caps (waiting sockets, lookups, uploads) were one cap for everybody | **fixed** 2026-11-19 (D1275, branch `e2-document-sec`) |  | 2026-11-19 |
 | SEC-21 | P2 | Security / performance | Methods that confirm a password (`set_details`, `delete_document`, `leave`, `change_password`, `propose_owner`, `download_claudia`) hash on the event loop, in `Connection.handle`, not in a thread: at 0.75 s (D1267) each stops every connection of the server for that long | **fixed** 2026-11-19 on branch `e2-document-sec` (D1277) |  | 2026-11-19 |
+| SEC-22 | P2 | Security | Who wrote which stretch (`runs`, E9.10) is part of the content state, so a viewer still receives it: in the `blocks` method, in `text` events, in the snapshot and in her own sealed file, although D1261 says no data should be behind "show who wrote what" for a viewer | wontfix 2026-11-25: the owner decided that who wrote what is content (note in D1261; batch 5 added a guard) |  | 2026-11-25 |
 | SEC-23 | P3 | Security | Two objects that hold a document's keys printed them in their text (`repr`): `_Held` in `claudia_server/sealed.py` and `Renewed` in `claudia_document_file/renewal.py`; nothing logged them yet, but one `logger.debug(held)` or a traceback with locals would have | **fixed** 2026-11-22 on branch `e2-7-close` | 2026-11-22 | 2026-11-22 |
+| SEC-24 | P2 | Security / privacy | An owner's export writes every chat message into the file, also the private ones between other people that she cannot read in the document | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2008) | 2026-11-25 | 2026-11-25 |
+| SEC-25 | P2 | Security | Through `apply` an editor can send any command the server knows: wipe the document with `Import` (no undo), forge checkpoints, redaction and restore records, also inside a `Batch` | **fixed** 2026-12-02 (bug eater batch 6, `batch-6`, D2016: the protocol's `apply` is gone) | 2026-11-25 | 2026-12-02 |
+| SEC-26 | P2 | Security | A viewer's office export (odt, docx) says who made and last changed the document and when, and dates the open suggestions, all from the history her role may not read | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2008) | 2026-11-25 | 2026-11-25 |
+| SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **fixed** 2026-11-25 (bug eater batch 5, `batch-5`, D2009: the path is kept unless the person says not to, and everyone is told) | 2026-11-25 | 2026-11-25 |
 | SEC-29 | P2 | Security / Windows | Every account of a Windows PC with the service could read its setup code and name herself its first administrator | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
+| SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-11-26 | 2026-12-04 |
 | PERF-01 | P2 | Performance | `cells` window cost grows with the whole sheet | **fixed** (re-measured 2026-11-12) |  |  |
 | PERF-02 | P2 | Performance | Journal `fsync` on the event loop for every edit | fixed 2026-12-02 (closed in Taiga) |  | 2026-12-02 |
 | PERF-03 | P3 | Performance | `users.json` rewritten and fsynced in full on every user added | superseded by the container |  |  |
@@ -95,6 +102,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-40 | P2 | UX / creates | A new presentation's first slide had no name; the next one was called "Slide 1" too, and both tabs said "Slide 1" | **fixed** 2026-11-15 |  | 2026-11-15 |
 | UX-41 | P2 | UX / composes | Headings, list items and paragraphs could not be pointed at with `#` in the chat | **fixed** 2026-11-15 (D554) |  | 2026-11-15 |
 | UX-44 | P3 | UX / BITV | The blinking dots of the side panel ignored `prefers-reduced-motion` (WCAG 2.3.3) | **fixed** 2026-11-17 |  | 2026-11-17 |
+| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) |  | 2026-12-02 |
 | UX-54 | P3 | UX / a11y | The pages of Server settings (AI model … Security) have no keyboard shortcut, and the menu workbook does not list them | **closed** 2026-11-25: the admin pages are navigation, not menu entries |  |  |
 | UX-55 | P2 | UX / record | After its own export, print or PDF the window that did it was not shown its own line in History & Chat: the server tells the other windows only | **fixed** 2026-11-19 in slice B (found by the first end-to-end run; `BaseSession.recorded` reads the record again) |  | 2026-11-19 |
 | UX-56 | P2 | UX / creates | Enter in the Rotate by… field is taken by the slide: it starts writing in the selected text box, and the angle is not applied | **fixed** 2026-11-21 (the grid and the slide leave the keys of a dialog inside them to the dialog; `objects.cjs` checks Enter and Backspace; size 2) | 2026-11-20 | 2026-11-21 |
@@ -123,6 +131,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-88 | P2 | UX / a11y | A notice (toast) is a `role=status` element made together with its text, which screen readers may not announce (BITV 4.1.3) | **fixed** 2026-11-25 (batch 3 of the bug eater, `batch-3`) | 2026-11-25 | 2026-11-25 |
 | UX-89 | P3 | UX / a11y | A table's accessible name is "Table 1 Options…": the Options… button is inside its caption | **fixed** 2026-11-25 (batch 3 of the bug eater, `batch-3`) | 2026-11-25 | 2026-11-25 |
 | UX-90 | P2 | UX / a11y | About 25 other `role="status"` elements appear with their text already in them (`v-if`), so screen readers may not announce them (BITV 4.1.3), as the notice did (UX-88) | **fixed** 2026-11-25 (batch 4 of the bug eater, `batch-4`) | 2026-11-25 | 2026-11-25 |
+| UX-91 | P2 | UX / composes / Firefox | In Firefox the down arrow from the paragraph above a new table does not put the caret in its first box (Chromium does) | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-11-25 | 2026-12-04 |
 | UX-97 | P3 | UX / clients | The web menus and the desktop menus disagree in six places: the About entry's words, where Clear Cell Style sits, Flow and Page in composes' View, and the order of two pivot entries | **fixed** on `menus` (slice 4 of the menu work: the web assembles its menus from the one definition, D1644) | 2026-11-25 | 2026-11-25 |
 | UX-98 | P2 | UX / clients | Assign New Owner…, Accept Ownership…, Leave Document… and Delete From Server… are in no menu of any client: their places, File ▸ Manage ▸ My Role… and the front page (D1608), are not built | **fixed** on `menus` (File ▸ Manage ▸ My Role…, and Delete in the list of the front page; D1656) | 2026-11-25 | 2026-11-26 |
 | UX-99 | P3 | UX / menus | The workbook's context menus lack what the web's have: a reference's Show As and Remove Reference, an object's wrap Gap…, computes' purpose of a table's column | **fixed** on `menus` (a reference's Show As ▸ and Remove Reference in the workbook and the definition; D1655, for the owner to confirm) | 2026-11-25 | 2026-11-26 |
@@ -136,8 +145,11 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
 | UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) (D1760–D1762) | 2026-12-01 | 2026-12-01 |
 | UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
+| UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`, D2018; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
+| UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
@@ -289,6 +301,22 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-142 | P2 | Code / dependencies | `npm audit` in `web` reports new advisories: cross-spawn (critical, via eslint and nuxt devtools) and glob (moderate, via nitropack); the lockfile is unchanged | **wontfix**: a duplicate of SEC-32 | 2026-12-01 | 2026-12-01 |
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
+| CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-122 | P3 | computes I/O | ods: a turn alone puts a kept picture back at its cell's corner (xlsx keeps the file's offset) | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-123 | P3 | creates I/O | pptx: empty title or body placeholders, which are not read in, can count as a `turn` loss | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-124 | P3 | creates I/O | odp leaves out a turned object that sticks out of the slide (`off-slide-object`) where pptx nudges it in | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-125 | P3 | creates I/O | pptx: a flipped text box or shape comes in upright and unflipped, and no loss says so | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **fixed** 2026-12-02 (E10.32, `rotation-files`, D1720–D1725) | 2026-11-30 | 2026-12-02 |
+| CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
 | CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-157 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
@@ -3289,3 +3317,289 @@ keystroke-sized edit fsyncs on the event loop and stalls every document the serv
 loop, several records per fsync, the request acknowledged after its batch is synced. Measure first on a spinning disk
 and on a network volume.
 **Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
+
+## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 7, and earlier work already on `main`
+
+Batch 7 (SEC-19, SEC-30, UX-91, UX-108, UX-109, UX-111) reached `main` on 2026-12-04 with CI green. The others were fixed
+by batch 5, batch 6 and the rotation work (E10.31, E10.32) and stayed open in the tracker; re-checked 2026-12-04 against
+the commits and their tests (`test_*_io_turning_files.py`, `test_server_audience.py`, the layout tests: all pass).
+UX-93 stays open: the banner is gone, `--ink-soft` is still undefined in two dialogs.
+
+### SEC-19 · Imports have no memory cap · P2 · fixed
+Imports run on `hub.workers`; `check_package` refuses bombs by declared size, but a 512 MiB package may still build a
+model several times that size, in the server's own address space. **Fix.** Run import in a worker process with a
+resource limit (`RLIMIT_AS`), or lower the defaults for a public demo. **Acceptance.** A hostile 500 MiB part of
+many small nodes is refused with a sentence and the server stays up.
+**Also:** SEC-11 (no back-off on failed logins) is P2, not P3, for as long as the demo is public.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`, D2017; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### SEC-30 · A raw asset skips the picture checks of add_image · P2 · size 2 · fixed
+**Read** (batch 5, reviewing the list of who may send which change, D2007): `add_image` decodes a picture, checks it and
+sanitises an SVG before it becomes an asset; a person who sends `core.DefineAsset` or `core.UpdateAsset` through `apply`
+gives the asset's data directly, and `ImageAsset.from_data` checks its size and format but does not sanitise an SVG.
+Claudia's own pages show pictures only through `<img>`, where an SVG's scripts never run, so the editor is not attacked;
+but an export (odt, docx, pptx, odp, xlsx, ods) or a downloaded picture carries the SVG as it was given to programs that
+may run it. **Acceptance:** an SVG with a script sent as a raw `DefineAsset` is refused or stored sanitised, the same as
+through `add_image`; the decision is whether the asset kinds become changes only the server makes (D2007) or whether
+`from_data` sanitises wherever an asset comes in (also a document file or an import).
+**Narrowed by batch 6** (D2016): the person's way in went with `apply`. What is left: an asset read from a document
+file or an import (`ImageAsset.from_data`) is still not sanitised.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-91 · In Firefox the down arrow does not go into a new table · P2 · size 2 · fixed
+**Measured** by the first Firefox job that ran (CI on `batch-3`, twice): `test_objects_in_composes.py::
+test_i_can_work_in_a_new_kind_straight_away[table]` fails at "Ctrl+Home, End, ↓": no box has the caret
+("expected 'r1/c1', the page shows None"); 44 other scenarios pass in Firefox. Read, not run (Firefox cannot be
+installed in this workspace, and CI's screenshots cannot be downloaded from it): the editor decides that the caret is on
+the last line of the paragraph from the rectangle of the collapsed selection (`onEdgeLine` in `TextEditor.vue`), which
+Firefox reports differently at the end of a line. A first guess (the table not there yet when it was inserted) was
+tried on CI and was wrong. **Until it is fixed** (the owner, 2026-11-25) the scenario "I can work in a new <kind>
+straight away" of `invariants/objects-in-composes.feature` carries no `@firefox` tag; put it back with the fix.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-108 · Typing at an object's place carries the object along · P2 · size 2 · fixed
+**Measured** 2026-12-01 in Chromium (the "use it before delivery" journey of UX-104): a LaTeX container inserted into
+an empty last paragraph hangs from its place 0; Ctrl+End and typing "Below the formula." put the words at that place,
+and the object's place moves along behind them, so the container moves right by the width of the words as they come
+(the object is drawn at the place it hangs from, D1023). D1780 says the words typed there go on *after* the object's
+place. The same holds wherever words are typed at the place an object hangs from. **Acceptance:** a scenario in
+`invariants/objects-in-composes.feature`, for every kind that floats: typing at the end of the paragraph an object hangs
+from leaves the object where it was on the page, and the words follow its place; to decide first with the owner: what
+typing at an object's place in the *middle* of words does (today: the same, the object goes along).
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`, D2018; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-109 · The caret jumps into a paragraph made after a click elsewhere · P3 · size 3 · fixed
+**Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
+new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
+jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
+`add_paragraph_after`). The same path serves a table. **Also seen** in Firefox on CI (2026-12-01, `main` at
+`a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
+before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
+caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · fixed
+**Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
+letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
+Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
+"Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-7.md`.
+
+### SEC-22 · A viewer still receives who wrote which stretch · P2 · wontfix
+**Evidence (read, `e2-document-sec`).** The authorship (`runs`) of every block is part of the content state: the `blocks`
+method, the `text` events, the snapshot and so the viewer's own sealed file (content key) all carry it. D1261 says the
+viewer's "show who wrote what" should have no data behind it. **Options.** (a) Mask `runs` for a viewer live and in her
+file (a viewer's snapshot would be written without them: a second snapshot); (b) accept the authorship as content and say
+so in D1261. **Proposal:** (b) until the owner says otherwise, because masking in the snapshot means the content is stored
+twice. Not built either way.
+**Decided** 2026-11-25 by the owner, option (b): who wrote which stretch is content (note of that day in D1261).
+**Guard** on `batch-5`: `test_a_viewer_receives_who_wrote_which_words_as_part_of_the_content`.
+**Closed** 2026-11-25: wontfix 2026-11-25: the owner decided that who wrote what is content (note in D1261; batch 5 added a guard); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-24 · An owner's export carries private chat messages · P2 · size 2 · fixed
+**Read:** `_export_claudia` in `claudia_server/protocol.py` writes `chat_payloads(ctx.document.chat)`, every message,
+when an owner exports with the history; the `chat` method gives each person only the messages for everybody and those
+to or from her (`readable`, same file). So an owner's file holds private messages between two other people that she
+cannot read in the document, and anybody she gives the file to can. (D2005 already keeps private messages out of the
+note an imported export brings; this is the export itself.) Found by a helper (PROC-37), confirmed by reading.
+**Acceptance:** an export of a document in which Ben wrote privately to Cleo holds no such message when Ann exports it;
+one Ann wrote or received privately, the owner decides (keep, or leave out too).
+**Fix** on `batch-5` (D2008): `audience.Reader` decides what a person may read of the chat; the export with history,
+the chat log, the redaction numbers and the live push ask it. **Test:** Ann's export holds "for everybody", her own
+private message and Ben's to her, not the messages between Ben and Cleo (red: both were in it).
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2008); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-26 · A viewer's office export carries who and when from the history · P2 · size 3 · fixed
+**Measured** (triage of 2026-11-25): a viewer's `log` is refused, but her odt from `export_office` carries
+`meta:initial-creator`, `meta:creation-date`, `dc:creator` and `dc:date`, and her docx `dc:creator`, `lastModifiedBy`,
+`created` and `modified`: `export_info(ctx.document.log, …)` (`claudia_composes_io/_history.py`, used by
+`composes.py`'s `_export_office`; computes and creates the same, by reading). With tracked changes, each open suggestion
+is dated from the history too. **Batch 5** (owner, 2026-11-25): for a person whose role does not hold the history, the
+export says neither who made or changed the document nor when; a suggestion keeps its author (who wrote what is
+content, SEC-22) and is dated with the time of the export. **First test:** a viewer's odt and docx carry no creator,
+changer or date from the history.
+**Fix** on `batch-5` (D2008): the office exports of the three apps take the history from `Reader.log`, empty for a
+role without its key; a viewer's open suggestions are dated with the export. **Test:** a viewer's odt, docx, xlsx, ods,
+pptx and odp carry no creator, changer or date from the history (red in all three apps).
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2008); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-27 · A picture's local path is readable by everyone who can open the document · P2 · size 2 · fixed
+**Measured** (triage of 2026-11-25): `add_image` takes a `source_path`; it is stored in the picture's `ImageImport`
+(`claudia_core/assets.py`), in the content state and in the command in the history. `objects` and the pushed events
+mask it for everybody but the importer (`ImageImport.masked`), but `model.serialize()` does not: a viewer's `snapshot`
+and her `export_claudia` `content.json` hold e.g. `/home/ann/Private/medical/red.gif`, and so does the content part of
+the document file, which every key holder can open. No app sends a path today (a browser cannot know it; the desktop
+shells pick the file but pass only its name, D501), so only a caller of the protocol has stored one. **Batch 5**
+(owner, 2026-11-25): on a single desktop install it is useful to know where a picture came from, so the path is kept
+when the person asks for it on import ("save the path"), and then readable by everyone who can open the document;
+otherwise it is not stored at all.
+**Fix** on `batch-5` (D2009): Insert ▸ Image has "Don't save the path", unticked, with the hint "Everyone who can open
+this document sees it.", shown only when a desktop shell says where the picked file is (GTK and Neutralino now send
+`path` with `picked`; a browser never knows it). Ticked, an empty path goes and none is stored (`ImageImport.from_data`).
+The per-person mask (`ImageImport.masked`, `to_data_for`) is gone: a kept path is the same for everyone. **Tests:**
+server (everyone sees the same path; an empty one is nowhere), core, web (`images`, `shell-bridge`, `local-files`),
+both shells' `picked`; each seen red first.
+**Fixed** 2026-11-25: fixed 2026-11-25 (bug eater batch 5, `batch-5`, D2009: the path is kept unless the person says not to, and everyone is told); see `implementation-notes/bug-eater-batch-5.md`.
+
+### SEC-25 · An editor can replace the document with a raw `Import` · P2 · size 2 · fixed
+**Read:** `apply` (`_apply` in `protocol.py`) decodes any command the registry knows and executes it as the editor; it
+refuses only the assistant (SEC-10). `core.Import` is such a command, so an editor can replace the whole content, and
+since D2005 also give it a forged `original` ("History of the original" with words nobody said). The app's own import
+path is an owner's upload. Found by a helper (PROC-37), confirmed by reading. **Acceptance:** `apply` with an `Import`
+from an editor is refused (`forbidden`), and the history is unchanged; the owner says whether any other command is
+for the server's own use only.
+**Fix** on `batch-5` (D2007): every kind of change says who may send it (`Command.sender`); `apply` decodes with
+`registry.for_persons()`, which refuses `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`
+and computes' `ApplyCalculated` with `forbidden`, at any depth. `tests/command_senders.json` lists all 91 kinds. **Test:** an editor's `apply` of each
+of the seven, alone and inside a `Batch`, is refused and the history unchanged (red: all seven accepted).
+**Batch 6** (D2016, owner 2026-11-26): `apply` is gone; no method takes a raw change any more, so the way in is closed
+for every kind, not only the eight. **Test:** `test_no_method_takes_a_change_in_its_stored_form`.
+**Widened** (2026-11-25, measured)
+Not only `Import`: `_apply` (`protocol.py`) decodes every command the registry knows and refuses only the assistant. As
+an editor the triage sent `core.Import` (the document wiped, no undo, a forged "History of the original" taken),
+`core.Checkpoint` (listed by `checkpoints` as "Approved by legal"), `core.Redaction` (a record that 1 change and 1
+message were redacted, when nothing was) and `core.Restore`; all were accepted. `Switch` and `Setup` are of the same
+kind. A check of the top-level command alone is not enough: `Batch.from_data` decodes nested commands. No client sends
+raw commands (only the server's tests use `apply`). **Batch 5** (owner, 2026-11-25): every command kind says whether a
+person may send it, kept in a golden file; `apply` checks every nested command.
+**Fixed** 2026-12-02: fixed 2026-12-02 (bug eater batch 6, `batch-6`, D2016: the protocol's `apply` is gone); see `implementation-notes/bug-eater-batch-6.md`.
+
+### UX-51 · The words go round the unturned frame of a turned object · P2 · size 2 · fixed
+D1226: in composes the wrap (D1061) of a turned object uses the box that holds the turned frame. Not built (D1228 says so:
+nothing was turned on screen before). Since patch 10 Format ▸ Rotate works in composes, so a turned picture or box lets
+words run into its corners, and Page view and print do the same. **Fix.** The layout takes the bounding box of
+the turned frame (`layout/`), the editor draws the same. **Acceptance.** Turn a wrapped picture by 45° and by 90°: no line
+of words enters the turned box in the editor, in Page view and in print, and the DOCX/ODT export writes the wrap of the box.
+An exact outline for the wrap is a later story (D1226).
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey): a text box and a square shape turned by 30° lie over the
+lines above and below them, a picture turned by 90° over the start of the next paragraph, the same in the Flow view,
+the Page view and the PDF: both take the unturned frame (`exclusionsOn` in `layout/src/apps/composes.ts`,
+`web/app/lib/wrap-flow.ts`).
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-115 · Composes print drops the shapes and pictures made in the editor · P2 · size 1 · fixed
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium, server with its fonts): in a new text, a
+rectangle (Insert ▸ Shape) and a picture (Insert ▸ Image…), each in its own paragraph, show in the Flow and Page views;
+File ▸ Print… notes "An object cannot be printed: its outline is missing" and "…: its picture is missing", the shape is
+not printed and the picture is printed as an empty dashed box (`drawObject`, `layout/src/apps/objects.ts`). The same
+with nothing turned. **Read:** `TextSession.printExtras` (`web/app/lib/text-session.ts`) turns every failed or
+unexpected answer of `shapes` and `images` into an empty list (`.catch(() => [])`); which of the two comes back
+without the object's outline or picture was not traced. **Acceptance:** a text with a rectangle and a picture made in
+the editor prints both, with no note, in the preview and in the PDF.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-116 · Composes print places floating objects elsewhere than the editor · P2 · size 2 · fixed
+**Measured** 2026-11-30, same run as CODE-115: a text box, a shape, a picture and a container inserted in paragraphs
+2 to 5 (wrap "above and below", the default for a new object) stand each above its own paragraph in the Flow and the
+Page view; in the preview and the PDF the words of paragraphs 2 to 5 run on without a gap, and one gap after the first
+paragraph holds what is drawn of them. The cause was not read (`standing` and the wrap passes of
+`layout/src/apps/composes.ts`). **Acceptance:** the four objects stand at the same place on the page in Page view, in
+the preview and in the PDF, within a tolerance of 2 pt.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-117 · A container never prints in a text or on a sheet · P2 · size 2 · fixed
+**Measured** 2026-11-30, same run: a LaTeX container drawn on screen in composes and in computes is missing from the
+preview and the PDF, turned or not, and no note says so (in creates it prints). **Read:** `drawObject` leaves out a
+container without `image` on purpose (D390); creates passes the container's picture
+(`slideObjectsOf`, `pictureOf(containers[…])` in `web/app/lib/print/sheet-document.ts`), but the sheet's
+`picturesOf` passes only `pointer(o, 'image')`, which a container does not have; composes was not traced.
+**Acceptance:** a drawn container prints as its picture in all three apps; one that has no picture yet gets a note.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-118 · Sheet print cuts a turned object at its unturned frame · P3 · size 3 · fixed
+**Measured** 2026-11-30, same run: a picture on a sheet turned by 30° prints with the corner that hangs below its
+unturned frame cut off flat, in the preview and in the PDF. **Read:** `layout/src/apps/computes.ts` tests whether an
+object reaches the printed part with its unturned `rect`, and the main part the objects are cut at does not take a
+turned object's bounding box into account. **Acceptance:** a picture turned by 30° and one turned by 90° print whole,
+and the page cuts and the print area count their bounding box (as composes' wrap does, D1226).
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-129 · The Page view was always a Letter page · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. The composes Page view laid the text out on a fixed Letter page, so with another page setup its lines broke
+differently from the preview and the PDF, and CODE-116's 2 pt acceptance could not be met. **Fix:** the Page view
+uses the document's paper and margins (decision on `rotation-drawn`). **Acceptance:** an A4 text breaks its lines at the same words in the
+Page view, the preview and the PDF.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-130 · Print hung an object 3 pt higher than the editor · P3 · size 3 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. Print hung a floating object at the top of its line; the editor measures it from the top of its character's
+letters, 3 pt lower at body size. **Fix:** print uses the letters' top too (decision on `rotation-drawn`). **Acceptance:** an object stands
+within 2 pt of the same place in the Page view and in print.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-131 · An editor float's top margin pushed the lines before it down · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. In the editor, the top margin of a wrap float (`wrap-flow.ts`) pushed down the lines of its paragraph that come
+before it (the second limit D1068 names). **Fix:** the float is hung where its band starts, with no margin above it
+(decision on `rotation-drawn`). **Acceptance:** the lines before an object's band keep their place when the object is added.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-132 · A paragraph pushed off a page was printed under the object · P2 · size 2 · fixed
+**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. When an object's band pushed a paragraph's rows past the end of a page, print drew them under the object, and the
+wrap passes never settled ("did not settle in six passes"); the same on `main`. **Fix:** a row an object pushes off a
+page starts the next page (decision on `rotation-drawn`). **Acceptance:** such a text prints its paragraph on the next page and settles.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708); see `implementation-notes/rotation-drawn.md`.
+
+### CODE-119 · pptx: an object read upright loses the file's turn when it is patched · P2 · size 2 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): an object whose turn
+cannot lie on the slide is read upright (`_turned_place`, `claudia_creates_io/pptx.py`; the import reports `turn`).
+When the person later changes it (its words, say), the patch of the kept file writes `shape.rotation = body.rotation`
+(`_patch_shape`), that is 0, and the file's turn is gone without an export loss. **Acceptance (E10.32 rule: a kept
+file's turn and place change only when the person changed them in claudia):** such an object, given new words and
+exported to its kept pptx, keeps the file's `rot`.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-120 · odt: turning a file's frame placed from the paragraph or the page makes it jump · P2 · size 2 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): the patch of a turned frame or box
+(`_odt_pictures.py`, `_odt_boxes.py`) places it with `odf_place(..., dx, dy)`, and `odf_offset_of` (`_wrap.py`) reads
+a place measured from anything but the character and the line as 0, 0, so a file's frame placed from the paragraph or
+the page moves when it is turned. A box turned back upright does not get the file's `svg:x`/`svg:y` back (a picture
+does). **Acceptance:** a frame and a box placed from the paragraph and from the page, turned by 30° and back to 0° in
+claudia, stand where the file had them, measured in LibreOffice.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-121 · docx: kept drawings without `a:xfrm` are not turned; turned drawings wrap round the unturned frame · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `restyle` (`_docx_boxes.py`,
+`_docx_pictures.py`) sets `rot` only where the drawing has an `a:xfrm`, so a turn of such a kept drawing is not
+written and nothing says so. Fresh and patched turned drawings are written with `<wp:effectExtent l="0" t="0" r="0"
+b="0"/>`, so Word wraps the words round the unturned frame, not the bounding box (D1226). **Acceptance:** a kept
+drawing without `a:xfrm` turned in claudia is turned in the file; a turned drawing's `effectExtent` covers its
+bounding box.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-122 · ods: a turn alone puts a kept picture back at its cell's corner · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_change` in `ods_picture_patch.py`
+counts a turn as a change of place and writes the place from the model's anchor (`place_of`), which drops the file's
+own offset in the cell; the xlsx patch keeps it (`xlsx_picture_patch.py`). **Acceptance:** a picture of a kept ods,
+placed off its cell's corner, turned by 30° in claudia, keeps its offset in the file.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-123 · pptx: empty placeholders can count as a `turn` loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): in `pptx_import_losses`
+(`pptx.py`), a title or body placeholder with no words is not read in, but falls through to `_cannot_turn`, so a turned
+empty placeholder that would not fit is reported as `turn`. **Acceptance:** a deck whose only turned object is an
+empty placeholder reports no `turn` loss.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-124 · odp leaves out a turned object that sticks out of the slide · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_box` in `odp.py` returns
+`"off-slide"` for a turned object whose outline is not on the slide, and the object is not read in; pptx moves it the
+least that brings it in (`nudge_into`, D1022) and reads it upright with `turn` only when it can never fit. **Owner,
+2026-11-30:** odp does as pptx does. **Acceptance:** the same deck as odp and as pptx comes in with the same objects at
+the same places and turns.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-125 · pptx: a flipped text box or shape comes in unflipped, with no loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_classify` (`pptx.py`) takes a
+text box or shape without looking at `flipH`/`flipV` (a picture is refused when flipped, `turn_of` in
+`claudia_opc_io/drawingml.py`). **Owner, 2026-11-30:** claudia has no flip; a flipped object comes in upright with a
+`flip` loss, and a kept file keeps its flip unless the object is changed. **Acceptance:** a flipped triangle reads
+with a `flip` loss; exported to its kept file unchanged, it is still flipped.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+### CODE-126 · xlsx, ods: a turned chart comes in upright, with no loss · P3 · size 3 · fixed
+**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): a chart's turn in the file is
+not read (`file_object` in `claudia_computes_io/_charts.py` makes the chart's body without one) and no import loss
+says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright with a `turn` loss, and a kept file
+keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
+on import and keep the turn in the kept file.
+**Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
