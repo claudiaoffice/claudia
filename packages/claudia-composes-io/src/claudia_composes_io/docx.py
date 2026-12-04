@@ -623,6 +623,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         "frame": _frames(body, boxes),
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),
         "table": _left_tables(document, body),
+        "formatting": _formatted_runs(body),
     }
     for code, tags in _IMPORT_LOSSES:
         number = counts[code] if code in counts else sum(1 for tag in tags for _ in body.iter(qn(tag)))
@@ -653,8 +654,15 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
     return drawings + legacy
 
 
-#: What a docx has that the model does not show, by code in the order it is reported: the elements to count (a
-#: ``w:rPr`` is one run's own formatting; the looks and depths of lists are counted by :func:`read_lists`).
+def _formatted_runs(body: Any) -> int:  # noqa: ANN401
+    """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
+    nothing (CODE-105)."""
+    return sum(1 for properties in body.iter(qn("w:rPr")) if properties.getparent().tag == qn("w:r"))
+
+
+#: What a docx has that the model does not show, by code in the order it is reported: the elements to count (the
+#: runs with a look of their own are counted by :func:`_formatted_runs`, the looks and depths of lists by
+#: :func:`read_lists`).
 _IMPORT_LOSSES = (
     ("table", ("w:tbl",)),
     ("list-look", ()),
@@ -665,7 +673,7 @@ _IMPORT_LOSSES = (
     ("look", ()),
     ("footnote", ("w:footnoteReference", "w:endnoteReference")),
     ("comment", ("w:commentReference",)),
-    ("formatting", ("w:rPr",)),
+    ("formatting", ()),
     ("link", ("w:hyperlink",)),
     ("tracked-change", ("w:ins", "w:del")),
 )

@@ -8,6 +8,7 @@ from io import BytesIO
 from claudia_composes_io import docx_export_losses, docx_import_losses, text_to_docx
 from claudia_office_io import Loss
 from docx import Document
+from docx.oxml import OxmlElement
 
 from claudia_composes import PageSetup, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import ListBook, ListDef, ListItem
@@ -75,3 +76,14 @@ def test_what_the_converter_writes_is_no_loss_for_a_fresh_file():
     items = [Paragraph("b1", "body", "one", item=ListItem("l1", 0))]
     model = TextModel(items, lists=ListBook([ListDef("l1", "bullets")]), page=PageSetup.preset("letter"))
     assert docx_export_losses(model) == ()  # the page and the list are written
+
+
+def test_the_run_properties_of_a_paragraph_mark_are_not_a_loss():
+    """CODE-105: Word gives nearly every paragraph mark properties of its own (``w:pPr/w:rPr``); they show nothing."""
+    document = Document()
+    paragraph = document.add_paragraph("words")
+    mark = paragraph._p.get_or_add_pPr()
+    properties = OxmlElement("w:rPr")
+    properties.append(OxmlElement("w:b"))
+    mark.append(properties)
+    assert docx_import_losses(saved(document)) == ()
