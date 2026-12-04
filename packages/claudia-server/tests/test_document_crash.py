@@ -1,6 +1,6 @@
-"""The test of E3.15 that must not break (#708, D1880, D1886): a spreadsheet's process is killed with SIGSEGV while edits
-stream in. Another document goes on answering at once, the spreadsheet's window is told to connect again (4512), and
-when it does every edit the server had acknowledged is there.
+"""The test of E3.15 that must not break (#708, D1880, D1886): a spreadsheet's process is killed with SIGSEGV while
+edits stream in. Another document goes on answering at once, the spreadsheet's window is told to connect again (4512),
+and when it does every edit the server had acknowledged is there.
 
 Over real sockets: the server runs in uvicorn on a port of its own, as ``python -m claudia_server`` runs it, and the
 client is a plain WebSocket client, as the apps are.
