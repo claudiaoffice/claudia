@@ -23,15 +23,19 @@ OTHER_WRAPS = ("Around the object", "Above and below the object", "Behind the te
 PICTURE = Path(__file__).parents[3] / "layout" / "tests" / "images" / "rgb.png"
 
 
-def _at_start_of(page, n: int) -> None:
-    """Put the caret at the start of paragraph ``n`` (1 is the first), by keyboard: a click on the text while an object
-    is held only lets the object go, and the caret stays where it was."""
-    page.keyboard.press("Escape")  # nothing held any more
-    page.locator(PARAGRAPHS).first.click()
-    page.keyboard.press("Control+Home")
-    for _ in range(n - 1):
-        page.keyboard.press("ArrowDown")
+def _at_start_of(world, n: int) -> None:
+    """Put the caret at the start of paragraph ``n`` (1 is the first), and wait until the page has it there: Firefox
+    takes in a caret move a moment later, and an insert made before then lands where the caret was. Nothing is held
+    first, as a click on the text while an object is held only lets the object go."""
+    page = world.ann.page
+    page.keyboard.press("Escape")
+    paragraph = page.locator(PARAGRAPHS).nth(n - 1)
+    box = paragraph.bounding_box()
+    assert box
+    paragraph.click(position={"x": 2, "y": box["height"] / 2})
     page.keyboard.press("Home")
+    words = paragraph.inner_text().strip()
+    eventually(lambda: _equal(world.ann.caret(), (words, 0)))
 
 
 def _objects(page) -> dict[str, str]:
@@ -44,7 +48,8 @@ def _objects(page) -> dict[str, str]:
 
 
 def _on_top(page) -> str:
-    """The kind of the object a person sees at the middle of where the picture and the text box overlap."""
+    """The kind of the object a person sees at the middle of where the picture and the text box overlap; if they do
+    not, where each is and where the paragraphs are."""
     return page.evaluate(
         """sel => {
             const all = [...document.querySelectorAll(sel)]
@@ -52,7 +57,11 @@ def _on_top(page) -> str:
             const a = of('image'), b = of('text')
             const left = Math.max(a.left, b.left), right = Math.min(a.right, b.right)
             const top = Math.max(a.top, b.top), bottom = Math.min(a.bottom, b.bottom)
-            if (left >= right || top >= bottom) return 'they do not overlap'
+            const at = r => [r.left, r.top, r.width, r.height].map(Math.round).join(',')
+            const lines = [...document.querySelectorAll('[data-testid=text] [data-paragraph]')]
+                .map(p => `${at(p.getBoundingClientRect())} "${p.textContent.trim()}"`).join('; ')
+            if (left >= right || top >= bottom)
+                return `they do not overlap: picture ${at(a)}, text box ${at(b)}; the paragraphs ${lines}`
             const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('[data-object]')
             return [...(hit?.classList ?? [])].find(c => c.startsWith('kind-'))?.slice(5) ?? 'nothing'
         }""",
@@ -96,7 +105,7 @@ def _new_text(world, name):  # noqa: ARG001 - every scenario gets a document of 
 
 def _insert_picture(world, n: int) -> None:
     page = world.ann.page
-    _at_start_of(page, n)
+    _at_start_of(world, n)
     world.ann.menu("Insert", "Image…")
     page.set_input_files("input[type=file]", str(PICTURE))
     page.get_by_label("Description (read aloud to someone who cannot see it)").fill("A coloured square")
@@ -110,7 +119,7 @@ def _insert_picture(world, n: int) -> None:
 
 def _insert_text_box(world, n: int) -> None:
     page = world.ann.page
-    _at_start_of(page, n)
+    _at_start_of(world, n)
     world.ann.menu("Insert", "Text Box")
     eventually(lambda: _equal(page.locator(f"{SELECTED}.kind-text").count(), 1))
     page.keyboard.press("Escape")  # a new text box lets go of the keyboard and goes back to the words (UX-104)
@@ -139,9 +148,7 @@ def _both(world):
 @then("the text box is drawn over the picture")
 @then("the text box is still drawn over the picture")
 def _box_on_top(world):
-    page = world.ann.page
-    _both_shown(page)
-    assert _on_top(page) == "text"
+    _drawn_over(world.ann.page)
 
 
 @when("I reload the page")
@@ -160,9 +167,14 @@ def _ben_opens(world, name):  # noqa: ARG001 - Ben joins the scenario's own docu
 
 @then("Ben sees the text box drawn over the picture")
 def _ben_sees(world):
-    page = world.people["Ben"].page
+    _drawn_over(world.people["Ben"].page)
+
+
+def _drawn_over(page) -> None:
+    """The text box is drawn over the picture once the page has laid the words out: after a reload the objects are
+    there before the paragraphs have closed up under them (Firefox)."""
     _both_shown(page)
-    assert _on_top(page) == "text"
+    eventually(lambda: _equal(_on_top(page), "text"))
 
 
 # ------------------------------------------------------------------------------------- Select next object (D1740)

@@ -255,6 +255,7 @@ An object is a shared body and a per-app anchor; everything but the anchor is wr
 .. autoclass:: claudia_core.ObjectSet
 .. autoclass:: claudia_core.ObjectStacks
 .. autoclass:: claudia_core.GroupAnchor
+.. autoclass:: claudia_core.object_groups.Frame
 .. autodata:: claudia_core.GROUP
 .. autodata:: claudia_core.MAX_GROUP_DEPTH
 .. autoclass:: claudia_core.ObjectsChanged

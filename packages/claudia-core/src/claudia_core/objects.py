@@ -13,7 +13,7 @@ An object is two things, and keeping them apart is the whole point of this modul
 :class:`~claudia_core.VisualObject` is the pair. :class:`~claudia_core.ObjectModel` is the mixin an app's
 model inherits to hold objects, their stacking order, their shape outlines and their image assets. The
 commands — add, remove, move, resize, retext, rotate, snap and describe an object — are written once, against the
-anchor protocol, and are the same command in every app; they are in :mod:`claudia_core.object_commands`.
+anchor protocol, and are the same command in every app; they are in ``claudia_core.object_commands``.
 
 An anchor crosses the wire and the log as plain data, exactly as a :class:`~claudia_core.Region` does, and is
 read back by the one app-specific door, :meth:`~claudia_core.ObjectModel.anchor_from_data`. A command
