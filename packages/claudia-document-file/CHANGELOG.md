@@ -18,7 +18,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ### Fixed
 - `read_original` unpacks only the kept original (and the format and manifest), no longer every entry of the file
-  with the document's kept fonts (PERF-17, D2020).
+  with the document's kept fonts (PERF-17, D2022).
 
 ## [0.13.0] - 2026-11-22
 

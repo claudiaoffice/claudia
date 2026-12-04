@@ -74,7 +74,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Fixed
 - A docx or odt import grows with the length of the file, no faster (PERF-21): naming its paragraphs is no longer
   quadratic, and a docx looks each paragraph style up once. 16,000 short paragraphs import in about 2 s, not 26 s.
-- `DOCX.read` and `ODT.read` read the file once for the model and its losses (PERF-18, D2019).
+- `DOCX.read` and `ODT.read` read the file once for the model and its losses (PERF-18, D2021).
 - Everything in a file that anybody may have written is read through `claudia_opc_io.parse_xml` (no entity is expanded, none fetched) and unpacked only after `claudia_opc_io.check_package` has judged its size (SEC-15); the odt reader's styles and content parts, which were read with lxml's defaults, now use it.
 - `docx_to_text` and `odt_to_text` read the fonts of the file (E3.13, bug 1): Body text, Title, the headings and Quote
   take the font their style names in the file -- a docx's own font or theme font (`minorHAnsi`), along `basedOn` and

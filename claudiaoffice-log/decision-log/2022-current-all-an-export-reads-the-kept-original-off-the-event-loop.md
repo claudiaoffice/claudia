@@ -1,5 +1,5 @@
 ---
-id: D2020
+id: D2022
 title: "An export takes its job at once and reads the kept original off the event loop"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D2020 · An export takes its job at once and reads the kept original off the event loop
+# D2022 · An export takes its job at once and reads the kept original off the event loop
 
 **Agreed with the owner (2026-12-04, "fine with the fix suggestions"); built in batch 8 (PERF-17). Refines D1822.**
 

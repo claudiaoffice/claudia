@@ -10,7 +10,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   D1820).
 
 ### Fixed
-- `XLSX.read` and `ODS.read` read the file once for the model and its losses (PERF-18, D2019); the losses no longer
+- `XLSX.read` and `ODS.read` read the file once for the model and its losses (PERF-18, D2021); the losses no longer
   build the sheets, looks and objects again, nor a second model for pivot tables.
 - A chart's fifth and later series no longer repeat the colours of the first four; from the ninth on they have a pattern
   (E6.33, D1864).

@@ -1,5 +1,5 @@
 ---
-id: D2019
+id: D2021
 title: "An import reads its file once, for the model and what the model does not show"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D2019 · An import reads its file once, for the model and what the model does not show
+# D2021 · An import reads its file once, for the model and what the model does not show
 
 **Agreed with the owner (2026-12-04, "fine with the fix suggestions"); built in batch 8 (PERF-18).**
 
