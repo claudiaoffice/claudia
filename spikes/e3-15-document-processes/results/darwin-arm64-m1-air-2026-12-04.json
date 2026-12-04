@@ -1,0 +1,316 @@
+{
+  "system": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.10",
+    "cpus": 8,
+    "memory_gb": 8.0,
+    "start_methods": [
+      "spawn",
+      "fork",
+      "forkserver"
+    ],
+    "default_start_method": "spawn",
+    "own_memory": "physical footprint"
+  },
+  "when": "2026-12-04T10:34:02+00:00",
+  "runs": {
+    "spawn, composes": [
+      {
+        "open_ms": 450.05554202361964,
+        "own_mb": 51.67242431640625,
+        "first": true
+      },
+      {
+        "open_ms": 277.15554099995643,
+        "own_mb": 48.359901428222656,
+        "first": false
+      },
+      {
+        "open_ms": 276.02337501593865,
+        "own_mb": 48.31304931640625,
+        "first": false
+      },
+      {
+        "open_ms": 279.52433298924007,
+        "own_mb": 48.31304931640625,
+        "first": false
+      },
+      {
+        "open_ms": 291.079249989707,
+        "own_mb": 48.35992431640625,
+        "first": false
+      },
+      {
+        "open_ms": 291.55712499050424,
+        "own_mb": 48.469276428222656,
+        "first": false
+      }
+    ],
+    "spawn, computes": [
+      {
+        "open_ms": 283.28699999838136,
+        "own_mb": 48.62554931640625,
+        "first": true
+      },
+      {
+        "open_ms": 281.9738340040203,
+        "own_mb": 48.56304931640625,
+        "first": false
+      },
+      {
+        "open_ms": 281.24908299650997,
+        "own_mb": 48.50054931640625,
+        "first": false
+      },
+      {
+        "open_ms": 280.08470800705254,
+        "own_mb": 48.57867431640625,
+        "first": false
+      },
+      {
+        "open_ms": 278.2245830167085,
+        "own_mb": 48.64117431640625,
+        "first": false
+      },
+      {
+        "open_ms": 283.9306670066435,
+        "own_mb": 48.64117431640625,
+        "first": false
+      }
+    ],
+    "spawn, creates": [
+      {
+        "open_ms": 273.37445798912086,
+        "own_mb": 48.42242431640625,
+        "first": true
+      },
+      {
+        "open_ms": 272.9543339810334,
+        "own_mb": 48.28179931640625,
+        "first": false
+      },
+      {
+        "open_ms": 271.89083298435435,
+        "own_mb": 48.328651428222656,
+        "first": false
+      },
+      {
+        "open_ms": 274.6960000076797,
+        "own_mb": 48.40679931640625,
+        "first": false
+      },
+      {
+        "open_ms": 273.95937498658895,
+        "own_mb": 48.250526428222656,
+        "first": false
+      },
+      {
+        "open_ms": 272.76962500764057,
+        "own_mb": 48.26617431640625,
+        "first": false
+      }
+    ],
+    "forkserver, composes": [
+      {
+        "open_ms": 296.3259580137674,
+        "own_mb": 44.62543487548828,
+        "first": true
+      },
+      {
+        "open_ms": 26.50754200294614,
+        "own_mb": 44.62543487548828,
+        "first": false
+      },
+      {
+        "open_ms": 26.27445899997838,
+        "own_mb": 44.62543487548828,
+        "first": false
+      },
+      {
+        "open_ms": 28.04170799208805,
+        "own_mb": 44.62543487548828,
+        "first": false
+      },
+      {
+        "open_ms": 26.668832986615598,
+        "own_mb": 44.62543487548828,
+        "first": false
+      },
+      {
+        "open_ms": 26.189583993982524,
+        "own_mb": 44.62543487548828,
+        "first": false
+      }
+    ],
+    "forkserver, computes": [
+      {
+        "open_ms": 303.72379199252464,
+        "own_mb": 45.01605987548828,
+        "first": true
+      },
+      {
+        "open_ms": 33.11191700049676,
+        "own_mb": 45.01605987548828,
+        "first": false
+      },
+      {
+        "open_ms": 33.572457992704585,
+        "own_mb": 45.01605987548828,
+        "first": false
+      },
+      {
+        "open_ms": 34.901415987405926,
+        "own_mb": 45.01605987548828,
+        "first": false
+      },
+      {
+        "open_ms": 37.00350000872277,
+        "own_mb": 45.01605987548828,
+        "first": false
+      },
+      {
+        "open_ms": 34.59641698282212,
+        "own_mb": 45.01605987548828,
+        "first": false
+      }
+    ],
+    "forkserver, creates": [
+      {
+        "open_ms": 293.95287501392886,
+        "own_mb": 44.54730987548828,
+        "first": true
+      },
+      {
+        "open_ms": 26.681583985919133,
+        "own_mb": 44.54730987548828,
+        "first": false
+      },
+      {
+        "open_ms": 26.16516698617488,
+        "own_mb": 44.54730987548828,
+        "first": false
+      },
+      {
+        "open_ms": 26.264707994414493,
+        "own_mb": 44.54730987548828,
+        "first": false
+      },
+      {
+        "open_ms": 25.75212501687929,
+        "own_mb": 44.54730987548828,
+        "first": false
+      },
+      {
+        "open_ms": 25.58895800029859,
+        "own_mb": 44.54730987548828,
+        "first": false
+      }
+    ],
+    "forkserver + gc.freeze, composes": [
+      {
+        "open_ms": 283.4268330188934,
+        "own_mb": 25.37543487548828,
+        "first": true
+      },
+      {
+        "open_ms": 11.416417022701353,
+        "own_mb": 25.34418487548828,
+        "first": false
+      },
+      {
+        "open_ms": 10.5009590042755,
+        "own_mb": 25.34418487548828,
+        "first": false
+      },
+      {
+        "open_ms": 10.596959007671103,
+        "own_mb": 25.34418487548828,
+        "first": false
+      },
+      {
+        "open_ms": 10.459124983754009,
+        "own_mb": 25.34418487548828,
+        "first": false
+      },
+      {
+        "open_ms": 10.24266699096188,
+        "own_mb": 25.34418487548828,
+        "first": false
+      }
+    ],
+    "forkserver + gc.freeze, computes": [
+      {
+        "open_ms": 287.3795409977902,
+        "own_mb": 28.48480987548828,
+        "first": true
+      },
+      {
+        "open_ms": 17.423874989617616,
+        "own_mb": 28.48480987548828,
+        "first": false
+      },
+      {
+        "open_ms": 17.161791998660192,
+        "own_mb": 28.48480987548828,
+        "first": false
+      },
+      {
+        "open_ms": 17.20783399650827,
+        "own_mb": 28.48480987548828,
+        "first": false
+      },
+      {
+        "open_ms": 17.0009589928668,
+        "own_mb": 28.48480987548828,
+        "first": false
+      },
+      {
+        "open_ms": 17.615250020753592,
+        "own_mb": 28.48480987548828,
+        "first": false
+      }
+    ],
+    "forkserver + gc.freeze, creates": [
+      {
+        "open_ms": 283.0617919971701,
+        "own_mb": 24.781661987304688,
+        "first": true
+      },
+      {
+        "open_ms": 9.745208022650331,
+        "own_mb": 24.84418487548828,
+        "first": false
+      },
+      {
+        "open_ms": 9.621207980671898,
+        "own_mb": 24.797286987304688,
+        "first": false
+      },
+      {
+        "open_ms": 9.473084006458521,
+        "own_mb": 24.797286987304688,
+        "first": false
+      },
+      {
+        "open_ms": 9.520541992969811,
+        "own_mb": 24.797286987304688,
+        "first": false
+      },
+      {
+        "open_ms": 9.554208983900025,
+        "own_mb": 24.797286987304688,
+        "first": false
+      }
+    ]
+  },
+  "burst": {
+    "method": "forkserver",
+    "freeze": true,
+    "count": 20,
+    "failed": 0,
+    "all_open_ms": 104.73383299540728,
+    "own_mb_together": 504.18080139160156
+  },
+  "label": ""
+}
