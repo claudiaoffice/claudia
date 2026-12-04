@@ -6,6 +6,15 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The seam between the main process and an app's documents (E3.15 S2, D1887): `app_host.AppHost` (what the gateway
+  and the settings pages may ask of an app), `app_host.Session` (a window, as the socket sees it), `app_host.Hello`,
+  `app_host.Entered` and `app_host.Guards`. `Module` answers it in this process: `Module.exists()`, `find()`,
+  `listing()`, `describe_methods()`, `place()`, `enter()`, `admit()`, `tell_open_documents()`, `use_ai()`,
+  `use_server_fonts()`, `open_documents_asking_for()`. `Suite.limits`, `Suite.use_server_fonts()`,
+  `Suite.font_getter` and `Suite.hub_in_this_process`. A `Suite` now tells every hub where its documents' people are
+  kept (before: `create_app`).
+- `document_process.document_processes()` (E3.15 S1, D1880): a forkserver that has loaded the hub and every app, then
+  frozen the garbage collector, for document processes (8-12 MB and 11-44 ms each on Linux).
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
@@ -30,6 +39,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   them; the page, the removal's walk and forgetting copies run in a thread; `fonts_in_document`'s `getting.at_once`.
 
 ### Changed
+- The import diet (E3.15 S1, D1890): `claudia_server`'s names load when they are first used (PEP 562), and a document
+  process loads neither the web server nor the readers and writers of office files nor the other apps nor
+  `claudia_render` until something asks for them. The server starts in about 1.0 s and 88 MB instead of 1.55 s and
+  119 MB. `formats.FORMAT_APPS`; font changes go through `font_changes` (`change_fonts`, `add_got`, moved from
+  `admin_fonts`).
 - Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
   each only if no font the server still has is the same file (D1805). `font_admin_routes` takes a
   `FontsPageServer` (the settings, how to save them, the documents open now) instead of `access_secret_set`.
@@ -44,6 +58,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   rule for what a file changed in place and a file written anew say they do not hold (CODE-107, CODE-109).
 
 ### Removed
+- **Breaking.** `Gateway.prepare()`: hashing ahead of a request is the session's now (`app_host.LocalSession.handle`).
+  `Gateway.module_for()` answers an `app_host.AppHost`.
 - **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
   `fonts_in_document` (E3.13 slice i, D1051).
 

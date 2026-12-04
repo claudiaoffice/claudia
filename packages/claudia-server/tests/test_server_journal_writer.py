@@ -752,7 +752,7 @@ class GoneSocket:
 def test_a_window_whose_socket_failed_while_sending_is_still_closed_with_its_code():
     async def scenario():
         socket = GoneSocket()
-        live = _Live(socket, None, None, 1)
+        live = _Live(socket, None, 1)
         live.send("a frame the client will never get")
         live.pump = asyncio.create_task(live._pump())
         await settle()

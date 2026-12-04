@@ -168,10 +168,10 @@ class AiRuntime:
         for app, factory in ai_factories_for(self.models, self.desk).items():
             module = suite.module(app)
             if module is not None:
-                module.hub.ai_factory = factory
+                module.use_ai(factory)
         for module in suite:
             # who answers `@ai` changed: an open window asks again, as when the owners' consent changes (UX-75)
-            module.hub.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
+            module.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
         for runner in replaced:
             await asyncio.to_thread(runner.close)
 
@@ -619,18 +619,16 @@ def _security_routes(router: APIRouter, context: AdminContext, require_admin: Ca
 
 def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
-    of fonts from font sources (one getter for every app, ``Hub.font_getter``)."""
+    of fonts from font sources (one getter for every app, ``Suite.font_getter``)."""
 
     def removing(families: set[str]) -> contextlib.AbstractAsyncContextManager[None]:
-        getter = suite.first.hub.font_getter
+        getter = suite.font_getter
         return getter.removing(families) if getter is not None else contextlib.nullcontext()
 
     return FontsPageServer(
         settings=lambda: context.settings,
         save_settings=lambda: save_settings(context.state_dir, context.settings),
-        open_documents_asking_for=lambda families: sum(
-            module.hub.open_documents_asking_for(families) for module in suite
-        ),
+        open_documents_asking_for=lambda families: sum(module.open_documents_asking_for(families) for module in suite),
         removing=removing,
     )
 

@@ -290,8 +290,7 @@
   "methods": {
    "accepts_secret": "(self, candidate: 'object') -> 'bool'",
    "admit": "(self, doc_id: 'str', credentials: 'Credentials', create: 'bool', access: 'object' = None, *, app: 'str | None' = None) -> 'Account | None'",
-   "module_for": "(self, doc_id: 'str', app: 'str | None', asked_app: 'object' = None) -> 'Module'",
-   "prepare": "(self, connection, raw: 'str | bytes') -> 'None'",
+   "module_for": "(self, doc_id: 'str', app: 'str | None', asked_app: 'object' = None) -> 'AppHost'",
    "serve": "(self, websocket: 'WebSocket', doc_id: 'str', app: 'str | None' = None) -> 'None'",
    "set_secret": "(self, access_secret: 'str | None') -> 'None'"
   },
@@ -523,7 +522,19 @@
    "object"
   ],
   "init": "(hub: 'Hub', directory: 'UserDirectory') -> None",
-  "methods": {},
+  "methods": {
+   "admit": "(self, doc_id: 'str', credentials: 'Credentials', create: 'bool', may_create: 'bool', guards: 'Guards') -> 'tuple[Account | None, bool]'",
+   "describe_methods": "(self, limits: 'Limits') -> 'dict'",
+   "enter": "(self, hello: 'Hello', guards: 'Guards', on_admitted: 'Callable[[], object]' = <function Module.<lambda>>) -> 'Entered | None'",
+   "exists": "(self, doc_id: 'str') -> 'bool'",
+   "find": "(self, uid: 'str') -> 'StoredInfo | None'",
+   "listing": "(self) -> 'list[dict]'",
+   "open_documents_asking_for": "(self, families: 'Collection[str]') -> 'int'",
+   "place": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
+   "tell_open_documents": "(self, kind: 'str', data: 'dict') -> 'None'",
+   "use_ai": "(self, factory: 'Callable[[], Ai] | None') -> 'None'",
+   "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'"
+  },
   "properties": [
    "app"
   ]
@@ -737,11 +748,14 @@
    "module": "(self, app: 'str') -> 'Module | None'",
    "single": "(hub: 'Hub', directory: 'UserDirectory') -> 'Suite'",
    "start": "(self) -> 'None'",
-   "stop": "(self) -> 'None'"
+   "stop": "(self) -> 'None'",
+   "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'"
   },
   "properties": [
    "apps",
    "first",
+   "hub_in_this_process",
+   "limits",
    "max_documents"
   ]
  },

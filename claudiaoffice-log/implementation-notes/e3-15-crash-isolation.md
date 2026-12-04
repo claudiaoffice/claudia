@@ -169,6 +169,29 @@ runner: Linux's spawn row of the same run went from 0.41 to 0.29 s.
 **S1's answer.** D1880 holds: Linux and macOS start a document process from the frozen forkserver within both budgets,
 Windows by spawn from the dieted imports with a warm spare (D1890).
 
+## S2: the seam in one process (#706, 2026-12-04)
+
+`app_host.py` says what the main process may ask of an app (`AppHost`, D1887) and what a window is to the socket
+(`Session`). `suite.Module` answers it in this process; S3 puts a document process behind the same calls.
+
+| Stays in the main process (`app.py`) | Behind the seam |
+|---|---|
+| the origin, the waiting queue, the hello read and checked, the throttle of failed logins, the access secret (as `Hello.may_create`), the upload desk, the socket's queue and its refusals | the login, a recovery key, making the document, reading and taking in an import, the setup of a new document (`AppHost.enter`, `app_host.enter_here`), hashing ahead before a request (`LocalSession.handle`) |
+| the routes: list, lookup, upload, place, protocol | `exists`, `find`, `listing`, `place`, `describe_methods` |
+| the settings pages | `use_ai`, `tell_open_documents`, `use_server_fonts`, `open_documents_asking_for` |
+
+What every app's logins share on one server (the cap on hashing, one new document at a time, letting go of an upload)
+is `app_host.Guards`, made once by the gateway. The throttle is told of a good login at the same moment as before,
+right after the password check and before the document opens (`enter`'s `on_admitted`).
+
+`tests/test_server_app_host.py` holds the seam: entering (a new document, a wrong password, no leave to make one),
+and that `app.py` and `admin_api.py` reach no module's `hub` or `directory`. The one way left to a hub is
+`Suite.hub_in_this_process` (`app.state.hub`), for tests and tools in the server's own process; S3 decides what it
+becomes when there is no hub in the main process.
+
+Not changed: what any client sees. Every existing test runs unchanged but one, which builds the socket's `_Live` by
+hand and now gives it what entering returns.
+
 ## Slices, in order
 
 | # | Slice | Taiga |
