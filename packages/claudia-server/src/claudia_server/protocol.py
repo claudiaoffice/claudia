@@ -136,12 +136,12 @@ NOT_SAVED_CLOSE = 4507
 last edit was not saved. (1013, which also asks to come back later, is final for the apps: a full document.)"""
 
 RESTARTED_CLOSE = 4512
-"""The close code of a window whose document's process died (D1886): not final, the apps connect again and say that the
-document was restarted; it comes back from its journal, with every acknowledged edit."""
+"""The close code of a window whose document's process died (D1886), which the apps do not take as final. They connect
+again and say that the document was restarted; it comes back from its journal, with every acknowledged edit."""
 
 HELD_CLOSE = 4513
-"""The close code of a hello for a document held closed after its process died three times in five minutes (D1886):
-final, until an administrator opens it again."""
+"""The close code of a hello for a document held closed after its process died three times in five minutes, D1886. It
+is final, until an administrator opens it again."""
 
 # What ``describe`` says of an event the apps and the kernel send for the state of the document (`cells`, `objects`,
 # `slides`, ...): the name travels as the ``event`` of the frame and the payload is its own (`audience.EVENT_RULES`

@@ -239,6 +239,8 @@ class RunningDocument:
                 session.refuse(message.get("request"), str(message.get("code")), text, int(message["close"]))
         elif op == "hashed":
             self._release_hashing()
+        elif op == "letting_go":
+            self._letting_go()
         elif op == "ending":
             self.ending = self.let_go = True
         elif op == "beat":
@@ -276,10 +278,21 @@ class RunningDocument:
         self.sessions.clear()
         asyncio.get_running_loop().create_task(self._reap())
 
+    def _letting_go(self) -> None:
+        """The process lets go of its document (a sealed one is packed into its file): nobody new comes in, the next
+        process waits for it, and it has ``ENDING_TIMEOUT`` for it instead of the watchdog's limits."""
+        self.ending = True
+
+        def too_long() -> None:
+            if not self.let_go and not self.link.closed:
+                self.kill(f"it took longer than {int(ENDING_TIMEOUT)} s to let go of its document")
+
+        asyncio.get_running_loop().call_later(ENDING_TIMEOUT, too_long)
+
     def watch(self, settings: ProcessSettings, now: float) -> None:
         """The watchdog's look at the process (D1886): it is asked to answer from its loop again; one that has not for
         ``stall_log_seconds`` is logged (the process writes where its loop is stuck to the log itself), one that has
-        not for ``stall_kill_seconds`` is killed. A process that is ending is left to :data:`ENDING_TIMEOUT`."""
+        not for ``stall_kill_seconds`` is killed. A process that is ending is left to ``ENDING_TIMEOUT``."""
         if self.ending:
             return
         quiet = now - self.answered

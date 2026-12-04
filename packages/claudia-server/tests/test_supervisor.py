@@ -381,3 +381,21 @@ def test_a_system_that_cannot_cap_memory_runs_a_document_process_as_it_is(monkey
 
     monkeypatch.setattr(memory_cap.sys, "platform", "darwin")
     assert memory_cap.cap_process(2**30) is False
+
+
+def test_a_process_letting_go_of_its_document_has_its_own_time_for_it(tmp_path, caplog, monkeypatch):
+    """Packing a sealed document may take longer than the watchdog's limits; the time to let go is what bounds it."""
+    from claudia_server import document_host
+
+    monkeypatch.setattr(document_host, "ENDING_TIMEOUT", 3.5)
+    with watched(tmp_path, "--watchdog-log", "1", "--watchdog-kill", "2") as client:
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello(create=True))
+            assert ws.receive_json()["ok"]
+        running = process_of(client, "composes", "plan")
+        os.kill(running.process.pid, signal.SIGSTOP)  # stuck while it packs
+        client.portal.call(lambda: running._message({"op": "letting_go"}))
+        time.sleep(2.5)  # must not happen: the watchdog stops a process that is letting go
+        assert not running.killed_for and process_of(client, "composes", "plan") is None
+        until(lambda: running.ended.done())
+        assert "longer than 3 s to let go" in running.killed_for and running.died

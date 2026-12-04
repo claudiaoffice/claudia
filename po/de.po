@@ -6969,6 +6969,10 @@ msgstr "Das Dokument hat sich geändert, seit Sie diese Vorschau geöffnet haben
 msgid "The document is full, or the connection was too slow."
 msgstr "Das Dokument ist voll, oder die Verbindung war zu langsam."
 
+#: web/app/lib/protocol.ts
+msgid "The document was restarted on the server. Everything that was saved is there; your last change may not have been."
+msgstr "Das Dokument wurde auf dem Server neu gestartet. Alles Gespeicherte ist da; Ihre letzte Änderung vielleicht nicht."
+
 #: web/app/components/OpenDialog.vue
 msgid "The documents you put into this collection, on any place."
 msgstr "Die Dokumente, die Sie in diese Sammlung gelegt haben, an jedem Ort."
@@ -8248,6 +8252,10 @@ msgstr "Diese Farbe ist nicht in der Palette, eine Palettenänderung lässt sie 
 #: web/app/components/DocumentFrame.vue
 msgid "This document"
 msgstr "Dieses Dokument"
+
+#: web/app/lib/protocol.ts
+msgid "This document cannot be opened right now; the administrator has been told."
+msgstr "Dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid."
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
@@ -11785,6 +11793,10 @@ msgstr "Die Ränder lassen weniger als 10 mm für den Inhalt"
 msgid "the mean of the values"
 msgstr "der Mittelwert der Werte"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the memory of a document process must be 0 (no limit) or at least 512 MiB"
+msgstr "der Speicher eines Dokumentprozesses muss 0 (keine Grenze) oder mindestens 512 MiB sein"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the name must be one line of at most {limit} characters"
 msgstr "der Name muss eine Zeile mit höchstens {limit} Zeichen sein"
@@ -11977,6 +11989,14 @@ msgstr "der Text um die Objekte stand nach sechs Durchgängen nicht fest; eine Z
 msgid "the text “{text}”"
 msgstr "den Text „{text}“"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is logged must be at least 1 second"
+msgstr "die Zeit, bis ein hängendes Dokument protokolliert wird, muss mindestens 1 Sekunde sein"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is stopped must be longer than the time before it is logged"
+msgstr "die Zeit, bis ein hängendes Dokument beendet wird, muss länger sein als die Zeit, bis es protokolliert wird"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value at position ``index`` (counting from 1); only that one is evaluated."
 msgstr "der Wert an der Position ``index`` (ab 1 gezählt); nur dieser wird ausgewertet."
@@ -12096,6 +12116,10 @@ msgstr "Diese Claudia-Datei ist beschädigt oder stammt aus einer neueren Versio
 #: web/app/components/RedactionDialog.vue
 msgid "this computer"
 msgstr "diesem Computer"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this document cannot be opened right now; the administrator has been told"
+msgstr "dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid"
 
 #: packages/claudia-server/src/claudia_server/containers.py
 msgid "this document has no container with the id {id!r}"
@@ -12385,6 +12409,10 @@ msgstr "rückgängig"
 msgid "unknown parameter {parameter!r} for {name}"
 msgstr "Unbekannter Parameter {parameter!r} für {name}"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "unknown settings: {names}"
+msgstr "unbekannte Einstellungen: {names}"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "unknown sheet {sheet!r}"
 msgstr "Unbekanntes Blatt {sheet!r}"
@@ -12616,6 +12644,10 @@ msgstr "{app} konnte seinen Server nicht starten"
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "{app} for the Linux desktop"
 msgstr "{app} für den Linux-Desktop"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "{app}/{id} is not held closed"
+msgstr "{app}/{id} ist nicht gesperrt"
 
 #: web/app/components/TextEditor.vue
 msgid "{author} is writing here"
@@ -12941,10 +12973,6 @@ msgstr "{host} ist über diesen Computer hinaus noch nicht erreichbar, daher ist
 msgid "{id} already has {limit} connections"
 msgstr "{id} hat schon {limit} Verbindungen"
 
-#: packages/claudia-server/src/claudia_server/document_host.py
-msgid "{id} cannot be opened"
-msgstr "{id} lässt sich nicht öffnen"
-
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be opened yet: {reason}"
 msgstr "{id} lässt sich noch nicht öffnen: {reason}"
@@ -12960,6 +12988,10 @@ msgstr "{id} lässt sich nicht lesen"
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be taken in: {reason}"
 msgstr "{id} kann nicht aufgenommen werden: {reason}"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} had to be started again: connect again"
+msgstr "{id} musste neu gestartet werden: verbinden Sie sich erneut"
 
 #: packages/claudia-server/src/claudia_server/document_host.py
 msgid "{id} is being closed: try again in a moment"

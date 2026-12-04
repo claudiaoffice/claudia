@@ -6969,6 +6969,10 @@ msgstr "[Thé dôcûmént hàs chàngéd sîncé yôû ôpénéd thîs prévîé
 msgid "The document is full, or the connection was too slow."
 msgstr "[Thé dôcûmént îs fûll, ôr thé cônnéctîôn wàs tôô slôw.~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/protocol.ts
+msgid "The document was restarted on the server. Everything that was saved is there; your last change may not have been."
+msgstr "[Thé dôcûmént wàs réstàrtéd ôn thé sérvér. Évérythîng thàt wàs sàvéd îs théré; yôûr làst chàngé mày nôt hàvé béén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "The documents you put into this collection, on any place."
 msgstr "[Thé dôcûménts yôû pût întô thîs côlléctîôn, ôn àny plàcé.~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -8248,6 +8252,10 @@ msgstr "[Thîs côlôûr îs nôt în thé pàlétté, sô à pàlétté chàng�
 #: web/app/components/DocumentFrame.vue
 msgid "This document"
 msgstr "[Thîs dôcûmént~~~~~]"
+
+#: web/app/lib/protocol.ts
+msgid "This document cannot be opened right now; the administrator has been told."
+msgstr "[Thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
@@ -11785,6 +11793,10 @@ msgstr "[thé màrgîns léàvé léss thàn 10 mm fôr thé côntént~~~~~~~~~~
 msgid "the mean of the values"
 msgstr "[thé méàn ôf thé vàlûés~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the memory of a document process must be 0 (no limit) or at least 512 MiB"
+msgstr "[thé mémôry ôf à dôcûmént prôcéss mûst bé 0 (nô lîmît) ôr àt léàst 512 MîB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the name must be one line of at most {limit} characters"
 msgstr "[thé nàmé mûst bé ôné lîné ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11977,6 +11989,14 @@ msgstr "[thé téxt rôûnd thé ôbjécts dîd nôt séttlé în sîx pàssés;
 msgid "the text “{text}”"
 msgstr "[thé téxt “{text}”~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is logged must be at least 1 second"
+msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs lôggéd mûst bé àt léàst 1 sécônd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is stopped must be longer than the time before it is logged"
+msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs stôppéd mûst bé lôngér thàn thé tîmé béfôré ît îs lôggéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value at position ``index`` (counting from 1); only that one is evaluated."
 msgstr "[thé vàlûé àt pôsîtîôn ``îndéx`` (côûntîng frôm 1); ônly thàt ôné îs évàlûàtéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -12096,6 +12116,10 @@ msgstr "[thîs Clàûdîà fîlé îs dàmàgéd ôr frôm à néwér vérsîôn
 #: web/app/components/RedactionDialog.vue
 msgid "this computer"
 msgstr "[thîs cômpûtér~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this document cannot be opened right now; the administrator has been told"
+msgstr "[thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/containers.py
 msgid "this document has no container with the id {id!r}"
@@ -12385,6 +12409,10 @@ msgstr "[ûndô~~]"
 msgid "unknown parameter {parameter!r} for {name}"
 msgstr "[ûnknôwn pàràmétér {pàràmétér!r} fôr {name}~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "unknown settings: {names}"
+msgstr "[ûnknôwn séttîngs: {names}~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "unknown sheet {sheet!r}"
 msgstr "[ûnknôwn shéét {shéét!r}~~~~~~~~~]"
@@ -12616,6 +12644,10 @@ msgstr "[{app} côûld nôt stàrt îts sérvér~~~~~~~~~~~~~]"
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "{app} for the Linux desktop"
 msgstr "[{app} fôr thé Lînûx désktôp~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "{app}/{id} is not held closed"
+msgstr "[{app}/{id} îs nôt héld clôséd~~~~~~~~~~~~]"
 
 #: web/app/components/TextEditor.vue
 msgid "{author} is writing here"
@@ -12941,10 +12973,6 @@ msgstr "[{host} îsn't réàchàblé béyônd thîs cômpûtér yét, sô thîs 
 msgid "{id} already has {limit} connections"
 msgstr "[{id} àlréàdy hàs {limit} cônnéctîôns~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/document_host.py
-msgid "{id} cannot be opened"
-msgstr "[{id} cànnôt bé ôpénéd~~~~~~~~]"
-
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be opened yet: {reason}"
 msgstr "[{id} cànnôt bé ôpénéd yét: {reason}~~~~~~~~~~~~~~]"
@@ -12960,6 +12988,10 @@ msgstr "[{id} cànnôt bé réàd~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be taken in: {reason}"
 msgstr "[{id} cànnôt bé tàkén în: {reason}~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} had to be started again: connect again"
+msgstr "[{id} hàd tô bé stàrtéd àgàîn: cônnéct àgàîn~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/document_host.py
 msgid "{id} is being closed: try again in a moment"

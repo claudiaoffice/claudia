@@ -6,11 +6,23 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The supervisor of document processes (E3.15 S4, D1886, D1895-D1898): a document whose process dies closes its
+  windows with `protocol.RESTARTED_CLOSE` (4512, the apps connect again) and comes back with the next hello; three deaths
+  in five minutes hold it closed, kept on disk, and a hello is refused with `held` and `protocol.HELD_CLOSE` (4513)
+  until an administrator opens it again (`GET /api/admin/documents/held`, `POST /api/admin/documents/held/{app}/{id}/reopen`).
+  A hello that meets a death is refused with `restarted` (4512). `supervisor.Supervisor`, `supervisor.Held`,
+  `Suite.supervisor`, `DocumentProcesses.supervisor`, `refuse_if_held()`, `RunningDocument.died`, `kill()`, `how()`.
+- The watchdog and the memory cap of a document process (D1897): `ServerSettings.processes`
+  (`server_settings.ProcessSettings`: `stall_log_seconds` 5, `stall_kill_seconds` 120, `memory_mib` 4096),
+  `PUT /api/admin/settings/processes`, `--watchdog-log`, `--watchdog-kill`, `--document-memory`, `Suite.watch()`,
+  `DocumentProcesses.watch`, `RunningDocument.watch()`, `memory_cap.cap_process()`, `DocumentPlan.memory`. A document
+  process writes every thread's stack to the log when it crashes or its loop is stuck.
 - Document processes (E3.15 S3, D1880, D1887, D1888, D1891-D1894): `--document-processes` runs every open document of
   a server in a process of its own, so that one that crashes takes no other with it; `--in-process-documents` (the
-  default until S4) keeps them in the server's process. Only for a server with `--dir` or `--plain-dir`.
+  default of a server in memory, the desktop apps and the Windows service) keeps them in the server's process. Only
+  for a server with `--dir` or `--plain-dir`, where it is the default since S4 (D1898).
   `document_host.ProcessHost` (the `AppHost` of such an app) and `DocumentProcesses` (a server's document processes,
-  with `most_open`, `keeps_spare`, `start_spare()`); `document_side` (a document process), `document_link` (the one
+  with `most_open`, `keeps_spare`, `start()`); `document_side` (a document process), `document_link` (the one
   socket pair: frames unread, small messages and calls; the main process never unpickles), `document_plan`
   (`DocumentPlan`, `RenderPlan`, `Shared`: what a document process starts from), `document_calls` (the AI's model and
   the server's fonts, asked of the main process); `document_process.start_method()`, `context_for()`, `describe()`,
@@ -26,6 +38,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Module.start()`, `Module.stop()`, `Suite.in_this_process`, `Hub.note_made()`.
 
 ### Changed
+- A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898). The
+  desktop apps' server and the Windows service template pass `--in-process-documents`.
 - `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document
   processes asks each one); `FontsPageServer.open_documents_asking_for` gives an awaitable.
 - `app_host.Session` has `greet()` instead of `welcome()` and `deliver()` (`LocalSession` keeps both).

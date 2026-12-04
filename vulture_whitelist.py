@@ -43,6 +43,9 @@ used.add_admin  # POST /api/admin/admins
 used.remove_admin  # DELETE /api/admin/admins/{name}
 used.set_max_documents  # PUT /api/admin/settings/max-documents
 used.set_most_open_documents  # PUT /api/admin/settings/most-open-documents (D1888)
+used.set_processes  # PUT /api/admin/settings/processes (D1897)
+used.held_documents  # GET /api/admin/documents/held (D1896)
+used.reopen_document  # POST /api/admin/documents/held/{app}/{id}/reopen (D1896)
 used.reveal_access_secret  # GET /api/admin/settings/access-secret
 used.put_access_secret  # PUT /api/admin/settings/access-secret
 used.rotate_access_secret  # POST /api/admin/settings/access-secret/rotate

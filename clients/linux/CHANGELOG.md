@@ -4,6 +4,10 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Changed (E3.15 S4, D1898)
+- The local server is started with `--in-process-documents`: a person's own server keeps every document in one
+  process, now that a server with a folder gives each open document a process of its own by default.
+
 ### Changed (E1.18, D1439)
 - The bundled catalogue's English texts say "proposal" where they said "suggestion"; the German texts are unchanged.
 

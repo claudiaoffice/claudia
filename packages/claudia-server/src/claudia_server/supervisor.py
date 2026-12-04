@@ -5,7 +5,7 @@ death. Its windows are closed with ``protocol.RESTARTED_CLOSE``, which the apps 
 again, and their hello starts a new process, which comes back from the journal. Nothing starts by itself (Q1 of #708):
 a document nobody comes back to stays closed until somebody does.
 
-After :data:`DEATHS` deaths within :data:`WITHIN` seconds the document is held closed: a crash that every replay of
+After ``DEATHS`` deaths within ``WITHIN`` seconds the document is held closed: a crash that every replay of
 its journal repeats would otherwise go round for ever. A hello is then refused with ``protocol.HELD_CLOSE``, which is
 final, until an administrator opens the document again. Being held closed is kept on disk, in the server's state
 folder (``supervisor/held.json``), so that restarting the server does not open it again behind the administrator's

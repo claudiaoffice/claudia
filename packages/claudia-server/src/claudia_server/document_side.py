@@ -150,6 +150,8 @@ class DocumentSide:
                 await window.task
         self._windows.clear()
         if self.hub is not None:
+            with contextlib.suppress(Exception):
+                self.link.send("letting_go", doc=self.doc_id)  # the watchdog leaves it to the time it has for this
             try:
                 await self.hub.stop()  # lets go of the document: a sealed store packs it into its file
             except Exception:

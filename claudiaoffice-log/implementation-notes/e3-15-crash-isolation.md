@@ -1,7 +1,7 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1, S2 and S3 built (#705, #706, #707); S4–S8 to come.** Decisions D1880–D1894.
+**Status: S1–S4 built (#705, #706, #707, #708); S5–S8 to come.** Decisions D1880–D1898.
 
 ## The goal, and the two halves of it
 
@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1894)
+## What was decided (D1880–D1898)
 
 | | Decision |
 |---|---|
@@ -51,6 +51,10 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1892 | A document's AI engine runs in its process; only the model's answers and who answers cross |
 | D1893 | The main process answers what the store knows; a document process starts from a plan and asks for the server's fonts |
 | D1894 | The systems part ways in one place: whether Python offers a forkserver |
+| D1895 | A dead document comes back when its windows do (4512); every end the server did not ask for is a death |
+| D1896 | A document held closed after three deaths stays closed on disk until an administrator opens it (4513) |
+| D1897 | The watchdog (a beat a second, 5 s logged with the stack, 120 s killed) and the memory cap (4 GiB, Linux) are settings |
+| D1898 | Document processes by default for a server with a folder; the desktop apps and the Windows service keep one process |
 
 ## Measured on 2026-12-04
 
@@ -269,9 +273,35 @@ now sends every document process what it holds of the server's own again, before
   in again with what was said still there, importing an xlsx, the list; Ctrl+C ends it with every document packed and
   no process left.
 
-**Not in S3.** The supervisor (S4); the helper with tokens (S5; until then a pool of one worker per document
+**Not in S3.** The supervisor (S4, built since); the helper with tokens (S5; until then a pool of one worker per document
 process); the settings page's field for the most open documents and a page of the document processes (S8); a run on a
 real Windows server.
+
+## S4: the supervisor (#708, 2026-12-04)
+
+The owner's answers to S4's eight questions: the recommendation each time but Q3, where being held closed is kept on
+disk ("Why not on disk? Looks more reliable to me"). Written up as D1895-D1898.
+
+| Where | What |
+|---|---|
+| `supervisor` | `Supervisor`: counts each document's deaths in memory, holds one closed after three in five minutes and keeps that in `supervisor/held.json` of the state folder; `reopen` |
+| `document_host` | `RunningDocument`: a death is a link that closes before the process said it let go of its document (and not while the server stops); its windows get 4512; the process is reaped and counted before the next one of the document may start; `watch` (the beat), `kill`, `how`; `letting_go` gives packing its own 60 s. `DocumentProcesses.start` runs the watchdog, `refuse_if_held` refuses a hello with `held` (4513). A death while somebody comes in answers `restarted` (4512) |
+| `document_side` | answers the beat from its loop; `faulthandler` writes every thread's stack on a crash, and once when the loop has not put off its alarm for `log_after` seconds; holds the process to its memory before it opens the document (`memory_cap.cap_process`) |
+| `server_settings` | `ProcessSettings` (`stall_log_seconds`, `stall_kill_seconds`, `memory_mib`), `PUT /api/admin/settings/processes`, `--watchdog-log`, `--watchdog-kill`, `--document-memory` |
+| `admin_api` | `GET /api/admin/documents/held`, `POST /api/admin/documents/held/{app}/{id}/reopen` |
+| `cli` | document processes are the default with `--dir` or `--plain-dir` (D1898); the desktop launchers and the Windows service template say `--in-process-documents` |
+| web | 4512 is not final: a notice, and the window connects again; `restarted` on a hello is tried again; 4513 is final |
+
+**The test that must not break** (`tests/test_document_crash.py`): a server in uvicorn on a port, a plain WebSocket
+client; 300 `set_cells` sent at once to a spreadsheet, SIGSEGV to its process after 40 are acknowledged; another
+document's `ping` answers within 100 ms, the window is closed with 4512, and once it is in again every acknowledged
+edit is in the cells. The browser spec `specs/server/document-restarted.feature` does the same from a page.
+
+**Measured** (2026-12-04, Linux): a document process maps about 420 MB of address space with nothing open (the
+forkserver's pages, its threads' stacks), so the cap is on address space with room: 4 GiB.
+
+**Not in S4.** The page for document processes and the documents held closed (S8); a job object for the memory on
+Windows (once document processes run there, D1898); a run on a real Windows server.
 
 ## Slices, in order
 

@@ -25,6 +25,8 @@ warm spare of D1890, which only a spawning server keeps. The server's start-up r
 | its own memory | 8-12 MB (Linux), 25-28 MB (M1) | about 47 MB |
 | the warm spare | none | one, started with the server; the next document takes it over |
 | the launcher | `python -m claudia_server` (the package's `__main__` is not imported again) | `claudia-server.exe`, whose entry calls `freeze_support()` first behind a `__main__` guard |
+| the memory cap (D1897) | Linux: `RLIMIT_AS` on each document process; macOS takes the limit and ignores it | none yet (a job object, once document processes run there) |
+| by default (D1898) | a server with a folder; not the desktop apps | not the Windows service, until a run on a real Windows server |
 | tested | every test of document processes | the spawn path and the spare, by spawning on Linux; a real Windows server in its CI |
 
 **Notes.** Owner, 2026-12-04, Q7 of #707 ("I agree it's windows only, but we need to document this really well as

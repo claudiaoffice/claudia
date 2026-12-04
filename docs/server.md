@@ -240,15 +240,15 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
 
 ## One process per open document (E3.15, D1880)
 
-`--document-processes` runs every open document in a process of its own: a document whose process crashes (a fault
-in a C library that reads a file, running out of memory, a hang) takes no other document with it. Its windows are
-closed (1011) and the next login opens it again in a new process, with every edit that was acknowledged. Only a server
-that keeps its documents in a folder (`--dir`, `--plain-dir`) can run them so (D1891). Until the supervisor of S4
-restarts what dies, one process stays the default (`--in-process-documents`).
+A server that keeps its documents in a folder (`--dir`, `--plain-dir`) runs every open document in a process of its
+own: a document whose process crashes (a fault in a C library that reads a file, running out of memory, a hang) takes
+no other document with it (D1898). `--in-process-documents` keeps them all in the server's process, as the desktop
+apps' own server and the Windows service do; a server of documents in memory always does (D1891).
 
 ```text
-python3 -m claudia_server --dir ~/claudia-docs --document-processes
-python3 -m claudia_server --dir ~/claudia-docs --document-processes --most-open-documents 20
+python3 -m claudia_server --dir ~/claudia-docs
+python3 -m claudia_server --dir ~/claudia-docs --most-open-documents 20 --watchdog-kill 300 --document-memory 8192
+python3 -m claudia_server --dir ~/claudia-docs --in-process-documents
 ```
 
 The main process keeps the sockets, the web app, the settings pages and the server's shared things (fonts,
@@ -261,10 +261,31 @@ At most `most_open_documents` are open at once (default 50, Server settings; `--
 D1888): past it the idle document unused longest is closed first, and if every one is in use the next is refused for
 now (1013). A document nobody uses is closed after two minutes, and its process ends.
 
+**The supervisor (D1886, D1895-D1897).** When a document's process dies, its windows are closed with 4512: the apps
+connect again by themselves, say that the document was restarted, and find every acknowledged edit there (pending
+keys, who is where, locks and pictures being made are lost). Nothing is started until somebody comes back. A document
+whose process dies three times in five minutes is held closed: people are told it "cannot be opened right now; the
+administrator has been told" (4513, final), the log has an error line, and it stays closed, also across a restart of
+the server (`supervisor/held.json` in the state folder), until an administrator opens it again:
+
+```text
+GET  /api/admin/documents/held                         the documents held closed, since when, how the last process ended
+POST /api/admin/documents/held/<app>/<id>/reopen       open one again (its deaths are forgotten)
+```
+
+A watchdog asks every document process once a second whether its loop answers. One that has not for 5 seconds is
+logged, and the process writes where it is stuck to the log; after 120 seconds it is stopped, which counts as a death.
+A crash writes every thread's stack to the log. Each document process may take at most 4096 MiB of address space
+(Linux only; 0 for no limit). The three are Server settings (`PUT /api/admin/settings/processes` with
+`stall_log_seconds`, `stall_kill_seconds`, `memory_mib`; `--watchdog-log`, `--watchdog-kill`, `--document-memory` for
+one run); the page for them comes later.
+
 **Windows is different, in one place (D1894).** Linux and macOS start a document process as a fork of a process that
 has loaded the server once: 10-44 ms and 8-28 MB of its own. Windows cannot fork, so each document process starts as a
 fresh program and loads what it needs: about half a second and 47 MB. A Windows server therefore keeps one document
-process started ahead, which the next document takes over (D1890). The server decides which way to run by asking
+process started ahead, which the next document takes over (D1890). The memory cap holds on Linux only (macOS takes the
+limit and ignores it, Windows has none), and the Windows service keeps its documents in one process until document
+processes have run on a real Windows server (D1898). The server decides which way to run by asking
 Python whether it can fork from a server process, not by the name of the system, and says so in its start-up report:
 
 ```text

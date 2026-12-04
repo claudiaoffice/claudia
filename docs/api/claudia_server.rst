@@ -44,7 +44,7 @@ of an app, answered by :class:`claudia_server.Module` in the server's own proces
 .. autoclass:: claudia_server.app_host.Guards(hashing, creating, take_upload)
    :no-members:
 
-A server started with ``--document-processes`` runs each open document in a process of its own (D1880); see
+A server that keeps its documents in a folder runs each open document in a process of its own (D1880, D1898); see
 :doc:`../server`. Where the systems part ways (D1894):
 
 .. autofunction:: claudia_server.document_process.start_method
@@ -64,16 +64,33 @@ The main process's side:
    .. automethod:: listing
    .. automethod:: enter
    .. automethod:: stop
-.. autoclass:: claudia_server.document_host.DocumentProcesses(models, *, method=None, most_open=50, clock=time.monotonic, spare=None)
-   :members: process_for, running, of, count, start_spare, stop
+.. autoclass:: claudia_server.document_host.DocumentProcesses(models, *, method=None, most_open=50, clock=time.monotonic, spare=None, supervisor=None, watch=None)
+   :members: process_for, running, of, count, start, refuse_if_held, stop
 .. autoclass:: claudia_server.document_host.RunningDocument(processes, app, doc_id, process, connection)
    :no-members:
 
    .. automethod:: enter
    .. automethod:: tell
    .. automethod:: touch
+   .. automethod:: watch
+   .. automethod:: kill
+   .. automethod:: how
 .. autoclass:: claudia_server.document_host.RemoteSession(running, sid, ticket, user, locale, send, hang_up)
    :members: greet, handle, close
+
+The supervisor (S4, D1886, D1895-D1897): which documents died, and which it holds closed. A document whose process
+ended unasked comes back when its windows connect again; after three deaths in five minutes it is held closed, also
+across a restart of the server, until an administrator opens it again.
+
+.. autoclass:: claudia_server.supervisor.Supervisor
+   :members: died, is_held, held, reopen
+.. autoclass:: claudia_server.supervisor.Held
+   :no-members:
+.. autodata:: claudia_server.protocol.RESTARTED_CLOSE
+.. autodata:: claudia_server.protocol.HELD_CLOSE
+.. autoclass:: claudia_server.server_settings.ProcessSettings
+   :members: checked
+.. autofunction:: claudia_server.memory_cap.cap_process
 
 What a document process starts from, and the link:
 
