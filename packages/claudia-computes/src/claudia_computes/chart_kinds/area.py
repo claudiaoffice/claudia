@@ -74,7 +74,7 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
     way = _stacked if options["stacked"] else _overlapping
     traces = [trace for number, one in enumerate(bound.series) for trace in way(bound, number, one, x)]
     layout = {
-        "xaxis": x_axis(bound, axis_titles["x"]),
+        "xaxis": x_axis(bound, axis_titles["x"], padded=True),
         "yaxis": {"title": {"text": axis_titles["y"]}, "showgrid": options["gridlines"]},
     }
     gaps = options["stacked"] and any(value is None for one in bound.series for value in one.values)

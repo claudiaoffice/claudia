@@ -23,14 +23,24 @@ def x_of(bound: Bound) -> list:
     return list(bound.places) if bound.places is not None else list(bound.categories)
 
 
-def x_axis(bound: Bound, title: str, *, grid: bool = False) -> dict:
+#: The room left and right of a line along time, as a share of the time it spans: its first and last date are written
+#: whole.
+PADDING = 0.04
+
+
+def x_axis(bound: Bound, title: str, *, grid: bool = False, padded: bool = False) -> dict:
     """The X axis: categories one step each (Plotly would read some texts as numbers or dates of its own), or a line
-    of numbers; dates are written as the sheet shows them (D1872) at the days they are."""
+    of numbers; dates are written as the sheet shows them (D1872) at the days they are. ``padded``: with room left and
+    right, which Plotly leaves points but not a line."""
     axis: dict = {"title": {"text": title}, "showgrid": grid}
-    if bound.places is None:
-        axis["type"] = "category"
+    if bound.places is None:  # (in their order: Plotly would order them as the traces first name them)
+        axis |= {"type": "category", "categoryorder": "array", "categoryarray": list(bound.categories)}
         return axis
     axis["type"] = "linear"
+    known = [place for place in bound.places if place is not None]
+    if padded and len(known) > 1:
+        room = PADDING * (max(known) - min(known))
+        axis["range"] = [min(known) - room, max(known) + room]
     if bound.dated:
         ticks = sorted(
             {

@@ -32,12 +32,15 @@ from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
 from claudia_computes.chart_colours import SeriesFill, series_fill
+from claudia_computes.chart_kinds import Bound
+from claudia_computes.chart_kinds.along import last_value, lone
+from claudia_computes.chart_kinds.binder import BoundSeries
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_name
 from claudia_odf_io import CM_PER_PIXEL, NS, local_name, qname, transform_of, xml_safe
 
 from ._placed import Placed
-from .chart_plan import Area, ReadChart, drawn_chart, number_text, plan_from, spec_of
+from .chart_plan import Area, ReadChart, drawn_chart, end_names_back, number_text, plan_from, spec_of
 from .ods_layout import pixels_of, text_of
 from .ods_names import range_of
 
@@ -97,26 +100,34 @@ def _title(text: str) -> str:
     return f"<chart:title><text:p>{_escape(text)}</text:p></chart:title>"
 
 
-def _local_table(figure: dict) -> str:
-    """The copy of the numbers a chart carries (``local-table``): the series by column, the categories in the first."""
-    data = figure["data"]
-    categories = list(data[0]["x"]) if data else []
-    columns = "".join("<table:table-column/>" for _ in data)
+def _cell(number: float | None) -> str:
+    if number is None:
+        return "<table:table-cell/>"
+    text = number_text(number)
+    return (
+        f'<table:table-cell office:value-type="float" office:value="{text}"><text:p>{text}</text:p></table:table-cell>'
+    )
+
+
+def _local_table(bound: Bound) -> str:
+    """The copy of the numbers a chart carries (``local-table``): the series by column, the categories in the first (as
+    numbers where they lie by time or value); a missing value is an empty cell."""
+    series = bound.series
+    categories = list(bound.categories) if series else []
+    columns = "".join("<table:table-column/>" for _ in series)
     header = "<table:table-cell><text:p/></table:table-cell>" + "".join(
-        f'<table:table-cell office:value-type="string"><text:p>{_escape(one["name"])}</text:p></table:table-cell>'
-        for one in data
+        f'<table:table-cell office:value-type="string"><text:p>{_escape(one.name)}</text:p></table:table-cell>'
+        for one in series
     )
     rows = ""
     for place, category in enumerate(categories):
-        cells = (
-            f'<table:table-cell office:value-type="string"><text:p>{_escape(str(category))}</text:p></table:table-cell>'
-        )
-        for one in data:
-            number = number_text(one["y"][place])
-            cells += (
-                f'<table:table-cell office:value-type="float" office:value="{number}"><text:p>{number}</text:p>'
-                "</table:table-cell>"
+        if bound.places is None:
+            cells = (
+                f'<table:table-cell office:value-type="string"><text:p>{_escape(category)}</text:p></table:table-cell>'
             )
+        else:
+            cells = _cell(bound.places[place])
+        cells += "".join(_cell(one.values[place]) for one in series)
         rows += f"<table:table-row>{cells}</table:table-row>"
     return (
         '<table:table table:name="local-table">'
@@ -152,7 +163,7 @@ def _fill(fill: SeriesFill) -> dict[str, str]:
 
 def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     """The ``styles.xml`` of the embedded chart: the hatches its series are drawn in, or ``None`` when all are solid."""
-    fills = [series_fill(number) for number in range(len(model.chart_figure(spec.id)["data"]))]
+    fills = [series_fill(number) for number in range(len(model.chart_drawing(spec.id).bound.series))]
     hatches = ""
     for fill in fills:
         if fill.pattern:
@@ -170,15 +181,83 @@ def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     return content.encode()
 
 
-def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:
+#: LibreOffice's own namespace of charts, for a time axis (OpenDocument has none), declared where it is used.
+CHARTOOO = "http://openoffice.org/2010/chart"
+_DOT = {"chart:symbol-type": "named-symbol", "chart:symbol-name": "circle"}
+
+
+def _series_style(kind: str, number: int, options: Mapping[str, bool]) -> tuple[tuple[str, dict[str, str]], ...]:
+    """What a series of a kind is drawn with: a fill, a stroke, dots."""
+    fill = series_fill(number)
+    if kind == "bar":
+        return (("graphic-properties", {"draw:stroke": "none", **_fill(fill)}),)
+    stroke = {"draw:stroke": "solid", "svg:stroke-color": fill.colour, "svg:stroke-width": "0.079cm"}
+    if kind == "line":
+        dots = _DOT if options["markers"] else {"chart:symbol-type": "none"}
+        return (("chart-properties", dots), ("graphic-properties", {**stroke, "draw:fill-color": fill.colour}))
+    if kind == "area":
+        opacity = "80%" if options["stacked"] else "35%"
+        stroke["svg:stroke-width"] = "0.035cm"
+        return (("graphic-properties", {**stroke, **_fill(fill), "draw:opacity": opacity}),)
+    lines = stroke if options["lines"] else {"draw:stroke": "none"}
+    return (("chart-properties", _DOT), ("graphic-properties", {**lines, "draw:fill-color": fill.colour}))
+
+
+def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, bool], styles: list[str]) -> str:
+    """The ``chart:data-point`` of a series of a line: a dot of a value that has no neighbour (Q16) and the name beside
+    its last value (D1885); every other value as the series is. Nothing for another kind."""
+    if kind != "line":
+        return ""
+    alone = [False] * len(one.values) if options["markers"] else lone(one.values)
+    end = last_value(one) if options["end_names"] else None
+    if not any(alone) and end is None:
+        return ""
+    said: list[str] = []
+    for place, dot in enumerate(alone):
+        properties = {**(_DOT if dot else {})}
+        if place == end:
+            properties |= {"chart:data-label-series": "true", "chart:label-position": "right"}
+        name = ""
+        if properties:
+            name = f"chp{number}x{place}"
+            styles.append(_style(name, "chart", ("chart-properties", properties)))
+        said.append(name)
+    out, place = "", 0
+    while place < len(said):
+        run = 1
+        while place + run < len(said) and said[place + run] == said[place] == "":
+            run += 1
+        repeated = f' chart:repeated="{run}"' if run > 1 else ""
+        named = f' chart:style-name="{said[place]}"' if said[place] else ""
+        out += f"<chart:data-point{named}{repeated}/>"
+        place += run
+    return out
+
+
+def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:  # noqa: PLR0914 (what a chart part says)
     """The ``content.xml`` of the embedded chart for ``spec`` drawn at ``width`` by ``height`` pixels, or ``None`` when
     a file has no such chart."""
     chart = drawn_chart(model, spec)
     if chart is None:
         return None
-    sheet, plan, figure = model.sheets[chart.sheet].name, chart.plan, chart.figure
+    sheet, plan, kind, options, bound = (
+        model.sheets[chart.sheet].name,
+        chart.plan,
+        chart.kind,
+        chart.options,
+        chart.bound,
+    )
     x_title, y_title = chart.titles["x"], chart.titles["y"]
     whole = "" if chart.whole is None else f' table:cell-range-address="{address(sheet, chart.whole)}"'
+    plot: dict[str, str] = {"chart:include-hidden-cells": "false"}
+    if kind != "bar":
+        plot["chart:treat-empty-cells"] = "leave-gap"
+    if kind == "area" and options["stacked"]:
+        plot["chart:stacked"] = "true"
+    by_time = kind in ("line", "area") and bound.places is not None
+    x_axis_style = {"chart:display-label": "true"}
+    if by_time or (kind == "scatter" and bound.dated):  # (the dates as the cells show them, D1872)
+        x_axis_style["chart:link-data-style-to-source"] = "true"
     styles = [
         _style(
             "ch1",
@@ -186,8 +265,8 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
             ("graphic-properties", {"draw:stroke": "none", "draw:fill": "solid", "draw:fill-color": "#ffffff"}),
         ),
         _style("ch2", "chart", ("chart-properties", {"chart:auto-position": "true"})),
-        _style("ch3", "chart", ("chart-properties", {"chart:include-hidden-cells": "false"})),
-        _style("ch4", "chart", ("chart-properties", {"chart:display-label": "true"})),
+        _style("ch3", "chart", ("chart-properties", plot)),
+        _style("ch4", "chart", ("chart-properties", x_axis_style)),
         _style(
             "ch5",
             "chart",
@@ -196,38 +275,45 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
         _style("ch6", "chart", ("graphic-properties", {"svg:stroke-color": "#d9d9d9"})),
         _style("ch7", "chart", ("graphic-properties", {"draw:stroke": "none", "draw:fill": "none"})),
     ]
+    domain = (
+        f'<chart:domain table:cell-range-address="{address(sheet, plan.categories)}"/>'
+        if kind == "scatter" and plan.categories
+        else ""
+    )
     series_xml = ""
-    for number, one in enumerate(plan.series):
-        styles.append(
-            _style(
-                f"chs{number}",
-                "chart",
-                ("graphic-properties", {"draw:stroke": "none", **_fill(series_fill(number))}),
-            )
-        )
+    for number, (one, drawn) in enumerate(zip(plan.series, bound.series, strict=False)):
+        styles.append(_style(f"chs{number}", "chart", *_series_style(kind, number, options)))
         label = f' chart:label-cell-address="{address(sheet, (one.label, one.label))}"' if one.label else ""
+        points = _points(kind, number, drawn, options, styles)
         series_xml += (
             f'<chart:series chart:style-name="chs{number}"'
             f' chart:values-cell-range-address="{address(sheet, one.values)}"'
-            f'{label} chart:class="chart:bar"/>'
+            f'{label} chart:class="chart:{kind}"' + (f">{domain}{points}</chart:series>" if domain or points else "/>")
         )
     categories = (
-        f'<chart:categories table:cell-range-address="{address(sheet, plan.categories)}"/>' if plan.categories else ""
+        f'<chart:categories table:cell-range-address="{address(sheet, plan.categories)}"/>'
+        if plan.categories and kind != "scatter"
+        else ""
     )
     rows = ' chart:series-source="rows"' if spec.subplot.source.series_in == "rows" else ""
     labels = _LABELS[(plan.first_row_is_header, plan.first_column_is_header)]
+    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if options["gridlines"] else ""
+    time, scale = "", ""
+    if by_time:
+        time = f' xmlns:chartooo="{CHARTOOO}" chartooo:axis-type="date"'
+        scale = '<chartooo:date-scale chart:base-time-unit="days"/>'
     x_axis = (
-        '<chart:axis chart:dimension="x" chart:name="primary-x" chart:style-name="ch4">'
-        f"{_title(x_title) if x_title else ''}{categories}</chart:axis>"
+        f'<chart:axis chart:dimension="x" chart:name="primary-x" chart:style-name="ch4"{time}>{scale}'
+        f"{_title(x_title) if x_title else ''}{grid if kind == 'scatter' else ''}{categories}</chart:axis>"
     )
-    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if spec.subplot.options["gridlines"] else ""
     y_axis = (
         '<chart:axis chart:dimension="y" chart:name="primary-y" chart:style-name="ch5">'
         f"{_title(y_title) if y_title else ''}{grid}</chart:axis>"
     )
+    named_at_ends = kind == "line" and options["end_names"]
     legend = (
         '<chart:legend chart:legend-position="end" style:legend-expansion="high" chart:style-name="ch2"/>'
-        if spec.legend
+        if spec.legend and not named_at_ends
         else ""
     )
     content = (
@@ -235,12 +321,12 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
         f"<office:automatic-styles>{''.join(styles)}</office:automatic-styles>"
         "<office:body><office:chart>"
         f'<chart:chart svg:width="{text_of(width)}" svg:height="{text_of(height)}" xlink:href=".." xlink:type="simple" '
-        'chart:class="chart:bar" chart:style-name="ch1">'
+        f'chart:class="chart:{kind}" chart:style-name="ch1">'
         f"{_title(spec.title) if spec.title else ''}{legend}"
         f'<chart:plot-area chart:style-name="ch3"{whole} '
         f'chart:data-source-has-labels="{labels}"{rows}>{x_axis}{y_axis}{series_xml}'
         '<chart:wall chart:style-name="ch7"/></chart:plot-area>'
-        f"{_local_table(figure)}</chart:chart></office:chart></office:body></office:document-content>"
+        f"{_local_table(bound)}</chart:chart></office:chart></office:body></office:document-content>"
     )
     return content.encode()
 
@@ -284,39 +370,53 @@ def _text_of(element: etree._Element | None) -> str:
     ).strip()
 
 
-def _properties(root: etree._Element, name: str | None) -> dict[str, str]:
-    """The ``chart:`` properties of the automatic style ``name`` of a chart part, by their local name."""
+def _properties(root: etree._Element, name: str | None, kind: str = "chart") -> dict[str, str]:
+    """The properties of the automatic style ``name`` of a chart part, by their local name: its ``chart:`` ones (or,
+    with ``kind`` "graphic", its ``draw:`` ones)."""
+    prefix, element = ("chart", "style:chart-properties") if kind == "chart" else ("draw", "style:graphic-properties")
     for style in root.iterfind("office:automatic-styles/style:style", NS):
         if name and style.get(_q("style:name")) == name:
             found: dict[str, str] = {}
-            for properties in style.iterfind("style:chart-properties", NS):
+            for properties in style.iterfind(element, NS):
                 for key, value in properties.attrib.items():
-                    if str(key).startswith(f"{{{NS['chart']}}}"):
+                    if str(key).startswith(f"{{{NS[prefix]}}}"):
                         found[local_name(str(key))] = str(value)
             return found
     return {}
 
 
-def _is_the_models(root: etree._Element, chart: etree._Element, plot: etree._Element) -> bool:
-    """Whether the styles of a chart leave it a plain bar chart upright, side by side, in two dimensions."""
+#: The kinds of the model, and what the styles of each may not say: what makes it another chart than the model draws.
+_KINDS = {
+    "chart:bar": ("bar", _NOT_THE_MODELS),
+    "chart:line": ("line", ("vertical", "stacked", "percentage", "three-dimensional", "deep", "interpolation")),
+    "chart:area": ("area", ("vertical", "percentage", "three-dimensional", "deep")),
+    "chart:scatter": ("scatter", ("vertical", "stacked", "percentage", "three-dimensional", "deep", "interpolation")),
+}
+
+
+def _is_the_models(root: etree._Element, chart: etree._Element, plot: etree._Element, kind: str) -> bool:
+    """Whether the styles of a chart leave it a chart of ``kind`` as the model draws it: a bar chart upright, side by
+    side, a line or a scatter chart straight and not stacked, an area chart not to 100 percent, in two dimensions."""
+    _, not_ours = _KINDS[f"chart:{kind}"]
     styles = (chart.get(_q("chart:style-name")), plot.get(_q("chart:style-name")))
     for name in styles:
         found = _properties(root, name)
-        if any(found.get(key) not in (None, "false") for key in _NOT_THE_MODELS):
+        if any(found.get(key) not in (None, "false", "none") for key in not_ours):
             return False
     return True
 
 
-def _named_areas(
-    plot: etree._Element, sheet_ids: SheetIds
+def _named_areas(  # noqa: PLR0912 (each way the cells are not one range of one sheet)
+    plot: etree._Element, sheet_ids: SheetIds, kind: str
 ) -> tuple[SheetId, Area | None, list[tuple[Area, Area | None]]] | None:
     """The cells a chart names, all on one sheet: ``(sheet, categories, [(values, label), ...])``; ``None`` when it
-    names cells of several sheets, of one that is not in the file, or something that is not a range."""
+    names cells of several sheets, of one that is not in the file, or something that is not a range. A scatter
+    chart's categories are the X of each series (``chart:domain``), the same for all."""
     axis = next((a for a in plot.iterfind("chart:axis", NS) if a.get(_q("chart:dimension")) == "x"), None)
     named = None if axis is None else axis.find("chart:categories", NS)
     sheets: set[SheetId] = set()
     categories: Area | None = None
-    if named is not None and named.get(_q("table:cell-range-address")):
+    if kind != "scatter" and named is not None and named.get(_q("table:cell-range-address")):
         found = _read_area(named.get(_q("table:cell-range-address")), sheet_ids)
         if found is None:
             return None
@@ -324,7 +424,7 @@ def _named_areas(
         categories = found[1]
     series: list[tuple[Area, Area | None]] = []
     for one in plot.iterfind("chart:series", NS):
-        if one.get(_q("chart:class")) not in (None, "chart:bar"):
+        if one.get(_q("chart:class")) not in (None, f"chart:{kind}"):
             return None
         values = _read_area(one.get(_q("chart:values-cell-range-address")), sheet_ids)
         if values is None:
@@ -337,30 +437,59 @@ def _named_areas(
                 return None
             sheets.add(found[0])
             label = found[1]
+        if kind == "scatter":
+            domains = one.findall("chart:domain", NS)
+            found = None if len(domains) != 1 else _read_area(domains[0].get(_q("table:cell-range-address")), sheet_ids)
+            if found is None or (categories is not None and found[1] != categories):
+                return None
+            sheets.add(found[0])
+            categories = found[1]
         series.append((values[1], label))
     if len(sheets) != 1 or not series:
         return None
     return next(iter(sheets)), categories, series
 
 
+def _labelled_at_an_end(root: etree._Element, one: etree._Element) -> bool:
+    """Whether a series has its name written beside one of its values, as the model writes it at the last (D1885)."""
+    return any(
+        _properties(root, point.get(_q("chart:style-name"))).get("data-label-series") == "true"
+        for point in one.iterfind("chart:data-point", NS)
+    )
+
+
+def _options_of(root: etree._Element, plot: etree._Element, kind: str) -> dict[str, bool | None]:
+    """The options of a kind (beside the gridlines) as the styles of a chart say them."""
+    series = plot.findall("chart:series", NS)
+    styled = [one.get(_q("chart:style-name")) for one in series]
+    if kind == "line":
+        markers = all(_properties(root, name).get("symbol-type") not in (None, "none") for name in styled)
+        labelled = all(_labelled_at_an_end(root, one) for one in series)
+        return {"markers": markers, "end_names": end_names_back(labelled, len(series))}
+    if kind == "area":
+        return {"stacked": _properties(root, plot.get(_q("chart:style-name"))).get("stacked") == "true"}
+    if kind == "scatter":
+        return {"lines": all(_properties(root, name, "graphic").get("stroke") != "none" for name in styled)}
+    return {}
+
+
 def read_chart(content: bytes, sheet_ids: SheetIds) -> ReadChart | None:  # noqa: PLR0911 (each way a chart is not the model's)
     """The chart of an embedded chart part (``Object 1/content.xml``) as the model holds it, or ``None`` when it is
-    not a bar chart that is drawn the way the model draws one over cells of one sheet of this file. ``sheet_ids`` says
-    which sheet a name is. The width and the height are those of the chart itself, a frame's own replace them."""
+    not a chart of one of the model's kinds that is drawn the way the model draws one over cells of one sheet of this
+    file. ``sheet_ids`` says which sheet a name is. The width and the height are those of the chart itself, a frame's
+    own replace them."""
     try:
         root = etree.fromstring(content, etree.XMLParser(resolve_entities=False, no_network=True))
     except etree.XMLSyntaxError:
         return None
     chart = root.find("office:body/office:chart/chart:chart", NS)
     plot = None if chart is None else chart.find("chart:plot-area", NS)
-    if (
-        chart is None
-        or plot is None
-        or chart.get(_q("chart:class")) != "chart:bar"
-        or not _is_the_models(root, chart, plot)
-    ):
+    if chart is None or plot is None or chart.get(_q("chart:class")) not in _KINDS:
         return None
-    named = _named_areas(plot, sheet_ids)
+    kind, _ = _KINDS[chart.get(_q("chart:class"), "")]
+    if not _is_the_models(root, chart, plot, kind):
+        return None
+    named = _named_areas(plot, sheet_ids, kind)
     if named is None:
         return None
     sheet, categories, series = named
@@ -372,6 +501,8 @@ def read_chart(content: bytes, sheet_ids: SheetIds) -> ReadChart | None:  # noqa
     first, last, header_row, _ = drawn
     x_axis = next((a for a in plot.iterfind("chart:axis", NS) if a.get(_q("chart:dimension")) == "x"), None)
     y_axis = next((a for a in plot.iterfind("chart:axis", NS) if a.get(_q("chart:dimension")) == "y"), None)
+    options = _options_of(root, plot, kind)
+    named_at_ends = kind == "line" and all(_labelled_at_an_end(root, one) for one in plot.iterfind("chart:series", NS))
     spec = spec_of(
         first,
         last,
@@ -380,8 +511,10 @@ def read_chart(content: bytes, sheet_ids: SheetIds) -> ReadChart | None:  # noqa
         title=_text_of(chart.find("chart:title", NS)),
         x_title=_text_of(None if x_axis is None else x_axis.find("chart:title", NS)),
         y_title=_text_of(None if y_axis is None else y_axis.find("chart:title", NS)),
-        legend=chart.find("chart:legend", NS) is not None,
+        legend=named_at_ends or chart.find("chart:legend", NS) is not None,
         gridlines=y_axis is not None and y_axis.find("chart:grid", NS) is not None,
+        kind=kind,
+        options=options,
     )
     if spec is None:
         return None

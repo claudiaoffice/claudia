@@ -1,0 +1,147 @@
+"""The line, area and scatter charts whose figure and files are recorded (E6.33 slice B, D1866, D1881), as the bar
+charts of ``bar_cases`` are: each case in a flat form of its own, so that the cases stay as they are when the stored
+format of a chart changes. One sheet holds every table the cases read."""
+
+from __future__ import annotations
+
+from claudia_computes import (
+    CellAnchor,
+    CellRef,
+    ChartSource,
+    ChartSpec,
+    NumberFormat,
+    ObjectBody,
+    RangeRef,
+    Sheet,
+    SheetId,
+    Subplot,
+    VisualObject,
+    WorkbookModel,
+    content_of,
+)
+from claudia_computes.chart_kinds import CATALOGUE
+from claudia_core import StyleDef
+
+S1 = SheetId("s1")
+DEFAULTS = {"series_in": "columns", "header_row": True, "title": "", "x_title": "", "y_title": "", "legend": True}
+
+#: The tables, each at its corner: its rows, the first the headers. A date is a number shown as "d mmm".
+TABLES: dict[str, tuple[tuple[int, int], list[list]]] = {
+    "Monthly": ((0, 0), [["Month", "East", "West"], ["Jan", 300, 100], ["Feb", 120, 200], ["Mar", None, 180],
+                         ["Apr", 90, 150]]),
+    "Odd": ((0, 4), [["Month", "East", "West"], ["Jan", 300, 100], ["Feb", "–", 200], ["Mar", "=1/0", 180],
+                     ["Apr", True, 150], ["May", None, 120]]),
+    "Lone": ((0, 8), [["Month", "East", "West"], ["Jan", 300, 100], ["Feb", None, 200], ["Mar", 50, 180],
+                      ["Apr", None, 150]]),
+    "Days": ((10, 0), [["Day", "Amount"], [46083, 300], [46084, 120], [46090, 90]]),
+    "Unsorted": ((10, 3), [["Day", "Amount"], [46083, 300], [46093, 120], [46090, 90]]),
+    "Sales": ((10, 6), [["Region", "Manager", "Amount", "Costs"], ["East", "Kim", 300, 200], ["West", "Lee", 120, 90],
+                        ["North", "Kim", 70, 60]]),
+    "Measures": ((20, 0), [["Size", "Weight", "Price"], [1.5, 20, 300], [2, 26, 330], [3.5, 31, 410], [5, 30, 520]]),
+    "Gappy": ((20, 4), [["Amount", "Costs"], [300, 200], ["n/a", 90], [70, 60]]),
+    "Long": ((20, 7), [["Month", "Region", "Amount"], ["Jan", "East", 300], ["Jan", "West", 120], ["Feb", "East", 70],
+                       ["Mar", "West", 90]]),
+}  # fmt: skip
+DATED = {"Days", "Unsorted"}
+
+#: The name of a case of each kind: the table, the cells of it if not all, and what it says beyond :data:`DEFAULTS`.
+CASES: dict[str, dict[str, tuple[str, dict]]] = {
+    "line": {
+        "gaps": ("Monthly", {}),
+        "text_error_truth_and_empty_cells": ("Odd", {}),
+        "one_series": ("Monthly", {"columns": 2}),
+        "one_row": ("Monthly", {"rows": 2}),
+        "a_value_without_a_neighbour": ("Lone", {}),
+        "dates": ("Days", {}),
+        "dates_out_of_order": ("Unsorted", {}),
+        "markers_and_a_legend_with_titles": (
+            "Monthly",
+            {"options": {"markers": True, "end_names": False}, "title": "Sales", "x_title": "Month", "y_title": "€"},
+        ),
+        "split_is_a_loss": ("Long", {"channels": {"category": (0,), "value": (2,), "split": (1,)}}),
+    },
+    "area": {
+        "stacked_with_a_gap": ("Monthly", {}),
+        "overlapping_with_a_gap": ("Monthly", {"options": {"stacked": False}}),
+        "text_error_truth_and_empty_cells": ("Odd", {}),
+        "one_row": ("Monthly", {"rows": 2}),
+        "dates": ("Days", {}),
+        "titles_without_gridlines_or_legend": (
+            "Monthly",
+            {"options": {"gridlines": False}, "legend": False, "title": "Sales", "x_title": "Month", "y_title": "€"},
+        ),
+        "split_is_a_loss": ("Long", {"channels": {"category": (0,), "value": (2,), "split": (1,)}}),
+    },
+    "scatter": {
+        "texts_left_out": ("Sales", {}),
+        "several_y": ("Measures", {}),
+        "a_text_in_x": ("Gappy", {}),
+        "dates_as_x": ("Days", {}),
+        "lines_and_titles": ("Measures", {"options": {"lines": True}, "x_title": "Size", "y_title": "Weight"}),
+        "no_header_row": ("Measures", {"header_row": False, "first": 1}),
+        "split_is_a_loss": ("Sales", {"channels": {"y": (3,), "split": (1,)}}),
+    },
+}
+
+
+def _cells(case: tuple[str, dict]) -> RangeRef:
+    table, said = case
+    (row, col), rows = TABLES[table]
+    last_row = row + said.get("rows", len(rows)) - 1
+    last_col = col + said.get("columns", len(rows[0])) - 1
+    return RangeRef(CellRef(row + said.get("first", 0), col, S1), CellRef(last_row, last_col, S1))
+
+
+def a_spec(kind: str, name: str) -> ChartSpec:
+    table, said = CASES[kind][name]
+    f = {**DEFAULTS, **said}
+    source = ChartSource(_cells((table, said)), series_in=f["series_in"], header_row=f["header_row"])
+    titles = {"x": f["x_title"], "y": f["y_title"]}
+    subplot = Subplot(source, kind, f.get("options", {}), titles, f.get("channels", {}))
+    return ChartSpec("c1", (subplot,), f["title"], f["legend"])
+
+
+def said_by(spec: ChartSpec) -> dict:
+    """A definition in the flat form of the cases."""
+    one = spec.subplot
+    area = one.source.range
+    return {
+        "kind": one.kind,
+        "cells": None if area is None else [area.first.row, area.first.col, area.last.row, area.last.col],
+        "series_in": one.source.series_in,
+        "header_row": one.source.header_row,
+        "title": spec.title,
+        "x_title": one.axis_titles["x"] or "",
+        "y_title": one.axis_titles["y"] or "",
+        "legend": spec.legend,
+        "options": dict(one.options),
+    }
+
+
+def a_workbook(kind: str, name: str, *, apart: bool = False) -> WorkbookModel:
+    """Every table on the sheet Data, and the chart of the case below them; ``apart``: on a sheet of its own before
+    Data, at its corner (for a picture of the first page)."""
+    model = WorkbookModel()
+    sheet = Sheet(S1, "Data")
+    model.add_sheet(sheet, None)
+    for (row, col), rows in TABLES.values():
+        for r, line in enumerate(rows, start=row):
+            for c, value in enumerate(line, start=col):
+                if value is not None:
+                    model.store(sheet, r, c, content_of(value))
+    model.number_formats.add(NumberFormat("dm", "Day", "d mmm"))
+    model.styles.add(StyleDef("day", "Day", "Shows a day.", "body-text", {}, number_format="dm"))
+    for table in DATED:
+        (row, col), rows = TABLES[table]
+        cells = (row + 1, col, row + len(rows) - 1, col)
+        sheet.cell_styles.replace("words", "range", cells, [(cells, "day")])
+    model.calculate_loaded()
+    model.charts.define(a_spec(kind, name))
+    body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1", description="")
+    if apart:
+        model.add_sheet(Sheet(SheetId("s0"), "Chart"), 0)
+    model.insert_object(VisualObject(body, CellAnchor(SheetId("s0"), 0, 0) if apart else CellAnchor(S1, 30, 1)))
+    return model
+
+
+assert set(CASES) == set(CATALOGUE) - {"bar"}, "every kind but bar (bar_cases) has its cases"

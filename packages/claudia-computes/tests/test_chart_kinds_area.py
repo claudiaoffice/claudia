@@ -45,6 +45,7 @@ def test_overlapping_areas_leave_a_gap(monthly):
     east = [(one["x"], one["y"], one["showlegend"]) for one in traces(monthly, "East")]
     assert east == [(["Jan", "Feb"], [300, 120], True), (["Apr"], [90], False)]
     assert all("stackgroup" not in one and one["fill"] == "tozeroy" for one in traces(monthly))
+    assert drawing(monthly).figure["layout"]["xaxis"]["categoryarray"] == ["Jan", "Feb", "Mar", "Apr"]
     assert said(monthly) == []
 
 

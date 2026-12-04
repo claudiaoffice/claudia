@@ -37,7 +37,7 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
         hover_dates(bound, trace)
         traces.append(trace)
     layout: dict = {
-        "xaxis": x_axis(bound, axis_titles["x"]),
+        "xaxis": x_axis(bound, axis_titles["x"], padded=True),
         "yaxis": {"title": {"text": axis_titles["y"]}, "showgrid": options["gridlines"]},
     }
     named = options["end_names"] and bool(bound.series)

@@ -11,11 +11,12 @@ the charts of a workbook.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
-from claudia_computes.chart_kinds import CATALOGUE, SPLIT
+from claudia_computes.chart_kinds import CATALOGUE, SPLIT, Bound
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 
 
@@ -63,13 +64,20 @@ Area = tuple[tuple[int, int], tuple[int, int]]
 
 class DrawnChart(NamedTuple):
     """A chart as a file is given it: its figure, the sheet and the cells it names, the words of its axis titles, and
-    the range the cells are when they are together (``None``: each series names its own cells)."""
+    the range the cells are when they are together (``None``: each series names its own cells); its kind, what each of
+    its options is (an automatic one by its rule), what the binder filled (the names, categories and values every
+    format writes alike, one data path with the figure) and the number format of the dates along X (``None``: they
+    are not dates)."""
 
     figure: dict
     sheet: SheetId
     plan: Plan
     titles: dict[str, str]
     whole: Area | None
+    kind: str = "bar"
+    options: Mapping[str, bool] = {}
+    bound: Bound = Bound()
+    date_code: str | None = None
 
 
 def drawn_chart(model: WorkbookModel, spec: ChartSpec) -> DrawnChart | None:
@@ -94,7 +102,22 @@ def drawn_chart(model: WorkbookModel, spec: ChartSpec) -> DrawnChart | None:
     if together is not None:
         whole = ((together[0].row, together[0].col), (together[1].row, together[1].col))
     titles = {axis: bound.axis_titles[axis] if typed is None else typed for axis, typed in subplot.axis_titles.items()}
-    return DrawnChart(drawing.figure, columns.sheet, Plan(categories, named, has_row, has_col), titles, whole)
+    code = _date_code(model, columns.sheet, categories) if bound.dated and categories is not None else None
+    plan = Plan(categories, named, has_row, has_col)
+    return DrawnChart(drawing.figure, columns.sheet, plan, titles, whole, subplot.kind, drawing.options, bound, code)
+
+
+def _date_code(model: WorkbookModel, sheet: SheetId, cells: Area) -> str | None:
+    """The number format the dates of a column are shown in, the first one that has one: what a file writes the dates
+    along an axis in."""
+    (row0, col0), (row1, col1) = cells
+    styles = model.sheets[sheet].cell_styles
+    for row in range(row0, row1 + 1):
+        for col in range(col0, col1 + 1):
+            format_id = model.styles.number_format(styles.style_at(row, col, "words")[0])
+            if format_id is not None and format_id in model.number_formats:
+                return model.number_formats.get(format_id).code
+    return None
 
 
 def _cell(cell: tuple[int, int] | None) -> Area | None:
@@ -132,17 +155,20 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
     y_title: str,
     legend: bool,
     gridlines: bool,
+    kind: str = "bar",
+    options: Mapping[str, bool | None] | None = None,
 ) -> ChartSpec | None:
-    """The definition the model holds of a bar chart over ``first``..``last``, or ``None`` when the titles are more
-    than a title of the model may be (the model checks what a file says before it takes it)."""
+    """The definition the model holds of a chart of ``kind`` over ``first``..``last`` with ``options`` beside the
+    gridlines, or ``None`` when the titles are more than a title of the model may be (the model checks what a file says
+    before it takes it)."""
     try:
         spec = ChartSpec(
             "c0",
             (
                 Subplot(
                     ChartSource(RangeRef(first, last), series_in="rows" if rows else "columns", header_row=header_row),
-                    "bar",
-                    {"gridlines": gridlines},
+                    kind,
+                    {"gridlines": gridlines, **(options or {})},
                     {"x": x_title, "y": y_title},
                 ),
             ),
@@ -196,3 +222,10 @@ def chart_losses(model: WorkbookModel) -> list[str]:
 
 def number_text(value: float) -> str:
     return repr(int(value)) if float(value).is_integer() else repr(float(value))
+
+
+def end_names_back(labelled: bool, series: int) -> bool | None:
+    """What a file's labels at the ends of lines say of the option (D1885): automatic where that is what they show (on
+    from two series), else on or off."""
+    automatic = series > 1
+    return None if labelled == automatic else labelled

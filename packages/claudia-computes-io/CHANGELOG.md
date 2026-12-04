@@ -5,6 +5,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1881): `c:lineChart`, `c:areaChart` (stacked or not),
+  `c:scatterChart`, `chart:class` line, area and scatter, written and read back with their options; empty cells leave
+  a gap; names at the ends of lines are labels of the last values; a line or an area along dates has a time axis in the
+  number format of the cells. A chart of these kinds that claudia does not draw (smoothed, 3D, stacked to 100 percent)
+  stays in the file as it is.
+
 ### Changed
 - Charts with channels (E6.33 slice A, D1877): a chart that leaves a column out between others names the cells of each
   series; one that is split, or whose chosen columns do not lie together, is not written (`chart`, `cells`); an automatic

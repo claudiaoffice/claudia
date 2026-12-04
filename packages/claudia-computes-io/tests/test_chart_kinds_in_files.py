@@ -14,32 +14,20 @@ from claudia_computes.testing import a_chart
 FORMATS = {"xlsx": (workbook_to_xlsx, xlsx_to_workbook), "ods": (workbook_to_ods, ods_to_workbook)}
 
 
-#: The kinds whose files are written in the commits after the one that brings them (E6.33 slice B).
-NOT_WRITTEN_YET = {"line", "area", "scatter"}
-
-
 @pytest.mark.parametrize("format_", FORMATS)
-@pytest.mark.parametrize(
-    "kind",
-    [
-        pytest.param(kind, marks=pytest.mark.xfail(strict=True, reason="not written yet"))
-        if kind.id in NOT_WRITTEN_YET
-        else kind
-        for kind in CATALOGUE.values()
-    ],
-    ids=list(CATALOGUE),
-)
+@pytest.mark.parametrize("kind", CATALOGUE.values(), ids=list(CATALOGUE))
 def test_a_native_kind_comes_back_from_a_file_as_it_went(kind, format_):
+    """(The first column holds numbers, which every kind takes for what lies along X.)"""
     assert kind.files[format_] == "native", "pictures of charts are not written yet"
     model = WorkbookModel()
     sheet = Sheet(S1, "Data")
     model.add_sheet(sheet, None)
-    for row, line in enumerate((("Region", "Amount", "Cost"), ("North", 1, 2), ("South", 3, 4))):
+    for row, line in enumerate((("Year", "Amount", "Cost"), (2025, 1, 2), (2026, 3, 4))):
         for col, value in enumerate(line):
             model.store(sheet, row, col, {"t": "text" if isinstance(value, str) else "int", "v": value})
     model.calculate_loaded()
     area = RangeRef(CellRef(0, 0, S1), CellRef(2, 2, S1))
-    spec = a_chart("c1", kind.id, range=area, title="T", x_title="R", y_title="E", legend=False, gridlines=False)
+    spec = a_chart("c1", kind.id, range=area, title="T", x_title="R", y_title="E", gridlines=False)
     model.charts.define(spec)
     model.insert_object(
         VisualObject(ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1"), CellAnchor(S1, 5, 1))

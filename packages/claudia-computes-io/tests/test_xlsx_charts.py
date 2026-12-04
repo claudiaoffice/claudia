@@ -176,7 +176,7 @@ def test_a_chart_reads_its_sheet_by_name_whatever_the_case():
     [
         (b'<c:barDir val="col"/>', b'<c:barDir val="bar"/>'),  # horizontal
         (b'<c:grouping val="clustered"/>', b'<c:grouping val="stacked"/>'),
-        (b"barChart>", b"lineChart>"),  # another kind
+        (b"barChart>", b"bar3DChart>"),  # another kind
         (b"Data!$C$2:$C$4", b"Data!$C$2:$C$3"),  # a series that is not what the range makes of its column
         (b"Data!$B$1</c:f>", b"Data!$B$2</c:f>"),  # a name that is not the header
         (b"Data!$A$2:$A$4", b"Data!$B$2:$B$4"),  # categories that are not the first column
