@@ -1,0 +1,68 @@
+"""CODE-134, D2023: new words in a kept pptx keep the look the file gave the words around them, unless the person
+changed the look."""
+
+from __future__ import annotations
+
+from io import BytesIO
+
+import pptx
+from claudia_creates_io import apply_edits_to_pptx, pptx_to_slides
+from pptx.util import Emu, Pt
+
+
+def _kept_deck() -> bytes:
+    """One text box: a 28 pt line with one bold word, then a second paragraph in 14 pt."""
+    prs = pptx.Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    frame = slide.shapes.add_textbox(Emu(762_000), Emu(762_000), Emu(6_096_000), Emu(1_524_000)).text_frame
+    first = frame.paragraphs[0]
+    for words, bold in (("Our ", False), ("best", True), (" year", False)):
+        run = first.add_run()
+        run.text, run.font.size, run.font.bold = words, Pt(28), bold
+    second = frame.add_paragraph()
+    run = second.add_run()
+    run.text, run.font.size = "Details follow", Pt(14)
+    out = BytesIO()
+    prs.save(out)
+    return out.getvalue()
+
+
+def _typed(original: bytes, words: str) -> pptx.presentation.Presentation:
+    baseline, current = pptx_to_slides(original), pptx_to_slides(original)
+    obj = current.objects_on("s1")[0]
+    current.replace_object(obj.with_body(paragraph=obj.body.paragraph.with_text(words, ()).written_by("ana")))
+    return pptx.Presentation(BytesIO(apply_edits_to_pptx(original, baseline, current)))
+
+
+def _runs(prs: pptx.presentation.Presentation) -> list[list[tuple[str, float | None, bool | None]]]:
+    frame = prs.slides[0].shapes[0].text_frame
+    return [
+        [(run.text, run.font.size.pt if run.font.size else None, run.font.bold) for run in paragraph.runs]
+        for paragraph in frame.paragraphs
+    ]
+
+
+def test_typing_keeps_the_size_and_weight_the_file_gave_the_words():
+    original = _kept_deck()
+    assert pptx_to_slides(original).objects_on("s1")[0].body.paragraph.text == "Our best year\nDetails follow"
+
+    runs = _runs(_typed(original, "Our very best year\nDetails follow soon"))
+
+    assert runs == [
+        [("Our very ", 28, False), ("best", 28, True), (" year", 28, False)],
+        [("Details follow soon", 14, None)],
+    ]
+
+
+def test_the_look_the_person_changed_is_written():
+    original = _kept_deck()
+    baseline, current = pptx_to_slides(original), pptx_to_slides(original)
+    obj = current.objects_on("s1")[0]
+    style = obj.body.paragraph.style
+    current.styles.set_css(style, {**current.styles.get(style).css, "font-size": "40px"})
+    current.replace_object(obj.with_body(paragraph=obj.body.paragraph.with_text("Our year", ()).written_by("ana")))
+
+    prs = pptx.Presentation(BytesIO(apply_edits_to_pptx(original, baseline, current)))
+
+    sizes = {run.font.size for paragraph in prs.slides[0].shapes[0].text_frame.paragraphs for run in paragraph.runs}
+    assert sizes != {Pt(28)} and len(sizes) == 1
