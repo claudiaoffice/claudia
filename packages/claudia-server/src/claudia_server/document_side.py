@@ -34,6 +34,7 @@ from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts
 from .document_link import CallRefused, Frame, Link
 from .document_plan import NO_ROOM_CHECK, DocumentPlan, Shared, load_model_spec
 from .hub import Hub, HubError
+from .memory_cap import cap_process
 
 if TYPE_CHECKING:
     from .auth import UserDirectory
@@ -164,6 +165,8 @@ class DocumentSide:
     # -- from the main process ----------------------------------------------------------------------------------------
     def _start(self, plan: DocumentPlan, doc_id: str) -> None:
         self.plan, self.doc_id, self.shared = plan, doc_id, plan.shared
+        if plan.memory:
+            cap_process(plan.memory)  # before the document is opened (D1886); its worker inherits it
         provider, directory = plan.storage()
         model = load_model_spec(plan.model)
         from .apps import methods_for  # noqa: PLC0415 - loaded by the forkserver already

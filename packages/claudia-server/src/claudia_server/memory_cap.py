@@ -1,4 +1,4 @@
-"""How much memory one import may take (SEC-19, D2017).
+"""How much memory one import may take (SEC-19, D2017), and one document process (D1886).
 
 ``check_package`` bounds what a file unpacks to, not the model that is built of it: an xlsx takes some 45 times the
 size of its worksheet. So the worker that reads a file runs it under a limit of its own (:func:`within_memory`). Only
@@ -62,6 +62,21 @@ def within_memory(extra: int, fn: Callable[P, R], /, *args: P.args, **kwargs: P.
             resource.setrlimit(resource.RLIMIT_AS, (soft, hard))
         raise TooMuchMemory("reading the file needs more memory than one file may take")
     return fn(*args, **kwargs)
+
+
+def cap_process(most: int) -> bool:
+    """Hold this process, and the processes it starts, to at most ``most`` bytes of address space (a document process,
+    D1886): past it an allocation fails (``MemoryError``; a C library may end the process, which the supervisor
+    counts as a death). A limit it already has that is lower stays. Whether it holds: only Linux holds a process to an
+    address space (see the module docstring)."""
+    if not sys.platform.startswith("linux"):
+        return False
+    import resource  # noqa: PLC0415 - not available on Windows
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    held = min(one for one in (most, soft, hard) if one != resource.RLIM_INFINITY)
+    resource.setrlimit(resource.RLIMIT_AS, (held, held))
+    return True
 
 
 def _ran_out(error: BaseException | None) -> bool:

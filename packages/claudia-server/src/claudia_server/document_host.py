@@ -591,7 +591,8 @@ class ProcessHost(Module):
         )
 
     def _plan_now(self) -> DocumentPlan:
-        return replace(self.plan, kdf=self.kdf(), shared=self.shared())
+        memory = self.processes.watch.memory_mib * 1024 * 1024
+        return replace(self.plan, kdf=self.kdf(), shared=self.shared(), memory=memory)
 
     async def enter(
         self, hello: Hello, guards: Guards, on_admitted: Callable[[], object] = lambda: None

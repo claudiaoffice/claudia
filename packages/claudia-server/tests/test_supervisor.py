@@ -5,6 +5,7 @@ an administrator opens it again."""
 import json
 import os
 import signal
+import sys
 import time
 
 import pytest
@@ -350,3 +351,33 @@ def test_a_document_process_says_where_its_loop_is_stuck(monkeypatch):
 
     asyncio.run(scenario())
     assert armed[0] == (5.0, False) and armed[-1] == (7.0, False)
+
+
+# ------------------------------------------------------------------------------------------------ the memory cap
+def address_space_of(pid):
+    """The limit of the process's address space, from ``/proc``: bytes, or ``None`` for none."""
+    from pathlib import Path
+
+    (line,) = [line for line in Path(f"/proc/{pid}/limits").read_text().splitlines() if "address space" in line]
+    soft = line.split()[3]
+    return None if soft == "unlimited" else int(soft)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="only Linux holds a process to an address space")
+@pytest.mark.parametrize(("memory", "held"), [(None, 4096 * 2**20), ("1024", 1024 * 2**20), ("0", None)])
+def test_a_document_process_is_held_to_its_memory(tmp_path, memory, held):
+    args = [] if memory is None else ["--document-memory", memory]
+    own = address_space_of(os.getpid())
+    with watched(tmp_path, *args) as client, client.websocket_connect("/api/computes/docs/sheet/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        assert request(ws, "ping")["ok"]
+        assert address_space_of(process_of(client, "computes", "sheet").process.pid) == held
+        assert address_space_of(os.getpid()) == own  # the main process is not held
+
+
+def test_a_system_that_cannot_cap_memory_runs_a_document_process_as_it_is(monkeypatch):
+    from claudia_server import memory_cap
+
+    monkeypatch.setattr(memory_cap.sys, "platform", "darwin")
+    assert memory_cap.cap_process(2**30) is False
