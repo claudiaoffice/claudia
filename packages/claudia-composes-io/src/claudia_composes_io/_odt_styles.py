@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Collection
 from xml.sax.saxutils import quoteattr
 
+from lxml import etree
+
 from claudia_core import StyleBook, StyleDef
 from claudia_odf_io import NS, encode_style_name
 
@@ -157,3 +159,44 @@ def _text_properties(look: Look) -> str:
     if look.strike is not None:
         said.append(("style:text-line-through-style", "solid" if look.strike else "none"))
     return "".join(f" {key}={quoteattr(value)}" for key, value in said)
+
+
+#: The properties of a style that say what its words are (their language and script), which the model does not hold:
+#: a style written over the file's keeps them (CODE-147).
+_WORDS = tuple(
+    f"{{{NS[prefix]}}}{name}"
+    for prefix, names in (
+        ("fo", ("language", "country", "script")),
+        (
+            "style",
+            (
+                "rfc-language-tag",
+                "language-asian",
+                "country-asian",
+                "script-asian",
+                "rfc-language-tag-asian",
+                "language-complex",
+                "country-complex",
+                "script-complex",
+                "rfc-language-tag-complex",
+            ),
+        ),
+    )
+    for name in names
+)
+
+
+def with_words_of(old: etree._Element, new: bytes) -> bytes:
+    """``new``, a ``style:style`` that takes the place of ``old``, with the language and script ``old`` gave its words
+    (CODE-147)."""
+    found = old.find("style:text-properties", NS)
+    said = {} if found is None else {key: found.get(key) for key in _WORDS if found.get(key) is not None}
+    if not said:
+        return new
+    style = etree.fromstring(new)
+    text = style.find("style:text-properties", NS)
+    if text is None:
+        text = etree.SubElement(style, f"{{{NS['style']}}}text-properties")
+    for key, value in said.items():
+        text.set(key, value)
+    return etree.tostring(style)

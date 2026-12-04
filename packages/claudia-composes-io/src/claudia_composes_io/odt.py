@@ -106,7 +106,7 @@ from ._odt_setup import (
     patch_page,
     read_setup,
 )
-from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml
+from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml, with_words_of
 from ._odt_tables import TableStyles, file_table, read_tables, styles_of, text_width_in
 from ._odt_tables import write_table as write_odt_table
 from ._pictures import picture_losses, pictures_of
@@ -1372,7 +1372,7 @@ class _Patch:
                     continue
             name = self.style_names.of(style.id)
             if style.id in before.styles and name in elements:  # a style the text had, in another look
-                self.styles.replace(elements[name], now)
+                self.styles.replace(elements[name], with_words_of(elements[name], now))
                 changed = True
             elif name not in self.defined and name not in self.missing:
                 self.missing[name] = now

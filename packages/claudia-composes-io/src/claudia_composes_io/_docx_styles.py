@@ -59,6 +59,8 @@ WORD_NAMES = {
 }
 #: What Word keeps of a style that it replaces: where the style stands in the document, not how it looks.
 _KEPT = ("w:keepNext", "w:keepLines", "w:outlineLvl", "w:numPr")
+#: What a replaced style keeps of its words: what they are, which the model does not say (CODE-147), not how they look.
+_KEPT_WORDS = ("w:lang", "w:noProof")
 _ALIGN = {
     "left": WD_ALIGN_PARAGRAPH.LEFT,
     "center": WD_ALIGN_PARAGRAPH.CENTER,
@@ -177,16 +179,14 @@ def _set_auto_hyphenation(document: DocxDocument, on: bool) -> None:
 
 
 def _clear(element: Any) -> None:
-    """Remove the look a style has, keeping what it is in a document (its outline level...)."""
-    for tag in ("w:pPr", "w:rPr"):
+    """Remove the look a style has, keeping what it is in a document (its outline level...) and what its words are
+    (their language...)."""
+    for tag, kept in (("w:pPr", _KEPT), ("w:rPr", _KEPT_WORDS)):
         child = element.find(qn(tag))
         if child is None:
             continue
-        if tag == "w:rPr":
-            element.remove(child)
-            continue
         for part in list(child):
-            if part.tag not in {qn(kept) for kept in _KEPT}:
+            if part.tag not in {qn(name) for name in kept}:
                 child.remove(part)
 
 
