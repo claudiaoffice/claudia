@@ -316,17 +316,17 @@ class _Reading:
     holds, and the losses of its pivot tables (those that are not live pivots in it)."""
 
     model: WorkbookModel
-    named: LossLog
+    name_losses: LossLog
     reads: list[tuple[WorksheetPart, SheetRead]]
     dressing: Dressing
     tabs: FileTabs
     held: list[FileObject]
-    pivots: tuple[Loss, ...]
+    pivot_losses: tuple[Loss, ...]
 
 
 def _reading(package: Package) -> _Reading:
-    names, named = names_and_tables(package)
-    known = frozenset(each.name.casefold() for each in names)
+    names, name_losses = names_and_tables(package)
+    known = frozenset(named.name.casefold() for named in names)
     model = WorkbookModel()
     dressing = _dressing(model, read_looks(package.parts))
     sheets, reads = [], []
@@ -339,12 +339,12 @@ def _reading(package: Package) -> _Reading:
         reads.append((part, read))
     tabs, held = _held_in(package, sheets, file_charts(package))
     hold(model, sheets, held, tabs)
-    for each in names:
-        model.names.put(each)
+    for named in names:
+        model.names.put(named)
     model.calculate_loaded()
     pivots = read_pivots(package, model)
-    found = (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
-    return _Reading(model, named, reads, dressing, tabs, held, found)
+    pivot_losses = (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
+    return _Reading(model, name_losses, reads, dressing, tabs, held, pivot_losses)
 
 
 def _held_in(
@@ -373,7 +373,7 @@ def xlsx_import_losses(xlsx_bytes: bytes) -> tuple[Loss, ...]:
 
 def _losses_of(package: Package, reading: _Reading) -> tuple[Loss, ...]:
     losses, held = LossLog(), reading.held
-    for loss in reading.named.result():  # (the reading's own log stays as it was found)
+    for loss in reading.name_losses.result():  # (the reading's own log stays as it was found)
         losses.add(loss.kind, loss.detail, loss.count)
     if looks := lost_looks(held, reading.tabs):
         losses.add("look", count=looks)
@@ -386,7 +386,7 @@ def _losses_of(package: Package, reading: _Reading) -> tuple[Loss, ...]:
                 losses.add(loss.kind, loss.detail, count)
     for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    for loss in reading.pivots:
+    for loss in reading.pivot_losses:
         losses.add(loss.kind, loss.detail, loss.count)
     workbook_losses(package, losses)
     return losses_in_order(losses.result(), _ORDER)

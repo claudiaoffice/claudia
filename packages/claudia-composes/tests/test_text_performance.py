@@ -43,7 +43,8 @@ def test_finding_a_paragraph_by_id_does_not_read_the_whole_text():
     """PERF-21: an import names every paragraph, and each naming looked its paragraph up by reading them all."""
     small, large = TextModel(paragraphs_of(SMALL)), TextModel(paragraphs_of(LARGE))
     last_small, last_large = f"b{SMALL}", f"b{LARGE}"
-    small.paragraph(last_small), large.paragraph(last_large)  # (the places are known after the first look)
+    small.paragraph(last_small)  # (the places are known after the first look)
+    large.paragraph(last_large)
 
     assert work_of(lambda: large.paragraph(last_large)) <= work_of(lambda: small.paragraph(last_small))
 
@@ -62,3 +63,17 @@ def test_a_paragraph_put_into_the_list_in_place_is_found_and_the_one_it_replaced
 
 def paragraphs_of(count: int) -> list[Paragraph]:
     return [Paragraph(f"b{n}", "body", "x") for n in range(1, count + 1)]
+
+
+def test_of_two_paragraphs_with_one_id_the_first_is_found_however_often_it_is_looked_up():
+    """A damaged file can give two paragraphs one id; finding one must not depend on what was looked up before."""
+    model = TextModel(
+        [Paragraph("b1", "body", "first"), Paragraph("b2", "body", "x"), Paragraph("b1", "body", "again")]
+    )
+    model.paragraphs.insert(0, Paragraph("b0", "body", "new"))  # (the places kept are out of date)
+
+    assert [model.paragraph("b1").text, model.paragraph("b2").text, model.paragraph("b1").text] == [
+        "first",
+        "x",
+        "first",
+    ]

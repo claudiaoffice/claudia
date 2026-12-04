@@ -17,6 +17,23 @@ with a failing test.
 |---|---|---|
 | 8,000 | 11.9 s (6.9 model + 5.0 losses) | 1.0 s |
 | 16,000 | about 26 s | 2.2 s |
+| 40,000 (random words, 0.94 MiB: the tracker's "1 MiB of short paragraphs") | 62 s (tracker) | 3.6 s |
+
+## Checked against `main`
+
+Every document of `test-documents` (49, six formats) read with `main`'s packages and with `batch-8`'s gives the same
+model (its serialised state) and the same losses, in the same order. Run once by hand (`main` in a worktree on
+`PYTHONPATH`), because the parity test in `tests/` compares paths that now share their steps.
+
+## Review (`code-review`, two axes)
+
+Fixed: the `must_not_break("E3.17")` mark had moved from the long-text budget test to the new helper class; after a
+rebuild, `TextModel` found the last of two paragraphs with one id, where the scan finds the first (a test now); names in
+`xlsx._reading` (`name_losses`, `pivot_losses`), a reused variable in `_position`, a tuple built for its side effects in a
+test. Left, with the reason: `_read_entries(path, wanted)` takes the entries wanted as data, not as a switch; the
+openings guard counts `zipfile.ZipFile` because the acceptance is "one pass" and work counts on small files measure fixed
+costs (the built-in styles), not parsing; the six `read_*` keep their own small shapes (a shared helper would only
+delegate); one `ParagraphStyles` per reading step (three per docx) costs a handful of lookups.
 
 ## Assumptions (the owner may veto)
 
@@ -36,4 +53,4 @@ with a failing test.
 | 3 | `distinct_name` builds the set of taken names on every call, so an import with many named bookmarks is quadratic in them (`name_paragraphs`) | read |
 | 3 | `fonts_in` opens a docx or odt once more on every import (outside D2019) | measured (count of openings) |
 | 3 | `original_may_go` (copying a document) reads the kept original on the event loop too | read |
-| 2 | `test_server_memory_cap.py::test_a_task_that_needs_too_much_is_stopped_…` fails under the full server suite on a 2-core machine: the worker capped at 64 MiB dies (`BrokenProcessPool`) instead of raising `TooMuchMemory`; alone it passes | seen twice; batch 8 does not touch the pool or the cap |
+| 2 | `test_server_memory_cap.py::test_a_task_that_needs_too_much_is_stopped_…` failed in one of two full server runs on a 2-core machine: the worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory`; alone it passed twice. A flaky test (coding standards §2) | seen once; batch 8 does not touch the pool or the cap |

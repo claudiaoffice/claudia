@@ -660,7 +660,7 @@ class _Reading:
     held: list[FileObject]
     dressing: Dressing
     names: NamesRead
-    pivots: tuple[Loss, ...]
+    pivot_losses: tuple[Loss, ...]
 
 
 def _reading(parts: dict[str, bytes], content: etree._Element, tables: list[_Table], looks: OdsLooks) -> _Reading:
@@ -706,7 +706,7 @@ def _losses_of(content: etree._Element, tables: list[_Table], reading: _Reading)
             losses.add(kind, detail, count)
     for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    for loss in reading.pivots:
+    for loss in reading.pivot_losses:
         losses.add(loss.kind, loss.detail, loss.count)
     if reading.names.unread_ranges:
         losses.add("named-range", count=reading.names.unread_ranges)

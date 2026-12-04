@@ -747,10 +747,12 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         at = self._places.get(paragraph_id)
         if at is not None and at < len(self.paragraphs) and self.paragraphs[at].id == paragraph_id:
             return at
-        for at, paragraph in enumerate(self.paragraphs):
+        for found, paragraph in enumerate(self.paragraphs):
             if paragraph.id == paragraph_id:
-                self._places = {paragraph.id: n for n, paragraph in enumerate(self.paragraphs)}
-                return at
+                self._places = {}
+                for place, each in enumerate(self.paragraphs):
+                    self._places.setdefault(each.id, place)  # the first, as the reading finds it
+                return found
         return None
 
     def has_thing(self, thing_id: str) -> bool:

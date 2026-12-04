@@ -218,7 +218,6 @@ def test_an_export_whose_window_is_gone_is_not_recorded_and_frees_her_turn(recor
 # -- the budgets (§14): the real pool ---------------------------------------------------------------------------------
 
 
-@pytest.mark.must_not_break("E3.17")
 class ReadWhere(MemoryProvider):
     """Remembers, for each read of a kept original, whether it was read on the server's event loop."""
 
@@ -251,6 +250,7 @@ def test_the_kept_original_is_read_off_the_event_loop_when_it_is_exported():
     assert provider.on_the_loop == [False]
 
 
+@pytest.mark.must_not_break("E3.17")
 def test_another_document_is_answered_within_50_ms_while_a_long_text_is_exported_to_word():
     text = TextModel(
         [Paragraph(f"p{i}", "body", f"Paragraph {i} of a long report, with some words in it.") for i in range(5000)]
