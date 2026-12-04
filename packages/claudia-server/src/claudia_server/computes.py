@@ -56,11 +56,6 @@ import time
 from collections import Counter
 from functools import lru_cache
 
-from claudia_computes_io import (
-    Untranslatable,
-)
-from claudia_computes_io.extensions import to_excel
-
 from claudia_computes import (
     CELL_SLOTS,
     AddSheet,
@@ -404,6 +399,9 @@ def _random_preview(ctx, *, distribution, params, low, high, draws):
     if low is not None or high is not None:
         arguments += ["" if low is None else _number_text(low), "" if high is None else _number_text(high)]
     formula = f'=RANDOM("{known.name}",{",".join(arguments)})'
+    from claudia_computes_io import Untranslatable  # the workbook formats: loaded when asked for only (#705)
+    from claudia_computes_io.extensions import to_excel
+
     try:
         excel = to_excel(formula)
     except Untranslatable:

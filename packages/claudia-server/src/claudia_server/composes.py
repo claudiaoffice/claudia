@@ -41,8 +41,6 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
-from claudia_composes_io import TextOptions, export_info
-
 from claudia_composes import (
     DEFAULT_STYLE,
     TEXT_LAYER,
@@ -232,6 +230,8 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     cannot be patched with comments, and the answer says so in `losses`."""
     if format not in ("docx", "odt"):
         raise RequestError("bad_request", msg('export_office: format must be "docx" or "odt"'))
+    from claudia_composes_io import TextOptions, export_info  # the text formats: loaded for an export only (#705)
+
     model = _text(ctx)
     info, times = export_info(ctx.reader.log(ctx.document), ctx.document.branch)
     if not ctx.reader.holds(HISTORY):  # a history she cannot read dates nothing: her export does (SEC-26, D2008)

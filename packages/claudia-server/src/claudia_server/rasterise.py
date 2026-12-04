@@ -14,8 +14,10 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from claudia_creates_io import Rasterise
+if TYPE_CHECKING:
+    from claudia_creates_io import Rasterise
 
 PROGRAM = "rsvg-convert"
 DENSITY = 2  # pixels per unit of the frame: twice as many as the frame shows, so that it stays sharp when printed

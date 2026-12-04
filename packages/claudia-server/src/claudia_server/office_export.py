@@ -24,7 +24,6 @@ from claudia_core import CommandLog
 
 from .i18n import msg
 from .imported import import_of
-from .office_formats import FORMATS, export_file
 from .protocol import Later, RequestError
 from .workers import PoolBusy
 
@@ -79,6 +78,8 @@ def answer_of(fmt: str, exported: Exported) -> dict:
     """``exported`` as ``export_office`` answers it: `{format, content_type, data, losses, revision}`, `data` base64
     text, `losses` a list of `{kind, detail, count}` for what the file could not hold, and `patched: true` when the
     file is the kept original with the edits changed in place."""
+    from .office_formats import FORMATS  # every app's readers and writers: loaded when a file is made only (#705)
+
     answer: dict = {
         "format": fmt,
         "content_type": FORMATS[fmt].content_type,
@@ -139,6 +140,8 @@ def export_later(
 
 
 async def _made(workers, fmt: str, job: ExportJob) -> dict:  # noqa: ANN001 - workers.WorkerPool
+    from .office_formats import export_file  # loaded when a file is made only (#705)
+
     try:
         if workers is None:  # a document hosted without the server's pool (built by hand): a thread, not the loop
             exported = await asyncio.to_thread(export_file, fmt, job)

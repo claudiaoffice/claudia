@@ -17,9 +17,7 @@ from __future__ import annotations
 
 import weakref
 from collections.abc import Callable
-from typing import Any
-
-from claudia_creates_io import Rasterise
+from typing import TYPE_CHECKING, Any
 
 from claudia_core import (
     AddObject,
@@ -43,6 +41,9 @@ from .object_methods import IMAGE_STYLE, Placement
 from .protocol import Context, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import fresh_id
+
+if TYPE_CHECKING:
+    from claudia_creates_io import Rasterise
 
 MAX_ALT = 500
 

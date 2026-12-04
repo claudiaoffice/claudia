@@ -79,8 +79,9 @@ The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which e
 
 **Findings.**
 
-- **Both budgets hold without an import diet.** What a fork shares costs it nothing, so loading every app in the
-  forkserver costs one copy, not one per document. The diet would only shorten the forkserver's one start.
+- **Both budgets hold on Linux without an import diet.** What a fork shares costs it nothing, so loading every app in
+  the forkserver costs one copy, not one per document. The diet is still built (round 1, below): Windows has no
+  forkserver, and every job helper there is spawned too.
 - **`gc.freeze` is what makes it work.** A collection writes to every object it looks at, and without the freeze one
   full collection made 48 MB of shared pages a process's own. The guard
   (`tests/test_document_process_performance.py`, one of the performance guards) sets its tripwire at 25 MB, below
@@ -95,6 +96,40 @@ The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which e
 - Not measured: a large document (its own data is its own whatever the process), a sealed store (the key derivation
   is a login's cost, not a process's), macOS (forkserver exists, no `/proc`) and Windows (no forkserver: `spawn` only,
   1.5 s and 90 MB per document; D1888 keeps the desktop in one process, but a Windows server would pay it).
+
+### Per operating system (owner's questions, 2026-12-04)
+
+| Where | Server started as | Documents (D1888) | A child process (document or job helper) |
+|---|---|---|---|
+| Linux desktop (GTK), Linux server (Debian package, Docker) | `python -m claudia_server` | desktop: one process; server: one each | forkserver: 10–12 MB, 12–44 ms (measured) |
+| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver possible; spike for the owner's Mac (branch `e3-15-spike-document-processes`) |
+| Windows desktop (installer) and Windows server (service `ClaudiaServer`, D743) | `claudia-server.exe` (PyInstaller, D740) | desktop: one process; server: open (#705) | spawn only: 1.37–1.41 s and 92 MB before the diet (GitHub's `windows-latest`, with and without Defender; Defender adds about 3 s to the very first start only) |
+
+Windows has no `fork()`: `CreateProcess` always starts a program fresh, so a child cannot share what its parent loaded.
+macOS has `fork()`, but Python starts with spawn there because a fork of a process that loaded Apple's frameworks can
+crash; the forkserver avoids most of that (it has no threads and loads only Claudia's modules), unverified until the
+spike runs on a Mac.
+
+### Import diet, round 1 (owner's yes, 2026-12-04)
+
+What a process loads, measured in a fresh interpreter (best of ten, before and after alternating; memory and modules
+are the same every run):
+
+| What | Before | After |
+|---|---|---|
+| the main server (`claudia_server.cli`) | 1.55 s, 119 MB, 1,377 modules | 1.02 s, 90 MB, 868 modules |
+| a document process: hub and composes | 1.54 s, 119 MB, 1,374 modules | 0.48 s, 64 MB, 531 modules |
+| hub and computes | as above | 0.86 s, 69 MB, 602 modules |
+| hub and creates | as above | 0.66 s, 64 MB, 516 modules |
+
+The cuts: the package's names load when first used (`__init__.__getattr__`); the office files' readers and writers
+load when a file is read or made (`imported`, `office_export`, `formats` with its own table `FORMAT_APPS`, `uploads`,
+the app method modules, `composes_annotations`); fonts are changed through `font_changes`, not through the settings
+page's module; the hub loads computes for a workbook only. `tests/test_document_process_imports.py` holds it: a
+document process loads neither the web server nor a file format, the hub no app, the main server no file format.
+
+Round 2 (rendering, fonts and search loaded when needed; a floor of about 0.3 s and 45–50 MB) waits for the Windows
+numbers after round 1.
 
 ## Slices, in order
 
