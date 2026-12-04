@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (130)
+### Open (133)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -70,6 +70,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
+| PERF-21 | P2 | Performance / import | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs takes 62 s, 3 MiB more than 110 s, and holds a worker the whole time | **new, open** (measured; size 2) | 2026-12-04 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -163,6 +164,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-19 | P3 | Performance | Server settings ▸ Fonts loads a preview font of every family when it opens, so the first change waits about 6 s | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-20 | P3 | Performance | Gets running at once hold whole families in memory, bounded only by the space limit | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | **new, open** (measured; size 3) | 2026-12-04 |  |
+| CODE-160 | P3 | tests | "Export offers a paragraph's description as a comment" fails between local midnight and midnight UTC: the comment is dated by the UTC day, the test expects the local one | **needs decision** (measured; size 3; which day is "today" for the comment) | 2026-12-04 |  |
 
 ## Security
 
@@ -1270,3 +1273,27 @@ TableDialog, TextEditor, ToggleSwitch). Some are deliberate (the app icons' bran
 swatches); the others cannot follow the dark scheme (UX-05) or the server's theme file agreed in the E17 map (How
 glosses look in composes). **Acceptance:** every interface colour outside the deliberate cases comes from a token; a
 test lists the files allowed to hold literal colours and fails on any other.
+
+## Found while fixing batch 7 (2026-12-04; branch `batch-7`)
+
+### PERF-21 · A docx import takes far longer than its length · P2 · size 2 · open
+**Measured** (2026-12-04, while measuring SEC-19's memory): a docx of short paragraphs took 62 s to import at 1 MiB and
+more than 110 s at 3 MiB, so the time grows much faster than the file. The import runs in the worker pool, so one such
+file holds a worker for minutes, and a few hold the whole pool (CODE-151: the others are then refused). Where the time
+goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
+twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
+
+### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
+**Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
+back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
+`TypeError: cannot pickle 'lxml.etree._ListErrorLog' object` instead. The person reads "… cannot be read" either way;
+the log names the wrong error. **Acceptance (first test):** a docx with broken XML imported through the pool logs the
+reader's error (its type and message), and the person reads that the file cannot be read.
+
+### CODE-160 · The export's comment date and the test's "today" disagree after midnight · P3 · needs decision
+**Measured** (2026-12-04, 00:30 CET): `test_names.py::test_export_offers_a_paragraphs_description_as_a_comment_d1318`
+failed with `('docx', 'ann', '2026-12-03')`: the comment in the file carries the UTC day, the test takes the local day
+before and after the export (`date.today()`), so between local midnight and midnight UTC they differ; it passed again
+after 01:00. **Decision:** is a comment dated by the server's UTC day (then the test takes the UTC day), or by the
+person's day (then the export is wrong for a person east of UTC)? **Acceptance:** the test passes at any hour, with the
+clock set to just after local midnight.

@@ -26,7 +26,7 @@ and B (caret and typing in composes), each item checked first and started with a
 - "… stays where it is": compared to within a pixel. The object no longer moves, so Firefox's shaping of the written words
   (0.2 px) decided a rounded comparison.
 
-## Found (proposed, not logged)
+## Found (logged as PERF-21, CODE-159, CODE-160)
 
 | Size | What | How known |
 |---|---|---|
