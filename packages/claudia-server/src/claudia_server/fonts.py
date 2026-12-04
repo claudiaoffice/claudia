@@ -44,7 +44,9 @@ from claudia_fonts import (
     NotServable,
     WebFontCache,
     collection_folders,
+    to_woff2,
 )
+from claudia_fonts.font import FONT_SUFFIXES
 
 #: The format of ``GET /api/fonts``; it rises when a field changes meaning or goes away.
 FONTS_FORMAT = 1
@@ -67,7 +69,10 @@ class FontService:
     """The folders collections are read from (a collection folder or a folder of them), in order, with their origin."""
     added_root: Path | None = None
     """Where the server settings add collections (``STATE_DIR/fonts``); ``None`` for a server that cannot."""
+    make_webfont: Callable[[bytes], bytes] = to_woff2
+    """How a WOFF2 file is made of a font file (a test gives a slow one, CODE-106)."""
     _origins: dict[Path, Origin] = field(default_factory=dict, repr=False)
+    _watchers: list[Callable[[], None]] = field(default_factory=list, repr=False)
 
     @classmethod
     def from_folders(
@@ -98,9 +103,37 @@ class FontService:
         self._origins = origins
         self.catalogue = Catalogue.from_folders(origins)
 
+    def watch(self, tell: Callable[[], None]) -> None:
+        """Have ``tell`` called whenever :meth:`changed` is: the server tells its open documents (E3.13 slice d)."""
+        self._watchers.append(tell)
+
+    def changed(self) -> None:
+        """Say that the server's fonts changed (a collection added, got, renamed or removed) or the getting of fonts
+        did (its switch, its limit): every watcher is told. On the event loop, after the change."""
+        for tell in self._watchers:
+            tell()
+
     def origin_of(self, collection: Collection) -> Origin:
         """Where a collection of the catalogue comes from (*operator* for one the service was not built with)."""
         return self._origins.get(collection.folder, "operator")
+
+    def got_bytes(self) -> int:
+        """The bytes the font files of every collection got from a font source take on the disk (D1803: what the
+        limit for fonts got from font sources counts). It walks the disk: call it in a thread."""
+        return sum(
+            path.stat().st_size
+            for collection in self.catalogue.collections
+            if collection.record.got
+            for path in font_files_of(collection)
+        )
+
+    def forget_copies(self, sha256s: Iterable[str]) -> None:
+        """Delete the WOFF2 copies made for browsers of the font files with these hashes, each only if no font of the
+        catalogue has the same file any more (D1805). Call it after :meth:`reload`."""
+        cache = WebFontCache(self.webfont_dir)
+        for sha256 in set(sha256s):
+            if self.catalogue.by_hash(sha256) is None:
+                cache.forget(sha256)
 
     def servable(self, *, local: bool = False) -> list[FontFile]:
         """The fonts that may be handed out, by family, weight and slant: those that may go anywhere, and with
@@ -131,6 +164,11 @@ class FontService:
         return f"fonts: {len(fonts)} files in {families} families for clients (/api/fonts)"
 
 
+def font_files_of(collection: Collection) -> list[Path]:
+    """The font files in a collection's folder and its subfolders, used or not: what removing it deletes."""
+    return sorted(p for p in collection.folder.rglob("*") if p.is_file() and p.suffix.lower() in FONT_SUFFIXES)
+
+
 def _path(value: str | Path | None) -> Path | None:
     return None if value is None else Path(value)
 
@@ -143,7 +181,7 @@ def font_router(
     """The ``/api/fonts`` routes of a server. ``local`` says whether a request comes from the server's own people,
     who may also get the fonts for this server only (D1041)."""
     router = APIRouter(prefix="/api/fonts")
-    cache = WebFontCache(service.webfont_dir)
+    cache = WebFontCache(service.webfont_dir, compress=service.make_webfont)
 
     def find(sha256: str, request: Request) -> FontFile:
         font = service.catalogue.by_hash(sha256) if _HASH.fullmatch(sha256) else None

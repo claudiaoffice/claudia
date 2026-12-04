@@ -54,7 +54,7 @@ def test_the_roles_to_give_are_editor_and_viewer(directory, role):
 @pytest.mark.parametrize(
     ("name", "password", "word"),
     [
-        ("ai", "a long password", "assistant"),
+        ("ai", "a long password", "ai"),
         ("Cy", "short", "password"),
         ("ann", "a long password", "already"),
         ("", "a long password", "name"),

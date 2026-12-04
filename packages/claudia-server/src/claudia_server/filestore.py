@@ -41,6 +41,7 @@ from claudia_file_writer import write_atomically
 
 from .auth import Account, ScryptDirectory
 from .hub import StoredInfo
+from .journal_queue import JournalQueue
 from .state import private_dir, write_private
 
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -59,14 +60,38 @@ class JournalStore:
     def __init__(self, path: Path):
         self.path = path
         self._handle: BinaryIO | None = None
+        self._durable_end = 0
+        self.queue = JournalQueue(self)
+        """Where the lines go to be written, off the event loop when the store is hosted (PERF-02)."""
 
     def _write(self, kind: str, data) -> None:
+        self.queue.submit(_line(kind, data))
+
+    def drain(self) -> None:
+        """A barrier (D2015): return when every record queued so far is on disk; ``NotSaved`` if a sync failed."""
+        self.queue.drain()
+
+    def _file(self) -> BinaryIO:
         handle = self._handle
         if handle is None or handle.closed:
             handle = self._handle = self.path.open("ab")
-        handle.write(_line(kind, data))
+            self._durable_end = handle.tell()
+        return handle
+
+    def write_synced(self, frames: Sequence[bytes]) -> None:
+        """As ``JournalSink.write_synced``: append the lines, one ``fsync``."""
+        handle = self._file()
+        handle.write(b"".join(frames))
         handle.flush()
         os.fsync(handle.fileno())  # the change did not happen unless it is on disk
+        self._durable_end = handle.tell()
+
+    def drop_unsynced(self) -> None:
+        """As ``JournalSink.drop_unsynced``."""
+        handle = self._file()
+        handle.truncate(self._durable_end)
+        handle.flush()
+        os.fsync(handle.fileno())
 
     def close(self) -> None:
         """Let go of the file."""
@@ -80,6 +105,7 @@ class JournalStore:
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite``: the journal is written anew from the redacted log and chat and put in place of
         the old one all at once, so a crash leaves the old journal or the new one, never a mixture."""
+        self.drain()  # nothing queued may land in the journal written anew
         self.close()
         lines = [_line(kind, data) for kind, data in [*history_items(log), *chat_items(chat)]]
         write_atomically(self.path, b"".join(lines), durable=True)
@@ -263,9 +289,13 @@ class FileProvider:
         return store
 
     def release(self, doc_id: str) -> None:
-        """The hub unloaded the document: let go of its file."""
+        """The hub unloaded the document: let go of its file, once what is queued for it is written (D2015)."""
         store = self._stores.pop(doc_id, None)
-        if store is not None:
+        if store is None:
+            return
+        try:
+            store.drain()
+        finally:
             store.close()
 
     def documents(self) -> list[StoredInfo]:

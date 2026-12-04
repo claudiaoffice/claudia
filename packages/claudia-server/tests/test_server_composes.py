@@ -1,6 +1,8 @@
-"""The methods a text view needs: the paragraphs, editing a range, styles, cursors and zones, suggestions (composes)."""
+"""The methods a text view needs: the paragraphs, editing a range, styles, cursors and zones, proposals (composes)."""
 
 import base64
+import re
+from itertools import chain, repeat
 
 import pytest
 
@@ -10,13 +12,13 @@ from claudia_opc_io import read_parts
 from claudia_server.apps import MODEL_METHODS
 from claudia_server.auth import Account
 from claudia_server.composes import composes_methods
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
 VERA = Account("vera", "viewer")
-AI = Account.assistant()
-AI_AS_DEPLOYED = Account.assistant(MODEL_METHODS["composes"])  # what a server gives it (SEC-10, D640)
+AI = Account.for_ai()
+AI_AS_DEPLOYED = Account.for_ai(MODEL_METHODS["composes"])  # what a server gives it (SEC-10, D640)
 
 
 @pytest.fixture
@@ -26,7 +28,7 @@ def paper():
 
 def call(doc, name, params=None, account=ANN):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0)
-    return composes_methods.dispatch(ctx, name, params)
+    return answered(composes_methods.dispatch(ctx, name, params))
 
 
 def type_(doc, text, at=0, *, paragraph="b1", account=ANN, end=None, end_paragraph=None):
@@ -47,7 +49,7 @@ def texts(doc):
 # ----------------------------------------------------------------------------- reading
 def test_composes_has_everything_the_core_has_and_more():
     assert core_methods.names() <= composes_methods.names()
-    assert {"paragraphs", "replace_text", "set_style", "look", "hold", "suggestions"} <= composes_methods.names()
+    assert {"paragraphs", "replace_text", "set_style", "look", "hold", "proposals"} <= composes_methods.names()
 
 
 def test_a_new_document_has_one_empty_body_paragraph_and_the_styles(paper):
@@ -190,7 +192,7 @@ def test_the_page_is_read_and_set_in_one_step_for_everybody(paper):
     assert call(paper, "page")["paper"] == "a4"
 
 
-def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_assistant(paper):
+def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_ai(paper):
     with pytest.raises(RequestError) as caught:
         call(paper, "set_page", {"setup": {"paper": "a4", "width": 1, "height": 2}})
     assert caught.value.code == "command_error"
@@ -283,79 +285,79 @@ def test_the_zone_width_is_limited_and_the_place_must_exist(paper):
             call(paper, "look", bad)
 
 
-# ----------------------------------------------------------------------------- suggestions
-def suggest(doc, start=4, end=9, replacement="fast", account=AI):
+# ----------------------------------------------------------------------------- proposals
+def propose(doc, start=4, end=9, replacement="fast", account=AI):
     return call(
         doc,
-        "suggest",
+        "propose",
         {"paragraph": "b1", "start": start, "end": end, "replacement": replacement, "reason": "shorter"},
         account,
     )
 
 
-def test_only_the_assistant_suggests_and_in_act_mode_it_writes_the_text_too(paper):
+def test_only_the_ai_proposes_and_in_act_mode_it_writes_the_text_too(paper):
     type_(paper, "the quick brown fox")
     for account in (ANN, BEN):
         with pytest.raises(RequestError) as caught:
-            suggest(paper, account=account)
+            propose(paper, account=account)
         assert caught.value.code == "forbidden"
     type_(paper, "a ", account=AI_AS_DEPLOYED)
     call(paper, "set_style", {"paragraph": "b1", "style": "title"}, AI_AS_DEPLOYED)
-    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the AI writes as in the other apps"
+    assert texts(paper) == ["a the quick brown fox"], "D640: in a text the ai writes as in the other apps"
 
 
-def test_a_suggestion_is_listed_and_changes_no_text(paper):
+def test_a_proposal_is_listed_and_changes_no_text(paper):
     type_(paper, "the quick brown fox")
-    answer = suggest(paper)
-    assert answer["suggestion"] == "s1"
-    (item,) = call(paper, "suggestions")
+    answer = propose(paper)
+    assert answer["proposal"] == "s1"
+    (item,) = call(paper, "proposals")
     assert (item["author"], item["original"], item["replacement"], item["outdated"]) == ("ai", "quick", "fast", False)
     assert texts(paper) == ["the quick brown fox"]
 
 
 def test_a_remark_has_no_replacement(paper):
     type_(paper, "the quick brown fox")
-    call(paper, "suggest", {"paragraph": "b1", "start": 0, "end": 9, "reason": "long"}, AI)
-    assert call(paper, "suggestions")[0]["replacement"] is None
+    call(paper, "propose", {"paragraph": "b1", "start": 0, "end": 9, "reason": "long"}, AI)
+    assert call(paper, "proposals")[0]["replacement"] is None
 
 
 def test_accepting_edits_as_the_accepter(paper):
     type_(paper, "the quick brown fox")
-    suggest(paper)
-    call(paper, "accept_suggestion", {"id": "s1"}, BEN)
+    propose(paper)
+    call(paper, "accept_proposal", {"id": "s1"}, BEN)
     paragraph = call(paper, "paragraphs")["paragraphs"][0]
     assert paragraph["text"] == "the fast brown fox" and [4, "ben", "ai"] in paragraph["runs"]
-    assert call(paper, "suggestions") == []
+    assert call(paper, "proposals") == []
 
 
-def test_an_outdated_suggestion_cannot_be_accepted(paper):
+def test_an_outdated_proposal_cannot_be_accepted(paper):
     type_(paper, "the quick brown fox")
-    suggest(paper)
+    propose(paper)
     type_(paper, "X", at=6, account=BEN)
-    assert call(paper, "suggestions")[0]["outdated"] is True
+    assert call(paper, "proposals")[0]["outdated"] is True
     with pytest.raises(RequestError) as caught:
-        call(paper, "accept_suggestion", {"id": "s1"})
+        call(paper, "accept_proposal", {"id": "s1"})
     assert caught.value.code == "command_error" and "changed" in caught.value.message
 
 
 def test_rejecting_and_dismissing(paper):
     type_(paper, "the quick brown fox")
-    suggest(paper)
-    call(paper, "suggest", {"paragraph": "b1", "start": 0, "end": 9, "reason": "long"}, AI)
-    call(paper, "reject_suggestion", {"id": "s1"})
-    call(paper, "reject_suggestion", {"id": "s2"})
-    assert call(paper, "suggestions") == []
+    propose(paper)
+    call(paper, "propose", {"paragraph": "b1", "start": 0, "end": 9, "reason": "long"}, AI)
+    call(paper, "reject_proposal", {"id": "s1"})
+    call(paper, "reject_proposal", {"id": "s2"})
+    assert call(paper, "proposals") == []
     summaries = [e["summary"] for e in call(paper, "log")][-2:]
-    assert summaries == ["rejected a suggestion", "dismissed a remark"]
+    assert summaries == ["rejected a proposal", "dismissed a remark"]
 
 
-def test_unknown_suggestions_and_ranges_are_refused(paper):
+def test_unknown_proposals_and_ranges_are_refused(paper):
     type_(paper, "abc")
     for name, params, account in (
-        ("accept_suggestion", {"id": "s9"}, ANN),
-        ("reject_suggestion", {"id": "s9"}, ANN),
-        ("suggest", {"paragraph": "b1", "start": 2, "end": 9, "replacement": "x", "reason": "r"}, AI),
-        ("suggest", {"paragraph": "b9", "start": 0, "end": 1, "replacement": "x", "reason": "r"}, AI),
+        ("accept_proposal", {"id": "s9"}, ANN),
+        ("reject_proposal", {"id": "s9"}, ANN),
+        ("propose", {"paragraph": "b1", "start": 2, "end": 9, "replacement": "x", "reason": "r"}, AI),
+        ("propose", {"paragraph": "b9", "start": 0, "end": 1, "replacement": "x", "reason": "r"}, AI),
     ):
         with pytest.raises(RequestError) as caught:
             call(paper, name, params, account)
@@ -490,7 +492,7 @@ def test_a_heading_level_that_does_not_change_is_no_edit(paper):
     )
 
 
-def test_viewers_and_the_assistant_as_deployed_do_not_change_styles(paper):
+def test_viewers_and_the_ai_as_deployed_do_not_change_styles(paper):
     calls = (
         ("change_style", {"style": "quote", "set": {"color": "red"}}),
         ("deviate_style", {"parent": "quote", "paragraphs": [], "set": {"color": "red"}}),
@@ -527,11 +529,11 @@ def test_export_office_returns_docx_bytes_that_round_trip(paper):
     assert [b.text for b in docx_to_text(raw).paragraphs] == ["Hello there"]
 
 
-def test_export_office_drops_open_suggestions_rather_than_tracking_them(paper):
+def test_export_office_drops_open_proposals_rather_than_tracking_them(paper):
     from claudia_composes_io import docx_to_text
 
     type_(paper, "Hello there")
-    call(paper, "suggest", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
+    call(paper, "propose", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
     raw = base64.b64decode(call(paper, "export_office", {"format": "docx"})["data"])
     assert [b.text for b in docx_to_text(raw).paragraphs] == ["Hello there"]
 
@@ -569,11 +571,11 @@ def test_export_office_to_docx_says_what_it_cannot_hold(paper):
     )["losses"]
 
 
-def test_export_office_to_odt_drops_open_suggestions_rather_than_tracking_them(paper):
+def test_export_office_to_odt_drops_open_proposals_rather_than_tracking_them(paper):
     from claudia_composes_io import odt_to_text
 
     type_(paper, "Hello there")
-    call(paper, "suggest", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
+    call(paper, "propose", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
     raw = base64.b64decode(call(paper, "export_office", {"format": "odt"})["data"])
     assert [b.text for b in odt_to_text(raw).paragraphs] == ["Hello there"]
     assert b"tracked-changes" not in read_parts(raw)["content.xml"]
@@ -587,11 +589,14 @@ def test_export_office_rejects_an_unknown_format(paper):
 # ---------------------------------------------------------------- tracked changes and dates in an export (D411)
 @pytest.fixture
 def dated_paper():
-    """A text with known times: typed 2026-01-02, a suggestion 2026-03-04, typed again 2026-11-11."""
-    times = iter(["2026-01-02T03:04:05Z", "2026-03-04T05:06:07Z", "2026-11-11T17:13:05Z"])
+    """A text with known times: typed 2026-01-02, a proposal 2026-03-04, typed again 2026-11-11; from then on its
+    clock says 2026-11-25 (an export dated by it)."""
+    times = chain(
+        ["2026-01-02T03:04:05Z", "2026-03-04T05:06:07Z", "2026-11-11T17:13:05Z"], repeat("2026-11-25T08:09:10Z")
+    )
     doc = Document(TextModel(), store=MemoryStore(), clock=lambda: next(times))
     type_(doc, "Hello there")
-    call(doc, "suggest", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
+    call(doc, "propose", {"paragraph": "b1", "start": 0, "end": 5, "reason": "greeting", "replacement": "Hi"}, AI)
     type_(doc, "!", at=11)
     return doc
 
@@ -600,7 +605,7 @@ def exported(doc, fmt, **params):
     return base64.b64decode(call(doc, "export_office", {"format": fmt, **params})["data"])
 
 
-def test_tracked_changes_are_written_when_asked_for_and_dated_when_the_suggestion_was_made(dated_paper):
+def test_tracked_changes_are_written_when_asked_for_and_dated_when_the_proposal_was_made(dated_paper):
     from lxml import etree
 
     from claudia_odf_io import NS
@@ -628,14 +633,45 @@ def test_a_docx_says_when_it_was_made_and_last_changed_and_by_whom_and_not_what_
     assert "python-docx" not in core and "2013" not in core
 
 
-def test_tracked_changes_in_an_odt_leave_no_suggestion_loss(dated_paper):
+def test_a_viewer_receives_who_wrote_which_words_as_part_of_the_content(paper):
+    """SEC-22, decided (D1261, note of 2026-11-25): who wrote which stretch is content, as on paper where a viewer sees
+    the handwriting, so a viewer receives the runs; this guards the decision, it is not a leak."""
+    type_(paper, "Hello there")
+    paragraph = call(paper, "paragraphs", {}, VERA)["paragraphs"][0]
+    assert {run[1] for run in paragraph["runs"]} == {ANN.user}  # [length, author, …]
+
+
+def test_a_viewers_odt_and_docx_say_nothing_the_history_holds(dated_paper):
+    """SEC-26 (D2008): a viewer cannot read the history, so her export says neither who made or changed the text nor
+    when; her open proposals keep who made them (who wrote what is content, SEC-22) but are dated with the export."""
+    from lxml import etree
+
+    from claudia_odf_io import NS, read_info
+
+    odt = base64.b64decode(call(dated_paper, "export_office", {"format": "odt", "tracked_changes": True}, VERA)["data"])
+    info = read_info(read_parts(odt)["meta.xml"])
+    assert (info.creator, info.created, info.modifier, info.modified) == (None, None, None, None)
+    content = etree.fromstring(read_parts(odt)["content.xml"])
+    dates = {d.text for d in content.iterfind(".//office:change-info/dc:date", NS)}
+    assert dates == {"2026-11-25T08:09:10Z"}  # the time of the export, by the document's clock
+    assert {a.text for a in content.iterfind(".//office:change-info/dc:creator", NS)} == {AI.user}
+    docx = read_parts(
+        base64.b64decode(call(dated_paper, "export_office", {"format": "docx", "tracked_changes": True}, VERA)["data"])
+    )
+    core = docx["docProps/core.xml"].decode()
+    assert ANN.user not in core and "2026-01-02" not in core and "2026-11-11" not in core
+    changes = re.findall(r'w:date="([^"]+)"', docx["word/document.xml"].decode())
+    assert changes and set(changes) == {"2026-11-25T08:09:10Z"}
+
+
+def test_tracked_changes_in_an_odt_leave_no_proposal_loss(dated_paper):
     losses = call(dated_paper, "export_office", {"format": "odt", "tracked_changes": True})["losses"]
-    assert not [loss for loss in losses if loss["kind"] == "suggestion"]
+    assert not [loss for loss in losses if loss["kind"] == "proposal"]
 
 
-def test_without_tracked_changes_the_open_suggestion_is_a_loss(dated_paper):
+def test_without_tracked_changes_the_open_proposal_is_a_loss(dated_paper):
     losses = call(dated_paper, "export_office", {"format": "odt"})["losses"]
-    assert {"kind": "suggestion", "detail": "", "count": 1} in losses
+    assert {"kind": "proposal", "detail": "", "count": 1} in losses
 
 
 def test_a_docx_with_tracked_changes_dates_them_too(dated_paper):
@@ -696,8 +732,36 @@ def test_an_object_in_a_text_turns_and_keeps_its_anchor(paper):
     assert obj["anchor"]["dx"] == 40 and obj["anchor"]["offset"] == 7
 
 
-def test_the_assistant_as_deployed_does_not_turn_objects_in_a_text(paper):
+def test_what_a_person_types_at_an_objects_place_goes_after_it(paper):
+    """UX-108 (D2018)."""
+    text_with_a_note(paper)
+    call(paper, "move_object", {"id": "o1", "paragraph": "b1", "offset": 7})
+    type_(paper, "typed ", at=7)
+    assert call(paper, "objects")["objects"][0]["anchor"]["offset"] == 7
+
+
+def test_words_put_in_place_of_others_stay_in_front_of_the_object_behind_them(paper):
+    text_with_a_note(paper)
+    call(paper, "move_object", {"id": "o1", "paragraph": "b1", "offset": 4})
+    type_(paper, "Longer", at=0, end=4)
+    assert call(paper, "objects")["objects"][0]["anchor"]["offset"] == 6
+
+
+def test_the_ai_as_deployed_does_not_turn_objects_in_a_text(paper):
     text_with_a_note(paper)
     with pytest.raises(RequestError) as caught:
         call(paper, "rotate_object", {"id": "o1", "rotation": 10}, AI_AS_DEPLOYED)
     assert caught.value.code in {"forbidden", "command_error"}
+
+
+def test_the_floating_objects_of_all_paragraphs_are_listed_back_to_front_as_the_texts_one_stack_has_them(paper):
+    """CODE-136, D1754: the one in front is listed last, wherever it hangs, so print and the editor draw it on top."""
+    from claudia_composes import ParagraphAnchor, SplitParagraph
+    from claudia_core import ObjectBody, VisualObject, paragraph_for
+
+    type_(paper, "first second")
+    paper.execute(SplitParagraph("b1", 6, "b2", "body"), author="ann")
+    for object_id, paragraph in (("behind", "b2"), ("front", "b1")):
+        body = ObjectBody(object_id, "text", 200, 80, "plain-box", paragraph_for(object_id, "body", "a note"))
+        paper.model.insert_object(VisualObject(body, ParagraphAnchor(paragraph, 0)))
+    assert [o["id"] for o in call(paper, "objects", account=VERA)["objects"]] == ["behind", "front"]

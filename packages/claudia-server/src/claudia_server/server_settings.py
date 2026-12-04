@@ -1,11 +1,12 @@
-"""The server's own settings: the access secret, the document cap, the AI model and the LaTeX installation.
+"""The server's own settings: its name, the access secret, the document cap, the AI model, the LaTeX installation and
+getting open fonts from font sources.
 
 These belong to the server, never to a document (``admin.py`` explains why that is a different thing from D20 and
 D35). They are kept in memory while the server runs and written to ``settings.json`` under the server's state
 folder (``state.py``, next to ``admins.json`` and the TLS certificate) whenever something changes, so a restart
 comes back the way it was left.
 
-**Precedence.** An operator who gives a setting on the command line (``--access-secret-file``, ``--ai``, ...)
+**Precedence.** An operator who gives a setting on the command line (``--access-secret-file``, ``--ai-model-dir``, ...)
 always wins at start-up over whatever an administrator saved through the settings pages — the command line is
 how a headless deployment is pinned to one configuration on purpose. Leave the option out, and whatever was last
 saved through the settings pages applies; leave both out, and the built-in default applies. ``cli.py`` resolves
@@ -25,6 +26,7 @@ from typing import Any
 
 from claudia_core.clock import utc_now
 
+from .i18n import msg
 from .state import private_dir, write_private
 
 ADMIN_SUBDIR = "admin"
@@ -44,7 +46,7 @@ STAND_IN = "stand-in"
 LOCAL = "local"
 CLAUDE = "claude"
 PROVIDERS = (STAND_IN, LOCAL, CLAUDE)
-"""The providers of the AI the administrator may choose; the one name of each, used by every module."""
+"""The providers of the ai the administrator may choose; the one name of each, used by every module."""
 DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5"
 
 
@@ -70,7 +72,7 @@ class AiSettings:
     answer of the local model (Claude's is ``claude.max_tokens``) and ``timeout`` the longest an answer may take. The
     settings of a provider that is not chosen are kept, so choosing it again needs no typing. Settings saved before
     there were providers (no ``provider``) mean the local model when there is a ``model_dir``, else the stand-in; the
-    document gets no assistant at all only with ``--no-assistant``."""
+    document gets no ai at all only with ``--no-ai``."""
 
     provider: str = STAND_IN
     model_dir: str | None = None
@@ -127,17 +129,45 @@ class SecuritySettings:
     kdf_target_seconds: float = 0.75
 
 
+GOT_FONTS_LIMIT = 2 * 1024**3
+"""The space fonts got from font sources may take on a server, 2 GB, unless an administrator changes it (D1803)."""
+LEAST_GOT_FONTS_LIMIT = 100 * 1024**2
+"""The smallest limit an administrator may set, 100 MB (a few families)."""
+
+
+@dataclass
+class FontSettings:
+    """Server settings ▸ Fonts (D1803): whether an editor of a document may get an open font it asks for from a font
+    source (on by default, also on a public server), and how many bytes the fonts got that way may take together."""
+
+    get_open_fonts: bool = True
+    got_fonts_limit: int = GOT_FONTS_LIMIT
+
+
+def checked_got_fonts_limit(value: object) -> int:
+    """``value`` as the limit for fonts got from font sources, in bytes; ``ValueError`` with a sentence for anything
+    that is not a whole number of at least :data:`LEAST_GOT_FONTS_LIMIT`."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < LEAST_GOT_FONTS_LIMIT:
+        raise ValueError(msg("the limit for fonts got from font sources must be at least 100 MB"))
+    return value
+
+
 @dataclass
 class ServerSettings:
     """The mutable part of a server's configuration, plus who last changed each part of it. Nothing here is a
     document, and nothing here is kept per document."""
 
     max_documents: int
+    name: str | None = None
+    """The server's own name, which an administrator gives it (D1060). A document's history names the server by it,
+    and says "this server" while it has none; the pages' label prefers it (D168). Never made from an account's name
+    (D151)."""
     access_secret: str | None = None
     ai: AiSettings = field(default_factory=AiSettings)
     typeset: TypesetSettings = field(default_factory=TypesetSettings)
     render: RenderSettings = field(default_factory=RenderSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
+    fonts: FontSettings = field(default_factory=FontSettings)
     changed: dict[str, Changed] = field(default_factory=dict)
 
     def note_changed(self, key: str, by: str) -> None:
@@ -148,11 +178,13 @@ class ServerSettings:
         """Everything a settings page may see: never the access secret itself, only whether one is set."""
         return {
             "max_documents": self.max_documents,
+            "name": self.name,
             "access_secret_set": self.access_secret is not None,
             "ai": self.ai.public(),
             "typeset": asdict(self.typeset),
             "render": asdict(self.render),
             "security": asdict(self.security),
+            "fonts": asdict(self.fonts),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -161,11 +193,13 @@ class ServerSettings:
         file (see module docstring); never sent to a client as this."""
         return {
             "max_documents": self.max_documents,
+            "name": self.name,
             "access_secret": self.access_secret,
             "ai": asdict(self.ai),
             "typeset": asdict(self.typeset),
             "render": asdict(self.render),
             "security": asdict(self.security),
+            "fonts": asdict(self.fonts),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -174,11 +208,13 @@ class ServerSettings:
         """The settings of :meth:`dump`."""
         settings = cls(
             max_documents=int(data["max_documents"]),
+            name=data.get("name"),
             access_secret=data.get("access_secret"),
             ai=AiSettings.load(data.get("ai", {})),
             typeset=TypesetSettings(**data.get("typeset", {})),
             render=RenderSettings(**data.get("render", {})),
             security=SecuritySettings(**data.get("security", {})),
+            fonts=FontSettings(**data.get("fonts", {})),
         )
         settings.changed = {key: Changed(**value) for key, value in data.get("changed", {}).items()}
         return settings

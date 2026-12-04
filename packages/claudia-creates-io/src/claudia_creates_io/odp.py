@@ -33,56 +33,71 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html import escape
+from typing import NamedTuple
 from zipfile import BadZipFile
 
+from claudia_office_io import DocumentInfo, Loss, LossLog
 from lxml import etree
 
 from claudia_core import (
+    GROUP,
     MIN_OBJECT_SIZE,
     ImageAsset,
     ListItem,
     ObjectBody,
     Rasterise,
     VisualObject,
+    frame_changed,
+    name_key,
     nudge_into,
     paragraph_for,
     picture_body,
 )
+from claudia_core.object_groups import Frame
 from claudia_core.stand_ins import file_font
 from claudia_creates import MAX_NOTES_LENGTH, SLIDE_HEIGHT, SLIDE_WIDTH, ShapeLibrary, SlideAnchor, SlideModel
 from claudia_odf_io import (
+    CM_PER_INCH,
     MIME,
     NS,
-    DocumentInfo,
-    Loss,
-    LossLog,
+    OUTLINES,
+    BoxLook,
     OdfError,
     XmlPart,
     default_style_xml,
     description_element,
     description_of,
+    fill_and_line,
+    graphic_styles,
+    hex_of,
     hidden_content,
     inches,
     local_name,
     name_of,
     new_meta,
     new_package,
+    odf_properties,
+    outline_element,
+    own_box,
     patch_language,
     picture_of,
+    put_words,
     read_language,
     read_text,
     set_text,
     transform_of,
-    turned_box,
+    turned_in_place,
     update_package_meta,
     xml_safe,
 )
-from claudia_opc_io import read_parts, write_parts
+from claudia_opc_io import EMU_PER_POINT, read_parts, write_parts
 
 from ._file_looks import Look, LookBook
+from ._groups import Maker, Placed, fitted, holder_now, insert_placed, reordered, restacked
 from ._items import Mark, OdpListReader, OdpLists, agendas, list_styles, marks_of, odp_level, references, words_of
+from ._names import FileNames
 from ._notes import BULLET, Line, Run, lines_to_markdown, markdown_to_lines
 from ._odp_fonts import DeckFonts
 from ._odp_looks import StyleIndex, read_look
@@ -95,7 +110,6 @@ _NS_DECLS = {prefix: uri for prefix, uri in NS.items() if prefix != "xml"}
 
 #: The size of a new slide, 16:9 the way LibreOffice makes one: what a model's 1600 by 900 units are written as.
 _SLIDE_CM = (28.0, 15.75)
-_CM_PER_INCH = 2.54
 
 _DEFAULT_TEXT_STYLE, _DEFAULT_SHAPE_STYLE, _DEFAULT_LABEL_STYLE = "body-text", "plain-shape", "shape-label"
 #: A text box's own box (D310): its words are Body text, its box this style without properties.
@@ -110,17 +124,6 @@ def _default_styles(kind: str) -> tuple[str, str]:
     return _DEFAULT_SHAPE_STYLE, _DEFAULT_LABEL_STYLE
 
 
-#: What a ``draw:type`` of a custom shape is, as one of the three shapes the app has.
-_CUSTOM = {
-    "ellipse": "circle",
-    "rectangle": "rectangle",
-    "isosceles-triangle": "triangle",
-    # LibreOffice names the preset geometries it takes from PowerPoint ``ooxml-*``.
-    "ooxml-ellipse": "circle",
-    "ooxml-rect": "rectangle",
-    "ooxml-triangle": "triangle",
-    "ooxml-isosceles-triangle": "triangle",
-}
 #: Things on a slide that are drawn (the others -- notes, animations, forms -- are not objects).
 _DRAWN = {
     "frame",
@@ -141,7 +144,28 @@ _DRAWN = {
     "regular-polygon",
 }
 _MAX_OBJECTS = 500
-_TRIANGLE_PATH = "M 10800 0 L 21600 21600 0 21600 10800 0 Z N"
+
+
+#: What a program writes as the name of a page nobody named: its number (``page1``, as LibreOffice and this module
+#: write it). Read as no name (CODE-25).
+_NUMBERED_PAGE = re.compile(r"page\d+")
+
+
+def _page_names(model: SlideModel) -> list[str]:
+    """The ``draw:name`` of each page, in order: the slide's name, or for a slide without one the first ``page<n>`` that
+    no page or other thing of the document is called (a page name is one of a kind in the file)."""
+    taken = {name_key(name) for name in model.names_in_use()}
+    names: list[str] = []
+    for slide_id in model.order:
+        name = model.thing_name(slide_id)
+        if not name:
+            number = len(names) + 1
+            while name_key(f"page{number}") in taken:
+                number += 1
+            name = f"page{number}"
+        taken.add(name_key(name))
+        names.append(name)
+    return names
 
 
 def _q(prefix: str, local: str) -> str:
@@ -190,6 +214,16 @@ class _Object:
     asset: ImageAsset | None = None  # the picture of an "image"
     description: str = ""  # what an "image" says to someone who cannot see it
     look: Look = field(default_factory=Look)  # how it looks, as far as the model has properties for it (D467)
+    overhanging: bool = False  # cut back to the slide: it hung over an edge
+    lost_turn: bool = False  # turned so far in the file that it cannot lie on the slide: read upright (D1721)
+
+
+@dataclass
+class _Group:
+    """A group on a slide that the model holds (D1755): its element (``draw:g``), which has no place of its own."""
+
+    id: str
+    element: etree._Element
 
 
 _WHITE = "#ffffff"  # what a page is where a file says nothing of its colour
@@ -202,7 +236,10 @@ class _Slide:
     master: str | None
     size: tuple[float, float]  # inches
     background: str | None = None  # the colour of the page, as ``#rrggbb``, when the file says one (D467)
-    objects: list[_Object] = field(default_factory=list)
+    objects: list[_Object] = field(default_factory=list)  # every one the model holds, a group's members too
+    #: What the model holds of the slide, back to front, a group with its members (D1755)
+    placed: list[Placed] = field(default_factory=list)
+    first_number: int = 1  # the number of the first object id of the slide (``o<number>``)
     #: What is on the slide and not in the model, as ``(kind, detail)``: "picture", "table", "rotated-object"...
     left_out: list[tuple[str, str]] = field(default_factory=list)
     #: The notes page, and in it the frame and the text box of the notes (the frame of class "notes"), as far as
@@ -222,7 +259,7 @@ class _Probe:
         self.model = SlideModel()
         self.model.insert_slide("probe")
         library = ShapeLibrary.load()
-        for shape_id in set(_CUSTOM.values()):
+        for shape_id in set(OUTLINES.values()):
             definition = library.get(shape_id)
             if definition is None:  # pragma: no cover - the three ids are always shipped
                 raise ValueError(f"the built-in shape library has no shape {shape_id!r}")
@@ -232,25 +269,24 @@ class _Probe:
         self,
         kind: str,
         shape: str | None,
-        box: tuple[int, int, int, int, int],
+        box: _Place,
         text: str,
         asset: ImageAsset | None = None,
     ) -> bool:
-        """Whether the model takes an object of this kind at ``box`` (``x, y, w, h, rotation``): a turned one is judged
-        by its outline (D1022)."""
+        """Whether the model takes an object of this kind at ``box``: a turned one is judged by its outline (D1022)."""
         if kind == "image":
             if asset is None:
                 return False
             if asset.id not in self.model.images:
                 self.model.images.define(asset)
-            body = picture_body("o0", asset, (box[2], box[3]), rotation=box[4])
+            body = picture_body("o0", asset, (box.w, box.h), rotation=box.rotation)
         else:
             style, words = _default_styles(kind)
             body = ObjectBody(
-                "o0", kind, box[2], box[3], style, paragraph_for("o0", words, text), ref=shape, rotation=box[4]
+                "o0", kind, box.w, box.h, style, paragraph_for("o0", words, text), ref=shape, rotation=box.rotation
             )
         try:
-            self.model.check_object(VisualObject(body, SlideAnchor("probe", box[0], box[1])))
+            self.model.check_object(VisualObject(body, SlideAnchor("probe", box.x, box.y)))
         except ValueError:
             return False
         return True
@@ -290,31 +326,12 @@ def _drawing_page_styles(*roots: etree._Element | None) -> dict[str, etree._Elem
     return found
 
 
-def _graphic_styles(*roots: etree._Element | None) -> dict[str, etree._Element]:
-    found: dict[str, etree._Element] = {}
-    for root in roots:
-        if root is None:
-            continue
-        for style in root.iter(_q("style", "style")):
-            if style.get(_q("style", "family")) == "graphic":
-                found.setdefault(style.get(_q("style", "name")) or "", style)
-    return found
-
-
 def _bare(element: etree._Element, graphics: dict[str, etree._Element]) -> bool:
     """Is this shape drawn with neither a fill nor an outline (its style, or one it is based on, says both are
     ``none``)? That is how LibreOffice writes what PowerPoint calls a text box: an unfilled rectangle with words in
     it."""
-    fill = stroke = None
-    name, seen = element.get(_q("draw", "style-name")), set()
-    while name and name not in seen and name in graphics:
-        seen.add(name)
-        style = graphics[name]
-        for props in style.findall("style:graphic-properties", NS):
-            fill = fill or props.get(_q("draw", "fill"))
-            stroke = stroke or props.get(_q("draw", "stroke"))
-        name = style.get(_q("style", "parent-style-name"))
-    return fill == "none" and stroke == "none"
+    said = odf_properties(element, graphics)
+    return said.get("draw:fill") == "none" and said.get("draw:stroke") == "none"
 
 
 def _background(
@@ -367,10 +384,10 @@ def _classify(
     if tag == "custom-shape":
         geometry = element.find("draw:enhanced-geometry", NS)
         outline = geometry.get(_q("draw", "type")) if geometry is not None else None
-        if outline in _CUSTOM:
-            if _CUSTOM[outline] == "rectangle" and _has_words(element) and _bare(element, graphics):
+        if outline in OUTLINES:
+            if OUTLINES[outline] == "rectangle" and _has_words(element) and _bare(element, graphics):
                 return "text", None
-            return "shape", _CUSTOM[outline]
+            return "shape", OUTLINES[outline]
         return None, ("shape", outline or "custom")
     if tag in ("g", "a"):
         return None, ("group", "")
@@ -395,38 +412,44 @@ def _own_words(paragraph: etree._Element, owner: etree._Element) -> bool:
     return True
 
 
-def _box(element: etree._Element, size: tuple[float, float]) -> tuple[int, int, int, int, int, bool] | str:
-    """Where an element is, in slide units, how far it is turned (whole degrees clockwise) and whether it was cut
-    back to the slide (an unturned box that hangs over an edge, as a placeholder sized for another slide shape does),
-    or why it has no place (``"rotated"``: a transform that is more than a rotation, ``"unplaced"``, ``"off-slide"``:
-    nothing of it, or too little, is on the slide). A turned element is placed by its outline, as the model asks
-    (D1022): one whose outline sticks out of the slide is off it."""
-    transform = element.get(_q("draw", "transform"))
-    values = [inches(element.get(_q("svg", name))) for name in ("x", "y", "width", "height")]
-    turn = 0
-    if transform is not None:
-        if values[0] is not None or values[1] is not None or values[2] is None or values[3] is None:
-            return "rotated"
-        turned = turned_box(transform, values[2] * 2.54, values[3] * 2.54)
-        if turned is None:
-            return "rotated"
-        degrees, x_cm, y_cm = turned
-        turn = round(degrees) % 360
-        values[0], values[1] = x_cm / 2.54, y_cm / 2.54
-    if any(value is None for value in values):
+class _Place(NamedTuple):
+    """Where an element of a file goes on the slide: its frame in slide units and its turn (whole degrees clockwise),
+    whether it was cut back to the slide, and whether its turn was left out (it is read upright, D1721)."""
+
+    x: int
+    y: int
+    w: int
+    h: int
+    rotation: int
+    cut: bool = False
+    lost_turn: bool = False
+
+
+def _box(element: etree._Element, size: tuple[float, float]) -> _Place | str:
+    """Where an element is, in slide units, how far it is turned (whole degrees clockwise), whether it was cut back to
+    the slide (an unturned box that hangs over an edge, as a placeholder sized for another slide shape does) and whether
+    its turn was left out; or why it has no place (``"rotated"``: a transform that is more than a rotation,
+    ``"unplaced"``, ``"off-slide"``: nothing of it, or too little, is on the slide). A turned element is placed by its
+    outline, as in a pptx (D1022, D1721): one whose outline sticks out is moved the least that brings it in, and one
+    whose outline can never lie on the slide is read upright, its turn left out."""
+    own = own_box(element)
+    if own.angle is None:
+        return "rotated"
+    if own.x is None or own.y is None or own.w is None or own.h is None:
         return "unplaced"
-    x, y, w, h = (value for value in values if value is not None)
-    per_x, per_y = size[0] / SLIDE_WIDTH, size[1] / SLIDE_HEIGHT
-    box = (round(x / per_x), round(y / per_y), round(w / per_x), round(h / per_y))
-    if nudge_into(*box, turn, SLIDE_WIDTH, SLIDE_HEIGHT) == box[:2]:
-        return (*box, turn, False)
-    if turn:
-        return "off-slide"
+    per_x, per_y = size[0] * CM_PER_INCH / SLIDE_WIDTH, size[1] * CM_PER_INCH / SLIDE_HEIGHT
+    box = (round(own.x / per_x), round(own.y / per_y), round(own.w / per_x), round(own.h / per_y))
+    turn = own.degrees
+    if turn and (place := nudge_into(*box, turn, SLIDE_WIDTH, SLIDE_HEIGHT)) is not None:
+        return _Place(*place, box[2], box[3], turn)
+    lost = bool(turn)
+    if nudge_into(*box, 0, SLIDE_WIDTH, SLIDE_HEIGHT) == box[:2]:
+        return _Place(*box, 0, lost_turn=lost)
     left, top = max(box[0], 0), max(box[1], 0)
     cut = (left, top, min(box[0] + box[2], SLIDE_WIDTH) - left, min(box[1] + box[3], SLIDE_HEIGHT) - top)
     if min(cut[2], cut[3]) < MIN_OBJECT_SIZE:
         return "off-slide"
-    return (*cut, 0, True)
+    return _Place(*cut, 0, cut=True, lost_turn=lost)
 
 
 class _TextLooks:
@@ -542,77 +565,139 @@ def _read_paragraph(paragraph: etree._Element, looks: _TextLooks, *, bold: bool)
 
 def _scan(content: etree._Element, styles: etree._Element | None, parts: Mapping[str, bytes]) -> list[_Slide]:
     """Every slide of the deck, with the objects on it that the model holds, its notes and what else there is."""
-    layouts = _layouts(styles, content)
-    looks = _TextLooks(content, styles)
-    masters = _masters(styles)
-    page_styles = _drawing_page_styles(content, styles)
-    graphics = _graphic_styles(content, styles)
-    index = StyleIndex(content, styles)
-    probe, found, numbers = _Probe(), [], iter(range(1, 10**9))
-    for number, page in enumerate(_presentation(content).findall("draw:page", NS), start=1):
+    scanner, numbers = _Scanner(content, styles, parts), _Numbers()
+    pages = _presentation(content).findall("draw:page", NS)
+    return [scanner.page(page, f"s{number}", numbers) for number, page in enumerate(pages, start=1)]
+
+
+class _Scanner:
+    """Reads the pages of a deck: what of them the model holds, and what it does not."""
+
+    def __init__(self, content: etree._Element, styles: etree._Element | None, parts: Mapping[str, bytes]) -> None:
+        self.layouts = _layouts(styles, content)
+        self.looks = _TextLooks(content, styles)
+        self.masters = _masters(styles)
+        self.page_styles = _drawing_page_styles(content, styles)
+        self.graphics = graphic_styles(content, styles)
+        self.index = StyleIndex(content, styles)
+        self.parts, self.styles, self.probe = parts, styles, _Probe()
+
+    def page(self, page: etree._Element, slide_id: str, numbers: _Numbers) -> _Slide:
+        """The slide ``slide_id`` of ``page``, its objects numbered by ``numbers`` (a group before its members)."""
         master = page.get(_q("draw", "master-page-name"))
-        size = layouts.get(masters.get(master or "", ""))
+        size = self.layouts.get(self.masters.get(master or "", ""))
         if size is None:
-            size = next(iter(layouts.values()), (_SLIDE_CM[0] / _CM_PER_INCH, _SLIDE_CM[1] / _CM_PER_INCH))
-        slide = _Slide(f"s{number}", page, master, size, _background(page, master, index, styles))
+            size = next(iter(self.layouts.values()), (_SLIDE_CM[0] / CM_PER_INCH, _SLIDE_CM[1] / CM_PER_INCH))
+        slide = _Slide(slide_id, page, master, size, _background(page, master, self.index, self.styles))
         for child in page:
-            _scan_child(slide, child, probe, numbers, (graphics, parts, index))
-        _read_notes(slide, looks)
-        if page.get(_q("draw", "style-name")) and _has_transition(
-            page_styles.get(page.get(_q("draw", "style-name")) or "")
-        ):
+            self._child(slide, child)
+        slide.first_number = numbers.next_number
+        for top in slide.placed:
+            _number(top, numbers)
+        _read_notes(slide, self.looks)
+        style = page.get(_q("draw", "style-name"))
+        if style and _has_transition(self.page_styles.get(style)):
             slide.left_out.append(("transition", ""))
-        found.append(slide)
-    return found
+        return slide
 
+    def _child(self, slide: _Slide, child: etree._Element) -> None:
+        tag = child.tag
+        if not isinstance(tag, str):
+            return
+        namespace = etree.QName(tag).namespace
+        if namespace == NS["anim"]:
+            if ("animation", "") not in slide.left_out:
+                slide.left_out.append(("animation", ""))
+            return
+        if tag == _q("presentation", "notes"):
+            if slide.notes_page is None:
+                slide.notes_page = child
+            return
+        found = self._drawn(slide, child, slide.left_out)
+        if found is None:
+            return
+        leaves = [leaf.item for leaf in found.leaves()]
+        if any(leaf.overhanging for leaf in leaves):
+            slide.left_out.extend(("overhanging-object", leaf.kind) for leaf in leaves)
+        slide.placed.append(found)
+        slide.objects.extend(leaves)
 
-def _scan_child(
-    slide: _Slide,
-    child: etree._Element,
-    probe: _Probe,
-    numbers: Iterator[int],
-    held: tuple[dict[str, etree._Element], Mapping[str, bytes], StyleIndex],
-) -> None:
-    tag = child.tag
-    if not isinstance(tag, str):
-        return
-    namespace = etree.QName(tag).namespace
-    if namespace == NS["anim"]:
-        if ("animation", "") not in slide.left_out:
-            slide.left_out.append(("animation", ""))
-        return
-    if tag == _q("presentation", "notes"):
-        if slide.notes_page is None:
-            slide.notes_page = child
-        return
-    if namespace != NS["draw"] or local_name(tag) not in _DRAWN:
-        return
-    graphics, parts, index = held
-    kind, what = _classify(child, graphics, parts)
-    if kind is None:
-        assert isinstance(what, tuple)
-        slide.left_out.append(what)
-        return
-    shape = what if isinstance(what, str) else None
-    box = _box(child, slide.size)
-    paragraphs = _words(child, kind)
-    text = "\n".join(read_text(p) for p in paragraphs)
-    asset = picture_of(child, graphics, parts) if kind == "image" else None
-    if isinstance(box, str):
-        slide.left_out.append((f"{box}-object", kind))
-    elif len(slide.objects) >= _MAX_OBJECTS or not probe.holds(kind, shape, box[:5], text, asset):
-        slide.left_out.append(("unfit-object", kind))
-    else:
-        if box[5]:
-            slide.left_out.append(("overhanging-object", kind))
-        description = description_of(child) if kind == "image" else ""
-        found = _Object(f"o{next(numbers)}", child, kind, shape, *box[:4], text, paragraphs, box[4], asset, description)
+    def _drawn(self, slide: _Slide, element: etree._Element, left_out: list[tuple[str, str]]) -> Placed | None:
+        """``element`` as the model holds it, or ``None`` (with what it is in ``left_out``) for what it does not hold.
+        A group is held with all it holds, or not at all (D1755)."""
+        if etree.QName(element.tag).namespace != NS["draw"] or local_name(element.tag) not in _DRAWN:
+            return None
+        if local_name(element.tag) == "g":
+            children = _drawn_children(element)
+            members = [m for m in (self._drawn(slide, child, []) for child in children) if m is not None]
+            whole = len(members) == len(children)
+            held = whole and not any(leaf.item.overhanging for member in members for leaf in member.leaves())
+            # the members lie on the page: the group's frame is fitted around them from the page's corner
+            group = fitted(_Group("", element), Frame(0, 0, 0, 0), 0, members) if held else None
+            if group is None:
+                left_out.append(("group", ""))
+            return group
+        return self._object(slide, element, left_out)
+
+    def _object(self, slide: _Slide, element: etree._Element, left_out: list[tuple[str, str]]) -> Placed | None:
+        kind, what = _classify(element, self.graphics, self.parts)
+        if kind is None:
+            assert isinstance(what, tuple)
+            left_out.append(what)
+            return None
+        shape = what if isinstance(what, str) else None
+        box = _box(element, slide.size)
+        paragraphs = _words(element, kind)
+        text = "\n".join(read_text(p) for p in paragraphs)
+        asset = picture_of(element, self.graphics, self.parts) if kind == "image" else None
+        if isinstance(box, str):
+            left_out.append((f"{box}-object", kind))
+            return None
+        if len(slide.objects) >= _MAX_OBJECTS or not self.probe.holds(kind, shape, box, text, asset):
+            left_out.append(("unfit-object", kind))
+            return None
+        description = description_of(element) if kind == "image" else ""
+        found = _Object("", element, kind, shape, *box[:4], text, paragraphs, box.rotation, asset, description)
+        found.overhanging, found.lost_turn = box.cut, box.lost_turn
         if kind != "image":
-            found.look = read_look(child, paragraphs, index, slide.size, shape=kind == "shape")
-        slide.objects.append(found)
+            found.look = read_look(element, paragraphs, self.index, slide.size, shape=kind == "shape")
+        return Placed(found, Frame(*box[:4]), box.rotation)
 
 
-def _document(data: bytes) -> tuple[dict[str, bytes], etree._Element, etree._Element | None, list[_Slide]]:
+def _drawn_children(element: etree._Element) -> list[etree._Element]:
+    """What a page or a group holds that is drawn, back to front."""
+    return [
+        child
+        for child in element
+        if isinstance(child.tag, str)
+        and etree.QName(child.tag).namespace == NS["draw"]
+        and local_name(child.tag) in _DRAWN
+    ]
+
+
+class _Numbers:
+    """The numbers of the object ids of a deck (``o1``, ``o2``...), handed out in the order the objects are read."""
+
+    def __init__(self, first: int = 1) -> None:
+        self.next_number = first
+
+    def take(self) -> int:
+        self.next_number += 1
+        return self.next_number - 1
+
+
+def _number(placed: Placed, numbers: _Numbers) -> None:
+    """Give ``placed`` and what it holds their ids, a group before its members."""
+    placed.item.id = f"o{numbers.take()}"
+    for member in placed.members:
+        _number(member, numbers)
+
+
+#: An odp as both the model and its losses read it: its parts, content, styles and slides (:func:`_document`).
+_Document = tuple[dict[str, bytes], etree._Element, etree._Element | None, list["_Slide"]]
+
+
+def _document(data: bytes) -> _Document:
     parts = _read(data)
     try:
         content = etree.fromstring(parts["content.xml"], etree.XMLParser(resolve_entities=False, no_network=True))
@@ -636,62 +721,92 @@ def odp_to_slides(odp_bytes: bytes) -> SlideModel:
     the order the file draws them, from bottom to top. Place and size are read through the slide's own size (not an
     assumed shape: a 4:3 deck comes in as 4:3). What the model does not hold is in :func:`odp_import_losses`. Raises
     :class:`~claudia_odf_io.OdfError` for a file that is not an odp."""
-    _, content, styles, slides = _document(odp_bytes)
+    return _slides_of(_document(odp_bytes))
+
+
+def read_odp(odp_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    """The model of ``odp_bytes`` (:func:`odp_to_slides`) and what it does not show (:func:`odp_import_losses`), from
+    one reading of the file (PERF-18)."""
+    document = _document(odp_bytes)
+    return _slides_of(document), _losses_of(document)
+
+
+def _slides_of(document: _Document) -> SlideModel:
+    _, content, styles, slides = document
     if not slides:
         empty = SlideModel.empty()
         empty.language = read_language(styles)
         return empty
-    model, library, defined = SlideModel(), ShapeLibrary.load(), set()
+    model = SlideModel()
     model.language = read_language(styles)
-    items = OdpListReader(list_styles(content, styles), model.lists, model.schemes)
-    fonts = DeckFonts(content, styles)
-    take_body_font(model, fonts.body)
-    looks = LookBook(model)
+    reader = _ObjectReader(model, OdpListReader(list_styles(content, styles), model.lists, model.schemes))
+    reader.fonts = DeckFonts(content, styles)
+    take_body_font(model, reader.fonts.body)
     # one palette for the deck: the page colour of its first slide, white where a file says none (D467)
     model.palette.set_colour("page", slides[0].background or _WHITE)
+    names = reader.names
+    maker = Maker(reader.body, lambda group: names.take(group.item.element.get(_q("draw", "name"))), _id_of)
     for slide in slides:
         model.insert_slide(slide.id, notes=slide.notes)
-        for found in slide.objects:
-            if found.kind == "image":
-                assert found.asset is not None  # the scan keeps an image only with its asset
-                if found.asset.id not in model.images:
-                    model.images.define(found.asset)
-                body = picture_body(
-                    found.id,
-                    found.asset,
-                    (found.w, found.h),
-                    name=name_of(found.element),
-                    description=found.description,
-                    rotation=found.rotation,
-                )
-                model.insert_object(VisualObject(body, SlideAnchor(slide.id, found.x, found.y)))
-                continue
-            style, words = _default_styles(found.kind)
-            if found.kind != "text":
-                style = looks.outline(style, found.look.outline)
-            words = looks.words(words, found.look.words)
-            words = style_for_font(model, words, fonts.of_object(found.element, found.paragraphs))
-            if found.kind == "text":
-                shape = None
-            else:
-                shape = found.shape
-                if shape not in defined and shape is not None:
-                    definition = library.get(shape)
-                    assert definition is not None  # the three ids are always shipped
-                    model.shapes.define(definition)
-                    defined.add(shape)
-            body = ObjectBody(
-                found.id,
-                found.kind,
-                found.w,
-                found.h,
-                style,
-                paragraph_for(found.id, words, found.text).with_item(_item_of(found, items)),
-                ref=shape,
-                rotation=found.rotation,
-            )
-            model.insert_object(VisualObject(body, SlideAnchor(slide.id, found.x, found.y)))
+        said = slide.element.get(_q("draw", "name")) or ""
+        if not _NUMBERED_PAGE.fullmatch(said) and (named := names.take(said)):
+            model.slides.rename(slide.id, named)
+        for top in slide.placed:
+            insert_placed(model, top, SlideAnchor(slide.id, top.frame.x, top.frame.y), top.rotation, maker)
     return model
+
+
+def _id_of(placed: Placed) -> str:
+    return placed.item.id
+
+
+class _ObjectReader:
+    """Makes the body of an object :func:`odp_to_slides` reads, and what the model needs for it as it comes."""
+
+    def __init__(self, model: SlideModel, items: OdpListReader) -> None:
+        self.model, self.items = model, items
+        self.library, self.defined = ShapeLibrary.load(), set[str]()
+        self.looks, self.names = LookBook(model), FileNames()
+        self.fonts: DeckFonts
+
+    def body(self, placed: Placed, object_id: str, rotation: int) -> ObjectBody:
+        found: _Object = placed.item
+        called = self.names.take(found.element.get(_q("draw", "name")))
+        if found.kind == "image":
+            assert found.asset is not None  # the scan keeps an image only with its asset
+            if found.asset.id not in self.model.images:
+                self.model.images.define(found.asset)
+            body = picture_body(
+                object_id,
+                found.asset,
+                (found.w, found.h),
+                name=name_of(found.element),
+                description=found.description,
+                rotation=rotation,
+            )
+            return replace(body, name=called)  # what the file calls it, not the file name of its picture
+        style, words = _default_styles(found.kind)
+        if found.kind != "text":
+            style = self.looks.outline(style, found.look.outline)
+        words = self.looks.words(words, found.look.words)
+        words = style_for_font(self.model, words, self.fonts.of_object(found.element, found.paragraphs))
+        shape = None if found.kind == "text" else found.shape
+        if shape is not None and shape not in self.defined:
+            definition = self.library.get(shape)
+            assert definition is not None  # the three ids are always shipped
+            self.model.shapes.define(definition)
+            self.defined.add(shape)
+        return ObjectBody(
+            object_id,
+            found.kind,
+            found.w,
+            found.h,
+            style,
+            paragraph_for(object_id, words, found.text).with_item(_item_of(found, self.items)),
+            ref=shape,
+            rotation=rotation,
+            name=called,
+        )
 
 
 def _item_of(found: _Object, items: OdpListReader) -> ListItem | None:
@@ -703,12 +818,17 @@ def _item_of(found: _Object, items: OdpListReader) -> ListItem | None:
 def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`odp_to_slides` does not show of the file, each as a code (``"picture"``, ``"table"``, ``"group"``,
     ``"notes"``, ``"transition"``, ``"rotated-object"``, ``"overhanging-object"`` (cut back to the slide)...) with how
-    many there are, in the order they come. None of it is lost from the *file*: an edit exported with
-    :func:`apply_edits_to_odp` keeps all of it."""
-    _, content, styles, slides = _document(odp_bytes)
+    many there are, in the order they come; ``"turn"`` an object turned so far that it cannot lie on the slide, which is
+    read upright (D1721). None of it is lost from the *file*: an edit exported with :func:`apply_edits_to_odp` keeps
+    all of it."""
+    return _losses_of(_document(odp_bytes))
+
+
+def _losses_of(document: _Document) -> tuple[Loss, ...]:
+    _, content, styles, slides = document
     fonts = DeckFonts(content, styles)
     losses = LossLog()
-    looks = formatting = links = 0
+    looks = formatting = links = turns = 0
     items = OdpListReader(list_styles(content, styles))
     hidden: dict[str, int] = {}
     page = slides[0].background if slides else None
@@ -717,6 +837,7 @@ def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
             losses.add(kind, detail)
         looks += slide.background != page  # one palette for the deck: the colour of another slide's page is not shown
         for found in slide.objects:
+            turns += found.lost_turn
             if found.kind == "image":
                 continue  # a picture has no look of its own that the model leaves out
             _item_of(found, items)
@@ -731,7 +852,13 @@ def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
                 links += sum(1 for _ in paragraph.iter(_q("text", "a")))
                 for kind in hidden_content(paragraph):
                     hidden[kind] = hidden.get(kind, 0) + 1
-    counted = (("look", looks), ("formatting", formatting), ("link", links), ("list-look", items.odd_looks))
+    counted = (
+        ("turn", turns),
+        ("look", looks),
+        ("formatting", formatting),
+        ("link", links),
+        ("list-look", items.odd_looks),
+    )
     for code, number in counted:
         if number:
             losses.add(code, count=number)
@@ -748,13 +875,18 @@ def _in_order(losses: tuple[Loss, ...]) -> tuple[Loss, ...]:
 
 
 # -- writing ---------------------------------------------------------------------------------------------------------
-def _hex(colour: tuple[int, int, int]) -> str:
-    return "#{:02x}{:02x}{:02x}".format(*colour)
-
-
 def _length(units: float, cm_per_unit: float) -> str:
     text = f"{units * cm_per_unit:.3f}".rstrip("0").rstrip(".")
     return f"{'0' if text in ('', '-0') else text}cm"
+
+
+def _drawn(shape: str | None, attributes: Mapping[str, str]) -> etree._Element:
+    """The element of a text box (``shape`` ``None``) or of the outline ``shape``, with ``attributes``."""
+    element = outline_element(shape)
+    for name, value in attributes.items():
+        key_prefix, _, key_local = name.partition(":")
+        element.set(_q(key_prefix, key_local), value)
+    return element
 
 
 def _el(prefix: str, local: str, attributes: Mapping[str, str] | None = None) -> etree._Element:
@@ -793,19 +925,13 @@ class _Looks:
     def graphic(self, css: dict[str, str], over: str | None, pt_per_unit: float) -> str:
         """A graphic style for a fill and a line: ``css``'s ``fill``, ``stroke`` and ``stroke-width``."""
         fill, stroke = colour_of(css, "fill", over), colour_of(css, "stroke", over)
-        width = points_of(css, "stroke-width", pt_per_unit)
-        props: dict[str, str] = {
-            "draw:fill": "solid" if fill else "none",
-            "draw:stroke": "solid" if stroke else "none",
-        }
-        if fill:
-            props["draw:fill-color"] = _hex(fill)
-        if stroke:
-            props["svg:stroke-color"] = _hex(stroke)
-            if width:
-                props["svg:stroke-width"] = _length(width, _CM_PER_INCH / 72)
-        key = ("graphic", *sorted(props.items()))
-        return self._style(key, "clg", "graphic", [_el("style", "graphic-properties", props)])
+        width = points_of(css, "stroke-width", pt_per_unit) or 0
+        said = fill_and_line(BoxLook(fill, stroke, round(width * EMU_PER_POINT) if stroke else 0))
+        properties = etree.fromstring(
+            f'<style:graphic-properties xmlns:style="{NS["style"]}" xmlns:draw="{NS["draw"]}" '
+            f'xmlns:svg="{NS["svg"]}" {said}/>'
+        )
+        return self._style(("graphic", said), "clg", "graphic", [properties])
 
     def text(self, *, bold: bool, italic: bool) -> str:
         """A text style that makes words bold, italic or both."""
@@ -818,7 +944,7 @@ class _Looks:
 
     def page(self, colour: tuple[int, int, int]) -> str:
         """A drawing page style that fills the page with ``colour``."""
-        props = {"draw:fill": "solid", "draw:fill-color": _hex(colour)}
+        props = {"draw:fill": "solid", "draw:fill-color": hex_of(colour)}
         return self._style(
             ("page", *props.items()), "dp", "drawing-page", [_el("style", "drawing-page-properties", props)]
         )
@@ -836,7 +962,7 @@ class _Looks:
         if size:
             text["fo:font-size"] = f"{size:.1f}".rstrip("0").rstrip(".") + "pt"
         if colour:
-            text["fo:color"] = _hex(colour)
+            text["fo:color"] = hex_of(colour)
         if is_bold(css):
             text["fo:font-weight"] = "bold"
         if css.get("font-style") in ("italic", "oblique"):
@@ -920,8 +1046,31 @@ class _Writer:
             return paragraphs
         return [self.lists.wrap(paragraphs, mark)]
 
+    def objects(self, holder: str) -> list[etree._Element]:
+        """The elements of what lies on ``holder``, back to front as a page lists them: a group as a ``draw:g`` holding
+        its members, which lie where they are drawn (an odp group has no frame or turn of its own, D1755). What is
+        only a place to fill is left out (E10.4)."""
+        drawn = iter(self.model.drawn_on(holder))
+        elements = [(obj, self._tree(obj, drawn)) for obj in self.model.painting_order(holder)]
+        return [e for obj, e in elements if e is not None and not self.model.is_place_only(obj)]
+
+    def _tree(self, obj: VisualObject, drawn: Iterator[VisualObject]) -> etree._Element | None:
+        """The element of ``obj``; ``drawn`` gives each object that is no group where it is drawn, in this order."""
+        if obj.body.kind != GROUP:
+            return self.object(next(drawn))
+        group = _el("draw", "g", {"draw:name": obj.body.name} if obj.body.name else None)
+        group.extend(e for member in self.model.painting_order(obj.id) if (e := self._tree(member, drawn)) is not None)
+        return group
+
     def object(self, obj: VisualObject) -> etree._Element | None:
-        """The element of an object, or ``None`` for an image whose picture the model does not have."""
+        """The element of an object, called what people call it (``draw:name``, CODE-25), or ``None`` for an image
+        whose picture the model does not have."""
+        element = self._drawn(obj)
+        if element is not None and obj.body.name:
+            element.set(_q("draw", "name"), obj.body.name)
+        return element
+
+    def _drawn(self, obj: VisualObject) -> etree._Element | None:
         body, anchor = obj.body, obj.anchor
         over = page_colour(self.model)
         placing = _placing(anchor, body, self.cm_per_unit)
@@ -931,30 +1080,16 @@ class _Writer:
         if body.kind in ("image", "container"):
             return self._picture(body, placing)
         if body.kind == "text":
-            graphic = self.looks.graphic({}, over, self.pt_per_unit)
-            frame = _el("draw", "frame", {"draw:style-name": graphic, **placing})
-            box = etree.SubElement(frame, _q("draw", "text-box"))
-            box.extend(self.words(obj, text, words))
+            frame = _drawn(None, {"draw:style-name": self.looks.graphic({}, over, self.pt_per_unit), **placing})
+            put_words(frame, self.words(obj, text, words))
             return frame
         graphic = self.looks.graphic(look(self.model, body.style), over, self.pt_per_unit)
         definition = self.model.shapes.get(body.shape) if body.shape else None
         shape_id = definition.id if definition else "rectangle"
-        if body.kind == "diagram":  # pragma: no cover - the presentation app has no diagram objects yet (E6.6)
-            self.losses.add("diagram")
-        attributes = {"draw:style-name": graphic, **placing}
-        if shape_id == "circle":
-            element = _el("draw", "ellipse", attributes)
-            element.extend(self.words(obj, text, words, empty=False))
-        elif shape_id == "triangle":
-            element = _el("draw", "custom-shape", attributes)
-            element.extend(self.words(obj, text, words))
-            geometry = etree.SubElement(element, _q("draw", "enhanced-geometry"))
-            geometry.set(_q("svg", "viewBox"), "0 0 21600 21600")
-            geometry.set(_q("draw", "type"), "isosceles-triangle")
-            geometry.set(_q("draw", "enhanced-path"), _TRIANGLE_PATH)
-        else:
-            element = _el("draw", "rect", attributes)
-            element.extend(self.words(obj, text, words, empty=False))
+        if body.kind == "chart":  # pragma: no cover - the presentation app has no chart objects yet (E6.6)
+            self.losses.add("chart")
+        element = _drawn(shape_id, {"draw:style-name": graphic, **placing})
+        put_words(element, self.words(obj, text, words, empty=shape_id == "triangle"))
         return element
 
     def notes(self, markdown: str) -> etree._Element:
@@ -1079,7 +1214,7 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
     ``rasterise`` (see ``claudia_core.raster``) a PNG every program draws, without it the SVG itself. ``info`` is the
     metadata (D411). Anything the file cannot hold is in :func:`odp_export_losses`."""
     cm_per_unit = (_SLIDE_CM[0] / SLIDE_WIDTH, _SLIDE_CM[1] / SLIDE_HEIGHT)
-    pt_per_unit = _SLIDE_CM[1] / _CM_PER_INCH * 72 / SLIDE_HEIGHT
+    pt_per_unit = _SLIDE_CM[1] / CM_PER_INCH * 72 / SLIDE_HEIGHT
     writer = _Writer(model, _Looks(set()), cm_per_unit, pt_per_unit, rasterise=rasterise)
     writer.marks, writer.lists = marks_of(model), OdpLists(model)
     root = _el("office", "document-content", {"office:version": "1.3"})
@@ -1088,16 +1223,14 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
     automatic = etree.SubElement(root, _q("office", "automatic-styles"))
     presentation = etree.SubElement(etree.SubElement(root, _q("office", "body")), _q("office", "presentation"))
     background = colour_of({"fill": page_colour(model) or ""}, "fill")
-    for number, slide_id in enumerate(model.order, start=1):
+    for slide_id, name in zip(model.order, _page_names(model), strict=True):
         page = etree.SubElement(presentation, _q("draw", "page"))
-        page.set(_q("draw", "name"), f"page{number}")
+        page.set(_q("draw", "name"), name)
         if background:
             page.set(_q("draw", "style-name"), writer.looks.page(background))
         page.set(_q("draw", "master-page-name"), "Default")
-        for obj in model.objects_drawn_on(slide_id):
-            element = writer.object(obj)
-            if element is not None:
-                page.append(element)
+        for holder in (model.layout_of(slide_id), slide_id):  # what the layout shows lies beneath (E10.4)
+            page.extend(writer.objects(holder))
         if model.notes_of(slide_id):
             page.append(writer.notes(model.notes_of(slide_id)))
     automatic.extend(writer.looks.elements)
@@ -1122,18 +1255,21 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
 
 def odp_export_losses(model: SlideModel, *, rasterised: bool = False) -> tuple[Loss, ...]:
     """What :func:`slides_to_odp` cannot put into the file for ``model``, each as a code with how many: ``"authorship"``
-    (who wrote which words of an object: an odp does not keep it), a ``"diagram"`` (written as a rectangle), an
+    (who wrote which words of an object: an odp does not keep it), a ``"chart"`` (written as a rectangle), an
     ``"image-missing"`` (an image the document has no picture for), ``"rendering-pending"`` (a container
     nothing has been drawn for yet: it is left out, and says so here), ``"svg-picture"`` (a container
     written as the SVG itself, because nothing could draw it as a PNG: programs other than PowerPoint may leave out
     colours or text of a diagram; none with ``rasterised``) and ``"decorative"`` (an object marked as
-    decoration: ODF 1.3 has no attribute for it, so a reader of the file sees an object nobody described); for notes
-    ``"notes-link"``, ``"notes-image"``, ``"notes-code"`` and ``"notes-quote"`` (how many slides use what the file shows
-    only as plain words), and ``"planned-time"`` (how many slides have a planned time, which an odp has no place for,
-    D343)."""
+    decoration: ODF 1.3 has no attribute for it, so a reader of the file sees an object nobody described),
+    ``"group-turn"`` (a turned group: an odp group has no turn of its own, so its members are written turned where they
+    lie, and the group comes back upright, D1755); for notes ``"notes-link"``, ``"notes-image"``, ``"notes-code"`` and
+    ``"notes-quote"`` (how many slides use what the file shows only as plain words), and ``"planned-time"`` (how many
+    slides have a planned time, which an odp has no place for, D343)."""
     losses = LossLog()
     if authored := authored_objects(model):
         losses.add("authorship", count=authored)
+    if turned := sum(1 for obj in model.objects.values() if obj.body.kind == GROUP and obj.body.rotation):
+        losses.add("group-turn", count=turned)
     if written := agendas(model):
         losses.add("agenda", count=written)  # written as the lines it shows: it no longer follows the slides
     if written := references(model):
@@ -1144,8 +1280,8 @@ def odp_export_losses(model: SlideModel, *, rasterised: bool = False) -> tuple[L
     if decorative:
         losses.add("decorative", count=decorative)
     for obj in model.objects.values():  # pragma: no cover - neither can be in a presentation yet (see above)
-        if obj.body.kind == "diagram":
-            losses.add("diagram")
+        if obj.body.kind == "chart":
+            losses.add("chart")
         elif obj.body.kind == "image" and obj.body.image not in model.images:
             losses.add("image-missing")
     pending = sum(
@@ -1196,10 +1332,12 @@ class _Patch:
             if "styles.xml" in self.parts
             else None
         )
+        self.scanner = _Scanner(self.part.root, self.styles_root, self.parts)
         self.slides = _scan(self.part.root, self.styles_root, self.parts)
         self.presentation = _presentation(self.part.root)
         self.by_id = {slide.id: slide for slide in self.slides}
         self.found = {obj.id: obj for slide in self.slides for obj in slide.objects}
+        self.groups = {group.id: group for slide in self.slides for group in _groups_of(slide.placed)}
         self.looks = _Looks(self._style_names())
         self.changed = False
         self._page_names = {p.get(_q("draw", "name")) for p in self.presentation.findall("draw:page", NS)}
@@ -1225,16 +1363,11 @@ class _Patch:
         if list(self.baseline.order) != _slide_ids(self.slides):
             raise UnsupportedEdit("the baseline is not the deck this file holds")
         for slide in self.slides:
-            if list(self.baseline.stack_of(slide.id)) != [obj.id for obj in slide.objects]:
+            if _scanned_tree(slide.placed) != _model_tree(self.baseline, slide.id):
                 raise UnsupportedEdit("the baseline is not the deck this file holds")
         kept = [slide_id for slide_id in self.current.order if slide_id in self.by_id]
         if kept != [slide_id for slide_id in self.baseline.order if slide_id in set(kept)]:
             raise UnsupportedEdit("slides cannot be moved relative to each other in the file")
-        for slide_id in kept:
-            now = [i for i in self.current.stack_of(slide_id) if i in self.found]
-            then = [i for i in self.baseline.stack_of(slide_id) if i in set(now)]
-            if now != then:
-                raise UnsupportedEdit("objects cannot be moved relative to each other on a slide in the file")
 
     # -- the run ---------------------------------------------------------------------------------------------------
     def run(self) -> bytes:
@@ -1298,39 +1431,99 @@ class _Patch:
                 self._patch_slide(slide)
                 previous = slide.element
                 continue
-            objects = self.current.objects_on(slide_id)
+            objects = self.current.painting_order(slide_id)
             if not objects and not self.slides and not self.current.notes_of(slide_id):
                 continue  # the one empty slide of a deck with no pages is not a page
             self._new_slide(slide_id, objects, previous)
 
     def _per_cm(self, slide_size: tuple[float, float]) -> tuple[float, float]:
-        return slide_size[0] * _CM_PER_INCH / SLIDE_WIDTH, slide_size[1] * _CM_PER_INCH / SLIDE_HEIGHT
+        return slide_size[0] * CM_PER_INCH / SLIDE_WIDTH, slide_size[1] * CM_PER_INCH / SLIDE_HEIGHT
 
     def _writer(self, size: tuple[float, float]) -> _Writer:
         return _Writer(self.current, self.looks, self._per_cm(size), size[1] * 72 / SLIDE_HEIGHT)
 
     def _patch_slide(self, slide: _Slide) -> None:
+        if restacked(self.baseline, self.current, slide.id):
+            self._restack(slide)
+            return
+        self._rename_slide(slide)
         writer = self._writer(slide.size)
-        for obj in slide.objects:
-            if obj.id not in self.current.objects:
-                self._note_removed_words(obj)
-                self.part.remove(obj.element)
+        for gone in slide.objects:
+            if gone.id not in self.current.objects:
+                self._note_removed_words(gone)
+                self.part.remove(gone.element)
                 self.changed = True
+        self._patch_kept(slide.id, self.found, self.groups, slide)
         after: etree._Element | None = None  # the element the next new object goes behind
-        first = slide.objects[0].element if slide.objects else None
-        for object_id in self.current.stack_of(slide.id):
-            kept = self.found.get(object_id)
-            if kept is not None and object_id in self.baseline.objects:
-                self._patch_object(kept, self.baseline.objects[object_id], self.current.objects[object_id], slide)
+        first = slide.placed[0].item.element if slide.placed else None
+        for obj in self.current.painting_order(slide.id):
+            kept = self.found.get(obj.id) or self.groups.get(obj.id)
+            if kept is not None and obj.id in self.baseline.objects:
                 after = kept.element
                 continue
-            element = writer.object(self.current.objects[object_id])
+            element = writer.object(obj)
             if element is None:
                 continue
             self._put(slide.element, element, after, first)
             self.changed = True
         self._patch_notes(slide, writer)
         self._lose(writer)
+
+    def _rename_slide(self, slide: _Slide) -> None:
+        name = self.current.thing_name(slide.id)
+        if name != self.baseline.thing_name(slide.id):
+            self.part.set_attributes(slide.element, {"draw:name": name or self._page_name()})
+            self.changed = True
+
+    def _patch_kept(
+        self, slide_id: str, found: Mapping[str, _Object], groups: Mapping[str, _Group], slide: _Slide
+    ) -> None:
+        """Patch, where they are, the objects of the slide that were there and still are: each where it is drawn now
+        (a member of a group lies on the page in an odp) and what it says, and the name of each group."""
+        then = {o.id: o for o in self.baseline.drawn_on(slide_id)}
+        now = {o.id: o for o in self.current.drawn_on(slide_id)}
+        for obj in self.current.all_on(slide_id):
+            if obj.id not in self.baseline.objects:
+                continue
+            if obj.id in found:
+                self._patch_object(found[obj.id], then[obj.id], now[obj.id], slide)
+            elif obj.id in groups:
+                self._rename_group(groups[obj.id].element, self.baseline.objects[obj.id].body.name, obj.body.name)
+
+    def _rename_group(self, element: etree._Element, before: str, after: str) -> None:
+        if before == after:
+            return
+        if after:
+            self.part.set_attributes(element, {"draw:name": after})
+        else:
+            self.part.set_attributes(element, {}, remove=("draw:name",))
+        self.changed = True
+
+    def _restack(self, slide: _Slide) -> None:
+        """Patch a slide whose objects lie in another order or other groups (D1755). Everything of the page is patched
+        on a copy of the page first (in place, as any slide); then its drawn things are put in their new order and
+        groups, each as the file writes it, what the model does not show lying in front of what it lay in front of;
+        and the page is put in place of the old."""
+        page = _PagePart(self.part, slide.element)
+        copy_ = self.scanner.page(page.page, slide.id, _Numbers(slide.first_number))
+        main, queued = self.part, (self._after, self._into, self._before, self._tail)
+        self.part, self._after, self._into, self._before, self._tail = page.part, {}, {}, {}, []
+        try:
+            self._rename_slide(copy_)
+            for gone in copy_.objects:
+                if gone.id not in self.current.objects:
+                    self._note_removed_words(gone)
+            groups = {i: item for i, item in _ids(copy_.placed) if isinstance(item, _Group)}
+            self._patch_kept(slide.id, {o.id: o for o in copy_.objects}, groups, copy_)
+            writer = self._writer(slide.size)
+            self._patch_notes(copy_, writer)
+            self._flush()
+        finally:
+            self.part, (self._after, self._into, self._before, self._tail) = main, queued
+        paths = {object_id: _path(page.page, item.element) for object_id, item in _ids(copy_.placed)}
+        main.replace(slide.element, page.restacked((self.baseline, self.current), slide.id, paths, writer))
+        self._lose(writer)
+        self.changed = True
 
     def _patch_notes(self, slide: _Slide, writer: _Writer) -> None:
         """Write the notes of a slide if they changed: the words of the notes frame are replaced and nothing else of
@@ -1392,8 +1585,8 @@ class _Patch:
             self.slides[0] if self.slides else None
         )
         master = neighbour.master if neighbour is not None else self._first_master()
-        size = neighbour.size if neighbour is not None else (_SLIDE_CM[0] / _CM_PER_INCH, _SLIDE_CM[1] / _CM_PER_INCH)
-        page = _el("draw", "page", {"draw:name": self._page_name()})
+        size = neighbour.size if neighbour is not None else (_SLIDE_CM[0] / CM_PER_INCH, _SLIDE_CM[1] / CM_PER_INCH)
+        page = _el("draw", "page", {"draw:name": self.current.thing_name(slide_id) or self._page_name()})
         if master:
             page.set(_q("draw", "master-page-name"), master)
         writer = self._writer(size)
@@ -1450,7 +1643,12 @@ class _Patch:
             return
         if before.body.kind != after.body.kind or before.body.shape != after.body.shape:
             raise UnsupportedEdit("changing an object's kind or shape outline cannot be patched onto the file yet")
-        attributes, taken = self._moved(before, after, self._per_cm(slide.size))
+        attributes, taken = self._framed(found, before, after, self._per_cm(slide.size))
+        if before.body.name != after.body.name:
+            if after.body.name:
+                attributes["draw:name"] = after.body.name
+            else:
+                taken = (*taken, "draw:name")
         over, pt_per_unit = page_colour(self.current), slide.size[1] * 72 / SLIDE_HEIGHT
         if after.body.kind == "shape":
             old_look = look(self.baseline, before.body.style)
@@ -1490,16 +1688,27 @@ class _Patch:
         else:
             self.part.insert_into(frame, new)
 
-    @staticmethod
-    def _moved(
-        before: VisualObject, after: VisualObject, per_cm: tuple[float, float]
+    def _framed(
+        self, found: _Object, before: VisualObject, after: VisualObject, per_cm: tuple[float, float]
     ) -> tuple[dict[str, str], tuple[str, ...]]:
-        """The attributes to set and those to take off for the new place, size and turn of an object (D459): only what
-        differs between where the object was and where it is, so a turn alone leaves the file's own size as it is
-        (D1021). Turning an object takes ``svg:x`` and ``svg:y`` off, turning it back upright the transform."""
+        """The attributes to set and those to take off for what the person changed of an object's frame (D1720): a
+        moved object is written where it is now, as the model holds it (only the values that changed, or that the
+        element does not have: the file's own lengths stay, D1021), with a place it no longer has taken off (a
+        transform of an object read upright, an ``svg:x`` of one turned now); one turned or made another size but
+        not moved keeps the corner of its unturned frame in the file (D1724). An object read upright (D1721) that is
+        moved or made another size loses the file's turn, and that is said (``turn``)."""
+        change = frame_changed(before, after)
+        if not change.any:
+            return {}, ()
+        if found.lost_turn and not change.turned and self.losses is not None:
+            self.losses.add("turn")
+        if not change.moved:
+            size = (after.body.w * per_cm[0], after.body.h * per_cm[1]) if change.resized else None
+            return turned_in_place(found.element, after.body.rotation, size)
         then, now = _placing(before.anchor, before.body, per_cm), _placing(after.anchor, after.body, per_cm)
-        return {name: value for name, value in now.items() if then.get(name) != value}, tuple(
-            name for name in then if name not in now
+        has = {name for name in now if found.element.get(_q(*name.split(":"))) is not None}
+        return {name: value for name, value in now.items() if then.get(name) != value or name not in has}, tuple(
+            name for name in ("svg:x", "svg:y", "draw:transform") if name not in now
         )
 
     def _retext(self, found: _Object, text: str, style_name: str | None | bool) -> None:
@@ -1559,6 +1768,107 @@ class _Patch:
                 self.part.insert_before(geometry, paragraph)
         else:
             self.part.insert_into(found.element, *paragraphs)
+
+
+def _ids(placed: list[Placed] | tuple[Placed, ...]) -> Iterator[tuple[str, _Object | _Group]]:
+    """Every object and group of these trees with its id, a group before its members."""
+    for top in placed:
+        yield top.item.id, top.item
+        yield from _ids(top.members)
+
+
+def _groups_of(placed: list[Placed]) -> Iterator[_Group]:
+    return (item for _, item in _ids(placed) if isinstance(item, _Group))
+
+
+def _scanned_tree(placed: list[Placed] | tuple[Placed, ...]) -> list:
+    """The ids of what a page holds, back to front, a group as its id and what it holds."""
+    return [(p.item.id, _scanned_tree(p.members)) if p.is_group else p.item.id for p in placed]
+
+
+def _model_tree(model: SlideModel, holder: str) -> list:
+    """The ids of what ``holder`` holds, back to front, a group as its id and what it holds."""
+    return [(o.id, _model_tree(model, o.id)) if o.body.kind == GROUP else o.id for o in model.painting_order(holder)]
+
+
+def _path(page: etree._Element, element: etree._Element) -> tuple[int, ...]:
+    """Where ``element`` is on ``page``: its place among the drawn things of its holder, and that holder's, outwards."""
+    path: list[int] = []
+    while element is not page:
+        parent = element.getparent()
+        assert parent is not None  # the element is on the page
+        path.insert(0, _drawn_children(parent).index(element))
+        element = parent
+    return tuple(path)
+
+
+class _PagePart:
+    """A copy of one page of ``content.xml`` to patch on its own (D1755): its bytes as they are in the file, in an
+    element that declares what the file declares, so that every edit is made the way it is made in the file."""
+
+    _CLOSE = b"</claudia-page>"
+
+    def __init__(self, main: XmlPart, page: etree._Element) -> None:
+        start, end = main.span(page)
+        declared = (main.root.nsmap or {}).items()
+        self._open = b"<claudia-page" + b"".join(f' xmlns:{p}="{u}"'.encode() for p, u in declared if p) + b">"
+        self.part = XmlPart(self._open + main.raw[start:end] + self._CLOSE)
+        self.page = self.part.root[0]
+
+    def restacked(
+        self, edit: tuple[SlideModel, SlideModel], slide_id: str, paths: Mapping[str, tuple[int, ...]], writer: _Writer
+    ) -> bytes:
+        """The page as patched, its drawn things in the order and groups of ``current``: a thing that was there as the
+        file writes it (with the edits made to it), a new group as a ``draw:g``, a new object as ``writer`` writes it,
+        and what the model does not show in front of what it lay in front of."""
+        baseline, current = edit
+        part = XmlPart(self.part.result())
+        page = part.root[0]
+        at = {object_id: _at(page, path) for object_id, path in paths.items()}
+        known = {element: object_id for object_id, element in at.items()}
+        drawn = {o.id: o for o in current.drawn_on(slide_id)}
+        draw = next((p for p, u in (part.root.nsmap or {}).items() if u == NS["draw"]), "draw")
+
+        def markup(object_id: str) -> bytes:
+            if current.is_group(object_id):
+                inner = b"".join(markup(m.id) for m in current.painting_order(object_id))
+                if object_id in at:
+                    start, end = part.tags(at[object_id])
+                    return start + inner + end
+                name = current.objects[object_id].body.name
+                said = f' {draw}:name="{escape(xml_safe(name), quote=True)}"' if name else ""
+                return f"<{draw}:g{said}>".encode() + inner + f"</{draw}:g>".encode()
+            if object_id in at:
+                return _raw(part, at[object_id])
+            element = writer.object(drawn[object_id])
+            return part.markup(element) if element is not None else b""
+
+        children: list[etree._Element | bytes] = list(_drawn_children(page))
+        wanted = [o.id for o in current.painting_order(slide_id)]
+        pieces = reordered(
+            children,
+            lambda child: None if isinstance(child, bytes) else known.get(child),
+            wanted,
+            markup,
+            lambda object_id: holder_now(baseline, current, object_id),
+        )
+        first, *others = _drawn_children(page)  # a page whose order changed holds something
+        part.replace(first, b"".join(p if isinstance(p, bytes) else _raw(part, p) for p in pieces))
+        for child in others:
+            part.remove(child)
+        return part.result()[len(self._open) : -len(self._CLOSE)]
+
+
+def _at(page: etree._Element, path: tuple[int, ...]) -> etree._Element:
+    element = page
+    for index in path:
+        element = _drawn_children(element)[index]
+    return element
+
+
+def _raw(part: XmlPart, element: etree._Element) -> bytes:
+    start, end = part.span(element)
+    return part.raw[start:end]
 
 
 def _graphic_of(css: dict[str, str]) -> tuple[str | None, str | None, str | None]:

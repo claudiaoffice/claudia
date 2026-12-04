@@ -1,19 +1,32 @@
 """The starter set: a pinned lock of open fonts, fetched and checked by SHA-256 (D93, D905)."""
 
 import hashlib
+import io
 import json
 import sys
+import zipfile
 
 import pytest
 from fontTools.ttLib import TTFont
 
-from claudia_fonts import COLLECTION_FILE, Catalogue, FetchError, builtin_folder, collection_folders, fetch, read_lock
+from claudia_fonts import (
+    COLLECTION_FILE,
+    Catalogue,
+    FetchError,
+    FontSources,
+    builtin_folder,
+    collection_folders,
+    fetch,
+    read_lock,
+)
 from claudia_fonts.__main__ import main
 from claudia_fonts.starter import LockedCollection, LockedFile
 from claudia_fonts.testing import make_font
 
 
-def test_the_packaged_lock_pins_open_fonts_by_hash_at_a_fixed_commit():
+def test_the_packaged_lock_pins_open_fonts_by_hash_at_one_commit_and_selawik_from_its_release():
+    """D1807: the starter set is at the same google/fonts commit as the list of font sources; Selawik comes from its
+    release archive, checked by the archive's SHA-256 and each file's."""
     lock = read_lock()
     names = [c.name for c in lock]
     assert names == [
@@ -26,12 +39,21 @@ def test_the_packaged_lock_pins_open_fonts_by_hash_at_a_fixed_commit():
         "Tinos",
         "Cousine",
         "Gelasio",
+        "Selawik",
     ]
+    commit = FontSources.shipped().sources[0].url.rsplit("/", 1)[1]
     for collection in lock:
         assert collection.licence == "OFL-1.1" and collection.redistributable
         for f in collection.files:
-            assert f.url.startswith("https://raw.githubusercontent.com/google/fonts/35e77c38")
             assert len(f.sha256) == 64
+            if collection.name != "Selawik":
+                assert f.url.startswith(f"https://raw.githubusercontent.com/google/fonts/{commit}/")
+    selawik = lock[-1]
+    release = "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip"
+    assert list(selawik.archives) == [release]
+    assert [f.url for f in selawik.files if f.url.startswith(release)] == [
+        f"{release}#{name}" for name in ("selawk.ttf", "selawkb.ttf", "selawkl.ttf", "selawksb.ttf", "selawksl.ttf")
+    ]
 
 
 def test_the_package_ships_exactly_the_pinned_starter_set():
@@ -72,6 +94,91 @@ def test_the_shipped_starter_set_is_a_catalogue_with_the_fallback_family():
     assert catalogue.problems == ()
     assert {"Inter", "Fraunces", "JetBrains Mono", "Carlito", "Caladea"} <= set(catalogue.families())
     assert catalogue.resolve("Calibri").provided == "Carlito"
+
+
+def test_segoe_ui_is_drawn_in_selawik_out_of_the_box():
+    """Scenario "Segoe UI is drawn in Selawik out of the box": a server with only the fonts shipped with Claudia shows
+    a document's Segoe UI as a stand-in in Selawik, with the same widths, in every weight Selawik has."""
+    catalogue = Catalogue.from_folders(collection_folders(builtin_folder()))
+    resolution = catalogue.resolve("Segoe UI")
+    assert (resolution.provided, resolution.closeness) == ("Selawik", "same-widths")
+    weights = sorted({f.weight for f in catalogue.fonts() if f.family == "Selawik"})
+    assert weights == [300, 400, 600, 700]
+
+
+RELEASE = "https://example.org/releases/1.0/Test_Release.zip"
+
+
+def archive_lock(archive: bytes, members: dict[str, bytes], *, archive_sha256: str | None = None) -> str:
+    files = [
+        {
+            "name": name.rsplit("/", 1)[-1],
+            "archive": RELEASE,
+            "archive_sha256": archive_sha256 or hashlib.sha256(archive).hexdigest(),
+            "member": name,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "size": len(data),
+        }
+        for name, data in members.items()
+    ]
+    licence = b"SIL Open Font License"
+    files.append(
+        {
+            "name": "OFL.txt",
+            "url": "https://example.org/OFL.txt",
+            "sha256": hashlib.sha256(licence).hexdigest(),
+            "size": 21,
+        }
+    )
+    collection = {"name": "Test", "folder": "test", "licence": "OFL-1.1", "redistributable": True, "files": files}
+    return json.dumps({"format": 1, "collections": [collection]})
+
+
+def zipped(members: dict[str, bytes]) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    return out.getvalue()
+
+
+def test_fetch_takes_files_out_of_a_release_archive_downloaded_once(tmp_path):
+    members = {"test.ttf": b"regular", "testb.ttf": b"bold"}
+    archive = zipped(members | {"test.woff2": b"left in the archive"})
+    asked: list[str] = []
+    store = {RELEASE: archive, "https://example.org/OFL.txt": b"SIL Open Font License"}
+    lock = read_lock(archive_lock(archive, members))
+    fetch(tmp_path, lock, download=lambda url: asked.append(url) or store[url])
+    assert asked == [RELEASE, "https://example.org/OFL.txt"]
+    assert sorted(p.name for p in (tmp_path / "test").iterdir()) == [
+        "OFL.txt",
+        "collection.json",
+        "test.ttf",
+        "testb.ttf",
+    ]
+    assert (tmp_path / "test" / "testb.ttf").read_bytes() == b"bold"
+
+
+@pytest.mark.parametrize(
+    ("archive", "pinned"),
+    [
+        pytest.param(zipped({"test.ttf": b"other"}), zipped({"test.ttf": b"regular"}), id="another archive"),
+        pytest.param(zipped({"test.ttf": b"regular", "../evil": b"x"}), None, id="a member outside the archive"),
+        pytest.param(zipped({"other.ttf": b"regular"}), None, id="the member missing"),
+    ],
+)
+def test_fetch_refuses_an_archive_that_is_not_the_one_of_the_lock(tmp_path, archive, pinned):
+    """The archive's SHA-256 is checked first; one with the pinned SHA-256 is still opened with care."""
+    pinned_sha256 = hashlib.sha256(pinned or archive).hexdigest()
+    lock = read_lock(archive_lock(archive, {"test.ttf": b"regular"}, archive_sha256=pinned_sha256))
+    with pytest.raises(FetchError):
+        fetch(tmp_path, lock, download={RELEASE: archive}.__getitem__)
+    assert not (tmp_path / "test" / "test.ttf").exists()
+
+
+def test_a_lock_entry_of_an_archive_needs_its_sha256():
+    with pytest.raises(ValueError, match="SHA-256"):
+        read_lock(archive_lock(b"", {"test.ttf": b"x"}, archive_sha256="latest"))
 
 
 def lock_of(tmp_path, *, bad=False):
@@ -185,12 +292,10 @@ def test_collection_folders_finds_one_collection_or_several(tmp_path):
 def test_the_command_line_fetches_and_reports(tmp_path, monkeypatch, capsys):
     collections, store = lock_of(tmp_path)
     monkeypatch.setattr("claudia_fonts.starter.read_lock", lambda text=None: tuple(collections))
-    monkeypatch.setattr("claudia_fonts.starter._download", store.__getitem__)
-    assert main(["fetch", str(tmp_path / "fonts")]) == 0
+    assert main(["fetch", str(tmp_path / "fonts")], download=store.__getitem__) == 0
     assert "1 collections" in capsys.readouterr().out
-    monkeypatch.setattr("claudia_fonts.starter._download", lambda url: b"other")
     (tmp_path / "fonts" / "testsans" / "OFL.txt").unlink()
-    assert main(["fetch", str(tmp_path / "fonts")]) == 1
+    assert main(["fetch", str(tmp_path / "fonts")], download=lambda url: b"other") == 1
     assert "SHA-256" in capsys.readouterr().err
 
 

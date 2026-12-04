@@ -21,6 +21,7 @@ members = [
     "claudia-fonts",
     "claudia-monorepo",
     "claudia-odf-io",
+    "claudia-office-io",
     "claudia-opc-io",
     "claudia-render",
     "claudia-search",
@@ -372,6 +373,7 @@ dependencies = [
     { name = "claudia-composes" },
     { name = "claudia-core" },
     { name = "claudia-odf-io" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "python-docx" },
 ]
@@ -381,6 +383,7 @@ requires-dist = [
     { name = "claudia-composes", editable = "packages/claudia-composes" },
     { name = "claudia-core", editable = "packages/claudia-core" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "python-docx", specifier = ">=1.1" },
 ]
@@ -406,6 +409,7 @@ dependencies = [
     { name = "claudia-computes" },
     { name = "claudia-core" },
     { name = "claudia-odf-io" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "openpyxl" },
 ]
@@ -415,6 +419,7 @@ requires-dist = [
     { name = "claudia-computes", editable = "packages/claudia-computes" },
     { name = "claudia-core", editable = "packages/claudia-core" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "openpyxl", specifier = ">=3.1" },
 ]
@@ -444,6 +449,7 @@ dependencies = [
     { name = "claudia-core" },
     { name = "claudia-creates" },
     { name = "claudia-odf-io" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "python-pptx" },
 ]
@@ -453,6 +459,7 @@ requires-dist = [
     { name = "claudia-core", editable = "packages/claudia-core" },
     { name = "claudia-creates", editable = "packages/claudia-creates" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "python-pptx", specifier = ">=1.0" },
 ]
@@ -510,6 +517,7 @@ dependencies = [
     { name = "claudia-file-writer" },
     { name = "claudia-fonts" },
     { name = "claudia-odf-io" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "claudia-render" },
     { name = "claudia-search" },
@@ -549,6 +557,7 @@ requires-dist = [
     { name = "claudia-file-writer", editable = "packages/claudia-file-writer" },
     { name = "claudia-fonts", editable = "packages/claudia-fonts" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "claudia-render", editable = "packages/claudia-render" },
     { name = "claudia-search", editable = "packages/claudia-search" },
@@ -579,6 +588,7 @@ name = "claudia-odf-io"
 source = { editable = "packages/claudia-odf-io" }
 dependencies = [
     { name = "claudia-core" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "lxml" },
 ]
@@ -586,8 +596,23 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "claudia-core", editable = "packages/claudia-core" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "lxml", specifier = ">=5" },
+]
+
+[[package]]
+name = "claudia-office-io"
+source = { editable = "packages/claudia-office-io" }
+dependencies = [
+    { name = "claudia-core" },
+    { name = "claudia-opc-io" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "claudia-core", editable = "packages/claudia-core" },
+    { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
 ]
 
 [[package]]
@@ -639,6 +664,8 @@ dependencies = [
     { name = "claudia-document-file" },
     { name = "claudia-file-writer" },
     { name = "claudia-fonts" },
+    { name = "claudia-odf-io" },
+    { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
     { name = "claudia-render" },
     { name = "claudia-search" },
@@ -668,6 +695,8 @@ requires-dist = [
     { name = "claudia-document-file", editable = "packages/claudia-document-file" },
     { name = "claudia-file-writer", editable = "packages/claudia-file-writer" },
     { name = "claudia-fonts", editable = "packages/claudia-fonts" },
+    { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
+    { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
     { name = "claudia-render", editable = "packages/claudia-render" },
     { name = "claudia-search", editable = "packages/claudia-search" },

@@ -20,7 +20,7 @@ from claudia_server.composes import composes_methods
 from claudia_server.computes import computes_methods
 from claudia_server.containers import RenderDesk
 from claudia_server.creates import creates_methods
-from claudia_server.protocol import Context, Limits, RequestError
+from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
@@ -71,7 +71,7 @@ def desk(service):
 
 def call(doc, methods, name, params=None, account=ANN, desk=None):
     ctx = Context(doc, account, Limits(), users=lambda: ["ann"], lock_seconds=30.0, renderings=desk)
-    return methods.dispatch(ctx, name, params)
+    return answered(methods.dispatch(ctx, name, params))
 
 
 @pytest.fixture
@@ -190,14 +190,14 @@ def test_a_container_is_not_moved_out_of_the_text(text, desk):
         call(text, composes_methods, "move_object", {"id": object_id, "paragraph": "nope", "offset": 0})
 
 
-def test_in_the_text_the_assistant_as_deployed_does_not_place_containers(text, desk):
+def test_in_the_text_the_ai_as_deployed_does_not_place_containers(text, desk):
     with pytest.raises(RequestError) as refused:
         call(
             text,
             composes_methods,
             "add_container",
             {"paragraph": "b1", "offset": 0, "w": 9, "h": 9, "type": "boxer", "source": "x"},
-            account=Account.assistant(MODEL_METHODS["composes"]),
+            account=Account.for_ai(MODEL_METHODS["composes"]),
             desk=desk,
         )
     assert refused.value.code == "forbidden"

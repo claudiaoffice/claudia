@@ -14,6 +14,7 @@ debt check), the same way the Linux shell carries its own.
 from __future__ import annotations
 
 import gettext
+from collections.abc import Sequence
 from functools import cache
 from importlib import resources
 from typing import Any
@@ -38,6 +39,10 @@ class Message(str):
         message.params = params
         return message
 
+    def __getnewargs__(self) -> tuple[str, dict[str, Any]]:  # type: ignore[override]
+        """What it is made again of in another process (an export's reasons travel with its job, E3.17)."""
+        return self.template, self.params
+
 
 def msg(template: str, **params: Any) -> Message:
     """A message of the server: ``template`` is the English source text (and the key of its translations), with
@@ -48,9 +53,12 @@ def msg(template: str, **params: Any) -> Message:
 
 def message_of(error: BaseException) -> str:
     """What ``error`` says, as a message that :func:`localized` can say in another language: the template of a
-    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510), anything else as its English text."""
+    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510), the message an error of the server's own was raised
+    with, anything else as its English text."""
     if isinstance(error, Refusal):
         return Message(error.template, error.params)
+    if error.args and isinstance(error.args[0], Message):
+        return error.args[0]  # a ValueError of the server's own, raised with a msg(...) (CODE-92)
     return str(error)
 
 
@@ -75,16 +83,12 @@ def _catalog(language: str) -> gettext.NullTranslations:
     return gettext.translation(DOMAIN, localedir=localedir, languages=[language], fallback=True)
 
 
-def _lookup(template: str, locale: str) -> str:
-    """The translation of ``template`` for ``locale``: ``template`` itself where there is none."""
-    language = _language_of(locale)
-    return template if language is None else _catalog(language).gettext(template)
-
-
 def translate(text: str, locale: str) -> str:
     """``text`` in ``locale`` by the catalog, where it has a translation, else as it is. For a text that is data of a
-    package (a function's description) and so has no :class:`Message` of its own (E13.8)."""
-    return _lookup(text, locale)
+    package (a function's description) and so has no :class:`Message` of its own (E13.8), and for the template of a
+    :class:`Message` (:func:`localized`)."""
+    language = _language_of(locale)
+    return text if language is None else _catalog(language).gettext(text)
 
 
 def localized(text: str, locale: str) -> str:
@@ -93,7 +97,7 @@ def localized(text: str, locale: str) -> str:
     translation whose placeholders do not fit the parameters is never an error: the English text is said instead."""
     if not isinstance(text, Message):
         return text
-    translated = _lookup(text.template, locale)
+    translated = translate(text.template, locale)
     if not text.params:
         return translated
     params = {
@@ -103,3 +107,9 @@ def localized(text: str, locale: str) -> str:
         return translated.format(**params)
     except (KeyError, IndexError, ValueError):
         return text.template.format(**params)
+
+
+def listed_in_english(names: Sequence[str]) -> str:
+    """ "Lato", "Lato and Lora", "Lato, Lora and Roboto": a list in a line that stays English whatever the page's
+    language, as a history line does (D1060)."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"

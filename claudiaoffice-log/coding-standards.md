@@ -39,6 +39,12 @@ A rule that nothing enforces will erode, so every `Planned` item is a debt item,
 **Rule.** Tests are part of the definition of done and are written with the code, not after it.
 
 - **Specs first for user-visible behaviour.** Before coding, the behaviour is written as Gherkin scenarios in `claudiaoffice-log/specs`, in user language and without selectors, tagged `@core` or `@extended`, and reviewed by the owner. Tests are written against the approved scenarios.
+- Tests check behavior, not implementation details. They assert truths that stay true under safe refactoring. For every feature, there is at least one test that covers the key risk that the feature might not behave as intended. We mark this test as "must not break", naming its story (D1652, with the story of D1663):
+  - **Python:** the pytest marker `@pytest.mark.must_not_break("E7.11")`, registered in the project's `pyproject.toml`; `pytest -m must_not_break` runs them all.
+  - **Gherkin:** the tag `@must-not-break:E7.11` on the scenario.
+  - **TypeScript (vitest):** `[must not break: E7.11]` in the test's title; `vitest -t "must not break"` runs them.
+  - The test's docstring or comment names the risk it covers, in a sentence ("The key risk of …: …").
+  - **Exception:** the owner may close a story without such a test on purpose. The story's body (its file in `_tasks/`, which is its description in Taiga) then has the line `**Must not break:** none — <reason>` (em dash, en dash or a plain hyphen; the reason is required). A story is exempt or has a marked test, never both.
 - **Every bug fix starts with a failing scenario or test.** The patch notes give a one-line reason it escaped: spec gap, missing test, or test passed but wrong. The reason feeds the invariants list.
 - **Shared invariants suite.** Every object type passes the same generic scenarios: rendered exactly once, can be clicked into and typed in, survives reload, visible to a second user, undo/redo and a history entry, export/import round trip, reachable by keyboard alone, no console errors.
 - **Test pyramid.** Many fast unit tests, fewer integration tests, and a few journey tests that run against the real server and web client (Playwright, Firefox first, GTK client checked as well). Journey tests fail on console errors and assert DOM counts; screenshot baselines are kept to a few. Gherkin is used only for user-visible behaviour, not for internals.
@@ -46,8 +52,8 @@ A rule that nothing enforces will erode, so every `Planned` item is a debt item,
 - **Deterministic tests.** No real network, no wall clock, no unseeded randomness, no sleeps as synchronisation. A flaky test is a size-2 bug: fixed or deleted within one week, never ignored.
 - Before a patch is delivered, the author runs the "use it before delivery" journey against the real running server and web client, looks at the result, and states in the patch notes what was verified and what could not be run.
 
-**Enforced by.** pytest, pytest-bdd, Playwright, the coverage check script with its ratchet, review of the scenarios.
-**Status.** Unit and BDD tests, coverage floors with ratchet: Enforced. Journey suite, invariants suite and console-error failure: Partial. Flaky-test policy: Planned.
+**Enforced by.** pytest, pytest-bdd, Playwright, the coverage check script with its ratchet, review of the scenarios, `tests/test_no_sleeps_as_waits.py` (a test waits for the thing, not the clock: D1660), `tests/test_must_not_break.py` (every story that is done has a marked test of its key risk, or is exempt with a reason: D1663).
+**Status.** Unit and BDD tests, coverage floors with ratchet: Enforced. Journey suite, invariants suite and console-error failure: Partial. Flaky-test policy: Partial (no sleeps as waits in Python tests is checked; the one-week rule is kept by hand). "Must not break" marks: Partial (the form and `tests/test_must_not_break.py`; the 46 stories done before the rule wait for the owner to name their test).
 
 ## 3. Modules, boundaries and layering
 

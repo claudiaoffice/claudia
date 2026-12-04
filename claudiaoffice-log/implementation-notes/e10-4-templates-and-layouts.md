@@ -57,9 +57,9 @@ writes and followers): 4.3 ms in the second case.
 ## Fixed after the review (owner's wish, 2026-11-23)
 
 * PERF-12 as above.
-* CODE-83: `SetSlideLayout` carries `frames` in its inverse, so that undoing the binding of a free object gives its
+* CODE-161 (CODE-83 on this branch until main was merged on 2026-12-04, where CODE-83 is another bug): `SetSlideLayout` carries `frames` in its inverse, so that undoing the binding of a free object gives its
   place back; undoing a change from an inert binding is no longer refused.
-* CODE-84: a layout's id is a part for redaction.
+* CODE-162 (CODE-84 on this branch until the same merge): a layout's id is a part for redaction.
 
 ## Known gaps
 
@@ -245,3 +245,38 @@ Assumption: the other dialogs drawn inside the slide (Image properties) are cove
 driven one by one. Could not be run: Safari and a real Mac keyboard (the report said "on a Mac"); the key events are the
 same in Chromium, which is what was driven.
 
+
+
+# Merge of `main` into the branch, 2026-12-04
+
+`main` was 814 commits ahead (E10.31 to E10.35, E6.33, E3.13, the menu definition of E5.23, the bug eater's batches 5
+to 8). What the merge had to change in this branch's work, and why:
+
+* **Object stacks are front first (D1740).** The branch was written when `objects_on` listed a holder's objects back to
+  front and `AddObject` put a new one on top. `main` lists them front first and puts a new object in front, so copying
+  a layout object by object in `objects_on` order reversed its stack: the deviation of E10.5 (`deviate_layout`) and
+  Change template (`copied_onto`) now copy in `painting_order` (back to front), and two tests say the copy lies as the
+  layout does. `objects_drawn_on` and `layout_objects_of` give their objects back to front through `painting_order`;
+  `SlideModel.is_place_only` names what is never drawn (a placeholder, an empty box in one), and the pptx and odp writers
+  of `main` draw the layout's objects beneath the slide's with it.
+* **Groups (D1746).** A member of a group has a `GroupAnchor`, which has no `purpose` or `bound_to_placeholder`:
+  `binding_of` and `purpose_of` read them for any object (`""` for a member), and `placed_at` leaves a member's anchor
+  alone. `template_state` takes a slide's group away with its members (`delete_tree`); a test with a group on a slide.
+  Groups on a layout cannot be made yet (no layout editor, E10.27); copying one would need `AddObject`'s members.
+* **State schema.** `main` took 19 for objects stored front first; layouts are 20 and the template note 21.
+* **The core object commands moved to `claudia_core.object_commands`**; `placed_at` is called there by Move, Resize and
+  Rotate as before. `layout_holders` and `all_holders` are on `main`'s `ObjectModel`, and `objects_to_data` stores the
+  layers of all holders.
+* **Menus come from the definition (D1643, D1644).** Format ▸ Template ▸ is `claudia_menus.manifest.TEMPLATE`, rows
+  104 to 106 of the workbook (with "Fits when": editors for the two changes, anyone for Save as Template…), and three
+  handlers in `SlideWorkspace.vue`; `template-menu.ts` and the Linux client's own manifest are gone.
+* **Rules `main` added since:** a polite live region is on the page before its words (UX-90): two in
+  `AdminTemplates.vue` and one in `ChangeTemplateDialog.vue`; no colour literal in a component: Remove takes the shared
+  `.btn.danger` of the server settings; the fake server's protocol description lists the template methods.
+* **Renumbered:** the story "Save as Template to the server" was E10.31 here and is **E10.36** (E10.31 is turned
+  objects on `main`); CODE-83 and CODE-84 of this branch are **CODE-161** and **CODE-162**.
+* The CODE-86 test restored a state with a `diagrams` entry, which `main` no longer reads; it now uses a state whose
+  notes are no mapping, which raises what no reader expects.
+* The keys typed in a dialog on the slide (UX-78, `keysAreTheirs`) replace `main`'s `closest('[role=dialog]')`, which
+  does not see a native `<dialog>`: by reading the code, Backspace in Name & describe… on `main` still reaches the slide
+  (not run on `main`).

@@ -18,6 +18,16 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Refusal`. `layout_plans.free_id` is public.
 
 ### Changed
+- **Breaking** — `SlideObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
+  path (SEC-27): `to_data()` is what everyone is sent.
+
+## [0.21.0] - 2026-11-25
+
+### Changed
+- `SlideModel.setup_commands(language, *, translate=None)` takes the core's new `translate` (UX-87); a
+  new presentation needs no word of it.
+- The typing of an object's words (`insert_text`, `remove_text`, `text_regions`, `text_moved`) is the core's
+  `ObjectModel`'s now (CODE-83); `SlideModel` answers the same.
 - **Breaking** — the slide is claudia-core's (E6.31, D1470): `SLIDE_WIDTH`, `SLIDE_HEIGHT` and `SlideAnchor` come from
   `claudia_core.slides` (still re-exported here); `SlideModel.slide_names` and `SlideModel.slide_descriptions` are
   replaced by `SlideModel.slides` (`claudia_core.Slides`, the records), and the order of the presentation, which
@@ -38,8 +48,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   layout that nobody follows any more away in the same step). A bound object keeps the place, size, turn and look of its
   placeholder; `settle` repairs it. State schema 19: `layouts` and `slide_layouts` are new (absent: every slide on the
   basic layout).
-- `SetSlideLayout` carries `frames` (what undoing it gives back, CODE-83); settling the bound copies looks only at what a
-  command touched (PERF-12); a layout's id is a part for redacting an import (CODE-84).
+- `SetSlideLayout` carries `frames` (what undoing it gives back, CODE-161); settling the bound copies looks only at what a
+  command touched (PERF-12); a layout's id is a part for redacting an import (CODE-162).
 - The refusals a person can meet are `Refusal`s (CODE-78, D1510); `SlideModel.name_taken` adds slides.
   `PrintSetupError` is a refusal.
 - `SlideModel.room_for_new_object`: what is left of the slide to the right of a new object's anchor (D1332).

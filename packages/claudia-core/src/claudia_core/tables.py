@@ -3,11 +3,11 @@
 A table in a text is an object (``kind == "table"``) whose body names a :class:`TableDef` by id, as a container
 names its definition (D390). The definition is plain data and is the same wherever it is read. This module is all the
 kernel knows about tables; it knows no text, no page and no sheet, and it never reads a number out of a sheet: what
-computes and composes share is :class:`TableSource`, the small protocol a linked table, a chart and the AI read, and
+computes and composes share is :class:`TableSource`, the small protocol a linked table, a chart and the ai read, and
 the commands (``claudia_core.table_commands``).
 
 * **Ids, never positions.** Rows and columns have ids that are never given twice, not even after a row is deleted (the
-  definition keeps a counter), so undo brings back the same ids and the AI can say "the Harvest column".
+  definition keeps a counter), so undo brings back the same ids and the ai can say "the Harvest column".
 * **A box is one paragraph** (D1203). It is stored only when it has words or a style of its own, and its paragraph id is
   ``<table>/<row>/<column>`` (:func:`entry_id`), so typing in it is the ordinary text command. A paragraph with the
   style ``""`` follows the table's look (D1206); a style that is named is the person's own choice for that box.
@@ -293,7 +293,7 @@ class TableSource(Protocol):
 
     Reading is by position, in the order the person sees: row 0 is the first row, and the first
     :meth:`header_rows` rows are the header. It is what a linked table pulls (D1209), what a chart is drawn from and
-    what the AI is shown, so none of them needs to know which app the table is from."""
+    what the ai is shown, so none of them needs to know which app the table is from."""
 
     @property
     def source_id(self) -> str:

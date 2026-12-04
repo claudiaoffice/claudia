@@ -21,11 +21,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import logging
 import re
 import time
-from collections.abc import Callable, Sequence
+from collections import deque
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
@@ -48,20 +50,28 @@ from claudia_document_file import Part
 from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
-from .audience import may_read, shape_for
+from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
+from .document_fonts import DocumentFonts
 from .heavy_dispatch import HeavyDispatcher
-from .i18n import localized, message_of, msg
+from .i18n import message_of, msg
+from .journal_queue import JournalQueue, NotSaved, journal_threads
+from .memory_cap import DEFAULT_IMPORT_MEMORY
+from .office_export import Exports
 from .protocol import (
     DEFAULT_LOCALE,
+    NOT_SAVED_CLOSE,
     PROTOCOL_VERSION,
     Context,
+    Later,
     Limits,
     MethodTable,
     RequestError,
     core_methods,
+    leaving_of,
     normalize_locale,
     parse_request,
+    refusal_of,
 )
 from .restore import Resolution, RestoreCoordinator
 from .what_if import drop_person
@@ -70,13 +80,19 @@ from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, WorkerPool
 if TYPE_CHECKING:
     from claudia_core import ContainerDefinition
 
-    from .assistant import Assistant
+    from .admin_fonts import ServerFonts
+    from .ai import Ai
     from .containers import RenderDesk
+    from .font_getting import FontGetter
 
 log = logging.getLogger("claudia_server")
 
+#: The ephemeral event every window of every open document is sent when the server's fonts or the getting of fonts
+#: change (``FontService.changed``): what Fonts… and the notice on opening say may have changed.
+SERVER_FONTS_CHANGED = "server_fonts_changed"
+
 # Colours that show who is where; a new connection gets the first one nobody else in the document uses. Rose and
-# apricot are colours of the suite; teal (the table's own selection) and Iris (the assistant) are kept out.
+# apricot are colours of the suite; teal (the table's own selection) and Iris (the ai) are kept out.
 PALETTE = ("#d6477a", "#f2a057", "#3d7dd8", "#8d6e63", "#7cb342", "#b0408f", "#607d8b", "#c9a400")
 
 _DOC_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -168,6 +184,7 @@ class MemoryProvider:
         self._stored: dict[str, tuple[CommandLog, MemoryStore]] = {}
         self._created: dict[str, str] = {}
         self._originals: dict[str, bytes] = {}
+        self._fonts: dict[str, dict[str, bytes]] = {}
 
     @property
     def app(self) -> str:
@@ -187,7 +204,7 @@ class MemoryProvider:
         """Make an empty document."""
         log_, store = CommandLog(), MemoryStore()
         self._stored[doc_id] = (log_, store)
-        self._created[doc_id] = utc_now()
+        self._created[doc_id] = self._options.get("clock", utc_now)()
         return Document(self._model_cls.empty(), log=log_, store=store, **self._options)
 
     def open(self, doc_id: str) -> Document:
@@ -206,6 +223,20 @@ class MemoryProvider:
         """The file the document was imported from, if it is kept."""
         return self._originals.get(doc_id)
 
+    def keep_fonts(self, doc_id: str, files: Iterable[bytes]) -> tuple[str, ...]:
+        """Keep font files in the document (D1044) and return their hashes."""
+        kept = self._fonts.setdefault(doc_id, {})
+        hashes = []
+        for data in files:
+            digest = hashlib.sha256(data).hexdigest()
+            kept.setdefault(digest, data)
+            hashes.append(digest)
+        return tuple(hashes)
+
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts the document keeps, by hash."""
+        return dict(self._fonts.get(doc_id, {}))
+
     def documents(self) -> list[StoredInfo]:
         """Every stored document, the most recently changed first."""
         found = []
@@ -216,28 +247,75 @@ class MemoryProvider:
         return sorted(found, key=lambda info: (info.modified, info.id), reverse=True)
 
 
+_EPHEMERAL_EVENTS = frozenset({"joined", "left"})
+_EPHEMERAL_KINDS = frozenset({"presence", "typing"})
+
+
+def is_ephemeral(message: dict) -> bool:
+    """Does this frame carry nothing of an edit (D2010)? Then it passes the gate: who is here, where they are, who is
+    typing. Every answer waits, a ``ping`` too, because it tells the revision."""
+    event = message.get("event")
+    if event == "ephemeral":
+        return message["data"].get("kind") in _EPHEMERAL_KINDS
+    return event in _EPHEMERAL_EVENTS
+
+
+@dataclass(frozen=True)
+class _HeldFrame:
+    """A frame the gate holds: the journal position it waits for, its text (already shaped for the person), and the
+    id of the request it answers (``None`` for an event; a request sent without an id gets no refusal either)."""
+
+    stamp: int
+    text: str
+    answers: int | str | None = None
+
+
+_NOT_SAVED = msg("your edit was not saved: the server could not write it to its disk")
+
+
+def _as_text(frame: dict) -> str:
+    """A frame as it goes on the wire; ``ValueError`` for a value JSON cannot carry (NaN, infinity)."""
+    return json.dumps(frame, allow_nan=False, separators=(",", ":"))
+
+
+def journal_of(document: Document) -> JournalQueue | None:
+    """The queue a document's store writes its journal through, if it has one (a store in memory has none)."""
+    queue = getattr(document.store, "queue", None)
+    return queue if isinstance(queue, JournalQueue) else None
+
+
 class Connection:
     """One window of one person on one document."""
 
     def __init__(
-        self, hosted: HostedDocument, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE
+        self,
+        hosted: HostedDocument,
+        account: Account,
+        send: Callable[[str], None],
+        *,
+        locale: str = DEFAULT_LOCALE,
+        hang_up: Callable[[int], None] = lambda _code: None,
     ):
         self.hosted = hosted
         self.account = account
         self._send = send
+        self._hang_up = hang_up  # close the transport with a code (the WebSocket endpoint's; nothing in a test)
         self.id = hosted.new_connection_id()
-        self.color = AI_COLOR if account.system else hosted.pick_color()
+        self.color = AI_COLOR if account.is_ai else hosted.pick_color()
         self.closed = False
         self.broken = False  # sending failed (client gone or too slow): the transport should drop it
         self.removed = False  # the person was taken out of the document: nothing more is answered (D1263)
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
+        self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
+        self._late: set[asyncio.Task] = set()  # the answers still to come (E3.17, D1823), held so they are not lost
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
         """Send one frame. A dead or slow client never breaks the edit that is being broadcast.
 
         A pushed event is shaped for this person's role first (D1261): a viewer gets the content, the names and presence
-        and nothing from the history or the chat."""
+        and nothing from the history or the chat. Then the gate (D2010, D2012): a frame that may carry an edit's content
+        waits, in order, until every edit queued before it is on disk; an ephemeral one goes at once."""
         if "event" in message:
             if self.removed:
                 return  # nothing of the document reaches a person who was taken out of it
@@ -246,7 +324,39 @@ class Connection:
                 return
             message = {**message, "data": shaped}
         try:
-            self._send(json.dumps(message, allow_nan=False, separators=(",", ":")))
+            text = _as_text(message)
+        except Exception:
+            self.broken = True
+            return
+        if is_ephemeral(message):
+            self._send_now(text)
+            return
+        answers = None if "event" in message else message.get("id")
+        self._held.append(_HeldFrame(self.hosted.journal_position(), text, answers))
+        self.release(self.hosted.durable_mark)
+
+    def release(self, mark: int) -> None:
+        """Send the held frames whose edits are all durable now (``mark``), in the order they were made."""
+        while self._held and self._held[0].stamp <= mark:
+            self._send_now(self._held.popleft().text)
+
+    def not_saved(self) -> None:
+        """The journal could not be written (D2013): every held answer becomes "your edit was not saved", held events
+        are dropped (what they tell did not happen), and the window is closed with the code the apps connect again
+        on."""
+        for held in self._held:
+            if held.answers is not None:
+                self._send_now(_as_text(self._refusal(held.answers, RequestError("not_saved", _NOT_SAVED))))
+        self._held.clear()
+        self._hang_up(NOT_SAVED_CLOSE)
+
+    def _refusal(self, request_id: int | str | None, error: RequestError) -> dict:
+        """The answer that refuses a request, in this window's language."""
+        return {"id": request_id, "ok": False, "error": error.to_dict(self.locale)}
+
+    def _send_now(self, text: str) -> None:
+        try:
+            self._send(text)
         except Exception:
             self.broken = True
 
@@ -289,7 +399,7 @@ class Connection:
             "proposal": None if not history or (p := self.hosted.restore.open_proposal) is None else p.to_data(),
             "returned": (
                 None
-                if self.account.system or not history
+                if self.account.is_ai or not history
                 else self.hosted.restore.notice_for(self.account.user, doc.branch)
             ),
         }
@@ -329,6 +439,8 @@ class Connection:
             request_id, name, params = parse_request(raw, hosted.limits)
             if self.removed:
                 raise RequestError("forbidden", msg("you are no longer a person of this document"))
+            if hosted.methods.writes(name) and hosted.journal_full():
+                raise RequestError("busy", msg("the disk is busy, try again in a moment"))  # before anything (D2014)
             context = Context(
                 hosted.document,
                 self.account,
@@ -351,21 +463,65 @@ class Connection:
                 hosted.consent,
                 hosted.answering,
                 hosted.offers_claude,
+                hosted.document_fonts,
+                hosted.server_fonts,
+                hosted.workers,
+                hosted.exports,
+                font_getter=hosted.font_getter,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
+            if isinstance(result, Later):
+                self._answer_later(request_id, result, context)
+                return
             frame = {"id": request_id, "ok": True, "result": result}
-            json.dumps(frame, allow_nan=False)  # make sure it can be sent before claiming success
+            _as_text(frame)  # make sure it can be sent before claiming success
         except RequestError as error:
-            frame = {"id": request_id, "ok": False, "error": error.to_dict(self.locale)}
+            frame = self._refusal(request_id, error)
+        except NotSaved:  # a sync failed and the eviction (D2013) has not run yet: this edit did not happen either
+            frame = self._refusal(request_id, RequestError("not_saved", _NOT_SAVED))
         except Exception:
             log.exception("request failed in %s", hosted.id)
-            internal = localized(msg("internal server error"), self.locale)
-            frame = {"id": request_id, "ok": False, "error": {"code": "internal", "message": internal}}
+            frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
         finally:
             hosted.acting_user = None
         hosted.touch()
         self.deliver(frame)
+
+    def _answer_later(self, request_id: int | str | None, later: Later, context: Context) -> None:
+        """Answer ``later`` when its work is done (E3.17, D1823), meanwhile answering this window's other requests.
+        Without a running event loop (a test that drives the hub by hand) the work is done here and now."""
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            asyncio.run(self._finish_late(request_id, later, context))
+            return
+        task = loop.create_task(self._finish_late(request_id, later, context))
+        self._late.add(task)
+        task.add_done_callback(self._late.discard)
+
+    async def _finish_late(self, request_id: int | str | None, later: Later, context: Context) -> None:
+        result: dict | None = None
+        try:
+            result = await later.work
+            frame = {"id": request_id, "ok": True, "result": result}
+            _as_text(frame)  # make sure it can be sent before claiming success
+        except Exception as exc:  # noqa: BLE001 - refused as a request that raised it would be
+            refused = refusal_of(exc)
+            if isinstance(refused, RequestError):
+                frame = self._refusal(request_id, refused)
+            else:
+                log.error("late answer failed in %s", self.hosted.id, exc_info=exc)
+                frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
+                result = None
+        finally:
+            later.settle()
+        if self.closed or self.removed:
+            return  # the window is gone: nothing reaches it, so nothing left the document
+        self.deliver(frame)
+        if result is not None and frame["ok"] and later.leaves is not None:
+            context.record_leaving(later.leaves, *leaving_of(result, later.method))
+        self.hosted.touch()
 
     def set_locale(self, locale: str) -> None:
         """The person chose another interface language in this window (D323): later answers are in it."""
@@ -382,7 +538,7 @@ class Connection:
             hosted.document.presence.release(self.account.user)
             drop_person(hosted.document, self.account.user)
             hosted.document.publish("presence", self.account.user, {"regions": [], "gone": True})
-            if not self.account.system:
+            if not self.account.is_ai:
                 outcome = hosted.restore.left(self.account.user, hosted.document.branch)
                 if outcome is not None:
                     hosted.broadcast({"event": "restore_resolved", "data": {"outcome": outcome}})
@@ -410,11 +566,20 @@ class HostedDocument:
         workers: WorkerPool | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
         template_library: Callable[[], Any] = lambda: None,
+        kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
+        keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
+        server_fonts: Callable[[], ServerFonts | None] = lambda: None,
+        font_getter: Callable[[], FontGetter | None] = lambda: None,
     ):
         self.id = doc_id
+        self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
+        self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
         self.template_library = template_library  # the templates this server offers (E10.4)
         self.document = document
+        # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
+        self._fonts = DocumentFonts(font_catalogue, kept_fonts, keep_fonts)
+        self._fonts.attach(document)
         self.renderings = renderings
         self.original = original  # the file the document was imported from, if it is kept (D439)
         self.uid = uid  # the document's random id, for the client to keep in a link (D533); never shown to a person
@@ -430,24 +595,30 @@ class HostedDocument:
         self.consent = ConsentBook(directory, doc_id)  # what the owners allowed a remote AI provider (E7.11)
         self._clock = clock
         self.connections: set[Connection] = set()
-        self.assistant: Assistant | None = None  # the AI participant, if the hub gives documents one
+        self.ai: Ai | None = None  # the ai participant, if the hub gives documents one
         self.last_active = clock()
         self._connection_ids = 0
         self._locked: set[str] = set()  # who held a lock at the last look, to tell the others when one lapses
         self.restore = RestoreCoordinator(self._apply_proposal, clock=clock)
-        self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the AI (D262), until it is heard
+        self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the ai (D262), until it is heard
+        self.workers = workers  # the server's pool, for work off the event loop: an export (E3.17)
+        self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
         # Only a workbook has heavy formula calls to dispatch (D37, D1314); any other app's document gets none.
         self.heavy_dispatch = (
             HeavyDispatcher(document, workers)
             if workers is not None and isinstance(document.model, WorkbookModel)
             else None
         )
+        self.journal = journal_of(document)
+        self.durable_mark = self.journal_position()  # what was queued before the document was hosted is on disk
+        if self.journal is not None:
+            self.journal.on_durable(self._durable)
         document.subscribe(self._on_event)
 
-    # -- how a person wants the AI to treat her request (D262) --------------------------------
+    # -- how a person wants the ai to treat her request (D262) --------------------------------
     def note_ai_mode(self, user: str, mode: str | None) -> None:
-        """Remember the mode a person sent with the message she is about to post, for the moment the AI hears it;
-        ``None`` forgets it again (the ``chat`` method does, right after posting, so a message that was not for the AI
+        """Remember the mode a person sent with the message she is about to post, for the moment the ai hears it;
+        ``None`` forgets it again (the ``chat`` method does, right after posting, so a message that was not for the ai
         leaves nothing behind)."""
         if mode is None:
             self._ai_modes.pop(user, None)
@@ -460,10 +631,31 @@ class HostedDocument:
 
     def role_of(self, user: str) -> str | None:
         """The role of a person connected now (the strongest of her windows); ``None`` when she is not connected."""
-        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.system]
+        roles = [c.account.role for c in self.connections if c.account.user == user and not c.account.is_ai]
         if not roles:
             return None
         return min(roles, key=ROLES.index)  # ROLES run from the strongest to the weakest
+
+    # -- the gate (D2010, D2012) -------------------------------------------------------------
+    def journal_position(self) -> int:
+        """How many journal records were queued so far: the stamp of a frame built now (0 without a journal)."""
+        return 0 if self.journal is None else self.journal.position
+
+    def journal_full(self) -> bool:
+        """Is the document's journal queue over its soft bound (D2014)?"""
+        return self.journal is not None and self.journal.over_bound()
+
+    def _durable(self, mark: int) -> None:
+        """On the loop's thread: the durable mark moved. An older mark arriving after a newer one changes nothing."""
+        self.durable_mark = max(self.durable_mark, mark)
+        for connection in list(self.connections):
+            connection.release(self.durable_mark)
+
+    def not_saved(self) -> None:
+        """The journal could not be written (D2013): tell every window, close them all, make nothing more."""
+        self.stop_rendering()
+        for connection in list(self.connections):
+            connection.not_saved()
 
     # -- people ------------------------------------------------------------------------
     def new_connection_id(self) -> int:
@@ -481,24 +673,32 @@ class HostedDocument:
         return sorted({c.account.user for c in self.connections}, key=str.casefold)
 
     def editors(self) -> list[str]:
-        """The names of the people connected now who may write (owners and editors, not viewers or the assistant):
+        """The names of the people connected now who may write (owners and editors, not viewers or the ai):
         who must be asked before a restore or a switch happens (E3.7)."""
-        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.system}
+        writers = {c.account.user for c in self.connections if c.account.can_write and not c.account.is_ai}
         return sorted(writers, key=str.casefold)
 
     def humans(self) -> list[Connection]:
-        """The connections of people (the assistant is not one)."""
-        return [c for c in self.connections if not c.account.system]
+        """The connections of people (the ai is not one)."""
+        return [c for c in self.connections if not c.account.is_ai]
 
-    def connect(self, account: Account, send: Callable[[str], None], *, locale: str = DEFAULT_LOCALE) -> Connection:
-        """Add a window. ``HubError('unavailable')`` if the document is full."""
-        if not account.system and len(self.humans()) >= self.max_connections:
+    def connect(
+        self,
+        account: Account,
+        send: Callable[[str], None],
+        *,
+        locale: str = DEFAULT_LOCALE,
+        hang_up: Callable[[int], None] = lambda _code: None,
+    ) -> Connection:
+        """Add a window. ``send`` carries a frame to it, ``hang_up(code)`` closes it. ``HubError('unavailable')`` if the
+        document is full."""
+        if not account.is_ai and len(self.humans()) >= self.max_connections:
             raise HubError(
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
-        connection = Connection(self, account, send, locale=locale)
+        connection = Connection(self, account, send, locale=locale, hang_up=hang_up)
         self.connections.add(connection)
-        if not account.system:
+        if not account.is_ai:
             self.restore.joined(account.user, account.can_write)
         self.broadcast({"event": "joined", "data": connection.person()}, skip=connection)
         self.touch()
@@ -510,16 +710,20 @@ class HostedDocument:
             if connection is not skip:
                 connection.deliver(message)
 
+    def document_fonts(self) -> DocumentFonts:
+        """The server's fonts and those this document keeps (D1042)."""
+        return self._fonts
+
     def answering(self) -> dict | None:
-        """Who answers ``@ai`` here now (``Via.to_data``), for the windows' badge; ``None`` without an assistant."""
-        if self.assistant is None:
+        """Who answers ``@ai`` here now (``Via.to_data``), for the windows' badge; ``None`` without an ai."""
+        if self.ai is None:
             return None
-        via = self.assistant.answering(self.consent.state)
+        via = self.ai.answering(self.consent.state)
         return via.to_data() if via is not None else None
 
     def offers_claude(self) -> bool:
-        """Whether the owner has anything to allow: the server has Claude set up and its assistant routes to it."""
-        return self.assistant is not None and self.assistant.offers_claude()
+        """Whether the owner has anything to allow: the server has Claude set up and its ai routes to it."""
+        return self.ai is not None and self.ai.offers_claude()
 
     def touch(self) -> None:
         """Note that something happened (for unloading idle documents)."""
@@ -531,9 +735,8 @@ class HostedDocument:
         everyone = list(self.connections)
         if isinstance(event, HistoryChanged):  # your undo state is yours
             return [c for c in everyone if c.account.user == event.author]
-        if isinstance(event, ChatPosted) and event.record.to:  # a private message: sender and recipient
-            names = {event.record.author.casefold(), event.record.to.casefold()}
-            return [c for c in everyone if c.account.user.casefold() in names]
+        if isinstance(event, ChatPosted):  # a private message: its sender and its recipient (D2008)
+            return [c for c in everyone if Reader(c.account.user, c.account.role).reads(event.record)]
         if isinstance(event, EphemeralPublished):  # presence is not echoed to the one who sent it
             return [c for c in everyone if c.account.user != event.message.sender]
         return everyone
@@ -547,13 +750,8 @@ class HostedDocument:
         if isinstance(event, EphemeralPublished) and event.message.kind == "role_changed":
             self._apply_people_change("role_changed", event.message.data)  # before it is delivered
         event_type = data.get("type", "state")
-        # An event may offer `to_data_for(viewer)` to mask part of its payload per connection (e.g. an imported
-        # image's source path, hidden from everyone but the person who imported it). Duck-typed, not imported by
-        # name, so this stays app-agnostic: no app's event types are known here.
-        to_data_for = getattr(event, "to_data_for", None)
         for connection in self._audience(event):
-            payload = data if to_data_for is None else to_data_for(connection.account.user)
-            connection.deliver({"event": event_type, "data": payload})
+            connection.deliver({"event": event_type, "data": data})
         if isinstance(event, EphemeralPublished) and event.message.kind == "person_removed":
             self._apply_people_change("person_removed", event.message.data)  # after: she is told, then cut off
 
@@ -652,6 +850,12 @@ class HostedDocument:
         self._outcomes[container_id] = result
         self.broadcast({"event": "render_result", "data": result})
 
+    async def rendered(self) -> None:
+        """Return when every picture asked for so far has been made, or given up (as ``Ai.idle`` does for the
+        questions): what a test waits for instead of guessing how long rendering takes (PROC-66)."""
+        while self._render_jobs:
+            await asyncio.gather(*self._render_jobs.values(), return_exceptions=True)
+
     def stop_rendering(self) -> None:
         """Nothing more is made for this document (it is being unloaded, or the server stops)."""
         for job in self._render_jobs.values():
@@ -660,7 +864,7 @@ class HostedDocument:
 
     def sweep(self) -> None:
         """Tell the others about locks that ran out (the kernel turns them into plain presence on its own), and
-        resolve an open restore/switch suggestion whose deadline has passed (E3.7)."""
+        resolve an open restore/switch proposal whose deadline has passed (E3.7)."""
         now_locked = {hold.owner for hold in self.document.presence.holds() if hold.expires is not None}
         for owner in sorted(self._locked - now_locked):
             hold = self.document.presence.of(owner)
@@ -675,7 +879,7 @@ class HostedDocument:
 
     # -- restoring and switching, with consent (E3.7) -----------------------------------
     def _apply_proposal(self, record: dict) -> None:
-        """Carry out an agreed suggestion (``RestoreCoordinator``'s ``apply``): call the kernel, and if the line
+        """Carry out an agreed proposal (``RestoreCoordinator``'s ``apply``): call the kernel, and if the line
         actually moved, remember what happened to the one left behind, for whoever was away when it did."""
         old = self.document.branch
         if record["kind"] == "restore" and record["revision"] is not None:
@@ -727,7 +931,8 @@ class Hub:
     is otherwise served from (D134); it starts no process until something is first submitted to it. ``max_waiting``
     bounds that pool's own queue (``WorkerPool``, D37): every document this server holds shares the one pool, so past
     that many submissions in flight the pool refuses the next one at once (``PoolBusy``) rather than queuing behind
-    it, the same way ``Assistant.max_waiting`` bounds its own queue of questions."""
+    it, the same way ``Ai.max_waiting`` bounds its own queue of questions. ``import_memory``
+    is how many bytes reading one file may take in a worker (D2017)."""
 
     def __init__(
         self,
@@ -741,7 +946,7 @@ class Hub:
         edit_timeout: float = 300.0,
         max_connections: int = 50,
         sweep_interval: float = 1.0,
-        assistant: Callable[[], Assistant] | None = None,
+        ai_factory: Callable[[], Ai] | None = None,
         directory: UserDirectory | None = None,
         clock: Callable[[], float] = time.monotonic,
         max_workers: int = DEFAULT_WORKERS,
@@ -749,15 +954,22 @@ class Hub:
         max_waiting: int | None = DEFAULT_MAX_WAITING,
         font_catalogue: Callable[[], Any] = lambda: None,
         template_library: Callable[[], Any] = lambda: None,
+        import_memory: int = DEFAULT_IMPORT_MEMORY,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
         self.template_library = template_library  # what templates this server offers (E10.4)
+        # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
+        self.server_fonts: ServerFonts | None = None
+        # Getting open fonts from font sources (D1800): set by ``create_app`` for a server with its settings and fonts.
+        self.font_getter: FontGetter | None = None
         self.provider = provider
         self.renderings = renderings  # what makes containers (D395); ``None``: this server makes none
         self.methods = methods
         self.limits = limits or Limits()
         self.allow_create = allow_create
+        self.import_memory = import_memory
         self.workers = WorkerPool(max_workers=max_workers, max_waiting=max_waiting)
+        self.journal_threads = journal_threads()  # write the journals of every document here (PERF-02, D2011)
         self._known: set[str] = (
             set()
         )  # the ids of the stored documents: found when first asked, and every one opened since
@@ -768,7 +980,7 @@ class Hub:
         self.edit_timeout = edit_timeout
         self.max_connections = max_connections
         self.sweep_interval = sweep_interval
-        self.assistant = assistant
+        self.ai_factory = ai_factory
         self.directory = directory  # where people are kept, so that owners can add more (create_app fills it in)
         self._clock = clock
         self._documents: dict[str, HostedDocument] = {}
@@ -826,6 +1038,18 @@ class Hub:
         read = getattr(self.provider, "original", None)
         return read(doc_id) if read is not None else None
 
+    def kept_fonts(self, doc_id: str) -> dict[str, bytes]:
+        """The fonts a document keeps itself (D1044), by hash; none if its store keeps no fonts."""
+        read = getattr(self.provider, "kept_fonts", None)
+        return read(doc_id) if read is not None else {}
+
+    def keep_fonts(self, doc_id: str, files: list[bytes]) -> None:
+        """Keep font files in a document (D1044), if its store keeps fonts; the checks are the caller's
+        (``DocumentFonts.keep``)."""
+        keep = getattr(self.provider, "keep_fonts", None)
+        if keep is not None:
+            keep(doc_id, files)
+
     def uid_of(self, doc_id: str) -> str | None:
         """The random id of a stored document (D533), if its store gives documents one."""
         read = getattr(self.provider, "uid_of", None)
@@ -876,6 +1100,23 @@ class Hub:
                     "bad_request", msg("{id} cannot be taken in: {reason}", id=doc_id, reason=message_of(exc))
                 ) from exc
             self._known.add(doc_id)
+
+    def tell_open_documents(self, kind: str, data: dict) -> None:
+        """Publish an event of the server itself (no sender) to everybody in every document open now."""
+        for hosted in list(self._documents.values()):
+            hosted.document.publish(kind, None, data)
+
+    def open_documents_asking_for(self, families: Collection[str]) -> int:
+        """How many documents open now (a person has a window on one) have a style that asks for one of ``families``,
+        whatever the letters' case: a count for Server settings ▸ Fonts, which never says which documents (D1805,
+        D1804)."""
+        wanted = {family.casefold() for family in families}
+        return sum(
+            1
+            for hosted in self._documents.values()
+            if hosted.humans()
+            and any(need.family.casefold() in wanted for need in hosted.document.model.requirements().fonts)
+        )
 
     def is_loaded(self, doc_id: str) -> bool:
         """Is the document open in memory now?"""
@@ -953,13 +1194,35 @@ class Hub:
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
                 template_library=self.template_library,
+                kept_fonts=lambda: self.kept_fonts(doc_id),
+                keep_fonts=lambda files: self.keep_fonts(doc_id, files),
+                server_fonts=lambda: self.server_fonts,
+                font_getter=lambda: self.font_getter,
             )
-            if self.assistant is not None:
-                self.assistant().attach(hosted)
+            journal = journal_of(document)
+            if journal is not None:
+                journal.write_with(self.journal_threads)
+                journal.on_failure(lambda: self._lose(doc_id, hosted))
+            if self.ai_factory is not None:
+                self.ai_factory().attach(hosted)
             self._documents[doc_id] = hosted
             self._known.add(doc_id)
             hosted.render_unfinished()
             return hosted
+
+    def _lose(self, doc_id: str, hosted: HostedDocument) -> None:
+        """A sync of the document's journal failed (D2013): the windows are told and closed, and the document is evicted
+        without packing, because in memory it is ahead of its disk. The next open rebuilds it from file and journal."""
+        hosted.not_saved()
+        if self._documents.get(doc_id) is not hosted:
+            return  # it was let go of already (its release met the failure); what is open now is another one
+        del self._documents[doc_id]
+        try:
+            self.provider.release(doc_id)  # its barrier finds the failed queue and packs nothing
+        except NotSaved:
+            log.info("let go of %s without packing: its journal could not be written", doc_id)  # expected (D2013)
+        except Exception:
+            log.exception("cannot let go of %s after its journal failed", doc_id)
 
     # -- housekeeping ------------------------------------------------------------------------
     def _unload_idle(self) -> list[str]:
@@ -971,7 +1234,7 @@ class Hub:
             hosted.sweep()
             if now - hosted.last_active > self.idle_unload and not hosted.humans():
                 hosted.stop_rendering()
-                del self._documents[doc_id]  # nothing is lost: every change reached storage when it happened
+                del self._documents[doc_id]  # nothing is lost: its release writes what is queued first (D2015)
                 gone.append(doc_id)
         return gone
 
@@ -1020,3 +1283,4 @@ class Hub:
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
         await self.workers.stop()
+        await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went

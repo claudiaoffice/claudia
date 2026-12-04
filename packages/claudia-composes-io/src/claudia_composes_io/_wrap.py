@@ -22,10 +22,11 @@ from collections.abc import Mapping
 from lxml import etree
 
 from claudia_composes import DEFAULT_WRAP_GAP, MAX_WRAP_GAP, ParagraphAnchor
+from claudia_core import VisualObject, frame_changed, turned_extent
 from claudia_odf_io import NS
-from claudia_odf_io.transform import transform_of, turned_box
+from claudia_odf_io.transform import own_box, place_on, transform_of, turned_in_place
+from claudia_opc_io import EMU_PER_PIXEL
 
-EMU = 9525  # one CSS pixel
 _NS_WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
 _WRAP_TAGS = ("wrapNone", "wrapSquare", "wrapTight", "wrapThrough", "wrapTopAndBottom")
 _AROUND_TAGS = ("wrapSquare", "wrapTight", "wrapThrough")
@@ -42,10 +43,10 @@ def clamped(pixels: int) -> int:
 
 # ------------------------------------------------------------------------------------------------------------- docx
 def _distances(anchor: ParagraphAnchor) -> dict[str, str]:
-    """The ``distT`` ``distB`` ``distL`` ``distR`` of a ``wp:anchor`` (EMU): how far the words keep away."""
+    """The ``distT`` ``distB`` ``distL`` ``distR`` of a ``wp:anchor`` (EMU_PER_PIXEL): how far the words keep away."""
     around, above_below = anchor.wrap == "around", anchor.wrap == "above-below"
-    side = anchor.gap * EMU if around else 0
-    vertical = anchor.gap * EMU if around or above_below else 0
+    side = anchor.gap * EMU_PER_PIXEL if around else 0
+    vertical = anchor.gap * EMU_PER_PIXEL if around or above_below else 0
     return {"distT": str(vertical), "distB": str(vertical), "distL": str(side), "distR": str(side)}
 
 
@@ -70,9 +71,10 @@ def docx_frame_open(anchor: ParagraphAnchor, number: int) -> str:
 def docx_position(anchor: ParagraphAnchor) -> str:
     """The ``wp:positionH`` and ``wp:positionV`` of a ``wp:anchor``: the object's top left corner sits ``dx`` to the
     right of its character and ``dy`` below its line (D1067)."""
+    across, down = anchor.dx * EMU_PER_PIXEL, anchor.dy * EMU_PER_PIXEL
     return (
-        f'<wp:positionH relativeFrom="character"><wp:posOffset>{anchor.dx * EMU}</wp:posOffset></wp:positionH>'
-        f'<wp:positionV relativeFrom="line"><wp:posOffset>{anchor.dy * EMU}</wp:posOffset></wp:positionV>'
+        f'<wp:positionH relativeFrom="character"><wp:posOffset>{across}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="line"><wp:posOffset>{down}</wp:posOffset></wp:positionV>'
     )
 
 
@@ -83,7 +85,7 @@ def _offset(frame: etree._Element, name: str, relative_from: str) -> int:
     if found is None or found.get("relativeFrom") != relative_from:
         return 0
     offset = found.find(_wp("posOffset"))
-    return round(_int(offset.text if offset is not None else None) / EMU)
+    return round(_int(offset.text if offset is not None else None) / EMU_PER_PIXEL)
 
 
 def docx_offset_of(frame: etree._Element) -> tuple[int, int]:
@@ -114,9 +116,9 @@ def docx_wrap_of(frame: etree._Element) -> tuple[str, int]:
     kind = next((child.tag for child in frame if child.tag in {_wp(each) for each in _WRAP_TAGS}), _wp("wrapNone"))
     local = etree.QName(kind).localname
     if local in _AROUND_TAGS:
-        return "around", clamped(round(_int(frame.get("distL")) / EMU))
+        return "around", clamped(round(_int(frame.get("distL")) / EMU_PER_PIXEL))
     if local == "wrapTopAndBottom":
-        return "above-below", clamped(round(_int(frame.get("distT")) / EMU))
+        return "above-below", clamped(round(_int(frame.get("distT")) / EMU_PER_PIXEL))
     behind = frame.get("behindDoc") in ("1", "true")
     return ("behind" if behind else "over"), DEFAULT_WRAP_GAP
 
@@ -139,6 +141,37 @@ def docx_set_wrap(frame: etree._Element, anchor: ParagraphAnchor) -> None:
     after = frame.find(_wp("effectExtent"))
     after = after if after is not None else frame.find(_wp("extent"))
     frame.insert(len(frame) if after is None else list(frame).index(after) + 1, fresh)
+
+
+def docx_effect_extent(w: int, h: int, rotation: int, line_width: int = 0) -> tuple[int, int, int, int]:
+    """The ``l``, ``t``, ``r`` and ``b`` (EMU) of the ``wp:effectExtent`` of a drawing ``w`` by ``h`` EMU turned by
+    ``rotation`` degrees with a line ``line_width`` EMU wide (D1226, D1725): how far the box that holds the turned frame
+    reaches beyond the frame, and half the line, on each side, as LibreOffice writes it (so Word wraps the words round
+    the box, not round the unturned frame). Whole EMU, from :func:`~claudia_core.turned_extent` (D910), never less
+    than 0. An upright drawing has none, as claudia has always written it."""
+    if rotation % 360 == 0:
+        return 0, 0, 0, 0
+    out_w, out_h = turned_extent(w, h, rotation)
+    side = max(0, -(-(out_w - w + line_width) // 2))
+    top = max(0, -(-(out_h - h + line_width) // 2))
+    return side, top, side, top
+
+
+def docx_effect_extent_element(extent: tuple[int, int, int, int]) -> str:
+    """The ``wp:effectExtent`` of ``extent`` (:func:`docx_effect_extent`), written as XML."""
+    return '<wp:effectExtent l="{}" t="{}" r="{}" b="{}"/>'.format(*extent)
+
+
+def docx_set_effect_extent(frame: etree._Element, extent: tuple[int, int, int, int]) -> None:
+    """Make an existing ``wp:anchor`` or ``wp:inline`` say ``extent`` in its ``wp:effectExtent``, made after its
+    ``wp:extent`` when it has none (the schema orders them)."""
+    found = frame.find(_wp("effectExtent"))
+    if found is None:
+        extent_element = frame.find(_wp("extent"))
+        found = etree.Element(_wp("effectExtent"))
+        frame.insert(len(frame) if extent_element is None else list(frame).index(extent_element) + 1, found)
+    for side, value in zip(("l", "t", "r", "b"), extent, strict=True):
+        found.set(side, str(value))
 
 
 def _int(value: str | None) -> int:
@@ -247,35 +280,29 @@ def odf_place(element: etree._Element, w: int, h: int, rotation: int, *, dx: int
 def odf_offset_of(element: etree._Element, properties: Mapping[str, str]) -> tuple[int, int]:
     """``(dx, dy)`` of a frame or a shape: its top left corner (before it is turned) from its character and its line.
     A place measured from anything else (the paragraph, the page) is not one of ours, and reads as none."""
-    width, height = (_length_px(element.get(f"{{{NS['svg']}}}{name}")) for name in ("width", "height"))
-    transform = element.get(f"{{{NS['draw']}}}transform")
-    if transform:
-        turned = turned_box(transform, width / _PX * _CM, height / _PX * _CM)
-        x, y = (0.0, 0.0) if turned is None else (turned[1] / _CM * _PX, turned[2] / _CM * _PX)
-    else:
-        x, y = (_length_px(element.get(f"{{{NS['svg']}}}{name}")) for name in ("x", "y"))
+    own = own_box(element)
+    x, y = ((own.x or 0.0) / _CM * _PX, (own.y or 0.0) / _CM * _PX) if own.angle is not None else (0.0, 0.0)
     horizontal = (properties.get("style:horizontal-pos"), properties.get("style:horizontal-rel"))
     vertical = (properties.get("style:vertical-pos"), properties.get("style:vertical-rel"))
     from_char, from_line = horizontal == ("from-left", "char"), vertical == ("from-top", "line")
     return (round(x) if from_char else 0), (-round(y) if from_line else 0)
 
 
-def odf_properties(element: etree._Element, graphics: Mapping[str, etree._Element]) -> dict[str, str]:
-    """What the graphic style of ``element`` (and the styles it is based on) says, by ``prefix:name``; what the
-    element's own style says wins over what its parents say."""
-    found: dict[str, str] = {}
-    name: str | None = element.get(f"{{{NS['draw']}}}style-name")
-    seen: set[str] = set()
-    while name and name in graphics and name not in seen:
-        seen.add(name)
-        style = graphics[name]
-        for properties in style.findall("style:graphic-properties", NS):
-            for key, value in properties.attrib.items():
-                uri, local = etree.QName(key).namespace, etree.QName(key).localname
-                short = next((each for each, known in NS.items() if known == uri), "")
-                found.setdefault(f"{short}:{local}", str(value))
-        name = style.get(f"{{{NS['style']}}}parent-style-name")
-    return found
+def odf_reframe(element: etree._Element, before: VisualObject, after: VisualObject, wraps: WrapStyles) -> None:
+    """Give ``element`` (a copy of a frame or a shape of a kept file) what the person changed of its frame and its
+    wrapping from ``before`` to ``after`` (D1720): a move puts it where claudia holds it, measured from its character
+    and line (D1067); a turn or a new size alone keeps the corner it has in the file, so it turns about the centre it
+    has there, whatever its place is measured from, and keeps its style (D1724)."""
+    change = frame_changed(before, after)
+    anchor, body = after.anchor, after.body
+    wrapped = (anchor.wrap, anchor.gap) != (before.anchor.wrap, before.anchor.gap)
+    if wrapped or change.moved:
+        wraps.give(element, anchor, wrap=wrapped, position=change.moved)
+    if change.moved:
+        odf_place(element, body.w, body.h, body.rotation, dx=anchor.dx, dy=anchor.dy)
+    elif change.resized or change.turned:
+        size = (body.w / _PX * _CM, body.h / _PX * _CM) if change.resized else None
+        place_on(element, turned_in_place(element, body.rotation, size))
 
 
 def odf_wrap_style_xml(
@@ -317,6 +344,9 @@ class WrapStyles:
 
 __all__ = [
     "clamped",
+    "docx_effect_extent",
+    "docx_effect_extent_element",
+    "docx_set_effect_extent",
     "docx_frame_open",
     "docx_offset_of",
     "docx_position",
@@ -330,7 +360,7 @@ __all__ = [
     "odf_name",
     "odf_offset_of",
     "odf_place",
-    "odf_properties",
+    "odf_reframe",
     "odf_wrap_of",
     "odf_wrap_style_xml",
 ]

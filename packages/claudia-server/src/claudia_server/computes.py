@@ -1,19 +1,19 @@
 """The methods of the spreadsheet app: what a table view needs to show cells and to take what people type (E3.1).
 
 ``computes_methods`` is ``core_methods`` plus ``sheets``, ``cells``, ``set_cells``, ``add_sheet``, ``structure``,
-``sizes``, ``resize_lines``, ``objects``, ``images``, ``styles``, ``add_image``, ``move_object``,
-``resize_object``, ``rotate_object``, ``remove_object``, ``diagrams``, ``charts``, ``chart_figure``,
-``define_diagram``, ``update_diagram``, ``forget_diagram``, ``add_diagram_object``, ``add_chart``,
-``remove_chart``, for named ranges, tables and queries (E6.5), ``names``, ``define_name``, ``rename_name``,
-``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables (E6.30) ``pivots``, ``define_pivot``,
-``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and replace (E6.20)
-``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.computes_search`), and for printing
-(E6.19) ``print_setup``, ``set_print_page``, ``set_sheet_print``, ``language`` and ``set_language``. Cells
+``sizes``, ``resize_lines``, ``objects``, ``images``, ``styles``, ``add_image``, ``move_object``, ``resize_object``,
+``rotate_object``, ``remove_object``, ``charts``, ``chart_figure``, ``chart_kinds``,
+``preview_figure``, ``define_chart``, ``update_chart``,
+``forget_chart``, ``insert_chart``, ``move_to_slide``, for named ranges, tables and queries (E6.5) ``names``,
+``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables (E6.30)
+``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, and for search and
+replace (E6.20) ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.computes_search`), and
+for printing (E6.19) ``print_setup``, ``set_print_page``, ``set_sheet_print``, ``language`` and ``set_language``. Cells
 travel as ``[row, column, content]`` with zero-based indexes and the content as a client shows it: ``{"t":
-"int"|"float"|"text"|"bool", "v": value}``, and for a formula the value it gave (``t`` may also be ``"error"``,
-with the code in ``v``) plus its text under ``"f"``. What people type goes through ``parse_input``, so a client
-sends the text of the cell (``=B2*2`` for a formula) and the server decides what it means. Every write may carry
-the ``base`` revision of the client's view, as ``apply`` does.
+"int"|"float"|"text"|"bool", "v": value}``, and for a formula the value it gave (``t`` may also be ``"error"``, with the
+code in ``v``) plus its text under ``"f"``. What people type goes through ``parse_input``, so a client sends the text of
+the cell (``=B2*2`` for a formula) and the server decides what it means. Every write may carry the ``base`` revision of
+the client's view, as ``apply`` does.
 
 A *name* (E6.5, D600) is a named range, a table (a name whose first row is a header) or the result of a ``SQL()``
 cell, as ``{name, scope, kind, header, grows, purpose, column_purposes, sheet, region, a1, anchor, columns, rows}``:
@@ -38,14 +38,15 @@ image, rotation, snap — travels the wire identically in all three apps, and on
 anchor nor the size ever changes because of ``structure`` or ``resize_lines`` — only ``move_object`` (dragging it
 to another cell) moves it, and ``resize_object`` resizes it (E6.17).
 
-A chart (E6.6) is a :class:`~claudia_computes.ChartSpec` *definition* — a cell range plus how to read it and its
-titles — shown as a floating ``"diagram"`` object (``add_diagram_object``), a tab (``add_chart``), or both from
-the very same definition, exactly as two image objects may share one image asset. ``define_diagram`` takes a
-definition into the document and hands back the id it was given (the server assigns it, the way ``add_sheet``
-assigns a sheet id, rather than the client making one up); ``chart_figure`` turns a definition plus its sheet's
+A chart (E6.6) is a ``"chart"`` object on a sheet or a slide with a :class:`~claudia_computes.ChartSpec`
+*definition* of its own — a cell range plus how to read it and its titles (E6.31, D1475). ``insert_chart`` makes
+both in one step, on a new slide, on the slide shown or on a sheet; ``move_to_slide`` puts a chart of a sheet on a
+new slide; ``remove_object`` lets a chart's definition go with it, and a slide with its last object
+(:mod:`claudia_computes.chart_steps`). The server assigns the ids, the way ``add_sheet`` assigns a sheet id, rather
+than the client making them up; ``chart_figure`` turns a definition plus its sheet's
 *live* cells into the Plotly figure (``{"data": [...], "layout": {...}}``) both clients draw unchanged — a
 client asks for it again after any ``cells`` push event whose ``sheet``/``positions`` could touch the chart's
-own range; move/resize/rotate/remove already work on a diagram object with no code of their own (E10.16's
+own range; move/resize/rotate/remove already work on a chart object with no code of their own (E10.16's
 generic object commands do not care what kind an object is).
 """
 
@@ -57,20 +58,11 @@ from functools import lru_cache
 
 from claudia_computes_io import (
     Untranslatable,
-    apply_edits_to_ods,
-    apply_edits_to_xlsx,
-    ods_export_losses,
-    ods_unwritten_changes,
-    workbook_to_ods,
-    workbook_to_xlsx,
-    xlsx_export_losses,
-    xlsx_unwritten_changes,
 )
 from claudia_computes_io.extensions import to_excel
 
 from claudia_computes import (
     CELL_SLOTS,
-    AddChart,
     AddSheet,
     CellAnchor,
     DefineName,
@@ -84,7 +76,6 @@ from claudia_computes import (
     PivotError,
     PivotLabels,
     PrintSetupError,
-    RemoveChart,
     RemoveName,
     RenameName,
     Resample,
@@ -98,6 +89,7 @@ from claudia_computes import (
     SheetPrintSetup,
     Structure,
     WorkbookModel,
+    chart_steps,
     create_pivot,
     delete_pivot,
     function_catalog,
@@ -108,6 +100,10 @@ from claudia_computes import (
     update_pivot,
 )
 from claudia_computes.cellstyles import check_area
+from claudia_computes.chart_kinds import CATALOGUE
+from claudia_computes.chart_steps import NewChart
+from claudia_computes.charts import FORMAT as CHART_FORMAT
+from claudia_computes.charts import sample_figure
 from claudia_computes.distributions import DISTRIBUTIONS, check_parameters, quantile
 from claudia_computes.model import (
     MAX_COL_WIDTH,
@@ -122,29 +118,27 @@ from claudia_computes.refs import CellRef, RangeRef
 from claudia_computes.trace import REACHES
 from claudia_computes.values import ErrorValue, FormulaError
 from claudia_core import (
-    AddObject,
     Batch,
     Command,
     DefineAsset,
     DescribeThing,
     ForgetAsset,
-    ObjectBody,
     PageSetup,
     PageSetupError,
     UpdateAsset,
     clean_name,
     name_problem,
 )
-from claudia_core.asset_store import DIAGRAM
+from claudia_core.asset_store import CHART
 from claudia_core.slides import SlideAnchor
 from claudia_creates import ShapeLibrary
 
 from .computes_search import add_search_methods
 from .containers import add_container_methods
-from .font_report import add_font_report_method
+from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg, translate
 from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_with_original, office_export
+from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -207,7 +201,7 @@ add_style_methods(computes_methods, targets=(OBJECTS, _CellTargets()))
 add_name_methods(computes_methods)
 add_replay_methods(computes_methods)
 add_what_if_methods(computes_methods)
-add_font_report_method(computes_methods)
+add_fonts_in_document_methods(computes_methods)
 
 
 def _workbook(ctx: Context) -> WorkbookModel:
@@ -230,16 +224,16 @@ def _index(value, limit: int, what: str):
 
 
 def _fresh_range_id(workbook: WorkbookModel) -> str:
-    """A fresh id for a named range (D552): the id a tag in the chat points at, which a rename of the name leaves
+    """A fresh id for a named range (D552): the id a reference in the chat points at, which a rename of the name leaves
     alone."""
     return fresh_id("r", {thing for _kind, thing, _name in workbook.named_things()})
 
 
-def _diagram_definition(workbook: WorkbookModel, diagram_id: str, what: str) -> None:
-    if diagram_id not in workbook.diagrams:
+def _chart_definition(workbook: WorkbookModel, chart_id: str, what: str) -> None:
+    if chart_id not in workbook.charts:
         raise RequestError(
             "command_error",
-            msg("{what}: this document does not know the diagram {diagram_id!r}", what=what, diagram_id=diagram_id),
+            msg("{what}: this document does not know the chart {chart_id!r}", what=what, chart_id=chart_id),
         )
 
 
@@ -255,8 +249,7 @@ def _sheets(ctx):
 @computes_methods.method("tabs")
 def _tabs(ctx):
     """The tabs below the workbook in their one order (E6.31, D1471), each as `{kind, id, name}`: `kind` is `"sheet"`
-    or `"slide"`. The event `tabs` says they changed (one came, went, or has another name). The chart tabs are still
-    apart (`charts`) until a chart is shown on a slide."""
+    or `"slide"`. The event `tabs` says they changed (one came, went, or has another name)."""
     workbook = _workbook(ctx)
     return [{**tab.to_data(), "name": workbook.thing_name(tab.id)} for tab in workbook.tabs]
 
@@ -269,11 +262,11 @@ def _slide(ctx, *, slide):
     workbook = _workbook(ctx)
     if slide not in workbook.slides:
         raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
-    objects = [obj.to_data_for(ctx.user) for obj in workbook.objects_on(slide)]
+    objects = [obj.to_data() for obj in workbook.objects_on(slide)]
     return {"revision": current_revision(ctx), "slide": slide, "objects": objects}
 
 
-@computes_methods.method("export_office", "format:str", leaves="export")
+@computes_methods.method("export_office", "format:str", leaves="export", late=True)
 def _export_office(ctx, *, format):
     """The document's current content as bytes of an Excel file (`format` `"xlsx"`) or an OpenDocument
     spreadsheet (`"ods"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer
@@ -284,36 +277,9 @@ def _export_office(ctx, *, format):
     (D413)."""
     if format not in ("xlsx", "ods"):
         raise RequestError("bad_request", msg('export_office: format must be "xlsx" or "ods"'))
-    book = _workbook(ctx)
-    info = document_info(ctx.document.log, ctx.document.branch)
-    draw = None if ctx.renderings is None else ctx.renderings.rasteriser  # draws an SVG picture as a PNG (D464)
-    if format == "xlsx":
-        return export_with_original(
-            ctx,
-            format,
-            WorkbookModel,
-            lambda original, baseline, current, found: apply_edits_to_xlsx(original, baseline, current, losses=found),
-            lambda: office_export(
-                format,
-                workbook_to_xlsx(book, info=info, rasterise=draw),
-                xlsx_export_losses(book, rasterised=draw is not None),
-            ),
-            xlsx_unwritten_changes,
-        )
-    return export_with_original(
-        ctx,
-        format,
-        WorkbookModel,
-        lambda original, baseline, current, found: apply_edits_to_ods(
-            original, baseline, current, losses=found, info=info
-        ),
-        lambda: office_export(
-            format,
-            workbook_to_ods(book, info=info, rasterise=draw),
-            ods_export_losses(book, rasterised=draw is not None),
-        ),
-        ods_unwritten_changes,
-    )
+    _workbook(ctx)  # a document of this app (else `command_error`, as every method of it says)
+    info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
+    return export_later(ctx, format, info)
 
 
 MAX_RESAMPLE = 1_000  # draws one ``resample`` may skip
@@ -358,7 +324,7 @@ def _set_random_seed(ctx, *, seed, base):
 def _print_setup(ctx):
     """How the workbook is printed (E6.19, D1004): `{revision, page, sheets}`. `page` is as composes' `page`
     (paper, width, height, orientation, margins, page_numbers; lengths in mpt) and the same for all sheets; `sheets`
-    holds, for every sheet and chart tab by id, its own setup — `{orientation, scale, order, repeat_rows,
+    holds, for every sheet by id, its own setup — `{orientation, scale, order, repeat_rows,
     repeat_cols, gridlines, headings, purposes, footer_name, objects, skip_empty}` — with the defaults filled in
     for one nobody has set up. `scale` is `{kind: "fit-width" | "fit-page"}` or `{kind: "percent", percent}`
     (10 to 400); `repeat_rows` and `repeat_cols` are `[first, last]` (from 0) or `null`. The print area is a named
@@ -367,7 +333,7 @@ def _print_setup(ctx):
     return {
         "revision": current_revision(ctx),
         "page": book.print_page.to_data(),
-        "sheets": {str(key): book.sheet_print_of(str(key)).to_data() for key in (*book.sheets, *book.charts)},
+        "sheets": {str(key): book.sheet_print_of(str(key)).to_data() for key in book.sheets},
     }
 
 
@@ -385,7 +351,7 @@ def _set_print_page(ctx, *, page, base):
 
 @computes_methods.method("set_sheet_print", "sheet:str setup:dict base:revision?", write=True)
 def _set_sheet_print(ctx, *, sheet, setup, base):
-    """Print a sheet or chart tab another way (`sheet` its id, `setup` as `print_setup` returns it; a part that is
+    """Print a sheet another way (`sheet` its id, `setup` as `print_setup` returns it; a part that is
     left out has its default). One step for everybody, in the history. `command_error` for an unknown sheet or a
     setup that cannot be used."""
     people_only(ctx)
@@ -581,8 +547,9 @@ def _set_cells(ctx, sheet, cells, base):
 
 
 def _fresh_sheet_id(workbook: WorkbookModel) -> str:
-    """The next sheet id (``s2``, ``s3`` ...) that no sheet or slide of the workbook has (they share the tabs)."""
-    taken = {tab.id for tab in workbook.tabs}
+    """The next sheet id (``s2``, ``s3`` ...) that no sheet or slide of the workbook has (they share the tabs) and no
+    removed sheet had (CODE-56)."""
+    taken = {tab.id for tab in workbook.tabs} | workbook.sheet_ids_used
     number = len(taken) + 1
     while f"s{number}" in taken:
         number += 1
@@ -663,113 +630,181 @@ def _objects(ctx, *, sheet):
     """The floating objects of a sheet, the one in front last, as `{revision, sheet, objects}`. An object is
     `{id, sheet, kind, row, col, w, h, image, imported}`, anchored to the cell at (`row`, `col`) with a pixel
     size that never changes on its own: inserting, deleting or resizing rows/columns never moves or resizes it,
-    only `move_object` does. `imported`'s `source_path` is only sent to the person who imported that image
-    (everyone else sees `null` there, not the path)."""
+    only `move_object` does. `imported`'s `source_path` is the picture's full path if it was saved on import (`null`
+    if not), the same for everyone who can open the document."""
     workbook = _workbook(ctx)
     if sheet not in workbook.sheets:
         raise RequestError("command_error", msg("unknown sheet {sheet!r}", sheet=sheet))
-    objects = [obj.to_data_for(ctx.user) for obj in workbook.objects_on(sheet)]
+    objects = [obj.to_data() for obj in workbook.objects_on(sheet)]
     return {"revision": current_revision(ctx), "sheet": sheet, "objects": objects}
-
-
-@computes_methods.method("diagrams")
-def _diagrams(ctx):
-    """The chart definitions this document knows (E6.6), each as `{format, id, kind, range, series_in, title,
-    x_title, y_title, legend, gridlines}` — a chart that reads a named table or result has `source` and
-    `source_scope` (a sheet id, or null for a workbook-wide name) where `range` would be (E6.5) — what a chart
-    tab or a floating diagram object may show. `range` is `{first, last}`, each a cell reference naming its own
-    sheet; a definition is not itself placed anywhere."""
-    return [spec.to_data() for spec in _workbook(ctx).diagrams.values()]
 
 
 @computes_methods.method("charts")
 def _charts(ctx):
-    """The chart tabs, in tab order, each as `{id, name, spec_id}`. `spec_id` names one of `diagrams`; two tabs
-    (or a tab and a floating diagram object) may share the very same definition."""
-    return [chart.to_data() for chart in _workbook(ctx).charts.values()]
+    """The chart definitions this document knows (E6.6), each as `{format, id, title, legend, subplots}` (D1861). A
+    subplot, of which there is one, is `{source, kind, channels, options, axis_titles}`: `source` is `{range}`, or
+    `{name, scope}` for one that follows a named table or result (`scope` a sheet id, or null for a workbook-wide
+    name, E6.5), with `series_in` and `header_row`; `range` is `{first, last}`, each a cell reference naming its own
+    sheet; `channels` is empty (they are inferred); `options` and `axis_titles` are those of the kind (`chart_kinds`).
+    A definition is not itself placed anywhere."""
+    return [spec.to_data() for spec in _workbook(ctx).charts.values()]
 
 
-@computes_methods.method("chart_figure", "diagram:str")
-def _chart_figure(ctx, *, diagram):
-    """A diagram's Plotly figure, read live off the sheet its range names, as `{revision, figure}` — the same
+@computes_methods.method("chart_figure", "chart:str")
+def _chart_figure(ctx, *, chart):
+    """A chart's Plotly figure, read live off the sheet its range names, as `{revision, figure}` — the same
     `figure` for every client, computed once here rather than twice (`e0-3-web-surface-notes.md`). Ask again
-    after any `cells` push event whose `sheet`/`positions` might overlap the diagram's own range; this server
+    after any `cells` push event whose `sheet`/`positions` might overlap the chart's own range; this server
     does not push a fresh figure on its own, since working out which charts are even open to a given client is
     the client's business, not this document's."""
     workbook = _workbook(ctx)
-    _diagram_definition(workbook, diagram, "chart_figure")
-    return {"revision": current_revision(ctx), "figure": workbook.chart_figure(diagram)}
+    _chart_definition(workbook, chart, "chart_figure")
+    return {"revision": current_revision(ctx), "figure": workbook.chart_figure(chart)}
 
 
-@computes_methods.method("define_diagram", "definition:dict base:revision?", write=True)
-def _define_diagram(ctx, *, definition, base):
-    """Take a new chart definition into the document: `definition` is `{kind, range, series_in, title, x_title,
-    y_title, legend, gridlines}` (E6.6); give `source` (and `source_scope`) instead of `range` to draw a named
-    table or `SQL()` result that the chart then follows as it grows or moves (E6.5) — the id and format are this
-    server's to assign, not the client's, so neither is sent. Returns the new definition's id and the revision;
-    show it with `add_diagram_object`, `add_chart`, or both."""
+@lru_cache(maxsize=8)
+def _chart_kinds_in(locale: str) -> list[dict]:
+    return [
+        {**kind.described(lambda text: translate(text, locale)), "sample": sample_figure(kind.id)}
+        for kind in CATALOGUE.values()
+    ]
+
+
+@computes_methods.method("chart_kinds")
+def _chart_kinds(ctx):
+    """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
+    options, axes, sample}`: `channels` as `{id, name, required, many}`, `options` as `{id, name, default}`, `axes` as
+    `{id, name}`, and `sample` the figure of the kind's sample data. The words are in the language of the connection."""
+    return _chart_kinds_in(ctx.locale)
+
+
+@computes_methods.method("preview_figure", "draft:dict")
+def _preview_figure(ctx, *, draft):
+    """The figure of a chart that is not in the document (D1863), as `{revision, figure}`: `draft` is a `definition` as
+    `insert_chart` takes it, and the figure the one the chart has once it is inserted. Nothing in the document is
+    changed. For those who may insert a chart; `command_error` with the reason for a draft that would be refused."""
+    if not ctx.account.can_write:
+        raise RequestError("forbidden", msg("{name} needs the editor role", name="preview_figure"))
+    if "id" in draft or "format" in draft:
+        raise RequestError("bad_request", msg("preview_figure: id and format are assigned by the server"))
+    try:
+        figure = _workbook(ctx).draft_figure(draft)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+    return {"revision": current_revision(ctx), "figure": figure}
+
+
+@computes_methods.method("define_chart", "definition:dict base:revision?", write=True)
+def _define_chart(ctx, *, definition, base):
+    """Take a new chart definition into the document: `definition` is `{subplots, title, legend}` as `charts` lists it
+    (E6.6) — the id and format are this server's to assign, not the client's, so neither is sent. Returns
+    the new definition's id and the revision.
+    A chart is made with its definition in one step by `insert_chart`; this is for a definition shown nowhere yet."""
     if "id" in definition or "format" in definition:
-        raise RequestError("bad_request", msg("define_diagram: id and format are assigned by the server"))
+        raise RequestError("bad_request", msg("define_chart: id and format are assigned by the server"))
     workbook = _workbook(ctx)
-    diagram_id = fresh_id("g", workbook.diagrams)
-    command = DefineAsset(DIAGRAM.name, {**definition, "id": diagram_id, "format": 1})
-    return done(ctx, command, base, diagram=diagram_id)
+    chart_id = fresh_id("g", workbook.charts)
+    command = DefineAsset(CHART.name, {**definition, "id": chart_id, "format": CHART_FORMAT})
+    return done(ctx, command, base, chart=chart_id)
 
 
-@computes_methods.method("update_diagram", "id:str definition:dict base:revision?", write=True)
-def _update_diagram(ctx, *, id, definition, base):
-    """Redefine a chart in place (E6.6): what a tab or floating object already showing `id` updates to, with
-    nothing to re-place. Same shape as `define_diagram`'s `definition`; the id and format are unchanged."""
-    _diagram_definition(_workbook(ctx), id, "update_diagram")
-    command = UpdateAsset(DIAGRAM.name, id, {**definition, "id": id, "format": 1})
+@computes_methods.method("update_chart", "id:str definition:dict base:revision?", write=True)
+def _update_chart(ctx, *, id, definition, base):
+    """Redefine a chart in place (E6.6): what a chart already showing `id` updates to, with nothing to re-place. Same
+    shape as `define_chart`'s `definition`; the id and format are unchanged."""
+    _chart_definition(_workbook(ctx), id, "update_chart")
+    command = UpdateAsset(CHART.name, id, {**definition, "id": id, "format": CHART_FORMAT})
     return done(ctx, command, base)
 
 
-@computes_methods.method("forget_diagram", "id:str base:revision?", write=True)
-def _forget_diagram(ctx, *, id, base):
-    """Let a chart definition go. Refused while a tab or a floating object still shows it — remove or repoint
-    those first (`remove_chart`, `remove_object`, or `update_diagram`/`add_chart` onto another definition)."""
-    return done(ctx, ForgetAsset(DIAGRAM.name, id), base)
+@computes_methods.method("forget_chart", "id:str base:revision?", write=True)
+def _forget_chart(ctx, *, id, base):
+    """Let a chart definition go. Refused while a chart still shows it; `remove_object` on a chart lets its definition
+    go with it."""
+    return done(ctx, ForgetAsset(CHART.name, id), base)
 
 
-@computes_methods.method(
-    "add_diagram_object", "sheet:str row:int col:int w:int h:int diagram:str base:revision?", write=True
-)
-def _add_diagram_object(ctx, *, sheet, row, col, w, h, diagram, base):
-    """Put a chart on a sheet as a floating object, showing the definition `diagram` already names
-    (`define_diagram`). Returns the new object's id and the revision; `move_object`/`resize_object`/
-    `rotate_object`/`remove_object` then work on it exactly as they do on any other object."""
-    workbook = _workbook(ctx)
-    if sheet not in workbook.sheets:
-        raise RequestError("command_error", msg("unknown sheet {sheet!r}", sheet=sheet))
-    _diagram_definition(workbook, diagram, "add_diagram_object")
-    object_id = fresh_id("o", workbook.objects)
-    body = ObjectBody(object_id, "diagram", w, h, "plain-image", ref=diagram, name=default_name(ctx, "diagram"))
-    command = AddObject(body, CellAnchor(SheetId(sheet), row, col).to_data())
-    return done(ctx, command, base, object=object_id)
+#: What a chart may be shown as, and the keys of its place: a tab to put a new slide after, the slide shown, or a cell
+#: of a sheet and the size.
+_PLACE_KEYS = {"slide": {"after"}, "on_slide": {"slide"}, "sheet": {"sheet", "row", "col", "w", "h"}}
 
 
-@computes_methods.method("add_chart", "name:str spec_id:str index:int? base:revision?", write=True)
-def _add_chart(ctx, *, name, spec_id, index, base):
-    """Add a chart tab showing the definition `spec_id` already names (`define_diagram`); `index` is where in
-    the tab order (the end, if omitted). Returns the new tab's id and the revision."""
-    name = name.strip()
-    if not name or len(name) > MAX_SHEET_NAME:
+def _check_place(workbook: WorkbookModel, show_as: str, place: dict) -> None:
+    """``bad_request`` for a ``place`` that does not fit ``show_as``, ``command_error`` for a tab, slide or sheet the
+    workbook does not have."""
+    wanted = _PLACE_KEYS.get(show_as)
+    if wanted is None:
+        raise RequestError("bad_request", msg("insert_chart: show_as is one of {kinds}", kinds=", ".join(_PLACE_KEYS)))
+    if not isinstance(place, dict) or set(place) != wanted:
         raise RequestError(
             "bad_request",
-            msg("add_chart: the name must have 1 to {limit} characters", limit=MAX_SHEET_NAME),
+            msg(
+                "insert_chart: the place of a chart shown as {how} is {keys}",
+                how=show_as,
+                keys=", ".join(sorted(wanted)),
+            ),
         )
+    if show_as == "slide" and place["after"] not in {tab.id for tab in workbook.tabs}:
+        raise RequestError("command_error", msg("there is no sheet or slide {id!r}", id=place["after"]))
+    if show_as == "on_slide" and place["slide"] not in workbook.slides:
+        raise RequestError("command_error", msg("there is no slide {id!r}", id=place["slide"]))
+    if show_as == "sheet":
+        if place["sheet"] not in workbook.sheets:
+            raise RequestError("command_error", msg("unknown sheet {sheet!r}", sheet=place["sheet"]))
+        if not all(isinstance(place[key], int) and place[key] >= 0 for key in ("row", "col", "w", "h")):
+            raise RequestError("bad_request", msg("insert_chart: row, col, w and h are whole numbers from 0"))
+
+
+def _new_slide(ctx: Context, workbook: WorkbookModel) -> tuple[str, str]:
+    """The id and the name of a slide made for a chart: the next free "Slide n" in the language of the one who asks."""
+    return fresh_id("p", {tab.id for tab in workbook.tabs}), default_name(ctx, "slide")
+
+
+@computes_methods.method("insert_chart", "definition:dict show_as:str place:dict name:str? base:revision?", write=True)
+def _insert_chart(ctx, *, definition, show_as, place, name, base):
+    """Make a chart with a definition of its own, in one step of the history (E6.31, D1475). `definition` is as for
+    `define_chart`. `show_as` is `slide` (a new slide right after the tab `place.after`, the chart filling its
+    frame), `on_slide` (on the slide `place.slide`, half the frame in its middle) or `sheet` (floating on
+    `place.sheet` at `row`, `col`, `w` by `h` pixels). A new slide is the next free "Slide n" in the language of the
+    request; the chart is called `name`, or the next free "Chart n". Returns `{object, slide, chart, revision}`
+    (`slide` is `null` for a chart on a sheet). `command_error` for a name another thing has, `bad_request` for a
+    place that does not fit `show_as`."""
+    if "id" in definition or "format" in definition:
+        raise RequestError("bad_request", msg("insert_chart: id and format are assigned by the server"))
     workbook = _workbook(ctx)
-    _diagram_definition(workbook, spec_id, "add_chart")
-    chart_id = fresh_id("t", workbook.charts)
-    return done(ctx, AddChart(chart_id, name, spec_id, index), base, chart=chart_id)
+    _check_place(workbook, show_as, place)
+    chosen = clean_name(name or "") or default_name(ctx, "chart")
+    new_chart = NewChart(fresh_id("g", workbook.charts), fresh_id("o", workbook.objects), chosen, definition)
+    slide: str | None = None
+    if show_as == "slide":
+        slide, slide_name = _new_slide(ctx, workbook)
+        step = chart_steps.as_new_slide(
+            workbook, new_chart, slide_id=slide, slide_name=slide_name, after=place["after"]
+        )
+    elif show_as == "on_slide":
+        slide = place["slide"]
+        step = chart_steps.on_slide(workbook, new_chart, slide)
+    else:
+        anchor = CellAnchor(SheetId(place["sheet"]), place["row"], place["col"])
+        step = chart_steps.on_sheet(workbook, new_chart, anchor, place["w"], place["h"])
+    return done(ctx, step, base, object=new_chart.object_id, slide=slide, chart=new_chart.spec_id)
 
 
-@computes_methods.method("remove_chart", "id:str base:revision?", write=True)
-def _remove_chart(ctx, *, id, base):
-    """Remove a chart tab. The definition it showed is untouched — it may still be shown elsewhere
-    (`forget_diagram` is the separate, explicit step for letting the definition itself go)."""
-    return done(ctx, RemoveChart(id), base)
+@computes_methods.method("move_to_slide", "object:str base:revision?", write=True)
+def _move_to_slide(ctx, *, object, base):  # noqa: A002 - the wire name
+    """ "Move to Slide" (E6.31, D1475): a new slide right after the sheet the chart `object` floats on, the chart moved
+    onto it and filling its frame, in one step. The slide is the next free "Slide n" in the language of the request;
+    the chart keeps its name and its definition. Undo puts the chart back; the slide goes with the undo while it is
+    empty. Returns `{slide, revision}`; `command_error` for anything but a chart on a sheet."""
+    workbook = _workbook(ctx)
+    if object not in workbook.objects:
+        raise RequestError("command_error", msg("there is no object {id!r}", id=object))
+    slide, slide_name = _new_slide(ctx, workbook)
+    try:
+        step = chart_steps.to_new_slide(workbook, object, slide_id=slide, slide_name=slide_name)
+    except ValueError as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+    return done(ctx, step, base, slide=slide)
 
 
 @lru_cache(maxsize=8)
@@ -1246,6 +1281,19 @@ CELLS_AND_SLIDES = Placement(
     },
 )
 add_object_methods(computes_methods, model_of=_workbook, placement=CELLS_AND_SLIDES)
+
+
+# in place of the shared `remove_object` that add_object_methods registered: in a workbook more goes with an object
+@computes_methods.method("remove_object", "id:str base:revision?", write=True)
+def _remove_object(ctx, *, id, base):  # noqa: A002 - the wire name
+    """Take an object away, in one step with what goes with it (E6.31, D1475): a chart's definition, and the slide it
+    was on when nothing else is left there. Undo brings them all back where they were."""
+    workbook = _workbook(ctx)
+    if id not in workbook.objects:
+        raise RequestError("command_error", msg("there is no object {id!r}", id=id))
+    return done(ctx, chart_steps.removal(workbook, [id]), base)
+
+
 add_container_methods(computes_methods, model_of=_workbook, placement=CELLS_AND_SLIDES)
 
 

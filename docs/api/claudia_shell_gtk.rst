@@ -13,10 +13,16 @@ Shell contract
 .. automodule:: claudia_shell_gtk.contract
    :members:
 
-Manifest
---------
+Menus
+-----
 
-.. automodule:: claudia_shell_gtk.manifest
+The menu definition is shared by all clients and lives in ``clients/contract`` (D1643); the Linux client turns it into
+GTK menus.
+
+.. automodule:: claudia_menus.manifest
+   :members:
+
+.. automodule:: claudia_shell_gtk.menu_xml
    :members:
 
 Bridge
@@ -31,8 +37,14 @@ Local server
 .. automodule:: claudia_shell_gtk.server
    :members:
 
-.. automodule:: claudia_shell_gtk.desktop_server
-   :members: DesktopServer, SERVER_PORT, probe_health, read_port, write_port, is_port_free, server_version
+.. automodule:: claudia_shell_gtk.private_server
+   :members: PrivateServer, probe_health, read_instead, write_instead, is_port_free, server_version
+
+.. automodule:: claudia_shell_gtk.private_port
+   :members:
+
+.. automodule:: claudia_shell_gtk.owner_key
+   :members:
 
 .. automodule:: claudia_shell_gtk.launch
    :members:

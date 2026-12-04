@@ -52,14 +52,14 @@ def replaced(doc, query, author="ben", **options):
 
 
 # ---------------------------------------------------------------------------------------------- what is offered
-def test_a_slide_offers_its_boxes_its_labels_its_notes_and_its_descriptions_in_that_order(deck):
+def test_a_slide_offers_the_texts_of_its_objects_front_first_then_its_notes(deck):
     items = [(t.at, t.kind, t.text) for t in slide_texts(deck.model, KINDS)]
     assert items == [
-        (object_at("s1", "t1", "box"), "text", "A red plan"),
         (object_at("s1", "r1", "label"), "label", "red label"),
+        (object_at("s1", "t1", "box"), "text", "A red plan"),
         (notes_at("s1"), "notes", "Say **red** twice."),
-        (object_at("s2", "t2", "box"), "text", "more red"),
         (object_at("s2", "r2", "description"), "description", "a red server"),
+        (object_at("s2", "t2", "box"), "text", "more red"),
     ]
 
 

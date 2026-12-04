@@ -5,7 +5,7 @@ Claudia has three kinds of public interface. Each has its own version and its ow
 | Interface | Where it is defined | Version | Record of changes |
 |---|---|---|---|
 | Python API of a package (`claudia_core`, `claudia_server`, `claudia_fonts`, ...) | `__all__` in the package's `__init__.py` | `__version__` in `_version.py`, semantic versioning | the package's `CHANGELOG.md`, and a snapshot test (`tests/api/<package>.json`) |
-| Network API (E3) | the protocol module of `claudia-server` | `PROTOCOL_VERSION` (now 2), named in `/api/protocol` | the server page of the documentation |
+| Network API (E3) | the protocol module of `claudia-server` | `PROTOCOL_VERSION` (now 3), named in `/api/protocol` | the server page of the documentation |
 | Document format (log, commands) | command `schema` numbers, `Manifest.format` | per command kind; upcasters bring old data up to date | `CHANGELOG.md` and the upcaster tests with fixture logs |
 
 ## Python API
@@ -25,3 +25,8 @@ One exception, decided by the owner on 2026-11-16: when commands moved from an a
 structure every app shares (`composes.SetListItem`, `composes.InsertText` and `composes.DeleteText` became
 `core.SetListItem`, `core.InsertText` and `core.DeleteText`), the old kinds were dropped, not kept as aliases. A command
 log with them no longer replays; snapshots still open.
+
+Before the first stable release the owner also chose renames and removals without an upgrade (coding standards §4):
+the glossary's words in the code (E1.18, D1430, D1433, D1434, D1476) and the chart tabs of computes (E6.31, D1475). A
+document, log or file written with the old names or with chart tabs does not open; the decision and the changelog say
+which.

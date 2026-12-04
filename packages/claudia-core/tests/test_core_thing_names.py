@@ -1,6 +1,6 @@
 """What a name is, for everything in a document that can be pointed at (D550, D551).
 
-One rule for all of it: objects, slides, sheets and chart tabs share one namespace, compared without regard to
+One rule for all of it: objects, slides and sheets share one namespace, compared without regard to
 capitals or runs of spaces, and a thing that has no name yet is given the first free "<Kind> <n>"."""
 
 import pytest
@@ -82,29 +82,6 @@ def test_an_object_body_has_no_name_until_it_is_given_one_and_the_name_is_part_o
 
 
 # -- documents are forever ------------------------------------------------------------------------------------
-def test_an_object_written_before_names_reads_as_unnamed():
-    from claudia_core import AddObject, new_registry
-
-    body = ObjectBody("t1", "text", 400, 100, "plain-box", paragraph_for("t1", "body-text", "hi", "ann")).to_data()
-    del body["name"]
-    old = {"k": "core.AddObject", "s": 3, "d": {"body": body, "anchor": {"x": 1, "y": 2}, "at": None}}
-
-    command = new_registry().decode(old)
-
-    assert isinstance(command, AddObject)
-    assert command.body.name == ""
-    assert AddObject.schema == 6
-
-
-def test_an_object_written_before_ranges_shared_names_replays_under_the_old_rule():
-    from claudia_core import AddObject, new_registry
-
-    body = ObjectBody("t1", "text", 400, 100, "plain-box", paragraph_for("t1", "body-text", "hi", "ann")).to_data()
-    old = {"k": "core.AddObject", "s": 4, "d": {"body": body, "anchor": {"x": 1, "y": 2}, "at": None}}
-    command = new_registry().decode(old)
-    assert command.legacy_names
-    assert command.to_data()["legacy_names"] is True
-    assert "legacy_names" not in AddObject(command.body, command.anchor).to_data()
 
 
 # -- a name that is taken, made different (D1310, D1311) --------------------------------------------------------

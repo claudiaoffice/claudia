@@ -1,6 +1,6 @@
-# E10.31 Save as Template to the server: architecture
+# E10.36 Save as Template to the server: architecture
 
-Proposal of 2026-11-25. Story: `Projects/claudia-office/_tasks/e10.31-save-as-template-to-the-server.md`. Mocks O–S:
+Proposal of 2026-11-25. Story: `Projects/claudia-office/_tasks/e10.36-save-as-template-to-the-server.md`. Mocks O–S:
 `mockups/creates-templates-save-to-server.svg`. Diagram: `mockups/creates-template-library-architecture.svg`.
 
 ## What the code has (read on 2026-11-25)

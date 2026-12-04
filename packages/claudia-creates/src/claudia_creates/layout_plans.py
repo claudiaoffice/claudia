@@ -57,7 +57,8 @@ def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:
     removing = isinstance(change, RemoveObject)
 
     layout_id, name = _next_layout(model, parent)
-    kept = [obj for obj in model.objects_on(parent) if not (removing and obj.id == layout_object)]
+    # back to front: each copy is put in front of those before it, so the copy lies as the layout does (D1740)
+    kept = [obj for obj in model.painting_order(parent) if not (removing and obj.id == layout_object)]
     copies: dict[str, str] = {}
     for obj in kept:
         copies[obj.id] = free_id(model, obj.id, set(copies.values()))

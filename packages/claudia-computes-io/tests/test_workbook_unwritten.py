@@ -10,11 +10,11 @@ from claudia_computes_io import (
     xlsx_export_losses,
     xlsx_unwritten_changes,
 )
+from claudia_office_io import Loss
 
 from claudia_computes import (
     CellAnchor,
     CellRef,
-    Chart,
     ChartSpec,
     ObjectBody,
     RangeRef,
@@ -23,8 +23,8 @@ from claudia_computes import (
     VisualObject,
     WorkbookModel,
 )
+from claudia_computes.testing import a_chart
 from claudia_core import Paragraph
-from claudia_odf_io import Loss
 
 BOTH = pytest.mark.parametrize("unwritten", [ods_unwritten_changes, xlsx_unwritten_changes])
 
@@ -59,22 +59,14 @@ def test_column_widths_and_row_heights_are_written_so_they_are_no_loss(unwritten
 
 def a_chart_spec() -> ChartSpec:
     one = CellRef(0, 0, SheetId("s1"))
-    return ChartSpec(id="spec", kind="bar", range=RangeRef(one, one))
-
-
-@BOTH
-def test_a_chart_tab_is_written_as_a_sheet_so_it_is_no_loss(unwritten):
-    after = a_workbook()
-    after.diagrams.define(a_chart_spec())
-    after.charts["c1"] = Chart("c1", "Chart", "spec")
-    assert unwritten(after, a_workbook()) == ()
+    return a_chart("spec", range=RangeRef(one, one))
 
 
 @BOTH
 def test_a_chart_floating_on_a_sheet_is_written_so_it_is_no_loss(unwritten):
     after = a_workbook()
-    after.diagrams.define(a_chart_spec())
-    body = ObjectBody("o1", "diagram", 200, 100, "plain-image", ref="spec")
+    after.charts.define(a_chart_spec())
+    body = ObjectBody("o1", "chart", 200, 100, "plain-image", ref="spec")
     after.insert_object(VisualObject(body, CellAnchor(SheetId("s1"), 3, 3)))
     assert unwritten(after, a_workbook()) == ()
 
@@ -98,6 +90,9 @@ def test_a_fresh_export_compares_with_an_empty_workbook(unwritten):
 
 def test_the_export_loss_lists_say_what_the_converters_do_not_write():
     model = a_workbook()
-    model.charts["c1"] = Chart("c1", "Chart", "spec")
-    assert Loss("chart", "empty", 1) in ods_export_losses(model)  # (a chart tab with nothing to draw)
+    body = ObjectBody("o1", "chart", 200, 100, "plain-image", ref="spec")
+    model.charts.define(a_chart_spec())
+    model.insert_object(VisualObject(body, CellAnchor(SheetId("s1"), 3, 3)))
+    model.charts.put(a_chart("spec", source="Gone"))
+    assert Loss("chart", "empty", 1) in ods_export_losses(model)  # (a chart with nothing to draw)
     assert Loss("chart", "empty", 1) in xlsx_export_losses(model)

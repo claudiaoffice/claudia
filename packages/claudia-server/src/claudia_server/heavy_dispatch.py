@@ -2,7 +2,7 @@
 .calc``) to a :class:`~claudia_server.workers.WorkerPool`, and applies or discards each result when it comes
 back (PERF review 2026-11-08, D37, D1314).
 
-One :class:`HeavyDispatcher` per document, built the same way :class:`~claudia_server.assistant.Assistant` is:
+One :class:`HeavyDispatcher` per document, built the same way :class:`~claudia_server.ai.Ai` is:
 it subscribes to the document's events and, for every call newly waiting in ``pending_heavy`` that it has not
 already launched, submits the call to the pool and re-enters the document through ``execute`` once the answer
 is in -- or, if the document moved on while the worker ran, discards the stale answer and lets the formula be
@@ -67,7 +67,14 @@ class HeavyDispatcher:
         self.workers = workers
         self.timeout = timeout
         self._inflight: set[Key] = set()
+        self._running: set[asyncio.Task] = set()
         self._unsubscribe = document.subscribe(self._on_event)
+
+    async def idle(self) -> None:
+        """Return when every call sent to the workers so far has been answered and its answer applied or discarded
+        (including the calls those answers woke), as ``Ai.idle`` does for questions (PROC-69)."""
+        while self._running:
+            await asyncio.gather(*self._running, return_exceptions=True)
 
     def close(self) -> None:
         """Stop watching (the document is being let go). In-flight tasks finish on their own; their ``execute``
@@ -97,7 +104,9 @@ class HeavyDispatcher:
         except RuntimeError:
             self._inflight.discard(key)
             return  # no event loop (a test without one): left pending, nobody is waiting on an answer yet
-        loop.create_task(self._run(key, deferred))
+        task = loop.create_task(self._run(key, deferred))
+        self._running.add(task)
+        task.add_done_callback(self._running.discard)
 
     # -- running and landing the answer -----------------------------------------------------
     async def _run(self, key: Key, deferred: Deferred) -> None:

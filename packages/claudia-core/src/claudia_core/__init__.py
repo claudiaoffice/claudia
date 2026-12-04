@@ -31,7 +31,7 @@
     asset_store  AssetStore, AssetKind, AssetsChanged: what objects show and the document keeps once, by id (D1431)
     asset_commands  DefineAsset, UpdateAsset, ForgetAsset: the same three commands for every kind of asset (D1431)
     objects      the shared object layer: ObjectBody, Anchor, VisualObject, ObjectModel and their commands
-                 (E10.16); DiagramDefinition is the same split applied to a diagram's own data (E6.6)
+                 (E10.16); ChartDefinition is the same split applied to a chart's own data (E6.6)
     file_boxes   the text boxes and shapes of an office file as the model holds them (D465)
     file_pictures  the pictures of an office file as image objects: what an app needs to hold one (D464)
     raster       Rasterise and the empty picture that stands in for an SVG nobody can draw (D394)
@@ -59,6 +59,7 @@ from .commands import (
     Command,
     CommandRegistry,
     Import,
+    OriginalLine,
     Redacted,
     Redaction,
     Restore,
@@ -87,17 +88,18 @@ from .errors import (
     N_,
     KernelError,
     MissingUpcaster,
-    ProposalOutdated,
     RedactionError,
     Refusal,
     RegionHeld,
     ReplayError,
+    RetiredSchema,
     RevisionMismatch,
     SchemaTooNew,
     StaleEdit,
     UndoConflict,
     UndoRefused,
     UnknownCommand,
+    WhatIfProposalOutdated,
 )
 from .events import (
     BranchSwitched,
@@ -143,6 +145,20 @@ from .fields import (
 )
 from .file_boxes import SHAPE_LABEL_STYLE, SHAPE_STYLE, TEXT_BOX_STYLE, box_body
 from .file_pictures import FILE_IMPORTER, IMAGE_STYLE, UNKNOWN_TIME, asset_of, keeps_proportions, picture_body
+from .font_pins import (
+    MAX_KEPT_FONT_BYTES,
+    MAX_KEPT_FONTS_BYTES,
+    FontPin,
+    FontPinner,
+    FontPins,
+    FontPinsChanged,
+    KeepFont,
+    KeepServerFonts,
+    PinFonts,
+    PinnedFile,
+    WithFontPins,
+    pins_wanted,
+)
 from .generated import (
     CONTENTS_STYLE,
     ContentsEntry,
@@ -183,38 +199,48 @@ from .manifest import (
 from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
 from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
-from .object_texts import ObjectText, edit_object_text, object_texts
-from .objects import (
-    ASPECT_TOLERANCE,
-    FILLER,
-    MAX_OBJECTS_PER_HOLDER,
-    MAX_SELECTION,
-    MIN_OBJECT_SIZE,
-    OBJECT_KINDS,
+from .object_commands import (
     AddObject,
-    Anchor,
+    ChangeGroup,
     DescribeObject,
     DescribeThing,
-    DiagramDefinition,
+    GroupObjects,
     MoveObject,
-    ObjectBody,
-    ObjectModel,
-    ObjectsChanged,
-    ObjectSet,
     RemoveObject,
     RenameThing,
     ResizeObject,
+    RestackObject,
     RotateObject,
     SetObjectStyle,
     SetParagraph,
     SetParagraphStyle,
     SetSnap,
     SetText,
+    UngroupObject,
+)
+from .object_groups import GROUP, MAX_GROUP_DEPTH, GroupAnchor
+from .object_parts import (
+    ARRANGE_TO,
+    ASPECT_TOLERANCE,
+    MAX_OBJECTS_PER_HOLDER,
+    MAX_SELECTION,
+    MIN_OBJECT_SIZE,
+    OBJECT_KINDS,
+    Anchor,
+    ChartDefinition,
+    MemberPlace,
+    ObjectBody,
+    ObjectsChanged,
+    ObjectSet,
+    Refit,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
     paragraph_for,
 )
+from .object_stacks import ObjectStacks
+from .object_texts import ObjectText, edit_object_text, object_texts
+from .objects import ObjectModel
 from .page import PAPERS, PageSetup, PageSetupError
 from .palette import (
     BUILTIN_ROLES,
@@ -285,6 +311,7 @@ from .styles import (
     ORIGINS,
     ChangeStyle,
     CreateStyle,
+    FontUse,
     HeadingLevel,
     RebaseStyle,
     RemoveStyle,
@@ -298,6 +325,7 @@ from .styles import (
     assign_changes_look,
     held_look,
     plan_delete_style,
+    plan_replace_font,
 )
 from .table_commands import (
     DefineTable,
@@ -316,6 +344,7 @@ from .table_commands import (
     entry_paragraph,
 )
 from .tables import (
+    FILLER,
     MAX_COLUMNS,
     MAX_ROWS,
     MAX_WIDTH,
@@ -335,11 +364,23 @@ from .tables import (
     parse_number,
 )
 from .theme import Theme, theme_commands
-from .turning import SINE_MILLIONTHS, nudge_into, turned_extent
-from .what_if import Proposal, WhatIf
+from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
+from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
 
 __all__ = [
+    "MAX_KEPT_FONTS_BYTES",
+    "MAX_KEPT_FONT_BYTES",
+    "FontPin",
+    "FontPinner",
+    "FontPins",
+    "FontPinsChanged",
+    "KeepFont",
+    "KeepServerFonts",
+    "PinFonts",
+    "PinnedFile",
+    "WithFontPins",
+    "pins_wanted",
     "SLIDE_HEIGHT",
     "SLIDE_WIDTH",
     "Slide",
@@ -466,7 +507,7 @@ __all__ = [
     "DescribeThing",
     "delete_runs",
     "edit_object_text",
-    "DiagramDefinition",
+    "ChartDefinition",
     "Document",
     "Look",
     "DocumentModel",
@@ -516,10 +557,14 @@ __all__ = [
     "MAX_ROLES",
     "MAX_CONTAINER_SOURCE",
     "MAX_SELECTION",
+    "ARRANGE_TO",
+    "MemberPlace",
+    "Refit",
     "MAX_THING_NAME",
     "MemoryStore",
     "MIN_OBJECT_SIZE",
     "MissingUpcaster",
+    "RetiredSchema",
     "MoveObject",
     "N_",
     "new_registry",
@@ -527,6 +572,8 @@ __all__ = [
     "assign_changes_look",
     "held_look",
     "nudge_into",
+    "frame_changed",
+    "FrameChange",
     "object_texts",
     "replace_spans",
     "normalize_language",
@@ -537,6 +584,7 @@ __all__ = [
     "ObjectModel",
     "ObjectsChanged",
     "ObjectSet",
+    "ObjectStacks",
     "OUTLINE_FACET",
     "PAIRINGS",
     "Palette",
@@ -547,6 +595,7 @@ __all__ = [
     "parse_chat",
     "parse_css",
     "plan_delete_style",
+    "plan_replace_font",
     "PRIMITIVES",
     "SHAPE_LABEL_STYLE",
     "SHAPE_STYLE",
@@ -612,6 +661,13 @@ __all__ = [
     "RequirementReport",
     "Requirements",
     "ResizeObject",
+    "RestackObject",
+    "ChangeGroup",
+    "GroupObjects",
+    "UngroupObject",
+    "GroupAnchor",
+    "GROUP",
+    "MAX_GROUP_DEPTH",
     "resolve_css",
     "Restore",
     "ResultsStale",
@@ -632,6 +688,7 @@ __all__ = [
     "SetLanguage",
     "Setup",
     "Import",
+    "OriginalLine",
     "SetText",
     "ShapeDefinition",
     "ShapeError",
@@ -643,12 +700,13 @@ __all__ = [
     "SLOTS",
     "SlotTable",
     "Snapshot",
-    "ProposalOutdated",
+    "WhatIfProposalOutdated",
     "StaleEdit",
-    "Proposal",
+    "WhatIfProposal",
     "WhatIf",
     "UndoUnit",
     "StyleBook",
+    "FontUse",
     "SetHeadingLevel",
     "SetStyleHidden",
     "SetStyleNumbering",

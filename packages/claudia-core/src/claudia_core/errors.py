@@ -52,6 +52,21 @@ class SchemaTooNew(KernelError):
         self.kind, self.found, self.known = kind, found, known
 
 
+class RetiredSchema(KernelError, ValueError):
+    """A command was written in a form this version no longer reads, on purpose: before the first stable release a
+    change may retire older forms instead of bringing them up to date (coding standards §4). A ``ValueError``, so a
+    document whose log holds one is refused with this reason, and its file is left as it is."""
+
+    code: ClassVar[str] = "retired_schema"
+
+    def __init__(self, kind: str, schema: int, reason: str):
+        super().__init__(
+            f"The document was written by an earlier version of claudia, whose files are not read any more: {reason} "
+            f"(command {kind!r} of schema {schema})."
+        )
+        self.kind, self.schema, self.reason = kind, schema, reason
+
+
 class MissingUpcaster(KernelError):
     """A command of an old schema cannot be brought up to date (a bug in the code base)."""
 
@@ -79,7 +94,7 @@ class RegionHeld(KernelError):
         self.holders = holders
 
 
-class ProposalOutdated(KernelError):
+class WhatIfProposalOutdated(KernelError):
     """A proposal cannot be carried out: somebody has worked on the places it touches (or moved them) since it was made.
 
     ``conflicts`` are those places, as regions of the proposal's own commands; empty when the line the proposal was

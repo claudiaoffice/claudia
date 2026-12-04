@@ -1,4 +1,4 @@
-# Every thing has a name and can be described; a tag leaves a way back
+# Every thing has a name and can be described; a reference leaves a way back
 # (D550, D551, D554, D1303–D1305, D1310–D1312, D1317). Answers: names.review.md, 2026-11-19.
 Feature: A person can point at anything by its name, change the name, describe it, and come back to where she was
 
@@ -10,8 +10,8 @@ Feature: A person can point at anything by its name, change the name, describe i
     Then Name & describe… on it shows a name like "Paragraph 3"
     And the name is in my own language
 
-  @core @app:composes @app:computes @app:creates @pending:UX-76 @pending:CODE-77
-  Scenario: A new object, slide, sheet and chart tab have names
+  @core @app:composes @app:computes @app:creates
+  Scenario: A new object, slide, sheet and chart have names
     Given a new document
     When I add a text box, or a slide, or a sheet, or a chart
     Then each has a name like "Text box 1", "Slide 2", "Sheet 2", "Chart 1"
@@ -85,14 +85,14 @@ Feature: A person can point at anything by its name, change the name, describe i
   Scenario: The other person sees the new name at once
     Given ann and ben have the document open
     When ann renames a picture to "Logo"
-    Then ben sees "Logo" in his # list, and a tag ann wrote earlier now reads "Logo"
+    Then ben sees "Logo" in his # list, and a reference ann wrote earlier now reads "Logo"
 
   @core @app:composes
   Scenario: A person gives a paragraph a name of her own
     Given the caret is in a paragraph called "Paragraph 3"
     When I choose Edit ▸ Name & describe…, change the name to "Terms" and save
     Then the paragraph is called "Terms"
-    And an older tag in the chat to that paragraph reads "Terms", and so does the history
+    And an older reference in the chat to that paragraph reads "Terms", and so does the history
 
   @core @app:composes @app:computes @app:creates
   Scenario: Everything can be described, a paragraph and a range too
@@ -169,18 +169,18 @@ Feature: A person can point at anything by its name, change the name, describe i
     Then the list is filtered across the whole document
 
   @core @app:composes @pending:e1.13
-  Scenario: A tag to a paragraph that has been deleted shows the document as it was
-    Given a tag in the chat to a paragraph that a colleague has since deleted
-    When I click the tag
+  Scenario: A reference to a paragraph that has been deleted shows the document as it was
+    Given a reference in the chat to a paragraph that a colleague has since deleted
+    When I click the reference
     Then I see the text as it was when the paragraph last existed, as a replay, with the paragraph marked
     And nothing in the document has changed
 
   # -- the way back ---------------------------------------------------------------------------------------
   @core @app:composes
-  Scenario: A tag to a far-away paragraph takes me there, and I can come back
+  Scenario: A reference to a far-away paragraph takes me there, and I can come back
     Given I am reading page 2 of a long text
     And a colleague's chat message points at a paragraph on page 40
-    When I click the tag
+    When I click the reference
     Then the text shows that paragraph, marked for a moment
     And a "← Back where I was" is offered
     When I use it
@@ -189,19 +189,19 @@ Feature: A person can point at anything by its name, change the name, describe i
   @core @app:computes
   Scenario: The same in a sheet, within one sheet
     Given I am looking at the top of a long sheet
-    And a tag points at a named range far down in it
-    When I click the tag and then "← Back where I was"
+    And a reference points at a named range far down in it
+    When I click the reference and then "← Back where I was"
     Then I see the top of the sheet again
 
   @core @app:creates
   Scenario: The same between slides
     Given I am on slide 2
-    When I click a tag that points at an object on slide 9, and then "← Back where I was"
+    When I click a reference that points at an object on slide 9, and then "← Back where I was"
     Then I am on slide 2 again
 
   @core @app:composes @app:computes @app:creates
   Scenario: The way back stays until I use it or start working
-    Given a tag took the view away
+    Given a reference took the view away
     When I wait a minute
     Then "← Back where I was" is still offered
     When I type, or click into the document
@@ -209,12 +209,12 @@ Feature: A person can point at anything by its name, change the name, describe i
 
   @extended @app:composes @app:computes @app:creates
   Scenario: Jumping again replaces the way back
-    Given a tag took the view from place A to place B, and I have not used the way back
-    When I click a second tag that takes me to place C
+    Given a reference took the view from place A to place B, and I have not used the way back
+    When I click a second reference that takes me to place C
     Then "Back where I was" leads to place B, not to A
 
   @core @app:composes @app:computes @app:creates
   Scenario: The way back is reachable when the History & Chat panel is folded away
-    Given the panel is hidden and a tag has taken the view away
+    Given the panel is hidden and a reference has taken the view away
     When I choose View ▸ Back where I was, or press Ctrl+Shift+B
     Then the view returns to where I was

@@ -28,12 +28,12 @@
       }
     },
     {
-      "id": "docx-tracked-change-suggestion",
+      "id": "docx-tracked-change-proposal",
       "format": "docx",
-      "feature": "tracked-change-suggestion",
-      "source": "docx/tracked-change-suggestion/source.docx",
-      "spec": "docx/tracked-change-suggestion/spec.py",
-      "summary": "An open suggestion added in claudia re-exports as a real Word tracked change (w:ins/w:del); docx_to_text cannot reimport one, so the check reads the exported XML directly.",
+      "feature": "tracked-change-proposal",
+      "source": "docx/tracked-change-proposal/source.docx",
+      "spec": "docx/tracked-change-proposal/spec.py",
+      "summary": "An open proposal added in claudia re-exports as a real Word tracked change (w:ins/w:del); docx_to_text cannot reimport one, so the check reads the exported XML directly.",
       "backlog": "E9.5",
       "tags": [
         "tier1",
@@ -414,12 +414,12 @@
       }
     },
     {
-      "id": "odt-tracked-change-suggestion",
+      "id": "odt-tracked-change-proposal",
       "format": "odt",
-      "feature": "tracked-change-suggestion",
-      "source": "odt/tracked-change-suggestion/source.odt",
-      "spec": "odt/tracked-change-suggestion/spec.py",
-      "summary": "An open suggestion added in claudia is exported as a real OpenDocument tracked change (text:deletion/text:insertion, with the marks in the text and the date LibreOffice needs); the paragraph then reads as the replacement.",
+      "feature": "tracked-change-proposal",
+      "source": "odt/tracked-change-proposal/source.odt",
+      "spec": "odt/tracked-change-proposal/spec.py",
+      "summary": "An open proposal added in claudia is exported as a real OpenDocument tracked change (text:deletion/text:insertion, with the marks in the text and the date LibreOffice needs); the paragraph then reads as the replacement.",
       "backlog": "E9.5",
       "tags": [
         "tier1",
@@ -557,7 +557,7 @@
       "feature": "groups-notes-transitions",
       "source": "odp/groups-notes-transitions/source.odp",
       "spec": "odp/groups-notes-transitions/spec.py",
-      "summary": "A group, a line, speaker notes, a transition and an animation sit on the edited slide; the model leaves them out, the file keeps all of it -- content.xml differs by the one edited paragraph.",
+      "summary": "A group, a line, speaker notes, a transition and an animation sit on the edited slide; the group comes in as a group (D1755), the model leaves the rest out, the file keeps all of it -- content.xml differs by the one edited paragraph.",
       "backlog": "E12.6",
       "tags": [
         "tier2",
@@ -944,7 +944,7 @@
       "feature": "charts",
       "source": "ods/charts/source.ods",
       "spec": "ods/charts/spec.py",
-      "summary": "Two bar charts LibreOffice saved (one over the columns of a table, one over its rows) come in as diagrams with a floating object each; one is moved and resized, one is added, and the chart nobody touched stays byte for byte.",
+      "summary": "Two bar charts LibreOffice saved (one over the columns of a table, one over its rows) come in as charts with a floating object each; one is moved and resized, one is added, and the chart nobody touched stays byte for byte.",
       "backlog": "E6.13",
       "tags": [
         "tier2",
@@ -972,7 +972,7 @@
       "feature": "charts",
       "source": "xlsx/charts/source.xlsx",
       "spec": "xlsx/charts/spec.py",
-      "summary": "Two bar charts LibreOffice saved into an xlsx (one over the columns of a table, one over its rows) come in as diagrams with a floating object each; one is moved and resized, one is added, and the chart nobody touched stays byte for byte.",
+      "summary": "Two bar charts LibreOffice saved into an xlsx (one over the columns of a table, one over its rows) come in as charts with a floating object each; one is moved and resized, one is added, and the chart nobody touched stays byte for byte.",
       "backlog": "E6.13",
       "tags": [
         "tier2",
@@ -1153,6 +1153,62 @@
           "visual": "not_run"
         },
         "duration_s": 0.026,
+        "detail": null
+      }
+    },
+    {
+      "id": "odt-boxes-turned",
+      "format": "odt",
+      "feature": "boxes-turned",
+      "source": "odt/boxes/source.odt",
+      "spec": "odt/boxes-turned/spec.py",
+      "summary": "The text box and the turned rectangle LibreOffice wrote, placed from their paragraph, turned in claudia (30\u00b0, and back to 0\u00b0): each turns about the centre it has in the file and keeps its style (CODE-120).",
+      "backlog": "E10.32",
+      "tags": [
+        "tier1",
+        "boxes",
+        "turning"
+      ],
+      "enabled": true,
+      "last_run": {
+        "at": "2026-11-30T14:14:02Z",
+        "commit": "11a6570",
+        "status": "pass",
+        "stages": {
+          "import": "n/a",
+          "round_trip": "pass",
+          "preserve": "pass",
+          "visual": "not_run"
+        },
+        "duration_s": 0.039,
+        "detail": null
+      }
+    },
+    {
+      "id": "docx-boxes-turned",
+      "format": "docx",
+      "feature": "boxes-turned",
+      "source": "docx/boxes/source.docx",
+      "spec": "docx/boxes-turned/spec.py",
+      "summary": "The text box and the turned rectangle LibreOffice wrote turned in claudia (30\u00b0, 20\u00b0 to 25\u00b0): turned in the file at the same place, with the box Word wraps the words round (CODE-121).",
+      "backlog": "E10.32",
+      "tags": [
+        "tier1",
+        "boxes",
+        "turning"
+      ],
+      "enabled": true,
+      "last_run": {
+        "at": "2026-11-30T14:14:02Z",
+        "commit": "11a6570",
+        "status": "pass",
+        "stages": {
+          "import": "n/a",
+          "round_trip": "pass",
+          "preserve": "pass",
+          "visual": "not_run"
+        },
+        "duration_s": 0.104,
         "detail": null
       }
     },

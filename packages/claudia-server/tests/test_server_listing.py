@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import contextmanager
 
+from list_app import list_methods
 from starlette.testclient import TestClient
 
 from claudia_core.testing import Insert, ListModel
@@ -16,7 +17,7 @@ PASSWORD = "correct horse battery"
 
 
 def serve(provider, **options):
-    return TestClient(create_app(Hub(provider), ScryptDirectory(cost=2**4), **options))
+    return TestClient(create_app(Hub(provider, methods=list_methods), ScryptDirectory(cost=2**4), **options))
 
 
 def test_an_empty_server_lists_nothing():
@@ -35,13 +36,7 @@ def test_documents_are_listed_with_app_time_and_people_online():
                 )
                 assert ws.receive_json()["ok"]
                 if doc_id == "beta":
-                    ws.send_json(
-                        {
-                            "id": 2,
-                            "method": "apply",
-                            "params": {"command": {"k": "list.Insert", "s": 1, "d": {"index": 0, "value": 1}}},
-                        }
-                    )
+                    ws.send_json({"id": 2, "method": "insert", "params": {"index": 0, "value": 1}})
                     while ws.receive_json().get("id") != 2:
                         pass
                     listed = client.get("/api/docs").json()["documents"]
@@ -89,7 +84,7 @@ def test_hub_listing_counts_each_person_once():
 
         hosted.connect(Account("ann", "owner"), lambda text: None)
         hosted.connect(Account("ann", "owner"), lambda text: None)
-        hosted.connect(Account.assistant(), lambda text: None)
+        hosted.connect(Account.for_ai(), lambda text: None)
         return hub.listing()
 
     (info,) = asyncio.run(scenario())
@@ -156,7 +151,7 @@ def test_details_are_plain_in_the_file_so_that_they_need_no_password(tmp_path):
         assert call(sock, "set_details", {"password": SEALED_PASSWORD, "description": "open to all", "tags": ["x"]})[
             "ok"
         ]
-    manifest = read_manifest(provider._file("alpha"))
+    manifest = read_manifest(tmp_path / "docs" / "alpha.claudia")  # the file anybody can see in the folder
     assert manifest.description == "open to all" and manifest.tags == ("x",)
 
 

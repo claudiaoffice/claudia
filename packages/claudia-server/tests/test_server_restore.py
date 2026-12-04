@@ -118,7 +118,7 @@ def test_the_proposer_may_withdraw(coord):
     assert coord.open_proposal is None
 
 
-def test_an_owner_may_withdraw_somebody_elses_suggestion(coord):
+def test_an_owner_may_withdraw_somebody_elses_proposal(coord):
     propose_restore(coord, by="ben", group=["ana"])
     coord.withdraw(user="ana", is_owner=True)
     assert coord.open_proposal is None

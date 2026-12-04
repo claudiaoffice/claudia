@@ -32,6 +32,9 @@ def test_resizing_a_bound_object_makes_its_slide_follow_a_provisional_copy_of_th
     assert (copy.holder, copy.anchor.purpose) == ("l1", "Title")
     assert frame(doc, "h-s1") == (120, 60, 700, 90) == (copy.anchor.x, copy.anchor.y, copy.body.w, copy.body.h)
     assert len(doc.model.objects_on("l1")) == 2, "the logo is copied too: the layout is whole"
+    assert [obj.anchor.purpose for obj in doc.model.objects_on("l1")] == ["", "Title"], (
+        "the copy lies as the layout does, front first: the logo in front of the title (D1740)"
+    )
     # nothing else moved: the layout and the other slide are as they were
     assert doc.model.layout_of("s2") == "two-lists" and frame(doc, "h-s2") == (100, 50, 800, 100)
     assert frame(doc, "title") == (100, 50, 800, 100)
@@ -60,7 +63,7 @@ def test_removing_a_bound_object_leaves_its_placeholder_off_the_layout_of_its_sl
     doc.execute(deviate_layout(doc.model, "s1", RemoveObject("h-s1")), author="ana")
     assert "h-s1" not in doc.model.objects
     assert [obj.anchor.purpose for obj in doc.model.objects_on("l1")] == [""], "only the logo is left"
-    assert [obj.id for obj in doc.model.objects_on("two-lists")] == ["title", "logo"]
+    assert [obj.id for obj in doc.model.objects_on("two-lists")] == ["logo", "title"], "front first (D1740)"
     assert "h-s2" in doc.model.objects
     doc.undo("ana")
     assert "h-s1" in doc.model.objects and doc.model.layout_of("s1") == "two-lists"
@@ -110,7 +113,7 @@ def test_deleting_a_layout_moves_its_slides_to_another_one_and_frees_what_has_no
     assert frame(doc, "h-s1") == (100, 50, 800, 100)
     doc.undo("ana")
     assert doc.model.layout_of("s2") == "two-lists" and doc.model.get("h-s2").anchor.bound_to_placeholder == "title"
-    assert [obj.id for obj in doc.model.objects_on("two-lists")] == ["title", "logo"]
+    assert [obj.id for obj in doc.model.objects_on("two-lists")] == ["logo", "title"], "front first (D1740)"
     assert reopen(doc).model.serialize() == doc.model.serialize()
 
 

@@ -37,9 +37,9 @@ def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN0
         notes, times and pictures left out and the layouts, styles and colours kept, as a template called `name`,
         for `purpose`, in `language` (a tag like `en`, `de`, `en-GB`). Answers `{format: "claudia-template", filename,
         content_type, data (base64), parts}` and is recorded in the document as an export by you. `command_error`
-        names what is wrong with the note. The assistant does not export."""
-        if ctx.account.system:
-            raise RequestError("forbidden", msg("the assistant does not export the document"))
+        names what is wrong with the note. The ai may not export."""
+        if ctx.account.is_ai:
+            raise RequestError("forbidden", msg("the ai does not export the document"))
         try:
             info = TemplateInfo(name, purpose, language)
         except ValueError as exc:

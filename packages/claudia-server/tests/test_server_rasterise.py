@@ -49,3 +49,13 @@ def test_a_program_that_fails_is_reported(tmp_path):
     fake.chmod(0o755)
     with pytest.raises(RasteriseError, match="broken"):
         svg_rasteriser(str(fake))(SVG, 10, 10)
+
+
+def test_what_draws_the_pictures_can_go_to_a_worker_process(tmp_path):  # E3.17: an export is made in the worker pool
+    import pickle
+
+    fake = tmp_path / "rsvg-convert"
+    fake.write_text("#!/bin/sh\nexit 0\n")
+    fake.chmod(0o755)
+    draw = svg_rasteriser(str(fake))
+    assert pickle.loads(pickle.dumps(draw)) == draw

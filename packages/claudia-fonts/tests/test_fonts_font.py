@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from claudia_fonts import Collection, CollectionRecord, FontProblem, read_font
+from claudia_fonts import Collection, CollectionRecord, FontProblem, embedding_rights, read_font
 from claudia_fonts.testing import make_font
 
 RECORD = CollectionRecord(name="Test", licence="OFL-1.1", redistributable=True)
@@ -106,3 +106,24 @@ def test_a_variable_font_lists_its_axes_for_clients(tmp_path):
     font = read(make_font(tmp_path / "v.ttf", axes=(("wght", 100, 400, 900), ("opsz", 14, 14, 32))))
     assert [a.tag for a in font.axes] == ["wght", "opsz"]
     assert font.to_data()["axes"][0] == {"tag": "wght", "min": 100.0, "default": 400.0, "max": 900.0}
+
+
+@pytest.mark.parametrize(
+    ("fs_type", "rights"),
+    [
+        (0x0000, "installable"),
+        (0x0008, "editable"),
+        (0x0004, "preview-and-print"),
+        (0x0002, "restricted"),
+        (0x000C, "editable"),  # the least restrictive counts (Latin Modern)
+        (0x000A, "restricted"),  # except that the restricted bit always forbids, as read_font has it
+    ],
+)
+def test_embedding_rights_say_what_a_document_that_carries_the_font_may_do(tmp_path, fs_type, rights):
+    assert embedding_rights(make_font(tmp_path / "f.ttf", fs_type=fs_type).read_bytes()) == rights
+
+
+def test_embedding_rights_of_what_is_no_font_cannot_be_said():
+    with pytest.raises(FontProblem) as problem:
+        embedding_rights(b"no font")
+    assert problem.value.code == "not-a-font"

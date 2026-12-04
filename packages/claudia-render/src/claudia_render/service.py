@@ -86,7 +86,17 @@ class RenderService:
         renderer = f"{kind} {manifest.version} | " + " | ".join(identities)
         key = hashlib.sha256(
             json.dumps(
-                [SERVICE_VERSION, manifest.api, kind, manifest.version, source, settings, identities], sort_keys=True
+                [
+                    SERVICE_VERSION,
+                    manifest.api,
+                    kind,
+                    manifest.version,
+                    source,
+                    settings,
+                    identities,
+                    plugin.cache_token(),
+                ],
+                sort_keys=True,
             ).encode()
         ).hexdigest()
         kept = self._cache.get(key)
@@ -124,7 +134,7 @@ class RenderService:
                 raise RenderFailed(rule.message, (Diagnostic("error", rule.message, _line_of(source, found.start())),))
 
     async def describe_types(self) -> list[dict]:
-        """What clients and the AI are told about every type, and whether its tools work right now."""
+        """What clients and the ai are told about every type, and whether its tools work right now."""
         described = []
         for plugin in self.plugins.plugins():
             problems = []

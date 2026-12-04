@@ -12,7 +12,7 @@ def test_adjacent_runs_by_the_same_person_are_one_run():
     assert merged == runs((5, "ann", None))
 
 
-def test_the_same_person_through_a_suggestion_is_another_run():
+def test_the_same_person_through_a_proposal_is_another_run():
     merged = insert_runs(runs((3, "ann", None)), 3, runs((2, "ann", "ai")))
     assert merged == runs((3, "ann", None), (2, "ann", "ai"))
 

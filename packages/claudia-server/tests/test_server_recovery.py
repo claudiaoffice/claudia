@@ -124,7 +124,7 @@ def test_a_weak_new_password_is_explained_and_changes_nothing(tmp_path):
 
 def test_the_reserved_name_cannot_be_recovered_into(tmp_path):
     key = make_document(tmp_path).new_recovery_key("plan")
-    with pytest.raises(ValueError, match="AI assistant"):
+    with pytest.raises(ValueError, match="ai"):
         store_in(tmp_path).recover("plan", key, "AI", NEW_PW)
 
 

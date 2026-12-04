@@ -185,7 +185,7 @@ def test_the_styles_are_part_of_the_state_and_survive_a_snapshot():
 def test_an_older_state_without_styles_gets_the_built_in_ones():
     old = {
         "paragraphs": [{"id": "b1", "style": "heading-1", "text": "Hi", "runs": [[2, "ann", None]]}],
-        "suggestions": [],
+        "proposals": [],
     }
     model = TextModel.restore(old)
     assert model.styles.ids() == [s.id for s in BUILTIN_STYLES]

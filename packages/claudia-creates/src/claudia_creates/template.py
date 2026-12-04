@@ -97,7 +97,7 @@ def template_state(model: SlideModel, info: TemplateInfo) -> dict:
     copy = SlideModel.restore(model.serialize())
     for slide in list(copy.order):
         for obj in copy.objects_on(slide):
-            copy.delete_object(obj.id)
+            copy.delete_tree(obj.id)  # a group with what it holds (D1746)
         copy.delete_slide(slide)
     for kind in reversed(ASSET_KINDS):  # a container uses a picture: the containers go first
         store = copy.assets[kind.name]
@@ -269,7 +269,7 @@ class _Plan:
         model, template = self.model, self.template
         objects: list[Command] = []
         needed: set[tuple[str, str]] = set()
-        for obj in template.model.objects_on(source):
+        for obj in template.model.painting_order(source):  # each in front of those before it, as there (D1740)
             new_id = free_id(model, obj.id, self.chosen)
             self.chosen.add(new_id)
             body = obj.body

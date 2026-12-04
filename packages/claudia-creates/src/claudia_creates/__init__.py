@@ -15,7 +15,7 @@ events    SlidesChanged, SlideNotesChanged, SlideTimeChanged, PrintSetupChanged 
 An object is a shared ``ObjectBody`` plus a ``SlideAnchor``: only the anchor is this app's. Placing, stacking,
 moving, resizing, rotating, styling and the image and shape assets are ``claudia_core.objects``, shared with
 composes and computes. This draft has one slide space (1600 by 900 units), three built-in styles and three
-shapes. Templates, layouts and groups come later (E10.4).
+shapes, and groups of them (E10.34). Templates and layouts come later (E10.4).
 """
 
 # The object commands, the object types and the object region are shared by all three apps and live in

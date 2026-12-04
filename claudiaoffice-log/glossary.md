@@ -93,8 +93,8 @@ _avoid_: reset, factory reset, password reset
 ### Finding documents
 
 **Place**
-A location where claudia documents are kept: a server, as a person knows it by name and address. "This computer" is the claudia server running on her own machine; a claudia file in a folder on a disk is not in a place.
-_avoid_: location, library, folder, storage
+A location where claudia documents are kept: a server, as a person knows it by name and address. **Private on this computer** is her own claudia server, running on her machine for her alone; **Shared on this computer** is a claudia server that the computer runs for everyone who has an account on it, a place of its own. A claudia file in a folder on a disk is not in a place.
+_avoid_: location, library, folder, storage; "This computer" (it did not say whose)
 
 **Mine**
 The documents a person has opened before, on any place; kept on her own client, never seen by a server.
@@ -191,10 +191,19 @@ _avoid_: download, save as
 **Exit record**
 The sealed list of everything that left a document in a readable form (an export, a print, a PDF): who, when, what and which parts. It is not part of the history, and nothing removes an entry from it.
 _avoid_: audit log, export log, history
+_German_: Export-Log (the owner's word, 2026-11-24; the English "export log" stays avoided)
 
 **Original**
 The file an imported document was made from, kept sealed inside the document if the person chose to keep it.
 _avoid_: source file, attachment
+
+**Import**
+Making a new document from a file of another program (Word, Excel, PowerPoint, OpenDocument); the person may keep the file as the document's original.
+_avoid_: open (a file), convert, upload
+
+**Loss**
+Something of a document that a file in another format cannot hold, said to the person when she imports or exports, so that nothing goes silently.
+_avoid_: warning, dropped content, lost data
 
 **Scrapbook**
 A person's own place beside a document for notes, sources and images, each linked to one or more places in the document; what is in it are her private notes.
@@ -245,20 +254,48 @@ Anything in a document that has a name, unique in that document, by which a user
 _avoid_: entity, element, item
 
 **Object**
-A text box, shape, image, chart, container or table placed in a page, a slide or a sheet; every object is a thing.
+A text box, shape, image, chart, container, table or object group placed in a page, a slide or a sheet; every object is a thing.
 _avoid_: element, figure, shape (for objects of other kinds)
 
 **Holder**
-The slide, layout, sheet or paragraph that an object is at.
+The slide, layout, sheet, paragraph or object group that an object is at.
 _avoid_: container, parent, owner
 
 **Object layer**
 The invisible layer of a page, a slide, a layout or a sheet that floating objects sit on, the same in all three apps.
 _avoid_: canvas, overlay, drawing layer
 
+**Object stack**
+The objects of an object layer, or of an object group, in the order in which they lie over one another, front first. The text of a page and the cells of a sheet lie beneath it.
+_avoid_: z-order, layers, depth
+
+**Object group**
+Two or more objects put together so that they move, scale, are held and are copied as one. It is itself an object, and so a thing, with a name of its own. Its objects are its members, which keep their own names and their own stack inside it; it can be a member of another group.
+_avoid_: container (an object kind of its own), bundle, set
+
+**Turning angle**
+The angle, in whole degrees, by which an object is turned about its centre; a chart and a table have none, and neither has an object group that holds one.
+_avoid_: rotation, angle (on its own), turn (for the angle)
+
 **Chart**
 A picture drawn from a document's data, specified by its data, kind and titles; an object on a sheet or a slide.
 _avoid_: diagram, graph, plot
+
+**Chart kind**
+One way of drawing data, such as a bar chart, known by its purpose.
+_avoid_: chart type, plot type, trace
+
+**Catalogue of chart kinds**
+All the chart kinds a person can choose from, arranged by purpose.
+_avoid_: chart library, gallery
+
+**Channel**
+A role that a column or row of the source plays in a chart, such as x, y, size or colour; which channels there are depends on the chart kind.
+_avoid_: encoding, dimension, mapping
+
+**Subplot**
+One of the pictures a chart is made of, with a source, a chart kind and channels of its own.
+_avoid_: panel (part of the window), facet (a side of a look), small chart
 
 **Table**
 A named grid of cells whose first row names its columns: a named range in computes, an object in composes and creates.
@@ -292,6 +329,30 @@ _avoid_: colour role, swatch
 A named set of styles together with the palette they refer to, which can exist without a document.
 _avoid_: skin, look
 
+**Stand-in font**
+The font a document is shown in while the font it asks for is not here. The document keeps asking for its own font; the stand-in is temporary and is never written into the document or into an export. A stand-in with the same letter widths keeps the line breaks, but not the look.
+_avoid_: substitute, replacement, fallback
+
+**Missing font**
+A font a document asks for that is not here and for which no stand-in with the same letter widths exists. It is shown in a stand-in anyway, so lines and pages may break differently from how the document was written.
+_avoid_: unavailable font
+
+**As written**
+The state of a font the document asks for when the very font file it was written with is here.
+_avoid_: installed, available
+
+**Kept font**
+A font file stored inside the document, so that it is shown the same on any server. A font that may only stay on one server is never kept.
+_avoid_: embedded font (that is what an office file does when it is written), bundled font
+
+**Font collection**
+A group of font files added to a server together, with one licence record that says who may receive them.
+_avoid_: font set, font package, font library
+
+**Font source**
+A place on the internet where Claudia knows an open font can be got, always in the same version, checked when it arrives. A person *gets* a font from a font source for the server, with one click, when a document asks for it.
+_avoid_: font provider, download site; and for the verb: download, fetch, install
+
 **Template**
 A named combination of layouts and a theme, made for a purpose; a new presentation starts as a copy of it and keeps no link to it.
 _avoid_: master, POTX, design
@@ -315,6 +376,11 @@ _avoid_: temporary layout, draft layout, copy of a layout
 **Number format**
 How the value of a cell reads (a percentage, an amount in euros, a date, a number of decimals), chosen for the cell itself, apart from its style, and never changing the value.
 _avoid_: format (on its own), cell format, number style
+
+**Language**
+What a text is written in, stated by a person for the whole document, a paragraph, a cell, or a few words, apart from
+its style; the most specific statement wins. "No language" means the words are never checked.
+_avoid_: locale (that is the interface's language), dictionary language
 
 **Container**
 An object whose content is supplied and drawn by software outside claudia, such as LaTeX or Mermaid; its drawing is kept in the document, so that anyone can open it without that software.
@@ -367,6 +433,63 @@ _avoid_: link, field, cross-reference, tag
 **Mention**
 The @ in a chat message that addresses it to one user.
 _avoid_: ping, address
+
+### Writing tools
+
+**Glasses**
+A writing tool a person puts on for herself to see her text in one way (for spelling, readability, prose, or
+alternative words) in the text's language; they leave glosses, change nothing in the document, and only she sees what
+they show.
+_avoid_: reader, checker, annotator, lens; "style" for the prose glasses (a Style is a named look)
+
+**Gloss**
+What glasses leave at a word or several words in a row, like a proofreader's mark or note in the margin: it says what is
+worth a second look and why, sometimes with alternatives; she takes an alternative or dismisses the gloss.
+_avoid_: finding, hint, annotation, suggestion; Remark (that is the ai's); run (for the words it covers)
+
+**Alternative**
+A word or words a gloss offers in place of the marked ones; taking one is the person's own edit.
+_avoid_: suggestion, proposal, correction
+
+**Document-specific dictionary**
+Words a document accepts as correct for everyone working on it (names, terms of its subject), each with its
+hyphenation if needed; owners and editors add to it.
+_avoid_: own words, custom dictionary, user dictionary, exception list
+
+### Menus
+
+**Menu entry**
+One line of a menu or a context menu that carries out an action.
+_avoid_: menu item, command, option
+
+**Context menu**
+The menu a right press (or the menu key) opens on one thing, with the actions that concern that thing.
+_avoid_: right-click menu, popup menu, pop-up
+
+**Shortcut**
+The keys that carry out an action without opening a menu.
+_avoid_: key (alone: a key opens a document, see Key slot), hotkey, accelerator, key binding
+
+**Greyed**
+Said of a menu entry that is shown but cannot be used right now.
+_avoid_: disabled, inactive, insensitive
+
+### Window types
+
+**Modal dialog**
+Modal, movable, stays on top within the app window. Design: claudia
+
+**Floating panel**
+Non-modal, movable, stays above its document. Design: claudia.
+
+**Docked panel**
+Non-modal, attached to an edge of the window. Design: claudia
+
+**Native dialog**
+Window made by a desktop client through Neutralino or GTK.
+Design: native OS
+Example: File picking dialogs for import from disk.
+
 
 ### The ai at work
 

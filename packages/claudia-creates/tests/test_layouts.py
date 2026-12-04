@@ -270,7 +270,7 @@ def test_what_a_layout_shows_beneath_its_slides_is_what_is_on_it_that_is_not_a_p
     assert doc.model.layout_objects_of("s1") != doc.model.objects_on("s1"), "they are not the slide's own"
 
 
-# -- binding a free object is undone exactly (CODE-83) -----------------------------------------------------
+# -- binding a free object is undone exactly (CODE-161) -----------------------------------------------------
 def test_undoing_the_binding_of_a_free_object_gives_its_place_back(doc):
     two_lists_with_a_heading(doc)  # slide s1 on "two-lists", heading h1 bound to "title"
     doc.execute(add(text_box("mine", slide="s1", x=10, y=20, w=300, h=40)), author="ana")

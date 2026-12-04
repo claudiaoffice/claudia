@@ -5,10 +5,26 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Changed
+- An object that floats stays where it is when words are typed at the place it hangs from (UX-108, D2018).
+- **Breaking** — the glossary's word is **proposal** (E1.18, D1439): `Suggestion` is `Proposal`, `ProposeSuggestion`,
+  `AcceptSuggestion` and `ResolveSuggestion` are `Propose`, `AcceptProposal` and `ResolveProposal`, the event
+  `SuggestionsChanged` is `ProposalsChanged` (its type `proposals`), `TextModel.suggestions` is `.proposals`, and every
+  name with `suggestion` in it says `proposal`. Stored names change with them (the state key `proposals`, the field
+  `proposed_by`), without an upgrade of older documents (pre-release, D1430).
+- **Breaking** — `TextObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
+  path (SEC-27): `to_data()` is what everyone is sent.
+
+### Fixed
+- Finding a paragraph by its id (`paragraph`, `index_of`, `has_thing` …) no longer reads the whole text: `TextModel` keeps
+  where each paragraph is and checks it on every look (PERF-21).
+
+## [0.19.0] - 2026-11-25
+
 ### Added
 - The refusals a person can meet are `Refusal`s (CODE-78, D1510); `TextModel.name_taken` adds headings, list items
   and paragraphs ("a list item", was "an item").
-- An object can be moved to another paragraph (D1351): `TextModel.objects_change_holder`; a move into another
+- An object can be moved to another paragraph (D1351): `TextModel.may_change_holder`; a move into another
   paragraph takes the character it is dropped on (`TextModel.place_regions`), so a colleague's zone refuses it.
 - `SplitBlock.keep` (D1331): what hangs exactly at the cut stays in the paragraph that is cut, so that a paragraph can
   be made after a table at the end of the text; written only when set, so older logs read the same.
@@ -31,6 +47,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 
 ### Changed
+- `TextModel.setup_commands(language, *, translate=None)` takes the core's new `translate` (UX-87); a
+  new text needs no word of it.
 - **Breaking** — a paragraph is called a paragraph (D1430, E1.18): the alias `Block` is gone (`Paragraph`, from
   claudia-core, is the class); `TextModel.paragraphs`, `paragraph()`, `paragraph_names`, `paragraph_descriptions`,
   `paragraph_kind` and the other `block_*` names say `paragraph`; `ParagraphAnchor` (anchor kind `paragraph`, its

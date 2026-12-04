@@ -6,6 +6,20 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `DOCX` and `ODT`, the text's formats as `claudia_office_io.OfficeFormat`s (`DocxFormat`, `OdtFormat`), and
+  `TextOptions`, what an export of a text is asked for besides the text (E3.17, D1820).
+
+### Changed
+- A turned frame of a kept odt turns about the centre it has in the file (D1724); a kept docx drawing without a
+  transform gets one to be turned, and a turned drawing's `wp:effectExtent` is the box Word wraps round (D1725).
+- **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is
+  `track_proposals`; what a file is written with does not change.
+- The look and the OpenDocument elements of a text box or a shape come from `claudia_odf_io.boxes`, DrawingML's fills
+  and outlines from `claudia_opc_io.drawingml` (D1479); what is written and read does not change.
+- The docx and odt readers take what a drawing says of itself from `claudia_opc_io.drawingml` and the picture frame
+  from `claudia_odf_io.held_frame` (D1478); nothing a file reads as changes.
+
+### Added
 - Names and descriptions in docx and odt (E1.13, D1311, D1318): **`Annotations`** (`names`, `comments`, `author`,
   `when`) is the new `annotations=` argument of `text_to_docx` and `text_to_odt`. A paragraph with a name in
   `names` gets a bookmark around its words (a docx cannot hold a space in a bookmark, so a space is written as `_`);
@@ -58,6 +72,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   has a style for (an `outline-level` of 7 and more) is body text and reported as before. Word's names of the built-in
   styles are kept in one table (`WORD_NAMES`), not two.
 ### Fixed
+- A docx or odt import grows with the length of the file, no faster (PERF-21): naming its paragraphs is no longer
+  quadratic, and a docx looks each paragraph style up once. 16,000 short paragraphs import in about 2 s, not 26 s.
+- `DOCX.read` and `ODT.read` read the file once for the model and its losses (PERF-18, D2021).
 - Everything in a file that anybody may have written is read through `claudia_opc_io.parse_xml` (no entity is expanded, none fetched) and unpacked only after `claudia_opc_io.check_package` has judged its size (SEC-15); the odt reader's styles and content parts, which were read with lxml's defaults, now use it.
 - `docx_to_text` and `odt_to_text` read the fonts of the file (E3.13, bug 1): Body text, Title, the headings and Quote
   take the font their style names in the file -- a docx's own font or theme font (`minorHAnsi`), along `basedOn` and

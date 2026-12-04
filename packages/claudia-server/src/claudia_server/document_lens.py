@@ -1,4 +1,4 @@
-"""The AI's lens on a text (E7.10, D680): paragraphs by id and words by quoting them, and every change reported as a
+"""The ai's lens on a text (E7.10, D680): paragraphs by id and words by quoting them, and every change reported as a
 re-read of the paragraphs it touched.
 
 A model cannot count characters, so it is never asked to: it names a paragraph by its id (``b3``) and the words in it
@@ -6,8 +6,8 @@ by quoting them, through the methods of :mod:`claudia_server.composes_words`. It
 paragraph styles it may give, the headings, the first paragraphs and the one the asker's cursor is in. Everything that
 comes out of the text is somebody's writing, so it is fenced as data (``lens.fence``).
 
-In *act* it changes the text (``replace_words``, ``add_paragraphs``, ``set_style``); in *suggest* it proposes
-(``suggest_words``), which is composes' suggest mode as built (D262). Not here yet: what the asker has selected (the
+In *act* it changes the text (``replace_words``, ``add_paragraphs``, ``set_style``); in *propose* it offers the same
+changes as proposals (``propose_words``), as built for composes (D262). Not here yet: what the asker has selected (the
 client's, a wire change; E7.5), and how the text falls onto pages.
 """
 
@@ -22,8 +22,8 @@ from claudia_composes.events import (
     ItemChanged,
     ParagraphsJoined,
     ParagraphSplit,
+    ProposalsChanged,
     StyleChanged,
-    SuggestionsChanged,
     TextChanged,
 )
 from claudia_core import Document, TableDef, TablesChanged, parse_entry_id
@@ -41,7 +41,7 @@ MAX_TEXT = 300  # characters of one paragraph shown at the start and in a report
 MAX_READ_TEXT = 2000  # characters of one paragraph shown when the model asked to read it
 MAX_REPORTED = 25  # paragraphs of one change report shown
 MAX_PURPOSE = 60  # characters of a style's purpose shown
-MAX_SUGGESTIONS = 30  # open suggestions listed
+MAX_PROPOSALS = 30  # open proposals listed
 MAX_TABLES = 10  # tables named at the start
 MAX_TABLE_ROWS = 40  # rows of one table shown
 MAX_BOX = 60  # characters of one box shown
@@ -63,10 +63,10 @@ ACT_EXAMPLE = (
     ' A request looks like {"method": "replace_words", "params": {"paragraph": "b3", "find": "in order to", '
     '"text": "to"}}.'
 )
-SUGGEST_EXAMPLE = (
-    ' You may only propose changes, which people accept or reject. A request looks like {"method": "suggest_words", '
+PROPOSE_EXAMPLE = (
+    ' You may only propose changes, which people accept or reject. A request looks like {"method": "propose_words", '
     '"params": {"paragraph": "b3", "find": "in order to", "replacement": "to", "reason": "shorter"}}.'
-)  # neither when the asker's mode or role lets the AI change nothing: it would only invite a refused request
+)  # neither when the asker's mode or role lets the ai change nothing: it would only invite a refused request
 
 
 def _flat(text: str, limit: int) -> str:
@@ -118,8 +118,8 @@ def describe_table(data: dict, name: str = "") -> str:
     return "\n".join(lines)
 
 
-def describe_suggestion(item: dict) -> str:
-    """One open suggestion: ``s2 by ai on b3: "in order to" -> "to" (shorter)``, a remark without the arrow."""
+def describe_proposal(item: dict) -> str:
+    """One open proposal: ``s2 by ai on b3: "in order to" -> "to" (shorter)``, a remark without the arrow."""
     original = '"' + _flat(item["original"], 80) + '"'
     if item.get("replacement") is None:
         change = f"remark on {original}"
@@ -134,7 +134,7 @@ def describe_suggestion(item: dict) -> str:
 class DocumentLens:
     """The lens for composes."""
 
-    look_methods: tuple[str, ...] = ("read_paragraphs", "outline", "styles", "suggestions", "tables", *HELP_METHODS)
+    look_methods: tuple[str, ...] = ("read_paragraphs", "outline", "styles", "proposals", "tables", *HELP_METHODS)
 
     # -- where the model starts
     def orient(
@@ -146,7 +146,7 @@ class DocumentLens:
         writes: frozenset[str] | None = None,
     ) -> str:
         """How paragraphs and words are named, the paragraph styles, the headings, the first paragraphs and the
-        asker's own, and how many suggestions are open."""
+        asker's own, and how many proposals are open."""
         model = document.model
         assert isinstance(model, TextModel)
         text = ORIENTATION.format(example=START_IS_PART + self._example(can_write, writes))
@@ -178,7 +178,7 @@ class DocumentLens:
                 )
             else:
                 text += " (shown above)."
-        return text + self._open_suggestions(model)
+        return text + self._open_proposals(model)
 
     def outline(
         self,
@@ -188,7 +188,7 @@ class DocumentLens:
         asker: str | None = None,
         writes: frozenset[str] | None = None,
     ) -> str:
-        """How paragraphs and words are named, how many paragraphs, headings, tables and open suggestions there are,
+        """How paragraphs and words are named, how many paragraphs, headings, tables and open proposals there are,
         and the id (not the words) of the paragraph the asker is in; nothing a person wrote (D1568)."""
         model = document.model
         assert isinstance(model, TextModel)
@@ -200,14 +200,14 @@ class DocumentLens:
         here = self._asker_at(document, model, asker)
         if here is not None:
             text += f"\nThe asker's cursor is in paragraph {paragraphs[here].id}."
-        return f"{text}{self._open_suggestions(model)}\n{look_first('outline, styles, tables or read_paragraphs')}"
+        return f"{text}{self._open_proposals(model)}\n{look_first('outline, styles, tables or read_paragraphs')}"
 
     @staticmethod
-    def _open_suggestions(model: TextModel) -> str:
-        open_now = len(model.visible_suggestions())
+    def _open_proposals(model: TextModel) -> str:
+        open_now = len(model.visible_proposals())
         if not open_now:
             return ""
-        return f"\n{open_now} suggestion{'s are' if open_now != 1 else ' is'} open (ask for the suggestions)."
+        return f"\n{open_now} proposal{'s are' if open_now != 1 else ' is'} open (ask for the proposals)."
 
     @staticmethod
     def _tables(model: TextModel) -> str:
@@ -240,7 +240,7 @@ class DocumentLens:
             return ""
         if writes is None or "replace_words" in writes:
             return ACT_EXAMPLE
-        return SUGGEST_EXAMPLE if "suggest_words" in writes else ""
+        return PROPOSE_EXAMPLE if "propose_words" in writes else ""
 
     @staticmethod
     def _styles(model: TextModel) -> str:
@@ -283,11 +283,11 @@ class DocumentLens:
         if method == "outline":
             lines = [describe_paragraph(view, 120) for view in result["headings"]] or ["There are no headings."]
             return fence("\n".join(lines))
-        if method == "suggestions":
+        if method == "proposals":
             items = list(result)
-            lines = [describe_suggestion(item) for item in items[:MAX_SUGGESTIONS]] or ["No suggestion is open."]
-            if len(items) > MAX_SUGGESTIONS:
-                lines.append(f"... and {len(items) - MAX_SUGGESTIONS} more")
+            lines = [describe_proposal(item) for item in items[:MAX_PROPOSALS]] or ["No proposal is open."]
+            if len(items) > MAX_PROPOSALS:
+                lines.append(f"... and {len(items) - MAX_PROPOSALS} more")
             return fence("\n".join(lines))
         if method == "styles":
             return fence(self._style_list(result))
@@ -313,13 +313,13 @@ class DocumentLens:
 
 
 class TextRecorder:
-    """Listens while one request runs, then re-reads the paragraphs it touched and names the suggestions it made."""
+    """Listens while one request runs, then re-reads the paragraphs it touched and names the proposals it made."""
 
     def __init__(self, document: Document):
         self._document = document
         self._touched: list[str] = []
         self._joined: list[str] = []
-        self._suggestions: dict[str, dict] = {}
+        self._proposals: dict[str, dict] = {}
         self._tables: list[str] = []
         self._stop: Callable[[], None] | None = None
 
@@ -351,12 +351,12 @@ class TextRecorder:
         elif isinstance(event, ParagraphsJoined):
             self._touch(event.into)
             self._joined.append(event.paragraph)
-        elif isinstance(event, SuggestionsChanged):
+        elif isinstance(event, ProposalsChanged):
             for item in event.items:
-                self._suggestions[item["id"]] = item
+                self._proposals[item["id"]] = item
 
     def report(self) -> str:
-        """The touched paragraphs as they are now, in the order of the text, and the suggestions made; fenced."""
+        """The touched paragraphs as they are now, in the order of the text, and the proposals made; fenced."""
         model = self._document.model
         assert isinstance(model, TextModel)
         labels = model.labels()
@@ -375,10 +375,10 @@ class TextRecorder:
         if gone:
             lines.append("Joined into the paragraph before them, so gone: " + ", ".join(gone))
         lines += self._table_report(model)
-        made = [item for item in self._suggestions.values() if item.get("state", "open") == "open"]
+        made = [item for item in self._proposals.values() if item.get("state", "open") == "open"]
         if made:
-            lines.append("Suggestions now open:")
-            lines += [describe_suggestion(model.suggestion_data(model.suggestion(item["id"]))) for item in made]
+            lines.append("Proposals now open:")
+            lines += [describe_proposal(model.proposal_data(model.proposal(item["id"]))) for item in made]
         return fence("\n".join(lines) or "Nothing changed.")
 
     def _table_report(self, model: TextModel) -> list[str]:
@@ -397,4 +397,4 @@ class TextRecorder:
         return lines
 
 
-__all__ = ["DocumentLens", "TextRecorder", "describe_paragraph", "describe_suggestion", "describe_table"]
+__all__ = ["DocumentLens", "TextRecorder", "describe_paragraph", "describe_proposal", "describe_table"]

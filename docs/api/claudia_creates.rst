@@ -13,6 +13,11 @@ A shape is one JSON file; the layout of the file is described with :mod:`claudia
 .. automodule:: claudia_creates.shapes
    :no-members:
 
+.. py:data:: claudia_creates.BUILTIN_DIRECTORY
+   :type: pathlib.Path
+
+   The folder of the shapes that come with claudia; a library reads it first, then the folders a user added.
+
 .. autoclass:: claudia_creates.ShapeLibrary
 .. autoclass:: claudia_core.ShapeDefinition
    :no-index:
@@ -32,6 +37,13 @@ Styles
 
    The styles every document can use, by id: ``body-text``, ``plain-shape`` and ``plain-image``.
 
+.. py:data:: claudia_creates.DEFAULT_STYLE
+   :type: str
+
+   The id of the style everything else is based on: ``body-text``.
+
+.. autofunction:: claudia_creates.builtin_styles
+
 .. py:data:: claudia_creates.ALLOWED_CSS
    :type: frozenset[str]
 
@@ -48,6 +60,16 @@ An image object's ``image`` and ``imported`` are a :class:`claudia_core.ImageAss
 its proportions, exactly as it does for a shape with an ``aspect``.
 
 .. autoclass:: claudia_creates.SlideModel
+.. py:data:: claudia_creates.FIRST_SLIDE
+   :type: str
+
+   The id of the slide a new presentation has: ``s1``.
+
+.. py:data:: claudia_creates.BASIC_LAYOUT
+   :type: str
+
+   The id of the layout every presentation has (E10.4, D1530): ``basic``, with no placeholder and nothing on it. It can
+   be hidden, never removed.
 
 ``SlideObject`` is ``VisualObject[SlideAnchor]``: a shared :class:`~claudia_core.ObjectBody` and a
 :class:`~claudia_core.SlideAnchor` (E10.16, D177). The anchor, the frame (:data:`~claudia_core.SLIDE_WIDTH` by
@@ -62,6 +84,19 @@ Commands
 
 .. autoclass:: claudia_creates.AddSlide
 .. autoclass:: claudia_creates.RemoveSlide
+
+The plan of a talk
+------------------
+
+What a talk is prepared with (D342, D343): speaker notes in Markdown, shown in the presenter view only, and the time
+planned for each slide.
+
+.. autoclass:: claudia_creates.SetSlideNotes
+.. autoclass:: claudia_creates.SetSlideTime
+.. autodata:: claudia_creates.MAX_NOTES_LENGTH
+.. autodata:: claudia_creates.MAX_SLIDE_SECONDS
+.. autoclass:: claudia_creates.SlideNotesChanged
+.. autoclass:: claudia_creates.SlideTimeChanged
 
 Layouts and templates
 ---------------------
@@ -123,7 +158,15 @@ documented in :doc:`claudia_core`:
 :class:`~claudia_core.AddObject`, :class:`~claudia_core.RemoveObject`,
 :class:`~claudia_core.MoveObject`, :class:`~claudia_core.ResizeObject`,
 :class:`~claudia_core.RotateObject`, :class:`~claudia_core.SetText`, :class:`~claudia_core.SetSnap`, :class:`~claudia_core.DescribeObject`,
-:class:`~claudia_core.DefineAsset`, :class:`~claudia_core.ForgetAsset`, :class:`~claudia_core.ObjectSet`.
+:class:`~claudia_core.DefineAsset`, :class:`~claudia_core.ForgetAsset`, :class:`~claudia_core.ObjectSet`; the event that tells a view about them is ``claudia_creates.ObjectsChanged``.
+
+The words of a text box or a shape are the kernel's too: a :class:`~claudia_core.Paragraph` of
+:class:`~claudia_core.Run` instances, started with ``claudia_creates.paragraph_for`` and put under another paragraph
+style by :class:`~claudia_core.SetParagraphStyle`.
+
+Two constants of the shape format are re-exported from the kernel: ``claudia_creates.BOX`` (``100``, the side in units
+of the coordinate box a shape's outline is drawn in) and ``claudia_creates.FORMAT`` (``1``, the version a shape file
+names in its ``format``).
 
 State events
 ------------

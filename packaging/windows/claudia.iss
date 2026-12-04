@@ -4,7 +4,7 @@
 ;   iscc /DAppVersion=0.4.0 /DNumericVersion=0.4.0.0 /DStageDir=C:\...\stage /DOutputDir=C:\...\dist claudia.iss
 ;
 ; What is installed (under {app}):
-;   client\    the three desktop apps (Neutralino windows and their Node core), started by node\node.exe
+;   client\    the three desktop apps (Neutralino windows and their Node core), started by client\claudia-start.exe
 ;   node\      the Node.js that runs the launcher and the core
 ;   server\    claudia-server.exe: the server with its Python and its libraries inside
 ;   web\       the built web frontend the server serves
@@ -39,8 +39,8 @@ VersionInfoVersion={#NumericVersion}
 DefaultDirName={autopf}\Claudia Office
 DefaultGroupName=Claudia Office
 UninstallDisplayName={#AppName}
-UninstallDisplayIcon={app}\icons\composes.ico
-SetupIconFile={#StageDir}\icons\composes.ico
+UninstallDisplayIcon={app}\icons\claudia.ico
+SetupIconFile={#StageDir}\icons\claudia.ico
 LicenseFile={#StageDir}\LICENSE.txt
 OutputDir={#OutputDir}
 OutputBaseFilename=claudia-office-{#AppVersion}-windows-x64
@@ -66,7 +66,7 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 
 [CustomMessages]
 en.ComponentClient=Claudia Composes, Computes and Creates
-en.ComponentService=Claudia server as a Windows service (for sharing documents on this computer's network)
+en.ComponentService=Claudia server as a Windows service, for the people of this computer to share documents
 en.TypeStandard=Standard (the three apps)
 en.TypeFull=With the server as a Windows service
 en.TaskDesktopIcons=Create icons on the desktop
@@ -75,7 +75,7 @@ en.StatusWebView2=Installing Microsoft's WebView2 Runtime, which shows the apps'
 en.RunComposes=Start Claudia Composes
 en.DocumentsStay=Your documents were left where they are (%LOCALAPPDATA%\Claudia, and %ProgramData%\Claudia for the service). Delete those folders if you do not need them.
 de.ComponentClient=Claudia Composes, Computes und Creates
-de.ComponentService=Claudia-Server als Windows-Dienst (um Dokumente im Netzwerk dieses Computers zu teilen)
+de.ComponentService=Claudia-Server als Windows-Dienst, damit die Personen dieses Computers Dokumente teilen
 de.TypeStandard=Standard (die drei Programme)
 de.TypeFull=Mit dem Server als Windows-Dienst
 de.TaskDesktopIcons=Symbole auf dem Desktop anlegen
@@ -115,14 +115,15 @@ Source: "{#StageDir}\service\claudia-service.xml"; DestDir: "{app}\service"; Fla
 Source: "{#StageDir}\prerequisites\{#WebView2Setup}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsWebView2
 
 [Icons]
-; The windows are those of Neutralino; node starts the launcher, which starts the window and its core. The console of
-; node is minimised: there is nothing in it to read (the logs are in %LOCALAPPDATA%\Claudia, D741).
-Name: "{autoprograms}\Claudia Composes"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\composes.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\composes.ico"; Flags: runminimized
-Name: "{autoprograms}\Claudia Computes"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\computes.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\computes.ico"; Flags: runminimized
-Name: "{autoprograms}\Claudia Creates"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\creates.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\creates.ico"; Flags: runminimized
-Name: "{autodesktop}\Claudia Composes"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\composes.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\composes.ico"; Flags: runminimized; Tasks: desktopicons
-Name: "{autodesktop}\Claudia Computes"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\computes.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\computes.ico"; Flags: runminimized; Tasks: desktopicons
-Name: "{autodesktop}\Claudia Creates"; Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\creates.mjs"""; WorkingDir: "{app}"; IconFilename: "{app}\icons\creates.ico"; Flags: runminimized; Tasks: desktopicons
+; The windows are those of Neutralino. claudia-start.exe starts node with the app's launcher, which starts the window and
+; its core; it has no window of its own, hides node's, and keeps what they print in
+; %LOCALAPPDATA%\Claudia\<app>\state\launcher.log (UX-82, D750).
+Name: "{autoprograms}\Claudia Composes"; Filename: "{app}\client\claudia-start.exe"; Parameters: "composes"; WorkingDir: "{app}"; IconFilename: "{app}\icons\composes.ico"
+Name: "{autoprograms}\Claudia Computes"; Filename: "{app}\client\claudia-start.exe"; Parameters: "computes"; WorkingDir: "{app}"; IconFilename: "{app}\icons\computes.ico"
+Name: "{autoprograms}\Claudia Creates"; Filename: "{app}\client\claudia-start.exe"; Parameters: "creates"; WorkingDir: "{app}"; IconFilename: "{app}\icons\creates.ico"
+Name: "{autodesktop}\Claudia Composes"; Filename: "{app}\client\claudia-start.exe"; Parameters: "composes"; WorkingDir: "{app}"; IconFilename: "{app}\icons\composes.ico"; Tasks: desktopicons
+Name: "{autodesktop}\Claudia Computes"; Filename: "{app}\client\claudia-start.exe"; Parameters: "computes"; WorkingDir: "{app}"; IconFilename: "{app}\icons\computes.ico"; Tasks: desktopicons
+Name: "{autodesktop}\Claudia Creates"; Filename: "{app}\client\claudia-start.exe"; Parameters: "creates"; WorkingDir: "{app}"; IconFilename: "{app}\icons\creates.ico"; Tasks: desktopicons
 
 [Run]
 Filename: "{tmp}\{#WebView2Setup}"; Parameters: "/silent /install"; StatusMsg: "{cm:StatusWebView2}"; Flags: waituntilterminated; Check: NeedsWebView2
@@ -130,8 +131,11 @@ Filename: "{tmp}\{#WebView2Setup}"; Parameters: "/silent /install"; StatusMsg: "
 Filename: "{app}\service\claudia-service.exe"; Parameters: "install"; StatusMsg: "{cm:StatusService}"; Flags: runhidden waituntilterminated; Components: service
 Filename: "{sys}\sc.exe"; Parameters: "config {#ServiceId} obj= ""NT AUTHORITY\LocalService"""; Flags: runhidden waituntilterminated; Components: service
 Filename: "{sys}\icacls.exe"; Parameters: """{commonappdata}\Claudia"" /grant ""*S-1-5-19:(OI)(CI)M"""; Flags: runhidden waituntilterminated; Components: service
+; Its state, with its setup code while it has no administrator: for the computer's administrators and the service only, so
+; that only an administrator's app hands the code to the setup page and anyone else's says to ask one (E8.5, D1624).
+Filename: "{sys}\icacls.exe"; Parameters: """{commonappdata}\Claudia\state"" /inheritance:r /grant:r ""*S-1-5-18:(OI)(CI)F"" ""*S-1-5-32-544:(OI)(CI)F"" ""*S-1-5-19:(OI)(CI)M"""; Flags: runhidden waituntilterminated; Components: service
 Filename: "{app}\service\claudia-service.exe"; Parameters: "start"; Flags: runhidden waituntilterminated; Components: service
-Filename: "{app}\node\node.exe"; Parameters: """{app}\client\bin\composes.mjs"""; Description: "{cm:RunComposes}"; Flags: nowait postinstall skipifsilent runminimized
+Filename: "{app}\client\claudia-start.exe"; Parameters: "composes"; Description: "{cm:RunComposes}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{app}\service\claudia-service.exe"; Parameters: "stop"; RunOnceId: "StopService"; Flags: runhidden waituntilterminated; Components: service
@@ -140,6 +144,8 @@ Filename: "{app}\service\claudia-service.exe"; Parameters: "uninstall"; RunOnceI
 [UninstallDelete]
 ; What the launcher copies for a window (D741) goes with the program; the documents stay (see the message at the end).
 Type: filesandordirs; Name: "{localappdata}\Claudia\run"
+; The service file (D1622): with the service gone, the apps no longer list "Shared on this computer".
+Type: files; Name: "{commonappdata}\Claudia\service.json"
 
 [Code]
 const
@@ -177,6 +183,23 @@ begin
       WizardForm.ComponentsList.ItemEnabled[Index] := False;
     end;
   end;
+end;
+
+{ The service file the apps find the service by (E8.5, D1622): its address and its state folder, as claudia-service.xml starts
+  it. Every person's apps list it as "Shared on this computer". }
+function ServiceFile: String;
+var
+  State: String;
+begin
+  State := ExpandConstant('{commonappdata}\Claudia\state');
+  StringChangeEx(State, '\', '\\', True);
+  Result := '{"origin": "http://127.0.0.1:8765", "state": "' + State + '"}';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and WizardIsComponentSelected('service') then
+    SaveStringToFile(ExpandConstant('{commonappdata}\Claudia\service.json'), ServiceFile, False);
 end;
 
 { A running server (the service, or the one of a window) holds its files: it is ended before they are replaced or removed. }

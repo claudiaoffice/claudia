@@ -130,3 +130,28 @@ def test_an_unknown_family_is_an_error(tmp_path):
     catalogue = catalogue_of(tmp_path, ("a.ttf", {"family": "Alpha"}))
     with pytest.raises(KeyError):
         font_face_css(catalogue, "Missing", url_for)
+
+
+# -- forgetting a copy (D1805) ---------------------------------------------------------------------------------------
+
+
+def test_forgetting_a_font_deletes_its_woff2_copy(tmp_path):
+    [font] = catalogue_of(tmp_path, ("a.ttf", {"family": "Alpha"})).fonts()
+    cache = WebFontCache(tmp_path / "cache")
+    path = cache.get(font)
+    cache.forget(font.sha256)
+    assert not path.exists()
+
+
+def test_forgetting_a_font_without_a_copy_does_nothing(tmp_path):
+    WebFontCache(tmp_path / "cache").forget("0" * 64)
+    assert not (tmp_path / "cache").exists()
+
+
+def test_forgetting_takes_only_a_hash_and_never_another_file(tmp_path):
+    (tmp_path / "cache").mkdir()
+    other = tmp_path / "cache" / "x.woff2"
+    other.write_bytes(b"x")
+    with pytest.raises(ValueError, match="hash"):
+        WebFontCache(tmp_path / "cache").forget("../cache/x")
+    assert other.exists()

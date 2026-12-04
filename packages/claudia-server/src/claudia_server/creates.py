@@ -18,19 +18,9 @@ client's view, as ``apply`` does.
 
 from __future__ import annotations
 
-from claudia_creates_io import (
-    apply_edits_to_odp,
-    apply_edits_to_pptx,
-    odp_export_losses,
-    odp_unwritten_changes,
-    pptx_export_losses,
-    pptx_unwritten_changes,
-    slides_to_odp,
-    slides_to_pptx,
-)
-
 from claudia_core import (
     AddObject,
+    GroupAnchor,
     ObjectBody,
     PageSetupError,
     SetSnap,
@@ -51,10 +41,10 @@ from claudia_creates import (
 
 from .containers import add_container_methods
 from .creates_search import add_search_methods
-from .font_report import add_font_report_method
+from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_with_original, office_export
+from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -80,9 +70,11 @@ def _set_snap(ctx, *, id, snap, base):
     return done(ctx, SetSnap(id, snap), base)
 
 
-def _on_slide(_deck: SlideModel, held: SlideAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
+def _on_slide(_deck: SlideModel, held: SlideAnchor | GroupAnchor | None, *, x: int, y: int, slide: str = "") -> dict:
     """Where an object of a presentation is: its top left corner on a slide. A new one names its slide; a moved one
-    stays on its own."""
+    stays on its own, and a member of a group in its group's plane (D1746)."""
+    if isinstance(held, GroupAnchor):
+        return GroupAnchor(held.group, x, y).to_data()
     return SlideAnchor(slide if held is None else held.slide, x, y).to_data()
 
 
@@ -160,7 +152,7 @@ def _add_shared_methods(table: MethodTable) -> None:
     add_name_methods(table)
     add_replay_methods(table)
     add_what_if_methods(table)
-    add_font_report_method(table)
+    add_fonts_in_document_methods(table)
     _add_print_methods(table)
     _add_plan_methods(table)
     add_search_methods(table)
@@ -197,14 +189,14 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         notes in Markdown (`""` if none, D342) and its planned time in seconds (`null` if none, D343). An object is
         `{id, kind, w, h, style, text, shape, image, imported, rotation, snap, anchor}` — the same shape in all
         three apps except for `anchor`, which here is `{kind: "slide", holder: <slide>, x, y}` (E10.16).
-        `imported`'s `source_path` is only sent to the person who imported that image (everyone else sees `null`
-        there, not the path). `snap` is whether the object holds to the grid, a helper the view draws and is free
-        to show or hide on its own — `snap` is unaffected by that and is the document's own state, set with
-        `set_snap`."""
+        `imported`'s `source_path` is the picture's full path if it was saved on import (`null` if not), the same
+        for everyone who can open the document. `snap` is whether the object holds to the grid, a helper the view
+        draws and is free to show or hide on its own — `snap` is unaffected by that and is the document's own state,
+        set with `set_snap`."""
         deck = _deck(ctx)
         if slide not in deck.order:
             raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
-        objects = [obj.to_data_for(ctx.user) for obj in deck.objects_on(slide)]
+        objects = [obj.to_data() for obj in deck.all_on(slide)]  # a group with its members (D1746)
         return {
             "revision": current_revision(ctx),
             "slide": slide,
@@ -213,7 +205,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
             "seconds": deck.time_of(slide),
         }
 
-    @table.method("export_office", "format:str", leaves="export")
+    @table.method("export_office", "format:str", leaves="export", late=True)
     def _export_office(ctx, *, format):
         """The document's current content as bytes of a PowerPoint file (`format` `"pptx"`) or an OpenDocument
         presentation (`"odp"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); an odp's
@@ -222,36 +214,9 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         when the deck was made and last changed, and by whom, read from the log (D411)."""
         if format not in ("pptx", "odp"):
             raise RequestError("bad_request", msg('export_office: format must be "pptx" or "odp"'))
-        deck = _deck(ctx)
-        draw = None if ctx.renderings is None else ctx.renderings.rasteriser
-        info = document_info(ctx.document.log, ctx.document.branch)
-        if format == "pptx":
-            return export_with_original(
-                ctx,
-                format,
-                SlideModel,
-                lambda original, baseline, current, _: apply_edits_to_pptx(original, baseline, current),
-                lambda: office_export(
-                    format,
-                    slides_to_pptx(deck, rasterise=draw, info=info),
-                    pptx_export_losses(deck, rasterised=draw is not None),
-                ),
-                pptx_unwritten_changes,
-            )
-        return export_with_original(
-            ctx,
-            format,
-            SlideModel,
-            lambda original, baseline, current, found: apply_edits_to_odp(
-                original, baseline, current, losses=found, info=info
-            ),
-            lambda: office_export(
-                format,
-                slides_to_odp(deck, info=info, rasterise=draw),
-                odp_export_losses(deck, rasterised=draw is not None),
-            ),
-            odp_unwritten_changes,
-        )
+        _deck(ctx)  # a document of this app (else `command_error`, as every method of it says)
+        info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
+        return export_later(ctx, format, info)
 
     @table.method("add_slide", "base:revision?", write=True)
     def _add_slide(ctx, base):

@@ -80,6 +80,7 @@ Protocol
 .. autoclass:: claudia_server.Method
 .. autoclass:: claudia_server.Limits
 .. autoclass:: claudia_server.protocol.Context
+.. autoclass:: claudia_server.audience.Reader
 .. autoclass:: claudia_server.protocol.Param
 .. autoclass:: claudia_server.RequestError
 .. autofunction:: claudia_server.parse_request
@@ -94,7 +95,7 @@ Restore
 -------
 
 .. autoclass:: claudia_server.RestoreCoordinator
-.. autoclass:: claudia_server.Proposal
+.. autoclass:: claudia_server.RestoreProposal
 .. autoclass:: claudia_server.Resolution
 .. autoclass:: claudia_server.RestoreError
 
@@ -107,22 +108,22 @@ Help
 .. autofunction:: claudia_server.default_library
 .. autoclass:: claudia_server.HelpContentError
 
-Assistant
+Ai
 ---------
 
-.. autoclass:: claudia_server.Assistant
+.. autoclass:: claudia_server.Ai
 .. autoclass:: claudia_server.Engine
 .. autoclass:: claudia_server.Task
 .. autoclass:: claudia_server.Say
 .. autoclass:: claudia_server.Call
 .. autoclass:: claudia_server.AsyncEngine
 .. autoclass:: claudia_server.ScriptedEngine
-.. autofunction:: claudia_server.stand_in_assistant_for
+.. autofunction:: claudia_server.stand_in_ai_for
 .. autoclass:: claudia_server.ModelEngine
-.. autofunction:: claudia_server.model_assistant_for
+.. autofunction:: claudia_server.model_ai_for
 
 What ``ModelEngine`` is given (not in ``__all__``; documented so its signature resolves): one question's limits, the
-app's view of its documents for the model, and what the app teaches the AI about working in it (E7.2).
+app's view of its documents for the model, and what the app teaches the ai about working in it (E7.2).
 
 .. autoclass:: claudia_server.model_engine.Budget
 .. autoclass:: claudia_server.model_engine.ConversationMemory
@@ -137,7 +138,7 @@ Printing
 --------
 
 What the apps that print share (D917): the ``language`` and ``set_language`` methods, and the rule that only people
-(not the AI) change how a document prints.
+(not the ai) change how a document prints.
 
 .. autofunction:: claudia_server.printing.add_language_methods
 .. autofunction:: claudia_server.printing.people_only
@@ -212,16 +213,30 @@ Server settings ▸ Fonts (E3.13 f, D1041): ``/api/admin/fonts``, its ``files``,
 .. automodule:: claudia_server.admin_fonts
    :no-index:
 .. autofunction:: claudia_server.admin_fonts.font_admin_routes
+.. autoclass:: claudia_server.admin_fonts.FontsPageServer
 .. autoclass:: claudia_server.admin_fonts.FontUploads
    :members:
 .. autodata:: claudia_server.admin_fonts.ADMIN_FONTS_FORMAT
 .. autodata:: claudia_server.admin_fonts.HOLD_SECONDS
+.. autoclass:: claudia_server.admin_fonts.ServerFonts
+
+The server's fonts and a document's kept fonts, for one open document (E3.13, D1042): ``Context.document_fonts``.
+
+.. autoclass:: claudia_server.document_fonts.DocumentFonts
+.. autoclass:: claudia_server.document_fonts.FontStatus
+.. autoclass:: claudia_server.document_fonts.Problem
+.. autoclass:: claudia_server.document_fonts.fonts.FoundFile
+.. autoclass:: claudia_server.document_fonts.adding.ToServer
 .. autoclass:: claudia_server.ServerSettings
 .. autoclass:: claudia_server.AiSettings
 .. autoclass:: claudia_server.SecuritySettings
 .. autoclass:: claudia_server.TypesetSettings
 .. autoclass:: claudia_server.server_settings.RenderSettings
 .. autoclass:: claudia_server.server_settings.ClaudeSettings
+.. autoclass:: claudia_server.server_settings.FontSettings
+.. autofunction:: claudia_server.server_settings.checked_got_fonts_limit
+.. autodata:: claudia_server.server_settings.GOT_FONTS_LIMIT
+.. autodata:: claudia_server.server_settings.LEAST_GOT_FONTS_LIMIT
 .. autoclass:: claudia_server.Changed
 .. autofunction:: claudia_server.load_settings
 .. autofunction:: claudia_server.save_settings
@@ -234,6 +249,44 @@ Encryption
 .. autoclass:: claudia_server.Certificate
 .. autofunction:: claudia_server.ensure_certificate
 .. autoclass:: claudia_server.CertificateError
+
+Further names
+-------------
+
+The rest of what ``claudia_server.__all__`` lists, by the module that defines it.
+
+.. rubric:: ``claudia_server.ai``
+
+.. autodata:: claudia_server.AiTurn
+
+.. rubric:: ``claudia_server.auth``
+
+.. autodata:: claudia_server.AI_USER
+
+.. rubric:: ``claudia_server.composes``
+
+.. autodata:: claudia_server.composes_methods
+
+.. rubric:: ``claudia_server.computes``
+
+.. autofunction:: claudia_server.computes_methods_with
+
+.. rubric:: ``claudia_server.protocol``
+
+.. py:data:: claudia_server.ERROR_CODES
+   :type: dict[str, str]
+
+   Every error code a request can fail with, each with what it means: the ``code`` of a ``RequestError`` and of an
+   error frame. ``GET /api/protocol`` serves it as ``errors``.
+.. py:data:: claudia_server.EVENTS
+   :type: dict[str, str]
+
+   The events the server sends that have a description of their own, each with what it carries; the state events of the apps are not in it. ``GET /api/protocol`` serves it, with them, as ``events``.
+.. autodata:: claudia_server.core_methods
+
+.. rubric:: ``claudia_server.standin_text``
+
+.. autoclass:: claudia_server.TextEngine
 
 Templates
 ---------

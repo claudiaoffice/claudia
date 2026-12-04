@@ -69,9 +69,9 @@ class NamedRange:
     ``grows`` that the table takes in the row typed right below it, ``purpose`` is the table's and
     ``column_purposes`` the ones of single columns, as (offset from the first column, purpose).
 
-    ``id`` is what a tag in the chat points at (D552): it stays when the name is changed, and says nothing about the
-    text. A name a log wrote before ids has none; it gets one worked out from its scope and text, the same every time
-    the log is read."""
+    ``id`` is what a reference in the chat points at (D552): it stays when the name is changed, and says nothing about
+    the text. A name a log wrote before ids has none; it gets one worked out from its scope and text, the same every
+    time the log is read."""
 
     kind: ClassVar[str] = "name"
     name: str

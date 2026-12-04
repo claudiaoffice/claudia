@@ -2,7 +2,7 @@
 
 The implementations live in ``claudia_server.styles`` and are registered into each app's table, so they are
 exercised here through a presentation and a text — one table that has no rule of its own about who may write, and
-one that does (composes: the assistant suggests, it does not write).
+one that does (composes: the ai proposes, it does not write).
 """
 
 import pytest
@@ -104,9 +104,9 @@ def test_a_viewer_may_read_the_palette_and_not_change_it(deck):
         call(deck, "set_role", {"role": "accent", "colour": "#008080"}, account=VERA)
 
 
-def test_in_a_text_the_assistant_as_deployed_may_read_the_palette_and_not_change_it(text):
+def test_in_a_text_the_ai_as_deployed_may_read_the_palette_and_not_change_it(text):
     # Its allow-list (SEC-10) is the rule, as in the other apps (D640); composes' own guard is gone.
-    deployed = Account.assistant(MODEL_METHODS["composes"])
+    deployed = Account.for_ai(MODEL_METHODS["composes"])
     assert call(text, "palette", account=deployed, methods=composes_methods)["roles"]
     with pytest.raises(RequestError, match="not one of the methods"):
         call(text, "set_role", {"role": "accent", "colour": "#008080"}, account=deployed, methods=composes_methods)

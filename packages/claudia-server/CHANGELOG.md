@@ -17,6 +17,199 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   page as the answer, administrators only. Methods of a presentation: `template`, `save_as_template` (an export in
   the audit record), `change_theme` and `change_template` (`Context.template_library`). The `template` event is
   content in the audience table. The server starts with `STATE_DIR/templates`.
+- `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
+  past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
+- Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
+  (`server_settings.FontSettings`: `get_open_fonts`, on by default, and `got_fonts_limit`, 2 GB by default;
+  `checked_got_fonts_limit` refuses less than 100 MB). `GET /api/admin/fonts` answers `getting: {on, limit, used}` and
+  a collection's `got` and `version`; `PATCH /api/admin/fonts/getting`; `GET /api/admin/fonts/collections/{id}/removal`
+  says how many font files and bytes a removal deletes and how many documents open now ask for its fonts.
+  `FontService.got_bytes()`, `FontService.forget_copies()`, `fonts.font_files_of()`,
+  `Hub.open_documents_asking_for()`.
+- Get and Get all in Fonts… (E3.13 slice d, D1800, D1802–D1804): `font_getting.FontGetter`, one per server (the register
+  of Gets in progress, its limits, a got family added as a font collection of its own); the method `get_fonts`
+  `families:list base:revision?` (editors and owners, never the ai; answers late, D1823) and the event `fonts_getting`
+  (`EVENTS`); each row of `fonts_in_document` says `source`, `source_size` and `windows_family`, and the answer
+  `getting {on, limit}`. `HostedDocument(font_getter=)`, `Hub.font_getter`, `Context.font_getter`. A removal of a
+  collection waits for a running Get of its families (edge case 22).
+- Fixes of the review of E3.13 slice d: a style-linked name ("Open Sans Light") is pinned to the family the source
+  answered for; a family over 64 MB, or with a download over 16 MB, is not offered and its row says `too_large`;
+  `waiting` only for another document's Get; Get all's line names one source once; any failure of a Get's thread ends
+  it as `server-error`; `FontService.watch`/`changed` and the ephemeral `server_fonts_changed` tell every open document
+  when the server's fonts or the getting of fonts change; `DELETE /api/admin/fonts/collections/{id}` takes the counts
+  the page showed (`removal`) and answers 409 with the new ones when they changed; `FontGetter.removing(families)` holds
+  them; the page, the removal's walk and forgetting copies run in a thread; `fonts_in_document`'s `getting.at_once`.
+
+### Changed
+- Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
+  each only if no font the server still has is the same file (D1805). `font_admin_routes` takes a
+  `FontsPageServer` (the settings, how to save them, the documents open now) instead of `access_secret_set`.
+- **Breaking** — a chart's `definition` is `{title, legend, subplots}` (D1861).
+- `export_office` answers late (E3.17, D1822, D1823): the file is made in the worker pool while the server answers
+  everybody else, from the document as it was when it was asked for; the answer names that `revision`, and always has
+  `losses`. One export at a time per person and document, a full pool and a worker that died say so (`busy`,
+  `internal`); the export is recorded when its file reaches the window. `MethodTable.method(..., late=True)` and
+  `Later` are how a method answers late; `describe` says `late` of every method; `answered` does a late answer's work
+  for a caller with no window. `ERROR_CODES["busy"]` says what else is busy now.
+- Every office format is reached through its `claudia_office_io.OfficeFormat` (`office_formats.FORMATS`, D1821): one
+  rule for what a file changed in place and a file written anew say they do not hold (CODE-107, CODE-109).
+
+### Removed
+- **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
+  `fonts_in_document` (E3.13 slice i, D1051).
+
+### Added
+- `chart_kinds` (the catalogue of chart kinds, D1860) and `preview_figure` (the figure of a draft, D1863).
+- `fonts_in_document` in every app: every font the styles ask for and what it is shown with here, in five words
+  (E3.13 slice g, D1042); a step that first asks for a font pins its files (D1043); documents keep fonts beside their
+  history, and a download carries only those a style or checkpoint asks for (D1044).
+- `font_file` in every app: the files a document is drawn with, for its own people only (E3.13 slice h, D1045, D1046).
+- Imports keep the fonts an odt, odp, ods or docx file carries, refusals say why (`problem` in the rows); exports embed
+  kept fonts; the unencrypted Claudia export is format 3 and carries them (E3.13 slice j, D1048–D1050).
+- `check_font_file`, `add_font` and `add_font_to_server` in every app: Add font… and Add to server…; a font of a
+  *This server* collection never leaves with a download or an export (E3.13 slice k, D1056–D1059).
+- `replace_font`, `use_this_version` and `keep_server_fonts` in every app (E3.13 slice i, D1052–D1054);
+  `fonts_in_document` rows have `used_by` and `stays_on_server`, a missing font's `stand_in`, and the answer
+  `keep_server` (D1053, D1055).
+- `fonts_in_document` rows have `on_server`; the answer has `imported_from`, `limits` (`{font, document}`) and
+  `keep_server.kept`; `check_font_file` answers `may_go_to` and `axes`; `font_file` answers `stays_on_server`, and print and PDF
+  lay such a family out with another font (E3.13 review, D1059).
+- A server has a name of its own: `PUT /api/admin/settings/name`, `name` in `/api/admin/settings` and in the public
+  `/api/admin/status`; a history line names the server by it, or says "this server" (D1060); the pages' label of a
+  server prefers it (D168).
+
+### Changed
+- `add_table` in composes: a table put into an empty paragraph takes its place (UX-104, D1785): the paragraph before
+  takes the empty one in and the table hangs from its end, in the one history entry "Add table"; undo gives the empty
+  paragraph back. An empty first paragraph, one after a table of contents and one something hangs from stay.
+  `add_table_methods` takes `make_room` for this (default: nothing to make room for).
+- `export_office` of a kept pptx says what the patch could not keep (`turn`, `flip`), as odp, docx, xlsx and ods do
+  (D1722).
+- **Breaking.** The glossary's word is **proposal** (E1.18, D1439). On the wire: `suggest`, `suggest_words`,
+  `suggestions`, `accept_suggestion` and `reject_suggestion` are `propose`, `propose_words`, `proposals`,
+  `accept_proposal` and `reject_proposal`; the event `suggestions` is `proposals`; `chat`'s `ai_mode` takes `"act"` or
+  `"propose"`. In the code: `restore.Proposal` is `RestoreProposal`, `ai_mode.SUGGEST` is `PROPOSE`,
+  `apps.SUGGEST_METHODS` is `PROPOSE_METHODS`, `Ai(suggest_methods=)` is `Ai(propose_methods=)`. The stand-in still
+  reviews when asked with "suggest", and now with "propose" too.
+- The journal is written off the event loop (PERF-02, D2010–D2015): a slow disk under one document no longer stalls
+  every other document of the server. Each store seals its records on the loop and hands them to the document's
+  `journal_queue.JournalQueue`; a thread of the hub's journal pool (`Hub.journal_threads`, 4 threads) writes what
+  waits with one `fsync` per batch. Without a running event loop a record is written inline, as before.
+- Nothing that carries an edit's content leaves the server before the edit is on disk (D2010, D2012): every answer, a
+  `ping` too, every event but presence, typing, `joined` and `left`, and the welcome wait, per connection and in
+  order, for the edits queued before them. `Connection.release`, `HostedDocument.journal_position`.
+- Packing, a redaction's rewrite, key renewal, release and the sealed copy write what is queued first (D2015).
+
+### Added
+- Two error codes: `busy`, a writing request refused before it is handled while the document's queue holds more than
+  64 records or 4 MiB (D2014, `MethodTable.writes`, `HostedDocument.journal_full`), and `not_saved`, an answer whose
+  edit could not be written (D2013).
+- `protocol.NOT_SAVED_CLOSE` (4507): when a sync fails, the journal is cut back to its last synced record, every held
+  answer is refused with `not_saved`, every window is closed with 4507 (the apps connect again) and the document is
+  evicted without packing (D2013). `HostedDocument.connect(..., hang_up=)` and `Connection(..., hang_up=)` close a
+  window with a code; `Connection.not_saved`, `HostedDocument.not_saved`; `journal_queue.NotSaved`.
+
+### Fixed
+- An export to an office format reads the kept original in a thread, not on the event loop (PERF-17, D2022):
+  `office_export.export_job` gives the job and a `KeptToRead`, which `export_later` reads just before the file is made.
+- A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
+  although the change had been refused. The journal is now cut back first (both stores).
+
+### Removed
+- **Breaking** — the protocol's `apply` method is gone (D2016; SEC-25, SEC-30). It ran a change sent in its stored
+  form `{k, s, d}` and so walked around the checks of every app's own methods; no client sent it. A person's change
+  comes in only through an app's named methods (`set_cells`, `replace_text`, `add_object`, ...). The messages of its
+  refusals left the catalogs. `PROTOCOL_VERSION` is 3.
+
+## [0.47.0] - 2026-11-28
+
+### Changed
+- **Breaking.** The glossary's word for the one non-human user is **ai** (E1.18, D1435, D1437): `claudia_server.assistant`
+  is `claudia_server.ai` and its class `Assistant` is `Ai`; `Account.assistant()` is `Account.for_ai()` and the flag
+  `Account.system` is `Account.is_ai`; `HostedDocument.assistant` is `.ai`; `Hub(assistant=)` is `Hub(ai_factory=)`
+  (the attribute `Hub.ai_factory`); `model_assistant_for`, `stand_in_assistant_for` and `routed_assistant_for` are
+  `model_ai_for`, `stand_in_ai_for` and `routed_ai_for`; `admin_api.assistants_for` is `ai_factories_for`;
+  `AdminContext.ai` is `AdminContext.ai_runtime`; the command-line flag `--no-assistant` is `--no-ai`, and `--ai
+  MODEL_DIR` is `--ai-model-dir MODEL_DIR` (a bare `--ai` now stops the server at start as an ambiguous option; the
+  launcher's `./start.sh --ai` is unchanged). `ServerSettings.ai` and the key `"ai"` of the settings file keep their
+  names. Messages and help say "the ai" (German: "die KI"), never "assistant" or "AI user". Names only, no change of
+  behaviour, except that the identity line of the prompt no longer calls the model "an assistant". The chat format's
+  own role name `assistant`, in the messages sent to a language model, stays.
+
+## [0.46.0] - 2026-11-25
+
+### Added
+- A person's private server (E8.5, D1620; CODE-99): `create_app(owner_key=...)` and `--owner-key-file FILE` make the
+  server answer `GET /api/owner?challenge=<64 lower-case hex digits>` to this computer with an HMAC of the challenge
+  and the port it listens on (`owner_proof.py`), so that her desktop apps use it only when it proves to be hers.
+
+### Security
+- What a person may read of the chat and the history is decided in one place, `audience.Reader` (D2008), which every
+  way out asks. An owner's export with history no longer carries the private messages between other people (SEC-24).
+  An office export (odt, docx, xlsx, ods, pptx, odp) made by somebody whose role does not hold the history says
+  neither who made or changed the document nor when; her open suggestions are dated with the export (SEC-26).
+- `apply` refuses with `forbidden` a change only the server makes (SEC-25, D2007), also inside a batch: an editor could
+  replace the document with a raw `core.Import` and write checkpoint, redaction and restore records that skip their
+  methods' checks. `tests/command_senders.json` lists who may send each kind of change, so a new kind is reviewed.
+- A picture's path is saved only when the person wants it, and then everyone who can open the document reads it
+  (SEC-27, D2009). `add_image` with an empty `source_path` stores no path (not in the state, the history or an export). A
+  saved one is the same in `slide`, `objects`, the `objects` event, `snapshot` and the exports; before, the event and
+  `objects` hid it from all but the importer while `snapshot` and the exports did not. The hub sends every event's
+  `to_data()` to everyone again (no per-person `to_data_for`). In the web app, Insert ▸ Image has "Don't save the
+  path" (unticked) with the hint "Everyone who can open this document sees it." when a desktop shell said where the
+  picked file is; a browser never knows it and shows no box.
+
+### Added
+- `HeavyDispatcher.idle()`: returns when every heavy call sent to the workers so far is answered (PROC-69).
+- `WorkerPool(make_executor=)`, `FontService.make_webfont`, `hyphenation.main(argv, download=)`: what a test needs to
+  give instead of replacing a private name (CODE-106).
+- `HostedDocument.rendered()`: returns when every picture asked for so far has been made or given up, as
+  `Assistant.idle()` does for questions (D1662, PROC-66). `MemoryProvider` stamps a new document with its `clock`
+  option.
+- An owner's export that is imported brings the history and chat of the original as one read-only note of its
+  `core.Import` step (PROC-37, D2005): `log` gives that step `original`, `[{when, who, what, said}]` oldest first (each
+  step as the original's history said it, each chat message for everybody; private messages stay out). The upload
+  answer of an export says `with_history`, so the import dialog says that the names stay as text.
+
+### Changed
+- `KdfPolicy` has no `_set` any more (only its tests used it).
+- `formats.import_state` answers an `Imported` (`state`, `losses`, and an export's `history` and `chat`) instead of a
+  pair; `formats.export_made` answers whether the export brings a history as a third value. Both are internal.
+- The refusals of the HTTP routes (the server settings and the uploads) are said in the first language of
+  `Accept-Language` when they are the server's own messages; a refusal with more fields is a `Refused` (`retry_after`,
+  `reason` as before); `message_of` keeps the message of a `ValueError(msg(...))` (CODE-92, D2003).
+
+## [0.45.0] - 2026-11-24
+
+### Added
+- `create_app(..., api_docs=False)` and the command-line switch `--api-docs`: the interactive API description at
+  `/api/swagger` is served only when asked for, because FastAPI's page loads its script from a CDN; the landing page
+  links it only then (SEC-14).
+- `Hub.tell_open_documents(kind, data)`; when the administrator changes the AI provider, every open document hears
+  `ai_consent_changed` (data `{provider}`, no sender), so an open window asks again who answers `@ai` (UX-75).
+- A chart becomes a slide (E6.31 step 3, D1475): computes' `insert_chart(definition, show_as, place, name?)` makes a
+  chart with its definition in one step, as a new slide after a tab (`slide`, `{after}`), on a slide (`on_slide`,
+  `{slide}`) or floating on a sheet (`sheet`, `{sheet, row, col, w, h}`); `move_to_slide(object)` puts a chart of a
+  sheet on a new slide after it. A new slide is the next free "Slide n" in the language of the request. computes'
+  `remove_object` takes a chart's definition and a slide left empty along. `free_name(kind)` (every app) is the next
+  free generic name of a kind, in the language of the request.
+
+### Removed
+- **Breaking** — the chart tabs (E6.31 step 3, D1475): computes' `charts` as the list of the tabs, `add_chart`,
+  `remove_chart`, `add_diagram_object` and the event `charts`; a chart is made with `insert_chart`, and `charts` lists
+  the charts' definitions now (D1476).
+
+### Changed
+- The server's own certificate is no longer an authority (`ca=False`, no certificate signing); one made before is
+  replaced at the next start, so a pinned fingerprint changes once (SEC-06, D2001).
+- `PUT /api/admin/settings/typeset` keeps a program only when it names itself as XeTeX or pdftocairo, run once in the
+  typesetter's sandbox; otherwise 400 with a sentence (SEC-16, D2002).
+- computes' `export_office` writes a slide as a tab of its own with its objects where they were, and no longer reports
+  `slide` among the losses (E6.31 step 5, D1477 to D1479; `claudia-computes-io`).
+- **Breaking** — the chart names of E1.18 (D1476): computes' `diagrams`, `define_diagram`, `update_diagram` and
+  `forget_diagram` are `charts`, `define_chart`, `update_chart` and `forget_chart`; `chart_figure(chart)`; the id of a
+  chart's definition is answered as `chart` (by `define_chart` and `insert_chart`), the event of a definition is
+  `chart`, and the kind of a chart object is `chart` everywhere, `free_name("chart")` included.
 
 ## [0.44.0] - 2026-11-24
 
@@ -93,6 +286,9 @@ Skills and persona per app (E7.2, D1560–D1563), and what came with it.
 - A server behind a proxy counts as exposed whatever its `--host` (D1374, `hosts.is_exposed`).
 
 ### Added
+- `describe()` (served at `/api/<app>/protocol`) names every event the server can send under `events`: the state events
+  of the apps (`cells`, `objects`, `tabs`, ...) too, each with a word on what it is (`protocol.STATE_EVENT`), from
+  `audience.EVENT_RULES`. The web tests' fake server (E11.7) checks the events it pushes against it.
 - A workbook's slides on the wire (E6.31 step 2, D1473): `tabs` (`{kind, id, name}` in their one order) and the event
   `tabs`, which replaces `sheets`; `slide` (the objects of a slide); `add_object` (a text box or a shape, on a slide only)
   and `shapes`; `add_image`, `add_container`, `move_object` and `resize_object` take a slide's `slide`, `x` and `y`

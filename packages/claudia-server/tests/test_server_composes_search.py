@@ -11,7 +11,7 @@ from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
-AI = Account.assistant(MODEL_METHODS["composes"])  # as a server gives it (SEC-10, D640)
+AI = Account.for_ai(MODEL_METHODS["composes"])  # as a server gives it (SEC-10, D640)
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ def test_composes_has_the_three_search_methods():
 
 
 def test_the_methods_are_documented_in_composes_words():
-    doc = composes_methods._methods["search_find"].doc
+    doc = composes_methods.describe()["methods"]["search_find"]["doc"]
     assert "heading" in doc and "section" in doc and "sheet" not in doc
 
 
@@ -152,7 +152,7 @@ def test_a_stretch_somebody_holds_is_skipped_and_named(paper):
     assert words(paper)[:2] == ["A blue start", "The red fox met the red hen."]
 
 
-def test_the_assistant_may_look_but_not_replace(paper):
+def test_the_ai_may_look_but_not_replace(paper):
     ctx = Context(paper, AI, Limits(), users=lambda: ["ann"])
     assert composes_methods.dispatch(ctx, "search_find", {"query": text("red")})["total"] == 2
     with pytest.raises(RequestError) as caught:

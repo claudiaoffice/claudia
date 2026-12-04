@@ -5,6 +5,21 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- **Unencrypted export version 3** (`claudia-export 3`, D1050): `write_export(..., fonts=...)` writes the font files a
+  copy carries as `fonts/<sha256>` parts, listed in `export.json`; `ExportFile.fonts` gives them back by hash. Version 2
+  files are still read; a font that is not the file its hash names, or more than `MAX_FONTS` (256), is refused.
+- `crypto.warm_clock` (the clock warm login material expires on) and `crypto.warm_material_names()` (what it is filed
+  under, never a password or a name), for tests and the threat model (CODE-106).
+- `JournalWriter.seal_record(part, payload)` and `JournalWriter.write_synced(frames)`: what `append` does, in two steps,
+  so that records are sealed where the keys are and written, many with one `fsync`, on another thread (PERF-02,
+  D2011); `append` is both in a row. `JournalWriter.durable_end` and `JournalWriter.drop_unsynced()`, which cuts the
+  journal back to its last synced record after a failed write (D2013).
+
+### Fixed
+- `read_original` unpacks only the kept original (and the format and manifest), no longer every entry of the file
+  with the document's kept fonts (PERF-17, D2022).
+
 ## [0.13.0] - 2026-11-22
 
 ### Added

@@ -40,6 +40,7 @@ export type Message = { type: string; [key: string]: unknown }
 
 const ACTION_ID = /^[a-z]+(\.[a-z][a-z0-9-]*)+$/
 const TOKEN = /^[a-z][a-z0-9-]*$/
+const MENU_WORD = /^[a-z]{1,32}$/ // a menu of the bar in 'empty': its word in the definition, lower case (D1645)
 const LOCALE = /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/
 const MAX_ACTION_ID = 64
 const MAX_TOKEN = 32
@@ -134,6 +135,10 @@ const CHECKS: Record<string, Check> = {
       throw bad("'locale' is a BCP-47-ish tag such as 'de' or 'de-DE'")
     }
     if ('app' in message) token(message.app, "'app'")
+    if ('ask_administrator' in message) {
+      if (message.ask_administrator !== true) throw bad("'ask_administrator' is true when given")
+      if ('setup_code' in message) throw bad("'ask_administrator' comes without 'setup_code'")
+    }
   },
   action(message) {
     actionId(message.action)
@@ -141,16 +146,23 @@ const CHECKS: Record<string, Check> = {
   },
   action_state(message) {
     const states = message.states
+    const empty = message.empty
     if (!isRecord(states) || Object.keys(states).length === 0) {
       throw bad("'action_state' needs 'states' with at least one action")
     }
     for (const [name, state] of Object.entries(states)) {
       actionId(name)
       if (!isRecord(state)) throw bad(`the state of ${name} is an object`)
-      for (const flag of ['enabled', 'checked']) {
+      for (const flag of ['enabled', 'checked', 'visible']) {
         if (flag in state && typeof state[flag] !== 'boolean') throw bad(`'${flag}' of ${name} is true or false`)
       }
       text(state, 'label', 128)
+    }
+    if (empty === undefined) return
+    if (!isRecord(empty)) throw bad("'empty' names menus")
+    for (const [menu, why] of Object.entries(empty)) {
+      if (!MENU_WORD.test(menu)) throw bad(`'${menu}' in 'empty' is a menu's word in lower case`)
+      if (typeof why !== 'string' || why.length > 256) throw bad(`why '${menu}' is empty is text of at most 256 characters`)
     }
   },
   error(message) {
@@ -235,7 +247,9 @@ function checkServerEntry(entry: unknown): void {
     throw bad(`a server's 'label' is text of at most ${MAX_LABEL} characters`)
   }
   if (typeof entry.custom !== 'boolean') throw bad("a server's 'custom' is true or false")
-  if ('local' in entry && typeof entry.local !== 'boolean') throw bad("a server's 'local' is true or false")
+  for (const flag of ['local', 'shared']) {
+    if (flag in entry && typeof entry[flag] !== 'boolean') throw bad(`a server's '${flag}' is true or false`)
+  }
 }
 
 /** The message in `raw` (one JSON object), checked against the contract. Throws `ContractError` (`bad_json` or
@@ -286,8 +300,11 @@ export function welcome(options: {
   locale?: string
   /** The app of this window (D444): the page then shows that app's documents only. */
   app?: string
-  /** The setup code of the shell's own server, for a page of that server only (D1373). */
+  /** The setup code of the shell's own server, for a page of that server only (D1373); or of the computer's shared
+   * service when this person may read it (D1624). */
   setupCode?: string
+  /** A page of the shared service that she may not set up: "ask an administrator of this computer" (D1624). */
+  askAdministrator?: boolean
 }): Message {
   const built: Message = {
     type: 'welcome',
@@ -298,6 +315,7 @@ export function welcome(options: {
   if (options.locale !== undefined) built.locale = options.locale
   if (options.app !== undefined) built.app = options.app
   if (options.setupCode !== undefined) built.setup_code = options.setupCode
+  if (options.askAdministrator === true) built.ask_administrator = true
   return built
 }
 
@@ -326,7 +344,7 @@ export function connectFailed(code: ConnectFailedCode, message: string): Message
   return built
 }
 
-export type ServerEntry = { origin: string; label: string; custom: boolean; local?: boolean }
+export type ServerEntry = { origin: string; label: string; custom: boolean; local?: boolean; shared?: boolean }
 
 export function servers(entries: readonly ServerEntry[]): Message {
   const built: Message = { type: 'servers', servers: entries.map((entry) => ({ ...entry })) }

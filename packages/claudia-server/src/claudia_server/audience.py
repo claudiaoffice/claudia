@@ -13,14 +13,25 @@ Two tables, one rule:
 * A protocol method says what it reads (``reads=`` on ``MethodTable.method``, ``content`` unless stated), and a viewer
   is refused one that reads a part her role does not hold (``MethodTable.dispatch``).
 
+What one person may read beyond her role, a private chat message being for its sender and its recipient only, is
+``Reader``'s (D2008): every way out of the document that hands over chat or history to a person asks it (the chat log,
+the live push of a message, the export with history, the history an office export is dated from).
+
 The apps and the kernel know nothing of this; they raise their events and register their methods as before.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
+from claudia_core.log import CommandLog
 from claudia_document_file import ROLE_PARTS, Part, Role
+
+if TYPE_CHECKING:
+    from claudia_core import Document
+    from claudia_core.messages import ChatRecord
 
 CONTENT, HISTORY, CHAT = Part.CONTENT, Part.HISTORY, Part.CHAT
 
@@ -45,8 +56,8 @@ EVENT_RULES: dict[str, Rule] = {
             "paragraph_generated",
             "cell_styles",
             "cells",
-            "charts",
-            "diagram",
+            "font_pins",
+            "chart",
             "fields",
             "generated",
             "image",
@@ -75,7 +86,7 @@ EVENT_RULES: dict[str, Rule] = {
             "structure",
             "style",
             "styles",
-            "suggestions",
+            "proposals",
             "table",
             "tabs",
             "template",
@@ -89,6 +100,7 @@ EVENT_RULES: dict[str, Rule] = {
     "rebuilt": _CONTENT,  # "reload": the state was rebuilt (no word of why)
     "stale": _CONTENT,  # functions the document uses changed
     "render_result": _CONTENT,  # what the last try to draw a container said
+    "fonts_getting": _CONTENT,  # how a Get of a font the document asks for goes (D1802): a viewer sees the row too
     "joined": _CONTENT,  # the names of the people in the document (D111) and presence
     "left": _CONTENT,
     "ephemeral": _CONTENT,  # by its ``kind``, below
@@ -114,6 +126,7 @@ EPHEMERAL_RULES: dict[str, Part] = {
     "document_deleted": CONTENT,
     "details_changed": CONTENT,
     "ai_consent_changed": CONTENT,  # the owners allowed or withdrew a remote AI provider (E7.11): all may know
+    "server_fonts_changed": CONTENT,  # the server's fonts or the getting of fonts changed: Fonts… asks again
     "audit_recorded": HISTORY,  # somebody exported, printed or saved a PDF (D1271): the record is history
     "typing": CHAT,  # somebody is writing a chat message
 }
@@ -148,3 +161,31 @@ def shape_for(role: str, event: str, data: dict) -> dict | None:
     if rule.viewer_keeps is None:
         return None
     return {key: data[key] for key in rule.viewer_keeps if key in data}
+
+
+@dataclass(frozen=True)
+class Reader:
+    """One person as what she may read of a document (D2008): the parts her role holds the keys of, and of the chat the
+    messages for everybody and the private ones she sent or received. Every way out of the document that hands a person
+    chat or history takes it from here, so a new one cannot forget a rule (SEC-24: the export with history did)."""
+
+    user: str
+    role: str
+
+    def holds(self, part: Part) -> bool:
+        """Does her role hold the key of ``part``?"""
+        return may_read(self.role, part)
+
+    def reads(self, message: ChatRecord) -> bool:
+        """May she read ``message``: one for everybody, or a private one she sent or received?"""
+        me = self.user.casefold()
+        return not message.to or me in (message.author.casefold(), message.to.casefold())
+
+    def chat(self, messages: Iterable[ChatRecord]) -> list[ChatRecord]:
+        """The messages of ``messages`` she may read, in their order; none for a role without the chat key."""
+        return [message for message in messages if self.reads(message)] if self.holds(CHAT) else []
+
+    def log(self, document: Document) -> CommandLog:
+        """The history of ``document`` as she may know it: all of it, or an empty one for a role without the history
+        key (SEC-26: an office export dated from it would say who made and changed the document, and when)."""
+        return document.log if self.holds(HISTORY) else CommandLog()

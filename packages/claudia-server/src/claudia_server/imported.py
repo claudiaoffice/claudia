@@ -1,0 +1,32 @@
+"""The import a document was made with, and whether its kept original may leave with a copy of the document (D438,
+D441, D1059). Apart from ``office_export`` so that ``protocol`` can ask without importing what answers late (E3.17)."""
+
+from __future__ import annotations
+
+import hashlib
+
+from claudia_core import CommandLog, Import
+
+from .office_formats import FORMATS
+
+
+def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
+    """The ``core.Import`` this document was made with, on the line ``branch`` (the active one when none); ``None``
+    for a document that was not imported (D438)."""
+    for entry in log_.path(log_.head(branch if branch is not None else log_.active)):
+        if isinstance(entry.command, Import):
+            return entry.command
+    return None
+
+
+def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
+    """Whether the kept original of an imported document may leave with a copy of it: not when it carries a font that
+    may only stay on this server, one moved there from it, say (D1058, D1059)."""
+    imported = import_of(ctx.document.log, ctx.document.branch)
+    if imported is None or not imported.kept:
+        return True
+    original, fonts = ctx.original(), ctx.document_fonts()
+    if original is None or fonts is None:
+        return True
+    here = fonts.staying_here()
+    return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[imported.fmt].fonts_in(original))

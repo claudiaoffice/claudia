@@ -25,11 +25,13 @@ def call(doc, name, params=None, account=ANN):
 
 @pytest.fixture
 def deck():
-    """Two slides; on the first a title and a text box, on the second a title and two text boxes."""
+    """Two slides; on the first a title and a text box, on the second a title and two text boxes. Each slide reads its
+    title first and then its boxes in the order of their names: the stack is read front first (D1740), so the one read
+    last is put in first."""
     doc = Document(SlideModel.empty(), store=MemoryStore())
     second = call(doc, "add_slide")["slide"]
     ids = {}
-    for name, slide in (("t1", "s1"), ("a", "s1"), ("t2", second), ("b", second), ("c", second)):
+    for name, slide in (("a", "s1"), ("t1", "s1"), ("c", second), ("b", second), ("t2", second)):
         given = {"slide": slide, "kind": "text", "x": 100, "y": 100, "w": 400, "h": 120, "text": name}
         ids[name] = call(doc, "add_object", given)["object"]
     for title in ("t1", "t2"):
@@ -273,3 +275,18 @@ def test_a_reference_in_a_text_box_to_a_slide_title_shows_its_words_or_its_slide
     call(deck, "set_field", {"paragraph": deck.ids["a"], "index": 0, "show": "page"})
     assert call(deck, "fields")["fields"][deck.ids["a"]] == [{"text": "2", "state": "ok"}]
     assert any(t["id"] == deck.ids["t2"] and t["kind"] == "heading" for t in call(deck, "reference_targets"))
+
+
+# ------------------------------------------------------------------------- the end of the text (UX-104, D1780)
+def test_a_paragraph_is_made_after_a_table_of_contents_that_ends_the_text(paper):
+    last = call(paper, "paragraphs")["paragraphs"][-1]["id"]
+    made = call(paper, "insert_contents", {"paragraph": last})["paragraph"]
+    new = call(paper, "add_paragraph_after", {"paragraph": made})["paragraph"]
+    paragraphs = call(paper, "paragraphs")["paragraphs"]
+    assert [b["id"] for b in paragraphs][-2:] == [made, new]
+    assert paragraphs[-2]["generated"]["kind"] == "toc", "the table of contents is still one"
+    assert "generated" not in paragraphs[-1] and paragraphs[-1]["text"] == "", "the new paragraph is one to write in"
+    call(paper, "replace_text", {"paragraph": new, "start": 0, "end_paragraph": new, "end": 0, "text": "Next"})
+    call(paper, "undo")
+    call(paper, "undo")
+    assert call(paper, "paragraphs")["paragraphs"][-1]["id"] == made, "one step made it, one undo takes it back"

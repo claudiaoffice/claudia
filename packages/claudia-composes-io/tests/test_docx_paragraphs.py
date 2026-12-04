@@ -9,6 +9,7 @@ from io import BytesIO
 
 import pytest
 from claudia_composes_io import UnsupportedEdit, apply_edits_to_docx, docx_to_text
+from claudia_office_io import Loss, LossLog
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -16,7 +17,6 @@ from test_docx_setup import parts, saved
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import StyleDef
-from claudia_odf_io import Loss, LossLog
 
 _PNG = BytesIO(
     base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")

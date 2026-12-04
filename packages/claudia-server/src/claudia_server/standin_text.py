@@ -1,7 +1,7 @@
 """A scripted stand-in for the AI model in the text app (the real model is E3.6).
 
 It reads the text with a small, readable set of wording rules (spelling, wordy phrases, "very", double spaces, long
-sentences). For an asker in *suggest* mode it answers with suggestions, which people accept; in *act* mode it makes the
+sentences). For an asker in *propose* mode it answers with proposals, which people accept; in *act* mode it makes the
 replacements itself, and what has no replacement (a long sentence) stays a remark (D262, D640). It says honestly when
 it does not understand an instruction. It looks at the whole text, or at the paragraph the asker is in when they say
 "this paragraph" / "here".
@@ -14,25 +14,25 @@ from dataclasses import dataclass
 
 from claudia_composes import TextModel, TextRange
 
+from .ai import AiTurn, Call, Say, Task
 from .ai_mode import ACT
-from .assistant import AiTurn, Call, Say, Task
 
 LONG_SENTENCE_WORDS = 35  # more words than this in one sentence earns a remark
-MAX_SUGGESTIONS = 20  # one instruction makes at most this many
+MAX_PROPOSALS = 20  # one instruction makes at most this many
 _WORD = re.compile(r"\w+", re.UNICODE)
 _SENTENCE = re.compile(r"[^.!?]+[.!?]*")
-_REVIEW = re.compile(r"\b(review|check|proofread|edit|improve|suggest|polish|tighten|fix|look)\b", re.I)
+_REVIEW = re.compile(r"\b(review|check|proofread|edit|improve|suggest|propose|polish|tighten|fix|look)\b", re.I)
 _HERE = re.compile(r"\b(paragraph|here|cursor)\b", re.I)
 _HELP = re.compile(r"^\W*(?:hi|hello|hey|help|what can you do)\b", re.I)
 
 HELP = (
     "I am a stand-in for the real model and understand only a few things: say review (or check, proofread) and I "
-    "suggest fixes for spelling, wordy phrases, 'very' and double spaces, and remark on very long sentences. "
-    "Say 'check this paragraph' to look only at the paragraph you are in. In suggest mode I only suggest and you "
+    "propose fixes for spelling, wordy phrases, 'very' and double spaces, and remark on very long sentences. "
+    "Say 'check this paragraph' to look only at the paragraph you are in. In propose mode I only propose and you "
     "decide what is written; in act mode I make the fixes myself, and undo takes one back."
 )
 NOT_UNDERSTOOD = "I did not understand that: I am only a stand-in for the real model. Say help to see what I can do."
-NOTHING = "I found nothing to suggest."
+NOTHING = "I found nothing to propose."
 
 SPELLING = {
     "teh": "the",
@@ -135,7 +135,7 @@ def findings(text: str) -> list[Finding]:
 
 
 class TextEngine:
-    """Reads one instruction about a text and turns it into suggestions, or in act mode into edits."""
+    """Reads one instruction about a text and turns it into proposals, or in act mode into edits."""
 
     def plan(self, task: Task) -> list[AiTurn]:
         """The steps for what the asker wrote."""
@@ -154,26 +154,26 @@ class TextEngine:
             if only is not None and paragraph.id != only:
                 continue
             for item in self._findings_in(model, paragraph.id, paragraph.text, acting=acting):
-                if len(steps) >= MAX_SUGGESTIONS:
+                if len(steps) >= MAX_PROPOSALS:
                     more += 1
                 elif acting and item.replacement is not None:
                     steps.append(_written(paragraph.id, item))
                 else:
-                    steps.append(_suggested(paragraph.id, item))
+                    steps.append(_proposed(paragraph.id, item))
         if not steps:
             return [Say(NOTHING)]
         return [*steps, Say(_report(steps, more))]
 
     @staticmethod
     def _findings_in(model: TextModel, paragraph: str, text: str, *, acting: bool) -> list[Finding]:
-        """What the rules find in one paragraph. Suggesting, what is suggested already is left out; acting, every
-        place counts (an open suggestion for it simply goes out of date) and the list runs from the paragraph's end,
+        """What the rules find in one paragraph. Proposing, what is proposed already is left out; acting, every
+        place counts (an open proposal for it simply goes out of date) and the list runs from the paragraph's end,
         so that an edit never moves a place that is still to come."""
         if acting:
             return findings(text)[::-1]
         open_now = {
             (s.anchor.start, s.anchor.end, s.replacement)
-            for s in model.suggestions.values()
+            for s in model.proposals.values()
             if s.state == "open" and s.anchor.paragraph == paragraph
         }
         return [item for item in findings(text) if (item.start, item.end, item.replacement) not in open_now]
@@ -191,11 +191,11 @@ def _focus(paragraph: str, item: Finding) -> tuple[dict, ...]:
     return (TextRange(paragraph, item.start, item.end).to_data(),)
 
 
-def _suggested(paragraph: str, item: Finding) -> Call:
+def _proposed(paragraph: str, item: Finding) -> Call:
     params: dict = {"paragraph": paragraph, "start": item.start, "end": item.end, "reason": item.reason}
     if item.replacement is not None:
         params["replacement"] = item.replacement
-    return Call("suggest", params, _focus(paragraph, item))
+    return Call("propose", params, _focus(paragraph, item))
 
 
 def _written(paragraph: str, item: Finding) -> Call:
@@ -210,15 +210,15 @@ def _written(paragraph: str, item: Finding) -> Call:
 
 
 def _report(steps: list[Call], more: int) -> str:
-    """What it says when it is done: how many places it changed or suggested, and what is left."""
+    """What it says when it is done: how many places it changed or proposed, and what is left."""
     changed = sum(1 for step in steps if step.method == "replace_text")
-    suggested = len(steps) - changed
+    proposed = len(steps) - changed
     parts = []
     if changed:
         parts.append(f"I changed {changed} place{'s' if changed != 1 else ''}; undo takes a change back.")
-    if suggested:
+    if proposed:
         parts.append(
-            f"I made {suggested} suggestion{'s' if suggested != 1 else ''}; nothing is changed until you accept one."
+            f"I made {proposed} proposal{'s' if proposed != 1 else ''}; nothing is changed until you accept one."
         )
     if more:
         parts.append(f"There are {more} more: ask me again after you went through these.")

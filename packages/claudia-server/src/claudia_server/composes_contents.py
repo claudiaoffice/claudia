@@ -7,7 +7,7 @@
   table itself, a generated paragraph. One step.
 * ``remove_contents(paragraph)``: the table goes; the "Contents" paragraph above it stays, as the author's. One step.
 
-Both are open to the assistant only through its allow-list (SEC-10, D640), which does not name them in this round.
+Both are open to the ai only through its allow-list (SEC-10, D640), which does not name them in this round.
 """
 
 from __future__ import annotations

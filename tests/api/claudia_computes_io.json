@@ -1,5 +1,27 @@
 {
  "version": "0.12.0",
+ "ODS": {
+  "value": "<OdsFormat>"
+ },
+ "OdsFormat": {
+  "class": [
+   "OdfFonts",
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
+  "properties": []
+ },
+ "SlideSize": {
+  "class": [
+   "object"
+  ],
+  "init": "(px_per_unit: 'float' = 1.0) -> None",
+  "methods": {},
+  "properties": []
+ },
  "UnsupportedEdit": {
   "class": [
    "Exception"
@@ -16,12 +38,25 @@
   "methods": {},
   "properties": []
  },
+ "XLSX": {
+  "value": "<XlsxFormat>"
+ },
  "XlsxError": {
   "class": [
    "ValueError"
   ],
   "init": "(...)",
   "methods": {},
+  "properties": []
+ },
+ "XlsxFormat": {
+  "class": [
+   "FormatTemplate"
+  ],
+  "init": "()",
+  "methods": {
+   "model": "(functions: 'FunctionRegistry | None' = None, styles: 'StyleBook | None' = None, palette: 'Palette | None' = None)"
+  },
   "properties": []
  },
  "add_pivot_table": {
@@ -52,10 +87,10 @@
   "function": "(formula: 'str') -> 'str'"
  },
  "workbook_to_ods": {
-  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None) -> 'bytes'"
+  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0)) -> 'bytes'"
  },
  "workbook_to_xlsx": {
-  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None) -> 'bytes'"
+  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0)) -> 'bytes'"
  },
  "xlsx_export_losses": {
   "function": "(model: 'WorkbookModel', *, rasterised: 'bool' = False) -> 'tuple[Loss, ...]'"

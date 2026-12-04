@@ -107,8 +107,8 @@ def test_change_template_lets_the_slides_follow_the_layouts_of_the_template_that
     assert [(obj.anchor.purpose, obj.anchor.x) for obj in model.objects_on("two") if obj.anchor.purpose] == [
         ("Title", 300)
     ]
-    assert [obj.body.image is not None for obj in model.objects_on("two")] == [False, True], (
-        "the logo comes with its picture"
+    assert [obj.body.image is not None for obj in model.objects_on("two")] == [True, False], (
+        "the logo comes with its picture, in front of the title as on the template's layout (D1740)"
     )
     assert frame(doc, "h-s1") == (300, 40, 700, 90) and model.placeholder_of(model.get("h-s1")).holder == "two"
     assert frame(doc, "h-s2") == (50, 400, 1500, 120)
@@ -143,6 +143,9 @@ def test_a_layout_the_template_has_and_the_presentation_lacks_is_added_with_its_
     assert [layout.name for layout in doc.model.layouts] == ["Basic", "Two lists", "Title only"]
     added = next(layout for layout in doc.model.layouts if layout.name == "Two lists")
     assert added.origin == "template" and len(doc.model.objects_on(added.id)) == 2
+    assert [obj.anchor.purpose for obj in doc.model.objects_on(added.id)] == ["", "Title"], (
+        "the objects lie as on the template's layout: the logo in front (D1740)"
+    )
     assert len({*doc.model.objects}) == len(doc.model.objects)
 
 

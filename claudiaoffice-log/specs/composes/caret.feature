@@ -48,3 +48,30 @@ Feature: The arrow keys keep the caret in the text
       And my caret is at the start of "Second"
       When I press the up arrow
       Then the caret is in "First"
+
+  # UX-91 (2026-11-25, size 2): in Firefox, Ctrl+Home put the caret before the first paragraph, at a place the editor
+  # did not know, so the next key acted on nothing (reason: missing test: no scenario pressed Ctrl+Home in Firefox).
+  @core @firefox
+  Scenario Outline: Ctrl+Home goes to the start of the text, and the next key goes on from there
+    Given I have written "Before" and "After" in two paragraphs and it is saved
+    When I press Ctrl+Home<keys> and type "x"
+    Then the paragraphs read "<first>" and "<second>"
+
+    Examples:
+      | keys                              | first   | second |
+      |                                   | xBefore | After  |
+      | , then End                        | Beforex | After  |
+      | , then the right arrow            | Bxefore | After  |
+      | , then End, then the down arrow   | Before  | Afterx |
+
+  @core @firefox
+  Scenario: Ctrl+Shift+Home selects up to the start of the text
+    Given I have written "Before" and "After" in two paragraphs and it is saved
+    When I press Ctrl+Shift+Home and type "x"
+    Then the text reads "x"
+
+  @core @firefox
+  Scenario: Right after typing, Ctrl+Home goes in front of what I typed
+    Given I have written "First"
+    When I press Ctrl+Home at once and type "x"
+    Then the text reads "xFirst"

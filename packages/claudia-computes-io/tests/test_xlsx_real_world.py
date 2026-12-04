@@ -20,10 +20,10 @@ from claudia_computes_io import (
     xlsx_import_losses,
     xlsx_to_workbook,
 )
+from claudia_office_io import Loss
 from lxml import etree
 
 from claudia_computes import Sheet, SheetId, WorkbookModel
-from claudia_odf_io import Loss
 from claudia_opc_io import read_parts
 
 X = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -516,7 +516,7 @@ def test_a_new_workbook_writes_excels_name_for_a_newer_function():
     sheet.cells[(0, 0)] = {"t": "int", "v": 1}
     sheet.cells[(0, 1)] = {"t": "formula", "v": '=IFS(A1>0,"yes",TRUE,"no")'}
     model.add_sheet(sheet, None)
-    model._calculate_loaded()  # noqa: SLF001
+    model.calculate_loaded()
     assert b"_xlfn.IFS(" in part(workbook_to_xlsx(model), "xl/worksheets/sheet1.xml")
 
 

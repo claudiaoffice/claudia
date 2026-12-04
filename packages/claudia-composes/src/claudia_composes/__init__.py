@@ -1,8 +1,8 @@
 """claudia-composes: the text app (E9.1).
 
-model      TextModel, TextObject: paragraphs, authorship, open suggestions, styles, and floating objects (E10.16)
+model      TextModel, TextObject: paragraphs, authorship, open proposals, styles, and floating objects (E10.16)
 anchors    ParagraphAnchor: where an object hangs in a text and how far it floats from there; why it follows the text
-commands   the text and structure commands (SetStyle, SetPageSetup, SetLanguage, …), suggestions (D63)
+commands   the text and structure commands (SetStyle, SetPageSetup, SetLanguage, …), proposals (D63)
 page       PageSetup (the kernel's, D917): the paper, orientation, margins and page numbers a text prints on
 language   normalize_language, SetLanguage (the kernel's, D917): the language a text is written in (D915)
 region     TextRange, and ``word_window``: the ± n words zone around a cursor (D11)
@@ -35,12 +35,12 @@ from . import commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .anchors import DEFAULT_WRAP_GAP, MAX_ANCHOR_OFFSET, MAX_WRAP_GAP, WRAPS, ParagraphAnchor
 from .commands import (
-    AcceptSuggestion,
+    AcceptProposal,
     DeleteText,
     InsertText,
     JoinParagraphs,
-    ProposeSuggestion,
-    ResolveSuggestion,
+    Propose,
+    ResolveProposal,
     SetLanguage,
     SetObjectWrap,
     SetPageSetup,
@@ -58,7 +58,8 @@ from .model import (
     TABLE_OBJECT_WIDTH,
     TABLE_ROW_HEIGHT,
     TABLE_STYLE_IDS,
-    Suggestion,
+    TEXT_LAYER,
+    Proposal,
     TextModel,
     TextObject,
     builtin_styles,
@@ -71,7 +72,7 @@ from .spans import TextCommand
 
 __all__ = [
     "__version__",
-    "AcceptSuggestion",
+    "AcceptProposal",
     "AddObject",
     "ParagraphAnchor",
     "builtin_styles",
@@ -107,10 +108,10 @@ __all__ = [
     "PAPERS",
     "Paragraph",
     "paragraph_for",
-    "ProposeSuggestion",
+    "Propose",
     "RemoveObject",
     "ResizeObject",
-    "ResolveSuggestion",
+    "ResolveProposal",
     "RotateObject",
     "Run",
     "SetLanguage",
@@ -121,8 +122,9 @@ __all__ = [
     "SetStyle",
     "SetText",
     "SplitParagraph",
-    "Suggestion",
+    "Proposal",
     "TextCommand",
+    "TEXT_LAYER",
     "TextModel",
     "TextObject",
     "TextRange",

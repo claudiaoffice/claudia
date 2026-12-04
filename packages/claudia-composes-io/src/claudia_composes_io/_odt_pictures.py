@@ -13,34 +13,31 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from itertools import count
 
+from claudia_office_io import LossLog
 from lxml import etree
 
 from claudia_composes import DEFAULT_WRAP_GAP, ParagraphAnchor, TextModel
 from claudia_core import (
-    MIN_OBJECT_SIZE,
     ImageAsset,
     ObjectBody,
     Rasterise,
     VisualObject,
-    keeps_proportions,
     picture_body,
 )
 from claudia_odf_io import (
     NS,
-    LossLog,
     description_element,
     description_of,
     detach,
     frames_of,
-    inches,
+    held_frame,
     insert_elements,
     name_of,
+    odf_properties,
     offset_of,
-    picture_of,
-    turned_box,
     xml_safe,
 )
 
@@ -52,12 +49,10 @@ from ._wrap import (
     odf_name,
     odf_offset_of,
     odf_place,
-    odf_properties,
+    odf_reframe,
     odf_wrap_of,
 )
 
-_PX_PER_INCH = 96
-_CM_PER_INCH = 2.54
 #: The name of the style of the frame of a picture: no wrapping, in front of the text, where its character is.
 PICTURE_STYLE = "Claudia_20_picture"
 
@@ -83,19 +78,6 @@ _MEDIA_TYPE = {"svg": "image/svg+xml", "png": "image/png", "jpeg": "image/jpeg",
 
 def _q(prefix: str, local: str) -> str:
     return f"{{{NS[prefix]}}}{local}"
-
-
-def graphic_styles(*roots: etree._Element | None) -> dict[str, etree._Element]:
-    """Every style of graphics of the parts ``roots`` (content and styles), by name."""
-    found: dict[str, etree._Element] = {}
-    for root in roots:
-        if root is None:
-            continue
-        for style in root.iter(_q("style", "style")):
-            name = style.get(_q("style", "name"))
-            if name and style.get(_q("style", "family")) == "graphic":
-                found[name] = style
-    return found
 
 
 @dataclass(frozen=True)
@@ -128,32 +110,6 @@ class FilePicture:
             description=self.description,
             rotation=self.rotation,
         )
-
-
-def _pixels(length: str | None) -> float | None:
-    found = inches(length)
-    return None if found is None else found * _PX_PER_INCH
-
-
-def held_frame(
-    frame: etree._Element, graphics: Mapping[str, etree._Element], parts: Mapping[str, bytes]
-) -> tuple[ImageAsset, tuple[int, int], int] | None:
-    """``(asset, size in pixels, rotation)`` of a ``draw:frame`` that is a picture the model shows as it is, else
-    ``None``."""
-    asset = picture_of(frame, graphics, parts)
-    width, height = _pixels(frame.get(_q("svg", "width"))), _pixels(frame.get(_q("svg", "height")))
-    if asset is None or width is None or height is None:
-        return None
-    size = (round(width), round(height))
-    rotation = 0
-    if transform := frame.get(_q("draw", "transform")):
-        turned = turned_box(transform, width, height)
-        if turned is None:
-            return None
-        rotation = round(turned[0]) % 360
-    if min(size) < MIN_OBJECT_SIZE or not keeps_proportions(asset, *size):
-        return None
-    return asset, size, rotation
 
 
 def file_pictures(
@@ -266,10 +222,9 @@ class PictureWriter:
 
 
 # ------------------------------------------------------------------------------------------------------ changing
-def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None:
-    """Give the frame of ``picture`` (a copy) the description, the size and the turn of ``after``; what did not change
-    from ``before`` stays as the file has it."""
-    frame = picture.frame
+def restyle(frame: etree._Element, before: ObjectBody, after: ObjectBody) -> None:
+    """Give ``frame`` (a copy of a picture's) the description of ``after``; what did not change from ``before`` stays as
+    the file has it (its frame: :func:`~._wrap.odf_reframe`)."""
     if (before.description, before.decorative) != (after.description, after.decorative):
         found = description_element(frame)
         wanted = "" if after.decorative else after.description
@@ -279,12 +234,6 @@ def restyle(picture: FilePicture, before: ObjectBody, after: ObjectBody) -> None
             found.text = xml_safe(wanted)
         elif found is not None:
             frame.remove(found)
-    if (before.w, before.h) != (after.w, after.h) or before.rotation != after.rotation:
-        x, y = frame.get(_q("svg", "x")), frame.get(_q("svg", "y"))
-        odf_place(frame, after.w, after.h, after.rotation, dx=picture.dx, dy=picture.dy)
-        if after.rotation % 360 == 0 and x is not None and y is not None:  # (a place the file has stays as it is)
-            frame.set(_q("svg", "x"), x)
-            frame.set(_q("svg", "y"), y)
 
 
 def _look(body: ObjectBody) -> tuple[str, bool, int, int, int]:
@@ -356,15 +305,9 @@ class PicturePlan:
             if picture is not None:
                 frame = copy.deepcopy(picture.frame)
                 frame.tail = None
-                restyle(replace(picture, frame=frame), self.baseline.get_object(obj.id).body, obj.body)
-                before = self.baseline.get_object(obj.id).anchor
-                wrapped = (obj.anchor.wrap, obj.anchor.gap) != (before.wrap, before.gap)
-                moved = (obj.anchor.dx, obj.anchor.dy) != (before.dx, before.dy)
-                if wrapped or moved:
-                    self.wraps.give(frame, obj.anchor, wrap=wrapped, position=moved)
-                if moved:
-                    body = obj.body
-                    odf_place(frame, body.w, body.h, body.rotation, dx=obj.anchor.dx, dy=obj.anchor.dy)
+                before = self.baseline.get_object(obj.id)
+                restyle(frame, before.body, obj.body)
+                odf_reframe(frame, before, obj, self.wraps)
             else:
                 frame = self.writer.frame(obj, asset)
                 self.written += 1

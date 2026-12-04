@@ -48,6 +48,16 @@ def test_a_template_keeps_the_layouts_the_styles_and_the_colours_and_nothing_of_
     assert model.order == ["s1", "s2", "s3"], "the deck itself is as it was"
 
 
+def test_a_template_leaves_out_the_groups_of_the_slides_with_what_they_hold(doc):
+    """A group on a slide goes with its members: the slides' objects are taken away whole (D1746)."""
+    model = a_deck_with_slides(doc)
+    doc.execute(add(text_box("t2", x=600, y=300, text="and more")), author="ana")
+    doc.execute(model.group_command(["t1", "t2"], "g1", "Group 1"), author="ana")
+    state = template_state(model, TALK)
+    assert sorted(obj["id"] for obj in state["objects"]) == ["heading", "logo"]
+    assert "g1" in model.objects, "the deck itself is as it was"
+
+
 def test_a_template_opens_as_a_presentation_without_slides(doc):
     state = template_state(a_deck_with_slides(doc), TALK)
     model = SlideModel.restore(state)
@@ -133,7 +143,9 @@ def test_a_template_says_what_language_it_is_written_in():
 
 
 def test_a_state_that_cannot_be_restored_in_any_way_is_no_presentation():
-    state = SlideModel().serialize() | {"diagrams": {"d1": {"kind": "nope"}}}
+    # CODE-86: restoring it raises what no reader expects (an AttributeError here; it was a ``diagrams`` entry until
+    # main stopped reading diagrams)
+    state = SlideModel().serialize() | {"notes": ["not", "a", "mapping"]}
     with pytest.raises(TemplateRefused, match="this is not a presentation"):
         check_template(state)
 

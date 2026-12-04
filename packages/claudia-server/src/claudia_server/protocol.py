@@ -2,7 +2,7 @@
 
 Messages are JSON text frames.
 
-    client -> server   {"id": 7, "method": "apply", "params": {"command": {...}, "base": "main:12"}}
+    client -> server   {"id": 7, "method": "set_cells", "params": {"sheet": "s1", "cells": [...], "base": "main:12"}}
     server -> client   {"id": 7, "ok": true,  "result": {"revision": "main:13"}}
                        {"id": 7, "ok": false, "error": {"code": "stale", "message": "..."}}
     server -> client   {"event": "command", "data": {...}}                    pushed, no id
@@ -15,13 +15,15 @@ The method table is the single source of truth: it validates parameters, says wh
 ``MethodTable.describe`` (served at ``/api/protocol``) so clients in other languages can be generated or checked
 against it (E3.2). The table in this module, ``core_methods``, holds what every app has (documents, undo,
 checkpoints, presence, locks, chat); an app takes ``core_methods.extended()`` and adds its own methods and parameter
-types. A *command* travels in its stored form (``{"k": kind, "s": schema, "d": data}``), so the protocol never needs
-to know what a spreadsheet, a text or a slide is.
+types. A person's change comes in only through an app's named methods, which build the command and check it; no method
+takes a command in its stored form (D2016). A command travels in its stored form (``{"k": kind, "s": schema, "d":
+data}``) only from the server to clients, in events and ``changes_since``, so the protocol never needs to know what a
+spreadsheet, a text or a slide is.
 
 Restoring a checkpoint or switching the line moves everybody, so neither happens from a bare request: an owner or
-editor *suggests* it (``propose_restore``, ``propose_switch``), and it is carried out once everybody who is
+editor *proposes* it (``propose_restore``, ``propose_switch``), and it is carried out once everybody who is
 connected now as an owner or editor has agreed (``answer_restore``; ``restore.py`` is the consent itself, E3.7) —
-unless the one suggesting it is the only one, in which case it happens at once. Either way the result reaches
+unless the one proposing it is the only one, in which case it happens at once. Either way the result reaches
 connected clients the same way: ``branch`` and ``rebuilt`` events, and the ``stale`` error for an edit that was
 written against the line left behind.
 
@@ -30,31 +32,31 @@ This module has no web framework in it, so it is tested without sockets.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import math
 import re
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Coroutine
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from claudia_core import (
     Document,
+    Import,
     KernelError,
     RegionHeld,
     Revision,
-    SchemaTooNew,
     StaleEdit,
     UndoConflict,
-    UnknownCommand,
 )
 from claudia_document_file import AuditRecord, Part, clean_details, write_export
 
 from .ai_consent import AiConsent, ConsentBook, ConsentNotKept, consent_view
 from .ai_mode import parse_mode
-from .audience import may_read
+from .audience import EVENT_RULES, Reader, may_read
 from .auth import (
     WRITE_ROLES,
     Account,
@@ -72,6 +74,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
+from .imported import original_may_go
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -82,7 +85,7 @@ if TYPE_CHECKING:
 
     from .containers import RenderDesk
 
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3  # 3: apply is gone (D2016)
 INT_MAX = 2**31 - 1
 MAX_LOG = 5000
 
@@ -105,7 +108,7 @@ ERROR_CODES = {
     "command_error": "the request was understood but rejected (bad index, unknown sheet...); nothing changed",
     "forbidden": "the account may not do this (read-only role)",
     "unauthorized": "missing or wrong credentials",
-    "not_found": "no such document",
+    "not_found": "no such document (for `font_file`: no such font file for this document)",
     "unavailable": "a server limit was reached (too many connections to the document)",
     "sealed": "the document is stored but nobody who holds all its keys has opened it since the server started; "
     "a viewer has to wait (and may try again) until an owner or editor has",
@@ -117,7 +120,21 @@ ERROR_CODES = {
     "wait. Nothing is locked: the same login is looked at when the wait is over",
     "too_many": "more of this than the server allows in a minute; nothing was done. Try again a little later",
     "internal": "a server error; the request may or may not have been applied, check the revision",
+    "busy": "the server cannot take this now: its disk has not caught up with the edits of this document, all its "
+    "workers are busy, or the person's last export of the document is still being made; nothing was done. Try again "
+    "in a moment",
+    "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
+    "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
 }
+
+NOT_SAVED_CLOSE = 4507
+"""The close code of a window whose document could not be written (D2013): the apps connect again, and say that the
+last edit was not saved. (1013, which also asks to come back later, is final for the apps: a full document.)"""
+
+# What ``describe`` says of an event the apps and the kernel send for the state of the document (`cells`, `objects`,
+# `slides`, ...): the name travels as the ``event`` of the frame and the payload is its own (`audience.EVENT_RULES`
+# is the list of every one of them, and a test sees to it that it is complete). The ones above say more.
+STATE_EVENT = "a change of the document's state, in the app's own words: {type, ...}; the payload is the app's"
 
 EVENTS = {
     "command": "a command was applied, by anyone: {revision, author, origin (do|undo|redo), time, label, summary}. "
@@ -129,20 +146,23 @@ EVENTS = {
     "for everybody",
     "ephemeral": "something that is not stored: {kind: presence|preview|typing|person_left|owner_changed|"
     "document_deleted|..., sender, data}. person_left: {user}; owner_changed: {owner}; role_changed: {user, role}; "
-    "person_removed: {user}; document_deleted: {}, and "
+    "person_removed: {user}; server_fonts_changed: {} (the server's fonts or the getting of fonts changed: ask "
+    "`fonts_in_document` again); document_deleted: {}, and "
     "nothing else will ever be stored or delivered for this document — close and forget it",
     "branch": "the document moved to another line (a checkpoint was restored, or the way back was taken): {old, new, "
     "fork_point}. Everything you hold is stale: call snapshot",
     "rebuilt": "the state was rebuilt from the log (after a restore, a switch or a redaction): call snapshot",
     "redacted": "the content of these revisions and chat messages was removed: {revisions, chat}; reload chat_log",
-    "thing_renamed": "an object, slide, sheet or chart tab got another name: {id, name} (D550)",
+    "thing_renamed": "an object, slide or sheet got another name: {id, name} (D550)",
     "stale": "functions the document uses changed: {functions}; results computed by them are out of date",
     "joined": "somebody connected: {id, user, color}",
     "left": "somebody disconnected: {id, user}; their presence and locks are gone if it was their last connection",
-    "restore_proposed": "a suggestion to restore a checkpoint or a step, or to switch the line is open, or its answers "
+    "restore_proposed": "a proposal to restore a checkpoint or a step, or to switch the line is open, or its answers "
     "changed (see `propose_restore`): the proposal, as `answer_restore` returns it",
-    "restore_resolved": "the open suggestion closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
+    "restore_resolved": "the open proposal closed: {outcome: agreed|declined|withdrawn}. `agreed` is followed by "
     "`branch` and `rebuilt`, same as any restore or switch",
+    "fonts_getting": "a Get of a font from a font source goes on (`get_fonts`, D1802): {family, source, state "
+    "(getting|waiting|done|failed), done, total, code?}; every window of the document hears it",
 }
 
 
@@ -304,13 +324,13 @@ class Context:
     doc_id: str = ""
     locale: str = DEFAULT_LOCALE  # the connection's own locale (E5.7, D31); what a method says is said in it
     editors: Callable[[], list[str]] = field(default=lambda: [])  # connected now, and may write (E3.7)
-    # The open restore/switch suggestion, if any, and the consent around it (E3.7); a harmless, unattached one by
+    # The open restore/switch proposal, if any, and the consent around it (E3.7); a harmless, unattached one by
     # default, for contexts nothing here is asked of.
     restore: RestoreCoordinator = field(
         default_factory=lambda: RestoreCoordinator(lambda record: None, clock=lambda: 0.0)
     )
     broadcast: Callable[[dict], None] = field(default=lambda message: None)  # tell every window of this document
-    # Tell the AI of this document how the next request of a person is to be treated (D262); nothing if there is none.
+    # Tell the ai of this document how the next request of a person is to be treated (D262); nothing if there is none.
     note_ai_mode: Callable[[str, str | None], None] = field(default=lambda user, mode: None)
     set_locale: Callable[[str], None] = field(default=lambda locale: None)  # change this window's language (D323)
     renderings: RenderDesk | None = None  # what makes containers (D395); ``None``: this server makes none
@@ -327,11 +347,26 @@ class Context:
     answering: Callable[[], dict | None] = field(default=lambda: None)
     # Whether this server has a remote AI provider the owners could allow (E7.11).
     offers_claude: Callable[[], bool] = field(default=lambda: False)
+    # The server's fonts and the fonts this document keeps, as a ``document_fonts.DocumentFonts`` (D1042), or ``None``.
+    document_fonts: Callable[[], Any] = field(default=lambda: None)
+    # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
+    # (D1057), or ``None`` for a server without its settings.
+    server_fonts: Callable[[], Any] = field(default=lambda: None)
+    workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
+    exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
+    # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
+    # server without its settings.
+    font_getter: Callable[[], Any] = field(default=lambda: None)
 
     @property
     def user(self) -> str:
         """The author of what this request changes."""
         return self.account.user
+
+    @property
+    def reader(self) -> Reader:
+        """Who asks, as what she may read of the document (D2008)."""
+        return Reader(self.account.user, self.account.role)
 
     def record_leaving(self, kind: str, fmt: str, parts: tuple[str, ...], pages: int | None = None) -> None:
         """Record that the person asking took ``parts`` of the document out in ``fmt`` (D1271): an export, a print or
@@ -362,6 +397,62 @@ class Method:
     leaves: str | None = None
     """``export`` for a method whose answer is the document in a form that can be read outside Claudia: the server
     records it in the audit chain, for the person who asked, once the answer is made (D1271, E2.9)."""
+    late: bool = False
+    """Whether the method answers late (E3.17, D1823). Such a method returns a
+    ``Later``, whose work the connection awaits off the request, answering when it is
+    done; other requests are answered meanwhile."""
+
+
+@dataclass(frozen=True)
+class Later:
+    """The answer of a method registered with ``late=True``, still to come (E3.17, D1823): ``work`` is awaited by the
+    connection, and what it returns is the result; what it raises is refused as a sync method's would be.
+    ``settle`` runs when the work is over, answered or not. ``leaves`` and ``method`` are the method's, filled in by
+    ``dispatch``: an export is recorded when its answer reaches the window, and not at all if the window is gone."""
+
+    work: Coroutine[Any, Any, dict]
+    settle: Callable[[], None] = field(default=lambda: None)
+    leaves: str | None = None
+    method: str = ""
+
+
+def answered(result: Any) -> Any:
+    """The answer of a request handled with no window to answer late (a test, a tool): a ``Later``'s work done
+    here and now, refused as it would be (D1823); any other answer as it is. Not for the event loop's own thread."""
+    if not isinstance(result, Later):
+        return result
+    try:
+        return asyncio.run(result.work)
+    except Exception as exc:
+        refused = refusal_of(exc)
+        if refused is exc:
+            raise
+        raise refused from exc
+    finally:
+        result.settle()
+
+
+def refusal_of(exc: Exception) -> Exception:
+    """What a request that raised ``exc`` is refused with: a ``RequestError`` as it is, the kernel's refusals as theirs
+    (``stale``, ``locked``, ``conflict``, ``command_error``); anything else as it is, for the caller to treat as an
+    internal error."""
+    if isinstance(exc, RequestError):
+        return exc
+    if isinstance(exc, StaleEdit):
+        return RequestError("stale", message_of(exc), detail=exc.code)
+    if isinstance(exc, RegionHeld):  # (and UndoRefused, which is one)
+        return RequestError("locked", message_of(exc), detail=exc.code)
+    if isinstance(exc, UndoConflict):
+        return RequestError("conflict", message_of(exc), detail=exc.code)
+    if isinstance(exc, (KernelError, ValueError, LookupError)):
+        # a command refuses with ValueError / IndexError / KeyError; only KernelError has a `code`
+        return RequestError("command_error", message_of(exc), detail=getattr(exc, "code", None))
+    return exc
+
+
+def leaving_of(result: dict, method: str) -> tuple[str, tuple[str, ...]]:
+    """The format and the parts of the document an answer that leaves it took out (D1271)."""
+    return str(result.get("format", method)), tuple(result.get("parts", ("content",)))
 
 
 class MethodTable:
@@ -381,6 +472,7 @@ class MethodTable:
         reads: str = "content",
         hashes: tuple[tuple[str, str], ...] = (),
         leaves: str | None = None,
+        late: bool = False,
     ):
         """Decorator: register ``fn(ctx, **params)`` as method ``name``.
 
@@ -389,13 +481,14 @@ class MethodTable:
         that part (a viewer) is refused it (D1261). ``hashes`` names the ``(name, password)`` parameter pairs a method
         confirms by hashing (``"@user"`` stands for the person asking), so that the server can do that slow work
         outside its event loop first (SEC-21, ``hashes_of``). ``leaves="export"`` marks a method whose answer is the
-        document in a readable form: after it succeeds the server records the export (D1271)."""
+        document in a readable form: after it succeeds the server records the export (D1271). ``late=True`` marks a
+        method that returns a ``Later`` (D1823)."""
         if reads not in tuple(Part):
             raise ValueError(f"reads must be one of {', '.join(Part)}, not {reads!r}")
 
         def register(fn):
             self._methods[name] = Method(
-                name, _parse_params(spec), write, (fn.__doc__ or "").strip(), fn, reads, hashes, leaves
+                name, _parse_params(spec), write, (fn.__doc__ or "").strip(), fn, reads, hashes, leaves, late
             )
             return fn
 
@@ -422,6 +515,11 @@ class MethodTable:
         """The names of all methods."""
         return set(self._methods)
 
+    def writes(self, name: Any) -> bool:
+        """Is ``name`` a method that changes the document (``write=True``)?"""
+        entry = self._methods.get(name) if isinstance(name, str) else None
+        return entry is not None and entry.write
+
     # -- running ----------------------------------------------------------------------
     def hashes_of(self, raw: str | bytes, user: str) -> list[tuple[str, str]]:
         """The ``(name, password)`` pairs a request frame asks the server to hash, for the person ``user`` (SEC-21).
@@ -443,6 +541,11 @@ class MethodTable:
             return pairs
         except (ValueError, KeyError, TypeError, AttributeError):
             return []
+
+    def bound(self, name: str, raw: Any, limits: Limits) -> dict[str, Any]:
+        """``raw`` checked as the params of a request to the method ``name`` would be, defaults filled in: for a method
+        that takes several of another method's requests at once (``move_objects``, D1745)."""
+        return self.bind(self._methods[name], raw, limits)
 
     def bind(self, entry: Method, raw: Any, limits: Limits) -> dict[str, Any]:
         """Validate the request's params against the method's spec and fill in defaults."""
@@ -493,29 +596,21 @@ class MethodTable:
             )
         allowed = ctx.account.allowed_methods
         if entry.write and allowed is not None and name not in allowed:
-            # SEC-10: the one place every path goes through (the wire, the assistant, a future remote engine).
+            # SEC-10: the one place every path goes through (the wire, the ai, a future remote engine).
             raise RequestError("forbidden", msg("{name} is not one of the methods this account may call", name=name))
         args = self.bind(entry, params, ctx.limits)
         try:
             result = entry.fn(ctx, **args)
-            if entry.leaves is not None:
-                parts = tuple(result.get("parts", ("content",)))
-                ctx.record_leaving(entry.leaves, str(result.get("format", entry.name)), parts)
-            return result
-        except RequestError:
-            raise
-        except StaleEdit as exc:
-            raise RequestError("stale", message_of(exc), detail=exc.code) from exc
-        except RegionHeld as exc:  # (and UndoRefused, which is one)
-            raise RequestError("locked", message_of(exc), detail=exc.code) from exc
-        except UndoConflict as exc:
-            raise RequestError("conflict", message_of(exc), detail=exc.code) from exc
-        except (
-            KernelError,
-            ValueError,
-            LookupError,
-        ) as exc:  # a command refuses with ValueError / IndexError / KeyError; only KernelError has a `code`
-            raise RequestError("command_error", message_of(exc), detail=getattr(exc, "code", None)) from exc
+        except Exception as exc:
+            refused = refusal_of(exc)
+            if refused is exc:
+                raise
+            raise refused from exc
+        if entry.late:
+            return replace(result, leaves=entry.leaves, method=entry.name)
+        if entry.leaves is not None:
+            ctx.record_leaving(entry.leaves, *leaving_of(result, entry.name))
+        return result
 
     def describe(self, limits: Limits | None = None) -> dict:
         """A machine-readable description of the protocol (served at /api/protocol)."""
@@ -524,13 +619,19 @@ class MethodTable:
             "framing": "JSON text frames; requests {id, method, params}; responses {id, ok, result | error}; "
             "pushed {event, data}",
             "methods": {
-                m.name: {"write": m.write, "reads": m.reads, "doc": m.doc, "params": [p.to_dict() for p in m.params]}
+                m.name: {
+                    "write": m.write,
+                    "reads": m.reads,
+                    "late": m.late,
+                    "doc": m.doc,
+                    "params": [p.to_dict() for p in m.params],
+                }
                 for m in self._methods.values()
             },
             "param_types": {
                 name: (check.__doc__ or "defined by the app").strip() for name, check in self._kinds.items()
             },
-            "events": EVENTS,
+            "events": {**dict.fromkeys(sorted(set(EVENT_RULES) - set(EVENTS)), STATE_EVENT), **EVENTS},
             "errors": ERROR_CODES,
             "limits": (limits or Limits()).to_dict(),
         }
@@ -665,7 +766,7 @@ def _branches(ctx):
 @core_methods.method("peek_branch", "branch:str", reads="history")
 def _peek_branch(ctx, branch):
     """A read-only look at any branch (active or hidden), without switching to it (E3.8): its revision and full
-    state, in the shape of `snapshot`. For previewing before suggesting a restore or a switch. `command_error` for
+    state, in the shape of `snapshot`. For previewing before proposing a restore or a switch. `command_error` for
     a name that is not a branch of this document."""
     model = ctx.document.peek_branch(branch)
     return {
@@ -679,7 +780,7 @@ def _peek_branch(ctx, branch):
 
 @core_methods.method("restore_policy", reads="history")
 def _restore_policy(ctx):
-    """How silence at a suggestion's deadline is read (E3.7): `consensus` (must actively agree) or `veto` (must
+    """How silence at a proposal's deadline is read (E3.7): `consensus` (must actively agree) or `veto` (must
     actively object). One choice for the whole document, an owner's to make (`set_restore_policy`)."""
     return {"policy": ctx.restore.policy}
 
@@ -699,12 +800,12 @@ def _set_restore_policy(ctx, policy):
 
 @core_methods.method("propose_restore", "checkpoint:int", write=True)
 def _propose_restore(ctx, checkpoint):
-    """Suggest going back to a checkpoint (E3.7). Everybody connected now as an owner or editor must agree before
+    """Propose going back to a checkpoint (E3.7). Everybody connected now as an owner or editor must agree before
     it happens — unless you are the only one, in which case it happens at once, same as `branch` always does.
-    `command_error` for an unknown checkpoint number, or if a suggestion is already open (`restore_proposed`'s
+    `command_error` for an unknown checkpoint number, or if a proposal is already open (`restore_proposed`'s
     `proposal`, or `null`, says); withdraw or answer that one first."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest restoring a checkpoint"))
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not propose restoring a checkpoint"))
     info = next((c for c in ctx.document.checkpoints if c.number == checkpoint), None)
     if info is None:
         raise RequestError("command_error", msg("no checkpoint number {checkpoint}", checkpoint=checkpoint))
@@ -726,12 +827,12 @@ def _propose_restore(ctx, checkpoint):
 
 @core_methods.method("propose_restore_step", "revision:revision", write=True)
 def _propose_restore_step(ctx, revision):
-    """Suggest going back to the state after one step of the history (D553), the way `propose_restore` goes back to
+    """Propose going back to the state after one step of the history (D553), the way `propose_restore` goes back to
     a checkpoint, with the same agreement: everybody connected now as an owner or editor, or at once if you are the
     only one. What came after stays on a side line. `command_error` for a step that is not on the line the document
-    is on, or if a suggestion is already open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest restoring a step"))
+    is on, or if a proposal is already open."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not propose restoring a step"))
     if revision not in ctx.document.history_revisions():
         raise RequestError("command_error", msg("there is no step {revision} on this line", revision=str(revision)))
     label = ctx.document.log.get(revision).command.label
@@ -754,11 +855,11 @@ def _propose_restore_step(ctx, revision):
 
 @core_methods.method("propose_switch", "branch:str", write=True)
 def _propose_switch(ctx, branch):
-    """Suggest making another branch active again, such as the way back after a restore (E3.7). Same consent as
-    `propose_restore`. `command_error` for a name that is not a branch of this document, or if a suggestion is
+    """Propose making another branch active again, such as the way back after a restore (E3.7). Same consent as
+    `propose_restore`. `command_error` for a name that is not a branch of this document, or if a proposal is
     already open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not suggest switching branches"))
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not propose switching branches"))
     if branch not in {x.name for x in ctx.document.branches()}:
         raise RequestError("command_error", msg("there is no branch called {branch!r}", branch=branch))
     try:
@@ -774,10 +875,10 @@ def _propose_switch(ctx, branch):
 
 @core_methods.method("answer_restore", "agree:bool", write=True)
 def _answer_restore(ctx, agree):
-    """Agree or decline the open suggestion (E3.7). Resolves it at once if that was the last answer needed, or the
+    """Agree or decline the open proposal (E3.7). Resolves it at once if that was the last answer needed, or the
     moment anybody declines. `command_error` if nothing is open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not vote"))
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not vote"))
     try:
         outcome = ctx.restore.answer(user=ctx.user, agree=agree)
     except RestoreError as exc:
@@ -792,12 +893,12 @@ def _answer_restore(ctx, agree):
 @core_methods.method("discard_side_history", write=True)
 def _discard_side_history(ctx):
     """Owners only: permanently forget every hidden line (E3.8) — everything a restore ever left behind that is
-    not part of the visible history. Returns the revisions removed. `command_error` while a suggestion is open
+    not part of the visible history. Returns the revisions removed. `command_error` while a proposal is open
     (answer or withdraw it first: it may be aimed at exactly what this would remove)."""
     if ctx.account.role != "owner":
         raise RequestError("forbidden", msg("only the owner of a document discards its hidden lines"))
     if ctx.restore.open_proposal is not None:
-        raise RequestError("command_error", msg("there is an open suggestion; answer or withdraw it first"))
+        raise RequestError("command_error", msg("there is an open proposal; answer or withdraw it first"))
     return {"discarded": [rev.to_data() for rev in ctx.document.discard_side_history()]}
 
 
@@ -808,9 +909,9 @@ _REDACTION_PARAMS = "revisions:list? chat:list? parts:dict?"
 def _redaction_request(ctx, revisions, chat, parts) -> dict:
     """The keyword arguments of ``plan_redaction`` from wire parameters, for someone who may redact what they name
     (D727): an owner anything she can read, an editor only her own changes and chat messages. ``forbidden`` for a
-    viewer and the assistant, ``bad_request`` for parameters of the wrong shape, ``command_error`` for somebody
+    viewer and the ai, ``bad_request`` for parameters of the wrong shape, ``command_error`` for somebody
     else's work or a message she cannot read."""
-    if ctx.account.system or ctx.account.role not in WRITE_ROLES:
+    if ctx.account.is_ai or ctx.account.role not in WRITE_ROLES:
         raise RequestError("forbidden", msg("only owners, and editors on their own work, redact"))
     try:
         steps = [Revision.parse(text) for text in revisions or ()]
@@ -821,7 +922,7 @@ def _redaction_request(ctx, revisions, chat, parts) -> dict:
             "bad_request", msg('redaction: revisions like "main:12", chat numbers, parts by revision')
         ) from None
     me = ctx.user.casefold()
-    readable = {r.number: r for r in ctx.document.chat if not r.to or me in (r.author.casefold(), r.to.casefold())}
+    readable = {r.number: r for r in ctx.reader.chat(ctx.document.chat)}
     if not set(numbers) <= set(readable):
         raise RequestError("command_error", msg("there is no chat message of that number for you"))
     if ctx.account.role != "owner":
@@ -890,10 +991,10 @@ def _redact(ctx, revisions, chat, parts, dependents):
     dependents the plan named, as the confirmation that they were shown: if the plan now names others (somebody worked
     in between), nothing happens and the error is `command_error`. The content goes from the document, its history and
     its file (D725); everybody gets `redacted` (and `rebuilt` when steps were blanked). Returns `{revision}` of the
-    record. `command_error` while a suggestion to restore is open. A note to the people concerned (D728) is an ordinary
+    record. `command_error` while a proposal to restore is open. A note to the people concerned (D728) is an ordinary
     `chat` the client sends afterwards."""
     if ctx.restore.open_proposal is not None:
-        raise RequestError("command_error", msg("there is an open suggestion; answer or withdraw it first"))
+        raise RequestError("command_error", msg("there is an open proposal; answer or withdraw it first"))
     plan = _planned(ctx, revisions, chat, parts)
     if others := _others_reached(ctx, plan):
         raise RequestError(
@@ -913,9 +1014,9 @@ def _redact(ctx, revisions, chat, parts, dependents):
 
 @core_methods.method("withdraw_restore", write=True)
 def _withdraw_restore(ctx):
-    """Take back the open suggestion: whoever made it, or an owner. `command_error` if nothing is open."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not withdraw suggestions"))
+    """Take back the open proposal: whoever made it, or an owner. `command_error` if nothing is open."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not withdraw proposals"))
     try:
         ctx.restore.withdraw(user=ctx.user, is_owner=ctx.account.role == "owner")
     except RestoreError as exc:
@@ -949,8 +1050,9 @@ def _log(ctx, limit):
 def _entry_view(entry) -> dict:
     """One step of the history as a history panel shows it: `{revision, author, origin, time, label, summary, of, kind,
     redacted}`; `kind` is the command's (`core.Redaction` for the record of a redaction), `redacted` whether its content
-    was taken away (D720)."""
-    return {
+    was taken away (D720). The import of an owner's export also has `original`, the history of the document it was made
+    of as `[{when, who, what, said}]`, oldest first (D2005)."""
+    view = {
         "revision": entry.rev.to_data(),
         "author": entry.author,
         "origin": entry.origin,
@@ -961,6 +1063,9 @@ def _entry_view(entry) -> dict:
         "kind": entry.command.kind,
         "redacted": entry.redacted,
     }
+    if isinstance(entry.command, Import) and entry.command.original:
+        view["original"] = [line.to_data() for line in entry.command.original]
+    return view
 
 
 @core_methods.method("peek_revision", "revision:revision state:bool=true", reads="history")
@@ -993,13 +1098,7 @@ def _chat_log(ctx, limit):
     The newest `limit` (1 to 5000), each as in the `chat` event."""
     if not 1 <= limit <= MAX_LOG:
         raise RequestError("bad_request", msg("chat_log: limit must be from 1 to {limit}", limit=MAX_LOG))
-    me = ctx.user.casefold()
-    readable = [
-        record.to_data()
-        for record in ctx.document.chat
-        if not record.to or me in (record.author.casefold(), record.to.casefold())
-    ]
-    return readable[-limit:]
+    return [record.to_data() for record in ctx.reader.chat(ctx.document.chat)[-limit:]]
 
 
 @core_methods.method("history", reads="history")
@@ -1022,24 +1121,6 @@ def _users(ctx):
 
 
 # -- writing
-@core_methods.method("apply", "command:dict base:revision?", write=True)
-def _apply(ctx, command, base):
-    """Execute a command in its stored form `{k, s, d}` as this account. `base` is the revision the client's view was
-    at: if the document moved to another line meanwhile the edit is refused with `stale`. Refused with `locked` if a
-    colleague holds the part it touches; `command_error` if the command itself is rejected. Nothing changes on any
-    error. Refused with `forbidden` for the assistant (SEC-10): a raw command would walk around the checks an app's
-    own methods make against it (a place that is not there, a picture without words, the page set up by people),
-    whatever `apply` itself is allowed to call."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant cannot apply a raw command; use the app's own methods"))
-    try:
-        parsed = ctx.document.model.registry.decode(command)
-    except (UnknownCommand, SchemaTooNew) as exc:
-        raise RequestError("bad_request", message_of(exc)) from exc
-    except (KeyError, TypeError, ValueError, AttributeError) as exc:
-        raise RequestError("bad_request", msg("invalid command: {reason!r}", reason=message_of(exc))) from exc
-    applied = ctx.document.execute(parsed, author=ctx.user, base=base)
-    return {"revision": applied.revision.to_data()}
 
 
 def _stepped(applied) -> dict:
@@ -1321,11 +1402,13 @@ def _export_content(ctx):
 def _export_claudia(ctx, include_history):
     """File ▸ Export… ▸ Claudia, unencrypted (D1270): one zip anybody can read, with the document's content as
     `content.json` and, if an owner asks for it with `include_history`, the history (hidden side lines included) and
-    the chat as `history.jsonl` and `chat.jsonl`. No keys, no password hashes, no people. It is recorded in the
-    document (D1271) as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data
-    (base64), parts}`; `forbidden` if `include_history` is asked by anybody but an owner. The AI may not export."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not export the document"))
+    the chat as `history.jsonl` and `chat.jsonl`: the chat she may read, not the private messages between other people
+    (SEC-24, D2008). No keys, no password hashes, no people. It carries the fonts the document keeps that a style asks
+    for, and with the history those its checkpoints asked for (D1044, D1050). It is recorded in the document (D1271)
+    as an export by you. Returns `{format: "claudia-unencrypted", filename, content_type, data (base64), parts}`;
+    `forbidden` if `include_history` is asked by anybody but an owner. The ai may not export."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not export the document"))
     if include_history and ctx.account.role != "owner":
         raise RequestError("forbidden", msg("only an owner may export the history and the chat"))
     model = ctx.document.model
@@ -1337,7 +1420,12 @@ def _export_claudia(ctx, include_history):
         )
 
         history = history_payloads(ctx.document.log)
-        chat = chat_payloads(ctx.document.chat)
+        chat = chat_payloads(ctx.reader.chat(ctx.document.chat))  # what she may read of it (SEC-24, D2008)
+    fonts = ctx.document_fonts()
+    carried: list[bytes] = []
+    if fonts is not None:
+        hashes = fonts.to_carry_with_history(ctx.document) if include_history else fonts.to_carry(ctx.document)
+        carried = fonts.files_of(hashes)
     data = write_export(
         model.app,
         model.state_schema,
@@ -1346,6 +1434,7 @@ def _export_claudia(ctx, include_history):
         exported_at=_now_text(),
         history=history,
         chat=chat,
+        fonts=carried,
     )
     return {
         "format": "claudia-unencrypted",
@@ -1368,9 +1457,9 @@ def _report_output(ctx, kind, format, pages):
     as (`print`, `pdf`), `pages` how many pages the document has. The server records who did it: you, from your
     connection. This is the client's report of what Claudia's own screens did, not a guarantee, and it is made when the
     file is saved or the page sent to the printer, not when the preview opens. At most 20 a minute for each person;
-    `too_many` after that. Any role may report, a viewer too, and the assistant may not."""
-    if ctx.account.system:
-        raise RequestError("forbidden", msg("the assistant does not print"))
+    `too_many` after that. Any role may report, a viewer too, and the ai may not."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai does not print"))
     if kind not in ("print", "pdf"):
         raise RequestError("bad_request", msg("report_output: kind must be print or pdf"))
     if not 0 <= pages <= MAX_REPORTED_PAGES or not 0 < len(format) <= 40:
@@ -1411,7 +1500,7 @@ def _set_ai_consent(ctx, allowed):
     undone like one. Switching it off stops a question that is running before its next step. Returns what
     `ai_consent` returns. `forbidden` for anybody who is not an owner; `unavailable` on a server that keeps no
     document files, where it is always off."""
-    if ctx.account.role != "owner" or ctx.account.system:
+    if ctx.account.role != "owner" or ctx.account.is_ai:
         raise RequestError("forbidden", msg("only the owner of a document decides whether Claude may be asked here"))
     if ctx.consent is None:
         raise RequestError("unavailable", msg("this server cannot keep the owner's consent, so Claude is not allowed"))
@@ -1450,11 +1539,17 @@ def _download_claudia(ctx, password):
     live document. You confirm it is really you with your own current password: it is also what finds your slot.
     Returns `{format: "claudia", filename, content_type, data (base64), parts}` with `parts` naming what the file
     holds (`content`, and for an owner or an editor `history` and `chat`); `unauthorized` if the password is wrong;
-    `unavailable` on a server that keeps no Claudia files."""
+    `unavailable` on a server that keeps no Claudia files. The file carries the fonts the document keeps that a style
+    asks for, and with the history those its checkpoints asked for; the others are left out (D1044)."""
     if not isinstance(ctx.directory, SealedCopyDirectory):
         raise RequestError("unavailable", msg("this server does not keep documents as files you can download"))
+    fonts = ctx.document_fonts()
+    carried = None
+    if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
+        viewer = ctx.account.role == "viewer"
+        carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
     try:
-        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password)
+        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
     except ValueError as error:
         raise RequestError("command_error", message_of(error)) from error
     if data is None:
@@ -1474,14 +1569,14 @@ def _download_claudia(ctx, password):
 def _chat(ctx, text, ai_mode):
     """`@username message` for one person who is connected (names may contain spaces; case does not matter), a message
     without a leading @ (or `@all message`) for everybody. Chat is kept apart from the document's changes. Returns the
-    record. `ai_mode` (`act` or `suggest`) is how the sender wants the AI to treat this request if it is for the AI: it
+    record. `ai_mode` (`act` or `propose`) is how the sender wants the ai to treat this request if it is for the ai: it
     is not stored, and a client that sends none gets `act`."""
     try:
         mode = parse_mode(ai_mode)
     except ValueError as exc:
         raise RequestError("bad_request", msg("chat: {reason}", reason=message_of(exc))) from None
-    ctx.note_ai_mode(ctx.user, mode)  # before the message: the AI hears it as it is posted
+    ctx.note_ai_mode(ctx.user, mode)  # before the message: the ai hears it as it is posted
     try:
         return ctx.document.post_chat(ctx.user, text, users=ctx.users()).to_data()
     finally:
-        ctx.note_ai_mode(ctx.user, None)  # whether or not the AI took it
+        ctx.note_ai_mode(ctx.user, None)  # whether or not the ai took it

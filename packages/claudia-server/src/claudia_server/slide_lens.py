@@ -1,4 +1,4 @@
-"""The AI's lens on a presentation (E7.9, D265): slides and their objects in the words a person uses, and every change
+"""The ai's lens on a presentation (E7.9, D265): slides and their objects in the words a person uses, and every change
 reported as a re-read of the slides it touched.
 
 A slide is 1600 by 900 units, the top left corner is (0, 0). The model is told so, with the slides and what is on the
@@ -30,7 +30,7 @@ KINDS = {
     "text": "text box",
     "shape": "shape",
     "image": "picture",
-    "diagram": "chart",
+    "chart": "chart",
     "container": "container (a picture made from text, such as a formula or a diagram)",  # D390
 }
 
@@ -42,7 +42,7 @@ ORIENTATION = (
 EXAMPLE = (
     ' A request looks like {"method": "add_object", "params": {"slide": "s1", "kind": "text", "x": 160, "y": 120, '
     '"w": 1280, "h": 160, "text": "Agenda"}}.'
-)  # left out when the asker's mode or role lets the AI change nothing: it would only invite a refused request
+)  # left out when the asker's mode or role lets the ai change nothing: it would only invite a refused request
 
 
 def describe_object(data: dict) -> str:

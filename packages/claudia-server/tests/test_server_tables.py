@@ -1,4 +1,4 @@
-"""Tables over the wire (E9.32, D1201–D1212): what a client or the AI asks of a table, by ids.
+"""Tables over the wire (E9.32, D1201–D1212): what a client or the ai asks of a table, by ids.
 
 The kernel's commands carry the exact inverse and the locks; these tests are about what the wire adds: the words a
 request is made of, ids that nobody gave twice, the totals in the language of the text, and that every refusal says what
@@ -15,7 +15,7 @@ from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
 VERA = Account("vera", "viewer")
-AI = Account.assistant(MODEL_METHODS["composes"])
+AI = Account.for_ai(MODEL_METHODS["composes"])
 
 HARVEST = [["Site", "Beds", "Harvest"], ["Courtyard", "12", "212,5"], ["Roof", "8", "96"], ["Allotment", "26", "320,5"]]
 
@@ -571,3 +571,39 @@ def test_a_paragraph_after_needs_a_paragraph_of_the_text_and_the_right_to_write(
     with pytest.raises(RequestError) as refused:
         call(paper, "add_paragraph_after", {"paragraph": "b1"}, Account("vera", "viewer"))
     assert refused.value.code == "forbidden"
+
+
+# ------------------------------------------------------------------- a table in an empty paragraph (D1785, UX-104)
+def empty_last_paragraph(doc) -> str:
+    """Enter at the end of "Our beds.": an empty paragraph that ends the text. Its id."""
+    second = doc.model.paragraphs[1].id
+    end = len("Our beds.")
+    call(doc, "replace_text", {"paragraph": second, "start": end, "end_paragraph": second, "end": end, "text": "\n"})
+    return doc.model.paragraphs[2].id
+
+
+def test_a_table_put_into_an_empty_paragraph_takes_its_place(paper):
+    second, empty = paper.model.paragraphs[1].id, empty_last_paragraph(paper)
+    add(paper, paragraph=empty, offset=0)
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second], "the empty paragraph is used up"
+    (table,) = paper.model.objects_on(second)
+    hangs = (table.body.kind, table.anchor.offset)
+    assert hangs == ("table", len("Our beds.")), "it hangs from the end of the one before"
+
+
+def test_a_table_that_used_up_an_empty_paragraph_is_one_step_and_undo_gives_the_paragraph_back(paper):
+    second, empty = paper.model.paragraphs[1].id, empty_last_paragraph(paper)
+    add(paper, paragraph=empty, offset=0)
+    paper.undo("ann")
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second, empty]
+    assert paper.model.paragraph(empty).text == "" and not paper.model.tables
+    paper.redo("ann")
+    assert [b.id for b in paper.model.paragraphs] == ["b1", second]
+    assert [o.body.kind for o in paper.model.objects_on(second)] == ["table"]
+
+
+def test_an_empty_first_paragraph_stays_a_table_needs_one_to_hang_from():
+    d = Document(TextModel(), store=MemoryStore())
+    add(d, paragraph="b1", offset=0)
+    assert [b.id for b in d.model.paragraphs] == ["b1"]
+    assert [o.body.kind for o in d.model.objects_on("b1")] == ["table"]

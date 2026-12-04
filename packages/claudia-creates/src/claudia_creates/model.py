@@ -9,12 +9,12 @@ outline or picture — and a ``SlideAnchor``, the one part that is this app's ow
 Everything else about objects — placing, stacking, moving, resizing, styling — is :class:`~claudia_core.ObjectModel`
 and the core object commands, shared with composes and computes.
 
-What is not here yet: templates (E10.4, patch 2), groups, free colours.
+What is not here yet: free colours.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import replace
 from typing import ClassVar, NamedTuple, Self, TypeIs
 
@@ -24,6 +24,7 @@ from claudia_core import (
     CommandRegistry,
     DocumentModel,
     Field,
+    FontPins,
     FontRequirement,
     Generated,
     Label,
@@ -39,17 +40,17 @@ from claudia_core import (
     Refusal,
     Region,
     Requirements,
-    Run,
     SchemeBook,
     SetLanguage,
     StyleBook,
-    TextCommand,
     TextStructure,
     VisualObject,
     builtin_palette,
     new_registry,
 )
 from claudia_core.slides import (
+    SLIDE_HEIGHT,
+    SLIDE_WIDTH,
     Slide,
     SlideAnchor,
     Slides,
@@ -57,6 +58,7 @@ from claudia_core.slides import (
     room_on_slide,
     turned_on_slide,
 )
+from claudia_core.turning import nudge_into
 
 from .printing import PrintSetup
 from .styles import builtin_styles
@@ -118,7 +120,7 @@ class _ObjectTable(dict[str, SlideObject]):
         self._unbind(key)
         super().__setitem__(key, obj)
         self.touched.add(key)
-        if placeholder := obj.anchor.bound_to_placeholder:
+        if placeholder := binding_of(obj):
             self.followers.setdefault(placeholder, set()).add(key)
 
     def __delitem__(self, key: str) -> None:
@@ -127,8 +129,19 @@ class _ObjectTable(dict[str, SlideObject]):
         self.touched.add(key)
 
     def _unbind(self, key: str) -> None:
-        if (old := self.get(key)) is not None and (placeholder := old.anchor.bound_to_placeholder):
+        if (old := self.get(key)) is not None and (placeholder := binding_of(old)):
             self.followers[placeholder].discard(key)
+
+
+def binding_of(obj: SlideObject) -> str:
+    """The id of the placeholder an object takes, or ``""``: only an object that lies on a slide itself takes one; a
+    member of a group lies in its group (D1746) and never does."""
+    return obj.anchor.bound_to_placeholder if isinstance(obj.anchor, SlideAnchor) else ""
+
+
+def purpose_of(obj: SlideObject) -> str:
+    """What a placeholder is for, or ``""`` for any other object (a member of a group is never a placeholder)."""
+    return obj.anchor.purpose if isinstance(obj.anchor, SlideAnchor) else ""
 
 
 def is_empty(obj: SlideObject) -> bool:
@@ -174,6 +187,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     :class:`~claudia_core.ObjectModel`."""
 
     app: ClassVar[str] = "creates"
+    #: A paste over its original moves one step of the slide's grid (E10.15) right and down (D1757).
+    paste_step: ClassVar[int] = 50
     name_taken: ClassVar[Mapping[str, str]] = {
         **ObjectModel.name_taken,
         "slide": N_("There is already a slide called “{name}”"),
@@ -191,9 +206,10 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # 16: an object body has one ``ref`` instead of a field per kind
     # 17: slides may have descriptions, by their id (D1317, D1318)
     # 18: the slides are records (the core's Slide, D1470), in the order of the presentation
-    # 19: layouts, and the layout every slide follows (E10.4, D1530)
-    # 20: the note of the template a presentation came from, or that it is one (E10.4)
-    state_schema: ClassVar[int] = 20
+    # 19: each slide's objects are stored front first (D1740)
+    # 20: layouts, and the layout every slide follows (E10.4, D1530)
+    # 21: the note of the template a presentation came from, or that it is one (E10.4)
+    state_schema: ClassVar[int] = 21
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -250,7 +266,9 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         return model
 
     @classmethod
-    def setup_commands(cls, language: str | None) -> tuple[Command, ...]:
+    def setup_commands(
+        cls, language: str | None, *, translate: Callable[[str], str] | None = None
+    ) -> tuple[Command, ...]:
         """A new presentation starts in the language of its maker's interface (D915), set by the server when it creates
         the document rather than by her client as her own first step (UX-33)."""
         return () if language is None else (SetLanguage(language),)
@@ -268,7 +286,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             "times": dict(self.times),
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
-            **self.assets_to_data(),  # images, shapes, diagrams, containers, tables (D1431)
+            **self.font_pins.state(),  # only when it has any (D1042)
+            **self.assets_to_data(),  # images, shapes, charts, containers, tables (D1431)
             "objects": self.objects_to_data(),
             "print_setup": self.print_setup.to_data(),
             "language": self.language,
@@ -287,7 +306,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.slides, model.order = Slides.from_data(state["slides"])
         for slide in model.order:
             model.open_holder(slide)
-        # schema 18 and earlier: no layouts, every slide follows the basic one
+        # schema 19 and earlier: no layouts, every slide follows the basic one
         if "layouts" in state:
             model.layouts = Layouts.from_data(state["layouts"])
             for layout in model.layouts.ids():
@@ -299,7 +318,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.restore_objects(state["objects"], state)
         model.lists = ListBook.from_data(state.get("lists", ()))  # schema 12 and earlier: no lists
         model.schemes = SchemeBook.from_data(state.get("schemes"))  # schema 13 and earlier: the built-in ones
-        model.template = TemplateInfo.from_data(state["template"]) if "template" in state else None  # schema 19: none
+        model.template = TemplateInfo.from_data(state["template"]) if "template" in state else None  # schema 20: none
+        model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # the clients learn the labels with the document
         return model
 
@@ -319,7 +339,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if parts is None:
             self.blank_objects(None)
             return
-        on_holders = {obj.id for holder in chosen | layouts & parts for obj in self.objects_on(holder)}
+        on_holders = {obj.id for holder in chosen | layouts & parts for obj in self.all_on(holder)}
         self.blank_objects(frozenset(on_holders | (parts & set(self.objects))))
 
     def region_from_data(self, data: dict) -> Region:
@@ -339,8 +359,9 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         return SlideAnchor.from_data(data)
 
     def placed_at(self, old: SlideAnchor, new: SlideAnchor) -> SlideAnchor:
-        """A move or resize says where, not what the object is for or what it is bound to (E10.4)."""
-        if new.slide != old.slide:
+        """A move or resize says where, not what the object is for or what it is bound to (E10.4). A member of a group
+        lies in its group (D1746) and has neither."""
+        if not isinstance(old, SlideAnchor) or not isinstance(new, SlideAnchor) or new.slide != old.slide:
             return new
         return replace(new, purpose=old.purpose, bound_to_placeholder=old.bound_to_placeholder)
 
@@ -367,6 +388,19 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if self.placeholder_of(obj) is not None and _own_place(old) != _own_place(obj):
             raise Refusal("this object has the place, size and look of its placeholder: change the layout instead")
         return super().replace_object(obj)
+
+    def point_of(self, anchor: SlideAnchor) -> tuple[int, int]:
+        """A slide is a plane: the anchor is the corner (D1746)."""
+        return anchor.x, anchor.y
+
+    def anchor_at(self, like: SlideAnchor, x: int, y: int) -> SlideAnchor:
+        """The corner ``(x, y)`` on the slide of ``like``."""
+        return SlideAnchor(like.slide, x, y)
+
+    def kept_in(self, anchor: SlideAnchor, body: ObjectBody) -> SlideAnchor:
+        """The corner nearest ``anchor`` at which ``body``'s outline is wholly on the slide."""
+        corner = nudge_into(anchor.x, anchor.y, body.w, body.h, body.rotation, SLIDE_WIDTH, SLIDE_HEIGHT)
+        return anchor if corner is None else SlideAnchor(anchor.slide, *corner)
 
     def turned_anchor(self, obj: SlideObject, rotation: int) -> SlideAnchor:
         """The nearest place for ``obj`` at which turned to ``rotation`` its outline is on the slide."""
@@ -400,19 +434,28 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         return self.layouts.move(layout, at)
 
     def objects_drawn_on(self, slide: str) -> list[SlideObject]:
-        """Everything that is drawn on a slide, bottom first: what its layout shows beneath it, then its own objects,
+        """Everything that is drawn on a slide, back to front: what its layout shows beneath it, then its own objects,
         except an empty box in a placeholder, which is only a place to fill (E10.4)."""
-        own = [obj for obj in self.objects_on(slide) if not (self.placeholder_of(obj) and is_empty(obj))]
-        return [*self.layout_objects_of(slide), *own]
+        return [
+            obj
+            for holder in (self.layout_of(slide), slide)
+            for obj in self.painting_order(holder)
+            if not self.is_place_only(obj)
+        ]
+
+    def is_place_only(self, obj: SlideObject) -> bool:
+        """Is this object only a place to fill, drawn nowhere a slide is shown or written: a placeholder of a layout, or
+        an empty box on a slide that takes one (E10.4)?"""
+        return bool(purpose_of(obj)) or (self.placeholder_of(obj) is not None and is_empty(obj))
 
     def layouts_to_choose(self) -> list[Layout]:
         """The layouts a person chooses a slide's layout from, in order: all but the hidden ones."""
         return [layout for layout in self.layouts if not layout.hidden]
 
     def layout_objects_of(self, slide: str) -> list[SlideObject]:
-        """What the layout of a slide shows beneath the slide's own objects, bottom first: everything on the layout but
+        """What the layout of a slide shows beneath the slide's own objects, back to front: everything on the layout but
         its placeholders, which are only places to fill (E10.4)."""
-        return [obj for obj in self.objects_on(self.layout_of(slide)) if not obj.anchor.purpose]
+        return [obj for obj in self.painting_order(self.layout_of(slide)) if not purpose_of(obj)]
 
     def slides_following(self, layout: str) -> list[str]:
         """The slides that follow a layout, in the order of the deck."""
@@ -532,10 +575,10 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # -- the shared text structure (step C): the presentation as a ParagraphHost ---------
     def reading_order(self) -> Iterator[Placed]:
         """The words of the objects in the order they are read: slide by slide, on each slide in stacking order,
-        bottom first (as PowerPoint reads a slide to a screen reader; the owner's decision of 2026-11-16). The place a
+        front first (D1740; a screen reader, the ai and the counting of lists all read it so). The place a
         reader finds them at is the slide's number."""
         for number, slide in enumerate(self.order, start=1):
-            for obj in self.objects_on(slide):
+            for obj in self.all_on(slide):  # a group's members where the group lies (D1746)
                 if obj.body.paragraph is not None:
                     yield Placed(obj.body.paragraph, slide, True, str(number))
 
@@ -574,20 +617,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         """The object whose words they are."""
         return self.selection_of(paragraph_id)
 
-    # -- typing (claudia_core.TypingHost): the words of an object, character by character (step G) ----------------
-    def insert_text(
-        self, paragraph_id: str, offset: int, text: str, runs: list[Run], fields: tuple[Field, ...] = ()
-    ) -> tuple[object, ...]:
-        """Type into the words of an object; the event that tells the clients."""
-        return (self.insert_object_text(paragraph_id, offset, text, runs, fields),)
-
-    def remove_text(
-        self, paragraph_id: str, start: int, end: int
-    ) -> tuple[str, list[Run], tuple[Field, ...], tuple[object, ...]]:
-        """Cut characters out of the words of an object."""
-        text, runs, fields, event = self.remove_object_text(paragraph_id, start, end)
-        return text, runs, fields, (event,)
-
+    # -- fields (step H); typing is the core's (ObjectModel.insert_text and the rest) ---------------------------
     def fields_of(self, paragraph_id: str) -> tuple[Field, ...]:
         """The fields in the words of an object (step H)."""
         return self.object_fields(paragraph_id)
@@ -595,14 +625,6 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def put_fields(self, paragraph_id: str, fields: tuple[Field, ...]) -> tuple[object, ...]:
         """Give the words of an object other fields; the event that tells the clients."""
         return (self.put_object_fields(paragraph_id, fields),)
-
-    def text_regions(self, paragraph_id: str, start: int, end: int) -> tuple[Region, ...]:
-        """The object whose words change."""
-        return self.selection_of(paragraph_id)
-
-    def text_moved(self, command: TextCommand) -> tuple[object, ...]:
-        """Nothing on a slide hangs from words: nothing follows."""
-        return ()
 
     def settle(self, ctx) -> None:
         """Keep the copies on slides equal to their layouts (E10.4, D1530), and tell the clients which labels changed:
@@ -617,11 +639,11 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         undoing what removed the placeholder binds the object again. It never refuses, and it is derived from the state
         alone, so undo and replay come to the same result."""
         table = self.objects
-        to_look_at = {key for key in table.touched if key in table and table[key].anchor.bound_to_placeholder}
+        to_look_at = {key for key in table.touched if key in table and binding_of(table[key])}
         for key in table.touched:  # a placeholder that was written: whatever follows it
             to_look_at |= table.followers.get(key, set())
         for slide in self._slides_on_new_layouts & set(self.order):
-            to_look_at |= {obj.id for obj in self.objects_on(slide) if obj.anchor.bound_to_placeholder}
+            to_look_at |= {obj.id for obj in self.objects_on(slide) if binding_of(obj)}
         repaired: dict[str, list[SlideObject]] = {}
         for key in sorted(to_look_at):
             obj = table[key]
@@ -635,7 +657,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
 
     def placeholder_of(self, obj: SlideObject) -> SlideObject | None:
         """The placeholder an object is bound to, if it is one of the layout the slide of the object follows."""
-        placeholder = self.objects.get(obj.anchor.bound_to_placeholder)
+        placeholder = self.objects.get(binding_of(obj))
         if placeholder is None or placeholder.holder != self.slide_layouts.get(obj.holder):
             return None
         return placeholder

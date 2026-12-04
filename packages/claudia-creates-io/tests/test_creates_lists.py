@@ -37,14 +37,14 @@ def box(object_id: str, slide: str, text: str, item: ListItem | None = None, sty
 
 def deck(scheme: str = "numbers") -> SlideModel:
     """Two slides: on the first the items one and two (level 0, 1), on the second the item three (level 0) and a
-    plain box."""
+    plain box, each in the order they are read: front first (D1740), so the one read first is put in last."""
     model = SlideModel.empty()
     model.insert_slide("s2")
     model.lists.add(ListDef("l1", scheme))
-    model.insert_object(box("o1", "s1", "one", ListItem("l1")))
     model.insert_object(box("o2", "s1", "two", ListItem("l1", 1)))
-    model.insert_object(box("o3", "s2", "three", ListItem("l1")))
+    model.insert_object(box("o1", "s1", "one", ListItem("l1")))
     model.insert_object(box("o4", "s2", "plain"))
+    model.insert_object(box("o3", "s2", "three", ListItem("l1")))
     return model
 
 
@@ -76,11 +76,11 @@ def bullets(data: bytes) -> list[tuple[str | None, dict]]:
 # ----------------------------------------------------------------------------- pptx
 def test_a_list_across_boxes_is_written_as_automatic_numbers_that_count_on():
     data = slides_to_pptx(deck())
-    assert bullets(data) == [
-        ("buAutoNum", {"type": "arabicPeriod"}),
+    assert bullets(data) == [  # in the file's order: each slide's shapes back to front
         ("buAutoNum", {"type": "alphaLcPeriod"}),
-        ("buAutoNum", {"type": "arabicPeriod", "startAt": "2"}),
+        ("buAutoNum", {"type": "arabicPeriod"}),
         (None, {}),
+        ("buAutoNum", {"type": "arabicPeriod", "startAt": "2"}),
     ]
     assert pptx_export_losses(deck()) == pptx_export_losses(SlideModel.empty())
 
@@ -93,7 +93,7 @@ def test_a_list_read_back_from_a_pptx_runs_on_across_its_boxes():
 
 def test_bullets_are_written_as_bullet_signs_and_read_back():
     data = slides_to_pptx(deck("bullets"))
-    assert [kind for kind, _ in bullets(data)][:3] == ["buChar"] * 3
+    assert [kind for kind, _ in bullets(data)] == ["buChar", "buChar", None, "buChar"]  # back to front, as in the file
     assert markers(pptx_to_slides(data)) == ["•", "◦", "•"]
 
 
@@ -114,15 +114,15 @@ def test_numbered_slide_titles_are_written_as_plain_numbers():
 
 def test_a_marker_powerpoint_cannot_number_is_left_out_and_said():
     model = deck("chapters")
-    assert [kind for kind, _ in bullets(slides_to_pptx(model))] == ["buAutoNum", None, "buAutoNum", None]
+    assert [kind for kind, _ in bullets(slides_to_pptx(model))] == [None, "buAutoNum", None, "buAutoNum"]  # file order
     assert ("list-look", 1) in [(loss.kind, loss.count) for loss in pptx_export_losses(model)]
 
 
 def test_making_a_box_an_item_is_patched_into_the_original_file():
     original = slides_to_pptx(deck())
     baseline, current = pptx_to_slides(original), pptx_to_slides(original)
-    words = current.get_object("o4").body.paragraph
-    current.replace_object(current.get_object("o4").with_body(paragraph=words.with_item(ListItem("l1"))))
+    plain = next(o for o in current.objects.values() if o.body.paragraph.text == "plain")  # ids are the file's
+    current.replace_object(plain.with_body(paragraph=plain.body.paragraph.with_item(ListItem("l1"))))
     patched = pptx_to_slides(apply_edits_to_pptx(original, baseline, current))
     assert markers(patched) == ["1.", "a.", "2.", "3."]
 

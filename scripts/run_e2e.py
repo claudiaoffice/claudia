@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -63,27 +64,41 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
 WEB = ROOT / "web"
 CLIENT = ROOT / "clients" / "neutralino"  # the Windows and macOS client, whose windows two scripts test
 STATE = ROOT / ".claudia" / "e2e"
 SPECS_TESTS = ROOT / "tests" / "e2e" / "specs"
 BUILT = WEB / ".output" / "public" / "index.html"
 NODE_MAJOR = 22
-PORTS = {"computes": 8765, "composes": 8766, "creates": 8767}
-MODELS = {
-    "computes": "claudia_computes.model:WorkbookModel",
-    "composes": "claudia_composes:TextModel",
-    "creates": "claudia_creates:SlideModel",
-}
+SERVER_PORT = 8765
+"""The one server of the shared scripts (D430): it hosts all three apps, and a script names its app in the address."""
+
+
+def app_url(app: str) -> str:
+    """The page of ``app`` on the one server: ``?app=`` narrows the front page to it (as ``./start.sh <app>`` does)."""
+    return f"http://127.0.0.1:{SERVER_PORT}/?app={app}"
+
+
 START_SECONDS = 90
 
-# Where a script of web/e2e runs: against one of the three shared one-app servers on 8765-8767 (or "all" of them),
+# Where a script of web/e2e runs: against one app of the shared server of all three apps on 8765 (or "all" of them),
 # against a server it starts itself ("own"), against a server with house fonts on 8768 ("fonts"), or in the window of
 # the Neutralino client built for Windows or macOS, which starts its own server too ("windows", "macos").
 SHARED = ("computes", "composes", "creates", "all")
 OWN = "own"
 FONTS = "fonts"
 CLIENT_WINDOWS = ("windows", "macos")
+
+
+def _lower_hashing_cost(state: Path) -> None:
+    """Let a server started from here hash passwords as little as the settings allow: the same rule as the servers of
+    the pytest browser tests (``tests/e2e/hashing.py``), imported only now so this script needs nothing beyond the
+    standard library until it starts a server."""
+    sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+    from hashing import lower_hashing_cost
+
+    lower_hashing_cost(state)
 
 
 @dataclass(frozen=True)
@@ -309,43 +324,40 @@ class Runner:
 
     @contextmanager
     def servers(self) -> Iterator[None]:
-        """The three one-app servers on 8765-8767, as CI starts them, with temporary document folders."""
-        self._need_ports(list(PORTS.values()))
+        """The one server of all three apps on 8765 (D430), with a temporary document folder."""
+        self._need_ports([SERVER_PORT])
         work = Path(tempfile.mkdtemp(prefix="claudia-e2e-", dir=STATE))
         processes: list[subprocess.Popen] = []
         try:
-            for app, port in PORTS.items():
-                command = [
-                    sys.executable,
-                    "-m",
-                    "claudia_server",
-                    "--no-tls",
-                    "--port",
-                    str(port),
-                    "--model",
-                    MODELS[app],
-                    "--web",
-                    str(WEB / ".output" / "public"),
-                    "--dir",
-                    str(work / f"documents-{port}"),
-                    "--state-dir",
-                    str(work / f"state-{port}"),
-                ]
-                for flag, name in (("--fonts", "fonts"), ("--hyphenation", "hyphenation")):
-                    if (STATE / name).is_dir() and any((STATE / name).iterdir()):
-                        command += [flag, str(STATE / name)]
-                self.say("$ " + " ".join(command[:6]) + " ...")
-                if not self.args.dry_run:
-                    processes.append(
-                        subprocess.Popen(
-                            command,
-                            cwd=ROOT,
-                            stdout=(self.logs / f"server-{port}.log").open("w"),
-                            stderr=subprocess.STDOUT,
-                        )
-                    )
+            command = [
+                sys.executable,
+                "-m",
+                "claudia_server",
+                "--no-tls",
+                "--port",
+                str(SERVER_PORT),
+                "--web",
+                str(WEB / ".output" / "public"),
+                "--dir",
+                str(work / "documents"),
+                "--state-dir",
+                str(work / "state"),
+            ]
+            for flag, name in (("--fonts", "fonts"), ("--hyphenation", "hyphenation")):
+                if (STATE / name).is_dir() and any((STATE / name).iterdir()):
+                    command += [flag, str(STATE / name)]
+            self.say("$ " + " ".join(command[:6]) + " ...")
             if not self.args.dry_run:
-                self._wait_for(list(PORTS.values()), processes)
+                _lower_hashing_cost(work / "state")
+                processes.append(
+                    subprocess.Popen(
+                        command,
+                        cwd=ROOT,
+                        stdout=(self.logs / f"server-{SERVER_PORT}.log").open("w"),
+                        stderr=subprocess.STDOUT,
+                    )
+                )
+                self._wait_for([SERVER_PORT], processes)
             yield
         finally:
             for process in processes:
@@ -403,6 +415,11 @@ class Runner:
             lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
             summary = lines[-1].strip(" =") if lines and "pytest" in command[-3:] + command[:3] else ""
             note = f": {summary}" if summary else ""
+            if os.environ.get("CI") and "skipped" in summary and not re.search(r"\b\d+ passed\b", summary):
+                # a run that ran nothing is a broken setup on CI, not a green job (D1452, PROC-59)
+                self.results[-1].ok = False
+                self.say(f"   FAILED ({seconds:.0f} s): nothing passed{note}")
+                return False
             self.results[-1].note = "skipped some" if "skipped" in summary else ""
             self.say(f"   ok ({seconds:.0f} s){note}")
         return code == 0
@@ -421,12 +438,12 @@ class Runner:
 
         shared = [script for script in chosen if script.runs in SHARED]
         if shared:
-            self.head("web/e2e scripts against the three servers (ports 8765-8767)")
+            self.head("web/e2e scripts against the one server of all three apps (port 8765)")
             with self.servers():
                 for script in shared:
-                    env = {} if script.runs == "all" else {"URL": f"http://127.0.0.1:{PORTS[script.runs]}/"}
+                    env = {} if script.runs == "all" else {"URL": app_url(script.runs)}
                     if script.name == "redaction":
-                        env["TEXT_URL"] = f"http://127.0.0.1:{PORTS['composes']}/"
+                        env["TEXT_URL"] = app_url("composes")
                     self._npm(script, env)
 
         own = [script for script in chosen if script.runs == OWN]
@@ -461,6 +478,7 @@ class Runner:
                 raise Failure("could not make the sample fonts.")
             if self.args.dry_run:
                 return
+            _lower_hashing_cost(work / "state")
             process = subprocess.Popen(
                 [
                     sys.executable,

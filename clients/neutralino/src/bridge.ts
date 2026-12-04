@@ -6,6 +6,7 @@
 
 import * as contract from './contract.js'
 import { ContractError, UnknownMessageType, type Message, type ServerEntry, type ShellInfo } from './contract.js'
+import type { Setup } from './core.js'
 import type { App } from './identity.js'
 import type { ActionState, KnownAction } from './menu-actions.js'
 
@@ -31,16 +32,16 @@ export interface BridgeOptions {
   /** Hands one message (JSON text) to the page. */
   send: (raw: string) => void
   locale?: string
-  onStates?: (states: Record<string, ActionState>) => void
+  /** The states of the known actions the page reported, and the menus with nothing left when it said (D1645). */
+  onStates?: (states: Record<string, ActionState>, empty?: Record<string, string>) => void
   /** The page said hello and the shell welcomed it. */
   onReady?: () => void
   onConnect?: (address: string) => void
   onServers?: (servers: unknown[]) => void
   /** Choosing and saving files with the shell's dialogs (D501); without it the shell does not offer `files`. */
   files?: FileDesk
-  /** The setup code the page may have (D1373): its own server's, `undefined` for another server's. Asked at every
-   * hello. */
-  setupCode?: () => string | undefined
+  /** What the page of the server shown now may know about setting it up (core.ts `Setup`), asked at every hello. */
+  setup?: () => Setup
 }
 
 export class Bridge {
@@ -121,7 +122,7 @@ export class Bridge {
         contract: version,
         app, // D444: this window is one app, whatever the server behind it hosts
         ...(this.options.locale !== undefined ? { locale: this.options.locale } : {}),
-        ...((code) => (code !== undefined ? { setupCode: code } : {}))(this.options.setupCode?.()),
+        ...this.options.setup?.(),
       }),
     )
     this.options.onReady?.()
@@ -178,7 +179,8 @@ export class Bridge {
       if (known.has(name)) applied[name] = state
       else unknown.push(name)
     }
-    if (Object.keys(applied).length > 0) this.options.onStates?.(applied)
+    const empty = message.empty as Record<string, string> | undefined
+    if (Object.keys(applied).length > 0) this.options.onStates?.(applied, empty)
     if (unknown.length > 0) {
       this.reply(contract.error('unknown_action', `no such action: ${unknown.sort().join(', ')}`))
     }

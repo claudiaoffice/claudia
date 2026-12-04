@@ -1,6 +1,6 @@
 """Names of things over the wire (D550): the name a new thing gets, renaming, and naming what has none.
 
-Every object, slide, sheet and chart tab of a document has a name, in one namespace (``claudia_core.names``). The
+Every object, slide and sheet of a document has a name, in one namespace (``claudia_core.names``). The
 server gives a new thing the first free ``"<what it is> <n>"``, in the language of the one who made it; anybody who may
 edit renames it with ``rename_thing``. Documents from before names hold things without one, and ``name_unnamed`` names
 them in one step of the history, when somebody first needs to point at them.
@@ -33,9 +33,10 @@ _KIND_LABELS = {
     "text": msg("Text box"),
     "shape": msg("Shape"),
     "image": msg("Picture"),
-    "diagram": msg("Chart"),
+    "chart": msg("Chart"),
     "container": msg("Container"),
     "table": msg("Table"),
+    "group": msg("Group"),
     "slide": msg("Slide"),
     # a paragraph of a text (D554, D1310): every one that is not a heading, a list item too; a heading is called by its
     # words (D1311)
@@ -78,6 +79,18 @@ def paragraph_label(ctx: Context) -> str:
     return localized(_KIND_LABELS["paragraph"], ctx.locale)
 
 
+def default_names(ctx: Context, kinds: list[str]) -> list[str]:
+    """The first free ``"<label> <n>"`` for each of several new things, in this order, none the same (a paste,
+    D1751)."""
+    taken = list(_model(ctx).names_in_use())
+    names = []
+    for kind in kinds:
+        name = free_name(localized(_label_of(kind), ctx.locale), taken)
+        taken.append(name)
+        names.append(name)
+    return names
+
+
 def default_name(ctx: Context, kind: str) -> str:
     """The first free ``"<label> <n>"`` for a new thing of ``kind``, said in the language of the connection."""
     label = localized(_label_of(kind), ctx.locale)
@@ -93,7 +106,7 @@ def _refuse_fixed_name(model: ObjectModel, thing_id: str) -> None:
 
 
 def _rename_thing(ctx: Context, *, id: str, name: str, base) -> dict:  # noqa: A002 - the wire name
-    """Give the object, slide, sheet or chart tab `id` the name `name` (spaces around it and doubled inside it are
+    """Give the object, slide or sheet `id` the name `name` (spaces around it and doubled inside it are
     tidied away). The formulas that read a renamed sheet are written again with its name. `bad_request` for a name
     without text or with more than 60 characters; `command_error` when somebody else has the name (a named range
     counts: the sentence says who, however capitals and spaces are written), for an unknown id and for a named range,
@@ -107,7 +120,8 @@ def _rename_thing(ctx: Context, *, id: str, name: str, base) -> dict:  # noqa: A
     problem = name_problem(name)
     if problem is not None:
         raise RequestError("bad_request", message_of(problem))
-    applied = ctx.document.execute(RenameThing(id, cleaned), author=ctx.user, base=base)
+    was = _model(ctx).thing_name(id) if _model(ctx).has_thing(id) else ""
+    applied = ctx.document.execute(RenameThing(id, cleaned, was=was), author=ctx.user, base=base)
     return {"revision": applied.revision.to_data()}
 
 
@@ -177,7 +191,7 @@ def _proposed_name(model: ObjectModel, kind: str, locale: str) -> str:
 
 
 def _name_thing(ctx: Context, *, id: str, base) -> dict:  # noqa: A002 - the wire name
-    """Give the thing `id` a name if it has none, so that it can be pointed at (a tag in the chat): by what it is
+    """Give the thing `id` a name if it has none, so that it can be pointed at (a reference in the chat): by what it is
     ("Paragraph 3"), said in your language; a heading with words is called by them and needs none. One
     step in the history; a thing that has a name keeps it and nothing is written. Returns `{name, revision}`.
     `command_error` for an id that is not in the document."""
@@ -250,7 +264,7 @@ def _name_and_describe(
     drawn = _is_drawn(model, id)
     if decorative and not drawn:
         raise RequestError("command_error", msg("only something that is drawn can be marked as decoration"))
-    if drawn:
+    if id in model.objects:  # a table too: it is read, not looked at, so it has words but never the tick (UX-85)
         body = model.get_object(id).body
         words = picture_words(description, bool(decorative)) if body.kind == "image" else description
         if decorative:
@@ -271,9 +285,18 @@ def _name_and_describe(
     }
 
 
+def _free_name(ctx: Context, *, kind: str) -> dict:
+    """The name a new thing of `kind` (`text`, `shape`, `image`, `chart`, `container`, `table`, `slide`) gets
+    when it is not given one: the first free "<what it is> <n>" in the language of the request, as `{name}`. A
+    dialog shows it before the thing is made (E6.31, D1475). `bad_request` for another kind."""
+    if kind not in _KIND_LABELS or kind == "paragraph":
+        raise RequestError("bad_request", msg("free_name: there are no things of the kind {kind!r}", kind=kind))
+    return {"name": default_name(ctx, kind)}
+
+
 def add_name_methods(table: MethodTable) -> None:
-    """Add ``rename_thing``, ``name_thing``, ``name_unnamed``, ``thing_details`` and ``name_and_describe`` to an
-    app's method table."""
+    """Add ``rename_thing``, ``name_thing``, ``name_unnamed``, ``thing_details``, ``name_and_describe`` and
+    ``free_name`` to an app's method table."""
 
     def rename_thing(ctx: Context, **params) -> dict:
         return _rename_thing(ctx, **params)
@@ -300,6 +323,12 @@ def add_name_methods(table: MethodTable) -> None:
     thing_details.__doc__ = _thing_details.__doc__
     name_and_describe.__doc__ = _name_and_describe.__doc__
     table.method("thing_details", "id:str")(thing_details)
+
+    def free_name(ctx: Context, **params) -> dict:
+        return _free_name(ctx, **params)
+
+    free_name.__doc__ = _free_name.__doc__
+    table.method("free_name", "kind:str")(free_name)
     table.method(
         "name_and_describe", "id:str name:str description:text decorative:bool=false base:revision?", write=True
     )(name_and_describe)

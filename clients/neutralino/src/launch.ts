@@ -24,10 +24,10 @@ import { spawn as nodeSpawn } from 'node:child_process'
 import { delimiter, dirname, join } from 'node:path'
 import { arch as hostArch, argv as processArgv, env as processEnv, execPath } from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { buildCoreCommand, DEFAULT_COMMAND, setCoreCommand, setInspector } from './core-command.js'
+import { buildCoreCommand, DEFAULT_COMMAND, setCoreCommand, setInspector, setLogicalPixels } from './core-command.js'
 import { parseCommand, splitAppArgument, type Options } from './cli.js'
 import { getIdentity, type AppIdentity } from './identity.js'
-import { claudiaFolder, defaultRepo, serverStateDir, stateDir, type Env } from './paths.js'
+import { appFolder, claudiaFolder, serverStateDir, stateDir, type Env } from './paths.js'
 import { packagedEnvironment, readPackaged, stageApp, type Packaged } from './packaged.js'
 import { hostPlatform, type HostPlatform, type WindowBinary } from './platform/host.js'
 import { SetupProblem } from './platform/setup-problem.js'
@@ -114,10 +114,11 @@ export function buildShellEnvironment(
   return environment
 }
 
-/** The Neutralino binary's command line: only where the app is. The page is the one in that folder (`url: "/"` in
- * its neutralino.config.json), and Neutralino reads everything else from there too. */
+/** The Neutralino binary's command line: where the app is, and that its resources are the files in that folder. The page
+ * is the one there (`url: "/"` in its neutralino.config.json). Left to itself Neutralino looks in its own binary and
+ * for a resources.neu first and logs an error for each (CODE-96, D752). */
 export function buildShellCommand(binary: string, appDir: string): string[] {
-  return [binary, `--path=${appDir}`]
+  return [binary, `--path=${appDir}`, '--res-mode=directory']
 }
 
 /** `path` in a form that Neutralino can put into the core's command line, which it splits at spaces and cannot quote:
@@ -132,6 +133,8 @@ export interface RunDeps {
   spawn?: typeof nodeSpawn
   env?: Env
   appDir?: (app: string) => string
+  /** The folder the launcher runs from, which the app folder is found beside (D746); this file's by default. */
+  launcherFolder?: string
   nodeBinary?: string
   supportsSystemCa?: boolean
   exists?: (path: string) => boolean
@@ -152,6 +155,8 @@ export interface RunDeps {
   setCommand?: (appDir: string, command: string) => void
   /** Switches the window's web inspector on or off in the app's config (default: in neutralino.config.json). */
   setInspector?: (appDir: string, enabled: boolean) => void
+  /** Has Neutralino size the window in logical pixels, or not (default: in neutralino.config.json; UX-81, D749). */
+  setLogicalPixels?: (appDir: string, enabled: boolean) => void
   out?: (line: string) => void
   err?: (line: string) => void
 }
@@ -163,7 +168,7 @@ export async function run(options: Options, deps: RunDeps = {}): Promise<number>
   const err = deps.err ?? ((line) => console.error(line))
   const platform = deps.platform ?? hostPlatform()
   const identity = getIdentity(options.app) // refuses an app that does not exist, before anything is looked for
-  const appDir = (deps.appDir ?? ((app) => join(defaultRepo(), 'clients', 'neutralino', 'apps', app)))(options.app)
+  const appDir = (deps.appDir ?? ((app) => appFolder(app, deps.launcherFolder)))(options.app)
 
   const missing = missingFiles(appDir, deps.exists)
   if (missing !== null) {
@@ -233,6 +238,7 @@ export async function run(options: Options, deps: RunDeps = {}): Promise<number>
   }
   const setCommand = deps.setCommand ?? ((dir, command) => setCoreCommand(join(dir, 'neutralino.config.json'), command, platform.coreCommandKey))
   const inspector = deps.setInspector ?? ((dir, enabled) => setInspector(join(dir, 'neutralino.config.json'), enabled))
+  const logicalPixels = deps.setLogicalPixels ?? ((dir, enabled) => setLogicalPixels(join(dir, 'neutralino.config.json'), enabled))
   try {
     setCommand(
       workDir,
@@ -240,6 +246,9 @@ export async function run(options: Options, deps: RunDeps = {}): Promise<number>
     )
     // Neutralino opens the DevTools window by itself when the inspector is on: only --debug wants that.
     inspector(workDir, options.debug)
+    // The config's 1280 x 860 are what the page needs as CSS pixels: on Windows Neutralino multiplies them by the display
+    // scale only when asked to (D749).
+    if (platform.windowSizeInPhysicalPixels) logicalPixels(workDir, true)
   } catch (problem) {
     err(`Could not set up the core's command: ${(problem as Error).message}`)
     return 1
@@ -256,6 +265,7 @@ export async function run(options: Options, deps: RunDeps = {}): Promise<number>
     try {
       setCommand(workDir, DEFAULT_COMMAND)
       inspector(workDir, false)
+      if (platform.windowSizeInPhysicalPixels) logicalPixels(workDir, false)
     } catch (problem) {
       err(`Could not put the default core command back: ${(problem as Error).message}`)
     }

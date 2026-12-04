@@ -1,6 +1,6 @@
 """Who answers @ai in a document, decided for each question (E7.11, X1).
 
-The seam is the document's assistant as the hub makes it (``routed_assistant_for``) and the ``ProviderDesk`` the
+The seam is the document's ai as the hub makes it (``routed_ai_for``) and the ``ProviderDesk`` the
 administrator's page changes. The models are fakes; the fake Anthropic is the one of ``claudia_ai.testing``.
 """
 
@@ -8,13 +8,13 @@ import asyncio
 import json
 
 import pytest
-from test_server_assistant import ANN, Person
+from test_server_ai import ANN, Person
 
 from claudia_ai import ClaudeModel, ModelRunner
 from claudia_ai.testing import FakeAnthropic, FakeModel
 from claudia_computes import WorkbookModel
 from claudia_server.ai_desk import NOTE_NOT_ALLOWED, ProviderDesk
-from claudia_server.apps import routed_assistant_for
+from claudia_server.apps import routed_ai_for
 from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.server_settings import CLAUDE
@@ -36,18 +36,18 @@ class KeepsConsent:
 
 
 def served(test, desk=None):
-    """Run ``test(hosted, ann, desk)`` with a workbook whose assistant asks ``desk``."""
+    """Run ``test(hosted, ann, desk)`` with a workbook whose ai asks ``desk``."""
     desk = desk or ProviderDesk()
 
     async def run():
         hub = Hub(
             MemoryProvider(WorkbookModel),
             methods=computes_methods,
-            assistant=routed_assistant_for(WorkbookModel, desk),
+            ai_factory=routed_ai_for(WorkbookModel, desk),
             directory=KeepsConsent(),
         )
         hosted = await hub.open("plan", create=True)
-        hosted.assistant.pause = 0
+        hosted.ai.pause = 0
         try:
             await test(hosted, Person(hosted, ANN), desk)
         finally:
@@ -60,7 +60,7 @@ async def ask(hosted, ann, text="@ai hello"):
     """The answer of the ai to ``text`` and who the chat says gave it."""
     before = len(ann.events("chat"))
     ann.request("chat", {"text": text})
-    await hosted.assistant.idle()
+    await hosted.ai.idle()
     answer = [m for m in ann.events("chat")[before:] if m["author"] == "ai"][-1]
     return answer["text"], answer.get("via")
 
@@ -97,8 +97,8 @@ def anthropic():
         yield fake
 
 
-def claude_runner(fake, timeout=5):
-    return ModelRunner(ClaudeModel(KEY, "claude-sonnet-5-5", base_url=fake.url), timeout=timeout)
+def claude_runner(fake, timeout=5, **model_options):
+    return ModelRunner(ClaudeModel(KEY, "claude-sonnet-5-5", base_url=fake.url, **model_options), timeout=timeout)
 
 
 def claude_desk(fake, *, local=None):
@@ -134,6 +134,7 @@ def test_where_the_owners_did_not_allow_it_the_servers_own_provider_answers_and_
     served(test, claude_desk(anthropic, local=runner_of("the local model")))
 
 
+@pytest.mark.must_not_break("E7.11")  # nothing of a document reaches Anthropic without the owners' consent
 def test_the_stand_in_answers_where_claude_is_not_allowed_and_there_is_no_local_model(anthropic):
     async def test(hosted, ann, desk):
         _, via = await ask(hosted, ann)
@@ -255,10 +256,12 @@ def test_when_the_owners_withdraw_consent_a_running_question_stops_at_its_next_s
 def test_when_the_administrator_switches_provider_a_running_question_stops_the_same_way(anthropic):
     async def test(hosted, ann, desk):
         ann.request("set_ai_consent", {"allowed": True})
-        anthropic.delay = 0.5
+        anthropic.hold()
         question = asyncio.create_task(ask(hosted, ann))
-        await asyncio.sleep(0.2)  # Claude is working
-        for runner in desk.install(provider="local", local=runner_of("the local model")):
+        await anthropic.begun()  # Claude is working
+        replaced = desk.install(provider="local", local=runner_of("the local model"))
+        anthropic.let_go()  # Claude's step ends after the switch: the question stops there
+        for runner in replaced:
             await asyncio.to_thread(runner.close)
         text, via = await question
         assert text.endswith(STOPPED) and via == STOPPED_VIA

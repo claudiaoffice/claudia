@@ -1,4 +1,4 @@
-"""claudia-ai: the language model behind the AI user, the prompt, and the reading of its answers (E7.1).
+"""claudia-ai: the language model behind the ai, the prompt, and the reading of its answers (E7.1).
 
 model            LanguageModel (the interface), ModelError
 openvino_model   OpenVinoModel: a model run by OpenVINO GenAI on this machine (``pip install claudia-ai[openvino]``)

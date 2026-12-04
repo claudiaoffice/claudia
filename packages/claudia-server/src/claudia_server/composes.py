@@ -2,7 +2,7 @@
 
 ``composes_methods`` is ``core_methods`` plus
 
-* ``paragraphs`` and ``suggestions``: the document, to load it;
+* ``paragraphs`` and ``proposals``: the document, to load it;
 * ``replace_text``: the one way people write. It replaces a range (it may span paragraphs) by some text, and a line
   break in the text starts a new paragraph. A single request is a single step to undo. With the id of a box of a
   table (``<table>/<row>/<column>``) it types in the box, which is one paragraph: a line break is a space (D1212);
@@ -26,13 +26,13 @@
 * ``look`` and ``hold``: where my cursor is. ``hold`` also locks the ± n words around it for everybody else (D11);
 * ``move_object``, ``resize_object``, ``rotate_object`` and ``remove_object``: the floating objects. An object hangs
   from a character, floats at an offset from it and turns about its centre (rotation-ui);
-* ``suggest`` (the assistant only), ``accept_suggestion`` and ``reject_suggestion``: composes' suggest mode (D262);
-* ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``suggest_words``: the text by what it
+* ``propose`` (the ai only), ``accept_proposal`` and ``reject_proposal``: composes' propose mode (D262);
+* ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``propose_words``: the text by what it
   says rather than by offsets, which is how a language model can work in it (:mod:`claudia_server.composes_words`,
   D681).
 
-The assistant writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
-(``apps.MODEL_METHODS``, SEC-10), in *suggest* only through ``suggest`` or ``suggest_words``, and people accept. How
+The ai writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
+(``apps.MODEL_METHODS``, SEC-10), in *propose* only through ``propose`` or ``propose_words``, and people accept. How
 the page is set up is people's, as in the other apps (:func:`claudia_server.printing.people_only`).
 """
 
@@ -41,29 +41,20 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
-from claudia_composes_io import (
-    apply_edits_to_docx,
-    apply_edits_to_odt,
-    docx_export_losses,
-    docx_unwritten_changes,
-    export_info,
-    odt_export_losses,
-    odt_unwritten_changes,
-    text_to_docx,
-    text_to_odt,
-)
+from claudia_composes_io import TextOptions, export_info
 
 from claudia_composes import (
     DEFAULT_STYLE,
-    AcceptSuggestion,
+    TEXT_LAYER,
+    AcceptProposal,
     DeleteText,
     InsertText,
     JoinParagraphs,
     PageSetup,
     PageSetupError,
     ParagraphAnchor,
-    ProposeSuggestion,
-    ResolveSuggestion,
+    Propose,
+    ResolveProposal,
     SetObjectWrap,
     SetPageSetup,
     SetStyle,
@@ -84,15 +75,16 @@ from claudia_core import (
 )
 from claudia_creates import ShapeLibrary
 
+from .audience import HISTORY
 from .composes_annotations import export_annotations
 from .composes_contents import add_contents_methods
 from .composes_search import add_search_methods
 from .composes_words import add_word_methods
 from .containers import add_container_methods
-from .font_report import add_font_report_method
+from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
-from .office_export import export_with_original, office_export
+from .office_export import export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
@@ -151,7 +143,7 @@ add_contents_methods(composes_methods)
 add_name_methods(composes_methods)
 add_replay_methods(composes_methods)
 add_what_if_methods(composes_methods)
-add_font_report_method(composes_methods)
+add_fonts_in_document_methods(composes_methods)
 
 
 def _inside(model: TextModel, paragraph: str, offset: int, what: str = "offset") -> int:
@@ -203,11 +195,11 @@ def _paragraph_view(model, paragraph, labels, entries, shown) -> dict:
     return view
 
 
-@composes_methods.method("suggestions")
-def _suggestions(ctx):
-    """The suggestions that are still open, as `{id, author, paragraph, start, end, original, replacement, reason,
+@composes_methods.method("proposals")
+def _proposals(ctx):
+    """The proposals that are still open, as `{id, author, paragraph, start, end, original, replacement, reason,
     state, outdated}`. `replacement` is null for a remark. An outdated one cannot be accepted any more."""
-    return _text(ctx).visible_suggestions()
+    return _text(ctx).visible_proposals()
 
 
 @composes_methods.method("export_choices")
@@ -219,14 +211,17 @@ def _export_choices(ctx):
 
 
 @composes_methods.method(
-    "export_office", "format:str tracked_changes:bool=false description_comments:bool=false", leaves="export"
+    "export_office",
+    "format:str tracked_changes:bool=false description_comments:bool=false",
+    leaves="export",
+    late=True,
 )
 def _export_office(ctx, *, format, tracked_changes, description_comments):
     """The document's current content as bytes of a Word file (`format` `"docx"`) or an OpenDocument text (`"odt"`),
     wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer also has `losses`, what
     the file could not hold, as `{kind, detail, count}` codes.
 
-    With `tracked_changes` (default off, so a clean copy is the default, D212), every open suggestion that proposes a
+    With `tracked_changes` (default off, so a clean copy is the default, D212), every open proposal that proposes a
     replacement is written as a tracked change a reviewer can accept or reject in Word or any OpenDocument program,
     dated with when it was proposed, by whom. An odt also says in its metadata when the document was made and last
     changed, and by whom: all read from the document's log (D411).
@@ -238,68 +233,14 @@ def _export_office(ctx, *, format, tracked_changes, description_comments):
     if format not in ("docx", "odt"):
         raise RequestError("bad_request", msg('export_office: format must be "docx" or "odt"'))
     model = _text(ctx)
-    info, times = export_info(ctx.document.log, ctx.document.branch)
-    draw = None if ctx.renderings is None else ctx.renderings.rasteriser  # draws an SVG picture as a PNG (D464)
+    info, times = export_info(ctx.reader.log(ctx.document), ctx.document.branch)
+    if not ctx.reader.holds(HISTORY):  # a history she cannot read dates nothing: her export does (SEC-26, D2008)
+        times = dict.fromkeys(model.proposals, ctx.document.now())
     notes = export_annotations(model, ctx.user, comments=description_comments)
     # the file an import kept cannot be patched with comments: a new one is written, and the answer says so
     why = msg("the descriptions are written as comments, which the kept file cannot take") if notes.comments else ""
-    if format == "docx":
-        return export_with_original(
-            ctx,
-            format,
-            TextModel,
-            lambda original, baseline, current, losses: apply_edits_to_docx(
-                original,
-                baseline,
-                current,
-                track_suggestions=tracked_changes,
-                change_times=times,
-                losses=losses,
-                rasterise=draw,
-            ),
-            lambda: office_export(
-                format,
-                text_to_docx(
-                    model,
-                    track_suggestions=tracked_changes,
-                    change_times=times,
-                    rasterise=draw,
-                    info=info,
-                    annotations=notes,
-                ),
-                docx_export_losses(model, track_suggestions=tracked_changes, rasterised=draw is not None),
-            ),
-            docx_unwritten_changes,
-            not_patched=why,
-        )
-    return export_with_original(
-        ctx,
-        format,
-        TextModel,
-        lambda original, baseline, current, _: apply_edits_to_odt(
-            original,
-            baseline,
-            current,
-            track_suggestions=tracked_changes,
-            info=info,
-            change_times=times,
-            rasterise=draw,
-        ),
-        lambda: office_export(
-            format,
-            text_to_odt(
-                model,
-                track_suggestions=tracked_changes,
-                info=info,
-                change_times=times,
-                rasterise=draw,
-                annotations=notes,
-            ),
-            odt_export_losses(model, track_suggestions=tracked_changes, rasterised=draw is not None),
-        ),
-        odt_unwritten_changes,
-        not_patched=why,
-    )
+    options = TextOptions(track_proposals=tracked_changes, change_times=times, annotations=notes)
+    return export_later(ctx, format, info, options, not_patched=why)
 
 
 # ------------------------------------------------------------------------------ writing
@@ -357,7 +298,9 @@ def _paragraph_plan(
             commands.append(SplitParagraph(cursor, offset, new, style, next(made, "")))
             cursor, offset = new, 0
         if line:
-            commands.append(InsertText(cursor, offset, line))
+            # words put in place of others stay in front of what hung behind those; typed ones go after it (D2018)
+            typed = n == 0 and (first, start) == (last, end)
+            commands.append(InsertText(cursor, offset, line, keep=typed))
             offset += len(line)
     return commands, (cursor, offset)
 
@@ -472,14 +415,15 @@ add_language_methods(composes_methods)
 # ------------------------------------------------------------------------------ floating objects, for printing (D907)
 @composes_methods.method("objects")
 def _objects(ctx):
-    """The floating objects of the text, the one in front last, as `{revision, objects}`. An object is the shape all
+    """The floating objects of the text, back to front (the one in front last, whatever paragraph it hangs from:
+    D1754), as `{revision, objects}`. An object is the shape all
     three apps share (`{id, kind, w, h, style, paragraph, ref, imported, rotation, snap, anchor}`;
     `ref` is the id of the definition the kind shows: a picture, a container or a table, see `images`,
     `containers` and `tables`), with `anchor` `{kind: "paragraph", container: <paragraph id>, offset}`: the character it
-    hangs from. `w` and `h` are CSS pixels. `imported`'s `source_path` is only sent to the person who imported that
-    image."""
+    hangs from. `w` and `h` are CSS pixels. `imported`'s `source_path` is the picture's full path if it was saved on
+    import (`null` if not), the same for everyone who can open the document."""
     model = _text(ctx)
-    objects = [obj.to_data_for(ctx.user) for paragraph in model.paragraphs for obj in model.objects_on(paragraph.id)]
+    objects = [obj.to_data() for obj in model.layer_painting_order(TEXT_LAYER)]  # the text's one stack (D1754)
     return {"revision": current_revision(ctx), "objects": objects}
 
 
@@ -550,44 +494,42 @@ def _hold(ctx, *, paragraph, offset, words):
     return {}
 
 
-# ------------------------------------------------------------------------------ suggestions (D262)
+# ------------------------------------------------------------------------------ proposals (D262)
 @composes_methods.method(
-    "suggest", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
+    "propose", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
 )
-def _suggest(ctx, *, paragraph, start, end, reason, replacement, base):
-    """The assistant only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
+def _propose(ctx, *, paragraph, start, end, reason, replacement, base):
+    """The ai only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
     (empty text proposes a deletion), or, with no `replacement`, remark on it. Changes no text. Returns the id."""
-    if not ctx.account.system:
-        raise RequestError("forbidden", msg("only the assistant makes suggestions"))
+    if not ctx.account.is_ai:
+        raise RequestError("forbidden", msg("only the ai makes proposals"))
     model = _text(ctx)
     original = model.paragraph(paragraph).text[start:end]
-    command = ProposeSuggestion(model.fresh_suggestion_id(), paragraph, start, end, original, replacement, reason)
+    command = Propose(model.fresh_proposal_id(), paragraph, start, end, original, replacement, reason)
     applied = ctx.document.execute(command, author=ctx.user, base=base)
-    return {"suggestion": command.id, "revision": applied.revision.to_data()}
+    return {"proposal": command.id, "revision": applied.revision.to_data()}
 
 
-@composes_methods.method("accept_suggestion", "id:str base:revision?", write=True)
+@composes_methods.method("accept_proposal", "id:str base:revision?", write=True)
 def _accept(ctx, *, id, base):
-    """Accept a suggestion: I replace the text, and I am its author; the suggestion's author is recorded as the one it
+    """Accept a proposal: I replace the text, and I am its author; the proposal's author is recorded as the one it
     came through. `command_error` if it is not open any more, is a remark, or the text under it has changed."""
-    suggestion = _text(ctx).suggestion(id)
-    if suggestion.replacement is None:
-        raise RequestError("command_error", msg("a remark suggests no change; dismiss it instead"))
-    anchor = suggestion.anchor
-    command = AcceptSuggestion(
-        id, anchor.paragraph, anchor.start, anchor.end, suggestion.replacement, suggestion.author
-    )
+    proposal = _text(ctx).proposal(id)
+    if proposal.replacement is None:
+        raise RequestError("command_error", msg("a remark proposes no change; dismiss it instead"))
+    anchor = proposal.anchor
+    command = AcceptProposal(id, anchor.paragraph, anchor.start, anchor.end, proposal.replacement, proposal.author)
     return done(ctx, command, base)
 
 
-@composes_methods.method("reject_suggestion", "id:str base:revision?", write=True)
+@composes_methods.method("reject_proposal", "id:str base:revision?", write=True)
 def _reject(ctx, *, id, base):
-    """Reject a suggestion, or dismiss a remark. Logged; undo reopens it."""
-    suggestion = _text(ctx).suggestion(id)
-    if suggestion.state != "open":
-        raise RequestError("command_error", msg("this suggestion is not open any more"))
-    state = "dismissed" if suggestion.replacement is None else "rejected"
-    return done(ctx, ResolveSuggestion(id, state), base)
+    """Reject a proposal, or dismiss a remark. Logged; undo reopens it."""
+    proposal = _text(ctx).proposal(id)
+    if proposal.state != "open":
+        raise RequestError("command_error", msg("this proposal is not open any more"))
+    state = "dismissed" if proposal.replacement is None else "rejected"
+    return done(ctx, ResolveProposal(id, state), base)
 
 
 # Objects in a text, containers among them (D390, D395, D560): an object hangs from a character of a paragraph
@@ -678,7 +620,21 @@ def _set_wrap(ctx, *, id, wrap, gap, base):  # noqa: A002 - the wire name
     return done(ctx, SetObjectWrap(id, anchor.wrap, anchor.gap), base)
 
 
-add_table_methods(composes_methods, model_of=_text, placement=IN_TEXT)
+def _table_takes_empty_paragraph(model: TextModel, anchor: dict) -> tuple[tuple[Command, ...], dict]:
+    """A table put into an empty paragraph takes its place: the paragraph before takes the empty one in, and the table
+    hangs from its end (D1785). An empty first paragraph stays, as does one after a table of contents or one that
+    something hangs from: a table needs a paragraph of words to hang from."""
+    ids = [paragraph.id for paragraph in model.paragraphs]
+    at = ids.index(anchor["holder"]) if anchor["holder"] in ids else 0
+    empty = model.paragraphs[at]
+    before = model.paragraphs[at - 1] if at > 0 else None
+    if before is None or empty.text or model.objects_on(empty.id) or before.generated is not None:
+        return (), anchor
+    end = len(before.text)
+    return (JoinParagraphs(empty.id, before.id, end),), {**anchor, "holder": before.id, "offset": end}
+
+
+add_table_methods(composes_methods, model_of=_text, placement=IN_TEXT, make_room=_table_takes_empty_paragraph)
 
 
 def composes_methods_with(library: ShapeLibrary) -> MethodTable:

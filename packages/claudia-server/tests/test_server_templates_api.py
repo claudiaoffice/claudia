@@ -39,7 +39,7 @@ def server(tmp_path):
         sessions=AdminSessions(),
         settings=ServerSettings(max_documents=20),
         state_dir=tmp_path / "state",
-        ai=AiRuntime(models=(ListModel,), enabled=False),
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=False),
         exposed=True,
         templates=library,
     )

@@ -81,12 +81,12 @@ def test_save_as_template_says_what_is_wrong_with_the_note(call):
     assert (refused.value.code, str(refused.value.message)) == ("command_error", "a template needs a name")
 
 
-def test_the_assistant_does_not_save_the_presentation_as_a_template(call):
+def test_the_ai_does_not_save_the_presentation_as_a_template(call):
     with pytest.raises(RequestError) as refused:
         call(
             "save_as_template",
             {"name": "W", "purpose": "x", "language": "en"},
-            account=Account("ai", "editor", system=True),
+            account=Account.for_ai(),
         )
     assert refused.value.code == "forbidden"
 

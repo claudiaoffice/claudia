@@ -18,7 +18,7 @@ slide by slide. So a list runs on from one text box to the next as it does from 
 * ``contents`` and ``set_contents``: the entries of every table of contents (agenda), and its options (E9.31). Putting
   one into the document is each app's own (``insert_contents`` in composes, ``insert_agenda`` in creates).
 
-Each is one request and so one step in the history; what the assistant may call is its allow-list (SEC-10, D640).
+Each is one request and so one step in the history; what the ai may call is its allow-list (SEC-10, D640).
 Which Enter, Tab or Backspace does is the session's rule, built from these.
 """
 
