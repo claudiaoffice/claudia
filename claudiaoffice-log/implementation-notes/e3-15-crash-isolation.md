@@ -162,6 +162,13 @@ Round 2 takes 6–7 MB and about 0.07 s off round 1 (composes 64 → 58 MB, comp
 main server 90 → 88 MB): less than the estimate of 45–50 MB, because the renderers' share was mostly the fonts. The
 guard holds it (`ON_DEMAND` in `tests/test_document_process_imports.py`).
 
+On Windows (spike run 47319884384) a document process took 0.50–0.72 s (medians 0.51–0.59 s) and 47 MB after round
+2, twenty at once 3.8 s and 0.86 GB; after round 1 it was 0.69–0.72 s, 49 MB and 5.3 s. Part of the time is a faster
+runner: Linux's spawn row of the same run went from 0.41 to 0.29 s.
+
+**S1's answer.** D1880 holds: Linux and macOS start a document process from the frozen forkserver within both budgets,
+Windows by spawn from the dieted imports with a warm spare (D1890).
+
 ## Slices, in order
 
 | # | Slice | Taiga |

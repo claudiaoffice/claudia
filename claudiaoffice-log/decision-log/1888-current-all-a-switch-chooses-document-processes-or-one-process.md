@@ -20,3 +20,6 @@ open refused (1013, final).**
 **Notes.** Owner, 2026-12-04 (Q3', Q9). The flag was agreed as `--module-workers` while the plan still had one process
 per app; it is named after what it now switches. The limit is one of memory: about 60 MB per idle document process
 (D1880).
+
+On Windows, where there is no forkserver, a server's document processes are spawned and one waits started ahead
+(D1890).
