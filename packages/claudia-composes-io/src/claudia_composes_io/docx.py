@@ -73,7 +73,7 @@ from ._docx_references import (
     swap_fields,
 )
 from ._docx_setup import read_setup, write_language, write_page
-from ._docx_styles import WORD_NAMES, WordNames, unsaid_of, write_styles
+from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
 from ._pictures import picture_losses, pictures_of
@@ -456,13 +456,14 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
     marked: dict[str, str] = {}  # the paragraph each bookmark starts, by name
     named: dict[str, list[str]] = {}  # the bookmarks around the words of exactly one paragraph, by its id
     referring: list[tuple[int, list[ReadReference]]] = []
+    paragraph_styles = ParagraphStyles()
     for at, toc in body_order(document):
         if toc is not None:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
             continue
         assert at is not None  # a paragraph of the body
         index, docx_paragraph = at + 1, docx_paragraphs[at]
-        style = docx_paragraph.style
+        style = paragraph_styles.of(docx_paragraph)
         style_id = _CLAUDIA_STYLE.get(style.name, DEFAULT_STYLE) if style is not None else DEFAULT_STYLE
         text, found = (
             read_words(docx_paragraph._p) if has_references(docx_paragraph._p) else (plain(docx_paragraph.text), [])
@@ -577,9 +578,9 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
     *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
     document = Document(BytesIO(docx_bytes))
     body = document.element.body
-    losses = LossLog()
+    losses, paragraph_styles = LossLog(), ParagraphStyles()
     for paragraph in document.paragraphs:
-        style = paragraph.style
+        style = paragraph_styles.of(paragraph)
         if style is not None and style.name not in _CLAUDIA_STYLE and style.name != "Normal":
             losses.add("style", style.name)
     reading = read_lists(document.paragraphs, numbering_in(document))
