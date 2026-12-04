@@ -74,7 +74,7 @@ from ._docx_references import (
     swap_fields,
 )
 from ._docx_runs import add_runs, clear_runs, run_looks
-from ._docx_setup import Setup, read_setup, write_language, write_page
+from ._docx_setup import Setup, forget_the_template, read_setup, write_language, write_page
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
@@ -119,6 +119,7 @@ def text_to_docx(
     document = Document()
     write_page(document, None, model.page)
     write_language(document, model.language)
+    forget_the_template(document)
     names = _word_names(document, model)
     write_styles(document, model.styles, names, model.palette.colours())
     by_paragraph = open_replacements(model, track=track_proposals)

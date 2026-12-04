@@ -190,3 +190,17 @@ def _make_language_element(document: Any) -> etree._Element:
     lang = OxmlElement("w:lang")
     properties.append(lang)
     return lang
+
+
+def forget_the_template(document: Any) -> None:  # noqa: ANN401
+    """Take out what python-docx's template says of a new file that the text does not (CODE-146): English for East
+    Asian and Arabic for complex-script words, the languages of the theme's fonts, and that spelling and grammar were
+    already checked."""
+    lang = _language_element(document)
+    if lang is not None:
+        for script in ("w:eastAsia", "w:bidi"):
+            lang.attrib.pop(qn(script), None)
+    settings = document.settings.element
+    for tag in ("w:proofState", "w:themeFontLang"):
+        for found in settings.findall(qn(tag)):
+            settings.remove(found)
