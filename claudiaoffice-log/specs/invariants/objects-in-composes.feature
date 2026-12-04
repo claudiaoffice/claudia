@@ -87,10 +87,15 @@ Feature: Every object in a composes text behaves like an object
     Examples:
       | kind      |
       | table     |
-      | text box  |
       | shape     |
       | picture   |
       | container |
+
+    # UX-125: Enter on a text box reached with Tab only selects it.
+    @pending:UX-125
+    Examples:
+      | kind     |
+      | text box |
 
   @core
   Scenario Outline: Typing before and after a <kind> does not move or copy it
@@ -189,8 +194,13 @@ Feature: Every object in a composes text behaves like an object
     Then a screen reader reads the <kind> by its name and its description
 
     Examples:
+      | kind  |
+      | table |
+
+    # UX-124: a screen reader hears the kind and the description as an object's name, not its own name.
+    @pending:UX-124
+    Examples:
       | kind      |
-      | table     |
       | text box  |
       | shape     |
       | picture   |

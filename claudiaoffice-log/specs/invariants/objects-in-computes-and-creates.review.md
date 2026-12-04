@@ -168,3 +168,7 @@ Proposed defaults (cross out or change):
 - **H5. Copy and paste on a computes slide tab** is tagged `@pending:UX-48` with the other computes rows (F1). The slide
   tab is drawn by the creates component, which copies any object (D1751); if it copies there, the strict tag fails the
   run and comes off, and nothing else changes.
+- **H6. "Between" for an object that floats, in composes** (asked while binding, 2026-12-04). **Owner:** a text box,
+  shape, picture or container is "shown once, between "Before" and "After"" when it hangs from "Before" (as its anchor
+  mark shows when it is selected), it is drawn exactly once, its top is not above the top of "Before", and the
+  paragraphs still read "Before", "After".

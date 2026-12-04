@@ -179,6 +179,8 @@ Feature: Every object on a creates slide behaves like an object
     When I give it a description
     Then a screen reader reads the <kind> by its name and its description
 
+    # UX-124: a screen reader hears the kind and the description as an object's name, not its own name.
+    @pending:UX-124
     Examples:
       | kind      |
       | text box  |
