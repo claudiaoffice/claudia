@@ -125,11 +125,23 @@ ERROR_CODES = {
     "in a moment",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
+    "restarted": "the document's process ended while the person came in; it starts again with the next hello. The "
+    "connection is closed with `RESTARTED_CLOSE`; connect again",
+    "held": "the document's process died too often, and the server holds the document closed until an administrator "
+    "opens it again. The connection is closed with `HELD_CLOSE`",
 }
 
 NOT_SAVED_CLOSE = 4507
 """The close code of a window whose document could not be written (D2013): the apps connect again, and say that the
 last edit was not saved. (1013, which also asks to come back later, is final for the apps: a full document.)"""
+
+RESTARTED_CLOSE = 4512
+"""The close code of a window whose document's process died (D1886): not final, the apps connect again and say that the
+document was restarted; it comes back from its journal, with every acknowledged edit."""
+
+HELD_CLOSE = 4513
+"""The close code of a hello for a document held closed after its process died three times in five minutes (D1886):
+final, until an administrator opens it again."""
 
 # What ``describe`` says of an event the apps and the kernel send for the state of the document (`cells`, `objects`,
 # `slides`, ...): the name travels as the ``event`` of the frame and the payload is its own (`audience.EVENT_RULES`

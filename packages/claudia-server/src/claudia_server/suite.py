@@ -25,6 +25,7 @@ from .auth import Account, Credentials, UserDirectory
 from .hub import Hub, HubError, Room, StoredInfo
 from .i18n import msg
 from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
+from .supervisor import Supervisor
 
 if TYPE_CHECKING:
     from .admin_fonts import ServerFonts
@@ -249,6 +250,13 @@ class Suite:
         processes = getattr(self.first, "processes", None)
         if processes is not None:
             processes.most_open = value
+
+    @property
+    def supervisor(self) -> Supervisor | None:
+        """The supervisor of the server's document processes (D1886); ``None`` on a server whose documents are in its
+        own process."""
+        processes = getattr(self.first, "processes", None)
+        return None if processes is None else processes.supervisor
 
     def listing(self) -> list[dict]:
         """The documents of every app (``Hub.listing``), the most recently changed first."""

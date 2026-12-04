@@ -503,6 +503,28 @@ def _document_limit_routes(router: APIRouter, suite: Suite, context: AdminContex
         return _dict()
 
 
+def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> None:
+    """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
+    A server whose documents run in its own process has no supervisor: it holds none."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.get("/documents/held")
+    async def held_documents(admin: Signedin):
+        supervisor = suite.supervisor
+        found = [] if supervisor is None else supervisor.held()
+        return {
+            "held": [
+                {"app": held.app, "id": held.doc_id, "since": held.since, "last_end": held.last_end} for held in found
+            ]
+        }
+
+    @router.post("/documents/held/{app}/{doc_id}/reopen", status_code=204)
+    async def reopen_document(app: str, doc_id: str, admin: Signedin):
+        supervisor = suite.supervisor
+        if supervisor is None or not supervisor.reopen(app, doc_id, admin):
+            raise HTTPException(404, msg("{app}/{id} is not held closed", app=app, id=doc_id))
+
+
 def _settings_routes(
     router: APIRouter,
     suite: Suite,
@@ -685,6 +707,7 @@ def admin_router(
     _admin_routes(router, context, require_admin)
     _settings_routes(router, suite, set_access_secret, context, require_admin)
     _document_limit_routes(router, suite, context, require_admin)
+    _held_routes(router, suite, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     if context.fonts is not None:

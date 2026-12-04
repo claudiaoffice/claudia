@@ -12,6 +12,7 @@ from test_server_formats import made
 
 from claudia_server.cli import UsageError, make_plan
 from claudia_server.document_host import ProcessHost
+from claudia_server.protocol import RESTARTED_CLOSE
 
 PASSWORD = "Correct-Horse-9"
 DEADLINE = 20
@@ -104,7 +105,7 @@ def test_a_document_whose_process_dies_takes_no_other_with_it(tmp_path):
             with pytest.raises(WebSocketDisconnect) as closed:
                 while True:
                     first.receive_json()
-            assert closed.value.code == 1011
+            assert closed.value.code == RESTARTED_CLOSE  # the apps connect again (D1886)
             assert request(second, "ping", request_id=5)["ok"]
         deadline = time.monotonic() + DEADLINE
         while process_of(client, "composes", "one") is not None and time.monotonic() < deadline:

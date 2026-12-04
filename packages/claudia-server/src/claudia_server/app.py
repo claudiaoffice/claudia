@@ -30,7 +30,9 @@ document that does not exist are the same answer. Failures to get that far close
 request, 4401 unauthorized, 4404 no such document, 4408 no hello in time, 4403 foreign origin or host, 4429 too many
 failed tries (the error carries ``retry_after``, the seconds to wait; nothing is locked), 4423 the
 document is sealed (nobody who holds all its keys has opened it since the server started: a viewer tries again later),
-1013 too many connections, too many people waiting to be let in, a full server or a client that is too slow.
+1013 too many connections, too many people waiting to be let in, a full server or a client that is too slow, 4512 the
+document's process died (a window open on it gets the same: the apps connect again, D1886), 4513 the document is held
+closed after its process died too often, until an administrator opens it again.
 
 A person who has lost their password sends ``"recovery_key": "<key>"`` with their ``user`` and a *new* ``password`` (and
 no ``create``): if the key is the document's, they get that password, keep their role (somebody new becomes an owner)
@@ -96,7 +98,7 @@ from .i18n import localized, message_of, msg
 from .idle import IdleMiddleware, IdleWatch
 from .login_throttle import LoginThrottle
 from .owner_proof import owner_router
-from .protocol import DEFAULT_LOCALE, RequestError, normalize_locale, parse_request
+from .protocol import DEFAULT_LOCALE, HELD_CLOSE, RESTARTED_CLOSE, RequestError, normalize_locale, parse_request
 from .security_headers import SecurityHeaders, WebScriptHashes
 from .suite import Suite
 from .throttle import Throttle
@@ -110,7 +112,15 @@ DEFAULT_MAX_WAITING_PER_ADDRESS = 64  # ... and from one address (a whole school
 MIN_ACCESS_SECRET = 16
 CLOSE_TRY_LATER = 1013
 """Too many connections or waiting people, a full server or a client too slow for its frames: final for the apps."""
-_CLOSE = {"not_found": 4404, "bad_request": 4400, "unavailable": CLOSE_TRY_LATER, "internal": 1011, "sealed": 4423}
+_CLOSE = {
+    "not_found": 4404,
+    "bad_request": 4400,
+    "unavailable": CLOSE_TRY_LATER,
+    "internal": 1011,
+    "sealed": 4423,
+    "restarted": RESTARTED_CLOSE,
+    "held": HELD_CLOSE,
+}
 
 
 _REVALIDATE = "no-cache"

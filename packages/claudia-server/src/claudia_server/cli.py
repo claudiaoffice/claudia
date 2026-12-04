@@ -97,6 +97,7 @@ from .sealed import SealedDocuments
 from .server_settings import CLAUDE, LOCAL, STAND_IN, AiSettings, ServerSettings, load_admins, load_settings
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
+from .supervisor import Supervisor
 
 
 class UsageError(Exception):
@@ -823,7 +824,9 @@ def _process_options(
     if most < 1:
         raise UsageError("--most-open-documents must be at least 1")
     return _ProcessOptions(
-        DocumentProcesses([model_spec(model) for model in models], most_open=most),
+        DocumentProcesses(
+            [model_spec(model) for model in models], most_open=most, supervisor=Supervisor(state_dir)
+        ),
         RenderPlan(state_dir, plugins),
         desk,
         lambda: _tool_table(settings),

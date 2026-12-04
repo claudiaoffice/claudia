@@ -19,6 +19,7 @@ import contextlib
 import itertools
 import json
 import logging
+import signal
 import time
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field, replace
@@ -34,8 +35,10 @@ from .document_plan import DocumentPlan, Shared
 from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
+from .protocol import RESTARTED_CLOSE
 from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS
 from .suite import Module
+from .supervisor import Supervisor
 
 if TYPE_CHECKING:
     from claudia_document_file import KdfParams
@@ -49,7 +52,8 @@ log = logging.getLogger("claudia_server")
 
 #: How long a document process may take to let go of its document before it is stopped by force.
 ENDING_TIMEOUT = 60.0
-#: The close code a window gets when the process of its document is gone (D1886 replaces it with 4512 in S4).
+#: The close code a window gets when the process of its document ended while it was open, unless it died (then
+#: ``protocol.RESTARTED_CLOSE``, D1886): the server is stopping.
 GONE_CLOSE = 1011
 
 
@@ -140,6 +144,9 @@ class RunningDocument:
         self.entering = 0
         self.last_used = processes.clock()
         self.ending = False
+        self.let_go = False  # whether it said it let go of its document: an end it was asked for, or chose
+        self.died = False  # whether it ended unasked (D1886)
+        self.killed_for = ""  # why the main process killed it, if it did
         self.ended: asyncio.Future[None] = asyncio.get_running_loop().create_future()
         self._admitted: dict[int, Callable[[], object]] = {}
         self._hashing = 0  # the hashing slots of the server this process holds now
@@ -229,7 +236,7 @@ class RunningDocument:
         elif op == "hashed":
             self._release_hashing()
         elif op == "ending":
-            self.ending = True
+            self.ending = self.let_go = True
         elif op == "ai_health":
             document_calls.note_ai_health(self._processes.hosts[self.app], message)
         else:
@@ -251,26 +258,51 @@ class RunningDocument:
             self._processes.hashing.release()
 
     def _gone(self) -> None:
-        """The link closed: the process ended, or died. Its windows are closed; what it held is let go of."""
+        """The link closed: the process ended, or died. Its windows are closed (with ``RESTARTED_CLOSE`` if it died:
+        they connect again, and their hello starts the next process once this one is gone); what it held is let go
+        of."""
         self.ending = True
+        self.died = not (self.let_go or self._processes.stopping)
         while self._hashing:
             self._release_hashing()
         for session in list(self.sessions.values()):
-            session.hang_up(GONE_CLOSE)
+            session.hang_up(RESTARTED_CLOSE if self.died else GONE_CLOSE)
         self.sessions.clear()
-        self._processes.forget(self)
         asyncio.get_running_loop().create_task(self._reap())
 
-    async def _reap(self) -> None:
-        await asyncio.to_thread(self.process.join, ENDING_TIMEOUT)
-        if self.process.is_alive():
-            log.warning("the process of %s/%s did not end; it is stopped", self.app, self.doc_id)
+    def kill(self, why: str) -> None:
+        """End the process by force (the watchdog, D1886): a death."""
+        self.killed_for = why
+        with contextlib.suppress(OSError, ValueError):
             self.process.kill()
-            await asyncio.to_thread(self.process.join)
-        if self.process.exitcode not in (0, None):
-            log.warning("the process of %s/%s ended with %s", self.app, self.doc_id, self.process.exitcode)
-        if not self.ended.done():
-            self.ended.set_result(None)
+
+    async def _reap(self) -> None:
+        """Wait for the process to be gone, count it with the supervisor if it died, and only then let the next
+        process of the document start (``DocumentProcesses.process_for`` waits for :attr:`ended`)."""
+        try:
+            await asyncio.to_thread(self.process.join, ENDING_TIMEOUT)
+            if self.process.is_alive():
+                log.warning("the process of %s/%s did not end; it is stopped", self.app, self.doc_id)
+                self.process.kill()
+                await asyncio.to_thread(self.process.join)
+            if self.died:
+                self._processes.supervisor.died(self.app, self.doc_id, self.how())
+            elif self.process.exitcode not in (0, None):
+                log.warning("the process of %s/%s ended with %s", self.app, self.doc_id, self.process.exitcode)
+        finally:
+            self._processes.forget(self)
+            if not self.ended.done():
+                self.ended.set_result(None)
+
+    def how(self) -> str:
+        """How the process ended, for the log."""
+        if self.killed_for:
+            return self.killed_for
+        code = self.process.exitcode
+        if code is not None and code < 0:
+            with contextlib.suppress(ValueError):
+                return f"signal {signal.Signals(-code).name}"
+        return f"exit code {code}" if code else "its link closed"
 
 
 class DocumentProcesses:
@@ -290,12 +322,14 @@ class DocumentProcesses:
         most_open: int = DEFAULT_MOST_OPEN_DOCUMENTS,
         clock: Callable[[], float] = time.monotonic,
         spare: bool | None = None,
+        supervisor: Supervisor | None = None,
     ):
         models = tuple(models)
         self.method = method or start_method()
         self._context = context_for(self.method, models)  # before anything starts a process (document_process)
         self._preload = () if self.method == FORKSERVER else modules_of(models)
         self.clock = clock
+        self.supervisor = supervisor or Supervisor(None)
         self.most_open = most_open  # the most documents open at once (D1888)
         self._room = asyncio.Lock()  # one start at a time past the check of the limit
         self.numbers = itertools.count(1)
@@ -303,7 +337,7 @@ class DocumentProcesses:
         self._running: dict[tuple[str, str], RunningDocument] = {}
         self._locks: dict[tuple[str, str], asyncio.Lock] = {}
         self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
-        self._stopping = False
+        self.stopping = False
         self.keeps_spare = self.method == SPAWN if spare is None else spare
         self._spare: asyncio.Task[tuple[BaseProcess, Connection]] | None = None
 
@@ -346,7 +380,7 @@ class DocumentProcesses:
     async def process_for(self, app: str, doc_id: str, plan: Callable[[], DocumentPlan]) -> RunningDocument:
         """The process of the document, started with ``plan()`` if none runs. One that is ending is waited for
         first: the next process opens the document only once the last one has let go of it."""
-        if self._stopping:
+        if self.stopping:
             raise HubError("unavailable", msg("the server is stopping"))
         key = (app, doc_id)
         lock = self._locks.setdefault(key, asyncio.Lock())
@@ -356,11 +390,20 @@ class DocumentProcesses:
                 return current
             if current is not None:
                 await current.ended
+            self.refuse_if_held(app, doc_id)
             async with self._room:
                 await self._make_room()
                 running = await self._start(app, doc_id, plan())
                 self._running[key] = running
             return running
+
+    def refuse_if_held(self, app: str, doc_id: str) -> None:
+        """``HubError('held')`` (``protocol.HELD_CLOSE``) for a document the supervisor holds closed (D1886)."""
+        if self.supervisor.is_held(app, doc_id):
+            raise HubError(
+                "held",
+                msg("this document cannot be opened right now; the administrator has been told"),
+            )
 
     async def _make_room(self) -> None:
         """Below the most documents open at once (D1888): the idle document unused longest is unloaded first, its
@@ -402,7 +445,7 @@ class DocumentProcesses:
         self._start_spare()
 
     def _start_spare(self) -> None:
-        if self.keeps_spare and self._spare is None and not self._stopping:
+        if self.keeps_spare and self._spare is None and not self.stopping:
             self._spare = asyncio.get_running_loop().create_task(
                 asyncio.to_thread(start, self._context, self._preload, "claudia-spare")
             )
@@ -436,7 +479,7 @@ class DocumentProcesses:
     async def stop(self) -> None:
         """End every document process: each lets go of its document (a sealed one is packed into its file); and the
         spare."""
-        self._stopping = True
+        self.stopping = True
         await self._end_spare()
         everyone = list(self._running.values())
         for running in everyone:
@@ -543,7 +586,11 @@ class ProcessHost(Module):
                     raise _refusal(failed) from failed
             except LinkClosed as exc:
                 log.warning("the process of %s/%s ended while a person entered", self.app, hello.doc_id)
-                raise HubError("internal", msg("{id} cannot be opened", id=hello.doc_id)) from exc
+                await running.ended  # counted with the supervisor
+                self.processes.refuse_if_held(self.app, hello.doc_id)
+                raise HubError(
+                    "restarted", msg("{id} had to be started again: connect again", id=hello.doc_id)
+                ) from exc
         raise HubError("unavailable", msg("{id} is being closed: try again in a moment", id=hello.doc_id))
 
     async def admit(
