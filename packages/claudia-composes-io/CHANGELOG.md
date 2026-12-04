@@ -10,6 +10,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `TextOptions`, what an export of a text is asked for besides the text (E3.17, D1820).
 
 ### Changed
+- Kept files keep what they had (bug eater batch 9): the edited words of a kept docx keep their runs' look, language
+  and "do not check" marks, word by word (CODE-145, D2023); a changed style of a kept docx or odt keeps its language
+  (CODE-147); a paragraph mark's run properties are no `formatting` loss of a docx (CODE-105); a new docx states only
+  the text's language and no finished spell check (CODE-146).
+- **Breaking** for what an import reads as (CODE-138, D2024): a paragraph style a docx or an odt has of its own (a
+  custom one, or one of the program's like "Footer") comes in as a style of the document with its font, instead of
+  being Body text with a `style` loss. A new docx writes it under its own name unless that name is one of the
+  template's headings or lists.
 - A turned frame of a kept odt turns about the centre it has in the file (D1724); a kept docx drawing without a
   transform gets one to be turned, and a turned drawing's `wp:effectExtent` is the box Word wraps round (D1725).
 - **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is
