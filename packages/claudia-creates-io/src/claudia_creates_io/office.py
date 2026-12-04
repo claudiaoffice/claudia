@@ -11,17 +11,15 @@ from claudia_odf_io import OdfFonts
 from .odp import (
     apply_edits_to_odp,
     odp_export_losses,
-    odp_import_losses,
-    odp_to_slides,
     odp_unwritten_changes,
+    read_odp,
     slides_to_odp,
 )
 from .pptx import (
     apply_edits_to_pptx,
     pptx_export_losses,
-    pptx_import_losses,
-    pptx_to_slides,
     pptx_unwritten_changes,
+    read_pptx,
     slides_to_pptx,
 )
 
@@ -35,7 +33,7 @@ class PptxFormat(FormatTemplate[SlideModel]):
     content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
     def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
-        return pptx_to_slides(data), pptx_import_losses(data)
+        return read_pptx(data)
 
     def _fresh(self, model: SlideModel, job: ExportJob) -> bytes:
         return slides_to_pptx(model, rasterise=job.rasterise, info=job.info)
@@ -61,7 +59,7 @@ class OdpFormat(OdfFonts, FormatTemplate[SlideModel]):
     content_type = "application/vnd.oasis.opendocument.presentation"
 
     def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
-        return odp_to_slides(data), odp_import_losses(data)
+        return read_odp(data)
 
     def _fresh(self, model: SlideModel, job: ExportJob) -> bytes:
         return slides_to_odp(model, info=job.info, rasterise=job.rasterise)

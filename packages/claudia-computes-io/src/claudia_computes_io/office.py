@@ -11,17 +11,15 @@ from claudia_odf_io import OdfFonts
 from .ods import (
     apply_edits_to_ods,
     ods_export_losses,
-    ods_import_losses,
-    ods_to_workbook,
     ods_unwritten_changes,
+    read_ods,
     workbook_to_ods,
 )
 from .xlsx import (
     apply_edits_to_xlsx,
+    read_xlsx,
     workbook_to_xlsx,
     xlsx_export_losses,
-    xlsx_import_losses,
-    xlsx_to_workbook,
     xlsx_unwritten_changes,
 )
 
@@ -35,7 +33,7 @@ class XlsxFormat(FormatTemplate[WorkbookModel]):
     content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-        return xlsx_to_workbook(data), xlsx_import_losses(data)
+        return read_xlsx(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:
         return workbook_to_xlsx(model, info=job.info, rasterise=job.rasterise)
@@ -61,7 +59,7 @@ class OdsFormat(OdfFonts, FormatTemplate[WorkbookModel]):
     content_type = "application/vnd.oasis.opendocument.spreadsheet"
 
     def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-        return ods_to_workbook(data), ods_import_losses(data)
+        return read_ods(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:
         return workbook_to_ods(model, info=job.info, rasterise=job.rasterise)

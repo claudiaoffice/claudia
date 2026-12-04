@@ -88,12 +88,12 @@ from .xlsx_pivots import add_pivots, ask_refresh, put_pivots, read_pivots, writt
 from .xlsx_read import (
     Package,
     SheetRead,
+    WorksheetPart,
     losses_in_order,
     names_and_tables,
     open_package,
     parse_xml,
     read_sheet,
-    related,
     workbook_losses,
 )
 from .xlsx_restyle import StylesPatch, restyle_sheet
@@ -298,29 +298,53 @@ def xlsx_to_workbook(xlsx_bytes: bytes) -> WorkbookModel:
     provisional styles that wait for a name (``cell_looks``, D379). What the model does not show at all (charts,
     pictures, a rotated text...) stays in the file for :func:`apply_edits_to_xlsx` and is listed by
     :func:`xlsx_import_losses`. Raises :class:`XlsxError` for bytes that are not an xlsx file."""
-    return _model_of(open_package(xlsx_bytes))[0]
+    return _reading(open_package(xlsx_bytes)).model
 
 
-def _model_of(package: Package) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of an opened file, and the losses of its pivot tables (those that are not live pivots in it)."""
-    names, _ = names_and_tables(package)
-    known = frozenset(named.name.casefold() for named in names)
+def read_xlsx(xlsx_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+    """The model of ``xlsx_bytes`` (:func:`xlsx_to_workbook`) and what it does not show (:func:`xlsx_import_losses`),
+    from one reading of the file (PERF-18)."""
+    package = open_package(xlsx_bytes)
+    reading = _reading(package)
+    return reading.model, _losses_of(package, reading)
+
+
+@dataclass(frozen=True)
+class _Reading:
+    """The model of an opened file, and what was found making it that the losses are counted from: the losses of its
+    names, each worksheet as it was read, the looks the model could not take, the slides and the objects the model
+    holds, and the losses of its pivot tables (those that are not live pivots in it)."""
+
+    model: WorkbookModel
+    named: LossLog
+    reads: list[tuple[WorksheetPart, SheetRead]]
+    dressing: Dressing
+    tabs: FileTabs
+    held: list[FileObject]
+    pivots: tuple[Loss, ...]
+
+
+def _reading(package: Package) -> _Reading:
+    names, named = names_and_tables(package)
+    known = frozenset(each.name.casefold() for each in names)
     model = WorkbookModel()
     dressing = _dressing(model, read_looks(package.parts))
-    sheets = []
+    sheets, reads = [], []
     for part in package.sheets:
         sheet = Sheet(part.sheet_id, part.name)
         read = read_sheet(package, part, known)
         sheet.cells.update(read.cells)
         _dress(dressing, sheet, read)
         sheets.append(sheet)
+        reads.append((part, read))
     tabs, held = _held_in(package, sheets, file_charts(package))
     hold(model, sheets, held, tabs)
-    for named in names:
-        model.names.put(named)
+    for each in names:
+        model.names.put(each)
     model.calculate_loaded()
     pivots = read_pivots(package, model)
-    return model, (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
+    found = (*pivots.losses.result(), *adopt_pivots(model, pivots.found).losses)
+    return _Reading(model, named, reads, dressing, tabs, held, found)
 
 
 def _held_in(
@@ -344,33 +368,26 @@ def xlsx_import_losses(xlsx_bytes: bytes) -> tuple[Loss, ...]:
     ``"named-range"``, ``"hidden-sheet"``... None of it is lost from the *file*: an edit written with
     :func:`apply_edits_to_xlsx` keeps all of it (D403, D371)."""
     package = open_package(xlsx_bytes)
-    names, losses = names_and_tables(package)
-    known = frozenset(named.name.casefold() for named in names)
-    dressing = _dressing(WorkbookModel(), read_looks(package.parts))
-    reads = []
-    for part in package.sheets:
-        read = read_sheet(package, part, known)
-        _dress(dressing, Sheet(part.sheet_id, part.name), read)
-        reads.append((part, read))
-    sheets = []
-    for part, read in reads:
-        sheets.append(Sheet(part.sheet_id, part.name))
-        sheets[-1].cells.update(read.cells)
-    tabs, held = _held_in(package, sheets, file_charts(package))
-    if looks := lost_looks(held, tabs):
+    return _losses_of(package, _reading(package))
+
+
+def _losses_of(package: Package, reading: _Reading) -> tuple[Loss, ...]:
+    losses, held = LossLog(), reading.held
+    for loss in reading.named.result():  # (the reading's own log stays as it was found)
+        losses.add(loss.kind, loss.detail, loss.count)
+    if looks := lost_looks(held, reading.tabs):
         losses.add("look", count=looks)
     if turns := lost_turns(held):
         losses.add("turn", count=turns)
-    for part, read in reads:
+    for part, read in reading.reads:
         for loss in read.lost.result():
             count = still_lost(loss.kind, loss.detail, loss.count, held, part.sheet_id)
             if count:
                 losses.add(loss.kind, loss.detail, count)
-    for what, count in dressing.lost.items():
+    for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    if any(related(package.parts, part.part, "pivotTable") for part in package.sheets):
-        for loss in _model_of(package)[1]:
-            losses.add(loss.kind, loss.detail, loss.count)
+    for loss in reading.pivots:
+        losses.add(loss.kind, loss.detail, loss.count)
     workbook_losses(package, losses)
     return losses_in_order(losses.result(), _ORDER)
 

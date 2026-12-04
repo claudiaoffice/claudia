@@ -99,7 +99,7 @@ from .ods_chart_patch import ChartPatch, SheetShapes
 from .ods_charts import Parts, a_chart, new_shapes
 from .ods_layout import OdsSizes, read_sizes
 from .ods_looks import OdsLooks, column_styles, read_looks
-from .ods_names import NamesPatch, SheetPlace, global_elements, local_expressions, read_names, sheet_names
+from .ods_names import NamesPatch, NamesRead, SheetPlace, global_elements, local_expressions, read_names, sheet_names
 from .ods_picture_patch import PicturePatch
 from .ods_pictures import decorative_count, held_picture, part_name, picture_frame
 from .ods_pivots import data_pilot_tables, read_pivots
@@ -638,13 +638,32 @@ def ods_to_workbook(ods_bytes: bytes) -> WorkbookModel:
     them. The formulas are translated from OpenFormula; one that cannot be comes in as its last value. A pivot table
     comes in as a live pivot when the engine makes the cells the file shows (D625). What the model does not hold is in
     :func:`ods_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not an ods."""
-    return _model_of(*_document(ods_bytes))[0]
+    return _reading(*_document(ods_bytes)).model
 
 
-def _model_of(
-    parts: dict[str, bytes], content: etree._Element, tables: list[_Table], looks: OdsLooks
-) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of a file's parts, and the losses of its pivot tables (the ones that are not live pivots in it)."""
+def read_ods(ods_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+    """The model of ``ods_bytes`` (:func:`ods_to_workbook`) and what it does not show (:func:`ods_import_losses`),
+    from one reading of the file (PERF-18)."""
+    parts, content, tables, looks = _document(ods_bytes)
+    reading = _reading(parts, content, tables, looks)
+    return reading.model, _losses_of(content, tables, reading)
+
+
+@dataclass(frozen=True)
+class _Reading:
+    """The model of a file's parts, and what was found making it that the losses are counted from: the slides and the
+    objects the model holds, the looks it could not take, the names, and the losses of its pivot tables (the ones that
+    are not live pivots in it)."""
+
+    model: WorkbookModel
+    tabs: FileTabs
+    held: list[FileObject]
+    dressing: Dressing
+    names: NamesRead
+    pivots: tuple[Loss, ...]
+
+
+def _reading(parts: dict[str, bytes], content: etree._Element, tables: list[_Table], looks: OdsLooks) -> _Reading:
     model = WorkbookModel()
     dressing = Dressing(model, looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
     sheets = []
@@ -656,14 +675,15 @@ def _model_of(
     _, tabs, held = _held_objects(parts, content, tables, sheets)
     hold(model, sheets, held, tabs)
     places = _places(_spreadsheet(content))
-    for named in read_names(_spreadsheet(content), places).names:
+    names = read_names(_spreadsheet(content), places)
+    for named in names.names:
         model.names.put(named)
     model.calculate_loaded()
     read = read_pivots(_spreadsheet(content), places)
     adoption = adopt_pivots(model, read.found)
     for loss in adoption.losses:
         read.losses.add(loss.kind, loss.detail, loss.count)
-    return model, read.losses.result()
+    return _Reading(model, tabs, held, dressing, names, read.losses.result())
 
 
 def ods_import_losses(ods_bytes: bytes) -> tuple[Loss, ...]:
@@ -672,27 +692,26 @@ def ods_import_losses(ods_bytes: bytes) -> tuple[Loss, ...]:
     ``"named-range"``...) with how many there are. None of it is lost from the *file*: an edit exported with
     :func:`apply_edits_to_ods` keeps all of it."""
     parts, content, tables, looks = _document(ods_bytes)
-    _, tabs, held = _held_objects(parts, content, tables)
-    losses = LossLog()
-    if box_looks := lost_looks(held, tabs):
+    return _losses_of(content, tables, _reading(parts, content, tables, looks))
+
+
+def _losses_of(content: etree._Element, tables: list[_Table], reading: _Reading) -> tuple[Loss, ...]:
+    held, losses = reading.held, LossLog()
+    if box_looks := lost_looks(held, reading.tabs):
         losses.add("look", count=box_looks)
     if turns := lost_turns(held):
         losses.add("turn", count=turns)
-    dressing = Dressing(WorkbookModel(), looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
     for table in tables:
         for kind, detail, count in _left_out(table, held):
             losses.add(kind, detail, count)
-        _dress(dressing, Sheet(SheetId(table.id), table.name), table)
-    for what, count in dressing.lost.items():
+    for what, count in reading.dressing.lost.items():
         losses.add("look", what, count)
-    if any(True for _ in content.iter(_q("table", "data-pilot-table"))):
-        for loss in _model_of(parts, content, tables, looks)[1]:
-            losses.add(loss.kind, loss.detail, loss.count)
-    named = read_names(_spreadsheet(content), _places(_spreadsheet(content)))
-    if named.unread_ranges:
-        losses.add("named-range", count=named.unread_ranges)
-    if named.unread_databases:
-        losses.add("filter", count=named.unread_databases)
+    for loss in reading.pivots:
+        losses.add(loss.kind, loss.detail, loss.count)
+    if reading.names.unread_ranges:
+        losses.add("named-range", count=reading.names.unread_ranges)
+    if reading.names.unread_databases:
+        losses.add("filter", count=reading.names.unread_databases)
     found = sum(1 for _ in content.iter(_q("table", "content-validation")))
     if found:
         losses.add("validation", count=found)

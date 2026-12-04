@@ -19,6 +19,7 @@ custom style. Paragraphs can be changed, added and removed; paragraphs cannot be
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterator, Mapping
+from dataclasses import dataclass
 from io import BytesIO
 from itertools import count
 from typing import Any, cast
@@ -53,7 +54,7 @@ from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
 from ._docx_fonts import style_fonts
 from ._docx_links import Carried, carry_links
-from ._docx_lists import ListWriter, numbering_in, read_lists
+from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_paragraphs import hidden_content, place, remove
 from ._docx_pictures import (
     FilePicture,
@@ -72,7 +73,7 @@ from ._docx_references import (
     reference_runs,
     swap_fields,
 )
-from ._docx_setup import read_setup, write_language, write_page
+from ._docx_setup import Setup, read_setup, write_language, write_page
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
@@ -445,9 +446,40 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
     follows; any other table is left in the file and listed by :func:`docx_import_losses`. A tracked change's own text
     is not seen here: python-docx's own ``paragraph.text`` already skips it (only runs that are direct children of the
     paragraph count), and re-importing an existing tracked change is not this slice's job."""
+    return _text_of(_open(docx_bytes))
+
+
+def read_docx(docx_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
+    """The model of ``docx_bytes`` (:func:`docx_to_text`) and what it does not show (:func:`docx_import_losses`),
+    from one reading of the file (PERF-18)."""
+    opened = _open(docx_bytes)
+    return _text_of(opened), _losses_of(opened)
+
+
+@dataclass(frozen=True)
+class _Opened:
+    """A docx as both the model and its losses read it: the parsed file and what each of them finds in it."""
+
+    document: Any
+    lists: ListReading
+    setup: Setup
+    pictures: list[FilePicture]
+    boxes: list[FileBox]
+
+
+def _open(docx_bytes: bytes) -> _Opened:
     document = Document(BytesIO(docx_bytes))
-    reading = read_lists(document.paragraphs, numbering_in(document))
-    setup = read_setup(document)
+    return _Opened(
+        document,
+        read_lists(document.paragraphs, numbering_in(document)),
+        read_setup(document),
+        file_pictures(document),
+        file_boxes(document),
+    )
+
+
+def _text_of(opened: _Opened) -> TextModel:
+    document, reading, setup = opened.document, opened.lists, opened.setup
     styles = builtin_styles()
     numbered: dict[str, str] = {}  # the list a heading style is numbered in, by style id
     paragraphs = []
@@ -493,9 +525,9 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
         model.styles.set_numbering(style_id, list_id)
     take_fonts(model, style_fonts(document, WORD_NAMES))
     floating: list[tuple[int, int, int, FilePicture | FileBox]] = [
-        (each.paragraph, each.offset, 0, each) for each in file_pictures(document)
+        (each.paragraph, each.offset, 0, each) for each in opened.pictures
     ]
-    floating += [(each.paragraph, each.offset, 1, each) for each in file_boxes(document)]
+    floating += [(each.paragraph, each.offset, 1, each) for each in opened.boxes]
     for _, _, _, each in sorted(floating, key=lambda found: found[:3]):
         if isinstance(each, FileBox):
             if each.body.shape is not None and each.body.shape not in model.shapes:
@@ -576,21 +608,22 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
     cannot decode), ``"footnote"``, ``"comment"``, ``"formatting"``, ``"link"``, ``"tracked-change"`` and a ``"style"``
     named by what the file calls it) with how many there are, in the order they come. None of it is lost from the
     *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
-    document = Document(BytesIO(docx_bytes))
+    return _losses_of(_open(docx_bytes))
+
+
+def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
+    document, reading, held, boxes = opened.document, opened.lists, opened.pictures, opened.boxes
     body = document.element.body
     losses, paragraph_styles = LossLog(), ParagraphStyles()
     for paragraph in document.paragraphs:
         style = paragraph_styles.of(paragraph)
         if style is not None and style.name not in _CLAUDIA_STYLE and style.name != "Normal":
             losses.add("style", style.name)
-    reading = read_lists(document.paragraphs, numbering_in(document))
-    held = file_pictures(document)
-    boxes = file_boxes(document)
     plain = TextModel(None)
     counts = {
         "list-look": reading.odd_looks,
         "list-depth": reading.too_deep,
-        "page": int(read_setup(document).odd_page),
+        "page": int(opened.setup.odd_page),
         "picture": unheld_pictures(document, held),
         "frame": _frames(body, boxes),
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),

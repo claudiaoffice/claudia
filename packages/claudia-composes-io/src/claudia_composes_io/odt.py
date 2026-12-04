@@ -99,6 +99,7 @@ from ._odt_references import bookmark_name, bookmarks_starting, mark_target, rea
 from ._odt_setup import (
     FOOTER_STYLE,
     FOOTER_STYLE_XML,
+    Setup,
     master_page_xml,
     page_layout_xml,
     patch_language,
@@ -348,7 +349,7 @@ def _number_headings(model: TextModel, parts: dict[str, bytes], body: etree._Ele
             model.styles.set_numbering(style.id, list_id)
 
 
-def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan):  # noqa: ANN202
+def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan) -> ListReading:
     """The lists of a file and the items among its paragraphs (:func:`claudia_composes_io._odt_lists.read_lists`)."""
     content = body.getroottree().getroot()
     styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else content
@@ -366,9 +367,38 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     description (D464). A regular table is an own table hanging from the paragraph it follows (E9.32, D1214). What the
     model does not show is in :func:`odt_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not
     an odt."""
+    return _text_of(_open(odt_bytes))
+
+
+def read_odt(odt_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
+    """The model of ``odt_bytes`` (:func:`odt_to_text`) and what it does not show (:func:`odt_import_losses`), from
+    one reading of the file (PERF-18)."""
+    opened = _open(odt_bytes)
+    return _text_of(opened), _losses_of(opened)
+
+
+@dataclass(frozen=True)
+class _Opened:
+    """An odt as both the model and its losses read it: its parts, its body, the paragraphs found in it, the parents
+    of its styles, its lists and its page."""
+
+    parts: dict[str, bytes]
+    body: etree._Element
+    scan: _Scan
+    parents: dict[str, str | None]
+    lists: ListReading
+    setup: Setup
+
+
+def _open(odt_bytes: bytes) -> _Opened:
     parts, body, scan, parents = _document(odt_bytes)
-    lists = _lists_of(parts, body, scan)
     setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    return _Opened(parts, body, scan, parents, _lists_of(parts, body, scan), setup)
+
+
+def _text_of(opened: _Opened) -> TextModel:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    lists, setup = opened.lists, opened.setup
     paragraphs = []
     contents = iter(scan.contents)
     waiting = next(contents, None)
@@ -460,9 +490,12 @@ def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
     model cannot hold, ``"picture"`` for one it does not show as it is...) with how many there are, in the order they
     come. None of it is lost from the *file*: an edit that is exported with :func:`apply_edits_to_odt` keeps all of
     it."""
-    parts, body, scan, parents = _document(odt_bytes)
-    reading = _lists_of(parts, body, scan)
-    setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    return _losses_of(_open(odt_bytes))
+
+
+def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    reading, setup = opened.lists, opened.setup
     losses = LossLog()
     hidden: dict[str, int] = {}
     formatting = links = 0
