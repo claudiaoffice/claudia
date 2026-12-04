@@ -609,10 +609,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def blank_chart(cls, definition: dict) -> dict:
         """A chart's definition without its titles: what it reads and how stay, so the chart still draws (D720)."""
         spec = ChartSpec.from_data(definition)
-        none = {
-            axis: "" for one in spec.subplots for axis in one.axis_titles
-        }  # (an automatic one would bring headers back)
-        subplots = tuple(replace(one, axis_titles=none) for one in spec.subplots)
+        # (none rather than automatic titles, which would bring headers back)
+        subplots = tuple(replace(one, axis_titles=dict.fromkeys(one.axis_titles, "")) for one in spec.subplots)
         return replace(spec, title="", subplots=subplots).to_data()
 
     def blank(self, parts: frozenset[str] | None) -> None:

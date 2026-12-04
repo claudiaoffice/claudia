@@ -113,6 +113,16 @@ def test_a_chart_whose_cells_do_not_lie_together_is_a_reported_loss_and_every_ot
 
 
 @FORMATS
+def test_a_split_that_makes_one_series_is_a_loss_too(to):
+    """Its cells lie together, but a file has no word for where its name comes from."""
+    model = a_workbook({"range": area(0, 2, 3, 3), "channels": {"category": (0,), "value": (1,), "split": (0,)}})
+    model.store(model.sheets[S1], 2, 2, content_of(300))
+    model.store(model.sheets[S1], 3, 2, content_of(300))
+    assert len(model.chart_figure("c1")["data"]) == 1
+    assert charts_in(WRITE[to](model), to) == [] and lost(model, to) == {"cells": 1}
+
+
+@FORMATS
 def test_automatic_channels_that_leave_a_column_out_name_the_cells_of_each_series(to):
     """The key risk of leaving a column out: a chart that a file had until now is lost from it, or shows other cells."""
     model = a_workbook({"x_title": None, "range": area(0, 0, 3, 3)})
