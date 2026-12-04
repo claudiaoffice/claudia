@@ -37,6 +37,7 @@ from claudia_core import (
     Region,
     Requirements,
     StyleBook,
+    StyleDef,
     VisualObject,
     builtin_palette,
     new_registry,
@@ -930,6 +931,21 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         cells = window.row0, window.col0, window.row1, window.col1
         dates = self._dates_in(window.sheet, cells, symbols)
         return chart_reader.read(replace(window, date_at=dates, name_at=self._name_cell_in(window.sheet)))
+
+    def style_named_at(self, sheet_id: str, row: int, col: int) -> StyleDef | None:
+        """The style a cell's text is the name of, which its menu offers to apply (D1887): names compared as style names
+        are (case and extra spaces do not count), not a built-in or a hidden style, nor one of a kind a cell cannot
+        take, nor one the cell's box has already. ``None`` for any other cell."""
+        content = self.sheet(cast(SheetId, sheet_id)).view((row, col))
+        text = content.get("v") if content is not None and content.get("t") == "text" else None
+        if not isinstance(text, str) or not text.strip():
+            return None
+        wanted = " ".join(text.split()).casefold()
+        found = next((style for style in self.styles if style.name.casefold() == wanted), None)
+        if found is None or found.origin == "builtin" or found.hidden or found.kind != "paragraph":
+            return None
+        has = self.sheet(cast(SheetId, sheet_id)).cell_styles.style_at(row, col, "box")[0]
+        return None if has == found.id else found
 
     def _name_cell_in(self, sheet: Sheet) -> Callable[[int, int], NameCell | None]:
         """What says what a cell of ``sheet`` is as the name cell of a series (D1878, D1879): the style of its box

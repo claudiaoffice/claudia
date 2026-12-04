@@ -1021,6 +1021,10 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Style “…”"
+msgstr ""
+
 #: web/app/components/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr ""
@@ -1031,6 +1035,10 @@ msgstr ""
 
 #: web/app/components/StyleMenu.vue
 msgid "Apply style"
+msgstr ""
+
+#: web/app/components/Workspace.vue
+msgid "Apply style “{name}”"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2799,6 +2807,10 @@ msgstr ""
 
 #: web/app/components/SidePanel.vue
 msgid "Give names to {n} things without one"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the cell the style its text names"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue
@@ -8037,6 +8049,10 @@ msgstr ""
 msgid "The text in small letters."
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/computes.py web/app/lib/fits/conditions.ts
+msgid "The text of this cell is the name of no style to apply."
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The text repeated a number of times."
 msgstr ""
@@ -12702,6 +12718,10 @@ msgid "when the server has {tool}"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "when the text of the cell is the name of a style"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "when there are objects here"
 msgstr ""
 
@@ -13619,6 +13639,22 @@ msgstr ""
 
 #: web/app/components/TableView.vue
 msgid "{row}, {column}"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "{series} has the same colour as {first} and is dashed."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "{series} has the same colour as {first} and is drawn in another shape."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "{series} has the same colour as {first} and is hatched."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{series} is hard to see on white."
 msgstr ""
 
 #: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue

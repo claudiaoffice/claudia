@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- computes: `apply_named_style(sheet, row, col)`, "Apply style “Revenue”" of a cell's menu (E6.33 slice C, D1887): the
+  style the cell's text names, into both slots of that one cell, in one step. A chart's figure and the panel's
+  `problems` carry the colours of series from the cells that name them (D1878, D1879, D1886, D1888).
 - computes' line, area and scatter charts (E6.33 slice B, D1880 to D1885): `chart_kinds` lists them, a channel says
   which channel of another kind it takes over (`same_as`) and an option may be automatic (`default` `null`);
   `preview_figure`'s `reading` says what each option is for the chart (`options`).

@@ -1400,11 +1400,23 @@ def computes() -> Manifest:
         ),
     )
     copy, cut, paste, plain = _clipboard(native=False)
+    # E6.33 slice C (D1887): shown first while the cell's text names a style; the page puts the name into the label.
+    named_style = _page(
+        "format.apply-named-style",
+        "Apply Style “…”",
+        "Give the cell the style its text names",
+        fits=f"{EDITORS} · selection: a cell whose text names a style",
+    )
     cell = ContextMenu(
         "cell",
         "Cell",
         (
-            (_here(DESCRIBE, fits=EDITORS), _here(STYLE, "Style…", fits=EDITORS), _here(REFERENCE, fits=EDITORS)),
+            (
+                named_style,
+                _here(DESCRIBE, fits=EDITORS),
+                _here(STYLE, "Style…", fits=EDITORS),
+                _here(REFERENCE, fits=EDITORS),
+            ),
             (
                 _here(copy, fits=EDITORS),
                 _here(cut, fits=EDITORS),

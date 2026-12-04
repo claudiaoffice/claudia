@@ -1210,6 +1210,7 @@
    "slide_ids": "(self) -> 'list[str]'",
    "store": "(self, sheet: 'Sheet', row: 'int', col: 'int', content: 'Content') -> 'Content'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
+   "style_named_at": "(self, sheet_id: 'str', row: 'int', col: 'int') -> 'StyleDef | None'",
    "tab_index": "(self, tab_id: 'str') -> 'int'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",
    "thing_name": "(self, thing_id: 'str') -> 'str'",

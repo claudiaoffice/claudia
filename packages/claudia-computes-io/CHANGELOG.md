@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Series colours from name cells in xlsx and ods (E6.33 slice C, D1886, D1888): the colours as drawn, with the hatch,
+  dash or shape of a repeated colour (`a:pattFill`, `a:prstDash`, `c:symbol`; `draw:hatch`, `draw:stroke-dash`,
+  `chart:symbol-name`) and the dark outline of a colour hard to see (`a:ln`, an `a:glow` under a line;
+  `svg:stroke-color`, a `loext:glow` under a line). Read back, the colours come from the cells again.
 - Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1881): `c:lineChart`, `c:areaChart` (stacked or not),
   `c:scatterChart`, `chart:class` line, area and scatter, written and read back with their options; empty cells leave
   a gap; names at the ends of lines are labels of the last values; a line or an area along dates has a time axis in the

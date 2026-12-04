@@ -6,6 +6,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Series colours from name cells (E6.33 slice C, D1878, D1879, D1888): a series takes the background of the header
+  cell that names it when that cell's style is its own (not built in, shared by no other series name); the others get
+  the eight colours, the first no name cell takes. `chart_colours.colouring` works the looks out (`SeriesLook`: colour,
+  mark, outline), `Bound.looks` carries them, `Column.name_cell` and `BoundSeries.name_cell` say where they come from,
+  `ChartKind.same_colour` is what the panel says of a repeated colour. A repeated colour is hatched (bar, area), dashed
+  (line) or drawn in another shape (scatter); one hard to see on white has a dark outline. `chart_colours.series_fill`
+  and `SeriesFill` are gone. `WorkbookModel.style_named_at`: the style a cell's text names (D1887).
 - `chart_steps.to_sheet`, "Move to Sheet": a chart on a slide goes beside the cells it reads, where it can be seen, in one
   step; a slide left empty goes with it (UX-119, D1867 to D1869). `limits.SHOWN_ROWS` and `SHOWN_COLS` are how much of a
   sheet the web client shows.

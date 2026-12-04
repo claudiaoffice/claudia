@@ -534,6 +534,26 @@ def _clear_cell_style(ctx, *, sheet, range, slot, base):
     return {"revision": applied.revision.to_data()}
 
 
+@computes_methods.method("apply_named_style", "sheet:str row:int col:int base:revision?", write=True)
+def _apply_named_style(ctx, *, sheet, row, col, base):
+    """“Apply style “Revenue””, the first entry of a cell's menu while its text is the name of a style (D1887): put
+    that style into both slots of this one cell, in one step the history names so. The style is the one
+    `WorkbookModel.style_named_at` finds (case and extra spaces do not count; not a built-in or hidden style, not one
+    the cell has already); `command_error` when the cell names none."""
+    row, col = _index(row, MAX_ROWS, "row"), _index(col, MAX_COLS, "col")
+    model = _workbook(ctx)
+    try:
+        found = model.style_named_at(sheet, row, col)
+    except KeyError as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+    if found is None:
+        raise RequestError("command_error", msg("The text of this cell is the name of no style to apply."))
+    area = (row, col, row, col)
+    steps = tuple(SetCellStyle.applying(model, SheetId(sheet), slot, area, found.id) for slot in CELL_SLOTS)
+    applied = ctx.document.execute(Batch(steps, f"Apply style “{found.name}”"), author=ctx.user, base=base)
+    return {"revision": applied.revision.to_data()}
+
+
 @computes_methods.method("cell_style_at", "sheet:str row:int col:int")
 def _cell_style_at(ctx, *, sheet, row, col):
     """Where a cell's look comes from: `{box: {style, layer}, words: {style, layer}}`, the layer being `range`,

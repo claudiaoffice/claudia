@@ -131,6 +131,18 @@
       "sections": [
         [
           {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a cell whose text names a style",
+            "id": "format.apply-named-style",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Apply Style \u201c\u2026\u201d",
+            "role": null,
+            "start": false
+          },
+          {
             "accelerators": [
               "<Primary><Alt>d"
             ],

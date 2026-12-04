@@ -1021,6 +1021,10 @@ msgstr "App-Sprache"
 msgid "Apply"
 msgstr "Anwenden"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Apply Style “…”"
+msgstr "Stil „…“ anwenden"
+
 #: web/app/components/AdminAi.vue
 msgid "Apply asks Claude one test question first."
 msgstr "Beim Anwenden wird Claude zuerst eine Testfrage gestellt."
@@ -1032,6 +1036,10 @@ msgstr "Zum Anwenden braucht es einen Schlüssel und den bestätigten Satz."
 #: web/app/components/StyleMenu.vue
 msgid "Apply style"
 msgstr "Format anwenden"
+
+#: web/app/components/Workspace.vue
+msgid "Apply style “{name}”"
+msgstr "Stil „{name}“ anwenden"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Apply…"
@@ -2800,6 +2808,10 @@ msgstr "Geben Sie einer Kollegin oder einem Kollegen einen Namen und ein Passwor
 #: web/app/components/SidePanel.vue
 msgid "Give names to {n} things without one"
 msgstr "{n} Dingen ohne Namen einen Namen geben"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the cell the style its text names"
+msgstr "Der Zelle den Stil geben, den ihr Text nennt"
 
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
@@ -8037,6 +8049,10 @@ msgstr "Der Text in Großbuchstaben."
 msgid "The text in small letters."
 msgstr "Der Text in Kleinbuchstaben."
 
+#: packages/claudia-server/src/claudia_server/computes.py web/app/lib/fits/conditions.ts
+msgid "The text of this cell is the name of no style to apply."
+msgstr "Der Text dieser Zelle ist nicht der Name eines Stils, der angewendet werden kann."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The text repeated a number of times."
 msgstr "Der Text, so oft wiederholt, wie angegeben."
@@ -12702,6 +12718,10 @@ msgid "when the server has {tool}"
 msgstr "wenn der Server {tool} hat"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when the text of the cell is the name of a style"
+msgstr "wenn der Text der Zelle der Name eines Stils ist"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when there are objects here"
 msgstr "wenn es hier Objekte gibt"
 
@@ -13620,6 +13640,22 @@ msgstr "{revision} gehört nicht zur aktuellen Linie des Dokuments; laden Sie es
 #: web/app/components/TableView.vue
 msgid "{row}, {column}"
 msgstr "{row}, {column}"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "{series} has the same colour as {first} and is dashed."
+msgstr "{series} hat dieselbe Farbe wie {first} und ist gestrichelt."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "{series} has the same colour as {first} and is drawn in another shape."
+msgstr "{series} hat dieselbe Farbe wie {first} und ist in einer anderen Form gezeichnet."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+msgid "{series} has the same colour as {first} and is hatched."
+msgstr "{series} hat dieselbe Farbe wie {first} und ist schraffiert."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{series} is hard to see on white."
+msgstr "{series} ist auf Weiß schwer zu sehen."
 
 #: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue
 msgid "{server} did not take this sign-in; sign in again. Nothing was added."
