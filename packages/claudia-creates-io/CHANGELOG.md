@@ -6,8 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
-- Words typed into a text box of a kept pptx keep the runs and paragraphs the file gave them, word by word, unless the
-  person changed the box's look; words typed into an empty box take the size its end mark gives them (CODE-134, D2023).
+- Words typed into a text box of a kept pptx keep the runs and paragraphs the file gave them, word by word; a look the
+  person gave the box is written over them all; words typed into an empty box take the size its end mark gives them
+  (CODE-134, D2023). A field (a slide number, a date) whose words are still there stays a field (CODE-163).
 
 ### Added
 - `PPTX` and `ODP`, the deck's formats as `claudia_office_io.OfficeFormat`s (`PptxFormat`, `OdpFormat`; E3.17,
