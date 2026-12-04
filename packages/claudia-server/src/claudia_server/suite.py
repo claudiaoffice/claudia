@@ -24,12 +24,12 @@ from .app_host import Entered, Guards, Hello, admit_here, enter_here
 from .auth import Account, Credentials, UserDirectory
 from .hub import Hub, HubError, Room, StoredInfo
 from .i18n import msg
+from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
 
 if TYPE_CHECKING:
     from .admin_fonts import ServerFonts
     from .ai import Ai
     from .font_getting import FontGetter
-    from .protocol import Limits
 
 #: The apps of the suite and the document model of each (``module:Class``), in the order a server hosts them by
 #: default. The first is where the old address makes a document when nobody says which app (D431).
@@ -209,8 +209,17 @@ class Suite:
     # -- what they share --------------------------------------------------------------------------------------------
     @property
     def limits(self) -> Limits:
-        """The limits of a request (its size, its parts), the same for every app: the first app's."""
+        """The limits of a request, its size and its parts, which are the same for every app (the first app's)."""
         return self.first.hub.limits
+
+    def share_settings(self) -> None:
+        """The server's settings changed: a module whose documents run in processes of their own sends each of them
+        what it holds of the server's own again (``document_host.ProcessHost.share``); one in this process reads them
+        where they are anyway."""
+        for module in self._modules.values():
+            share = getattr(module, "share", None)
+            if share is not None:
+                share()
 
     def use_server_fonts(self, server_fonts: ServerFonts | None, getter: FontGetter | None) -> None:
         """Every app's documents add fonts to this server through ``server_fonts`` and get them through ``getter``,

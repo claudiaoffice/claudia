@@ -301,3 +301,30 @@ def test_where_document_processes_are_spawned_the_next_document_takes_over_the_s
         behind, _ = processes._spare.result()
         assert behind.pid != spare.pid and behind.is_alive()
     until(lambda: not spare.is_alive() and not behind.is_alive())
+
+
+# ------------------------------------------------------------------- what the settings pages change reaches them
+def test_a_change_on_the_settings_pages_reaches_every_open_document_before_its_answer(tmp_path):
+    """The key risk of a document process's copy of the server's own (D1893): it goes stale. Found by the browser
+    specs: a server's name taken away on the settings pages was still in an open document's history line."""
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client:
+        code = (tmp_path / "state" / "admin" / "setup-code").read_text().strip()
+        body = {"name": "tobi", "password": "Admin-Horse-99", "code": code}
+        token = client.post("/api/admin/setup", json=body).json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert (
+            client.put("/api/admin/settings/name", headers=headers, json={"name": "Studio server"}).status_code == 200
+        )
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello(create=True))
+            assert ws.receive_json()["ok"]
+            running = process_of(client, "composes", "plan")
+            told = []
+            tell = running.tell
+            running.tell = lambda op, **data: (told.append((op, data)), tell(op, **data))
+            assert client.put("/api/admin/settings/name", headers=headers, json={"name": " "}).status_code == 200
+            shared = [data["shared"] for op, data in told if op == "shared"]
+            assert shared and shared[-1].server_name == "this server"  # as the history line says it
+            told.clear()
+            assert client.get("/api/admin/settings", headers=headers).status_code == 200
+            assert told == []  # reading changes nothing, and sends nothing

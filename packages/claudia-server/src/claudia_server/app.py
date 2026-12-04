@@ -61,7 +61,7 @@ import hmac
 import json
 import logging
 import math
-from collections.abc import Callable, Coroutine, Iterable
+from collections.abc import Awaitable, Callable, Coroutine, Iterable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -71,6 +71,8 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocketDisconnect
 
@@ -659,6 +661,8 @@ def create_app(
     app.add_middleware(SecurityHeaders, script_hashes=WebScriptHashes(web_dir))
     if idle is not None:
         app.add_middleware(IdleMiddleware, watch=idle)
+    if not suite.in_this_process:
+        app.add_middleware(BaseHTTPMiddleware, dispatch=_settings_shared(suite))
     app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
     app.state.suite = suite
     app.state.gateway = gateway
@@ -696,6 +700,20 @@ def create_app(
     api_docs_link = f' &middot; <a href="{API_DOCS}">API description</a>' if api_docs else ""
     _web_routes(app, web_dir, more_links=api_docs_link)
     return app
+
+
+def _settings_shared(suite: Suite) -> Callable[[Request, Callable], Awaitable[Response]]:
+    """After a change on the settings pages, and before its answer, every document process gets what it holds of the
+    server's own again (``document_plan.Shared``: the server's name, the tools, the getting of fonts; D1893), so that
+    an open document never goes on with what the administrator just changed. Reading changes nothing."""
+
+    async def share_settings(request: Request, call_next: Callable) -> Response:
+        response = await call_next(request)
+        if request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/api/admin/"):
+            suite.share_settings()
+        return response
+
+    return share_settings
 
 
 def _tell_fonts_changed(suite: Suite) -> None:

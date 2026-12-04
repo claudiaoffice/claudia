@@ -168,7 +168,7 @@ class RunningDocument:
 
     @property
     def idle(self) -> bool:
-        """Whether nobody is in the document or coming in: it may be unloaded to make room (D1888)."""
+        """Whether nobody is in the document or coming in, so that it may be unloaded to make room (D1888)."""
         return not (self.ending or self.sessions or self.entering)
 
     @property
@@ -333,7 +333,7 @@ class DocumentProcesses:
 
     @property
     def count(self) -> int:
-        """How many document processes run now (ending ones too: they hold their memory until they are gone)."""
+        """How many document processes run now, ending ones too (they hold their memory until they are gone)."""
         return len(self._running)
 
     def forget(self, running: RunningDocument) -> None:
@@ -563,7 +563,7 @@ class ProcessHost(Module):
         server's fonts changed, each process gets the new catalogue first, so that what the windows then ask finds
         it."""
         if kind == SERVER_FONTS_CHANGED:
-            self._share()
+            self.share()
         for running in self.processes.of(self.app):
             running.tell("tell", kind=kind, data=data)
 
@@ -571,13 +571,13 @@ class ProcessHost(Module):
         """Who answers ``@ai``: the processes running now are told at once (in one process every document asks the
         same desk), the ones started later get it with their plan."""
         self.state.ai_on = factory is not None
-        self._share()
+        self.share()
 
     def use_server_fonts(self, server_fonts: ServerFonts | None, getter: FontGetter | None) -> None:
         """Where a document adds fonts to this server (D1057) and gets them from font sources (D1802): here, in the
         main process; a document process asks for both (``document_calls``)."""
         self.state.server_fonts, self.state.getter = server_fonts, getter
-        self._share()
+        self.share()
 
     async def open_documents_asking_for(self, families: Collection[str]) -> int:
         """How many open documents of this app have a style that asks for one of ``families`` (D1805), each asked in
@@ -588,7 +588,8 @@ class ProcessHost(Module):
                 counted += int(await running.link.call("asking_for", families=sorted(families)))
         return counted
 
-    def _share(self) -> None:
+    def share(self) -> None:
+        """Send every running process of this app what it holds of the server's own now (:meth:`shared`)."""
         shared = self.shared()
         for running in self.processes.of(self.app):
             running.tell("shared", shared=shared)
