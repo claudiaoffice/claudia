@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (111)
+### Open (112)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -54,6 +54,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
 | PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
+| CODE-161 | P2 | creates I/O | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | **new, open** (read; size 2) | 2026-12-04 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -1070,3 +1071,16 @@ same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 m
 slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
 reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
 
+## Found while proposing the computes and creates invariants (2026-12-04, `main` at `0144fed`)
+
+### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
+**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises `UnsupportedEdit`
+("adding or removing an object cannot be patched onto the original file yet") for any object but a group, and the
+export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or removed in a
+kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and removes objects.
+A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before it). The owner
+asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
+**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file
+once each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there;
+the export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it
+is saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.

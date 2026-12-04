@@ -21,3 +21,110 @@ Each question has a proposed default; cross it out or change it.
    when it is bound. *Default:* as drafted.
    
 5. **Browsers.** The same scenarios as composes get `@firefox`. *Default:* as drafted.
+
+---
+
+## Proposal: what the answers above mean for the three files (Dec 4 2026, `main` at `0144fed`)
+
+The owner's answers to 1 to 4 are kept above as written; the owner's answers to this proposal are marked **Owner**.
+Nothing is changed in the feature files until this is agreed; they stay `@draft` until the owner approves them. Work
+goes on branch `invariants-test-lib`; it is test work, so no story in Taiga, and bugs it finds are logged as bugs.
+
+### A. The kinds, per app (answer 1)
+
+| Kind | composes | computes | creates |
+|---|---|---|---|
+| table | already bound (pilot) | — a sheet is the table | — a slide has no tables |
+| text box | new | new, on a slide tab | in the draft |
+| shape | new (a rectangle) | new, on a slide tab | in the draft |
+| picture | new | in the draft, on a sheet | in the draft |
+| container | new (LaTeX) | new, on a sheet | new |
+| chart | — | **out** (Owner: tested separately) | — |
+
+- **A1. Text boxes and shapes in computes.** A sheet has no text box and no shape; a slide tab in a workbook has
+  both (its Text and Rectangle tools, E6.31). A slide tab is drawn by the same component as a creates slide
+  (`SlideCanvas.vue`), so what these rows add over creates is the workbook around it: the computes server, the tab
+  strip, reload of a workbook, and export to Excel and OpenDocument spreadsheets. *Default:* include them, inserted
+  on a slide tab. The scenarios that only make sense on a sheet (B, and typing in the cells around it) leave them out;
+  for those they take the creates version (C2). Leave them out instead if the creates rows are enough.
+- **A2. The chart.** **Owner:** stays out; a chart is tested separately. The chart rows come out of the computes
+  draft.
+- **A3. One word for a shape.** *Default:* "shape" in the three invariants files, inserted as a rectangle; the
+  Ctrl+End rows of composes keep "rectangle", since they test that rectangle.
+- **A4. What "work in it" is for a picture.** *Default:* moving it and making it larger, with the mouse and with the
+  keyboard alone; for a shape and a text box, typing text into it; for a container, changing its source.
+
+### B. Rows above an object in computes (answer 2): agreed
+
+**Owner:** UX-53 ok. A new scenario for picture and container on a sheet, tagged `@pending:UX-53`:
+
+```gherkin
+Scenario Outline: Inserting rows above a <kind> keeps it over the same cells
+  Given I have inserted a <kind> at B5, covering B5 to D10
+  When I insert two rows above row 5
+  Then the <kind> covers B7 to D12
+  And it is shown once
+```
+
+with two more examples: two columns left of B (it covers D5 to F10), and row 5 made twice as high (it still covers B5
+to D10).
+
+### C. Typing around it (answer 3)
+
+- Composes and computes (sheet): as drafted.
+- Creates: the scenario becomes "Going to another slide and back, and writing in a new text box above it, does not
+  move or copy a <kind>".
+- **C1. "Above."** *Default:* higher up on the slide, not overlapping it; stacking on top belongs to the stack-order
+  scenarios (Arrange, D1741).
+- **C2. Text boxes and shapes on a computes slide tab:** *Default:* the creates version (another tab and back, a text
+  box above).
+
+### D. Kept files in all three apps (answer 4)
+
+| App | Formats | Today |
+|---|---|---|
+| computes | Excel, OpenDocument | CODE-66 and CODE-70 fixed: should pass |
+| composes | Word, OpenDocument | not known: the step will tell when it is bound |
+| creates | OpenDocument | the odp patch adds objects: should pass |
+| creates | PowerPoint | fails: **CODE-161**, the rows get `@pending:CODE-161` |
+
+- **CODE-161** is logged (P2, size 2). It was known, but only as a limit written into D460 ("A picture added or removed
+  in a kept pptx still makes the server write a new file") and into the code; it was never in the tracker. It is
+  pptx only: the odp patch adds and removes objects.
+- **D2. What "in that file" means.** *Default:* the saved file is the kept file with the object added: what the file
+  had beyond claudia's model (a custom XML part, the layouts and masters) is still there, and the new object is there
+  once.
+- Glossary: **Owner:** no new entry for "kept file" for now.
+
+### E. Names in files and browsers (questions 4 and 5)
+
+- The chart is out (A2), so the open check of a chart's name from xlsx and ods goes with the chart's own tests.
+- **E2. Firefox.** *Default:* `@firefox` like composes. These runs are checked by CI's Firefox job, not in the cloud
+  workspace.
+
+### F. Copy and paste
+
+Re-checked (`main` at `0144fed`): Cut and Copy are not hidden or greyed by the dynamic menus for lack of context.
+Every object's menu lists them (the menu workbook, D1225), and in composes and computes the entry is greyed for
+anything but a picture with the reason "Only a picture can be cut or copied." (`pictureOnly` in `TextObjectMenu.vue`
+and `SheetGrid.vue`). That is the dynamic-menu mechanism showing a limit of the object clipboard: D1229 made one
+clipboard for pictures only, and **UX-48** (P3, open) already tracks it ("no box or shape"). In creates, Cut and Copy
+work on any selected objects (D1751).
+
+- **F1.** *Default:* a new invariant in the three files, "Copy and paste gives a second <kind>, shown once, with a
+  name of its own", a row for each pilot kind. The picture rows, and every creates row, run now; the composes and
+  computes rows of the other kinds get `@pending:UX-48`. No new bug.
+- **F2. Style…, Snap to grid and Wrap text** differ per app, so they are not invariants; each is tested in its own
+  feature file.
+
+### G. How it is built, once agreed
+
+- The composes step code has one class per kind (`Table`). Before adding kinds, the kind interface moves to a module
+  shared by the three step files (`tests/e2e/specs/objects_shared.py`), so composes, computes and creates use the
+  same steps and only the kind classes and the "where is it" steps differ. This is the "test lib" of the branch name.
+- `test_objects_in_computes.py` and `test_objects_in_creates.py` are new; the two drafts lose `@draft` in the same
+  patch, and `test_specs_are_bound.py` then counts them as bound.
+- Every new failing row is a bug with an ID (size and fix-or-log asked first), never a skip.
+- Runs, counted from the examples above (each kind about 16: the scenarios, two export formats, two kept-file
+  formats, copy and paste): composes about 80 (13 today), computes about 70 with the rows of B (30 in the draft,
+  with the chart), creates about 65 (39 in the draft).
