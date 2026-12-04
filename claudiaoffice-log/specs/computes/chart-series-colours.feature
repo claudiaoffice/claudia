@@ -1,10 +1,10 @@
-# The colours of a chart's series, taken from the cells that name them. Draft of 2026-12-04, waiting for the owner's review.
+# The colours of a chart's series, taken from the cells that name them. Accepted by the owner on 2026-12-04 (D1878, D1879, D1886 to D1888).
 @draft
 Feature: Series colours from name cells (E6.33, task #606, slice C)
   As someone who colours the header of a column, I want a chart of that column to draw it in the same colour, so that
   the sheet is the legend of its charts and nothing about colours is stored anywhere else. The cases are drawn in
-  `notes/mockups/computes-name-cell-colours.svg` and `computes-ten-series.svg`; the rule is D1878, the drafts D1879,
-  D1886 and D1887, the questions are in `chart-series-colours.review.md`. The eight colours by position are D1864's:
+  `notes/mockups/computes-name-cell-colours.svg` and `computes-ten-series.svg`; the rule is D1878 with D1879, the marks
+  D1888, the screen, the files and the panel D1886, the menu D1887. The eight colours by position are D1864's:
   teal #13917F, iris #5B4BC4, rose #D6477A, apricot #C97A33, then brick, blue, olive and plum.
 
   Background:
@@ -119,17 +119,15 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I insert a bar chart of "Sales"
       Then Revenue is green #2E7D32
 
-    @extended @needs-decision
+    @extended
     Scenario: A background that cannot be seen colours nothing
-      # Q8
       Given I added the style "Clear" whose background is transparent
       And B1 has "Clear"
       When I insert a bar chart of "Sales"
       Then Revenue is teal
 
-    @extended @needs-decision
+    @extended
     Scenario: A white background colours nothing
-      # Q9
       Given I added the style "White" with the background white #FFFFFF
       And B1 has "White"
       When I insert a bar chart of "Sales"
@@ -189,7 +187,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
 
     @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario Outline: What each kind draws
-      # scatter's series are Cost and Profit over Revenue; replaces the pending scenario of slice B (Q23)
+      # scatter's series are Cost and Profit over Revenue; slice B's "two lines of the same colour" is this outline
       Given I added the style "Income" with the background green #2E7D32
       And C1 has "Money in" and D1 has "Income"
       When I insert a <kind> chart of "Sales"
@@ -204,10 +202,9 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
         | area    | hatched                |
         | scatter | drawn in another shape |
 
-    @extended @needs-decision
+    @extended
     @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: Three series with one background are told apart from each other too
-      # Q3
       Given B1, C1 and D1 have three styles I added, each with the background green #2E7D32
       When I insert a line chart of "Sales"
       Then Revenue is solid, Cost is dashed and Profit is dotted
@@ -253,9 +250,8 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I insert a bar chart of "Sales"
       Then Cost has no outline and the panel says nothing about colours
 
-    @extended @needs-decision
+    @extended
     Scenario: The style stays as it is in dark mode
-      # Q20
       Given C1 has "Sunny" and I inserted a bar chart of "Sales"
       When I switch the app to dark mode
       Then the chart is drawn as in light mode, on white
@@ -266,17 +262,16 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
   @extended
   Rule: Patterns begin when the eight colours run out
 
-    @needs-decision @unit:packages/claudia-computes/tests/test_chart_series_colours.py
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: Two names of ten have colours of their own
-      # Q1
       Given a table of ten series whose third and fifth names have "Money in" and "Money out"
       When I insert a bar chart of it
       Then the third is green #2E7D32 and the fifth is red #C62828
       And the other eight have the eight colours, none of them hatched
 
-    @needs-decision @unit:packages/claudia-computes/tests/test_chart_series_colours.py
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario Outline: The ninth series by position is marked as each kind marks
-      # Q2: the same marks as two series of one background
+      # the same marks as two series of one background (D1888)
       Given a table of nine series and no name with a style of its own
       When I insert a <kind> chart of it
       Then the ninth is teal and <marked>
@@ -305,9 +300,8 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When Bob gives C1 the style "Money out"
       Then in my window Cost is red #C62828 at once
 
-    @needs-decision
+   
     Scenario: The preview in the open panel follows too
-      # Q22
       Given the chart panel is open on "Sales"
       When I give B1 the style "Money in"
       Then the preview shows Revenue green #2E7D32
@@ -320,7 +314,6 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
 
     @extended
     Scenario Outline: A style deleted while a name cell has it
-      # Q16
       Given B1 has "Money in" and I inserted a bar chart of "Sales"
       When I delete "Money in" and choose to <how>
       Then Revenue is <colour>
@@ -361,16 +354,14 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I right-click E1
       Then the menu has no entry "Apply style “Header”"
 
-    @extended @needs-decision
+    @extended
     Scenario: Not when the cell has the style already
-      # Q12
       Given I added the style "Revenue" and B1 has it
       When I right-click B1
       Then the menu has no entry "Apply style “Revenue”"
 
-    @extended @needs-decision
+    @extended
     Scenario: Case and spaces are compared as for style names
-      # Q12
       Given I added the style "Revenue"
       And E1 says "  revenue "
       When I right-click E1
@@ -390,9 +381,8 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I right-click E1
       Then the first entry of the menu is "Stil „Umsatz“ anwenden"
 
-    @extended @needs-decision
+    @extended
     Scenario: A cell of a SQL() result
-      # Q14
       Given I added the style "Revenue"
       And F1 holds =SQL("SELECT Region, Revenue FROM Sales")
       When I right-click G1
@@ -416,7 +406,6 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
 
     @io:packages/claudia-computes-io/tests/test_chart_series_colours_in_files.py
     Scenario Outline: The marks and outlines go into the file
-      # Q21
       Given <cells> and I inserted a <kind> chart of "Sales"
       When I export to <format>
       Then in the file <what>
@@ -441,9 +430,8 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
         | xlsx   |
         | ods    |
 
-    @needs-decision
+   
     Scenario: Printed as on the screen
-      # Q19
       Given C1 has "Sunny", D1 has "Money in", and I inserted a bar chart of "Sales"
       When I open the print preview
       Then Cost is light yellow with a dark outline and Profit is green #2E7D32

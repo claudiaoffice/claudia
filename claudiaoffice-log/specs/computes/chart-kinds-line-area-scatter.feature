@@ -2,8 +2,8 @@
 Feature: Line, area and scatter charts (E6.33, task #606, slice B)
   As someone with numbers over time, or with two measures of the same things, I want a line, an area or a scatter chart
   as easily as a bar chart, so that a chart shows a change or a relation and not only a comparison. The screen is
-  `notes/mockups/computes-line-area-scatter.svg`; the decisions are D1880 to D1885. Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series in
-  D1878.
+  `notes/mockups/computes-line-area-scatter.svg`; the decisions are D1880 to D1885. Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series, and
+  how two lines of one colour are told apart, in `chart-series-colours.feature`.
 
   Background:
     Given a new computes document "sales" in which I am Ann, an owner
@@ -411,11 +411,3 @@ Feature: Line, area and scatter charts (E6.33, task #606, slice B)
         | line    | "Monthly" |
         | area    | "Monthly" |
         | scatter | "Sales"   |
-
-    @pending:e6.33
-    Scenario: Two lines of the same colour are told apart by a dash
-      # D1878: two styles with the same background
-      Given G1 and H1 have two styles a person added, each with a light green background
-      When I insert a line chart of "Monthly"
-      Then West is dashed and East is not
-      And the panel says that East and West have the same colour
