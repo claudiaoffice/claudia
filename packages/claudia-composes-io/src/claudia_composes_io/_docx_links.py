@@ -39,7 +39,7 @@ def carry_links(
     whose words are in ``after``, whole and in one piece, and not under one of the ``anchors`` (``(start, end)`` of
     the tracked changes written into the text), as what to put back, and how many were left out. The elements of
     both are detached."""
-    paragraphs = _same_stretches(before, after)
+    paragraphs = same_stretches(before, after)
     carried: list[Carried] = []
     dropped, position = 0, 0
     for child in list(paragraph):
@@ -64,7 +64,7 @@ def _moved(paragraphs: Sequence[tuple[int, int, int]], start: int, length: int) 
     return None
 
 
-def _same_stretches(before: str, after: str) -> list[tuple[int, int, int]]:
+def same_stretches(before: str, after: str) -> list[tuple[int, int, int]]:
     """The stretches ``before`` and ``after`` have in common: ``(where in before, where in after, how long)``."""
     if len(before) > _MATCHED_WHOLE or len(after) > _MATCHED_WHOLE:
         head = len(commonprefix([before, after]))

@@ -1,0 +1,29 @@
+---
+id: D2023
+title: "Words written again into a kept file keep the look the file gave them; new words take the look of the words before them"
+status: current
+applies-to: all
+date: 2026-12-04
+round: "Bug eater, batch 9 (branch batch-9)"
+supersedes: []
+superseded-by: []
+---
+
+# D2023 · Words written again into a kept file keep the look the file gave them; new words take the look of the words before them
+
+**Taken in batch 9 for CODE-145 (docx) and CODE-134 (pptx); the owner chose the batch on 2026-12-04. Refines D217 and
+D456.**
+
+**Rule.** When a paragraph of a kept office file is written again because its words changed, every character the edit
+left alone keeps the properties its run had in the file: its look (bold, size, a character style) and what it is (its
+language, "do not check"). A character that is new takes the properties of the character before it; at the start of
+the paragraph, those of the character after it, as a person typing in the other program would get them. A run's
+properties are written again only where the person changed them through the model.
+
+**Why.** The model holds none of these properties, so writing the words again as plain runs dropped them without a
+word in the report of losses: an English quotation in a German text was checked as German, and names the author had
+silenced were underlined again. The odt patch already changed only the characters that differ.
+
+**How.** Which characters stayed is found by matching the old words against the new (`same_stretches`, the matching of
+IEW-01's links). A link's or a picture's characters have no run of words of their own and are filled from their
+neighbours.

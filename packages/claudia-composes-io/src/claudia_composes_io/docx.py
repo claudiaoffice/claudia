@@ -18,7 +18,7 @@ custom style. Paragraphs can be changed, added and removed; paragraphs cannot be
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from itertools import count
@@ -73,6 +73,7 @@ from ._docx_references import (
     reference_runs,
     swap_fields,
 )
+from ._docx_runs import add_runs, clear_runs, run_looks
 from ._docx_setup import Setup, read_setup, write_language, write_page
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
@@ -302,6 +303,7 @@ class _ParagraphWriter:
             docx_paragraph.style = self.names.of(after.style)
         if before.item != after.item:
             self.lists.write(docx_paragraph, after.item)
+        looks = run_looks(docx_paragraph._p, before.text, after.text)
         carried, dropped = carry_links(
             docx_paragraph._p,
             before.text,
@@ -310,11 +312,17 @@ class _ParagraphWriter:
         )
         if dropped and self.losses is not None:
             self.losses.add("removed-link", count=dropped)
-        _clear_runs(docx_paragraph)
-        self._fill(docx_paragraph, after, carried)
+        clear_runs(docx_paragraph)
+        self._fill(docx_paragraph, after, carried, looks)
         return docx_paragraph._p
 
-    def _fill(self, docx_paragraph: DocxParagraph, paragraph: Paragraph, carried: list[Carried] | None = None) -> None:
+    def _fill(
+        self,
+        docx_paragraph: DocxParagraph,
+        paragraph: Paragraph,
+        carried: list[Carried] | None = None,
+        looks: Sequence[Any] | None = None,
+    ) -> None:
         _fill_paragraph(
             docx_paragraph,
             paragraph.text,
@@ -323,24 +331,8 @@ class _ParagraphWriter:
             self.when,
             self.marks.get(paragraph.id, []),
             carried,
+            looks,
         )
-
-
-#: What a run of text holds: the words and the marks between them. A run that holds anything else (a picture, a note's
-#: mark, a field) is not text and stays when the words of its paragraph are written again.
-_TEXT_ONLY = tuple(qn(tag) for tag in ("w:rPr", "w:t", "w:tab", "w:br", "w:cr", "w:noBreakHyphen", "w:softHyphen"))
-
-
-def _clear_runs(paragraph: DocxParagraph) -> None:
-    """Take the runs of words out of ``paragraph``: the new text is written after what stays."""
-    for run in list(paragraph.runs):
-        if any(child.tag not in _TEXT_ONLY for child in run._element):
-            continue
-        # python-docx's own documented way to clear a paragraph; a run's ``w:r`` always has the paragraph's
-        # ``w:p`` as its parent, so this is never actually None -- lxml-stubs just cannot know that.
-        parent = run._element.getparent()
-        assert parent is not None
-        parent.remove(run._element)
 
 
 def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
@@ -365,10 +357,13 @@ def _fill_paragraph(
     when: WhenMade,
     marks: list[tuple[int, Any]] | None = None,
     carried: list[Carried] | None = None,
+    looks: Sequence[Any] | None = None,
 ) -> None:
     """Write ``text`` into ``paragraph`` with its proposals as tracked changes and ``marks`` (``(offset, run)``: the
     pictures) after the characters they stand behind; one that stands inside words a tracked change deletes follows the
-    change. A ``carried`` link (IEW-01) stands in the place of its own words, which are not written again."""
+    change. A ``carried`` link (IEW-01) stands in the place of its own words, which are not written again. ``looks``
+    gives each character the run properties it is written with (CODE-145, D2023); without it the words are plain."""
+    looks = looks if looks is not None else [None] * len(text)
     waiting = sorted(
         [(offset, run, 0) for offset, run in marks or []]
         + [(link.start, link.element, link.length) for link in carried or []],
@@ -389,7 +384,7 @@ def _fill_paragraph(
         while position < end:
             release()
             cut = min(end, waiting[0][0]) if waiting else end
-            paragraph.add_run(text[position:cut])
+            add_runs(paragraph, text[position:cut], looks[position:cut])
             position = cut
         release()
 
