@@ -1,7 +1,7 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: design agreed with the owner on 2026-12-04 (grilling Q1–Q20); nothing built yet.** Decisions D1880–D1889.
+**Status: S1, S2 and S3 built (#705, #706, #707); S4–S8 to come.** Decisions D1880–D1894.
 
 ## The goal, and the two halves of it
 
@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1889)
+## What was decided (D1880–D1894)
 
 | | Decision |
 |---|---|
@@ -46,6 +46,11 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1887 | One socket pair per document process; frames pass unread; small JSON for control |
 | D1888 | `--document-processes` / `--in-process-documents`; desktop in one process; most open documents, default 50 |
 | D1889 | The model runs in an AI host; documents hold a remote engine |
+| D1890 | On Windows a document process is spawned, from a server that imports little, with a warm spare |
+| D1891 | Document processes only for a server with a folder; one process the default until the supervisor (S4) |
+| D1892 | A document's AI engine runs in its process; only the model's answers and who answers cross |
+| D1893 | The main process answers what the store knows; a document process starts from a plan and asks for the server's fonts |
+| D1894 | The systems part ways in one place: whether Python offers a forkserver |
 
 ## Measured on 2026-12-04
 
@@ -191,6 +196,82 @@ becomes when there is no hub in the main process.
 
 Not changed: what any client sees. Every existing test runs unchanged but one, which builds the socket's `_Live` by
 hand and now gives it what entering returns.
+
+## S3: a process per open document (#707, 2026-12-04)
+
+The owner's answers to S3's eight questions (all yes to the recommendation): document processes only for a server with
+a folder, one process the default until S4 (D1891); the AI engine in the document process, only the model's answers and
+who answers crossing (D1892); a pool of one worker per document process until S5, the main process answering what the
+store knows, a picklable plan and calls for the fonts (D1893); the spare on Windows only, and the one place the systems
+part ways documented as such (D1894). Tests as Q8 said.
+
+| Module | Side | What it is |
+|---|---|---|
+| `document_link` | both | one socket pair (`multiprocessing.Pipe`), read in a thread of each end and handed to its event loop; frames pass unread with a window's number; small messages; calls with answers, and `call_blocking` for a method of the document that is not `late` |
+| `document_side` | document | `DocumentSide`: builds the hub from the plan, answers `enter` with a ticket, opens and greets a window on `connect`, ends when its document is unloaded, nobody came in, or the main process is gone (after letting go of the document) |
+| `document_plan` | both | `DocumentPlan` (what a process starts from), `RenderPlan`, `Shared` (what it holds of the server's own, sent again on change) |
+| `document_calls` | both | `LinkedDesk`, `LinkedRunner` (the AI), `LinkedServerFonts`, `LinkedFontGetter` (the fonts) in a document process; the answers of the main process |
+| `document_host` | main | `ProcessHost` (the `AppHost` of an app with document processes), `DocumentProcesses` (a server's: start, the limit, the spare), `RunningDocument`, `RemoteSession` |
+| `document_process` | main | `start_method` (forkserver or spawn, by what Python offers), `context_for`, `start`, `describe` |
+
+What stays in the main process: the sockets and what lets a connection in (S2), one new document at a time, the room
+for it (`max_documents` over every app, checked before a process is asked to make one), the cap on hashing passwords
+(SEC-03: a document process asks for a slot and gives it back), the uploads, the settings pages, the font service, the
+AI's runners and their health.
+
+**What a document process never sends.** The two directions of the link are not alike: the main process sends
+pickles (the plan, a hello with its file, the font catalogue, a model's answer), a document process sends JSON. The
+main process never unpickles: a document process reads people's files with C libraries, and code that takes one over
+must not reach the main process through a pickle. `tests/test_document_link.py` holds it.
+
+**A window's welcome is one step** (`Session.greet`). In one process the welcome and the answer to the hello were
+sent together, with nothing between; across processes an edit by someone else could fall between them. The document
+process now opens the window and greets it in one step, on the main process's `connect`.
+
+**Ending.** A document process ends after its document is unloaded (the hub's idle time, or `end` to make room), after
+letting go of it (a sealed document is packed into its file), and says `ending`; the main process starts the next
+process for the same document only once the last is gone. A process that dies closes its windows with 1011 (S4 makes
+it 4512 and restarts it); the next login starts a new one. Ctrl+C reaches every process of a server's terminal: a
+document process ignores it, and the main process ends them in order as it stops.
+
+**The most open documents** (D1888): `ServerSettings.most_open_documents`, default 50, `PUT
+/api/admin/settings/most-open-documents`, `--most-open-documents`. Past it the idle document unused longest is
+unloaded first; one start at a time passes the check; if none is idle, `unavailable` (1013). The settings page shows it
+with S8.
+
+**Fonts and the AI across.** `add_font_to_server` is a method that is not `late`, so its two questions to the main
+process (the administrator of a sign-in, adding the files) are `call_blocking`: the document's loop waits, as it waited
+for the same work in one process. The answers of `font_add` and `font_get` carry the font catalogue after the change:
+the step that pins the font right after looks it up there. A change of the server's fonts sends the catalogue to every
+process before the event that makes the windows ask again. The AI's desk is sent again whenever an administrator
+installs a provider; a runner that stays the same stays the same object in the document process, so a question
+running on Claude is not stopped by the desk being sent again.
+
+**Windows** (D1894, D1890). The table of D1894 says what differs. Tested on Linux by spawning: the spare is taken over
+and refilled, and none is left when the server stops. Every launcher starts the server as `python -m claudia_server`
+or as `claudia-server.exe`, whose entry calls `freeze_support()` first behind a `__main__` guard: a file launched
+without that guard would start a whole server in each document process (seen with a scratch script).
+
+**What the settings pages change reaches open documents.** Found by the browser specs run with document processes: a
+server's name taken away on the settings pages was still in the history line of a font added from a document that was
+open, because its process held the name it was started with. Every change through `/api/admin` (anything but a read)
+now sends every document process what it holds of the server's own again, before the change is answered
+(`app._settings_shared`, `Suite.share_settings`).
+
+**Verified** (2026-12-04, Linux):
+
+- The server's suite, with the new tests in real processes (`tests/test_document_*.py`); coverage now follows the
+  processes a test starts (`concurrency = ["thread", "multiprocessing"]`), so a document process's own code is measured.
+- The browser regression suite (`./run-e2e.sh regression`) with every server that keeps its documents in a folder
+  switched to document processes: 33 of 34 parts green at once, the specs 501 passed and one failed, the stale name
+  above; after the fix the font specs pass.
+- A running server, over real sockets, in both modes: making a document, a request, a wrong password (4401), logging
+  in again with what was said still there, importing an xlsx, the list; Ctrl+C ends it with every document packed and
+  no process left.
+
+**Not in S3.** The supervisor (S4); the helper with tokens (S5; until then a pool of one worker per document
+process); the settings page's field for the most open documents and a page of the document processes (S8); a run on a
+real Windows server.
 
 ## Slices, in order
 

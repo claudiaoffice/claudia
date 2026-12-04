@@ -42,6 +42,7 @@ used.logout  # POST /api/admin/logout
 used.add_admin  # POST /api/admin/admins
 used.remove_admin  # DELETE /api/admin/admins/{name}
 used.set_max_documents  # PUT /api/admin/settings/max-documents
+used.set_most_open_documents  # PUT /api/admin/settings/most-open-documents (D1888)
 used.reveal_access_secret  # GET /api/admin/settings/access-secret
 used.put_access_secret  # PUT /api/admin/settings/access-secret
 used.rotate_access_secret  # POST /api/admin/settings/access-secret/rotate
@@ -250,6 +251,7 @@ used._objects_without_names  # registered as an upcaster by a decorator (claudia
 used._names_not_yet_shared  # registered as an upcaster by a decorator (computes AddSheet, AddChart 1 -> 2, D550)
 used._names_not_yet_shared_with_ranges  # upcaster by a decorator (core AddObject 4, RenameThing 1, D552)
 used._quick  # autouse fixture of packages/claudia-server/tests/test_server_rendering_jobs.py
+used.no_process_outlives_its_test  # autouse fixture of packages/claudia-server/tests/test_document_side.py
 used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val`` (claudia_composes_io._docx_lists)
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
 used.right_indent  # python-docx: the same, for the right side

@@ -26,6 +26,81 @@ Apps on one server
 .. autoclass:: claudia_server.FolderLock
 .. autoclass:: claudia_server.FolderLocked
 
+Document processes (E3.15)
+--------------------------
+
+The seam between the main process and an app's documents (S2, D1887): what the gateway and the settings pages may ask
+of an app, answered by :class:`claudia_server.Module` in the server's own process and by
+:class:`~claudia_server.document_host.ProcessHost` with a process per document.
+
+.. autoclass:: claudia_server.app_host.AppHost
+   :members: app, exists, find, listing, place, enter, tell_open_documents, open_documents_asking_for
+.. autoclass:: claudia_server.app_host.Session
+   :members:
+.. autoclass:: claudia_server.app_host.Hello(doc_id, params, locale, may_create=False, upload=None, details=("", ()))
+   :no-members:
+.. autoclass:: claudia_server.app_host.Entered(account, created, imported, connect)
+   :no-members:
+.. autoclass:: claudia_server.app_host.Guards(hashing, creating, take_upload)
+   :no-members:
+
+A server started with ``--document-processes`` runs each open document in a process of its own (D1880); see
+:doc:`../server`. Where the systems part ways (D1894):
+
+.. autofunction:: claudia_server.document_process.start_method
+.. autodata:: claudia_server.document_process.FORKSERVER
+.. autodata:: claudia_server.document_process.SPAWN
+.. autofunction:: claudia_server.document_process.context_for
+.. autofunction:: claudia_server.document_process.document_processes
+.. autofunction:: claudia_server.document_process.preload_for
+
+The main process's side:
+
+.. autoclass:: claudia_server.document_host.ProcessHost(hub, directory, *, processes, plan, kdf, desk, tools)
+   :no-members:
+
+   .. automethod:: shared
+   .. automethod:: exists
+   .. automethod:: listing
+   .. automethod:: enter
+   .. automethod:: stop
+.. autoclass:: claudia_server.document_host.DocumentProcesses(models, *, method=None, most_open=50, clock=time.monotonic, spare=None)
+   :members: process_for, running, of, count, start_spare, stop
+.. autoclass:: claudia_server.document_host.RunningDocument(processes, app, doc_id, process, connection)
+   :no-members:
+
+   .. automethod:: enter
+   .. automethod:: tell
+   .. automethod:: touch
+.. autoclass:: claudia_server.document_host.RemoteSession(running, sid, ticket, user, locale, send, hang_up)
+   :members: greet, handle, close
+
+What a document process starts from, and the link:
+
+.. autoclass:: claudia_server.document_plan.DocumentPlan(app, model, store, folder, **options)
+   :no-members:
+
+   .. automethod:: storage
+.. autodata:: claudia_server.document_plan.SEALED
+.. autodata:: claudia_server.document_plan.PLAIN
+.. autoclass:: claudia_server.document_plan.RenderPlan(state_dir, plugins_dir, tools)
+   :no-members:
+.. autoclass:: claudia_server.document_plan.Shared()
+   :no-members:
+.. autoclass:: claudia_server.document_link.Link(connection, *, trusted_peer, **callbacks)
+   :members: send_frame, send, call, call_blocking, close
+.. autoclass:: claudia_server.document_link.Frame(sid, data)
+   :no-members:
+.. autoclass:: claudia_server.document_link.LinkClosed
+.. autoclass:: claudia_server.document_link.CallFailed
+.. autoclass:: claudia_server.document_side.DocumentSide(connection)
+
+Fonts got from font sources
+---------------------------
+
+.. autoclass:: claudia_server.font_getting.FontGetter(fonts, settings, *, sources, download)
+   :no-members:
+
 Hub
 ---
 

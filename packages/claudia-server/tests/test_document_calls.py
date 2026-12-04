@@ -117,9 +117,8 @@ async def test_a_get_of_a_font_hears_how_it_goes_and_takes_the_catalogue_it_answ
 
     async def answer(name, args):
         assert (name, args["family"]) == ("font_get", "Lato")
-        main.send("font_progress", listen=args["listen"], state="getting", done=5, total=10)
-        await asyncio.sleep(0.01)
-        return {"catalogue": "after"}
+        main.send("font_progress", listen=args["listen"], state="getting", done=5, total=10)  # before the answer,
+        return {"catalogue": "after"}  # on the same link: it is heard first
 
     main, document = _links(answer)
     shared = Shared(getting={"on": True, "limit": 10})

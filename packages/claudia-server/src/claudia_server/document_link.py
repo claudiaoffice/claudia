@@ -51,7 +51,7 @@ class LinkClosed(ConnectionError):
 
 class CallFailed(Exception):
     """The other end answered a call with an error: ``kind`` says which (``"hub"``, ``"auth"``, ``"value"``,
-    ``"internal"``, or the call's own), ``code`` and ``message`` what it said (``message`` as :func:`encode_text`
+    ``"internal"``, or the call's own), ``code`` and ``message`` what it said (``message`` as ``encode_text``
     made it)."""
 
     def __init__(self, kind: str, code: str, message: dict):

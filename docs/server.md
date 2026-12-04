@@ -238,6 +238,40 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
 * Restoring a checkpoint and switching lines are **not on the wire yet**: the rules for who may do that in a live
   session are still to be decided.
 
+## One process per open document (E3.15, D1880)
+
+`--document-processes` runs every open document in a process of its own: a document whose process crashes (a fault
+in a C library that reads a file, running out of memory, a hang) takes no other document with it. Its windows are
+closed (1011) and the next login opens it again in a new process, with every edit that was acknowledged. Only a server
+that keeps its documents in a folder (`--dir`, `--plain-dir`) can run them so (D1891). Until the supervisor of S4
+restarts what dies, one process stays the default (`--in-process-documents`).
+
+```text
+python3 -m claudia_server --dir ~/claudia-docs --document-processes
+python3 -m claudia_server --dir ~/claudia-docs --document-processes --most-open-documents 20
+```
+
+The main process keeps the sockets, the web app, the settings pages and the server's shared things (fonts,
+hyphenation, the AI's model). Each document's process keeps the document, its key (the password is checked there,
+D1881), its journal and its ai's engine (D1892). They talk over one socket pair, and the main process passes a window's
+frames through without reading them (D1887). The list of documents, a lookup by uid and a file placed as it is are
+answered from the folder, without opening anything (D1893).
+
+At most `most_open_documents` are open at once (default 50, Server settings; `--most-open-documents` for one run,
+D1888): past it the idle document unused longest is closed first, and if every one is in use the next is refused for
+now (1013). A document nobody uses is closed after two minutes, and its process ends.
+
+**Windows is different, in one place (D1894).** Linux and macOS start a document process as a fork of a process that
+has loaded the server once: 10-44 ms and 8-28 MB of its own. Windows cannot fork, so each document process starts as a
+fresh program and loads what it needs: about half a second and 47 MB. A Windows server therefore keeps one document
+process started ahead, which the next document takes over (D1890). The server decides which way to run by asking
+Python whether it can fork from a server process, not by the name of the system, and says so in its start-up report:
+
+```text
+document processes: one per open document, forked from a forkserver that has loaded the apps          (Linux, macOS)
+document processes: one per open document, each started from nothing (this system has no forkserver), one kept started ahead   (Windows)
+```
+
 ## Safety
 
 * TLS by default. The server's own certificate is self-signed; its fingerprint is printed at start-up. The Linux

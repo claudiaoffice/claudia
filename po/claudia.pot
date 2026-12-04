@@ -9453,7 +9453,7 @@ msgstr ""
 msgid "a range stays inside one box of a table"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "a recovery key, a name and a new password are needed"
 msgstr ""
 
@@ -10413,7 +10413,7 @@ msgstr ""
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "internal server error"
 msgstr ""
 
@@ -10643,6 +10643,10 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "most_open_documents must be a whole number of at least 1"
 msgstr ""
 
 #: web/app/components/SlideWorkspace.vue
@@ -11681,6 +11685,10 @@ msgstr ""
 msgid "the document has changed where this preview acts since it was made"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the document is not open any more: connect again"
+msgstr ""
+
 #: web/app/lib/fonts-in-document.ts
 msgid "the document keeps {size} of fonts already"
 msgstr ""
@@ -11883,6 +11891,10 @@ msgstr ""
 
 #: web/app/lib/print/assets.ts
 msgid "the server has no fonts to lay out with; its administrator can add some (python -m claudia_fonts fetch)"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the server is stopping"
 msgstr ""
 
 #: web/app/lib/print/assets.ts
@@ -12213,7 +12225,7 @@ msgstr ""
 msgid "this server does not keep documents as files you can download"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr ""
 
@@ -12251,6 +12263,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "this server has no folder to add fonts to"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this server has {limit} documents open, the most it may at once"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/hub.py
@@ -12925,6 +12941,10 @@ msgstr ""
 msgid "{id} already has {limit} connections"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} cannot be opened"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be opened yet: {reason}"
 msgstr ""
@@ -12941,15 +12961,19 @@ msgstr ""
 msgid "{id} cannot be taken in: {reason}"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} is being closed: try again in a moment"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "{id} is deleted from the server."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} is here already"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{id} is here already: give the new document another name"
 msgstr ""
 
@@ -13081,11 +13105,11 @@ msgstr ""
 msgid "{name} as hex"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot be read"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot become a document of {app}"
 msgstr ""
 
@@ -13149,7 +13173,7 @@ msgstr ""
 msgid "{name} is not one of the methods this account may call"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr ""
 

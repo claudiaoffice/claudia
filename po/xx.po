@@ -9453,7 +9453,7 @@ msgstr "[à ràndôm nûmbér frôm thé nàméd dîstrîbûtîôn, fôr éxàmp
 msgid "a range stays inside one box of a table"
 msgstr "[à ràngé stàys însîdé ôné bôx ôf à tàblé~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "a recovery key, a name and a new password are needed"
 msgstr "[à récôvéry kéy, à nàmé ànd à néw pàsswôrd àré néédéd~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -10413,7 +10413,7 @@ msgstr "[însért_chàrt: shôw_às îs ôné ôf {kinds}~~~~~~~~~~~~~~~~]"
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr "[însért_chàrt: thé plàcé ôf à chàrt shôwn às {how} îs {keys}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "internal server error"
 msgstr "[întérnàl sérvér érrôr~~~~~~~~]"
 
@@ -10644,6 +10644,10 @@ msgstr "[mm~]"
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
 msgstr "[môst lîkély~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "most_open_documents must be a whole number of at least 1"
+msgstr "[môst_ôpén_dôcûménts mûst bé à whôlé nûmbér ôf àt léàst 1~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue
 msgid "move it by 10 units; with Shift by 1"
@@ -11681,6 +11685,10 @@ msgstr "[thé dîsk îs bûsy, try àgàîn în à mômént~~~~~~~~~~~~~~~~]"
 msgid "the document has changed where this preview acts since it was made"
 msgstr "[thé dôcûmént hàs chàngéd whéré thîs prévîéw àcts sîncé ît wàs màdé~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the document is not open any more: connect again"
+msgstr "[thé dôcûmént îs nôt ôpén àny môré: cônnéct àgàîn~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "the document keeps {size} of fonts already"
 msgstr "[thé dôcûmént kééps {size} ôf fônts àlréàdy~~~~~~~~~~~~~~~~~]"
@@ -11884,6 +11892,10 @@ msgstr "[thé scàlé îs bétwéén {min_percent} % ànd {max_percent} %~~~~~~~
 #: web/app/lib/print/assets.ts
 msgid "the server has no fonts to lay out with; its administrator can add some (python -m claudia_fonts fetch)"
 msgstr "[thé sérvér hàs nô fônts tô lày ôût wîth; îts àdmînîstràtôr càn àdd sômé (pythôn -m clàûdîà_fônts fétch)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the server is stopping"
+msgstr "[thé sérvér îs stôppîng~~~~~~~~~]"
 
 #: web/app/lib/print/assets.ts
 msgid "the server lists no fonts ({status})"
@@ -12213,7 +12225,7 @@ msgstr "[thîs sérvér dôés nôt kéép à déscrîptîôn ànd tàgs~~~~~~~~
 msgid "this server does not keep documents as files you can download"
 msgstr "[thîs sérvér dôés nôt kéép dôcûménts às fîlés yôû càn dôwnlôàd~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "[thîs sérvér dôés nôt kéép récôvéry kéys~~~~~~~~~~~~~~~~]"
 
@@ -12252,6 +12264,10 @@ msgstr "[thîs sérvér dôés nôt sûppôrt léàvîng à dôcûmént~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "this server has no folder to add fonts to"
 msgstr "[thîs sérvér hàs nô fôldér tô àdd fônts tô~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this server has {limit} documents open, the most it may at once"
+msgstr "[thîs sérvér hàs {limit} dôcûménts ôpén, thé môst ît mày àt ôncé~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
@@ -12925,6 +12941,10 @@ msgstr "[{host} îsn't réàchàblé béyônd thîs cômpûtér yét, sô thîs 
 msgid "{id} already has {limit} connections"
 msgstr "[{id} àlréàdy hàs {limit} cônnéctîôns~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} cannot be opened"
+msgstr "[{id} cànnôt bé ôpénéd~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} cannot be opened yet: {reason}"
 msgstr "[{id} cànnôt bé ôpénéd yét: {reason}~~~~~~~~~~~~~~]"
@@ -12941,15 +12961,19 @@ msgstr "[{id} cànnôt bé réàd~~~~~~~~]"
 msgid "{id} cannot be taken in: {reason}"
 msgstr "[{id} cànnôt bé tàkén în: {reason}~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} is being closed: try again in a moment"
+msgstr "[{id} îs béîng clôséd: try àgàîn în à mômént~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "{id} is deleted from the server."
 msgstr "[{id} îs délétéd frôm thé sérvér.~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} is here already"
 msgstr "[{id} îs héré àlréàdy~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{id} is here already: give the new document another name"
 msgstr "[{id} îs héré àlréàdy: gîvé thé néw dôcûmént ànôthér nàmé~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -13081,11 +13105,11 @@ msgstr "[{names}: Î rédàctéd sômé ôf yôûr wôrk în thé hîstôry ôf 
 msgid "{name} as hex"
 msgstr "[{name} às héx~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot be read"
 msgstr "[{name} cànnôt bé réàd~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot become a document of {app}"
 msgstr "[{name} cànnôt bécômé à dôcûmént ôf {app}~~~~~~~~~~~~~~~~]"
 
@@ -13149,7 +13173,7 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr "[{name} nééds môré mémôry tô réàd thàn ôné fîlé mày tàké ôn thîs sérvér~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 

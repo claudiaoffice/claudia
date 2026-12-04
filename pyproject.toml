@@ -114,6 +114,10 @@ source = ["packages"]
 omit = ["packages/*/tests/*", "*/conftest.py"]
 branch = true
 data_file = ".coverage"
+# What runs in a process the tests start (a document process, E3.15; a worker of the pool) is measured too: coverage
+# starts in each child and the parts are combined at the end.
+concurrency = ["thread", "multiprocessing"]
+parallel = true
 
 # SEC-08: advisories the npm audit (`scripts/check_npm_audit.py`, a step of the gate) may let through, one entry per
 # advisory with the reason. The audit fails on every other advisory of moderate severity or worse. An entry

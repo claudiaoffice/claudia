@@ -6,6 +6,31 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Document processes (E3.15 S3, D1880, D1887, D1888, D1891-D1894): `--document-processes` runs every open document of
+  a server in a process of its own, so that one that crashes takes no other with it; `--in-process-documents` (the
+  default until S4) keeps them in the server's process. Only for a server with `--dir` or `--plain-dir`.
+  `document_host.ProcessHost` (the `AppHost` of such an app) and `DocumentProcesses` (a server's document processes,
+  with `most_open`, `keeps_spare`, `start_spare()`); `document_side` (a document process), `document_link` (the one
+  socket pair: frames unread, small messages and calls; the main process never unpickles), `document_plan`
+  (`DocumentPlan`, `RenderPlan`, `Shared`: what a document process starts from), `document_calls` (the AI's model and
+  the server's fonts, asked of the main process); `document_process.start_method()`, `context_for()`, `describe()`,
+  `modules_of()`, `start()`.
+- The most documents open at once (D1888): `ServerSettings.most_open_documents` (default 50),
+  `PUT /api/admin/settings/most-open-documents`, `--most-open-documents N`, `Suite.most_open_documents`. Past it the idle
+  document unused longest is unloaded first; if every one is in use, the next is refused for now (1013).
+- On a server that spawns its document processes (Windows) one is kept started ahead (D1890).
+- On a server of document processes every change on the settings pages (`/api/admin`, anything but a read) sends every
+  document process what it holds of the server's own again before it is answered (`Suite.share_settings()`,
+  `ProcessHost.share()`): the server's name in a history line, the tools of containers.
+- `app_host.Session.greet()` and `app_host.greeting()`: a window's welcome in one step. `Module.in_this_process`,
+  `Module.start()`, `Module.stop()`, `Suite.in_this_process`, `Hub.note_made()`.
+
+### Changed
+- `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document
+  processes asks each one); `FontsPageServer.open_documents_asking_for` gives an awaitable.
+- `app_host.Session` has `greet()` instead of `welcome()` and `deliver()` (`LocalSession` keeps both).
+- `Suite.hub_in_this_process` raises `RuntimeError` on a server of document processes, and `app.state.hub` is `None`
+  there. `Suite` asks its modules through `AppHost` only (`exists`, `find`, `listing`, `start`, `stop`).
 - The seam between the main process and an app's documents (E3.15 S2, D1887): `app_host.AppHost` (what the gateway
   and the settings pages may ask of an app), `app_host.Session` (a window, as the socket sees it), `app_host.Hello`,
   `app_host.Entered` and `app_host.Guards`. `Module` answers it in this process: `Module.exists()`, `find()`,

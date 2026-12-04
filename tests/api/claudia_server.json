@@ -379,6 +379,7 @@
    "keep_original": "(self, doc_id: 'str', data: 'bytes') -> 'bool'",
    "kept_fonts": "(self, doc_id: 'str') -> 'dict[str, bytes]'",
    "listing": "(self) -> 'list[dict]'",
+   "note_made": "(self, doc_id: 'str') -> 'None'",
    "open": "(self, doc_id: 'str', create: 'bool' = False) -> 'HostedDocument'",
    "open_documents_asking_for": "(self, families: 'Collection[str]') -> 'int'",
    "original": "(self, doc_id: 'str') -> 'bytes | None'",
@@ -531,6 +532,8 @@
    "listing": "(self) -> 'list[dict]'",
    "open_documents_asking_for": "(self, families: 'Collection[str]') -> 'int'",
    "place": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
+   "start": "(self) -> 'None'",
+   "stop": "(self) -> 'None'",
    "tell_open_documents": "(self, kind: 'str', data: 'dict') -> 'None'",
    "use_ai": "(self, factory: 'Callable[[], Ai] | None') -> 'None'",
    "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'"
@@ -708,7 +711,7 @@
   "class": [
    "object"
   ],
-  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
+  "init": "(max_documents: 'int', most_open_documents: 'int' = 50, name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
   "methods": {
    "dump": "(self) -> 'dict'",
    "load": "(data: 'dict') -> 'ServerSettings'",
@@ -746,6 +749,7 @@
    "listing": "(self) -> 'list[dict]'",
    "locate": "(self, doc_id: 'str') -> 'Module | None'",
    "module": "(self, app: 'str') -> 'Module | None'",
+   "share_settings": "(self) -> 'None'",
    "single": "(hub: 'Hub', directory: 'UserDirectory') -> 'Suite'",
    "start": "(self) -> 'None'",
    "stop": "(self) -> 'None'",
@@ -755,8 +759,10 @@
    "apps",
    "first",
    "hub_in_this_process",
+   "in_this_process",
    "limits",
-   "max_documents"
+   "max_documents",
+   "most_open_documents"
   ]
  },
  "Task": {

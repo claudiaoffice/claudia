@@ -26,7 +26,10 @@ if TYPE_CHECKING:
     from .containers import RenderDesk
     from .hub import DocumentProvider
 
-SEALED, PLAIN = "sealed", "plain"
+#: A store of sealed (encrypted) documents, ``--dir``.
+SEALED = "sealed"
+#: A store of plain files, ``--plain-dir``.
+PLAIN = "plain"
 
 
 def model_spec(model: type[DocumentModel]) -> str:

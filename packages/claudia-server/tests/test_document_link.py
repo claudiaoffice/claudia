@@ -96,13 +96,18 @@ async def test_an_answer_may_be_awaited_first():
 
 @run
 async def test_a_call_waiting_when_the_other_end_goes_fails():
-    gone = []
-    main, document = _pair(answer=lambda _name, _args: asyncio.get_running_loop().create_future())
+    gone, arrived = [], asyncio.Event()
+
+    def never(_name, _args):
+        arrived.set()
+        return asyncio.get_running_loop().create_future()
+
+    main, document = _pair(answer=never)
     main.on_closed = lambda: gone.append(True)
     main.start()
     document.start()
     waiting = asyncio.ensure_future(main.call("never"))
-    await asyncio.sleep(0.01)  # the call is on its way
+    await asyncio.wait_for(arrived.wait(), 5)  # the call is at the other end, waiting for an answer
     document.close()
     with pytest.raises(LinkClosed):
         await waiting

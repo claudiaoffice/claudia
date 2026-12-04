@@ -163,7 +163,7 @@ class ServerSettings:
 
     max_documents: int
     most_open_documents: int = DEFAULT_MOST_OPEN_DOCUMENTS
-    """The most documents open at once on a server whose documents run in processes of their own (D1888): past it the
+    """The most documents open at once on a server whose documents run in processes of their own (D1888). Past it the
     idle document unused longest is unloaded first. A limit of memory, apart from ``max_documents``, which counts the
     stored ones."""
     name: str | None = None

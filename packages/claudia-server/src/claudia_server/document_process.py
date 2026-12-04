@@ -1,12 +1,12 @@
 """Where a document's own process comes from on a server (E3.15, D1880): on Linux and macOS a forkserver that has
 loaded the server and the apps once, on Windows a process started from nothing (D1890).
 
-**The one place the systems part ways.** Whether this server can start document processes from a forkserver is asked
-of Python, not of the name of the system: :func:`start_method` is ``"forkserver"`` where ``multiprocessing`` offers one
-(Linux, macOS) and ``"spawn"`` where it does not (Windows, which has no ``fork()``). Everything that differs follows
-from that one answer and from nothing else: the start is :func:`document_processes` or a spawn context, and only a
-spawning server keeps a warm spare (``document_host``, D1890). The server says which way it runs in its start-up
-report (:func:`describe`).
+**The one place the systems part ways (D1894).** Whether this server can start document processes from a forkserver
+is asked of Python, not of the name of the system: :func:`start_method` is ``"forkserver"`` where ``multiprocessing``
+offers one (Linux, macOS) and ``"spawn"`` where it does not (Windows, which has no ``fork()``). Everything that differs
+follows from that one answer and from nothing else: the start is :func:`document_processes` or a spawn context, and
+only a spawning server keeps a warm spare (``document_host``, D1890). The server says which way it runs in its
+start-up report (:func:`describe`).
 
 A process started from nothing imports the server and its apps itself: 1.5 s and about 90 MB of its own, for every
 open document. A fork of a process that has already imported them shares those pages with it instead, and is ready to
@@ -41,7 +41,7 @@ FREEZE = "claudia_server._frozen_forkserver"
 
 def preload_for(models: Iterable[str]) -> list[str]:
     """The modules the forkserver loads, in order: the server's, then the module of each document model in ``models``
-    (``module:Class``, as the values of ``suite.APP_MODELS``), then :data:`FREEZE`, which has to come last."""
+    (``module:Class``, as the values of ``suite.APP_MODELS``), then ``FREEZE``, which has to come last."""
     modules = (model.partition(":")[0] for model in models)
     return [*SERVER_MODULES, *dict.fromkeys(modules), FREEZE]
 
@@ -54,12 +54,15 @@ def document_processes(models: Iterable[str]) -> ForkServerContext:
     return context
 
 
-FORKSERVER, SPAWN = "forkserver", "spawn"
+#: Document processes are forked from a forkserver that has loaded the apps (Linux, macOS).
+FORKSERVER = "forkserver"
+#: Document processes start from nothing and load what they need; a spare is kept started ahead (Windows, D1890).
+SPAWN = "spawn"
 
 
 def start_method(offered: Iterable[str] | None = None) -> str:
     """How this server starts a document process: :data:`FORKSERVER` where Python offers one (``offered``, by default
-    ``multiprocessing.get_all_start_methods()``), else :data:`SPAWN` (Windows). See the module docstring."""
+    ``multiprocessing.get_all_start_methods()``), else :data:`SPAWN` (Windows). See the module docstring (D1894)."""
     methods = multiprocessing.get_all_start_methods() if offered is None else list(offered)
     return FORKSERVER if FORKSERVER in methods else SPAWN
 

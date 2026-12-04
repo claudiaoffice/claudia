@@ -29,6 +29,7 @@ from .hub import HubError
 from .i18n import msg, translate
 from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
+from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
 from .thing_names import naming_steps
 
 if TYPE_CHECKING:
@@ -37,7 +38,6 @@ if TYPE_CHECKING:
     from .auth import UserDirectory
     from .font_getting import FontGetter
     from .hub import Connection, HostedDocument, Hub, StoredInfo
-    from .protocol import Limits
     from .uploads import Upload
 
 log = logging.getLogger("claudia_server")
