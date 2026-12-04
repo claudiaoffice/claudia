@@ -31,7 +31,7 @@ from .app_host import Entered, Guards, Hello, Session
 from .auth import Account, AuthRefused, Credentials
 from .document_link import CallFailed, CallRefused, Frame, Link, LinkClosed, decode_text
 from .document_plan import DocumentPlan, Shared
-from .document_process import FORKSERVER, context_for, modules_of, start, start_method
+from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS
@@ -275,7 +275,12 @@ class RunningDocument:
 
 class DocumentProcesses:
     """The document processes of one server (see the module docstring). ``method`` is how they start
-    (``document_process.start_method``), ``models`` the document models of the server's apps (``module:Class``)."""
+    (``document_process.start_method``), ``models`` the document models of the server's apps (``module:Class``).
+
+    **The warm spare (D1890).** Where a document process is started from nothing (Windows: no forkserver, about half
+    a second to import what it needs), the server keeps one started ahead, idle, with no document: the next document
+    takes it over, and the next spare starts behind it. Where processes are forked from the forkserver (Linux, macOS:
+    10-40 ms) there is none: it would hold its memory for nothing. ``spare`` says otherwise, for a test."""
 
     def __init__(
         self,
@@ -284,6 +289,7 @@ class DocumentProcesses:
         method: str | None = None,
         most_open: int = DEFAULT_MOST_OPEN_DOCUMENTS,
         clock: Callable[[], float] = time.monotonic,
+        spare: bool | None = None,
     ):
         models = tuple(models)
         self.method = method or start_method()
@@ -298,6 +304,8 @@ class DocumentProcesses:
         self._locks: dict[tuple[str, str], asyncio.Lock] = {}
         self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
         self._stopping = False
+        self.keeps_spare = self.method == SPAWN if spare is None else spare
+        self._spare: asyncio.Task[tuple[BaseProcess, Connection]] | None = None
 
     async def answer(self, running: RunningDocument, name: str, args: dict) -> object:
         """The answer to a call of the process ``running``: the AI's model and the server's fonts
@@ -380,14 +388,56 @@ class DocumentProcesses:
                 refused.add(id(unused))  # somebody came in after all
 
     async def _start(self, app: str, doc_id: str, plan: DocumentPlan) -> RunningDocument:
-        process, connection = await asyncio.to_thread(start, self._context, self._preload, f"claudia-{app}-{doc_id}")
-        running = RunningDocument(self, app, doc_id, process, connection)
+        taken = await self._take_spare()
+        if taken is None:
+            taken = await asyncio.to_thread(start, self._context, self._preload, f"claudia-{app}-{doc_id}")
+        self._start_spare()
+        running = RunningDocument(self, app, doc_id, *taken)
         running.start(plan)
         return running
 
+    # -- the warm spare (D1890) ---------------------------------------------------------------------------------------
+    def start_spare(self) -> None:
+        """Start the spare now, where the server keeps one (the server's start: the first person need not wait)."""
+        self._start_spare()
+
+    def _start_spare(self) -> None:
+        if self.keeps_spare and self._spare is None and not self._stopping:
+            self._spare = asyncio.get_running_loop().create_task(
+                asyncio.to_thread(start, self._context, self._preload, "claudia-spare")
+            )
+
+    async def _take_spare(self) -> tuple[BaseProcess, Connection] | None:
+        """The spare, if there is one and it is alive (one still loading what it needs is taken too: it is ahead of a
+        new one); ``None`` otherwise."""
+        waiting, self._spare = self._spare, None
+        if waiting is None:
+            return None
+        try:
+            process, connection = await waiting
+        except Exception:
+            log.exception("the spare document process could not be started")
+            return None
+        if not process.is_alive():
+            connection.close()
+            return None
+        return process, connection
+
+    async def _end_spare(self) -> None:
+        taken = await self._take_spare()
+        if taken is None:
+            return
+        process, connection = taken
+        connection.close()  # it sees the main process gone, and ends: it holds no document
+        await asyncio.to_thread(process.join, ENDING_TIMEOUT)
+        if process.is_alive():
+            process.kill()
+
     async def stop(self) -> None:
-        """End every document process: each lets go of its document (a sealed one is packed into its file)."""
+        """End every document process: each lets go of its document (a sealed one is packed into its file); and the
+        spare."""
         self._stopping = True
+        await self._end_spare()
         everyone = list(self._running.values())
         for running in everyone:
             running.link.close()  # the process sees the main process gone, and ends
@@ -542,6 +592,11 @@ class ProcessHost(Module):
         shared = self.shared()
         for running in self.processes.of(self.app):
             running.tell("shared", shared=shared)
+
+    async def start(self) -> None:
+        """Start the store's housekeeping, and the spare document process where the server keeps one (D1890)."""
+        self.processes.start_spare()
+        await self.hub.start()
 
     async def stop(self) -> None:
         """End the processes of the server's documents, then the store's housekeeping."""

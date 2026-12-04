@@ -254,3 +254,50 @@ def test_a_document_nobody_uses_is_unloaded_and_its_process_ends(tmp_path):
         until(lambda: processes.running("composes", "plan") is None and processes.count == 0)
         assert [d["online"] for d in client.get("/api/docs").json()["documents"]] == [0]
         enter_and_leave(client, "composes", "plan")  # a new process opens it from its file
+
+
+# ------------------------------------------------------------------------------------------ the warm spare (D1890)
+def spawning_server(tmp_path, processes):
+    from claudia_composes import TextModel
+    from claudia_server import create_app
+    from claudia_server.apps import methods_for
+    from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
+    from claudia_server.filestore import FileDirectory, FileProvider
+    from claudia_server.hub import Hub
+    from claudia_server.suite import Suite
+
+    folder = tmp_path / "documents"
+    plan = DocumentPlan("composes", model_spec(TextModel), PLAIN, folder)
+    store = Hub(FileProvider(folder, TextModel), methods=methods_for(TextModel))
+    host = ProcessHost(store, FileDirectory(folder), processes=processes, plan=plan)
+    return TestClient(create_app(Suite([host]), allowed_hosts={"testserver", "localhost"}))
+
+
+def test_where_document_processes_are_forked_no_spare_is_kept():
+    from claudia_server.document_host import DocumentProcesses
+    from claudia_server.document_process import FORKSERVER, SPAWN
+    from claudia_server.suite import APP_MODELS
+
+    assert DocumentProcesses(APP_MODELS.values(), method=FORKSERVER).keeps_spare is False
+    assert DocumentProcesses(APP_MODELS.values(), method=SPAWN).keeps_spare is True
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_where_document_processes_are_spawned_the_next_document_takes_over_the_spare(tmp_path):
+    """The key risk of the warm spare (D1890): a Windows server's first person waits for a process to start from
+    nothing, or a spare is left behind when the server stops. Run here by spawning, as Windows does."""
+    from claudia_composes import TextModel
+    from claudia_server.document_host import DocumentProcesses
+    from claudia_server.document_plan import model_spec
+    from claudia_server.document_process import SPAWN
+
+    processes = DocumentProcesses([model_spec(TextModel)], method=SPAWN)
+    with spawning_server(tmp_path, processes) as client:
+        until(lambda: processes._spare is not None and processes._spare.done())
+        spare, _ = processes._spare.result()
+        enter_and_leave(client, "composes", "plan")
+        assert process_of(client, "composes", "plan").process.pid == spare.pid
+        until(lambda: processes._spare is not None and processes._spare.done())
+        behind, _ = processes._spare.result()
+        assert behind.pid != spare.pid and behind.is_alive()
+    until(lambda: not spare.is_alive() and not behind.is_alive())
