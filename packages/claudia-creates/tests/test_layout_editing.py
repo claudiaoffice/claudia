@@ -142,6 +142,7 @@ def test_an_object_of_a_slide_is_not_made_a_placeholder(deck):
 # -- renaming a placeholder's purpose ----------------------------------------------------------------------------
 def test_a_placeholder_gets_another_purpose_and_its_boxes_stay_bound(deck):
     before = boxes_for(deck, "title")
+    assert mark_placeholder(deck.model, "title", "Heading") == SetPlaceholder("title", "Heading"), "no second box"
     deck.execute(SetPlaceholder("title", "Heading"), author="ana")
     assert deck.model.get("title").anchor.purpose == "Heading"
     assert boxes_for(deck, "title") == before
@@ -216,8 +217,10 @@ def test_a_built_in_layout_is_not_described(doc):
 # -- New layout… copies the layout of the slide ------------------------------------------------------------------
 def test_new_layout_copies_the_placeholders_and_objects_in_their_order_and_no_slide_follows_it(deck):
     deck.execute(add(text_box("footer", slide="two-lists", y=760, text="Quarterly review")), author="ana")
-    deck.execute(copy_layout(deck.model, "two-lists", "Two lists with picture", "Compare two things"), author="ana")
-    new = next(layout for layout in deck.model.layouts if layout.name == "Two lists with picture")
+    made, command = copy_layout(deck.model, "two-lists", "Two lists with picture", "Compare two things")
+    deck.execute(command, author="ana")
+    new = deck.model.layouts[made]
+    assert new.name == "Two lists with picture"
     assert (new.purpose, new.origin, new.to_name) == ("Compare two things", "document", False)
     copies = deck.model.painting_order(new.id)
     originals = deck.model.painting_order("two-lists")
@@ -231,11 +234,21 @@ def test_new_layout_copies_the_placeholders_and_objects_in_their_order_and_no_sl
 
 
 def test_new_layout_from_the_built_in_one_is_an_empty_layout_of_the_document(doc):
-    doc.execute(copy_layout(doc.model, "basic", "Mine", ""), author="ana")
-    mine = next(layout for layout in doc.model.layouts if layout.name == "Mine")
+    made, command = copy_layout(doc.model, "basic", "Mine", "")
+    doc.execute(command, author="ana")
+    mine = doc.model.layouts[made]
     assert mine.origin == "document" and doc.model.objects_on(mine.id) == []
 
 
 def test_new_layout_with_a_name_that_is_taken_is_refused(deck):
     with pytest.raises(Refusal, match="another layout has the name"):
         copy_layout(deck.model, "basic", "two LISTS", "")
+
+
+def test_taking_a_placeholder_away_the_ordinary_way_frees_the_boxes_too(deck):
+    """Delete in the editor goes through the model's removal, which every client and the ai use."""
+    filled = boxes_for(deck, "title")["s2"]
+    deck.execute(InsertText(filled, 0, "Results"), author="ana")
+    deck.execute(deck.model.remove_command("title"), author="ana")
+    assert deck.model.objects_on("s1") == [] and [o.id for o in deck.model.objects_on("s2")] == [filled]
+    assert deck.model.get(filled).anchor.bound_to_placeholder == ""

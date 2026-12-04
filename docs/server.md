@@ -382,6 +382,15 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   matched by name, as one step; `template_change_preview` (`template`) counts what Change template would do and changes
   nothing. The state events are `layouts`, `slide_layout` and `template`. The server's templates are listed by
   `GET /api/templates` and added and removed in Server settings ▸ Templates (`/api/admin/templates`).
+* **Layouts (E10.4, E10.27, D1542–D1547).** `layouts` lists them with what each is for, where it comes from and how
+  many slides follow it; `layout` (`layout`) reads one like a slide, placeholders with their `purpose` in the anchor.
+  `new_layout` (`copy_of`, `name`, `purpose`) makes a copy, `describe_layout` (`layout`, `purpose`) says what one is
+  for, `set_slide_layout` (`slide`, `layout`) lets a slide follow one. `add_placeholder` (`layout`, `kind` `text` or
+  `picture`, `purpose`, `x`, `y`, `w`, `h`) and `mark_placeholder` (`id`, `purpose`) give every slide that follows the
+  layout an empty box; `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
+  holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
+  built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
+  Who else edits a layout is `presence` with the layout as the region's `holder`.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

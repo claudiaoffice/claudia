@@ -386,6 +386,14 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if any(o.anchor.purpose == anchor.purpose and o.id != body.id for o in self.objects_on(anchor.slide)):
             raise Refusal("a layout has one placeholder for each purpose: {purpose}", purpose=anchor.purpose)
 
+    def remove_command(self, object_id: str) -> Command:
+        """As the kernel's; taking an object of a layout away also frees the slides' boxes bound to it (D1544)."""
+        if self.get_object(object_id).holder in self.layouts:
+            from .layout_plans import remove_from_layout  # noqa: PLC0415 - the plans build on this model
+
+            return remove_from_layout(self, object_id)
+        return super().remove_command(object_id)
+
     def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
         """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
         until one is put in (D1543); no other image does."""

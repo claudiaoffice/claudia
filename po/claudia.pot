@@ -9641,6 +9641,10 @@ msgstr ""
 msgid "a picture placeholder has no picture to keep: delete it instead"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "a placeholder is text or a picture"
+msgstr ""
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr ""
@@ -12663,6 +12667,10 @@ msgstr ""
 
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue
 msgid "undo"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "unknown layout {layout!r}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py

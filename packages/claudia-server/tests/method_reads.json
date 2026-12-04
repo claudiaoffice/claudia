@@ -233,5 +233,13 @@
  "withdraw_restore": "content",
  "write_words": "content",
  "ai_consent": "content",
- "set_ai_consent": "content"
+ "set_ai_consent": "content",
+ "layouts": "content",
+ "layout": "content",
+ "new_layout": "content",
+ "describe_layout": "content",
+ "add_placeholder": "content",
+ "mark_placeholder": "content",
+ "unmark_placeholder": "content",
+ "set_slide_layout": "content"
 }

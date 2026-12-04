@@ -655,6 +655,7 @@
    "put_slide_on_layout": "(self, slide: 'str', layout: 'str', rebind: 'Mapping[str, str] | None' = None, frames: 'Mapping[str, tuple] | None' = None) -> 'SlideLayoutWas'",
    "reading_order": "(self) -> 'Iterator[Placed]'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
+   "remove_command": "(self, object_id: 'str') -> 'Command'",
    "remove_layout": "(self, layout: 'str') -> 'tuple[Layout, int]'",
    "replace_object": "(self, obj: 'SlideObject') -> 'SlideObject'",
    "requirements": "(self) -> 'Requirements'",

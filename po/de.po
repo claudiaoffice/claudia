@@ -9641,6 +9641,10 @@ msgstr "ein Bild darin kann nicht gelesen werden"
 msgid "a picture placeholder has no picture to keep: delete it instead"
 msgstr "Ein Bildplatzhalter hat kein Bild, das bleiben könnte: Löschen Sie ihn stattdessen"
 
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "a placeholder is text or a picture"
+msgstr "Ein Platzhalter ist ein Text oder ein Bild"
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "Eine geplante Zeit ist eine ganze Zahl von Sekunden von 1 bis {limit}"
@@ -12664,6 +12668,10 @@ msgstr "unterstrichen"
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue
 msgid "undo"
 msgstr "rückgängig"
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "unknown layout {layout!r}"
+msgstr "Unbekanntes Layout {layout!r}"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "unknown parameter {parameter!r} for {name}"

@@ -12,6 +12,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   which give the slides that follow a layout an empty box for a new placeholder and free the boxes of one taken away,
   in one step. A picture placeholder is an image without a picture; `is_empty` is true for one. Nothing is put on a
   built-in layout (Basic) and it is not described: `Refusal`.
+  `copy_layout` returns the new layout's id with the command; `mark_placeholder` on a placeholder only gives it
+  another purpose. `SlideModel.remove_command` of an object of a layout is `remove_from_layout`.
 - `ChangePreview` and `preview_change(model, template)` (E10.4, D1540): the ten counts Change template would make
   (styles and colours replaced and added, styles kept, layouts matched, added and kept, slides reframed and unchanged),
   counted from the same plan as the change and changing nothing.

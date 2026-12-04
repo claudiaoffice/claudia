@@ -9641,6 +9641,10 @@ msgstr "[à pîctûré însîdé ît cànnôt bé réàd~~~~~~~~~~~~~~]"
 msgid "a picture placeholder has no picture to keep: delete it instead"
 msgstr "[à pîctûré plàcéhôldér hàs nô pîctûré tô kéép: délété ît înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "a placeholder is text or a picture"
+msgstr "[à plàcéhôldér îs téxt ôr à pîctûré~~~~~~~~~~~~~~]"
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "[à plànnéd tîmé îs à whôlé nûmbér ôf sécônds frôm 1 tô {limit}~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -12664,6 +12668,10 @@ msgstr "[ûndérlîné~~~~]"
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue
 msgid "undo"
 msgstr "[ûndô~~]"
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "unknown layout {layout!r}"
+msgstr "[ûnknôwn làyôût {làyôût!r}~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "unknown parameter {parameter!r} for {name}"

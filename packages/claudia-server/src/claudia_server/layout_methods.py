@@ -1,0 +1,140 @@
+"""What the layout editor of a presentation reads and does (E10.27, D1545-D1547): ``layouts`` and ``layout`` read them,
+``new_layout`` makes one as a copy, ``describe_layout`` says what one is for, ``add_placeholder``, ``mark_placeholder``
+and ``unmark_placeholder`` make and unmake placeholders, and ``set_slide_layout`` lets a slide follow a layout (E10.4).
+
+The objects on a layout are moved, sized, styled and taken away with the ordinary object methods, which take a layout
+id where they take a slide id (D1545). Who else edits a layout is ``presence`` with the layout's id as the holder of
+the region (D1547)."""
+
+from __future__ import annotations
+
+from claudia_core import ObjectBody, paragraph_for
+from claudia_creates import DescribeLayout, SlideAnchor, SlideModel, VisualObject
+from claudia_creates.layout_plans import (
+    add_placeholder,
+    copy_layout,
+    mark_placeholder,
+    set_layout_command,
+    unmark_placeholder,
+)
+
+from .i18n import msg
+from .object_methods import IMAGE_STYLE
+from .protocol import Context, MethodTable, RequestError
+from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
+from .thing_names import default_name
+from .wire import current_revision, done, fresh_id
+
+#: The kinds of placeholder ``add_placeholder`` makes, and the kind of object each is.
+PLACEHOLDER_KINDS = {"text": "text", "picture": "image"}
+
+
+def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor
+    """Add the layout methods to the method table of presentations."""
+
+    @table.method("layouts")
+    def _layouts(ctx: Context):
+        """The layouts in the order a person sees them, each as `{id, name, purpose, origin, hidden, slides}`: what it
+        is for (`""`: not said), where it comes from (`builtin`, `template` or `document`; a built-in one is not
+        changed), whether it is kept out of the choice of a slide's layout, and how many slides follow it."""
+        deck: SlideModel = model_of(ctx)
+        return [_summary(deck, layout.id) for layout in deck.layouts]
+
+    @table.method("layout", "layout:str")
+    def _layout(ctx: Context, *, layout):
+        """One layout as `{revision, layout, objects}` like `slide`, and what `layouts` says of it: its objects, the
+        one in front last, with a placeholder's `purpose` in its `anchor`. `command_error` for an unknown layout."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, layout)
+        return {
+            "revision": current_revision(ctx),
+            "layout": layout,
+            "objects": [obj.to_data() for obj in deck.all_on(layout)],
+            **{key: value for key, value in _summary(deck, layout).items() if key != "id"},
+        }
+
+    @table.method("new_layout", "copy_of:str name:str purpose:text base:revision?", write=True)
+    def _new_layout(ctx: Context, *, copy_of, name, purpose, base):
+        """New layout…: a layout of this presentation named `name`, for `purpose`, as a copy of the layout `copy_of`
+        (its placeholders and its objects). No slide follows it. One step. Returns `{layout, revision}`.
+        `command_error` for a name that is taken or an unknown layout."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, copy_of)
+        layout, command = copy_layout(deck, copy_of, name, purpose)
+        return done(ctx, command, base, layout=layout)
+
+    @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True)
+    def _describe_layout(ctx: Context, *, layout, purpose, base):
+        """Say what a layout is for ("Compare two things"); `""` says nothing. `command_error` for a built-in layout."""
+        _require(model_of(ctx), layout)
+        return done(ctx, DescribeLayout(layout, purpose), base)
+
+    @table.method(
+        "add_placeholder", "layout:str kind:str purpose:str x:int y:int w:int h:int base:revision?", write=True
+    )
+    def _add_placeholder(ctx: Context, *, layout, kind, purpose, x, y, w, h, base):
+        """Add a placeholder of `kind` (`text` or `picture`) for `purpose` to a layout, its top left corner at (`x`,
+        `y`): every slide that follows the layout gets an empty box in its place (D1544). One step. Returns
+        `{object, revision}`. `command_error` for a built-in layout or a purpose the layout has already."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, layout)
+        if kind not in PLACEHOLDER_KINDS:
+            raise RequestError("bad_request", msg("a placeholder is text or a picture"))
+        object_id = fresh_id("o", deck.objects)
+        body = _placeholder_body(ctx, object_id, PLACEHOLDER_KINDS[kind], w, h)
+        placeholder = VisualObject(body, SlideAnchor(layout, x, y, purpose))
+        return done(ctx, add_placeholder(deck, placeholder), base, object=object_id)
+
+    @table.method("mark_placeholder", "id:str purpose:str base:revision?", write=True)
+    def _mark_placeholder(ctx: Context, *, id, purpose, base):  # noqa: A002 - the wire's word
+        """Make placeholder: make a free text box or picture of a layout a placeholder for `purpose` (a text box's
+        words become its hint, a picture is dropped and its frame stays, D1542, D1543), and give every slide that
+        follows the layout an empty box in its place; or give a placeholder another purpose. One step.
+        `command_error` for an object of a slide, another kind, or a purpose the layout has already."""
+        return done(ctx, mark_placeholder(model_of(ctx), id, purpose), base)
+
+    @table.method("unmark_placeholder", "id:str base:revision?", write=True)
+    def _unmark_placeholder(ctx: Context, *, id, base):  # noqa: A002 - the wire's word
+        """Make a text placeholder a free object of its layout again: what a slide holds in its place stays there as a
+        free box, an empty box goes (D1544). One step. `command_error` for a picture placeholder (delete it instead)."""
+        return done(ctx, unmark_placeholder(model_of(ctx), id), base)
+
+    @table.method("set_slide_layout", "slide:str layout:str base:revision?", write=True)
+    def _set_slide_layout(ctx: Context, *, slide, layout, base):
+        """Let a slide follow a layout (E10.4): what is bound to a placeholder follows the placeholder with the same
+        purpose, or stays as a free box where it is. One step. `command_error` for an unknown slide or layout."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, layout)
+        return done(ctx, set_layout_command(deck, slide, layout), base)
+
+
+def _summary(deck: SlideModel, layout_id: str) -> dict:
+    """What ``layouts`` says of one layout."""
+    layout = deck.layouts[layout_id]
+    return {
+        "id": layout.id,
+        "name": layout.name,
+        "purpose": layout.purpose,
+        "origin": layout.origin,
+        "hidden": layout.hidden,
+        "slides": len(deck.slides_following(layout.id)),
+    }
+
+
+def _require(deck: SlideModel, layout: str) -> None:
+    """``command_error`` unless the presentation has this layout."""
+    if layout not in deck.layouts:
+        raise RequestError("command_error", msg("unknown layout {layout!r}", layout=layout))
+
+
+def _placeholder_body(ctx: Context, object_id: str, kind: str, w: int, h: int) -> ObjectBody:
+    """The body of a new placeholder: a text box with no words in the styles a new one has, or the place of a picture
+    (D1543)."""
+    name = default_name(ctx, kind)
+    if kind == "image":
+        return ObjectBody(object_id, "image", w, h, IMAGE_STYLE, None, name=name)
+    words = paragraph_for(object_id, PARAGRAPH_STYLE_OF_KIND["text"], "", ctx.user)
+    return ObjectBody(object_id, "text", w, h, STYLE_OF_KIND["text"], words, name=name)
+
+
+__all__ = ["PLACEHOLDER_KINDS", "add_layout_methods"]

@@ -68,7 +68,9 @@ def test_a_new_presentation_has_one_empty_slide(deck):
     assert call(deck, "slide", {"slide": "s1"}) == {
         "revision": None,
         "slide": "s1",
+        "layout": "basic",
         "objects": [],
+        "under": [],
         "notes": "",
         "seconds": None,
     }

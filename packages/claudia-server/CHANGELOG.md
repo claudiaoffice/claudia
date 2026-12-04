@@ -6,6 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The layout editor's methods of a presentation (E10.27, D1545–D1547; `claudia_server.layout_methods`): `layouts`,
+  `layout`, `new_layout` (a copy of a layout), `describe_layout`, `add_placeholder` (text or picture),
+  `mark_placeholder`, `unmark_placeholder` and `set_slide_layout`. The object methods take a layout id where they take a
+  slide id, and taking an object of a layout away frees the slides' boxes. The `slide` read says the `layout` a slide
+  follows and what lies `under` it.
 - `template_change_preview(template)`, a read method of a presentation (E10.4, D1540): what Change template would do,
   counted and not done. `describe` and the admin check name only the layouts a person can choose, the hidden ones
   (Basic in a template of its own layouts) are left out (CODE-90).

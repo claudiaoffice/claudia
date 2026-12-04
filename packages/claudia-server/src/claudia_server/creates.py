@@ -43,6 +43,7 @@ from .containers import add_container_methods
 from .creates_search import add_search_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
+from .layout_methods import add_layout_methods
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
@@ -165,6 +166,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
     _add_shared_methods(table)
     add_shape_methods(table, model_of=_deck, library=library, placement=ON_SLIDE)
     add_template_methods(table, model_of=_deck)
+    add_layout_methods(table, model_of=_deck)
 
     @table.method("slides")
     def _slides(ctx):
@@ -185,8 +187,10 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
 
     @table.method("slide", "slide:str")
     def _slide(ctx, slide):
-        """One slide as `{revision, slide, objects, notes, seconds}`: its objects, the one in front last, its speaker
-        notes in Markdown (`""` if none, D342) and its planned time in seconds (`null` if none, D343). An object is
+        """One slide as `{revision, slide, layout, objects, under, notes, seconds}`: the layout it follows, its objects,
+        the one in front last, what its layout shows beneath them (`under`: the layout's objects but its placeholders,
+        back to front, D1546), its speaker notes in Markdown (`""` if none, D342) and its planned time in seconds
+        (`null` if none, D343). An object is
         `{id, kind, w, h, style, text, shape, image, imported, rotation, snap, anchor}` — the same shape in all
         three apps except for `anchor`, which here is `{kind: "slide", holder: <slide>, x, y}` (E10.16).
         `imported`'s `source_path` is the picture's full path if it was saved on import (`null` if not), the same
@@ -200,7 +204,9 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         return {
             "revision": current_revision(ctx),
             "slide": slide,
+            "layout": deck.layout_of(slide),
             "objects": objects,
+            "under": [obj.to_data() for obj in deck.layout_objects_of(slide)],
             "notes": deck.notes_of(slide),
             "seconds": deck.time_of(slide),
         }

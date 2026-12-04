@@ -113,14 +113,14 @@ def delete_layout(model: SlideModel, layout: str, move_to: str) -> Command:
     return Batch(tuple(steps))
 
 
-def copy_layout(model: SlideModel, layout: str, name: str, purpose: str) -> Command:
-    """The command that makes a new layout of this document named ``name``, for ``purpose``, as a copy of ``layout``:
-    its placeholders and its objects, lying as they do there (New layout…, E10.27). No slide follows it yet.
-    ``Refusal`` if the name is taken."""
+def copy_layout(model: SlideModel, layout: str, name: str, purpose: str) -> tuple[str, Command]:
+    """The id of a new layout of this document named ``name``, for ``purpose``, and the command that makes it as a copy
+    of ``layout``: its placeholders and its objects, lying as they do there (New layout…, E10.27). No slide follows it
+    yet. ``Refusal`` if the name is taken."""
     model.layouts.check_name(name)
     layout_id = free_id(model, "l", set(), start=1)
     _, adding = _copied(model, layout, layout_id)
-    return Batch((DefineLayout(layout_id, name, purpose=purpose), *adding))
+    return layout_id, Batch((DefineLayout(layout_id, name, purpose=purpose), *adding), "New layout")
 
 
 def add_placeholder(model: SlideModel, placeholder: SlideObject) -> Command:
@@ -134,11 +134,14 @@ def add_placeholder(model: SlideModel, placeholder: SlideObject) -> Command:
 
 
 def mark_placeholder(model: SlideModel, object_id: str, purpose: str) -> Command:
-    """The command that makes a free object of a layout a placeholder for ``purpose`` (Make placeholder, E10.27):
+    """The command that makes a free object of a layout a placeholder for ``purpose`` (Make placeholder, E10.27), or
+    gives a placeholder another purpose:
     its frame and look stay; a text box's words become the hint (D1542), a picture is dropped and its frame stays as
     the place for one (D1543). Every slide that follows the layout gets an empty box in its place (D1544). ``Refusal``
     for an object of a slide, or of a kind that is no placeholder, or a purpose the layout has already."""
     obj = model.get_object(object_id)
+    if purpose_of(obj):  # a placeholder already: it gets another purpose, and its boxes stay bound
+        return SetPlaceholder(object_id, purpose)
     if obj.holder not in model.layouts:
         raise Refusal("only an object of a layout is made a placeholder")
     if obj.body.kind not in PLACEHOLDER_KINDS:
