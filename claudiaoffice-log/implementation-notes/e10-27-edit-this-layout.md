@@ -37,6 +37,22 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
 * **`under`** (D1546) and `layout` in the `slide` read; `under` is `layout_objects_of`, back to front.
 * **Presence** (D1547) needed nothing: a region is an object set whose `holder` may be a layout id.
 
+## Slice 3: the page draws what lies under a slide
+
+* **The session** (`web/app/lib/slide-session.ts`) keeps the layout each slide follows (`layoutOf`) and the objects of the
+  layouts in `objects` and `order` under the layout's id, as it keeps a slide's. They come from the `slide` read's
+  `layout` and `under` (back to front, turned front first for `order`), and stay current through the ordinary `objects`
+  events of the layout. A `slide_layout` event moves a slide to another layout; one not known yet is asked for with
+  the `slide` read of that slide. `underOf(slide)` leaves the placeholders out; `paintedObjects(slide)` is what lies
+  under, then the slide's own objects. The objects of a layout are no things of the presentation (`things`).
+* **The slide show** (`frozen.ts`) and **print** (`print/source.ts`) draw `paintedObjects`, so both draw the layout
+  under the slide with no drawing path of their own.
+* **The canvas** (`SlideCanvas.vue`) draws `underOf` with `SlideView` beneath the slide's objects, at the canvas's
+  scale and without the white page (`scale`, `bare`), so the grid shows through; it is not pressed, selected or listed
+  (`pointer-events: none`, `aria-hidden`). A workbook's slides have no layout (`underOf` is optional on `SlideHost`).
+* Looked at by hand on a local server: a footer on a layout is drawn under both slides on the canvas, in the show and in
+  the print preview, and a click on it selects nothing.
+
 ## Found on the way
 
 * **Nothing gives a slide its boxes when it starts to follow a layout.** `SetSlideLayout`, `set_layout_command` and a new
@@ -49,5 +65,5 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
 
 ## Not yet run
 
-Slice 1 is model-only: no server method, no page. The web, the desktop clients, E2E and the translations of the new
-refusals follow with the later slices.
+The editor (band, strip, panel, Make placeholder), New layout… and the built-in layout dialog, E2E, the desktop clients
+and the translations of the new refusals follow with the later slices.
