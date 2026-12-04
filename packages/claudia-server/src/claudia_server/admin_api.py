@@ -617,6 +617,11 @@ def _security_routes(router: APIRouter, context: AdminContext, require_admin: Ca
         return settings_view(context)
 
 
+async def _asking_for(suite: Suite, families: set[str]) -> int:
+    """How many documents open now, in every app, ask for one of ``families`` (D1805)."""
+    return sum([await module.open_documents_asking_for(families) for module in suite])
+
+
 def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
     of fonts from font sources (one getter for every app, ``Suite.font_getter``)."""
@@ -628,7 +633,7 @@ def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     return FontsPageServer(
         settings=lambda: context.settings,
         save_settings=lambda: save_settings(context.state_dir, context.settings),
-        open_documents_asking_for=lambda families: sum(module.open_documents_asking_for(families) for module in suite),
+        open_documents_asking_for=lambda families: _asking_for(suite, families),
         removing=removing,
     )
 

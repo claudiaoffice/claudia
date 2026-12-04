@@ -161,7 +161,7 @@ class AppHost(Protocol):
         """Where a document adds fonts to this server (D1057) and gets them from font sources (D1802)."""
         ...
 
-    def open_documents_asking_for(self, families: Collection[str]) -> int:
+    async def open_documents_asking_for(self, families: Collection[str]) -> int:
         """How many open documents have a style that asks for one of ``families`` (D1805)."""
         ...
 

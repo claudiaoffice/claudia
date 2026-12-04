@@ -662,7 +662,8 @@ def create_app(
     app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
     app.state.suite = suite
     app.state.gateway = gateway
-    app.state.hub = suite.hub_in_this_process  # for callers in this process that know one app (tests, tools)
+    # for callers in this process that know one app (tests, tools); a server of document processes has none
+    app.state.hub = suite.hub_in_this_process if suite.in_this_process else None
 
     @app.get("/api/health")
     async def health(request: Request):

@@ -327,7 +327,7 @@ class FontsPageServer:
 
     settings: Callable[[], ServerSettings]
     save_settings: Callable[[], None]
-    open_documents_asking_for: Callable[[set[str]], int]
+    open_documents_asking_for: Callable[[set[str]], Awaitable[int]]
     removing: Callable[[set[str]], contextlib.AbstractAsyncContextManager[None]] = _nothing_to_hold
 
 
@@ -486,7 +486,7 @@ def _collection_routes(
         """What removing ``collection`` deletes and whom it touches: ``{files, bytes, open_documents}``."""
         files = await asyncio.to_thread(font_files_of, collection)
         size = await asyncio.to_thread(lambda: sum(path.stat().st_size for path in files))
-        documents = server.open_documents_asking_for(families_in(collection))
+        documents = await server.open_documents_asking_for(families_in(collection))
         return {"files": len(files), "bytes": size, "open_documents": documents}
 
     @router.get("/fonts/collections/{card}/removal")

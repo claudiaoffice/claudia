@@ -49,6 +49,9 @@ class Module:
     hub: Hub
     directory: UserDirectory
 
+    #: Whether the app's documents are hosted in this process (``document_host.ProcessHost`` says not).
+    in_this_process = True
+
     @property
     def app(self) -> str:
         """The app's name, ``DocumentModel.app`` of its documents, such as ``"computes"``."""
@@ -99,9 +102,17 @@ class Module:
         self.hub.server_fonts = server_fonts
         self.hub.font_getter = getter
 
-    def open_documents_asking_for(self, families: Collection[str]) -> int:
+    async def open_documents_asking_for(self, families: Collection[str]) -> int:
         """How many open documents have a style that asks for one of ``families`` (D1805)."""
         return self.hub.open_documents_asking_for(families)
+
+    async def start(self) -> None:
+        """Start the app's housekeeping."""
+        await self.hub.start()
+
+    async def stop(self) -> None:
+        """Let go of the app's documents (a sealed store packs them) and of its worker pool."""
+        await self.hub.stop()
 
 
 class Suite:
@@ -154,7 +165,7 @@ class Suite:
     def locate(self, doc_id: str) -> Module | None:
         """The first module, in order, that holds a document with this id (open or stored); ``None`` if none does."""
         for module in self._modules.values():
-            if module.hub.exists(doc_id):
+            if module.exists(doc_id):
                 return module
         return None
 
@@ -162,7 +173,7 @@ class Suite:
         """The module and the stored document with exactly this uid, looking in every module in order (D533);
         ``None`` if this server has none."""
         for module in self._modules.values():
-            info = await module.hub.find(uid)
+            info = await module.find(uid)
             if info is not None:
                 return module, info
         return None
@@ -178,10 +189,21 @@ class Suite:
         return module
 
     @property
+    def in_this_process(self) -> bool:
+        """Whether the documents of this server are hosted in its own process (``False``: each in a process of its
+        own, ``--document-processes``, E3.15 S3)."""
+        return self.first.in_this_process
+
+    @property
     def hub_in_this_process(self) -> Hub:
         """The first app's hub, for callers that run in the server's own process and know one app (tests, tools).
-        The gateway and the settings pages never use it: they ask a module (``app_host.AppHost``). When documents
-        run in processes of their own (E3.15 S3) there is no such hub in the main process."""
+        The gateway and the settings pages never use it: they ask a module (``app_host.AppHost``). A server whose
+        documents run in processes of their own has no such hub: ``RuntimeError`` (Q8 of #707)."""
+        if not self.in_this_process:
+            raise RuntimeError(
+                "this server runs each document in a process of its own (--document-processes): no document is "
+                "hosted in the main process, so there is no hub of it to reach; ask the suite's modules instead"
+            )
         return self.first.hub
 
     # -- what they share --------------------------------------------------------------------------------------------
@@ -208,15 +230,15 @@ class Suite:
 
     def listing(self) -> list[dict]:
         """The documents of every app (``Hub.listing``), the most recently changed first."""
-        found = [entry for module in self._modules.values() for entry in module.hub.listing()]
+        found = [entry for module in self._modules.values() for entry in module.listing()]
         return sorted(found, key=lambda entry: (entry["modified"], entry["app"], entry["id"]), reverse=True)
 
     async def start(self) -> None:
         """Start every module's housekeeping."""
         for module in self._modules.values():
-            await module.hub.start()
+            await module.start()
 
     async def stop(self) -> None:
         """Stop every module: each lets go of its documents (a sealed store packs them) and of its worker pool."""
         for module in self._modules.values():
-            await module.hub.stop()
+            await module.stop()

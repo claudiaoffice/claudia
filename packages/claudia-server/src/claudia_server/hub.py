@@ -1148,6 +1148,10 @@ class Hub:
             self._counted = True
         return len(self._known)
 
+    def note_made(self, doc_id: str) -> None:
+        """A document was made elsewhere (in its own process, E3.15 S3): count it, as one made here is counted."""
+        self._known.add(doc_id)
+
     async def ensure_room(self) -> None:
         """``HubError('unavailable')`` if the server already holds as many documents as it may (see :class:`Room`)."""
         await self.room.ensure()

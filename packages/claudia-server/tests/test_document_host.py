@@ -1,0 +1,157 @@
+"""A server whose open documents each run in a process of their own (E3.15 S3, #707, D1880, D1888): the command line's
+switch, and the server as a client sees it over real WebSockets, which must be what it was in one process."""
+
+import os
+import signal
+import time
+
+import pytest
+from starlette.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+from test_server_formats import made
+
+from claudia_server.cli import UsageError, make_plan
+from claudia_server.document_host import ProcessHost
+
+PASSWORD = "Correct-Horse-9"
+DEADLINE = 20
+
+
+def server(tmp_path, *args):
+    """A server of document processes, as ``python -m claudia_server`` starts one (its socket and lifespan by
+    ``TestClient``)."""
+    state = tmp_path / "state"
+    plan = make_plan(["--no-tls", "--state-dir", str(state), "--document-processes", *args])
+    return TestClient(plan.app)
+
+
+def hello(user="ann", password=PASSWORD, create=False, **extra):
+    return {"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": create, **extra}}
+
+
+def request(ws, method, params=None, request_id=2):
+    ws.send_json({"id": request_id, "method": method, "params": params or {}})
+    while True:
+        frame = ws.receive_json()
+        if frame.get("id") == request_id:
+            return frame
+
+
+def process_of(client, app, doc_id):
+    return client.app.state.suite.module(app).processes.running(app, doc_id)
+
+
+@pytest.fixture(params=["--plain-dir", "--dir"])
+def store(request, tmp_path):
+    return [request.param, str(tmp_path / "documents")]
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_a_document_is_made_used_and_entered_again_as_in_one_process(tmp_path, store):
+    """The key risk of document processes: a client sees a server that behaves differently (making, requests, a wrong
+    password, logging in again)."""
+    with server(tmp_path, *store) as client:
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello(create=True))
+            welcome = ws.receive_json()
+            assert welcome["ok"] and welcome["result"]["created"] is True
+            assert welcome["result"]["user"] == "ann" and welcome["result"]["role"] == "owner"
+            assert request(ws, "ping")["ok"]
+            running = process_of(client, "composes", "plan")
+            assert running.process.pid != os.getpid()
+            listed = client.get("/api/docs").json()["documents"]
+            assert [(d["id"], d["app"], d["online"]) for d in listed] == [("plan", "composes", 1)]
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello(password="Wrong-Horse-9"))
+            refused = ws.receive_json()
+            assert refused["error"]["code"] == "unauthorized"
+            with pytest.raises(WebSocketDisconnect) as closed:
+                ws.receive_json()
+            assert closed.value.code == 4401
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello())
+            again = ws.receive_json()
+            assert again["ok"] and again["result"]["created"] is False
+
+
+def test_two_documents_run_in_two_processes_and_a_window_on_each_sees_only_its_own(tmp_path):
+    with (
+        server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client,
+        client.websocket_connect("/api/composes/docs/one/ws") as first,
+        client.websocket_connect("/api/computes/docs/two/ws") as second,
+    ):
+        first.send_json(hello(create=True))
+        second.send_json(hello(create=True))
+        assert first.receive_json()["ok"] and second.receive_json()["ok"]
+        one, two = process_of(client, "composes", "one"), process_of(client, "computes", "two")
+        assert one.process.pid != two.process.pid
+        assert request(first, "ping")["ok"] and request(second, "ping")["ok"]
+
+
+def test_a_document_whose_process_dies_takes_no_other_with_it(tmp_path):
+    """The point of it all (D1880): the next login starts a new process for the one that died."""
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client:
+        with (
+            client.websocket_connect("/api/composes/docs/one/ws") as first,
+            client.websocket_connect("/api/composes/docs/two/ws") as second,
+        ):
+            first.send_json(hello(create=True))
+            second.send_json(hello(create=True))
+            assert first.receive_json()["ok"] and second.receive_json()["ok"]
+            assert request(first, "chat", {"text": "kept"})["ok"]
+            dying = process_of(client, "composes", "one")
+            os.kill(dying.process.pid, signal.SIGKILL)
+            with pytest.raises(WebSocketDisconnect) as closed:
+                while True:
+                    first.receive_json()
+            assert closed.value.code == 1011
+            assert request(second, "ping", request_id=5)["ok"]
+        deadline = time.monotonic() + DEADLINE
+        while process_of(client, "composes", "one") is not None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        with client.websocket_connect("/api/composes/docs/one/ws") as again:
+            again.send_json(hello())
+            assert again.receive_json()["ok"]
+            assert "kept" in str(request(again, "chat_log"))  # acknowledged, so in its journal (D2012)
+
+
+def test_a_file_brought_by_a_person_becomes_a_document_in_its_process(tmp_path):
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client:
+        token = client.post(
+            "/api/uploads", content=made("xlsx"), headers={"x-claudia-name": "Budget 2026.xlsx"}
+        ).json()["upload"]
+        with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            welcome = ws.receive_json()
+            assert welcome["ok"], welcome
+            assert welcome["result"]["imported"]["format"] == "xlsx"
+        assert client.app.state.gateway.uploads.peek(token) is None  # let go of once the document was made
+
+
+def test_a_document_made_in_its_process_counts_against_the_servers_most_documents(tmp_path):
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents"), "--max-documents", "1") as client:
+        with client.websocket_connect("/api/composes/docs/one/ws") as ws:
+            ws.send_json(hello(create=True))
+            assert ws.receive_json()["ok"]
+        with client.websocket_connect("/api/computes/docs/two/ws") as ws:
+            ws.send_json(hello(create=True))
+            refused = ws.receive_json()
+            assert refused["error"]["code"] == "unavailable"
+
+
+def test_the_main_process_has_no_hub_of_a_document(tmp_path):
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client:
+        suite = client.app.state.suite
+        assert all(isinstance(module, ProcessHost) for module in suite)
+        assert client.app.state.hub is None
+        with pytest.raises(RuntimeError, match="process of its own"):
+            suite.hub_in_this_process
+
+
+def test_document_processes_need_a_folder_and_say_how_they_start(tmp_path):
+    with pytest.raises(UsageError, match="--dir or --plain-dir"):
+        make_plan(["--no-tls", "--state-dir", str(tmp_path), "--document-processes"])
+    plan = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--document-processes", "--plain-dir", str(tmp_path)])
+    assert any(line.startswith("document processes: one per open document") for line in plan.banner)
+    one = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--plain-dir", str(tmp_path / "other")])
+    assert not any(line.startswith("document processes") for line in one.banner)

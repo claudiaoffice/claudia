@@ -79,6 +79,9 @@ from .apps import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
 from .containers import RenderDesk
+from .document_host import DocumentProcesses, ProcessHost
+from .document_plan import PLAIN, SEALED, DocumentPlan, RenderPlan, model_spec
+from .document_process import describe as describe_start
 from .filestore import FileDirectory, FileProvider
 from .folder_lock import FolderLock, FolderLocked
 from .fonts import FontService
@@ -124,6 +127,25 @@ class Plan:
             close()
 
 
+def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
+    """``--document-processes`` and ``--in-process-documents`` (D1888)."""
+    documents = parser.add_mutually_exclusive_group()
+    documents.add_argument(
+        "--document-processes",
+        dest="document_processes",
+        action="store_true",
+        default=False,
+        help="run every open document in a process of its own, so that one that crashes takes no other with it "
+        "(D1880; needs --dir or --plain-dir)",
+    )
+    documents.add_argument(
+        "--in-process-documents",
+        dest="document_processes",
+        action="store_false",
+        help="run every document in the server's own process (the default for now, D1888)",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The options of the command line."""
     parser = argparse.ArgumentParser(prog="python3 -m claudia_server", description="Run a Claudia server.")
@@ -151,6 +173,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="keep documents and users in DIR as plain files, NOT encrypted (the store of the early demos)",
     )
+    _add_document_process_options(parser)
     parser.add_argument(
         "--exit-when-idle",
         type=float,
@@ -724,6 +747,9 @@ def _check_places(args: argparse.Namespace) -> None:
         raise UsageError(f"{args.web} does not contain a built web app (index.html); run `npm run build` in web/")
     if args.dir and args.plain_dir:
         raise UsageError("--dir (sealed documents) and --plain-dir (plain files) cannot be used together")
+    if args.document_processes and not (args.dir or args.plain_dir):
+        # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
+        raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")
 
 
 def _suite(
@@ -735,15 +761,86 @@ def _suite(
     ai_factory_by_app: dict[str, Callable[[], Ai] | None],
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
+    processes: _ProcessOptions | None = None,
 ) -> Suite:
-    """The server's apps (D430): for each document model its store, its methods, its ai and its hub."""
-    modules = []
+    """The server's apps (D430): for each document model its store, its methods, its ai and its hub; with
+    ``processes``, a host that runs each open document in a process of its own instead (E3.15 S3)."""
+    modules: list[Module] = []
     for model in models:
         provider, directory = _storage(args, model, one_app, kdf)
         methods = methods_for(model, shapes=library)
-        hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
-        modules.append(Module(hub, directory))
+        if processes is None:
+            hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
+            modules.append(Module(hub, directory))
+            continue
+        store = Hub(provider, methods=methods, **hub_options)  # what is stored; it opens no document
+        host = ProcessHost(
+            store,
+            directory,
+            processes=processes.processes,
+            plan=_document_plan(args, model, one_app, library, hub_options, processes.render),
+            kdf=kdf.current if kdf is not None else lambda: None,
+            desk=processes.desk,
+            tools=processes.tools,
+        )
+        host.use_ai(ai_factory_by_app[model.app])
+        modules.append(host)
     return Suite(modules, max_documents=hub_options["max_documents"])
+
+
+@dataclass(frozen=True)
+class _ProcessOptions:
+    """What the hosts of a server with document processes share: the processes, how containers are made, the AI's
+    providers and the tools registered now."""
+
+    processes: DocumentProcesses
+    render: RenderPlan
+    desk: ProviderDesk
+    tools: Callable[[], dict[str, object]]
+
+
+def _process_options(
+    args: argparse.Namespace,
+    models: list[type[DocumentModel]],
+    settings: ServerSettings,
+    state_dir: Path,
+    desk: ProviderDesk,
+) -> _ProcessOptions | None:
+    """With ``--document-processes``, what :func:`_suite` needs for them; made before anything starts a process
+    (the forkserver's preload counts only then, ``document_process``)."""
+    if not args.document_processes:
+        return None
+    plugins = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
+    return _ProcessOptions(
+        DocumentProcesses([model_spec(model) for model in models]),
+        RenderPlan(state_dir, plugins),
+        desk,
+        lambda: _tool_table(settings),
+    )
+
+
+def _document_plan(
+    args: argparse.Namespace,
+    model: type[DocumentModel],
+    one_app: bool,
+    library: ShapeLibrary | None,
+    hub_options: dict[str, Any],
+    render: RenderPlan,
+) -> DocumentPlan:
+    """What a document process of ``model``'s app starts from (``document_plan``): its store as :func:`_storage`
+    makes it, the hub's options as the main process has them."""
+    root = Path(args.dir or args.plain_dir)
+    return DocumentPlan(
+        model.app,
+        model_spec(model),
+        SEALED if args.dir else PLAIN,
+        root if one_app else root / model.app,
+        limits=hub_options["limits"],
+        allow_create=hub_options["allow_create"],
+        max_connections=hub_options["max_connections"],
+        shapes=library,
+        render=render,
+    )
 
 
 def _kdf_policy(args: argparse.Namespace, settings: ServerSettings) -> KdfPolicy | None:
@@ -803,8 +900,16 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "font_catalogue": lambda: fonts.catalogue,
     }
     kdf = _kdf_policy(args, settings)
+    processes = _process_options(args, models, settings, state_dir, ai_runtime.desk)
     suite = _suite(
-        args, models, one_app, library=library, ai_factory_by_app=ai_factory_by_app, hub_options=hub_options, kdf=kdf
+        args,
+        models,
+        one_app,
+        library=library,
+        ai_factory_by_app=ai_factory_by_app,
+        hub_options=hub_options,
+        kdf=kdf,
+        processes=processes,
     )
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)
@@ -853,6 +958,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
     )
     banner.append(_storage_banner_line(args, one_app))
+    banner += [] if processes is None else [describe_start(processes.processes.method)]
     banner += _kdf_banner_lines(kdf)
     banner.append(fonts.summary())
     banner += [f"  not used, {problem.path}: {problem.reason}" for problem in fonts.catalogue.problems]

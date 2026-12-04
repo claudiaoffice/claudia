@@ -1,0 +1,541 @@
+"""The main process's side of document processes (E3.15 S3, D1880, D1887): an app whose every open document runs in a
+process of its own.
+
+:class:`ProcessHost` is the ``app_host.AppHost`` of such an app, as ``suite.Module`` is the one of an app whose
+documents are hosted in this process: the gateway and the settings pages ask it the same questions. It answers what
+the store knows from the store, in this process (whether a document exists, the list, a lookup by uid, a file placed
+as it is: Q5 of #707), and hands everything about an open document to the document's process: entering it (the login
+and the document's key stay there, D1881), its windows' frames, a word to its windows.
+
+:class:`DocumentProcesses` are the document processes of one server, every app's: it starts the process of a document
+when the first person enters it, knows which are running, and lets one end before the next of the same document
+starts (a sealed document is packed into its file first).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import itertools
+import json
+import logging
+import time
+from collections.abc import Callable, Collection, Iterable
+from dataclasses import dataclass, field, replace
+from multiprocessing.connection import Connection
+from multiprocessing.process import BaseProcess
+from typing import TYPE_CHECKING, Any
+
+from . import document_calls
+from .app_host import Entered, Guards, Hello, Session
+from .auth import Account, AuthRefused, Credentials
+from .document_link import CallFailed, CallRefused, Frame, Link, LinkClosed, decode_text
+from .document_plan import DocumentPlan, Shared
+from .document_process import FORKSERVER, context_for, modules_of, start, start_method
+from .hub import SERVER_FONTS_CHANGED, HubError
+from .i18n import DEFAULT_LOCALE, localized, msg
+from .suite import Module
+
+if TYPE_CHECKING:
+    from claudia_document_file import KdfParams
+
+    from .admin_fonts import ServerFonts
+    from .ai import Ai
+    from .ai_desk import ProviderDesk
+    from .font_getting import FontGetter
+
+log = logging.getLogger("claudia_server")
+
+#: How long a document process may take to let go of its document before it is stopped by force.
+ENDING_TIMEOUT = 60.0
+#: The close code a window gets when the process of its document is gone (D1886 replaces it with 4512 in S4).
+GONE_CLOSE = 1011
+
+
+class RemoteSession:
+    """A window on a document in another process (``app_host.Session``): its frames go over the link, what the
+    document sends it comes back over the link."""
+
+    def __init__(
+        self,
+        running: RunningDocument,
+        sid: int,
+        ticket: int,
+        user: str,
+        locale: str,
+        send: Callable[[str], None],
+        hang_up: Callable[[int], None],
+    ):
+        self._running = running
+        self.sid = sid
+        self._ticket = ticket
+        self.user = user
+        self._locale = locale
+        self._send = send
+        self._hang_up = hang_up
+        self.broken = False
+        self._greeted = False
+
+    def greet(self, request_id: object, extra: dict) -> None:
+        """See ``app_host.Session.greet``: the document's process opens the window and greets it in one step, with
+        what it knows of entering (``extra`` is the same there)."""
+        self._greeted = True
+        self._running.tell("connect", ticket=self._ticket, sid=self.sid, request=request_id)
+
+    async def handle(self, frame: str | bytes) -> None:
+        """Pass the frame on, unread; the document's process answers it."""
+        self._running.touch()
+        try:
+            self._running.link.send_frame(self.sid, frame)
+        except LinkClosed:
+            self.broken = True
+
+    def close(self) -> None:
+        """The window is gone: its process is told, and sends it nothing more."""
+        self._running.drop(self.sid)
+        if self._greeted:
+            self._running.tell("close", sid=self.sid)
+        else:  # the window was never opened: the process forgets the person it let in for it
+            self._running.tell("forget", ticket=self._ticket)
+
+    # -- from the document's process ----------------------------------------------------------------------------------
+    def take(self, data: str | bytes) -> None:
+        """A frame for the window."""
+        if self.broken:
+            return
+        try:
+            self._send(data if isinstance(data, str) else data.decode())
+        except Exception:
+            self.broken = True  # too slow: the socket is being closed (``app._Live.send``)
+
+    def hang_up(self, code: int) -> None:
+        """The document's process ends the window with ``code``."""
+        self._hang_up(code)
+
+    def refuse(self, request_id: object, code: str, message: str, close: int) -> None:
+        """The window could not be opened (``hub.HubError`` of ``connect``): its hello is answered with the refusal in
+        the person's language, as the gateway would have, and the socket closed with ``close``."""
+        error = {"code": code, "message": localized(message, self._locale)}
+        self.take(json.dumps({"id": request_id, "ok": False, "error": error}))
+        self._hang_up(close)
+
+
+class RunningDocument:
+    """The main process's handle on one document process: its link, its windows, and whether it is ending."""
+
+    def __init__(
+        self,
+        processes: DocumentProcesses,
+        app: str,
+        doc_id: str,
+        process: BaseProcess,
+        connection: Connection,
+    ):
+        self._processes = processes
+        self.app = app
+        self.doc_id = doc_id
+        self.process = process
+        self.sessions: dict[int, RemoteSession] = {}
+        self.entering = 0
+        self.last_used = processes.clock()
+        self.ending = False
+        self.ended: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        self._admitted: dict[int, Callable[[], object]] = {}
+        self._hashing = 0  # the hashing slots of the server this process holds now
+        self.link = Link(
+            connection,
+            trusted_peer=False,
+            on_frame=self._frame,
+            on_message=self._message,
+            answer=self._answer,
+            on_closed=self._gone,
+        )
+
+    def start(self, plan: DocumentPlan) -> None:
+        """Start reading the link and tell the process its document."""
+        self.link.start()
+        self.link.send("start", plan=plan, doc=self.doc_id)
+
+    def touch(self) -> None:
+        """The document was used now (the open-document limit unloads the one unused longest first)."""
+        self.last_used = self._processes.clock()
+
+    def tell(self, op: str, **data: object) -> None:
+        """Send the process a message; nothing if it is gone."""
+        with contextlib.suppress(LinkClosed):
+            self.link.send(op, **data)
+
+    @property
+    def people(self) -> set[str]:
+        """The people with a window on the document now (``Hub.listing``'s ``online``)."""
+        return {session.user.casefold() for session in self.sessions.values()}
+
+    # -- entering -----------------------------------------------------------------------------------------------------
+    async def enter(self, hello: Hello, on_admitted: Callable[[], object]) -> dict | None:
+        """Ask the process to let the person of ``hello`` in (``document_side.DocumentSide``)."""
+        number = next(self._processes.numbers)
+        self._admitted[number] = on_admitted
+        self.entering += 1
+        try:
+            return await self.link.call("enter", hello=hello, enter=number)
+        finally:
+            self.entering -= 1
+            self._admitted.pop(number, None)
+            self.touch()
+
+    def connect(self, ticket: int, user: str, locale: str) -> Callable[..., Session]:
+        """What ``Entered.connect`` does for a person the process let in with ``ticket``."""
+
+        def connect(send: Callable[[str], None], hang_up: Callable[[int], None]) -> Session:
+            if self.link.closed:
+                raise HubError("unavailable", msg("the document is not open any more: connect again"))
+            sid = next(self._processes.numbers)
+            session = RemoteSession(self, sid, ticket, user, locale, send, hang_up)
+            self.sessions[sid] = session
+            return session
+
+        return connect
+
+    def drop(self, sid: int) -> None:
+        """Forget the window ``sid``."""
+        self.sessions.pop(sid, None)
+        self.touch()
+
+    # -- from the process ---------------------------------------------------------------------------------------------
+    def _frame(self, frame: Frame) -> None:
+        session = self.sessions.get(frame.sid)
+        if session is not None:
+            session.take(frame.data)
+
+    def _message(self, message: dict) -> None:
+        op = message.get("op")
+        if op == "admitted":
+            self._admitted.get(message.get("enter"), lambda: None)()  # type: ignore[arg-type]
+        elif op == "hang_up":
+            session = self.sessions.get(message.get("sid"))  # type: ignore[arg-type]
+            if session is not None:
+                session.hang_up(int(message.get("code", GONE_CLOSE)))
+        elif op == "refused":
+            session = self.sessions.pop(message.get("sid"), None)  # type: ignore[arg-type]
+            if session is not None:
+                text = decode_text(message.get("message") or {})
+                session.refuse(message.get("request"), str(message.get("code")), text, int(message["close"]))
+        elif op == "hashed":
+            self._release_hashing()
+        elif op == "ending":
+            self.ending = True
+        elif op == "ai_health":
+            document_calls.note_ai_health(self._processes.hosts[self.app], message)
+        else:
+            log.warning("a document process sent %r, which the main process does not know", op)
+
+    async def _answer(self, name: str, args: dict) -> object:
+        if name == "hash":
+            await self._processes.hashing.acquire()
+            if self.link.closed:
+                self._processes.hashing.release()
+                return False
+            self._hashing += 1
+            return True
+        return await self._processes.answer(self, name, args)
+
+    def _release_hashing(self) -> None:
+        if self._hashing > 0:
+            self._hashing -= 1
+            self._processes.hashing.release()
+
+    def _gone(self) -> None:
+        """The link closed: the process ended, or died. Its windows are closed; what it held is let go of."""
+        self.ending = True
+        while self._hashing:
+            self._release_hashing()
+        for session in list(self.sessions.values()):
+            session.hang_up(GONE_CLOSE)
+        self.sessions.clear()
+        self._processes.forget(self)
+        asyncio.get_running_loop().create_task(self._reap())
+
+    async def _reap(self) -> None:
+        await asyncio.to_thread(self.process.join, ENDING_TIMEOUT)
+        if self.process.is_alive():
+            log.warning("the process of %s/%s did not end; it is stopped", self.app, self.doc_id)
+            self.process.kill()
+            await asyncio.to_thread(self.process.join)
+        if self.process.exitcode not in (0, None):
+            log.warning("the process of %s/%s ended with %s", self.app, self.doc_id, self.process.exitcode)
+        if not self.ended.done():
+            self.ended.set_result(None)
+
+
+class DocumentProcesses:
+    """The document processes of one server (see the module docstring). ``method`` is how they start
+    (``document_process.start_method``), ``models`` the document models of the server's apps (``module:Class``)."""
+
+    def __init__(
+        self,
+        models: Iterable[str],
+        *,
+        method: str | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ):
+        models = tuple(models)
+        self.method = method or start_method()
+        self._context = context_for(self.method, models)  # before anything starts a process (document_process)
+        self._preload = () if self.method == FORKSERVER else modules_of(models)
+        self.clock = clock
+        self.numbers = itertools.count(1)
+        self.hashing = asyncio.Semaphore(2)  # the gateway's, once a person entered (``Guards.hashing``, SEC-03)
+        self._running: dict[tuple[str, str], RunningDocument] = {}
+        self._locks: dict[tuple[str, str], asyncio.Lock] = {}
+        self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
+        self._stopping = False
+
+    async def answer(self, running: RunningDocument, name: str, args: dict) -> object:
+        """The answer to a call of the process ``running``: the AI's model and the server's fonts
+        (``document_calls``), each as the host of its app has them."""
+        host = self.hosts[running.app]
+        if name == "ai_answer":
+            return await document_calls.answer_ai(host, args)
+        if name == "font_admin":
+            return document_calls.answer_font_admin(host, args)
+        if name == "font_add":
+            return document_calls.answer_font_add(host, args)
+        if name == "font_get":
+            return await document_calls.answer_font_get(host, running, args)
+        raise CallRefused("internal", "unknown", f"no call {name!r}")
+
+    # -- which are running --------------------------------------------------------------------------------------------
+    def running(self, app: str, doc_id: str) -> RunningDocument | None:
+        """The process of the document, if it runs and is not ending."""
+        found = self._running.get((app, doc_id))
+        return found if found is not None and not found.ending else None
+
+    def of(self, app: str) -> list[RunningDocument]:
+        """The processes of ``app``'s documents that run and are not ending."""
+        return [r for (a, _), r in self._running.items() if a == app and not r.ending]
+
+    @property
+    def count(self) -> int:
+        """How many document processes run now (ending ones too: they hold their memory until they are gone)."""
+        return len(self._running)
+
+    def forget(self, running: RunningDocument) -> None:
+        """``running`` is gone."""
+        key = (running.app, running.doc_id)
+        if self._running.get(key) is running:
+            del self._running[key]
+
+    # -- starting and ending ------------------------------------------------------------------------------------------
+    async def process_for(self, app: str, doc_id: str, plan: Callable[[], DocumentPlan]) -> RunningDocument:
+        """The process of the document, started with ``plan()`` if none runs. One that is ending is waited for
+        first: the next process opens the document only once the last one has let go of it."""
+        if self._stopping:
+            raise HubError("unavailable", msg("the server is stopping"))
+        key = (app, doc_id)
+        lock = self._locks.setdefault(key, asyncio.Lock())
+        async with lock:
+            current = self._running.get(key)
+            if current is not None and not current.ending:
+                return current
+            if current is not None:
+                await current.ended
+            running = await self._start(app, doc_id, plan())
+            self._running[key] = running
+            return running
+
+    async def _start(self, app: str, doc_id: str, plan: DocumentPlan) -> RunningDocument:
+        process, connection = await asyncio.to_thread(start, self._context, self._preload, f"claudia-{app}-{doc_id}")
+        running = RunningDocument(self, app, doc_id, process, connection)
+        running.start(plan)
+        return running
+
+    async def stop(self) -> None:
+        """End every document process: each lets go of its document (a sealed one is packed into its file)."""
+        self._stopping = True
+        everyone = list(self._running.values())
+        for running in everyone:
+            running.link.close()  # the process sees the main process gone, and ends
+        for running in everyone:
+            await running.ended
+
+
+@dataclass
+class _HostState:
+    """What a :class:`ProcessHost` is told while the server runs: whether its app has an ai, and how documents add
+    fonts to the server and get them from font sources."""
+
+    ai_on: bool = False
+    server_fonts: ServerFonts | None = None
+    getter: FontGetter | None = None
+
+
+@dataclass(frozen=True)
+class ProcessHost(Module):
+    """An app whose open documents each run in a process of their own (see the module docstring). ``hub`` is the
+    app's store, as the main process needs it: what is stored, never what is open (it opens no document).
+    ``plan`` is what a document process of the app starts from, ``kdf`` the cost of hashing for a document made
+    now, ``desk`` the server's AI providers and ``tools`` the tools registered for containers now."""
+
+    processes: DocumentProcesses = field(kw_only=True)
+    plan: DocumentPlan = field(kw_only=True)
+    kdf: Callable[[], KdfParams | None] = field(default=lambda: None, kw_only=True)
+    desk: ProviderDesk | None = field(default=None, kw_only=True)
+    tools: Callable[[], dict[str, object]] = field(default=dict, kw_only=True)
+    state: _HostState = field(default_factory=_HostState, kw_only=True)
+
+    in_this_process = False
+
+    def __post_init__(self) -> None:
+        self.processes.hosts[self.app] = self
+
+    # -- what the store knows (Q5 of #707) ----------------------------------------------------------------------------
+    def exists(self, doc_id: str) -> bool:
+        """Whether the document is stored, or open in its process (one just made may not be in a file yet)."""
+        return self.processes.running(self.app, doc_id) is not None or self.hub.exists(doc_id)
+
+    def listing(self) -> list[dict]:
+        """The app's documents, as the store has them; who is online, from the windows of each one's process."""
+        found = self.hub.listing()
+        for entry in found:
+            running = self.processes.running(self.app, entry["id"])
+            entry["online"] = len(running.people) if running is not None else 0
+        return found
+
+    async def place(self, doc_id: str, data: bytes) -> None:
+        """Take a Claudia file in as the document ``doc_id``, as it is (D442); not over a document open now."""
+        if self.processes.running(self.app, doc_id) is not None:
+            raise HubError("bad_request", msg("{id} is here already", id=doc_id))
+        await self.hub.place(doc_id, data)
+
+    # -- what is open: in the document's process ----------------------------------------------------------------------
+    def shared(self) -> Shared:
+        """What a document process holds of the server's own now (``document_plan.Shared``)."""
+        server_fonts, getter = self.state.server_fonts, self.state.getter
+        return Shared(
+            catalogue=self.hub.font_catalogue(),
+            takes_fonts=server_fonts is not None,
+            server_name=server_fonts.name() if server_fonts is not None else None,
+            getting={"on": getter.on, "limit": getter.limit} if getter is not None else None,
+            ai=desk_state(self.desk) if self.state.ai_on and self.desk is not None else None,
+            tools=self.tools(),
+        )
+
+    def _plan_now(self) -> DocumentPlan:
+        return replace(self.plan, kdf=self.kdf(), shared=self.shared())
+
+    async def enter(
+        self, hello: Hello, guards: Guards, on_admitted: Callable[[], object] = lambda: None
+    ) -> Entered | None:
+        """Let the person of ``hello`` into the document, in its process (``app_host.AppHost.enter``). What the
+        server's logins share stays here: one new document at a time, and the room for it (``max_documents``, over
+        every app), checked before the process is asked; the cap on hashing, which the process asks for
+        (``hash``)."""
+        self.processes.hashing = guards.hashing
+        doc_id = self.hub.check_id(hello.doc_id)
+        making = hello.params.get("create") is True and hello.may_create and not self.exists(doc_id)
+        async with guards.creating if making else contextlib.nullcontext():
+            if making and not self.exists(doc_id) and self.hub.allow_create:
+                await self.hub.ensure_room()  # before any hashing or disk: a refused document costs nothing
+            answer, running = await self._enter(hello, on_admitted)
+        if answer is None:
+            return None
+        if answer["created"]:
+            self.hub.note_made(doc_id)
+            if hello.upload is not None:
+                guards.take_upload(hello.upload.token)
+        account = Account(answer["user"], answer["role"])
+        connect = running.connect(answer["ticket"], account.user, hello.locale)
+        return Entered(account, bool(answer["created"]), answer.get("imported"), connect)
+
+    async def _enter(self, hello: Hello, on_admitted: Callable[[], object]) -> tuple[dict | None, RunningDocument]:
+        for _ in range(3):  # a process that was ending when it was asked: the next one is asked
+            running = await self.processes.process_for(self.app, hello.doc_id, self._plan_now)
+            try:
+                return await running.enter(hello, on_admitted), running
+            except CallFailed as failed:
+                if failed.kind != "ending":
+                    raise _refusal(failed) from failed
+            except LinkClosed as exc:
+                log.warning("the process of %s/%s ended while a person entered", self.app, hello.doc_id)
+                raise HubError("internal", msg("{id} cannot be opened", id=hello.doc_id)) from exc
+        raise HubError("unavailable", msg("{id} is being closed: try again in a moment", id=hello.doc_id))
+
+    async def admit(
+        self, doc_id: str, credentials: Credentials, create: bool, may_create: bool, guards: Guards
+    ) -> tuple[Account | None, bool]:
+        """The account of a person, making the document for them if allowed (``app_host.AppHost.admit``): they
+        enter it without a window, and the process forgets the window it kept ready for them."""
+        params = {"user": credentials.user, "password": credentials.password, "create": create}
+        entered = await self.enter(Hello(doc_id, params, DEFAULT_LOCALE, may_create), guards)
+        if entered is None:
+            return None, False
+        entered.connect(lambda _text: None, lambda _code: None).close()
+        return entered.account, entered.created
+
+    def tell_open_documents(self, kind: str, data: dict) -> None:
+        """Send the event ``kind`` to every window of every open document of this app, each in its process. When the
+        server's fonts changed, each process gets the new catalogue first, so that what the windows then ask finds
+        it."""
+        if kind == SERVER_FONTS_CHANGED:
+            self._share()
+        for running in self.processes.of(self.app):
+            running.tell("tell", kind=kind, data=data)
+
+    def use_ai(self, factory: Callable[[], Ai] | None) -> None:
+        """Who answers ``@ai``: the processes running now are told at once (in one process every document asks the
+        same desk), the ones started later get it with their plan."""
+        self.state.ai_on = factory is not None
+        self._share()
+
+    def use_server_fonts(self, server_fonts: ServerFonts | None, getter: FontGetter | None) -> None:
+        """Where a document adds fonts to this server (D1057) and gets them from font sources (D1802): here, in the
+        main process; a document process asks for both (``document_calls``)."""
+        self.state.server_fonts, self.state.getter = server_fonts, getter
+        self._share()
+
+    async def open_documents_asking_for(self, families: Collection[str]) -> int:
+        """How many open documents of this app have a style that asks for one of ``families`` (D1805), each asked in
+        its process."""
+        counted = 0
+        for running in self.processes.of(self.app):
+            with contextlib.suppress(LinkClosed, CallFailed):
+                counted += int(await running.link.call("asking_for", families=sorted(families)))
+        return counted
+
+    def _share(self) -> None:
+        shared = self.shared()
+        for running in self.processes.of(self.app):
+            running.tell("shared", shared=shared)
+
+    async def stop(self) -> None:
+        """End the processes of the server's documents, then the store's housekeeping."""
+        await self.processes.stop()
+        await self.hub.stop()
+
+
+def _refusal(failed: CallFailed) -> Exception:
+    """What the gateway answers for a refusal of the document's process, as it would have in one process."""
+    message = decode_text(failed.message)
+    if failed.kind == "auth":
+        return AuthRefused(message)
+    if failed.kind == "value":
+        return ValueError(message)
+    if failed.kind == "hub":
+        return HubError(failed.code, message)
+    return HubError("internal", msg("internal server error"))
+
+
+def desk_state(desk: ProviderDesk) -> dict:
+    """What a document process needs of the server's ``ProviderDesk`` to decide who answers a question
+    (``document_calls.LinkedDesk``): the provider, whether Claude is approved, and of each runner its name and whether
+    what it is asked leaves this computer."""
+
+    def runner(found: Any) -> dict | None:  # noqa: ANN401 - a ModelRunner
+        return None if found is None else {"name": found.name, "remote": bool(found.remote), "key": id(found)}
+
+    return {
+        "provider": desk.provider,
+        "approved": desk.approved,
+        "local": runner(desk.local),
+        "claude": runner(desk.claude),
+    }
