@@ -23,8 +23,8 @@ def x_of(bound: Bound) -> list:
     return list(bound.places) if bound.places is not None else list(bound.categories)
 
 
-#: The room left and right of a line along time, as a share of the time it spans: its first and last date are written
-#: whole.
+#: The room left and right of a line along time as a share of the time it spans, so that its first and last date are
+#: written whole.
 PADDING = 0.04
 
 

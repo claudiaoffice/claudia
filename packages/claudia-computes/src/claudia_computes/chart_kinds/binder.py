@@ -66,8 +66,8 @@ class Bound:
     axis_titles: Mapping[str, str] = field(default_factory=dict)
     #: Whether the categories are dates as the sheet writes them, which nobody may read as dates of their own.
     dated: bool = False
-    #: Where each category lies along its axis, when it lies by its value and not one step after the other: a date's
-    #: day along time, a number along values (``None``: a row that has none). ``None`` for steps.
+    #: Where each category lies along its axis when it lies by its value and not one step after the other, a date's
+    #: day along time or a number along values (``None`` for a row that has none). ``None`` for steps.
     places: tuple[float | None, ...] | None = None
 
     @property
