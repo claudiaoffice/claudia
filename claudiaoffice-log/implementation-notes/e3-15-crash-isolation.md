@@ -102,13 +102,27 @@ The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which e
 | Where | Server started as | Documents (D1888) | A child process (document or job helper) |
 |---|---|---|---|
 | Linux desktop (GTK), Linux server (Debian package, Docker) | `python -m claudia_server` | desktop: one process; server: one each | forkserver: 10–12 MB, 12–44 ms (measured) |
-| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver possible; spike for the owner's Mac (branch `e3-15-spike-document-processes`) |
+| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver: 25–28 MB, 10–17 ms (measured on the owner's MacBook Air M1, with round 1 of the diet) |
 | Windows desktop (installer) and Windows server (service `ClaudiaServer`, D743) | `claudia-server.exe` (PyInstaller, D740) | desktop: one process; server: open (#705) | spawn only: 1.37–1.41 s and 92 MB before the diet (GitHub's `windows-latest`, with and without Defender; Defender adds about 3 s to the very first start only) |
 
 Windows has no `fork()`: `CreateProcess` always starts a program fresh, so a child cannot share what its parent loaded.
 macOS has `fork()`, but Python starts with spawn there because a fork of a process that loaded Apple's frameworks can
-crash; the forkserver avoids most of that (it has no threads and loads only Claudia's modules), unverified until the
-spike runs on a Mac.
+crash; the forkserver avoids most of that (it has no threads and loads only Claudia's modules).
+
+**macOS, measured** (owner's MacBook Air, M1, 8 GB, macOS 27.2, spike `e3-15-spike-document-processes` with round 1 of
+the diet; memory is the physical footprint, as macOS lets psutil read USS only with root):
+
+| Started by | Opens in | Own memory |
+|---|---|---|
+| spawn | 272–291 ms | 48 MB |
+| forkserver, no `gc.freeze` | 26–37 ms | 45 MB |
+| forkserver + `gc.freeze`: composes / computes / creates | 10–11 / 17 / 9.5 ms | 25 / 28 / 25 MB |
+| 20 at once (forkserver + `gc.freeze`) | all open in 105 ms, none failed | 504 MB together |
+
+The forkserver works on macOS: no crash, no warning about `fork()`, all twenty up. Each process holds about three
+times as much of its own as on Linux. Two reasons, neither separated by this spike: the footprint is not USS, and
+Apple Silicon's pages are 16 KB instead of 4 KB, so one write copies four times as much. It is within the budget of
+60 MB, above the guard's tripwire of 25 MB (the guard runs on Linux only).
 
 ### Import diet, round 1 (owner's yes, 2026-12-04)
 
