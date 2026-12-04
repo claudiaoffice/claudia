@@ -690,6 +690,7 @@ def _reading(ctx, drawing: Drawing) -> dict:
         "channels": {key: [place[one] for one in found] for key, found in bound.channels.items()},
         "left_out": [place[one] for one in bound.left_out],
         "axis_titles": dict(bound.axis_titles),
+        "options": dict(drawing.options),
         "problems": [
             {
                 "text": problem.said(lambda text: translate(text, ctx.locale)),
@@ -739,9 +740,11 @@ def _chart_kinds_in(locale: str) -> list[dict]:
 @computes_methods.method("chart_kinds")
 def _chart_kinds(ctx):
     """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
-    options, axes, sample}`: `channels` as `{id, name, required, many, accepts}` (the types of column it takes; the last
-    one, `split`, is unset unless it is chosen), `options` as `{id, name, default}`, `axes` as `{id, name}`, and
-    `sample` the figure of the kind's sample data. The words are in the language of the connection."""
+    options, axes, sample}`: `channels` as `{id, name, required, many, accepts, same_as}` (the types of column it takes,
+    and the channel of other kinds whose columns it takes over when the kind is changed, `""` for none; the last one,
+    `split`, is unset unless it is chosen), `options` as `{id, name, default}` (`default` `null`: automatic, D1885),
+    `axes` as `{id, name}`, and `sample` the figure of the kind's sample data. The words are in the language of the
+    connection."""
     return _chart_kinds_in(ctx.locale)
 
 
@@ -751,8 +754,9 @@ def _preview_figure(ctx, *, draft):
     `definition` as `insert_chart` takes it, and the figure the one the chart has once it is inserted. `reading` is what
     was read for it: `columns` of the source as `{pointer, name, type}` (`pointer` `null` for one that cannot be
     chosen), which of them, by number, fill each of the `channels` and which are `left_out`, the automatic
-    `axis_titles`, and `problems`, each a sentence `text`, what to do about it (`hint`) and whether there is nothing to
-    draw (`blocks`), in the language of the connection. Nothing in the document is changed. For those who may insert a
+    `axis_titles`, what each of the `options` is for this chart (an automatic one by its rule), and `problems`, each a
+    sentence `text`, what to do about it (`hint`) and whether there is nothing to draw (`blocks`), in the language of
+    the connection. Nothing in the document is changed. For those who may insert a
     chart; `command_error` with the reason for a draft that would be refused."""
     if not ctx.account.can_write:
         raise RequestError("forbidden", msg("{name} needs the editor role", name="preview_figure"))

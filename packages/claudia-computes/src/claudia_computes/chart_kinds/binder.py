@@ -200,9 +200,15 @@ def _missing_columns(
 
 
 def _unfilled(kind: ChartKind, channels: Channels, filled: Mapping[str, tuple[Column, ...]]) -> Iterable[Problem]:
+    """A required channel that nothing fills: one of many values, or one of a single column that takes no texts (a
+    category of a bar may be the number of a row)."""
     for channel in kind.channels:
-        if channel.required and channel.many and channel.id not in channels and not filled[channel.id]:
+        if not channel.required or channel.id in channels or filled[channel.id]:
+            continue
+        if channel.many:
             yield Problem(N_("“{channel}” needs a column of numbers"), {"channel": channel.name}, blocks=True)
+        elif "category" not in channel.accepts:
+            yield Problem(N_("“{channel}” needs a column of numbers or dates"), {"channel": channel.name}, blocks=True)
 
 
 # ------------------------------------------------------------------------------------------------ series

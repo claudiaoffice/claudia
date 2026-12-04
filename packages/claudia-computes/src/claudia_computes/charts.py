@@ -200,7 +200,7 @@ class Subplot:
 
     source: ChartSource
     kind: str = "bar"
-    options: Mapping[str, bool] = field(default_factory=dict)
+    options: Mapping[str, bool | None] = field(default_factory=dict)
     axis_titles: Mapping[str, str | None] = field(default_factory=dict)
     channels: Mapping[str, tuple[Pointer | None, ...]] = field(default_factory=dict)
 
@@ -208,7 +208,11 @@ class Subplot:
         kind = CATALOGUE[_check_kind(self.kind)]
         given = _keys(self.options, f"the options of {self.kind!r}", {option.id for option in kind.options})
         titles = _keys(self.axis_titles, f"the axis titles of {self.kind!r}", {axis.id for axis in kind.axes})
-        options = {key: _check_bool(value, key) for key, value in {**kind.defaults(), **given}.items()}
+        automatic = {option.id for option in kind.options if option.automatic}
+        options = {
+            key: None if value is None and key in automatic else _check_bool(value, key)
+            for key, value in {**kind.defaults(), **given}.items()
+        }
         object.__setattr__(self, "options", options)
         axes = {axis.id: _check_axis_title(titles.get(axis.id), f"axis_titles.{axis.id}") for axis in kind.axes}
         object.__setattr__(self, "axis_titles", axes)
@@ -389,6 +393,8 @@ class Drawing:
     columns: Columns | None
     bound: Bound
     problems: tuple[Problem, ...]
+    #: What each option of the kind is for this chart, an automatic one by its rule.
+    options: Mapping[str, bool] = field(default_factory=dict)
 
 
 def drawing_of(spec: ChartSpec, read: Sequence[Columns | Problem], reader: Reader) -> Drawing:
@@ -398,18 +404,21 @@ def drawing_of(spec: ChartSpec, read: Sequence[Columns | Problem], reader: Reade
     subplot, (found,) = spec.subplot, read
     kind = CATALOGUE[subplot.kind]
     if isinstance(found, Problem):
-        return Drawing(_said(spec, [found], reader), None, Bound(), (found,))
+        return Drawing(_said(spec, [found], reader), None, Bound(), (found,), kind.effective(subplot.options, Bound()))
     bound = bind(kind, found, subplot.channels, reader.translate)
+    options = kind.effective(subplot.options, bound)
+    problems = bound.problems
     if bound.blocked:
         figure = _said(spec, [problem for problem in bound.problems if problem.blocks], reader)
     else:
         titles = {
             axis: bound.axis_titles[axis] if typed is None else typed for axis, typed in subplot.axis_titles.items()
         }
-        drawn = kind.draw(bound, subplot.options, titles)
+        drawn = kind.draw(bound, options, titles)
         layout = {"title": {"text": spec.title}, "showlegend": spec.legend and drawn.legend, **drawn.layout}
         figure = {"data": drawn.data, "layout": layout}
-    return Drawing(figure, found, bound, bound.problems)
+        problems += drawn.problems
+    return Drawing(figure, found, bound, problems, options)
 
 
 def _said(spec: ChartSpec, problems: Sequence[Problem], reader: Reader) -> dict:
@@ -431,5 +440,6 @@ def _said(spec: ChartSpec, problems: Sequence[Problem], reader: Reader) -> dict:
 def sample_figure(kind: str) -> dict:
     """The figure of a kind's sample data: what the preview shows while there is nothing to draw (D1863)."""
     entry = CATALOGUE[kind]
-    drawn = entry.draw(bind(entry, entry.sample, {}), entry.defaults(), {axis.id: "" for axis in entry.axes})
+    bound = bind(entry, entry.sample, {})
+    drawn = entry.draw(bound, entry.effective({}, bound), {axis.id: "" for axis in entry.axes})
     return {"data": drawn.data, "layout": {"title": {"text": ""}, "showlegend": drawn.legend, **drawn.layout}}

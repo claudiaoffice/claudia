@@ -929,6 +929,10 @@ msgstr "Ein Winkel im Bogenmaß als Grad."
 msgid "An editor or owner has to open this document first. This window will open it as soon as one has."
 msgstr "Zuerst muss eine Bearbeiterin, ein Bearbeiter oder die Eigentümerin bzw. der Eigentümer dieses Dokument öffnen. Dieses Fenster öffnet es, sobald das geschehen ist."
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
+msgid "An empty cell counts as 0 in a stacked area"
+msgstr "Eine leere Zelle zählt in einer gestapelten Fläche als 0"
+
 #: web/app/components/PrintPreview.vue
 msgid "An object cannot be printed: {reason}."
 msgstr "Ein Objekt kann nicht gedruckt werden: {reason}."
@@ -1036,6 +1040,10 @@ msgstr "Anwenden…"
 #: web/app/lib/palette.ts
 msgid "Apricot"
 msgstr "Aprikose"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
+msgid "Area"
+msgstr "Fläche"
 
 #: web/app/lib/wrap.ts
 msgid "Around the object"
@@ -1313,7 +1321,7 @@ msgstr "Rechenschritt"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "Category"
 msgstr "Kategorie"
 
@@ -2889,7 +2897,7 @@ msgstr "Grün"
 msgid "Grid"
 msgstr "Gitter"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
@@ -3585,6 +3593,14 @@ msgstr "Die Zellen hervorheben, die an der Berechnung dieser Zelle beteiligt sin
 msgid "Limit changed."
 msgstr "Grenze geändert."
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "Line"
+msgstr "Linie"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "Lines"
+msgstr "Linien"
+
 #: web/app/lib/export-losses.ts
 msgid "Links in speaker notes"
 msgstr "Links in Referentennotizen"
@@ -3752,6 +3768,10 @@ msgstr "Markdown. In der Liste für alle sichtbar, die {place} sehen können, au
 #: web/app/components/SlideNotes.vue
 msgid "Markdown: **bold**, *italic*, - lists. Shown in the presenter view, never on the slide."
 msgstr "Markdown: **fett**, *kursiv*, - Listen. Nur in der Referentenansicht zu sehen, nie auf der Folie."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "Markers"
+msgstr "Markierungen"
 
 #: web/app/components/SearchPanel.vue
 msgid "Match case"
@@ -4000,6 +4020,10 @@ msgstr "Benannte Dinge"
 #: web/app/components/FormulaBar.vue web/app/components/NamesDialog.vue web/app/lib/export-losses.ts
 msgid "Names"
 msgstr "Namen"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "Names at the ends of lines"
+msgstr "Namen am Ende der Linien"
 
 #: web/app/lib/export-losses.ts
 msgid "Names the format cannot hold as they are"
@@ -5789,6 +5813,10 @@ msgstr "Zeilen"
 msgid "Rows or columns beyond the format’s limits"
 msgstr "Zeilen oder Spalten jenseits der Grenzen des Formats"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Rows without a number have no point: {count}"
+msgstr "Zeilen ohne Zahl haben keinen Punkt: {count}"
+
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
 msgstr "Linien"
@@ -5880,6 +5908,10 @@ msgstr "Sagen Sie es auf einer Folie."
 #: web/app/components/PrintPreview.vue
 msgid "Scale"
 msgstr "Skalierung"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "Scatter"
+msgstr "Punkt (XY)"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Schemes"
@@ -6205,6 +6237,10 @@ msgstr "Anzeigen als"
 msgid "Show as SQL…"
 msgstr "Als SQL anzeigen…"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+msgid "Show change over time"
+msgstr "Veränderung über die Zeit zeigen"
+
 #: web/app/components/SidePanel.vue
 msgid "Show differences from now"
 msgstr "Unterschiede zu jetzt zeigen"
@@ -6212,6 +6248,10 @@ msgstr "Unterschiede zu jetzt zeigen"
 #: web/app/components/StylesDialog.vue
 msgid "Show hidden styles"
 msgstr "Ausgeblendete Formate zeigen"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "Show how two measures relate"
+msgstr "Zeigen, wie zwei Größen zusammenhängen"
 
 #: web/app/components/SearchPanel.vue
 msgid "Show more"
@@ -6405,6 +6445,10 @@ msgstr "Aufsteigend sortieren"
 msgid "Sort Descending"
 msgstr "Absteigend sortieren"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "Sorting the table by them draws the line from left to right"
+msgstr "Nach ihnen sortiert, verläuft die Linie von links nach rechts"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Sorts a range by the values of other ranges of the same height: by_array, order, by_array, order ..."
 msgstr "Sortiert einen Bereich nach den Werten anderer Bereiche gleicher Höhe: by_array, order, by_array, order ..."
@@ -6452,6 +6496,10 @@ msgstr "Zum Aufteilen braucht {channel} genau eine Spalte"
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Splitting needs one column for “{channel}”"
 msgstr "Zum Aufteilen braucht „{channel}“ genau eine Spalte"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
+msgid "Stacked"
+msgstr "Gestapelt"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "Stand-in"
@@ -7032,6 +7080,10 @@ msgstr "Das Datum, das ein Text nennt, als Tageszahl. Gelesen werden: 2026-11-13
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The date of a year, month and day. Months and days beyond their end carry over."
 msgstr "Das Datum zu Jahr, Monat und Tag. Monate und Tage über ihr Ende hinaus werden übertragen."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "The dates are not in order"
+msgstr "Die Datumswerte sind nicht in zeitlicher Reihenfolge"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The day of the month of a date, 1 to 31."
@@ -8869,7 +8921,7 @@ msgstr "Verwendet von: {uses}"
 msgid "Valid."
 msgstr "Gültig."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "Value"
 msgstr "Wert"
 
@@ -9277,11 +9329,19 @@ msgstr "Schreiben Sie allen, oder fragen Sie die KI mit {ask}. Sagen Sie {help},
 msgid "Write together."
 msgstr "Schreiben Sie gemeinsam."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "X"
+msgstr "X"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "X-Achse"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+msgid "Y"
+msgstr "Y"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr "Y-Achse"
 
@@ -13784,6 +13844,10 @@ msgstr "– andere Blätter können einen eigenen Namen haben"
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "“{channel}” needs a column of numbers"
 msgstr "„{channel}“ braucht eine Spalte mit Zahlen"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "“{channel}” needs a column of numbers or dates"
+msgstr "„{channel}“ braucht eine Spalte mit Zahlen oder Datumswerten"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/fonts.py
 msgid "“{family}” cannot be kept in the document; check the files again"

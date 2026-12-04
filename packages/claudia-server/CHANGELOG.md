@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- computes' line, area and scatter charts (E6.33 slice B, D1880 to D1885): `chart_kinds` lists them, a channel says
+  which channel of another kind it takes over (`same_as`) and an option may be automatic (`default` `null`);
+  `preview_figure`'s `reading` says what each option is for the chart (`options`).
 - computes' charts (E6.33 slice A, D1873 to D1876): `preview_figure` answers `reading` too, what the draft read and what
   there is to say of it; `update_chart(id, definition, was?, name?)` changes and renames a chart in one step and answers
   `conflict` when it is no longer `was`; `insert_chart` and `update_chart` refuse a chart with nothing to draw. A chart

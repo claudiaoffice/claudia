@@ -17,6 +17,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `NamedRange.columns`, ids that stay with the columns of a range (D1873), and `names.id_of`.
 - `RestoreCharts`, the undo of what a structural edit did to charts (D1874); `WorkbookModel.restructure` answers with a
   `Restructured`.
+- Line, area and scatter charts in the catalogue (E6.33 slice B, D1880 to D1885): `chart_kinds.LINE`, `AREA`, `SCATTER`
+  and what they share (`chart_kinds.along`). A leading channel lies `along` steps, time or values (`ChannelDef.along`;
+  `Bound.places`), may take over another kind's channel (`ChannelDef.same_as`), and an option may be automatic
+  (`OptionDef.automatic`, `ChartKind.effective`, `Drawing.options`); a kind may say something of how it drew
+  (`Traces.problems`).
 
 ### Changed
 - Chart format 3 (D1875), without an upgrade: a source names a name by its id (`named`) or is `gone`, an axis title may be

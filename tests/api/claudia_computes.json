@@ -97,7 +97,7 @@
   "value": "('box', 'words')"
  },
  "CHART_KINDS": {
-  "value": "('bar',)"
+  "value": "('bar', 'line', 'area', 'scatter')"
  },
  "CellAnchor": {
   "class": [
@@ -1073,7 +1073,7 @@
   "class": [
    "object"
   ],
-  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'Mapping[str, bool]' = <factory>, axis_titles: 'Mapping[str, str | None]' = <factory>, channels: 'Mapping[str, tuple[Pointer | None, ...]]' = <factory>) -> None",
+  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'Mapping[str, bool | None]' = <factory>, axis_titles: 'Mapping[str, str | None]' = <factory>, channels: 'Mapping[str, tuple[Pointer | None, ...]]' = <factory>) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'Subplot'",
    "to_data": "(self) -> 'dict'"

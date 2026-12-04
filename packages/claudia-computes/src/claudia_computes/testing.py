@@ -26,10 +26,14 @@ def a_chart(  # noqa: PLR0913 (a chart's definition, flat)
     legend: bool = True,
     gridlines: bool = True,
     channels: dict[str, tuple[Pointer | None, ...]] | None = None,
+    options: dict[str, bool | None] | None = None,
 ) -> ChartSpec:
-    """A chart of one subplot, without axis titles. ``source`` is a name that was given no id of its own."""
+    """A chart of one subplot, without axis titles. ``source`` is a name that was given no id of its own; ``options``
+    are those of the kind beside the gridlines."""
     read = ChartSource(range, id_of(source_scope, source) if source else "", series_in, header_row)
-    subplot = Subplot(read, kind, {"gridlines": gridlines}, {"x": x_title, "y": y_title}, channels or {})
+    subplot = Subplot(
+        read, kind, {"gridlines": gridlines, **(options or {})}, {"x": x_title, "y": y_title}, channels or {}
+    )
     return ChartSpec(spec_id, (subplot,), title, legend)
 
 
@@ -42,8 +46,11 @@ def chart_definition(kind: str = "bar", **flat: Any) -> dict:
     subplot: dict = {"source": {key: flat[key] for key in reads if key in flat}, "kind": kind}
     if "channels" in flat:
         subplot["channels"] = flat["channels"]
-    if "gridlines" in flat:
-        subplot["options"] = {"gridlines": flat["gridlines"]}
+    if "gridlines" in flat or "options" in flat:
+        subplot["options"] = {
+            **({"gridlines": flat["gridlines"]} if "gridlines" in flat else {}),
+            **flat.get("options", {}),
+        }
     titles = {key[0]: flat[key] for key in ("x_title", "y_title") if key in flat}
     if titles:
         subplot["axis_titles"] = titles

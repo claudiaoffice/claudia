@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from .binder import SPLIT, SPLIT_NAME, Bound
+from .binder import SPLIT, SPLIT_NAME, Bound, Problem
 from .columns import Columns, ColumnType
 
 #: What a file makes of a kind: a chart of that format, or a picture of it.
@@ -42,11 +42,13 @@ SPLIT_CHANNEL = ChannelDef(SPLIT, SPLIT_NAME, required=False, accepts=frozenset(
 @dataclass(frozen=True)
 class OptionDef:
     """Something a person can set for a kind. Yes or no is the only type so far; another type comes with the kind that
-    needs it."""
+    needs it. An option with an ``automatic`` rule is stored as ``None`` until a person sets it, and is then what the
+    rule says of what is drawn (D1885), as an axis title follows its header (D1875)."""
 
     id: str
     name: str
-    default: bool
+    default: bool | None
+    automatic: Callable[[Bound], bool] | None = None
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,8 @@ class Traces:
     data: list[dict]
     layout: dict
     legend: bool
+    #: What to say of how it was drawn, beside what the binder says.
+    problems: tuple[Problem, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -89,9 +93,19 @@ class ChartKind:
     sample: Columns
     draw: Callable[[Bound, Mapping[str, bool], Mapping[str, str]], Traces]
 
-    def defaults(self) -> dict[str, bool]:
-        """Every option at its default."""
+    def defaults(self) -> dict[str, bool | None]:
+        """Every option at its default (``None``: automatic)."""
         return {option.id: option.default for option in self.options}
+
+    def effective(self, options: Mapping[str, bool | None], bound: Bound) -> dict[str, bool]:
+        """What each option is for what ``bound`` holds: an automatic one by its rule."""
+        found = {**self.defaults(), **options}
+        return {
+            option.id: option.automatic(bound)
+            if found[option.id] is None and option.automatic
+            else bool(found[option.id])
+            for option in self.options
+        }
 
     def described(self, translated: Callable[[str], str] = str) -> dict:
         """What a client builds its panel from, with the words run through ``translated``."""
@@ -106,6 +120,7 @@ class ChartKind:
                     "required": c.required,
                     "many": c.many,
                     "accepts": sorted(c.accepts),
+                    "same_as": c.same_as,
                 }
                 for c in (*self.channels, SPLIT_CHANNEL)
             ],

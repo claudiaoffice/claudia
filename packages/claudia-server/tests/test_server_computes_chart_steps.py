@@ -295,8 +295,20 @@ def test_a_preview_says_what_it_read(book):
         "channels": {"category": [0], "value": [1]},
         "left_out": [],
         "axis_titles": {"x": "Region", "y": "Amount"},
+        "options": {"gridlines": True},
         "problems": [],
     }
+
+
+def test_a_preview_says_what_an_automatic_option_is_for_the_chart(book):
+    """Names at the ends of lines are on from two series (D1885): the panel shows what the chart does."""
+    typed(book, "s1", [(0, 0, "Month"), (0, 1, "East"), (0, 2, "West"), (1, 0, "Jan"), (1, 1, "3"), (1, 2, "4")])
+
+    def names_at_ends(last_col: int) -> bool:
+        draft = chart_definition("line", range={"first": _ref(0, 0), "last": _ref(1, last_col)})
+        return call(book, "preview_figure", {"draft": draft})["reading"]["options"]["end_names"]
+
+    assert (names_at_ends(1), names_at_ends(2)) == (False, True)
 
 
 def test_columns_and_rows_without_a_header_go_by_their_place_in_the_readers_language(book):

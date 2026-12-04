@@ -8,18 +8,25 @@ reads from :attr:`ChartKind.files` which format draws a kind itself.
 base      ChartKind and what an entry is made of
 columns   Columns: what the reader makes of a source
 binder    bind: which column plays which role
+along     what line, area and scatter share
 bar       the bar chart
+line      the line chart
+area      the area chart
+scatter   the scatter chart
 """
 
 from __future__ import annotations
 
+from .area import AREA
 from .bar import BAR
 from .base import SPLIT_CHANNEL, AxisDef, ChannelDef, ChartKind, OptionDef, Traces
 from .binder import SPLIT, Bound, Problem, bind
 from .columns import Column, Columns, Pointer
+from .line import LINE
+from .scatter import SCATTER
 
 #: Every chart kind, by its id, in the order the panel shows them.
-CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR,)}
+CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER)}
 
 __all__ = [
     "CATALOGUE",

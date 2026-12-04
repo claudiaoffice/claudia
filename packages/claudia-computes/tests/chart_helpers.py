@@ -17,6 +17,17 @@ SALES = {
     "A4": "North", "B4": "Kim", "C4": 70, "D4": 60,
 }  # fmt: skip
 
+#: The table "Monthly" of the line, area and scatter specs (E6.33 slice B): East has no value in March.
+MONTHLY = {
+    "F1": "Month", "G1": "East", "H1": "West",
+    "F2": "Jan", "G2": 300, "H2": 100,
+    "F3": "Feb", "G3": 120, "H3": 200,
+    "F4": "Mar", "H4": 180,
+    "F5": "Apr", "G5": 90, "H5": 150,
+}  # fmt: skip
+#: The table "Days": 2, 3 and 9 March 2026.
+DAYS = {"J1": "Day", "K1": "Amount", "J2": 46083, "J3": 46084, "J4": 46090, "K2": 300, "K3": 120, "K4": 90}
+
 
 def area(text: str):
     return parse_range_ref(text).resolved(SheetId(S1))
@@ -34,6 +45,20 @@ def drawing(doc, reader: Reader | None = None):
 
 def series(doc) -> dict:
     return {trace["name"]: trace["y"] for trace in drawing(doc).figure["data"]}
+
+
+def traces(doc, name: str | None = None) -> list[dict]:
+    """The traces of the chart, or those of one series."""
+    return [trace for trace in drawing(doc).figure["data"] if name is None or trace["name"] == name]
+
+
+def trace(doc, name: str) -> dict:
+    (found,) = traces(doc, name)
+    return found
+
+
+def layout(doc) -> dict:
+    return drawing(doc).figure["layout"]
 
 
 def categories(doc) -> list[str]:
