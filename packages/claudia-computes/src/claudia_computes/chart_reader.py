@@ -26,7 +26,7 @@ class Window:
     col1: int
     header_row: bool
     rows: bool = False
-    #: What a channel points to a column by: ``ids`` are those of a table's columns, ``name`` is that of a result.
+    #: What a channel points to a column by. ``ids`` are those of a table's columns, ``name`` is that of a result.
     by: Literal["id", "name", "position"] = "position"
     ids: Sequence[str] = ()
     name: str = ""

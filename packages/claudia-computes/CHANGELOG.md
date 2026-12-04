@@ -9,7 +9,25 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `chart_steps.to_sheet`, "Move to Sheet": a chart on a slide goes beside the cells it reads, where it can be seen, in one
   step; a slide left empty goes with it (UX-119, D1867 to D1869). `limits.SHOWN_ROWS` and `SHOWN_COLS` are how much of a
   sheet the web client shows.
-- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_figure` (D1863).
+- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_drawing` (D1863).
+- Channels of charts (E6.33 slice A, D1870 to D1877): one reader (`chart_reader`, `WorkbookModel.chart_columns`) makes typed
+  columns of a source, one binder (`chart_kinds.bind`) fills the channels, splits and says what is missing;
+  `WorkbookModel.chart_drawing` gives a figure with what was read for it, for a `charts.Reader` (her dates and language).
+  `Subplot.channels`; `chart_steps.changed`; `numformats.symbols_of`; `CellStyles.styles_in`.
+- `NamedRange.columns`, ids that stay with the columns of a range (D1873), and `names.id_of`.
+- `RestoreCharts`, the undo of what a structural edit did to charts (D1874); `WorkbookModel.restructure` answers with a
+  `Restructured`.
+
+### Changed
+- Chart format 3 (D1875), without an upgrade: a source names a name by its id (`named`) or is `gone`, an axis title may be
+  `None` (automatic), and channels may be chosen. Automatic values leave out columns of texts and of dates, a bar chart shows
+  dates as the sheet does, and a chart of a pivot table reads its last header row without its totals. A chart follows
+  inserted and deleted rows and columns. Gone: `read_series`, `ChartSource.name` and `scope`, `WorkbookModel.draft_figure`
+  and `chart_cells`.
+
+### Fixed
+- An axis title that came from a header follows it (UX-118). Purposes of columns go with their columns when others are
+  inserted or deleted. Removing a sheet that charts read names the charts (UX-120).
 
 ### Security
 - `ApplyCalculated` is a change only the server makes (`sender = "server"`, SEC-25, D2007): a heavy formula's result

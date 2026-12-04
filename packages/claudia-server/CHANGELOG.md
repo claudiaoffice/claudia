@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- computes' charts (E6.33 slice A, D1873 to D1876): `preview_figure` answers `reading` too, what the draft read and what
+  there is to say of it; `update_chart(id, definition, was?, name?)` changes and renames a chart in one step and answers
+  `conflict` when it is no longer `was`; `insert_chart` and `update_chart` refuse a chart with nothing to draw. A chart
+  definition is of format 3 (`charts`), and `chart_figure` has dates and words in the language of the connection.
 - computes' `move_to_sheet(object)`: a chart of a slide beside the cells it reads, in one step; answers the sheet
   (UX-119, D1867, D1869).
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`

@@ -40,7 +40,7 @@ class Column:
     shown: tuple[str | None, ...] | None = None
     #: The total column of a pivot table, which is drawn only when it is chosen.
     total: bool = False
-    #: Whether the header names it for a person: without a header row a row goes by its number, unless its first cell
+    #: Whether the header names it for a person. Without a header row a row goes by its number, unless its first cell
     #: is a text.
     named: bool = True
 

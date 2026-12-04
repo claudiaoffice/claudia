@@ -12046,8 +12046,16 @@ msgid "the sheet is {style}"
 msgstr "das Blatt ist {style}"
 
 #: packages/claudia-computes/src/claudia_computes/commands.py
+msgid "the sheet “{name}” still has the data of a chart that is shown nowhere"
+msgstr "Auf dem Tabellenblatt „{name}“ liegen noch die Daten eines Diagramms, das nirgends gezeigt wird"
+
+#: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "the sheet “{name}” still has the data of the chart “{chart}” on it"
 msgstr "Auf dem Tabellenblatt „{name}“ liegen noch die Daten des Diagramms „{chart}“"
+
+#: packages/claudia-computes/src/claudia_computes/commands.py
+msgid "the sheet “{name}” still has the data of these charts on it: {charts}"
+msgstr "Auf dem Tabellenblatt „{name}“ liegen noch die Daten dieser Diagramme: {charts}"
 
 #: web/app/lib/print/source.ts
 msgid "the sheets"

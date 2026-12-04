@@ -39,6 +39,9 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `Command.moved_asset(kind, data)`: the definition of an asset as it must read after the command moved what it points at.
+  `DefineAsset` and `UpdateAsset` ask it when they are undone after a colleague's work, so that a chart's old cells are where
+  they are now (E6.33, D1874).
 - `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
   them (D1746, CODE-157).
 - `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).

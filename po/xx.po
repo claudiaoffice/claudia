@@ -12046,8 +12046,16 @@ msgid "the sheet is {style}"
 msgstr "[thé shéét îs {style}~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/commands.py
+msgid "the sheet “{name}” still has the data of a chart that is shown nowhere"
+msgstr "[thé shéét “{name}” stîll hàs thé dàtà ôf à chàrt thàt îs shôwn nôwhéré~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "the sheet “{name}” still has the data of the chart “{chart}” on it"
 msgstr "[thé shéét “{name}” stîll hàs thé dàtà ôf thé chàrt “{chart}” ôn ît~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/commands.py
+msgid "the sheet “{name}” still has the data of these charts on it: {charts}"
+msgstr "[thé shéét “{name}” stîll hàs thé dàtà ôf thésé chàrts ôn ît: {charts}~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/print/source.ts
 msgid "the sheets"

@@ -172,6 +172,17 @@ class AddSheet(Command):
         return AddSheet(self.id, self.id, self.index, legacy_names=True)
 
 
+def _still_read(model: WorkbookModel, sheet: str, specs: list[str]) -> Refusal:
+    """Why a sheet cannot be removed whose cells the charts ``specs`` read, by the names people know them by."""
+    names = [model.thing_name(object_id) for spec in specs for object_id in model.users_of(CHART, spec)]
+    if not names:
+        return Refusal("the sheet “{name}” still has the data of a chart that is shown nowhere", name=sheet)
+    if len(names) == 1:
+        return Refusal("the sheet “{name}” still has the data of the chart “{chart}” on it", name=sheet, chart=names[0])
+    quoted = ", ".join(f"“{name}”" for name in names)
+    return Refusal("the sheet “{name}” still has the data of these charts on it: {charts}", name=sheet, charts=quoted)
+
+
 @register
 @dataclass(frozen=True)
 class RemoveSheet(Command):
@@ -193,12 +204,7 @@ class RemoveSheet(Command):
         if blocking:
             # Removing the sheet would leave the chart reading nothing. Refusing is the same answer ``forget_shape`` and
             # ``forget_image`` give while something still uses them (E6.6; UX-120: by the name a person knows).
-            shown_by = model.users_of(CHART, blocking[0])
-            raise Refusal(
-                "the sheet “{name}” still has the data of the chart “{chart}” on it",
-                name=sheet.name,
-                chart=model.thing_name(shown_by[0]) if shown_by else blocking[0],
-            )
+            raise _still_read(model, sheet.name, blocking)
         index = model.tab_index(self.id)
         cells = tuple((r, c, content) for (r, c), content in sorted(sheet.cells.items()))
         row_heights = tuple(sorted(sheet.row_heights.items()))

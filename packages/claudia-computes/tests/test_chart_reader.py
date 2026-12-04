@@ -129,6 +129,16 @@ def test_a_bar_chart_shows_dates_as_the_sheet_does(days):
     assert figure["layout"]["xaxis"]["type"] == "category"  # or Plotly makes an axis of dates of them
 
 
+def test_changing_how_dates_are_shown_changes_the_chart(days):
+    date_format(days, "F2:F3", "dd.mm.yyyy")
+    chart = {
+        "subplots": [{"source": {"range": parse_range_ref("F1:G3").resolved(SheetId(S1)).to_dict()}, "kind": "bar"}]
+    }
+    assert days.model.draft_drawing(chart).figure["data"][0]["x"] == ["01.03.2026", "02.03.2026"]
+    date_format(days, "F2:F3", "d mmm", style="short")
+    assert days.model.draft_drawing(chart).figure["data"][0]["x"] == ["1 Mar", "2 Mar"]
+
+
 def test_many_style_ranges_do_not_make_a_long_column_slow(days):
     """Only the ranges that meet the source are asked: measured 0.06 s for these 20,000 rows on 2026-12-04."""
     for row in range(400):

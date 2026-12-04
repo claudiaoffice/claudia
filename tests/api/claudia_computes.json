@@ -161,6 +161,7 @@
    "replace": "(self, slot: 'str', layer: 'str', area: 'Area', pieces: 'Iterable[Piece]') -> 'None'",
    "restructure": "(self, edit: 'StructuralEdit') -> 'list[tuple[str, str, Piece]]'",
    "style_at": "(self, row: 'int', col: 'int', slot: 'str') -> 'tuple[str, str]'",
+   "styles_in": "(self, area: 'Area', slot: 'str') -> 'tuple[frozenset[str], Callable[[int, int], str]]'",
    "to_data": "(self) -> 'list[list]'",
    "uses": "(self) -> 'Counter[str]'"
   },
@@ -200,12 +201,14 @@
   "class": [
    "object"
   ],
-  "init": "(range: 'RangeRef | None' = None, name: 'str' = '', scope: 'SheetId | None' = None, series_in: 'str' = 'columns', header_row: 'bool' = True) -> None",
+  "init": "(range: 'RangeRef | None' = None, named: 'str' = '', series_in: 'str' = 'columns', header_row: 'bool' = True) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'ChartSource'",
    "to_data": "(self) -> 'dict'"
   },
-  "properties": []
+  "properties": [
+   "gone"
+  ]
  },
  "ChartSpec": {
   "class": [
@@ -350,10 +353,12 @@
   "class": [
    "object"
   ],
-  "init": "(name: 'str', scope: 'SheetId | None', range: 'RangeRef | None' = None, header: 'bool' = False, grows: 'bool' = False, purpose: 'str' = 'data', column_purposes: 'tuple[tuple[int, str], ...]' = (), anchor: 'Anchor | None' = None, id: 'str' = '') -> None",
+  "init": "(name: 'str', scope: 'SheetId | None', range: 'RangeRef | None' = None, header: 'bool' = False, grows: 'bool' = False, purpose: 'str' = 'data', column_purposes: 'tuple[tuple[int, str], ...]' = (), anchor: 'Anchor | None' = None, id: 'str' = '', columns: 'tuple[str, ...]' = (), next_column: 'int' = 1) -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'NamedRange'",
+   "moved": "(self, area: 'RangeRef', edit: 'StructuralEdit') -> 'NamedRange'",
    "purpose_of": "(self, offset: 'int') -> 'str'",
+   "taking_over": "(self, old: 'NamedRange') -> 'NamedRange'",
    "to_data": "(self) -> 'dict'",
    "with_range": "(self, area: 'RangeRef') -> 'NamedRange'"
   },
@@ -791,6 +796,24 @@
    "summary"
   ]
  },
+ "RestoreCharts": {
+  "class": [
+   "Command"
+  ],
+  "init": "(entries: 'tuple[_Reads, ...]') -> None",
+  "methods": {
+   "after": "(back: 'StructuralEdit', charts: 'Iterable[ChartSpec]', model: 'WorkbookModel') -> 'RestoreCharts'",
+   "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RestoreCharts'",
+   "redacted": "(self) -> 'Command'",
+   "redacted_in": "(self, model) -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label"
+  ]
+ },
  "RestoreNames": {
   "class": [
    "Command"
@@ -1036,6 +1059,7 @@
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'Structure'",
+   "moved_asset": "(self, kind: 'str', data: 'dict') -> 'dict | None'",
    "redacted": "(self) -> 'Command'",
    "regions": "(self, model) -> 'tuple[CellRegion, ...]'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
@@ -1050,7 +1074,7 @@
   "class": [
    "object"
   ],
-  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'dict[str, bool]' = <factory>, axis_titles: 'dict[str, str]' = <factory>) -> None",
+  "init": "(source: 'ChartSource', kind: 'str' = 'bar', options: 'Mapping[str, bool]' = <factory>, axis_titles: 'Mapping[str, str | None]' = <factory>, channels: 'Mapping[str, tuple[Pointer | None, ...]]' = <factory>) -> None",
   "methods": {
    "from_data": "(data: 'object') -> 'Subplot'",
    "to_data": "(self) -> 'dict'"
@@ -1136,8 +1160,9 @@
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
    "blank_chart": "(definition: 'dict') -> 'dict'",
    "calculate_loaded": "(self) -> 'None'",
-   "chart_cells": "(self, chart_id: 'str') -> 'tuple[RangeRef, bool] | None'",
-   "chart_figure": "(self, chart_id: 'str') -> 'dict'",
+   "chart_columns": "(self, source: 'ChartSource', symbols: 'Symbols' = Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy')) -> 'Columns | Problem'",
+   "chart_drawing": "(self, chart_id: 'str', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'Drawing'",
+   "chart_figure": "(self, chart_id: 'str', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'dict'",
    "chart_from_data": "(self, data: 'dict') -> 'ChartSpec'",
    "charts_reading": "(self, sheet_id: 'SheetId') -> 'list[str]'",
    "check_anchor": "(self, anchor: 'CellAnchor | SlideAnchor', body: 'ObjectBody') -> 'None'",
@@ -1145,7 +1170,7 @@
    "check_new_tab": "(self, tab_id: 'str', index: 'int | None') -> 'None'",
    "check_writable": "(self, sheet: 'Sheet', positions) -> 'None'",
    "columns_of": "(self, named: 'NamedRange', sample: 'int' = 2000) -> 'list[tuple[str, str]]'",
-   "draft_figure": "(self, definition: 'dict') -> 'dict'",
+   "draft_drawing": "(self, definition: 'dict', reader: 'Reader' = Reader(symbols=Symbols(decimal='.', group=',', months=('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), months_short=('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), days=('Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), days_short=('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'), short_date='m/d/yyyy'), translate=<class 'str'>)) -> 'Drawing'",
    "drop_sheet": "(self, sheet_id: 'SheetId') -> 'tuple[dict[SheetId, Cells], NameRestores]'",
    "empty": "() -> 'Self'",
    "get": "(self, sheet_id: 'SheetId', row: 'int', col: 'int') -> 'Content'",
@@ -1171,7 +1196,7 @@
    "rename_thing": "(self, ctx, thing_id: 'str', name: 'str')",
    "requirements": "(self) -> 'Requirements'",
    "restore": "(state: 'dict') -> 'Self'",
-   "restructure": "(self, edit: 'StructuralEdit') -> 'tuple[Cells, dict[SheetId, Cells], tuple[tuple[int, float], ...], list[tuple[str, str, Piece]], NameRestores]'",
+   "restructure": "(self, edit: 'StructuralEdit') -> 'Restructured'",
    "restyle_users": "(self, old: 'str', new: 'str') -> 'list[Command]'",
    "room_for_new_object": "(self, anchor: 'CellAnchor | SlideAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",

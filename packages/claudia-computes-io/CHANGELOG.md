@@ -5,6 +5,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Changed
+- Charts with channels (E6.33 slice A, D1877): a chart that leaves a column out between others names the cells of each
+  series; one that is split, or whose chosen columns do not lie together, is not written (`chart`, `cells`); an automatic
+  axis title is written as its words (`chart`, `titles`).
+
 ### Added
 - `XLSX` and `ODS`, the workbook's formats as `claudia_office_io.OfficeFormat`s (`XlsxFormat`, `OdsFormat`; E3.17,
   D1820).

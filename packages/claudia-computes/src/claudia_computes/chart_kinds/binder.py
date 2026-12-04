@@ -22,7 +22,7 @@ type Channels = Mapping[str, tuple[Pointer | None, ...]]
 #: The channel every kind has beside its own (D1871).
 SPLIT = "split"
 SPLIT_NAME = N_("Split by")
-#: How many series a split may make: as many as look different (D1864).
+#: How many series a split may make, as many as look different (D1864).
 MAX_SPLIT = 64
 EMPTY = N_("(empty)")
 

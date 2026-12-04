@@ -205,7 +205,7 @@ def test_updating_a_chart_cannot_change_its_id(doc):
 def test_a_sheet_a_charts_range_still_reads_from_cannot_be_removed(doc):
     doc.execute(AddSheet("s2", "Sheet2"), author="ana")
     put_chart_spec(doc, sheet="s2")
-    with pytest.raises(ValueError, match="still has the data of the chart"):
+    with pytest.raises(ValueError, match="still has the data of a chart"):
         doc.execute(RemoveSheet("s2"), author="ana")
     doc.execute(RemoveSheet(S1), author="ana")  # a different sheet: nothing stops this
 
@@ -219,6 +219,20 @@ def test_removing_a_sheet_removes_its_chart_objects_but_not_their_definitions(do
     doc.execute(RemoveSheet("s2"), author="ana")  # only the floating object sat here
     assert doc.model.objects == {}
     assert spec.id in doc.model.charts
+
+
+def test_a_sheet_that_several_charts_read_names_them_all_and_one_shown_nowhere_has_no_id(doc):
+    """UX-120: the refusal named the id of the definition, which nobody sees."""
+    doc.execute(AddSheet("s2", "Sheet2"), author="ana")
+    put_chart_spec(doc, "c1")
+    with pytest.raises(ValueError, match="a chart that is shown nowhere"):
+        doc.execute(RemoveSheet(S1), author="ana")
+    put_chart_spec(doc, "c2")
+    for number in (1, 2):
+        shown = chart_object(f"d{number}", sheet="s2", spec_id=f"c{number}", name=f"Chart {number}")
+        doc.execute(add(shown), author="ana")
+    with pytest.raises(ValueError, match="these charts on it: “Chart 1”, “Chart 2”"):
+        doc.execute(RemoveSheet(S1), author="ana")
 
 
 # -- views are told ------------------------------------------------------------------------------------------------
