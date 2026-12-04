@@ -564,7 +564,7 @@ class Structure(Command):
         if kind != CHART.name:
             return data
         spec = ChartSpec.from_data(data)
-        return None if points_by_position(spec) else moved(spec, self.edit).to_data()
+        return None if points_by_position(spec, self.edit.axis) else moved(spec, self.edit).to_data()
 
     def to_data(self) -> dict:
         e = self.edit

@@ -800,13 +800,12 @@
   "class": [
    "Command"
   ],
-  "init": "(entries: 'tuple[_Reads, ...]') -> None",
+  "init": "(entries: 'tuple[ChartReads, ...]') -> None",
   "methods": {
    "after": "(back: 'StructuralEdit', charts: 'Iterable[ChartSpec]', model: 'WorkbookModel') -> 'RestoreCharts'",
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'RestoreCharts'",
    "redacted": "(self) -> 'Command'",
-   "redacted_in": "(self, model) -> 'Command'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "to_data": "(self) -> 'dict'"
   },

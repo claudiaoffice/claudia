@@ -320,12 +320,19 @@ def moved_in(spec: ChartSpec, named: str, edit: StructuralEdit, before: RangeRef
     return replace(spec, subplots=tuple(follow(one) for one in spec.subplots))
 
 
-def points_by_position(spec: ChartSpec) -> bool:
-    """Whether a channel of a chart that reads a name points to a position."""
+def points_by_position(spec: ChartSpec, axis: str) -> bool:
+    """Whether a channel of a chart that reads a name points to a position that edits along ``axis`` may move."""
     return any(
-        one.source.named and any(isinstance(p, int) for pointers in one.channels.values() for p in pointers)
+        one.source.named
+        and _along(one) == axis
+        and any(isinstance(p, int) for pointers in one.channels.values() for p in pointers)
         for one in spec.subplots
     )
+
+
+def _along(one: Subplot) -> str:
+    """The axis a subplot's columns are counted along."""
+    return "row" if one.source.series_in == "rows" else "col"
 
 
 def _moved_subplot(one: Subplot, edit: StructuralEdit) -> Subplot:
@@ -349,7 +356,7 @@ def _inside(range_: RangeRef | None) -> RangeRef | None:
 def _moved_channels(
     one: Subplot, edit: StructuralEdit, before: RangeRef, after: RangeRef
 ) -> Mapping[str, tuple[Pointer | None, ...]]:
-    along = "row" if one.source.series_in == "rows" else "col"
+    along = _along(one)
     if edit.axis != along:
         return one.channels
     first, start = getattr(before.first, along), getattr(after.first, along)

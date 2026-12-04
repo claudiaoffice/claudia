@@ -17,7 +17,7 @@ from .refs import StructuralEdit
 
 @dataclass(frozen=True)
 class ChartReads:
-    """What a chart reads, to put back: its subplots (only their source and channels count), and how they must read for
+    """What a chart reads, to put back (a definition without its titles, which are none of it), and how it must read for
     that to happen, so that a colleague's other cells stay."""
 
     chart: str
@@ -30,6 +30,16 @@ class ChartReads:
             return now
         pairs = zip(now.subplots, self.before.subplots, strict=True)
         return replace(now, subplots=tuple(replace(n, source=b.source, channels=b.channels) for n, b in pairs))
+
+    @classmethod
+    def of(cls, before: ChartSpec, expected: ChartSpec) -> ChartReads:
+        """What ``before`` reads, to put back when ``expected`` is what is read."""
+        return cls(before.id, _untitled(before), _untitled(expected))
+
+
+def _untitled(spec: ChartSpec) -> ChartSpec:
+    """The definition without anybody's words (D720)."""
+    return ChartSpec.from_data(WorkbookModel.blank_chart(spec.to_data()))
 
 
 def _taken_back(model: WorkbookModel, chart: str, back: StructuralEdit) -> ChartSpec:
@@ -59,7 +69,7 @@ class RestoreCharts(Command):
     @classmethod
     def after(cls, back: StructuralEdit, charts: Iterable[ChartSpec], model: WorkbookModel) -> RestoreCharts:
         """What puts ``charts`` back after the edit ``back`` has taken back the one that changed them."""
-        return cls(tuple(ChartReads(was.id, was, _taken_back(model, was.id, back)) for was in charts))
+        return cls(tuple(ChartReads.of(was, _taken_back(model, was.id, back)) for was in charts))
 
     @property
     def label(self) -> str:
@@ -76,7 +86,7 @@ class RestoreCharts(Command):
             if after != before:
                 ctx.model.charts.put(after)
                 ctx.emit(AssetsChanged(CHART, after.id, after))
-                undo.append(ChartReads(entry.chart, before, after))
+                undo.append(ChartReads.of(before, after))
         return RestoreCharts(tuple(undo))
 
     def to_data(self) -> dict:
@@ -101,14 +111,8 @@ class RestoreCharts(Command):
             tuple(ChartReads(e.chart, moved(e.before, edit), moved(e.expected, edit)) for e in self.entries)
         )
 
-    def redacted_in(self, model) -> Command:
-        def blank(spec: ChartSpec) -> ChartSpec:
-            return ChartSpec.from_data(WorkbookModel.blank_chart(spec.to_data()))
-
-        return RestoreCharts(tuple(ChartReads(e.chart, blank(e.before), blank(e.expected)) for e in self.entries))
-
     def redacted(self) -> Command:
-        return self.redacted_in(None)
+        return self
 
 
 __all__ = ["RestoreCharts"]

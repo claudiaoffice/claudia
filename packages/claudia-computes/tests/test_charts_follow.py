@@ -3,12 +3,14 @@ document, in an undo that comes after a colleague's edit, and in the log."""
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from chart_helpers import SALES, area, categories, drawing, put, said, series
 from conftest import S1, reopen
 from names_helpers import define, fill
 
-from claudia_computes import DeleteCols, DeleteRows, InsertCols, InsertRows, RemoveSheet, Structure
+from claudia_computes import DeleteCols, DeleteRows, InsertCols, InsertRows, RemoveSheet, RestoreCharts, Structure
 from claudia_computes.refs import SheetId
 from claudia_computes.testing import a_chart
 from claudia_core import ForgetAsset, UndoConflict, UpdateAsset
@@ -180,3 +182,31 @@ def test_an_undo_that_would_point_to_another_row_of_a_table_is_refused(doc):
     with pytest.raises(UndoConflict):
         doc.undo("ana")
     assert "West" in series(doc)
+
+
+def test_columns_a_colleague_inserted_do_not_stand_in_the_way_of_it(doc):
+    fill(doc, SALES)
+    define(doc, "Sales", "A1:D4", header=True)
+    put(doc, series_in="rows", channels={"value": (2,)})
+    update(doc, source="Sales", series_in="rows", channels={"value": (2,)}, title="T")
+    edit(doc, InsertCols(SHEET, 1), author="ben")
+    doc.undo("ana")
+    assert title(doc) == "" and "West" in series(doc)
+
+
+def test_a_row_of_a_table_comes_back_with_the_one_that_moved(doc):
+    fill(doc, SALES)
+    define(doc, "Sales", "A1:D4", header=True)
+    put(doc, series_in="rows", channels={"value": (1, 3)})
+    edit(doc, DeleteRows(SHEET, 1))
+    assert list(series(doc)) == ["North"]
+    doc.undo("ana")
+    assert list(series(doc)) == ["East", "North"]
+
+
+def test_what_puts_charts_back_holds_nobodys_words(book):
+    """A redacted title must not be in a step that only says which cells a chart read."""
+    update(book, range=area("A1:D4"), title="Secret", x_title="Secret")
+    edit(book, DeleteRows(SHEET, 2))
+    (undo,) = [command for command in book.undo("ana").entry.command.leaves() if isinstance(command, RestoreCharts)]
+    assert "Secret" not in json.dumps(undo.to_data()) and undo.redacted() == undo

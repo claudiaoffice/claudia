@@ -73,7 +73,9 @@ class DefineAsset(Command):
         if isinstance(other, DefineAsset) and (other.asset_kind, other.data.get("id")) == mine:
             return None
         data = other.moved_asset(self.asset_kind, self.data)
-        return None if data is None else replace(self, data=data)
+        if data is None or data == self.data:
+            return None if data is None else self
+        return replace(self, data=data)
 
     def redacted(self) -> Command:
         return self.redacted_in(None)
@@ -123,7 +125,9 @@ class UpdateAsset(Command):
         if isinstance(other, UpdateAsset | ForgetAsset) and (other.asset_kind, other.id) == (self.asset_kind, self.id):
             return None
         data = other.moved_asset(self.asset_kind, self.data)
-        return None if data is None else replace(self, data=data)
+        if data is None or data == self.data:
+            return None if data is None else self
+        return replace(self, data=data)
 
     def redacted(self) -> Command:
         return self.redacted_in(None)
