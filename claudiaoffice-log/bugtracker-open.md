@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (110)
+### Open (111)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -143,6 +143,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
 
 ## Security
 
@@ -1059,4 +1060,13 @@ decrypts the original from the document file, as `export_job` did before D2022. 
 ### PROC-82 · Two coverage floors lag behind · P3 · size 3 · open
 **Measured** (2026-12-04, the gate of batch 8): `check_coverage.py --ratchet` would raise claudia-render from 92 to 96
 and claudia-test-documents from 89 to 94. **Acceptance:** the floors are raised in a patch of their own.
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · open
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
 
