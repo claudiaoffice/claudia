@@ -502,3 +502,13 @@ def test_a_split_along_time_has_the_place_of_each_date(doc):
     bound = _bound(doc, _kind("time"), "J1:L4", {"x": (0,), "y": (1,), "split": (2,)})
     assert (bound.categories, bound.places) == (("2 Mar", "3 Mar", "2 Mar"), (46083.0, 46084.0, 46083.0))
     assert {one.name: one.values for one in bound.series} == {"East": (300.0, None, 90.0), "West": (None, 120.0, None)}
+
+
+def test_rows_of_one_x_split_along_values_stay_rows_of_their_own(sales):
+    """Nothing is joined along values: two managers' rows at one Amount are two points, each of its series."""
+    fill(sales, {"C3": 300})
+    put(sales)
+    kind = _kind("value", ("number", "date"))
+    bound = bind_sales(sales, kind, {"x": ("#3",), "y": ("#4",), "split": ("#2",)})
+    assert bound.places == (300.0, 300.0, 70.0)
+    assert {one.name: one.values for one in bound.series} == {"Kim": (200.0, None, 60.0), "Lee": (None, 90.0, None)}
