@@ -322,8 +322,10 @@ def _check_name(name: str) -> str:
 # --- reading ------------------------------------------------------------------------------------------------------
 
 
-def _read_entries(path: Path) -> dict[str, bytes]:
-    """Every entry of the zip, after all the checks of a file that may come from outside."""
+def _read_entries(path: Path, wanted: Collection[str] | None = None) -> dict[str, bytes]:
+    """Every entry of the zip, or only the ``wanted`` ones besides the format and the manifest, after all the checks
+    of a file that may come from outside. Reading one entry need not unpack the others: a kept original next to the
+    document's fonts, say (PERF-17)."""
     try:
         archive = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError, ValueError) as error:
@@ -336,6 +338,8 @@ def _read_entries(path: Path) -> dict[str, bytes]:
         try:
             entries = {}
             for info in infos:
+                if wanted is not None and info.filename not in wanted and info.filename not in _ALWAYS_READ:
+                    continue
                 with archive.open(info) as handle:
                     data = handle.read(info.file_size + 1)  # a lie about the size must not make us read on
                 if len(data) != info.file_size:
@@ -343,8 +347,12 @@ def _read_entries(path: Path) -> dict[str, bytes]:
                 entries[info.filename] = data
         except (zipfile.BadZipFile, OSError, EOFError, zlib.error) as error:
             raise NotAClaudiaDocument(f"{path.name} is damaged") from error
-    _check_format(path, entries)
+    _check_format(path, entries, {info.filename for info in infos})
     return entries
+
+
+#: The entries read whatever else is wanted: what says what the file is (``_check_format``, ``_manifest_of``).
+_ALWAYS_READ = frozenset({"format", "manifest.json"})
 
 
 def _check_listing(path: Path, infos: list[zipfile.ZipInfo]) -> None:
@@ -367,8 +375,8 @@ def _check_listing(path: Path, infos: list[zipfile.ZipInfo]) -> None:
         raise NotAClaudiaDocument(f"{path.name} is not a Claudia document")
 
 
-def _check_format(path: Path, entries: dict[str, bytes]) -> None:
-    """The format line says this is a document of a version we can read, and the required entries are there."""
+def _check_format(path: Path, entries: dict[str, bytes], listed: Collection[str]) -> None:
+    """The format line says this is a document of a version we can read, and the required entries are ``listed``."""
     declared = entries["format"].decode("utf-8", "replace")
     match = re.fullmatch(r"claudia-document (\d+)", declared)
     if match is None:
@@ -382,7 +390,7 @@ def _check_format(path: Path, entries: dict[str, bytes]) -> None:
             "which this version cannot open: its keys are kept in another way"
         )
     for required in ("manifest.json", "slots.json", "people.bin"):
-        if required not in entries:
+        if required not in listed:
             raise NotAClaudiaDocument(f"{path.name} is damaged: {required} is missing")
 
 
@@ -1387,7 +1395,7 @@ def read_original(path: Path, keys: Mapping[Part, bytes]) -> bytes | None:
     key = keys.get(Part.CONTENT)
     if key is None:
         raise ValueError("reading the original needs the content key")
-    entries = _read_entries(path)
+    entries = _read_entries(path, (_ORIGINAL,))
     stored = entries.get(_ORIGINAL)
     if stored is None:
         return None

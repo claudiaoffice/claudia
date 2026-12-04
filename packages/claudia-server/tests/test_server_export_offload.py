@@ -8,6 +8,7 @@ is ``test_server_workers.py``'s. The two budget tests run the real pool."""
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import threading
 import time
@@ -218,6 +219,38 @@ def test_an_export_whose_window_is_gone_is_not_recorded_and_frees_her_turn(recor
 
 
 @pytest.mark.must_not_break("E3.17")
+class ReadWhere(MemoryProvider):
+    """Remembers, for each read of a kept original, whether it was read on the server's event loop."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.on_the_loop: list[bool] = []
+
+    def original(self, doc_id: str) -> bytes | None:
+        try:
+            asyncio.get_running_loop()
+            self.on_the_loop.append(True)
+        except RuntimeError:
+            self.on_the_loop.append(False)
+        return super().original(doc_id)
+
+
+def test_the_kept_original_is_read_off_the_event_loop_when_it_is_exported():
+    """PERF-17: the store reads (and decrypts) the original while nobody else is answered, for as long as it takes."""
+    provider = ReadWhere(TextModel)
+    hub = Hub(provider, methods=methods_for(TextModel))
+    hub.workers = GatedPool()
+    with TestClient(create_app(Suite([Module(hub, ScryptDirectory(cost=2**4))]))) as client:
+        token = upload(client, text_to_docx(TextModel([Paragraph("b1", "body", "kept")])), name="plan.docx")
+        ws, ann = _joined(client, "plan", upload=token.json()["upload"])
+        provider.on_the_loop.clear()
+        _ask(ann, 2)
+        answer = _answer(ann, 2)
+        ws.__exit__(None, None, None)
+    assert answer["ok"] and answer["result"]["patched"] is True, answer
+    assert provider.on_the_loop == [False]
+
+
 def test_another_document_is_answered_within_50_ms_while_a_long_text_is_exported_to_word():
     text = TextModel(
         [Paragraph(f"p{i}", "body", f"Paragraph {i} of a long report, with some words in it.") for i in range(5000)]

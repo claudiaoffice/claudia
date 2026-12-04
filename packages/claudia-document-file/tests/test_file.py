@@ -516,6 +516,23 @@ def test_a_copy_can_leave_the_original_out(tmp_path, path, team):
         assert read_original(copy, unlock(copy, "Annabelle", OWNER_PW).keys) == kept
 
 
+def test_reading_the_original_does_not_unpack_the_fonts_the_document_keeps(path, owner):
+    """PERF-17: an export reads the original, and reading it unpacked every entry of the file, the kept fonts too."""
+    import tracemalloc
+
+    from claudia_document_file.file import keep_fonts, read_original, write_original
+
+    write_original(path, owner.keys, os.urandom(1 << 20))
+    keep_fonts(path, owner.keys, [os.urandom(8 << 20) for _ in range(4)])
+    tracemalloc.start()
+    try:
+        assert read_original(path, owner.keys) is not None
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 8 << 20, f"reading a 1 MiB original took {peak >> 20} MiB"
+
+
 def test_an_original_sealed_for_another_document_does_not_open(tmp_path, path, owner):
     from claudia_document_file.file import read_original, write_original
 

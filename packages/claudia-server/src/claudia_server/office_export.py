@@ -15,7 +15,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+from collections.abc import Callable, Mapping
 from concurrent.futures.process import BrokenProcessPool
+from dataclasses import dataclass, replace
 from typing import Any
 
 from claudia_office_io import DocumentInfo, Exported, ExportJob, Kept
@@ -49,30 +51,47 @@ def export_job(
     options: Any = None,
     *,
     not_patched: str = "",
-) -> ExportJob:
+) -> tuple[ExportJob, KeptToRead | None]:
     """Everything a file of format ``fmt`` of the document is made of, read from the server now: the document's state
-    and revision, ``info``, the kept fonts and the hashes of those that stay here, what draws an SVG as a PNG (D464),
-    and the kept original when the document was imported from a file of ``fmt`` and kept it (D441). ``not_patched`` is
-    a reason the original is not to be changed this time (what was asked for cannot be patched in)."""
+    and revision, ``info``, the kept fonts and the hashes of those that stay here, what draws an SVG as a PNG (D464).
+    And the kept original, when the document was imported from a file of ``fmt`` and kept it (D441), to be read
+    off the event loop before the file is made (PERF-17). ``not_patched`` is a reason the original is not to be
+    changed this time (what was asked for cannot be patched in)."""
     document, fonts = ctx.document, ctx.document_fonts()
     imported = import_of(document.log, document.branch)
     kept = None
     if imported is not None and imported.fmt == fmt and imported.kept:
-        original = ctx.original()
-        if original is None:
-            log.warning("the kept original of %s is missing", ctx.doc_id)
-        kept = Kept(original or b"", imported.state, imported.sha256 or "")
-    return ExportJob(
+        kept = KeptToRead(ctx.original, ctx.doc_id, imported.state, imported.sha256 or "")
+    job = ExportJob(
         state=document.model.serialize(),
         revision=None if document.revision is None else document.revision.to_data(),
         info=info,
         fonts=() if fonts is None else tuple(fonts.to_embed(document.model)),
         stays_here=fonts.staying_here() if fonts is not None and kept is not None else frozenset(),
         rasterise=None if ctx.renderings is None else ctx.renderings.rasteriser,
-        kept=kept,
         not_patched=not_patched,
         options=options,
     )
+    return job, kept
+
+
+@dataclass(frozen=True)
+class KeptToRead:
+    """The kept original of an export, taken with the job but read later: the store reads and decrypts it, which takes
+    as long as the file is large, so it is read in a thread, not on the event loop (PERF-17). The state it was read as
+    and its hash are the job's, taken at once."""
+
+    read: Callable[[], bytes | None]
+    doc_id: str
+    baseline: Mapping[str, Any]
+    sha256: str
+
+    async def kept(self) -> Kept:
+        """The original as the file is made from it; a missing one is empty, so the file is made anew."""
+        original = await asyncio.to_thread(self.read)
+        if original is None:
+            log.warning("the kept original of %s is missing", self.doc_id)
+        return Kept(original or b"", self.baseline, self.sha256)
 
 
 def answer_of(fmt: str, exported: Exported) -> dict:
@@ -131,14 +150,16 @@ def export_later(
     if not slots.take(user):
         raise RequestError("busy", STILL_BEING_MADE)
     try:
-        job = export_job(ctx, fmt, info, options, not_patched=not_patched)
+        job, kept = export_job(ctx, fmt, info, options, not_patched=not_patched)
     except BaseException:
         slots.give_back(user)
         raise
-    return Later(_made(ctx.workers, fmt, job), settle=lambda: slots.give_back(user))
+    return Later(_made(ctx.workers, fmt, job, kept), settle=lambda: slots.give_back(user))
 
 
-async def _made(workers, fmt: str, job: ExportJob) -> dict:  # noqa: ANN001 - workers.WorkerPool
+async def _made(workers, fmt: str, job: ExportJob, kept: KeptToRead | None) -> dict:  # noqa: ANN001 - WorkerPool
+    if kept is not None:
+        job = replace(job, kept=await kept.kept())
     try:
         if workers is None:  # a document hosted without the server's pool (built by hand): a thread, not the loop
             exported = await asyncio.to_thread(export_file, fmt, job)
