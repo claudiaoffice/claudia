@@ -140,7 +140,8 @@ def test_changing_how_dates_are_shown_changes_the_chart(days):
 
 
 def test_many_style_ranges_do_not_make_a_long_column_slow(days):
-    """Only the ranges that meet the source are asked: measured 0.06 s for these 20,000 rows on 2026-12-04."""
+    """Only the ranges that meet the source are asked: 0.4 s for these 20,000 rows on 2026-12-04, nearly all of
+    it spent writing the dates."""
     for row in range(400):
         date_format(days, f"J{2 * row + 1}", "dd.mm.yyyy")
     date_format(days, "F2:F20001", "dd.mm.yyyy")
