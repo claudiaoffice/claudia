@@ -28,17 +28,27 @@ class OwnStyles:
         text a file style is (or ``None``); ``display``: the name a person sees for a file style."""
         self._book, self._parents, self._known, self._display = book, parents, known, display
         self._made: dict[str, str] = {}
+        self._bases: dict[str, str | None] = {}  # what each style made is based on instead of Body text (D2025)
+
+    def fits(self, name: str, base: str | None) -> bool:
+        """Whether the style for ``name`` is, or can still be made, based on ``base`` where it would be on Body text:
+        a file style that body text and a heading share comes in once, as the first paragraph in it asks (D2025)."""
+        return name not in self._bases or self._bases[name] == base
 
     def of(self, name: str, base: str | None = None) -> str:
-        """The style of the text for the file style ``name``: the text's own, or one made for it, based on ``base``
-        when one is given (an odt heading's, which stays a heading of its level: D2025)."""
+        """The style of the text for the file style ``name``: the text's own, or one made for it; where its chain of
+        bases ends on Body text, it is based on ``base`` instead, when one is given (an odt heading's, which stays a
+        heading of its level: D2025)."""
         if (found := self._known(name)) is not None:
             return found
         if (same := self._named(self._display(name))) is not None and name not in self._made:
             return same  # the text's own style by the name a person sees: "Body text" in a file that wrote it so
         if name not in self._made:
             self._made[name] = DEFAULT_STYLE  # while its bases are made: a file whose styles are based in a circle
-            based_on = base or (self.of(parent) if (parent := self._parents.get(name)) else DEFAULT_STYLE)
+            self._bases[name] = base
+            based_on = self.of(parent, base) if (parent := self._parents.get(name)) else DEFAULT_STYLE
+            if based_on == DEFAULT_STYLE and base is not None:
+                based_on = base
             style_id = self._book.unique_id(self._display(name))
             self._book.add(StyleDef(style_id, self._display(name), "", based_on, {}))
             self._made[name] = style_id

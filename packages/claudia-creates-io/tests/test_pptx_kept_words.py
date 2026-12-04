@@ -129,3 +129,21 @@ def test_a_field_whose_words_were_typed_over_becomes_those_words():
 
     assert prs.slides[0].shapes[0].text_frame.text == "Slide 4 of 9"
     assert _fields(prs) == []
+
+
+def test_a_field_stays_a_field_and_takes_the_new_look_when_the_look_of_its_box_changes():
+    original = _deck_with_a_field()
+    baseline, current = pptx_to_slides(original), pptx_to_slides(original)
+    obj = current.objects_on("s1")[0]
+    style = obj.body.paragraph.style
+    current.styles.set_css(style, {**current.styles.get(style).css, "font-size": "60px"})
+    current.replace_object(obj.with_body(paragraph=obj.body.paragraph.with_text("Page 3 of 9", ()).written_by("ana")))
+
+    prs = pptx.Presentation(BytesIO(apply_edits_to_pptx(original, baseline, current)))
+
+    assert prs.slides[0].shapes[0].text_frame.text == "Page 3 of 9"
+    assert _fields(prs) == [("slidenum", _FIELD_ID, "3")]
+    body = prs.slides[0].shapes[0].text_frame._txBody
+    looks = [element.find(qn("a:rPr")) for element in body.iter(qn("a:r"), qn("a:fld"))]
+    sizes = {look.get("sz") if look is not None else None for look in looks}
+    assert len(sizes) == 1 and not sizes & {None, "2000"}

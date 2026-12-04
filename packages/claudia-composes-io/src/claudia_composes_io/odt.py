@@ -302,22 +302,27 @@ def _style_of(paragraph: etree._Element, parents: dict[str, str | None], losses:
     return found
 
 
-def _own_style(paragraph: etree._Element, parents: dict[str, str | None], common: frozenset[str]) -> str | None:
+def _own_style(
+    paragraph: etree._Element, parents: dict[str, str | None], common: frozenset[str]
+) -> tuple[str | None, str | None]:
     """The file's own paragraph style ``paragraph`` has (CODE-138, D2024): the first common style of its chain that is
-    not one of the text app's, if the chain reaches none of those first; ``None`` for a heading of a level the text
-    has no heading for, which comes in as body text."""
+    not one of the text app's, if the chain reaches none of those first, and the text's style it is to be based on
+    instead of Body text (a heading's: D2025). ``None`` for a heading of a level the text has no heading for, which
+    comes in as body text."""
     name = paragraph.get(_STYLE_NAME)
-    if paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE) and _heading_base(paragraph) is None:
-        return None
+    heading = paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE)
+    base = _heading_base(paragraph) if heading else None
+    if heading and base is None:
+        return None, None
     seen: set[str] = set()
     while name and name not in seen:
         if name in _KNOWN:
-            return None
+            return None, None
         if name in common:
-            return name
+            return name, base
         seen.add(name)
         name = parents.get(name)
-    return None
+    return None, None
 
 
 def _heading_base(paragraph: etree._Element) -> str | None:
@@ -460,9 +465,9 @@ def _text_of(opened: _Opened) -> TextModel:
         if found:
             referring.append((len(paragraphs), found))
         runs = (Run(len(text), None),) if text else ()
-        own_name = _own_style(odt_paragraph, parents, opened.common)
-        base = _heading_base(odt_paragraph) if _resolved(own_name, parents) in (None, DEFAULT_STYLE) else None
-        style_id = own.of(own_name, base) if own_name is not None else _style_of(odt_paragraph, parents, None)
+        own_name, base = _own_style(odt_paragraph, parents, opened.common)
+        kept = own_name is not None and own.fits(own_name, base)
+        style_id = own.of(own_name, base) if kept and own_name else _style_of(odt_paragraph, parents, None)
         paragraphs.append(Paragraph(f"b{number}", style_id, text, runs, lists.items.get(odt_paragraph)))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
@@ -543,9 +548,15 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
     losses = LossLog()
     hidden: dict[str, int] = {}
     formatting = links = 0
+    own = OwnStyles(builtin_styles(), parents, _KNOWN.get, decode_style_name)  # as the reading makes them
     for paragraph in scan.paragraphs:
-        if _own_style(paragraph, parents, opened.common) is None:  # the file's own styles come in (CODE-138)
+        own_name, base = _own_style(paragraph, parents, opened.common)
+        if own_name is None:  # the file's own styles come in (CODE-138)
             _style_of(paragraph, parents, losses)
+        elif own.fits(own_name, base):
+            own.of(own_name, base)
+        else:
+            losses.add("style", decode_style_name(own_name))
         for kind in hidden_content(paragraph):
             hidden[kind] = hidden.get(kind, 0) + 1
         formatting += sum(1 for span in paragraph.iter(_q("text", "span")) if span.get(_STYLE_NAME))
@@ -991,11 +1002,11 @@ class _Patch:
         self.ids = _ids({r.get(_q("text", "id")) or "" for r in self.part.root.iter(_q("text", "changed-region"))})
         roots = [self.part.root, *([self.styles.root] if self.styles else [])]
         self.defined = set(_paragraph_styles(*roots))
-        self.files = {decode_style_name(name): name for name in sorted(_common_styles(self.parts))}
-        names = StyleNames(baseline.styles, files=self.files)
+        self.file_names_by_shown = {decode_style_name(name): name for name in sorted(_common_styles(self.parts))}
+        names = StyleNames(baseline.styles, file_names_by_shown=self.file_names_by_shown)
         own = {names.of(style.id) for style in baseline.styles if style.kind == "paragraph"}
         self.taken = self.defined - own  # (a style the file has by our name is ours)
-        self.style_names = StyleNames(current.styles, self.taken, self.files)
+        self.style_names = StyleNames(current.styles, self.taken, self.file_names_by_shown)
         self.missing: dict[str, bytes] = {}  # styles the file lacks, that the edits need, by name
         self.regions: list[etree._Element] = []  # tracked changes to add
         self.appended: list[etree._Element] = []  # paragraphs that go at the end of the text
@@ -1403,7 +1414,7 @@ class _Patch:
         if self.styles is None:
             raise UnsupportedEdit("this file has no styles.xml to write the styles of the text in")
         # named as now, so that a style alike is written alike
-        before_names = StyleNames(before.styles, self.taken, self.files)
+        before_names = StyleNames(before.styles, self.taken, self.file_names_by_shown)
         colours_before, colours_after = before.palette.colours(), after.palette.colours()
         elements = {
             e.get(_q("style", "name")): e
