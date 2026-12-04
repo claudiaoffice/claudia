@@ -9,7 +9,7 @@ by their name. What a file cannot say of a style is returned with it, so that it
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from xml.sax.saxutils import quoteattr
 
 from lxml import etree
@@ -48,9 +48,11 @@ class StyleNames:
     """The odt name of each paragraph style of a book: the built-in ones by their well-known name, the others by their
     own name made safe for a file, and never two the same."""
 
-    def __init__(self, book: StyleBook, taken: Collection[str] = ()) -> None:
+    def __init__(self, book: StyleBook, taken: Collection[str] = (), files: Mapping[str, str] | None = None) -> None:
         """``taken`` are names that a style of the book may not have besides the built-in ones: the names of the
-        styles a file already has, when the book is written into it."""
+        styles a file already has, when the book is written into it. ``files``: the file's own name of each of its
+        styles, by the name a person sees, which a style of that name keeps (an internal name such as ``P_Custom``
+        does not come back from encoding the name it shows: CODE-165)."""
         self.book = book
         self._names: dict[str, str] = {}
         taken = {*BUILTIN_NAMES.values(), *taken}
@@ -60,7 +62,7 @@ class StyleNames:
             if style.id in BUILTIN_NAMES:
                 self._names[style.id] = BUILTIN_NAMES[style.id]
                 continue
-            base = candidate = encode_style_name(style.name) or "Style"
+            base = candidate = (files or {}).get(style.name) or encode_style_name(style.name) or "Style"
             number = 1
             while candidate in taken:
                 number += 1

@@ -991,9 +991,11 @@ class _Patch:
         self.ids = _ids({r.get(_q("text", "id")) or "" for r in self.part.root.iter(_q("text", "changed-region"))})
         roots = [self.part.root, *([self.styles.root] if self.styles else [])]
         self.defined = set(_paragraph_styles(*roots))
-        own = {StyleNames(baseline.styles).of(style.id) for style in baseline.styles if style.kind == "paragraph"}
+        self.files = {decode_style_name(name): name for name in sorted(_common_styles(self.parts))}
+        names = StyleNames(baseline.styles, files=self.files)
+        own = {names.of(style.id) for style in baseline.styles if style.kind == "paragraph"}
         self.taken = self.defined - own  # (a style the file has by our name is ours)
-        self.style_names = StyleNames(current.styles, self.taken)
+        self.style_names = StyleNames(current.styles, self.taken, self.files)
         self.missing: dict[str, bytes] = {}  # styles the file lacks, that the edits need, by name
         self.regions: list[etree._Element] = []  # tracked changes to add
         self.appended: list[etree._Element] = []  # paragraphs that go at the end of the text
@@ -1400,7 +1402,8 @@ class _Patch:
             return False
         if self.styles is None:
             raise UnsupportedEdit("this file has no styles.xml to write the styles of the text in")
-        before_names = StyleNames(before.styles, self.taken)  # named as now, so that a style alike is written alike
+        # named as now, so that a style alike is written alike
+        before_names = StyleNames(before.styles, self.taken, self.files)
         colours_before, colours_after = before.palette.colours(), after.palette.colours()
         elements = {
             e.get(_q("style", "name")): e

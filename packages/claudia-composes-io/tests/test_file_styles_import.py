@@ -21,7 +21,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from lxml import etree
 from test_odt import model_of
 
-from claudia_composes import TextModel
+from claudia_composes import Paragraph, TextModel
 from claudia_core import FontUse
 from claudia_odf_io import NS
 from claudia_opc_io import read_parts, write_parts
@@ -69,13 +69,13 @@ def test_a_kept_docx_keeps_its_own_style_when_another_style_changes():
     assert patched.styles["Footer"].element.xml == Document(BytesIO(original)).styles["Footer"].element.xml
 
 
-def _footer_odt() -> bytes:
+def _footer_odt(name: str = "Footer") -> bytes:
     parts = read_parts(text_to_odt(model_of(("body", "Ein Text."), ("body", "Page footer words"))))
     styles = etree.fromstring(parts["styles.xml"])
     common = styles.find("office:styles", NS)
     assert common is not None
     footer = etree.SubElement(common, f"{{{NS['style']}}}style")
-    footer.set(f"{{{NS['style']}}}name", "Footer")
+    footer.set(f"{{{NS['style']}}}name", name)
     footer.set(f"{{{NS['style']}}}family", "paragraph")
     footer.set(f"{{{NS['style']}}}parent-style-name", "Standard")
     text = etree.SubElement(footer, f"{{{NS['style']}}}text-properties")
@@ -84,7 +84,7 @@ def _footer_odt() -> bytes:
     parts["styles.xml"] = etree.tostring(styles, xml_declaration=True, encoding="UTF-8")
     content = etree.fromstring(parts["content.xml"])
     paragraph = content.findall(".//text:p", NS)[1]
-    paragraph.set(f"{{{NS['text']}}}style-name", "Footer")
+    paragraph.set(f"{{{NS['text']}}}style-name", name)
     parts["content.xml"] = etree.tostring(content, xml_declaration=True, encoding="UTF-8")
     return write_parts(parts)
 
@@ -99,6 +99,14 @@ def test_an_odt_paragraph_style_of_its_own_comes_in_with_its_font():
     assert not [loss for loss in odt_import_losses(_footer_odt()) if loss.kind == "style"]
 
 
+def _style_in(data: bytes, name: str) -> etree._Element:
+    found = etree.fromstring(read_parts(data)["styles.xml"]).find(
+        f"office:styles/style:style[@style:name='{name}']", NS
+    )
+    assert found is not None
+    return found
+
+
 def test_a_kept_odt_keeps_its_own_style_when_another_style_changes():
     original = _footer_odt()
     baseline, current = odt_to_text(original), odt_to_text(original)
@@ -106,14 +114,7 @@ def test_a_kept_odt_keeps_its_own_style_when_another_style_changes():
 
     patched = apply_edits_to_odt(original, baseline, current)
 
-    def footer_of(data: bytes) -> bytes:
-        found = etree.fromstring(read_parts(data)["styles.xml"]).find(
-            "office:styles/style:style[@style:name='Footer']", NS
-        )
-        assert found is not None
-        return etree.tostring(found)
-
-    assert footer_of(patched) == footer_of(original)
+    assert etree.tostring(_style_in(patched, "Footer")) == etree.tostring(_style_in(original, "Footer"))
 
 
 def test_a_docx_style_of_its_own_keeps_its_name_in_a_fresh_file():
@@ -172,3 +173,42 @@ def test_a_kept_odt_heading_keeps_its_own_style_and_level_when_its_words_change(
     assert heading is not None
     assert heading.get(f"{{{NS['text']}}}style-name") == "Chapter_20_heading"
     assert heading.get(f"{{{NS['text']}}}outline-level") == "2"
+
+
+def _paragraph_styles_of(data: bytes) -> set[str]:
+    names = set()
+    for part in ("styles.xml", "content.xml"):
+        root = etree.fromstring(read_parts(data)[part])
+        names |= {
+            style.get(f"{{{NS['style']}}}name") or ""
+            for style in root.iter(f"{{{NS['style']}}}style")
+            if style.get(f"{{{NS['style']}}}family") == "paragraph"
+        }
+    return names
+
+
+def test_a_new_paragraph_in_a_kept_odt_style_whose_name_does_not_round_trip_is_in_the_files_own():
+    """CODE-165: ``P_Custom`` decodes to itself and encodes to ``P_5f_Custom``; the patch names it as the file does."""
+    original = _footer_odt("P_Custom")
+    baseline, current = odt_to_text(original), odt_to_text(original)
+    current.paragraphs.append(Paragraph("b-new", current.paragraphs[1].style, "More footer words"))
+
+    patched = apply_edits_to_odt(original, baseline, current)
+
+    paragraph = etree.fromstring(read_parts(patched)["content.xml"]).findall(".//text:p", NS)[-1]
+    assert paragraph.get(f"{{{NS['text']}}}style-name") == "P_Custom"
+    assert _paragraph_styles_of(patched) == _paragraph_styles_of(original)
+
+
+def test_a_change_to_a_kept_odt_style_whose_name_does_not_round_trip_is_written_into_it():
+    original = _footer_odt("P_Custom")
+    baseline, current = odt_to_text(original), odt_to_text(original)
+    custom = current.paragraphs[1].style
+    current.styles.set_css(custom, {**current.styles.get(custom).css, "font-size": "20pt"})
+
+    patched = apply_edits_to_odt(original, baseline, current)
+
+    properties = _style_in(patched, "P_Custom").find("style:text-properties", NS)
+    assert properties is not None
+    assert properties.get(f"{{{NS['fo']}}}font-size") == "20pt"
+    assert _paragraph_styles_of(patched) == _paragraph_styles_of(original)
