@@ -3,21 +3,19 @@
 A run's properties (``a:rPr``) and a paragraph's (``a:pPr``) say how the words of a file look: a size, a weight, a
 colour, an indent. The model holds the look of the whole box as a style, so writing the words again with that style
 gave every run the style's look, though the person had only typed. When the look of the box did not change, each
-character keeps the run it had, a new one takes the run of the character before it (at the start, of the one after
-it), and each paragraph keeps the paragraph properties of the paragraph it began in."""
+character keeps the run it had, carried over word by word (:func:`claudia_office_io.carried_over`); words typed into a
+box that has none take the look its first paragraph's end mark has; and each paragraph keeps the paragraph properties
+of the paragraph it began in."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from copy import deepcopy
-from difflib import SequenceMatcher
 from typing import Any
 
+from claudia_office_io import UNKNOWN, carried_over
 from lxml import etree
 from pptx.oxml.ns import qn
-
-#: A character whose run or paragraph is not known yet: a new one, or a paragraph break.
-_UNKNOWN = object()
 
 
 def write_words(text_frame: Any, before: str, after: str) -> bool:  # noqa: ANN401
@@ -28,24 +26,22 @@ def write_words(text_frame: Any, before: str, after: str) -> bool:  # noqa: ANN4
     read, looks, homes = _read(paragraphs)
     if read != before:
         return False
-    new_looks, new_homes = [_UNKNOWN] * len(after), [_UNKNOWN] * len(after)
-    for start, place, size in _same_stretches(before, after):
-        new_looks[place : place + size] = looks[start : start + size]
-        new_homes[place : place + size] = homes[start : start + size]
     templates = [(p.find(qn("a:pPr")), p.find(qn("a:endParaRPr"))) for p in paragraphs]
+    looks = carried_over(before, after, looks, _run_look(templates[0][1]) if templates else None)
+    homes = carried_over(before, after, homes, 0)
     for paragraph in paragraphs:
         body.remove(paragraph)
-    _write(body, after, _filled(new_looks, None), _filled(new_homes, 0), templates)
+    _write(body, after, looks, homes, templates)
     return True
 
 
 def _read(paragraphs: Sequence[Any]) -> tuple[str, list[Any], list[Any]]:
     """The words of ``paragraphs`` as python-pptx reads them (``\\n`` between paragraphs, ``\\v`` for a line break),
     and for each character its run properties and the paragraph it is in."""
-    text, looks, homes = "", [], []
+    text, looks, homes = "", list[Any](), list[Any]()
     for index, paragraph in enumerate(paragraphs):
         if index:
-            text, looks, homes = text + "\n", [*looks, _UNKNOWN], [*homes, index]
+            text, looks, homes = text + "\n", [*looks, UNKNOWN], [*homes, index]
         for child in paragraph:
             words = _words_of(child)
             text += words
@@ -91,16 +87,10 @@ def _runs(paragraph: Any, line: str, looks: Sequence[Any]) -> None:  # noqa: ANN
         start = end
 
 
-def _same_stretches(before: str, after: str) -> list[tuple[int, int, int]]:
-    """The stretches ``before`` and ``after`` have in common: ``(where in before, where in after, how long)``."""
-    matcher = SequenceMatcher(None, before, after, autojunk=False)
-    return [(found.a, found.b, found.size) for found in matcher.get_matching_blocks()]
-
-
-def _filled(values: list[Any], default: Any) -> list[Any]:  # noqa: ANN401
-    """``values`` with each unknown taking the value before it, and those at the start the first one known."""
-    first = next((value for value in values if value is not _UNKNOWN), default)
-    filled: list[Any] = []
-    for value in values:
-        filled.append(value if value is not _UNKNOWN else (filled[-1] if filled else first))
-    return filled
+def _run_look(end: Any) -> Any:  # noqa: ANN401
+    """The run properties a paragraph's end mark (``a:endParaRPr``) gives words typed into it, or ``None``."""
+    if end is None:
+        return None
+    look = deepcopy(end)
+    look.tag = qn("a:rPr")
+    return look

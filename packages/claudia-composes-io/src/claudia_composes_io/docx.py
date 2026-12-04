@@ -121,7 +121,7 @@ def text_to_docx(
     write_page(document, None, model.page)
     write_language(document, model.language)
     forget_the_template(document)
-    names = _word_names(document, model)
+    names = WordNames(model.styles, taken=_structural_styles(document))
     write_styles(document, model.styles, names, model.palette.colours())
     by_paragraph = open_replacements(model, track=track_proposals)
     change_ids, when = count(1), when_made(change_times)
@@ -342,6 +342,19 @@ def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
         for kind in hidden_content(element):
             losses.add(f"removed-{kind}")
     remove(element)
+
+
+def _structural_styles(document: Any) -> set[str]:  # noqa: ANN401
+    """The names of the styles of a new file that give a paragraph its place in the document (an outline level, a
+    list): a style of the text by such a name would make its paragraphs headings or items. The template's other
+    styles are no one's, so a style of the text with the name of one ("Footer") takes it over (CODE-138)."""
+    structural = (qn("w:outlineLvl"), qn("w:numPr"))
+    return {
+        style.name
+        for style in document.styles
+        if (properties := style.element.find(qn("w:pPr"))) is not None
+        and any(child.tag in structural for child in properties)
+    }
 
 
 def _word_names(document: Any, model: TextModel, baseline: TextModel | None = None) -> WordNames:  # noqa: ANN401

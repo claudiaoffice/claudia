@@ -13,6 +13,7 @@ from claudia_composes_io import (
     docx_to_text,
     odt_import_losses,
     odt_to_text,
+    text_to_docx,
     text_to_odt,
 )
 from docx import Document
@@ -113,3 +114,13 @@ def test_a_kept_odt_keeps_its_own_style_when_another_style_changes():
         return etree.tostring(found)
 
     assert footer_of(patched) == footer_of(original)
+
+
+def test_a_docx_style_of_its_own_keeps_its_name_in_a_fresh_file():
+    """python-docx's template has a "Footer" of its own; the text's "Footer" is written as that one, not "Footer 2"."""
+    model = docx_to_text(_footer_docx())
+
+    again = Document(BytesIO(text_to_docx(model)))
+
+    assert again.paragraphs[1].style.name == "Footer"
+    assert _style_named(docx_to_text(text_to_docx(model)), "Footer").id == model.paragraphs[1].style

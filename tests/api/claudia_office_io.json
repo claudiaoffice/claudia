@@ -1,5 +1,5 @@
 {
- "version": "0.1.0",
+ "version": "0.2.0",
  "DocumentInfo": {
   "class": [
    "object"
@@ -89,6 +89,12 @@
   "init": "(model: 'DocumentModel', losses: 'tuple[Loss, ...]', fonts: 'tuple[EmbeddedFont, ...]') -> None",
   "methods": {},
   "properties": []
+ },
+ "UNKNOWN": {
+  "value": "<object>"
+ },
+ "carried_over": {
+  "function": "(before: 'str', after: 'str', old: 'Sequence[Any]', default: 'Any' = None) -> 'list[Any]'"
  },
  "unwritten_changes": {
   "function": "(before: 'Mapping[str, object]', after: 'Mapping[str, object]', *, written: 'Collection[str]', kinds: 'Mapping[str, str] | None' = None) -> 'tuple[Loss, ...]'"

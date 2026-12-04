@@ -55,7 +55,7 @@ def own_fonts(roots: Iterable[etree._Element | None], odf_names: Mapping[str, st
                 styles.setdefault(name, style)
     fonts: dict[str, str] = {}
     for style_id, name in odf_names.items():
-        style = styles.get(name)
-        if style is not None and (found := font_of(style.find("style:text-properties", NS), faces)):
+        held = styles.get(name)
+        if held is not None and (found := font_of(held.find("style:text-properties", NS), faces)):
             fonts[style_id] = found
     return fonts

@@ -199,7 +199,8 @@ def forget_the_template(document: Any) -> None:  # noqa: ANN401
     lang = _language_element(document)
     if lang is not None:
         for script in ("w:eastAsia", "w:bidi"):
-            lang.attrib.pop(qn(script), None)
+            if qn(script) in lang.attrib:
+                del lang.attrib[qn(script)]
     settings = document.settings.element
     for tag in ("w:proofState", "w:themeFontLang"):
         for found in settings.findall(qn(tag)):

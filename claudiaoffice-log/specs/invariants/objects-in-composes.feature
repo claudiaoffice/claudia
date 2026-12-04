@@ -464,8 +464,8 @@ Feature: Every object in a composes text behaves like an object
         | table of contents | OpenDocument |
         | table of contents | Word         |
 
-    # UX-107: a container is written into a file as the picture of what it draws (D464). One that has nothing drawn yet
-    # is left out of the file, and the export says so (the owner's decision of 2026-12-04).
+    # UX-107: a container is written into a file as the picture of what it draws (D464), so one that has nothing drawn
+    # yet is left out of the file, and the export says so.
     Scenario Outline: A container with nothing drawn yet is left out of a <format> file, and the export says so
       Given my caret is at the end of "After"
       And I have inserted a LaTeX container there

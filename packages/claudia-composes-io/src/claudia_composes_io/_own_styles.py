@@ -26,26 +26,26 @@ class OwnStyles:
     ) -> None:
         """``parents``: every paragraph style of the file with the one it is based on; ``known``: the style of the
         text a file style is (or ``None``); ``display``: the name a person sees for a file style."""
-        self.book, self.parents, self.known, self.display = book, parents, known, display
+        self._book, self._parents, self._known, self._display = book, parents, known, display
         self._made: dict[str, str] = {}
 
     def of(self, name: str) -> str:
         """The style of the text for the file style ``name``: the text's own, or one made for it."""
-        if (found := self.known(name)) is not None:
+        if (found := self._known(name)) is not None:
             return found
-        if (same := self._named(self.display(name))) is not None and name not in self._made:
+        if (same := self._named(self._display(name))) is not None and name not in self._made:
             return same  # the text's own style by the name a person sees: "Body text" in a file that wrote it so
         if name not in self._made:
             self._made[name] = DEFAULT_STYLE  # while its bases are made: a file whose styles are based in a circle
-            based_on = self.of(parent) if (parent := self.parents.get(name)) else DEFAULT_STYLE
-            style_id = self.book.unique_id(self.display(name))
-            self.book.add(StyleDef(style_id, self.display(name), "", based_on, {}))
+            based_on = self.of(parent) if (parent := self._parents.get(name)) else DEFAULT_STYLE
+            style_id = self._book.unique_id(self._display(name))
+            self._book.add(StyleDef(style_id, self._display(name), "", based_on, {}))
             self._made[name] = style_id
         return self._made[name]
 
     def _named(self, display: str) -> str | None:
         """The style of the book a person sees as ``display``, whatever its letters' case."""
-        return next((style.id for style in self.book if style.name.casefold() == display.casefold()), None)
+        return next((style.id for style in self._book if style.name.casefold() == display.casefold()), None)
 
     def file_names(self) -> dict[str, str]:
         """The file's name of each style made, by its id."""

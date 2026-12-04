@@ -88,3 +88,16 @@ def test_words_typed_at_the_start_take_the_look_of_the_first_words():
     looks = _looks(document)
     assert looks["Da sagte er "] == ""
     assert looks["to be or not to be"] == "lang=en-GB"
+
+
+def test_a_word_typed_over_another_takes_its_look_whole():
+    """A retyped word is one word, not letters that happen to match letters of the old one (as Word does it)."""
+    document = _edited(_kept_file(), "Er sagte to be or not to be zu Müller und ging langsam.")
+
+    assert _looks(document)["langsam"] == "b"
+
+
+def test_a_word_changed_in_part_keeps_its_look():
+    document = _edited(_kept_file(), "Er sagte to be or not to be zu Müllers und ging schnell.")
+
+    assert _looks(document)["Müllers"] == "noProof"

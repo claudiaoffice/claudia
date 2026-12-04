@@ -190,7 +190,7 @@ def with_words_of(old: etree._Element, new: bytes) -> bytes:
     """``new``, a ``style:style`` that takes the place of ``old``, with the language and script ``old`` gave its words
     (CODE-147)."""
     found = old.find("style:text-properties", NS)
-    said = {} if found is None else {key: found.get(key) for key in _WORDS if found.get(key) is not None}
+    said = {} if found is None else {key: value for key in _WORDS if (value := found.get(key)) is not None}
     if not said:
         return new
     style = etree.fromstring(new)

@@ -66,3 +66,19 @@ def test_the_look_the_person_changed_is_written():
 
     sizes = {run.font.size for paragraph in prs.slides[0].shapes[0].text_frame.paragraphs for run in paragraph.runs}
     assert sizes != {Pt(28)} and len(sizes) == 1
+
+
+def test_words_typed_into_an_empty_box_take_the_size_the_box_has_for_them():
+    prs = pptx.Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    box = slide.shapes.add_textbox(Emu(762_000), Emu(762_000), Emu(6_096_000), Emu(1_524_000))
+    box.text_frame.text = "x"
+    paragraph = box.text_frame.paragraphs[0]
+    paragraph.runs[0]._r.getparent().remove(paragraph.runs[0]._r)
+    paragraph._p.get_or_add_endParaRPr().set("sz", "4000")
+    out = BytesIO()
+    prs.save(out)
+
+    runs = _runs(_typed(out.getvalue(), "Hello"))
+
+    assert runs == [[("Hello", 40, None)]]

@@ -454,8 +454,8 @@ def _text_of(opened: _Opened) -> TextModel:
         if found:
             referring.append((len(paragraphs), found))
         runs = (Run(len(text), None),) if text else ()
-        found = _own_style(odt_paragraph, parents, opened.common)
-        style_id = own.of(found) if found is not None else _style_of(odt_paragraph, parents, None)
+        own_name = _own_style(odt_paragraph, parents, opened.common)
+        style_id = own.of(own_name) if own_name is not None else _style_of(odt_paragraph, parents, None)
         paragraphs.append(Paragraph(f"b{number}", style_id, text, runs, lists.items.get(odt_paragraph)))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
