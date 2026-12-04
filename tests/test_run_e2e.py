@@ -121,7 +121,12 @@ def test_a_green_run_shows_what_it_skipped_and_why(run_e2e, tmp_path, capsys, mo
     assert shown == ["2  not automated yet: Given a table", "1  no TeX"]
 
 
-def test_a_skip_raised_where_pytest_knows_no_line_is_counted_too(run_e2e):
-    """pytest's summary names a skip's place without a line number when it has none (a module skipped at import)."""
-    lines = ["SKIPPED [2] tests/e2e/specs/conftest.py:123: no TeX", "SKIPPED [1] tests/e2e/test_greeting.py: no TeX"]
-    assert run_e2e.skip_reasons(lines) == [(3, "no TeX")]
+def test_a_skip_is_counted_whatever_place_pytest_names(run_e2e):
+    """pytest's summary names a skip's place without a line number when it has none (a module skipped at import), and
+    on Windows the place starts with a drive letter and its colon (PROC-79: CI's Windows job counted nothing)."""
+    lines = [
+        "SKIPPED [2] tests/e2e/specs/conftest.py:123: no TeX",
+        "SKIPPED [1] tests/e2e/test_greeting.py: no TeX",
+        r"SKIPPED [4] C:\a\tests\test_some_skipped.py:5: not automated yet: Given a table",
+    ]
+    assert run_e2e.skip_reasons(lines) == [(4, "not automated yet: Given a table"), (3, "no TeX")]

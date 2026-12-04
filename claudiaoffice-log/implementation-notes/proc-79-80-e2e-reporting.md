@@ -24,14 +24,16 @@ Firefox ran 233).
   examples are named scenarios, so renaming one of them means changing the test.
 - `tests/test_specs_in_firefox.py::test_no_step_file_skips_a_scenario_because_of_the_browser`: the rule of D2020 that
   only `conftest.py` decides the browser's scenarios.
-- `tests/test_run_e2e.py::test_a_skip_raised_where_pytest_knows_no_line_is_counted_too`.
+- `tests/test_run_e2e.py::test_a_skip_is_counted_whatever_place_pytest_names` (no line; a Windows drive letter,
+  which the first version of the pattern missed on CI's Windows job).
 
 Seams: the runner's screen output (as the existing `test_run_e2e.py` tests), and what pytest collects in Firefox.
 
 ## Bugs found
 
-None while fixing. PROC-79 (size 3) and PROC-80 (size 2) are the two this branch fixes; the branch's CI may find
-`@core` scenarios that fail in Firefox, which are logged then.
+PROC-79 (size 3) and PROC-80 (size 2) are the two this branch fixes. While fixing, the first pattern for pytest's skip
+lines missed a Windows path (`C:\…`), so CI's Windows job counted no skips; fixed here, part of PROC-79. The branch's
+CI ran every `@core` scenario in Firefox: all passed (334 passed, 23 xfailed, in 37.5 minutes), so none was logged.
 
 ## Assumptions
 

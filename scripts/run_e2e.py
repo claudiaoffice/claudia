@@ -166,7 +166,9 @@ class Result:
     note: str = ""
 
 
-_SKIPPED = re.compile(r"^SKIPPED \[(\d+)\] [^:]+(?::\d+)?: (.*)$")  # a line of pytest's -rs summary
+# a line of pytest's -rs summary: the count, the place (on Windows it has a colon of its own; the line is optional),
+# the reason
+_SKIPPED = re.compile(r"^SKIPPED \[(\d+)\] .+?(?::\d+)?: (.*)$")
 
 
 def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
