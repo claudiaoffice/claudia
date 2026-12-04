@@ -1572,6 +1572,7 @@
    "group_command": "(self, object_ids: 'Sequence[str]', group_id: 'str', name: 'str' = '') -> 'GroupObjects'",
    "has_thing": "(self, thing_id: 'str') -> 'bool'",
    "holders": "(self) -> 'Iterable[str]'",
+   "holds_a_place_for_a_picture": "(self, obj: 'VisualObject[A]') -> 'bool'",
    "insert_object": "(self, obj: 'VisualObject[A]', at: 'int | None' = None) -> 'None'",
    "insert_object_text": "(self, object_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'ObjectsChanged'",
    "insert_text": "(self, paragraph_id: 'str', offset: 'int', text: 'str', runs: 'list[Run]', fields: 'tuple[Field, ...]' = ()) -> 'tuple[object, ...]'",

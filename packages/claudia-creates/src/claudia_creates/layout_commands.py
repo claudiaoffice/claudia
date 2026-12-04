@@ -234,3 +234,66 @@ class SetSlideLayout(Command):
     def from_data(cls, data, registry) -> SetSlideLayout:
         frames = tuple((object_id, tuple(place)) for object_id, place in data.get("frames", {}).items())
         return cls(data["slide"], data["layout"], tuple(data.get("rebind", {}).items()), frames)
+
+
+@register
+@dataclass(frozen=True)
+class SetPlaceholder(Command):
+    """Make an object of a layout a placeholder for ``purpose``, give it another purpose, or make it a free object of
+    the layout again (``""``) (E10.27, D1532). Only the purpose changes: the slides' boxes are given and freed by the
+    plans in ``claudia_creates.layout_plans``, in the same step."""
+
+    kind: ClassVar[str] = "creates.SetPlaceholder"
+    id: str
+    purpose: str
+
+    @property
+    def label(self) -> str:
+        return "Make placeholder" if self.purpose else "Make free object"
+
+    @property
+    def summary(self) -> str:
+        return f"made a placeholder for {self.purpose}" if self.purpose else "made a placeholder a free object"
+
+    def apply(self, ctx: Context[SlideModel]) -> Command:
+        old = ctx.model.set_purpose(self.id, self.purpose)
+        now = ctx.model.get_object(self.id)
+        ctx.emit(ctx.model.objects_changed(now.holder, changed=(now,)))
+        return SetPlaceholder(self.id, old.anchor.purpose)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "purpose": self.purpose}
+
+    @classmethod
+    def from_data(cls, data, registry) -> SetPlaceholder:
+        return cls(data["id"], data["purpose"])
+
+
+@register
+@dataclass(frozen=True)
+class DescribeLayout(Command):
+    """Say what a layout is for (E10.27): "Compare two things"."""
+
+    kind: ClassVar[str] = "creates.DescribeLayout"
+    id: str
+    purpose: str
+
+    @property
+    def label(self) -> str:
+        return "Describe layout"
+
+    @property
+    def summary(self) -> str:
+        return "said what a layout is for"
+
+    def apply(self, ctx: Context[SlideModel]) -> Command:
+        old = ctx.model.describe_layout(self.id, self.purpose)
+        ctx.emit(LayoutsChanged())
+        return DescribeLayout(self.id, old.purpose)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "purpose": self.purpose}
+
+    @classmethod
+    def from_data(cls, data, registry) -> DescribeLayout:
+        return cls(data["id"], data["purpose"])

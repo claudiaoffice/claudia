@@ -9537,6 +9537,10 @@ msgstr "[à làyôût nééds à nàmé~~~~~~~~]"
 msgid "a letter"
 msgstr "[à léttér~~~]"
 
+#: packages/claudia-creates/src/claudia_creates/model.py
+msgid "a member of a group is never a placeholder"
+msgstr "[à mémbér ôf à grôûp îs névér à plàcéhôldér~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-core/src/claudia_core/tables.py
 msgid "a merge cannot reach beyond the table"
 msgstr "[à mérgé cànnôt réàch béyônd thé tàblé~~~~~~~~~~~~~~~]"
@@ -9632,6 +9636,10 @@ msgstr "[à pàstéd ôbjéct îs àn ôbjéct às thé dôcûmént sénds ît~~
 #: web/app/lib/print/note-reasons.ts
 msgid "a picture inside it cannot be read"
 msgstr "[à pîctûré însîdé ît cànnôt bé réàd~~~~~~~~~~~~~~]"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "a picture placeholder has no picture to keep: delete it instead"
+msgstr "[à pîctûré plàcéhôldér hàs nô pîctûré tô kéép: délété ît înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
@@ -11193,6 +11201,10 @@ msgstr "[ônly à côlléctîôn àddéd în thé sérvér séttîngs càn bé c
 msgid "only a placeholder on a layout has a purpose"
 msgstr "[ônly à plàcéhôldér ôn à làyôût hàs à pûrpôsé~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "only a text box or a picture is made a placeholder"
+msgstr "[ônly à téxt bôx ôr à pîctûré îs màdé à plàcéhôldér~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an editor or an owner of a document may change its description and tags"
 msgstr "[ônly àn édîtôr ôr àn ôwnér ôf à dôcûmént mày chàngé îts déscrîptîôn ànd tàgs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11200,6 +11212,10 @@ msgstr "[ônly àn édîtôr ôr àn ôwnér ôf à dôcûmént mày chàngé î
 #: packages/claudia-core/src/claudia_core/paragraphs.py
 msgid "only an empty paragraph can become a table of contents"
 msgstr "[ônly àn émpty pàràgràph càn bécômé à tàblé ôf cônténts~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "only an object of a layout is made a placeholder"
+msgstr "[ônly àn ôbjéct ôf à làyôût îs màdé à plàcéhôldér~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
 msgid "only an open proposal that proposes a change can be accepted"
@@ -12412,6 +12428,10 @@ msgstr "[thîs lévél~~~~]"
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "this object has the place, size and look of its placeholder: change the layout instead"
 msgstr "[thîs ôbjéct hàs thé plàcé, sîzé ànd lôôk ôf îts plàcéhôldér: chàngé thé làyôût înstéàd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "this object is not a placeholder"
+msgstr "[thîs ôbjéct îs nôt à plàcéhôldér~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/slides.py
 msgid "this object is too large to turn that way: it would be {width} by {height} units on a slide of {slide_width} by {slide_height}"
@@ -14096,6 +14116,10 @@ msgstr "[“{name}” îs à {kind} stylé ànd dôés nôt fît {where}~~~~~~~~
 #: packages/claudia-server/src/claudia_server/admin.py
 msgid "“{name}” is already an administrator"
 msgstr "[“{name}” îs àlréàdy àn àdmînîstràtôr~~~~~~~~~~~~~~]"
+
+#: packages/claudia-creates/src/claudia_creates/model.py
+msgid "“{name}” is built in and cannot be changed"
+msgstr "[“{name}” îs bûîlt în ànd cànnôt bé chàngéd~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue
 msgid "“{name}” is gone. Choose another source."

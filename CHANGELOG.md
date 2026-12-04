@@ -6,6 +6,10 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ## [Unreleased]
 
+### Added
+- `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
+  and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
+
 ### Changed
 - `InsertText.keep` and `DeleteText.keep` (UX-108, D2018): what floats and hangs exactly where a person types stays there.
   Not written when false, so older logs read and replay as before.

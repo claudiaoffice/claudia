@@ -6,6 +6,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Editing layouts (E10.27, D1542–D1544): the commands `SetPlaceholder` (make an object of a layout a placeholder,
+  give it another purpose, or make it free again) and `DescribeLayout` (what a layout is for); the plans
+  `add_placeholder`, `mark_placeholder`, `unmark_placeholder`, `remove_from_layout` and `copy_layout` in `layout_plans`,
+  which give the slides that follow a layout an empty box for a new placeholder and free the boxes of one taken away,
+  in one step. A picture placeholder is an image without a picture; `is_empty` is true for one. Nothing is put on a
+  built-in layout (Basic) and it is not described: `Refusal`.
 - `ChangePreview` and `preview_change(model, template)` (E10.4, D1540): the ten counts Change template would make
   (styles and colours replaced and added, styles kept, layouts matched, added and kept, slides reframed and unchanged),
   counted from the same plan as the change and changing nothing.

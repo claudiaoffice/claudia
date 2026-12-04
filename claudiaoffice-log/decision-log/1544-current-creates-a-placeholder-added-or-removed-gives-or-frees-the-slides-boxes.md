@@ -12,8 +12,9 @@ superseded-by: []
 # D1544 · Adding or removing a placeholder gives or frees the slides' boxes
 
 Adding a placeholder to a layout, or making an object of the layout one, gives every slide that follows the layout an
-empty box bound to it (D1531). Removing a placeholder, or unmarking it, frees the slides' boxes: each stays where it
-stands as a free object with what it holds. Both are plans (`layout_plans.py`) that build one batch, so one Undo takes
+empty box bound to it (D1531). Removing a placeholder, or unmarking it, frees the slides' boxes: a box that holds something
+stays where it stands as a free object with what it holds, and an empty box goes, as it does when a change on a slide
+removes a placeholder for every slide (E10.5). Both are plans (`layout_plans.py`) that build one batch, so one Undo takes
 the whole step back.
 
 **Notes.** It is the least surprising reading of "changes apply to all slides at once", what the other office programs

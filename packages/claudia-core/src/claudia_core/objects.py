@@ -126,6 +126,8 @@ class ObjectModel[A: Anchor]:
     * ``holders()`` — the ids of the slides, sheets or paragraphs objects may sit on, in order.
     * ``check_anchor(anchor, body)`` — whether an object with this body fits where the anchor says it does (a
       slide's bounds, a cell of the sheet, an offset inside a paragraph). Raise ``ValueError`` with a sentence.
+    * ``holds_a_place_for_a_picture(obj)`` — optionally, whether an image object may stand without a picture
+      (a presentation's picture placeholder, D1543); by default none may.
     * ``anchor_from_data(data)`` — read its own anchor.
     * ``chart_from_data(data)`` — read its own :class:`ChartDefinition`, if this app offers ``"chart"``
       among its ``object_kinds`` (an app that does not need raise the default ``NotImplementedError``).
@@ -248,6 +250,11 @@ class ObjectModel[A: Anchor]:
     def check_anchor(self, anchor: A, body: ObjectBody) -> None:
         """``ValueError`` with a sentence unless an object with this body may sit at this anchor."""
         raise NotImplementedError
+
+    def holds_a_place_for_a_picture(self, obj: VisualObject[A]) -> bool:
+        """May this image object stand without a picture, as the place a picture goes (a picture placeholder of a
+        presentation, D1543)? No app's object may unless the app says so."""
+        return False
 
     def anchor_from_data(self, data: dict) -> A:
         """Read this app's anchor from its plain-data form; ``ValueError`` if it is not one."""
@@ -775,7 +782,7 @@ class ObjectModel[A: Anchor]:
             self._check_group(obj)
         elif styles is not None:
             self._check_slot(styles, body.kind, 0, body.style)
-        aspect = self._check_visual(body)
+        aspect = None if self._is_a_place_for_a_picture(obj) else self._check_visual(body)
         self._check_size(body, aspect)
         self._check_words(body, styles)
         if not _is_whole(body.rotation) or not 0 <= body.rotation < 360:
@@ -789,6 +796,16 @@ class ObjectModel[A: Anchor]:
             self._check_member(obj, anchor)
         else:
             self.check_anchor(obj.anchor, body)
+
+    def _is_a_place_for_a_picture(self, obj: VisualObject[A]) -> bool:
+        """Is this an image object without a picture that the app lets stand as the place for one?"""
+        body = obj.body
+        return (
+            body.kind == "image"
+            and body.ref is None
+            and body.imported is None
+            and self.holds_a_place_for_a_picture(obj)
+        )
 
     def _check_words(self, body: ObjectBody, styles: Any) -> None:
         """A text box and a shape carry a paragraph, even an empty one, in a style that fits; nothing else does."""

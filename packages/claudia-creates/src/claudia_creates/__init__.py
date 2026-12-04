@@ -63,7 +63,16 @@ from .events import (
     SlideTimeChanged,
     TemplateChanged,
 )
-from .layout_commands import DefineLayout, HideLayout, MoveLayout, RemoveLayout, RenameLayout, SetSlideLayout
+from .layout_commands import (
+    DefineLayout,
+    DescribeLayout,
+    HideLayout,
+    MoveLayout,
+    RemoveLayout,
+    RenameLayout,
+    SetPlaceholder,
+    SetSlideLayout,
+)
 from .model import (
     BASIC_LAYOUT,
     FIRST_SLIDE,
@@ -96,6 +105,7 @@ __all__ = [
     "AddSlide",
     "BASIC_LAYOUT",
     "DefineLayout",
+    "DescribeLayout",
     "HideLayout",
     "MoveLayout",
     "RenameLayout",
@@ -139,6 +149,7 @@ __all__ = [
     "RotateObject",
     "Run",
     "SetParagraphStyle",
+    "SetPlaceholder",
     "SetPrintSetup",
     "SetSlideLayout",
     "ChangePreview",

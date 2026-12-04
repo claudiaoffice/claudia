@@ -145,8 +145,12 @@ def purpose_of(obj: SlideObject) -> str:
 
 
 def is_empty(obj: SlideObject) -> bool:
-    """Is there nothing in this object that a person put there? A box with no words."""
-    return obj.body.paragraph is not None and not obj.body.paragraph.text
+    """Is there nothing in this object that a person put there? A box with no words, or a picture's place without a
+    picture (D1543)."""
+    body = obj.body
+    if body.kind == "image":
+        return body.ref is None
+    return body.paragraph is not None and not body.paragraph.text
 
 
 def _own_place(obj: SlideObject) -> tuple:
@@ -373,12 +377,19 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         """An object must stay on its slide (the core's rule for every slide, D1470). A purpose is for a placeholder,
         which is on a layout, and a layout has each purpose once (E10.4, D1532)."""
         check_on_slide(anchor, body)
+        if anchor.slide in self.layouts:
+            self._refuse_builtin(anchor.slide)
         if not anchor.purpose:
             return
         if anchor.slide not in self.layouts:
             raise Refusal("only a placeholder on a layout has a purpose")
         if any(o.anchor.purpose == anchor.purpose and o.id != body.id for o in self.objects_on(anchor.slide)):
             raise Refusal("a layout has one placeholder for each purpose: {purpose}", purpose=anchor.purpose)
+
+    def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
+        """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
+        until one is put in (D1543); no other image does."""
+        return bool(purpose_of(obj) or binding_of(obj))
 
     def replace_object(self, obj: SlideObject) -> SlideObject:
         """As the kernel's, but what only the layout changes of an object bound to a placeholder (its place, size, turn
@@ -432,6 +443,25 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def move_layout(self, layout: str, at: int) -> int:
         """Put a layout at place ``at`` in the list; returns the place it had."""
         return self.layouts.move(layout, at)
+
+    def set_purpose(self, object_id: str, purpose: str) -> SlideObject:
+        """Make an object of a layout a placeholder for ``purpose``, give it another one, or make it a free object of
+        the layout again (``""``); returns the object as it was. ``Refusal`` where :meth:`check_anchor` refuses."""
+        old = self.get_object(object_id)
+        if not isinstance(old.anchor, SlideAnchor):
+            raise Refusal("a member of a group is never a placeholder")
+        self.replace_object(replace(old, anchor=replace(old.anchor, purpose=purpose)))
+        return old
+
+    def describe_layout(self, layout: str, purpose: str) -> Layout:
+        """Say what a layout is for; returns the layout as it was. A built-in layout is not changed."""
+        self._refuse_builtin(layout)
+        return self.layouts.change(layout, purpose=purpose)
+
+    def _refuse_builtin(self, layout: str) -> None:
+        """``Refusal`` if ``layout`` ships with Claudia (Basic)."""
+        if self.layouts[layout].origin == "builtin":
+            raise Refusal("“{name}” is built in and cannot be changed", name=self.layouts[layout].name)
 
     def objects_drawn_on(self, slide: str) -> list[SlideObject]:
         """Everything that is drawn on a slide, back to front: what its layout shows beneath it, then its own objects,

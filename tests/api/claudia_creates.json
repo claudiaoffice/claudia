@@ -78,6 +78,21 @@
    "summary"
   ]
  },
+ "DescribeLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', purpose: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'DescribeLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "DescribeObject": {
   "class": [
    "Command"
@@ -410,6 +425,21 @@
    "summary"
   ]
  },
+ "SetPlaceholder": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', purpose: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetPlaceholder'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "SetPrintSetup": {
   "class": [
    "Command"
@@ -594,11 +624,13 @@
    "check_anchor": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'None'",
    "define_layout": "(self, layout: 'Layout', at: 'int | None' = None) -> 'None'",
    "delete_slide": "(self, slide: 'str') -> 'int'",
+   "describe_layout": "(self, layout: 'str', purpose: 'str') -> 'Layout'",
    "empty": "() -> 'Self'",
    "fields_of": "(self, paragraph_id: 'str') -> 'tuple[Field, ...]'",
    "generated_of": "(self, paragraph_id: 'str') -> 'Generated | None'",
    "get": "(self, object_id: 'str') -> 'SlideObject'",
    "holders": "(self) -> 'list[str]'",
+   "holds_a_place_for_a_picture": "(self, obj: 'SlideObject') -> 'bool'",
    "insert_slide": "(self, slide: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '', layout: 'str' = '') -> 'None'",
    "is_place_only": "(self, obj: 'SlideObject') -> 'bool'",
    "item_of": "(self, paragraph_id: 'str') -> 'ListItem | None'",
@@ -630,6 +662,7 @@
    "room_for_new_object": "(self, anchor: 'SlideAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",
    "set_notes": "(self, slide: 'str', text: 'str') -> 'str'",
+   "set_purpose": "(self, object_id: 'str', purpose: 'str') -> 'SlideObject'",
    "set_thing_description": "(self, thing_id: 'str', description: 'str') -> 'str'",
    "set_thing_name": "(self, thing_id: 'str', name: 'str') -> 'str'",
    "set_time": "(self, slide: 'str', seconds: 'int | None') -> 'int | None'",

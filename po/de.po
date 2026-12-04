@@ -9537,6 +9537,10 @@ msgstr "Ein Layout braucht einen Namen"
 msgid "a letter"
 msgstr "ein Buchstabe"
 
+#: packages/claudia-creates/src/claudia_creates/model.py
+msgid "a member of a group is never a placeholder"
+msgstr "Ein Mitglied einer Gruppe ist nie ein Platzhalter"
+
 #: packages/claudia-core/src/claudia_core/tables.py
 msgid "a merge cannot reach beyond the table"
 msgstr "Eine Verbindung von Zellen kann nicht über die Tabelle hinausreichen"
@@ -9632,6 +9636,10 @@ msgstr "ein eingefügtes Objekt ist ein Objekt, wie das Dokument es sendet"
 #: web/app/lib/print/note-reasons.ts
 msgid "a picture inside it cannot be read"
 msgstr "ein Bild darin kann nicht gelesen werden"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "a picture placeholder has no picture to keep: delete it instead"
+msgstr "Ein Bildplatzhalter hat kein Bild, das bleiben könnte: Löschen Sie ihn stattdessen"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
@@ -11193,6 +11201,10 @@ msgstr "Hier lässt sich nur eine Sammlung ändern, die in den Servereinstellung
 msgid "only a placeholder on a layout has a purpose"
 msgstr "Nur ein Platzhalter auf einem Layout hat einen Zweck"
 
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "only a text box or a picture is made a placeholder"
+msgstr "Nur ein Textfeld oder ein Bild kann ein Platzhalter werden"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an editor or an owner of a document may change its description and tags"
 msgstr "nur wer ein Dokument bearbeiten darf oder es besitzt, kann Beschreibung und Schlagwörter ändern"
@@ -11200,6 +11212,10 @@ msgstr "nur wer ein Dokument bearbeiten darf oder es besitzt, kann Beschreibung 
 #: packages/claudia-core/src/claudia_core/paragraphs.py
 msgid "only an empty paragraph can become a table of contents"
 msgstr "Nur ein leerer Absatz kann zu einem Inhaltsverzeichnis werden"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "only an object of a layout is made a placeholder"
+msgstr "Nur ein Objekt eines Layouts kann ein Platzhalter werden"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
 msgid "only an open proposal that proposes a change can be accepted"
@@ -12412,6 +12428,10 @@ msgstr "diese Ebene"
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "this object has the place, size and look of its placeholder: change the layout instead"
 msgstr "Dieses Objekt hat Platz, Größe und Aussehen seines Platzhalters: Ändern Sie stattdessen das Layout"
+
+#: packages/claudia-creates/src/claudia_creates/layout_plans.py
+msgid "this object is not a placeholder"
+msgstr "Dieses Objekt ist kein Platzhalter"
 
 #: packages/claudia-core/src/claudia_core/slides.py
 msgid "this object is too large to turn that way: it would be {width} by {height} units on a slide of {slide_width} by {slide_height}"
@@ -14096,6 +14116,10 @@ msgstr "„{name}“ ist ein Stil für {kind} und passt nicht zu {where}"
 #: packages/claudia-server/src/claudia_server/admin.py
 msgid "“{name}” is already an administrator"
 msgstr "„{name}“ ist schon Administratorin oder Administrator"
+
+#: packages/claudia-creates/src/claudia_creates/model.py
+msgid "“{name}” is built in and cannot be changed"
+msgstr "„{name}“ ist eingebaut und kann nicht geändert werden"
 
 #: web/app/components/ChartPanel.vue
 msgid "“{name}” is gone. Choose another source."

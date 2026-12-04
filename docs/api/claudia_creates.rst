@@ -114,9 +114,20 @@ commands, with final values, for what people do with layouts.
 .. autoclass:: claudia_creates.HideLayout
 .. autoclass:: claudia_creates.MoveLayout
 .. autoclass:: claudia_creates.SetSlideLayout
+.. autoclass:: claudia_creates.SetPlaceholder
+.. autoclass:: claudia_creates.DescribeLayout
 .. autoclass:: claudia_creates.model.SlideLayoutWas
 .. autoclass:: claudia_creates.LayoutsChanged
 .. autoclass:: claudia_creates.SlideLayoutChanged
+
+Editing a layout (E10.27) changes every slide that follows it at once: a placeholder added or made gives each of them
+an empty box, one taken away or made free frees their boxes (D1544), all in one step.
+
+.. autofunction:: claudia_creates.layout_plans.add_placeholder
+.. autofunction:: claudia_creates.layout_plans.mark_placeholder
+.. autofunction:: claudia_creates.layout_plans.unmark_placeholder
+.. autofunction:: claudia_creates.layout_plans.remove_from_layout
+.. autofunction:: claudia_creates.layout_plans.copy_layout
 
 A template is a presentation without slides, with a note of what it is (E10.4, E10.22, D1537, D1539).
 
