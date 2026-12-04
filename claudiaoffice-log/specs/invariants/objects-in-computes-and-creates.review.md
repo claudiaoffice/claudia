@@ -44,9 +44,9 @@ goes on branch `invariants-test-lib`; it is test work, so no story in Taiga, and
 - **A1. Text boxes and shapes in computes.** A sheet has no text box and no shape; a slide tab in a workbook has
   both (its Text and Rectangle tools, E6.31). A slide tab is drawn by the same component as a creates slide
   (`SlideCanvas.vue`), so what these rows add over creates is the workbook around it: the computes server, the tab
-  strip, reload of a workbook, and export to Excel and OpenDocument spreadsheets. *Default:* include them, inserted
-  on a slide tab. The scenarios that only make sense on a sheet (B, and typing in the cells around it) leave them out;
-  for those they take the creates version (C2). Leave them out instead if the creates rows are enough.
+  strip, reload of a workbook, and export to Excel and OpenDocument spreadsheets. **Owner:** include them, inserted on a
+  slide tab. The scenarios that only make sense on a sheet (B, and typing in the cells around it) leave them out;
+  for those they take the creates version (C2).
 - **A2. The chart.** **Owner:** stays out; a chart is tested separately. The chart rows come out of the computes
   draft.
 - **A3. One word for a shape.** *Default:* "shape" in the three invariants files, inserted as a rectangle; the
@@ -74,8 +74,8 @@ to D10).
 - Composes and computes (sheet): as drafted.
 - Creates: the scenario becomes "Going to another slide and back, and writing in a new text box above it, does not
   move or copy a <kind>".
-- **C1. "Above."** *Default:* higher up on the slide, not overlapping it; stacking on top belongs to the stack-order
-  scenarios (Arrange, D1741).
+- **C1. "Above."** **Owner:** on top of it, overlapping it: typing into a text box that covers the object leaves the
+  object below as it was, shown once.
 - **C2. Text boxes and shapes on a computes slide tab:** *Default:* the creates version (another tab and back, a text
   box above).
 
@@ -91,7 +91,7 @@ to D10).
 - **CODE-161** is logged (P2, size 2). It was known, but only as a limit written into D460 ("A picture added or removed
   in a kept pptx still makes the server write a new file") and into the code; it was never in the tracker. It is
   pptx only: the odp patch adds and removes objects.
-- **D2. What "in that file" means.** *Default:* the saved file is the kept file with the object added: what the file
+- **D2. What "in that file" means.** **Owner:** as proposed: the saved file is the kept file with the object added: what the file
   had beyond claudia's model (a custom XML part, the layouts and masters) is still there, and the new object is there
   once.
 - Glossary: **Owner:** no new entry for "kept file" for now.
@@ -111,7 +111,7 @@ and `SheetGrid.vue`). That is the dynamic-menu mechanism showing a limit of the 
 clipboard for pictures only, and **UX-48** (P3, open) already tracks it ("no box or shape"). In creates, Cut and Copy
 work on any selected objects (D1751).
 
-- **F1.** *Default:* a new invariant in the three files, "Copy and paste gives a second <kind>, shown once, with a
+- **F1.** **Owner:** as proposed: a new invariant in the three files, "Copy and paste gives a second <kind>, shown once, with a
   name of its own", a row for each pilot kind. The picture rows, and every creates row, run now; the composes and
   computes rows of the other kinds get `@pending:UX-48`. No new bug.
 - **F2. Style…, Snap to grid and Wrap text** differ per app, so they are not invariants; each is tested in its own
