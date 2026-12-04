@@ -41,8 +41,15 @@ TABLES: dict[str, tuple[tuple[int, int], list[list]]] = {
     "Gappy": ((20, 4), [["Amount", "Costs"], [300, 200], ["n/a", 90], [70, 60]]),
     "Long": ((20, 7), [["Month", "Region", "Amount"], ["Jan", "East", 300], ["Jan", "West", 120], ["Feb", "East", 70],
                        ["Mar", "West", 90]]),
+    # (slice C: names with styles of their own, and more series than colours)
+    "Coloured": ((0, 12), [["Month", "Revenue", "Cost", "Profit", "Tax"], ["Jan", 300, 200, 100, 40],
+                           ["Feb", 180, 120, 60, 25], ["Mar", 240, 150, 90, 30]]),
+    "Ten": ((40, 0), [["Month", *(f"S{n}" for n in range(1, 11))], ["Jan", *range(10, 110, 10)],
+                      ["Feb", *range(15, 115, 10)]]),
 }  # fmt: skip
 DATED = {"Days", "Unsorted"}
+#: The styles the coloured cases give names (E6.33 slice C, D1878): two of one background, and one hard to see.
+NAME_STYLES = {"money-in": "#2E7D32", "income": "#2E7D32", "sunny": "#FFF59D"}
 
 #: The name of a case of each kind: the table, the cells of it if not all, and what it says beyond :data:`DEFAULTS`.
 CASES: dict[str, dict[str, tuple[str, dict]]] = {
@@ -83,6 +90,25 @@ CASES: dict[str, dict[str, tuple[str, dict]]] = {
     },
 }
 
+#: The cases of the colours of series (E6.33 slice C, D1878, D1879, D1888), of every kind: Cost hard to see on white,
+#: Profit and Tax with two styles of one background; and ten series by position, the ninth and tenth marked.
+#: ``names`` gives the header of a column of the table (by its place in it) a style.
+COLOUR_CASES: dict[str, dict[str, tuple[str, dict]]] = {
+    kind: {
+        "one_hard_to_see_and_two_of_one_background": (
+            "Coloured",
+            {"names": {2: "sunny", 3: "money-in", 4: "income"}},
+        ),
+        "ten_series_by_position": ("Ten", {}),
+    }
+    for kind in ("bar", "line", "area", "scatter")
+}
+
+
+def case_of(kind: str, name: str) -> tuple[str, dict]:
+    """A case of a kind, of :data:`CASES` or :data:`COLOUR_CASES`."""
+    return CASES.get(kind, {}).get(name) or COLOUR_CASES[kind][name]
+
 
 def _cells(case: tuple[str, dict]) -> RangeRef:
     table, said = case
@@ -93,7 +119,7 @@ def _cells(case: tuple[str, dict]) -> RangeRef:
 
 
 def a_spec(kind: str, name: str) -> ChartSpec:
-    table, said = CASES[kind][name]
+    table, said = case_of(kind, name)
     f = {**DEFAULTS, **said}
     source = ChartSource(_cells((table, said)), series_in=f["series_in"], header_row=f["header_row"])
     titles = {"x": f["x_title"], "y": f["y_title"]}
@@ -135,6 +161,13 @@ def a_workbook(kind: str, name: str, *, apart: bool = False) -> WorkbookModel:
         (row, col), rows = TABLES[table]
         cells = (row + 1, col, row + len(rows) - 1, col)
         sheet.cell_styles.replace("words", "range", cells, [(cells, "day")])
+    table, said = case_of(kind, name)
+    for style_id, colour in NAME_STYLES.items():
+        model.styles.add(StyleDef(style_id, style_id.title(), "", "body-text", {"background-color": colour}))
+    (row, col), _ = TABLES[table]
+    for place, style_id in said.get("names", {}).items():
+        cell = (row, col + place, row, col + place)
+        sheet.cell_styles.replace("box", "range", cell, [(cell, style_id)])
     model.calculate_loaded()
     model.charts.define(a_spec(kind, name))
     body = ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1", description="")

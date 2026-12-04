@@ -13,12 +13,20 @@ from pathlib import Path
 
 import pytest
 from claudia_computes_io import ods_to_workbook, workbook_to_ods, workbook_to_xlsx, xlsx_to_workbook
-from kind_cases import CASES, a_workbook, said_by
+from kind_cases import CASES, COLOUR_CASES, a_workbook, said_by
 
 from claudia_opc_io import read_parts
 
 RECORDINGS = Path(__file__).parent / "recordings"
 ALL = [(kind, name) for kind, cases in CASES.items() for name in cases]
+#: The cases of the colours of series (slice C), recorded in ``recordings/colours`` as ``<kind>-<case>``.
+COLOURED = [(kind, name) for kind, cases in COLOUR_CASES.items() for name in cases]
+
+
+def _recording(kind: str, name: str) -> Path:
+    if name in CASES.get(kind, {}):
+        return RECORDINGS / kind / f"{name}.json"
+    return RECORDINGS / "colours" / f"{kind}-{name}.json"
 
 
 def _back(model) -> list[dict]:
@@ -39,9 +47,9 @@ def as_it_is(kind: str, name: str) -> dict:
     }
 
 
-@pytest.mark.parametrize(("kind", "name"), ALL, ids=[f"{kind}-{name}" for kind, name in ALL])
+@pytest.mark.parametrize(("kind", "name"), ALL + COLOURED, ids=[f"{kind}-{name}" for kind, name in ALL + COLOURED])
 def test_a_chart_draws_and_exports_exactly_as_recorded(kind, name):
-    path = RECORDINGS / kind / f"{name}.json"
+    path = _recording(kind, name)
     now = json.loads(json.dumps(as_it_is(kind, name)))
     if os.environ.get("CLAUDIA_RECORD_KINDS"):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +62,11 @@ def test_every_recording_has_its_case(kind):
     assert {path.stem for path in (RECORDINGS / kind).glob("*.json")} == set(CASES[kind])
 
 
-@pytest.mark.parametrize(("kind", "name"), ALL, ids=[f"{kind}-{name}" for kind, name in ALL])
+def test_every_colour_recording_has_its_case():
+    assert {path.stem for path in (RECORDINGS / "colours").glob("*.json")} == {f"{k}-{n}" for k, n in COLOURED}
+
+
+@pytest.mark.parametrize(("kind", "name"), ALL + COLOURED, ids=[f"{kind}-{name}" for kind, name in ALL + COLOURED])
 def test_what_a_file_holds_comes_back_as_it_went(kind, name):
     recorded = as_it_is(kind, name)
     if recorded["xlsx"] is None:
@@ -63,5 +75,7 @@ def test_what_a_file_holds_comes_back_as_it_went(kind, name):
     went = said_by(a_workbook(kind, name).charts["c1"])
     if (kind, name) == ("scatter", "texts_left_out"):  # (what a file names is the cells drawn: Amount and Costs)
         went["cells"] = [10, 8, 13, 9]
+    if kind == "scatter" and (kind, name) in COLOURED:  # (likewise: the months are no X, the first numbers are)
+        went["cells"][1] += 1
     for back in (recorded["xlsx_back"], recorded["ods_back"]):
         assert back == [went]

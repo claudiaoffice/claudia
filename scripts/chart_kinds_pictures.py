@@ -1,11 +1,14 @@
-"""Pictures of the recorded line, area and scatter charts, for a person to look at (E6.33 slice B, D1881).
+"""Pictures of the recorded line, area and scatter charts and of the colours of series, for a person to look at
+(E6.33 slice B, D1881; slice C, D1888).
 
 ``uv run python scripts/chart_kinds_pictures.py``                   every case, into ``.claudia/chart-pictures``
 ``uv run python scripts/chart_kinds_pictures.py line area --out d``  the cases of these kinds, into ``d``
+``uv run python scripts/chart_kinds_pictures.py --colours``         only the cases of the colours of series (slice C)
 
-For each case of ``packages/claudia-computes-io/tests/kind_cases.py`` this writes the workbook as xlsx and as ods,
-has LibreOffice draw each (``soffice --convert-to png``: the first page, where the chart is alone), draws the
-figure claudia draws in Chromium with the Plotly the web client bundles, and puts the three side by side in
+For each case of ``packages/claudia-computes-io/tests/kind_cases.py`` (its ``CASES`` and ``COLOUR_CASES``) this
+writes the workbook as xlsx and as ods, has LibreOffice draw each (``soffice --convert-to png``: the first page,
+where the chart is alone), draws the figure claudia draws in Chromium with the Plotly the web client bundles, and puts
+the three side by side in
 ``<kind>-<case>.png``: claudia, LibreOffice of the xlsx, LibreOffice of the ods. Nothing is compared by pixel: the
 recordings (``test_kind_recordings.py``) say that nothing changed, these pictures say whether it looks right.
 """
@@ -23,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "packages" / "claudia-computes-io" / "tests"))
 
 from claudia_computes_io import workbook_to_ods, workbook_to_xlsx  # noqa: E402
-from kind_cases import CASES, a_workbook  # noqa: E402  (the cases of the tests, not a package)
+from kind_cases import CASES, COLOUR_CASES, a_workbook  # noqa: E402  (the cases of the tests, not a package)
 from PIL import Image, ImageDraw  # noqa: E402
 
 from claudia_test_documents.libreoffice import round_trip  # noqa: E402
@@ -83,14 +86,16 @@ def side_by_side(pictures: list[tuple[str, Path | None]], target: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("kinds", nargs="*", default=list(CASES), help="the kinds (default: all)")
+    parser.add_argument("kinds", nargs="*", default=list(COLOUR_CASES), help="the kinds (default: all)")
+    parser.add_argument("--colours", action="store_true", help="only the cases of the colours of series")
     parser.add_argument("--out", type=Path, default=ROOT / ".claudia" / "chart-pictures")
     args = parser.parse_args()
     if shutil.which("soffice") is None:
         print("LibreOffice (soffice) is not installed: no pictures.")
         return 0
     args.out.mkdir(parents=True, exist_ok=True)
-    cases = [(kind, name) for kind in args.kinds for name in CASES[kind]]
+    own = {} if args.colours else CASES
+    cases = [(kind, name) for kind in args.kinds for name in [*own.get(kind, {}), *COLOUR_CASES.get(kind, {})]]
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work)
         figures = {f"{kind}-{name}": a_workbook(kind, name).chart_figure("c1") for kind, name in cases}

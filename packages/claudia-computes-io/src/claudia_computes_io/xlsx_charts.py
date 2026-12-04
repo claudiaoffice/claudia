@@ -26,7 +26,7 @@ from xml.sax.saxutils import escape
 from lxml import etree
 
 from claudia_computes import MAX_OBJECTS_PER_SHEET, ChartSpec, SheetId, WorkbookModel
-from claudia_computes.chart_colours import SeriesFill, series_fill
+from claudia_computes.chart_colours import OUTLINE, SeriesLook
 from claudia_computes.chart_kinds.along import last_value, lone
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 from claudia_computes.model import MIN_OBJECT_SIZE
@@ -152,29 +152,42 @@ def _colour(colour: str, alpha: float = 1.0) -> str:
     return f'<a:srgbClr val="{value}"><a:alpha val="{round(alpha * 100000)}"/></a:srgbClr>'
 
 
-def _fill(fill: SeriesFill, alpha: float = 1.0) -> str:
-    color = _colour(fill.colour, alpha)
-    if not fill.pattern:
+#: Plotly's dashes as DrawingML presets, in the order of ``DASHES`` (D1888).
+_DASHES = ("solid", "dash", "sysDot", "dashDot", "lgDash", "lgDashDot", "lgDashDotDot", "sysDash")
+#: Plotly's shapes of a point as DrawingML's, in the order of ``SHAPES`` (D1888).
+_SHAPES = ("circle", "square", "diamond", "triangle", "x", "plus", "star", "dash")
+#: The dark outline of a bar or a point hard to see (D1888).
+_OUTLINE = f'<a:ln w="9525"><a:solidFill>{_colour(OUTLINE)}</a:solidFill></a:ln>'
+#: The dark edge each side of a line hard to see: a glow of the outline's colour (D1888).
+_EDGE = f'<a:effectLst><a:glow rad="12700">{_colour(OUTLINE)}</a:glow></a:effectLst>'
+
+
+def _fill(look: SeriesLook, alpha: float = 1.0) -> str:
+    color = _colour(look.colour, alpha)
+    if not look.pattern:
         return f"<a:solidFill>{color}</a:solidFill>"
     return (
-        f'<a:pattFill prst="{_PRESETS[fill.pattern]}"><a:fgClr>{color}</a:fgClr>'
+        f'<a:pattFill prst="{_PRESETS[look.pattern]}"><a:fgClr>{color}</a:fgClr>'
         '<a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr></a:pattFill>'
     )
 
 
-def _line(colour: str | None, width: int = 28575) -> str:
-    """The stroke of a line, or none."""
+def _line(colour: str | None, width: int = 28575, dash: int = 0) -> str:
+    """The stroke of a line, dashed as the ``dash``-th of :data:`_DASHES`, or none."""
     if colour is None:
         return '<a:ln w="19050"><a:noFill/></a:ln>'
-    return f'<a:ln w="{width}" cap="rnd"><a:solidFill>{_colour(colour)}</a:solidFill><a:round/></a:ln>'
+    dashed = f'<a:prstDash val="{_DASHES[dash % len(_DASHES)]}"/>' if dash else ""
+    return f'<a:ln w="{width}" cap="rnd"><a:solidFill>{_colour(colour)}</a:solidFill>{dashed}<a:round/></a:ln>'
 
 
-def _marker(colour: str | None, size: int = 5) -> str:
-    """A dot of each value, or none."""
+def _marker(colour: str | None, size: int = 5, look: SeriesLook | None = None) -> str:
+    """A dot of each value, or none; with ``look``, in its shape and with its outline."""
     if colour is None:
         return '<c:marker><c:symbol val="none"/></c:marker>'
-    dot = f"<a:solidFill>{_colour(colour)}</a:solidFill>{_line(colour, 9525)}"
-    return f'<c:marker><c:symbol val="circle"/><c:size val="{size}"/><c:spPr>{dot}</c:spPr></c:marker>'
+    shape = "circle" if look is None else _SHAPES[look.mark % len(_SHAPES)]
+    edge = _OUTLINE if look is not None and look.outline else _line(colour, 9525)
+    dot = f"<a:solidFill>{_colour(colour)}</a:solidFill>{edge}"
+    return f'<c:marker><c:symbol val="{shape}"/><c:size val="{size}"/><c:spPr>{dot}</c:spPr></c:marker>'
 
 
 _LABEL_OFF = (
@@ -251,26 +264,29 @@ def _series(chart: DrawnChart, sheet: str) -> str:
     for number, (one, drawn) in enumerate(zip(plan.series, bound.series, strict=False)):
         name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn.name])}</c:tx>"
         head = f'<c:ser><c:idx val="{number}"/><c:order val="{number}"/>{name}'
-        fill = series_fill(number)
+        look = bound.looks[number]
+        colour = look.colour
         values = _numbers(sheet, one.values, drawn.values)
         categories = f"<c:cat>{along}</c:cat>" if along else ""
         if kind == "bar":
-            body = f'<c:spPr>{_fill(fill)}</c:spPr><c:invertIfNegative val="0"/>{categories}<c:val>{values}</c:val>'
+            shape = f"{_fill(look)}{_OUTLINE if look.outline else ''}"
+            body = f'<c:spPr>{shape}</c:spPr><c:invertIfNegative val="0"/>{categories}<c:val>{values}</c:val>'
         elif kind == "line":
-            dots = "" if options["markers"] else _lone_dots(drawn.values, fill.colour)
+            dots = "" if options["markers"] else _lone_dots(drawn.values, colour)
             label = _end_name(last_value(drawn)) if options["end_names"] else ""
-            marker = _marker(fill.colour if options["markers"] else None)
+            marker = _marker(colour if options["markers"] else None)
+            stroke = _line(colour, dash=look.mark) + (_EDGE if look.outline else "")
             body = (
-                f"<c:spPr>{_line(fill.colour)}</c:spPr>{marker}{dots}{label}{categories}<c:val>{values}</c:val>"
-                '<c:smooth val="0"/>'
+                f'<c:spPr>{stroke}</c:spPr>{marker}{dots}{label}{categories}<c:val>{values}</c:val><c:smooth val="0"/>'
             )
         elif kind == "area":
-            see = _fill(fill, 0.8 if options["stacked"] else 0.35)
-            body = f"<c:spPr>{see}{_line(fill.colour, 12700)}</c:spPr>{categories}<c:val>{values}</c:val>"
+            see = _fill(look, 0.8 if options["stacked"] else 0.35)
+            edge = _line(OUTLINE if look.outline else colour, 19050 if look.outline else 12700)
+            body = f"<c:spPr>{see}{edge}</c:spPr>{categories}<c:val>{values}</c:val>"
         else:
-            stroke = _line(fill.colour, 19050) if options["lines"] else _line(None)
+            stroke = _line(colour, 19050) if options["lines"] else _line(None)
             x_values = f"<c:xVal>{along}</c:xVal>" if along else ""
-            points = f"{_marker(fill.colour, 7)}{x_values}<c:yVal>{values}</c:yVal>"
+            points = f"{_marker(colour, 7, look)}{x_values}<c:yVal>{values}</c:yVal>"
             body = f'<c:spPr>{stroke}</c:spPr>{points}<c:smooth val="0"/>'
         written += f"{head}{body}</c:ser>"
     return written

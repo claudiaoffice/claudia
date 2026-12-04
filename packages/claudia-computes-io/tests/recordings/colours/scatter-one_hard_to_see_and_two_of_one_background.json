@@ -1,0 +1,143 @@
+{
+ "figure": {
+  "data": [
+   {
+    "line": {
+     "color": "#FFF59D",
+     "width": 1.5
+    },
+    "marker": {
+     "color": "#FFF59D",
+     "line": {
+      "color": "#1F1A33",
+      "width": 1
+     },
+     "size": 7
+    },
+    "mode": "markers",
+    "name": "Cost",
+    "type": "scatter",
+    "x": [
+     300.0,
+     180.0,
+     240.0
+    ],
+    "y": [
+     200.0,
+     120.0,
+     150.0
+    ]
+   },
+   {
+    "line": {
+     "color": "#2E7D32",
+     "width": 1.5
+    },
+    "marker": {
+     "color": "#2E7D32",
+     "size": 7
+    },
+    "mode": "markers",
+    "name": "Profit",
+    "type": "scatter",
+    "x": [
+     300.0,
+     180.0,
+     240.0
+    ],
+    "y": [
+     100.0,
+     60.0,
+     90.0
+    ]
+   },
+   {
+    "line": {
+     "color": "#2E7D32",
+     "width": 1.5
+    },
+    "marker": {
+     "color": "#2E7D32",
+     "size": 7,
+     "symbol": "square"
+    },
+    "mode": "markers",
+    "name": "Tax",
+    "type": "scatter",
+    "x": [
+     300.0,
+     180.0,
+     240.0
+    ],
+    "y": [
+     40.0,
+     25.0,
+     30.0
+    ]
+   }
+  ],
+  "layout": {
+   "showlegend": true,
+   "title": {
+    "text": ""
+   },
+   "xaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    },
+    "type": "linear"
+   },
+   "yaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    }
+   }
+  }
+ },
+ "ods": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:anim=\"urn:oasis:names:tc:opendocument:xmlns:animation:1.0\" xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" office:version=\"1.3\"><office:automatic-styles><style:style style:name=\"ch1\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"solid\" draw:fill-color=\"#ffffff\"/></style:style><style:style style:name=\"ch2\" style:family=\"chart\"><style:chart-properties chart:auto-position=\"true\"/></style:style><style:style style:name=\"ch3\" style:family=\"chart\"><style:chart-properties chart:include-hidden-cells=\"false\" chart:treat-empty-cells=\"leave-gap\"/></style:style><style:style style:name=\"ch4\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\"/></style:style><style:style style:name=\"ch5\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\" chart:gap-width=\"20\" chart:overlap=\"-10\"/></style:style><style:style style:name=\"ch6\" style:family=\"chart\"><style:graphic-properties svg:stroke-color=\"#d9d9d9\"/></style:style><style:style style:name=\"ch7\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"/></style:style><style:style style:name=\"chs0\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"named-symbol\" chart:symbol-name=\"circle\"/><style:graphic-properties draw:stroke=\"none\" draw:fill-color=\"#FFF59D\"/></style:style><style:style style:name=\"chs1\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"named-symbol\" chart:symbol-name=\"circle\"/><style:graphic-properties draw:stroke=\"none\" draw:fill-color=\"#2E7D32\"/></style:style><style:style style:name=\"chs2\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"named-symbol\" chart:symbol-name=\"square\"/><style:graphic-properties draw:stroke=\"none\" draw:fill-color=\"#2E7D32\"/></style:style></office:automatic-styles><office:body><office:chart><chart:chart svg:width=\"12.7000cm\" svg:height=\"7.9375cm\" xlink:href=\"..\" xlink:type=\"simple\" chart:class=\"chart:scatter\" chart:style-name=\"ch1\"><chart:legend chart:legend-position=\"end\" style:legend-expansion=\"high\" chart:style-name=\"ch2\"/><chart:plot-area chart:style-name=\"ch3\" table:cell-range-address=\"Data.N1:Data.Q4\" chart:data-source-has-labels=\"both\"><chart:axis chart:dimension=\"x\" chart:name=\"primary-x\" chart:style-name=\"ch4\"><chart:grid chart:class=\"major\" chart:style-name=\"ch6\"/></chart:axis><chart:axis chart:dimension=\"y\" chart:name=\"primary-y\" chart:style-name=\"ch5\"><chart:grid chart:class=\"major\" chart:style-name=\"ch6\"/></chart:axis><chart:series chart:style-name=\"chs0\" chart:values-cell-range-address=\"Data.O2:Data.O4\" chart:label-cell-address=\"Data.O1:Data.O1\" chart:class=\"chart:scatter\"><chart:domain table:cell-range-address=\"Data.N2:Data.N4\"/></chart:series><chart:series chart:style-name=\"chs1\" chart:values-cell-range-address=\"Data.P2:Data.P4\" chart:label-cell-address=\"Data.P1:Data.P1\" chart:class=\"chart:scatter\"><chart:domain table:cell-range-address=\"Data.N2:Data.N4\"/></chart:series><chart:series chart:style-name=\"chs2\" chart:values-cell-range-address=\"Data.Q2:Data.Q4\" chart:label-cell-address=\"Data.Q1:Data.Q1\" chart:class=\"chart:scatter\"><chart:domain table:cell-range-address=\"Data.N2:Data.N4\"/></chart:series><chart:wall chart:style-name=\"ch7\"/></chart:plot-area><table:table table:name=\"local-table\"><table:table-header-columns><table:table-column/></table:table-header-columns><table:table-columns><table:table-column/><table:table-column/><table:table-column/></table:table-columns><table:table-header-rows><table:table-row><table:table-cell><text:p/></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Cost</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Profit</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Tax</text:p></table:table-cell></table:table-row></table:table-header-rows><table:table-rows><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"300\"><text:p>300</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"200\"><text:p>200</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"100\"><text:p>100</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"40\"><text:p>40</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"180\"><text:p>180</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"120\"><text:p>120</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"60\"><text:p>60</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"25\"><text:p>25</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"240\"><text:p>240</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"150\"><text:p>150</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"90\"><text:p>90</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"30\"><text:p>30</text:p></table:table-cell></table:table-row></table:table-rows></table:table></chart:chart></office:chart></office:body></office:document-content>",
+ "ods_back": [
+  {
+   "cells": [
+    0,
+    13,
+    3,
+    16
+   ],
+   "header_row": true,
+   "kind": "scatter",
+   "legend": true,
+   "options": {
+    "gridlines": true,
+    "lines": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ],
+ "xlsx": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:roundedCorners val=\"0\"/><c:chart><c:autoTitleDeleted val=\"1\"/><c:plotArea><c:layout/><c:scatterChart><c:scatterStyle val=\"lineMarker\"/><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:tx><c:strRef><c:f>Data!$O$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Cost</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val=\"circle\"/><c:size val=\"7\"/><c:spPr><a:solidFill><a:srgbClr val=\"FFF59D\"/></a:solidFill><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"1F1A33\"/></a:solidFill></a:ln></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$N$2:$N$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>300</c:v></c:pt><c:pt idx=\"1\"><c:v>180</c:v></c:pt><c:pt idx=\"2\"><c:v>240</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$O$2:$O$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>200</c:v></c:pt><c:pt idx=\"1\"><c:v>120</c:v></c:pt><c:pt idx=\"2\"><c:v>150</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val=\"0\"/></c:ser><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:tx><c:strRef><c:f>Data!$P$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Profit</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val=\"circle\"/><c:size val=\"7\"/><c:spPr><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:ln w=\"9525\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:round/></a:ln></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$N$2:$N$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>300</c:v></c:pt><c:pt idx=\"1\"><c:v>180</c:v></c:pt><c:pt idx=\"2\"><c:v>240</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$P$2:$P$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>100</c:v></c:pt><c:pt idx=\"1\"><c:v>60</c:v></c:pt><c:pt idx=\"2\"><c:v>90</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val=\"0\"/></c:ser><c:ser><c:idx val=\"2\"/><c:order val=\"2\"/><c:tx><c:strRef><c:f>Data!$Q$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Tax</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"19050\"><a:noFill/></a:ln></c:spPr><c:marker><c:symbol val=\"square\"/><c:size val=\"7\"/><c:spPr><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:ln w=\"9525\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:round/></a:ln></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$N$2:$N$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>300</c:v></c:pt><c:pt idx=\"1\"><c:v>180</c:v></c:pt><c:pt idx=\"2\"><c:v>240</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$Q$2:$Q$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>40</c:v></c:pt><c:pt idx=\"1\"><c:v>25</c:v></c:pt><c:pt idx=\"2\"><c:v>30</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val=\"0\"/></c:ser><c:axId val=\"500000001\"/><c:axId val=\"500000002\"/></c:scatterChart><c:valAx><c:axId val=\"500000001\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:majorGridlines><c:spPr><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"D9D9D9\"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"500000002\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"midCat\"/></c:valAx><c:valAx><c:axId val=\"500000002\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:majorGridlines><c:spPr><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"D9D9D9\"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"500000001\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/></c:valAx></c:plotArea><c:legend><c:legendPos val=\"r\"/><c:overlay val=\"0\"/></c:legend><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart></c:chartSpace>",
+ "xlsx_back": [
+  {
+   "cells": [
+    0,
+    13,
+    3,
+    16
+   ],
+   "header_row": true,
+   "kind": "scatter",
+   "legend": true,
+   "options": {
+    "gridlines": true,
+    "lines": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ]
+}

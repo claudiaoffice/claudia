@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
-from claudia_computes.chart_colours import SeriesFill, series_fill
+from claudia_computes.chart_colours import OUTLINE, SeriesLook
 from claudia_computes.chart_kinds import Bound
 from claudia_computes.chart_kinds.along import last_value, lone
 from claudia_computes.chart_kinds.binder import BoundSeries
@@ -146,36 +146,64 @@ _HATCHES = {
 }  # fmt: skip
 
 
-def _hatch_name(fill: SeriesFill) -> str:
-    return f"h{list(_HATCHES).index(fill.pattern)}{fill.colour.removeprefix('#').lower()}"
+#: Plotly's dashes as OpenDocument stroke dashes, in the order of ``DASHES`` (D1888): the dots and dashes of each run
+#: (a number and a length each) and the distance between them, in cm.
+_STROKE_DASHES: tuple[tuple[str, ...], ...] = (
+    (),
+    ("1", "0.2cm", "0", "0", "0.1cm"),
+    ("1", "0.02cm", "0", "0", "0.08cm"),
+    ("1", "0.2cm", "1", "0.02cm", "0.1cm"),
+    ("1", "0.4cm", "0", "0", "0.15cm"),
+    ("1", "0.4cm", "1", "0.02cm", "0.15cm"),
+    ("1", "0.4cm", "2", "0.02cm", "0.15cm"),
+    ("1", "0.1cm", "0", "0", "0.05cm"),
+)
+#: Plotly's shapes of a point as OpenDocument's named symbols, in the order of ``SHAPES`` (D1888).
+_SYMBOLS = ("circle", "square", "diamond", "arrow-up", "x", "plus", "star", "horizontal-bar")
 
 
-def _fill(fill: SeriesFill) -> dict[str, str]:
-    if not fill.pattern:
-        return {"draw:fill": "solid", "draw:fill-color": fill.colour}
+def _hatch_name(look: SeriesLook) -> str:
+    return f"h{list(_HATCHES).index(look.pattern)}{look.colour.removeprefix('#').lower()}"
+
+
+def _dash_name(look: SeriesLook) -> str:
+    return f"d{look.mark % len(_STROKE_DASHES)}"
+
+
+def _fill(look: SeriesLook) -> dict[str, str]:
+    if not look.pattern:
+        return {"draw:fill": "solid", "draw:fill-color": look.colour}
     return {
         "draw:fill": "hatch",
-        "draw:fill-hatch-name": _hatch_name(fill),
+        "draw:fill-hatch-name": _hatch_name(look),
         "draw:fill-hatch-solid": "false",
-        "draw:fill-color": fill.colour,
+        "draw:fill-color": look.colour,
     }
 
 
 def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
-    """The ``styles.xml`` of the embedded chart: the hatches its series are drawn in, or ``None`` when all are solid."""
-    fills = [series_fill(number) for number in range(len(model.chart_drawing(spec.id).bound.series))]
-    hatches = ""
-    for fill in fills:
-        if fill.pattern:
-            style, distance, angle = _HATCHES[fill.pattern]
-            hatches += (
-                f'<draw:hatch draw:name="{_hatch_name(fill)}" draw:style="{style}" draw:color="{fill.colour}" '
+    """The ``styles.xml`` of the embedded chart: the hatches and dashes its series are drawn in (D1888), or ``None``
+    when all are plain."""
+    kind = spec.subplot.kind
+    defined = ""
+    for look in dict.fromkeys(model.chart_drawing(spec.id).bound.looks):
+        if look.pattern and kind in ("bar", "area"):
+            style, distance, angle = _HATCHES[look.pattern]
+            defined += (
+                f'<draw:hatch draw:name="{_hatch_name(look)}" draw:style="{style}" draw:color="{look.colour}" '
                 f'draw:distance="{distance}" draw:rotation="{angle}"/>'
             )
-    if not hatches:
+        if look.mark % len(_STROKE_DASHES) and kind == "line" and _dash_name(look) not in defined:
+            dots1, length1, dots2, length2, distance = _STROKE_DASHES[look.mark % len(_STROKE_DASHES)]
+            second = f' draw:dots2="{dots2}" draw:dots2-length="{length2}"' if dots2 != "0" else ""
+            defined += (
+                f'<draw:stroke-dash draw:name="{_dash_name(look)}" draw:style="rect" draw:dots1="{dots1}" '
+                f'draw:dots1-length="{length1}"{second} draw:distance="{distance}"/>'
+            )
+    if not defined:
         return None
     content = (
-        f'{_DECLARATION}<office:document-styles {_DECLARED} office:version="1.3"><office:styles>{hatches}'
+        f'{_DECLARATION}<office:document-styles {_DECLARED} office:version="1.3"><office:styles>{defined}'
         "</office:styles></office:document-styles>"
     )
     return content.encode()
@@ -186,21 +214,34 @@ CHARTOOO = "http://openoffice.org/2010/chart"
 _DOT = {"chart:symbol-type": "named-symbol", "chart:symbol-name": "circle"}
 
 
-def _series_style(kind: str, number: int, options: Mapping[str, bool]) -> tuple[tuple[str, dict[str, str]], ...]:
-    """What a series of a kind is drawn with: a fill, a stroke, dots."""
-    fill = series_fill(number)
+#: LibreOffice's namespace of its own properties, declared where it is used.
+LOEXT = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"
+#: The dark outline of a bar hard to see (D1888).
+_OUTLINED = {"draw:stroke": "solid", "svg:stroke-color": OUTLINE, "svg:stroke-width": "0.026cm"}
+
+
+def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> tuple[tuple[str, dict[str, str]], ...]:
+    """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1888)."""
     if kind == "bar":
-        return (("graphic-properties", {"draw:stroke": "none", **_fill(fill)}),)
-    stroke = {"draw:stroke": "solid", "svg:stroke-color": fill.colour, "svg:stroke-width": "0.079cm"}
+        edge = _OUTLINED if look.outline else {"draw:stroke": "none"}
+        return (("graphic-properties", {**edge, **_fill(look)}),)
+    stroke = {"draw:stroke": "solid", "svg:stroke-color": look.colour, "svg:stroke-width": "0.079cm"}
     if kind == "line":
         dots = _DOT if options["markers"] else {"chart:symbol-type": "none"}
-        return (("chart-properties", dots), ("graphic-properties", {**stroke, "draw:fill-color": fill.colour}))
+        if look.mark % len(_STROKE_DASHES):
+            stroke |= {"draw:stroke": "dash", "draw:stroke-dash": _dash_name(look)}
+        if look.outline:  # (a dark edge each side: a glow of LibreOffice's, D1888)
+            stroke |= {"xmlns:loext": LOEXT, "loext:glow-radius": "0.035cm", "loext:glow-color": OUTLINE}
+        return (("chart-properties", dots), ("graphic-properties", {**stroke, "draw:fill-color": look.colour}))
     if kind == "area":
         opacity = "80%" if options["stacked"] else "35%"
         stroke["svg:stroke-width"] = "0.035cm"
-        return (("graphic-properties", {**stroke, **_fill(fill), "draw:opacity": opacity}),)
+        if look.outline:
+            stroke |= {"svg:stroke-color": OUTLINE, "svg:stroke-width": "0.04cm"}
+        return (("graphic-properties", {**stroke, **_fill(look), "draw:opacity": opacity}),)
     lines = stroke if options["lines"] else {"draw:stroke": "none"}
-    return (("chart-properties", _DOT), ("graphic-properties", {**lines, "draw:fill-color": fill.colour}))
+    symbol = {"chart:symbol-type": "named-symbol", "chart:symbol-name": _SYMBOLS[look.mark % len(_SYMBOLS)]}
+    return (("chart-properties", symbol), ("graphic-properties", {**lines, "draw:fill-color": look.colour}))
 
 
 def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, bool], styles: list[str]) -> str:
@@ -282,7 +323,7 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     )
     series_xml = ""
     for number, (one, drawn) in enumerate(zip(plan.series, bound.series, strict=False)):
-        styles.append(_style(f"chs{number}", "chart", *_series_style(kind, number, options)))
+        styles.append(_style(f"chs{number}", "chart", *_series_style(kind, bound.looks[number], options)))
         label = f' chart:label-cell-address="{address(sheet, (one.label, one.label))}"' if one.label else ""
         points = _points(kind, number, drawn, options, styles)
         series_xml += (
