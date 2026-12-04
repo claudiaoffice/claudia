@@ -5,12 +5,14 @@ colour, an indent. The model holds the look of the whole box as a style, so writ
 gave every run the style's look, though the person had only typed. When the look of the box did not change, each
 character keeps the run it had, carried over word by word (:func:`claudia_office_io.carried_over`); words typed into a
 box that has none take the look its first paragraph's end mark has; and each paragraph keeps the paragraph properties
-of the paragraph it began in."""
+of the paragraph it began in. A field (``a:fld``: a slide number, a date) whose words are all still there, as they
+were, stays the field it was (CODE-163); one whose words were typed over becomes those words, as in PowerPoint."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from copy import deepcopy
+from dataclasses import dataclass
 from typing import Any
 
 from claudia_office_io import UNKNOWN, carried_over
@@ -29,10 +31,39 @@ def write_words(text_frame: Any, before: str, after: str) -> bool:  # noqa: ANN4
     templates = [(p.find(qn("a:pPr")), p.find(qn("a:endParaRPr"))) for p in paragraphs]
     looks = carried_over(before, after, looks, _run_look(templates[0][1]) if templates else None)
     homes = carried_over(before, after, homes, 0)
+    fields = _kept_fields(paragraphs, before, after)
     for paragraph in paragraphs:
         body.remove(paragraph)
-    _write(body, after, looks, homes, templates)
+    _write(body, after, _Words(looks, homes, fields), templates)
     return True
+
+
+@dataclass(frozen=True)
+class _Words:
+    """What each character of the new words is written with: its run properties (``looks``), the paragraph it began
+    in (``homes``), and the field it starts (``fields``: by where it starts, the field and how long its words are)."""
+
+    looks: list[Any]
+    homes: list[Any]
+    fields: dict[int, tuple[Any, int]]
+
+
+def _kept_fields(paragraphs: Sequence[Any], before: str, after: str) -> dict[int, tuple[Any, int]]:
+    """The fields of ``paragraphs`` whose words are all in ``after`` as they were, by where they start there."""
+    origins = carried_over(before, after, list(range(len(before))))
+    kept: dict[int, tuple[Any, int]] = {}
+    start = 0
+    for index, paragraph in enumerate(paragraphs):
+        start += 1 if index else 0
+        for child in paragraph:
+            words = _words_of(child)
+            if child.tag == qn("a:fld") and words:
+                at = origins.index(start) if start in origins else -1
+                came = origins[at : at + len(words)] == list(range(start, start + len(words)))
+                if at >= 0 and came and after[at : at + len(words)] == words:
+                    kept[at] = (child, len(words))
+            start += len(words)
+    return kept
 
 
 def _read(paragraphs: Sequence[Any]) -> tuple[str, list[Any], list[Any]]:
@@ -57,28 +88,39 @@ def _words_of(child: Any) -> str:  # noqa: ANN401
     return "\v" if child.tag == qn("a:br") else ""
 
 
-def _write(body: Any, words: str, looks: list[Any], homes: list[int], templates: list[tuple[Any, Any]]) -> None:  # noqa: ANN401
-    """Append the paragraphs of ``words`` to ``body``, each character with its run properties (``looks``), each
-    paragraph with the properties of the paragraph it began in (``homes``)."""
-    start = 0
+def _write(body: Any, words: str, written: _Words, templates: list[tuple[Any, Any]]) -> None:  # noqa: ANN401
+    """Append the paragraphs of ``words`` to ``body``, each character as ``written`` says, each paragraph with the
+    properties of the paragraph it began in."""
+    homes, start = written.homes, 0
     for line in words.split("\n"):
         home = homes[start] if start < len(words) else (homes[-1] if homes else 0)
         properties, end = templates[home] if home < len(templates) else (None, None)
         paragraph = etree.SubElement(body, qn("a:p"))
         if properties is not None:
             paragraph.append(deepcopy(properties))
-        _runs(paragraph, line, looks[start : start + len(line)])
+        _runs(paragraph, line, start, written)
         if end is not None:
             paragraph.append(deepcopy(end))
         start += len(line) + 1
 
 
-def _runs(paragraph: Any, line: str, looks: Sequence[Any]) -> None:  # noqa: ANN401
-    """The runs of ``line``, a new one where the look changes; a line break is an ``a:br`` with the look it had."""
-    start = 0
-    for end in range(1, len(line) + 1):
-        if end < len(line) and looks[end] is looks[start] and "\v" not in line[start : end + 1]:
+def _runs(paragraph: Any, line: str, offset: int, written: _Words) -> None:  # noqa: ANN401
+    """The runs of ``line`` (which starts at ``offset`` of the words), a new one where the look changes; a line break
+    is an ``a:br`` with the look it had, a field kept is the field it was."""
+    looks, start = written.looks[offset : offset + len(line)], 0
+    while start < len(line):
+        if (field := written.fields.get(offset + start)) is not None:
+            paragraph.append(deepcopy(field[0]))
+            start += field[1]
             continue
+        end = start + 1
+        while (
+            end < len(line)
+            and looks[end] is looks[start]
+            and "\v" not in line[start : end + 1]
+            and offset + end not in written.fields
+        ):
+            end += 1
         element = etree.SubElement(paragraph, qn("a:br" if line[start:end] == "\v" else "a:r"))
         if looks[start] is not None:
             element.append(deepcopy(looks[start]))
