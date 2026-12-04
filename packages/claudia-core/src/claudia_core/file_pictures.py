@@ -13,7 +13,7 @@ record names the file's own name for the picture and no time.
 from __future__ import annotations
 
 from .assets import MAX_ALT_CHARS, MAX_SOURCE_NAME_CHARS, ImageAsset, ImageError, ImageImport, decode_image
-from .objects import ASPECT_TOLERANCE, ObjectBody
+from .object_parts import ASPECT_TOLERANCE, ObjectBody
 
 #: The style an image object comes in with (its box: the border and fill the model gives a picture).
 IMAGE_STYLE = "plain-image"

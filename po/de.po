@@ -349,6 +349,26 @@ msgstr "Ein vollständiger Pfad, der Ordner, in dem das Programm liegt, oder ein
 msgid "A grid of numbers that count up from a start by a step: rows, columns, start (1), step (1)."
 msgstr "Ein Raster aus Zahlen, die von einem Start aus in einer Schrittweite hochzählen: Zeilen, Spalten, Start (1), Schritt (1)."
 
+#: web/app/components/SlideCanvas.vue web/app/components/SlideWorkspace.vue
+msgid "A group has no style of its own; its objects keep theirs."
+msgstr "Eine Gruppe hat kein eigenes Format; ihre Objekte behalten ihres."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group is made of two or more objects."
+msgstr "Eine Gruppe besteht aus zwei oder mehr Objekten."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group keeps at least two objects; ungroup it first."
+msgstr "Eine Gruppe behält mindestens zwei Objekte; heben Sie die Gruppierung zuerst auf."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a chart does not turn."
+msgstr "Eine Gruppe mit einem Diagramm lässt sich nicht drehen."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A group with a table does not turn."
+msgstr "Eine Gruppe mit einer Tabelle lässt sich nicht drehen."
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "A heading is called by its words."
 msgstr "Eine Überschrift heißt wie ihr Text."
@@ -388,6 +408,14 @@ msgstr "Eine Liste beginnt mit einer Zahl von 1 bis {limit}, nicht {start!r}"
 #: web/app/components/NumberingDialog.vue
 msgid "A list uses this scheme"
 msgstr "Eine Liste verwendet dieses Schema"
+
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty."
+msgstr "Ein Name kann nicht leer sein."
+
+#: web/app/components/SlideCanvas.vue
+msgid "A name cannot be empty: {name} keeps its name."
+msgstr "Ein Name kann nicht leer sein: {name} behält seinen Namen."
 
 #: web/app/components/NameDefinePopover.vue
 msgid "A name like this exists already and will point here."
@@ -520,6 +548,14 @@ msgstr "Ein Text als Zahl, mit den angegebenen Dezimal- und Gruppentrennzeichen 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A text box listing the slide titles with their numbers; it follows them by itself"
 msgstr "Ein Textfeld mit den Folientiteln und ihren Nummern; es folgt ihnen von selbst"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a chart."
+msgstr "Eine gedrehte Gruppe kann kein Diagramm aufnehmen."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "A turned group cannot hold a table."
+msgstr "Eine gedrehte Gruppe kann keine Tabelle aufnehmen."
 
 #: web/app/components/SearchPanel.vue
 msgid "A value follows from its formula: it can be found, not replaced."
@@ -692,6 +728,10 @@ msgstr "Zum Server hinzufügen"
 #: web/app/components/FontsDialog.vue
 msgid "Add to server…"
 msgstr "Zum Server hinzufügen…"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Add to {group}"
+msgstr "Zu {group} hinzufügen"
 
 #: web/app/components/AddFontDialog.vue
 msgid "Add to {server}"
@@ -985,6 +1025,10 @@ msgstr "Aprikose"
 msgid "Around the object"
 msgstr "Um das Objekt herum"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Arrange"
+msgstr "Anordnen"
+
 #: web/app/components/SlideWorkspace.vue
 msgid "Arrows"
 msgstr "Pfeiltasten"
@@ -1193,6 +1237,10 @@ msgstr "Zweige"
 msgid "Break long words at the end of a line where the text's language allows (in the pages and the PDF)"
 msgstr "Lange Wörter am Zeilenende trennen, wo die Sprache des Textes es erlaubt (in den Seiten und im PDF)"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Bring to Front"
+msgstr "In den Vordergrund"
+
 #: web/app/components/SearchPanel.vue
 msgid "Build a pattern…"
 msgstr "Muster bauen…"
@@ -1373,7 +1421,7 @@ msgstr "Ändern…"
 msgid "Characters from the middle of the text: where to start (from 1) and how many."
 msgstr "Zeichen aus der Mitte des Textes: wo es beginnt (ab 1) und wie viele."
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/ChartPanel.vue web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/ChartPanel.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Chart"
 msgstr "Diagramm"
 
@@ -1537,6 +1585,10 @@ msgstr "Claudia Creates schließen"
 msgid "Close Replace"
 msgstr "Ersetzen schließen"
 
+#: web/app/components/ObjectsList.vue
+msgid "Close the group"
+msgstr "Gruppe zuklappen"
+
 #: web/app/components/PivotPanel.vue
 msgid "Close the pivot table panel"
 msgstr "Die PivotTable-Leiste schließen"
@@ -1669,7 +1721,7 @@ msgstr "Verbindungsdetails"
 msgid "Connection to {label}: {word}. Show details."
 msgstr "Verbindung zu {label}: {word}. Details anzeigen."
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
 msgid "Container"
 msgstr "Container"
 
@@ -2637,6 +2689,14 @@ msgstr "Aus dem Link, den Sie geöffnet haben."
 msgid "From the styles it is based on"
 msgstr "Aus den Formaten, auf denen es beruht"
 
+#: web/app/components/ObjectsList.vue
+msgid "Front first"
+msgstr "Vorderstes zuerst"
+
+#: web/app/components/ObjectsList.vue
+msgid "Front first · drag to reorder · right press for the menu"
+msgstr "Vorderstes zuerst · ziehen zum Umordnen · rechte Maustaste für das Menü"
+
 #: web/app/components/ImagePropertiesDialog.vue
 msgid "GIF (animated)"
 msgstr "GIF (animiert)"
@@ -2801,9 +2861,13 @@ msgstr "Gitter"
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
-#: web/app/components/FollowPill.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "Gruppe"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Groups go {limit} deep at most."
+msgstr "Gruppen lassen sich höchstens {limit} Ebenen tief verschachteln."
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Grows with its last row"
@@ -2857,7 +2921,7 @@ msgstr "Kopfzeilen (auf jeder Seite wiederholt)"
 msgid "Header rows, banding, look, width and the columns of this table"
 msgstr "Kopfzeilen, Einfärbung, Aussehen, Breite und die Spalten dieser Tabelle"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue web/app/components/StyleSpec.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts
 msgid "Heading"
 msgstr "Überschrift"
 
@@ -3445,6 +3509,10 @@ msgstr "Weniger Zeit"
 msgid "Let other people into the document"
 msgstr "Anderen Personen Zugang zum Dokument gewähren"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Let the group you have selected go: its objects come back as they lie"
+msgstr "Die ausgewählte Gruppe auflösen: Ihre Objekte bleiben, wo sie liegen"
+
 #: web/app/components/NumberingDialog.vue
 msgid "Level"
 msgstr "Ebene"
@@ -3485,13 +3553,17 @@ msgstr "Links in Referentennotizen"
 msgid "List"
 msgstr "Liste"
 
-#: web/app/components/SidePanel.vue
+#: web/app/lib/chat-references.ts
 msgid "List item"
 msgstr "Listenpunkt"
 
 #: web/app/lib/export-losses.ts
 msgid "List marks"
 msgstr "Aufzählungszeichen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "List the objects that lie where the one you have selected lies, front first, to change their order"
+msgstr "Die Objekte auflisten, die dort liegen, wo das ausgewählte liegt, das vorderste zuerst, um ihre Reihenfolge zu ändern"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "List, rename, delete and hide the styles of this document"
@@ -3584,6 +3656,10 @@ msgstr "Aus einer Tabelle eine PivotTable machen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a slide right after the sheet and move the chart onto it"
 msgstr "Gleich nach dem Blatt eine Folie anlegen und das Diagramm darauf verschieben"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make one object of the objects you have selected: they move, turn and are held as one"
+msgstr "Aus den ausgewählten Objekten ein Objekt machen: Sie werden gemeinsam verschoben, gedreht und gehalten"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "Make somebody who edits it the owner; you become an editor once they accept."
@@ -3849,6 +3925,10 @@ msgstr "Name dieses Servers"
 msgid "Name of this state (you can leave it empty)"
 msgstr "Name dieses Stands (darf leer bleiben)"
 
+#: web/app/components/NameField.vue
+msgid "Name of {name}"
+msgstr "Name von {name}"
+
 #: web/app/components/SqlEditor.vue
 msgid "Name some cells with a header row to query them."
 msgstr "Benennen Sie Zellen mit einer Kopfzeile, um sie abzufragen."
@@ -3909,6 +3989,10 @@ msgstr "Neue Sammlung…"
 msgid "New documents use {memory} MiB and {passes} passes."
 msgstr "Neue Dokumente verwenden {memory} MiB und {passes} Durchläufe."
 
+#: web/app/components/SlideCanvas.vue
+msgid "New group of both"
+msgstr "Neue Gruppe aus beiden"
+
 #: web/app/components/StylesDialog.vue
 msgid "New name of {name}"
 msgstr "Neuer Name für {name}"
@@ -3936,10 +4020,6 @@ msgstr "Neues Blatt"
 #: web/app/components/ProposalPopover.vue
 msgid "Next ({others})"
 msgstr "Weiter ({others})"
-
-#: web/app/components/Workspace.vue
-msgid "Next Object"
-msgstr "Nächstes Objekt"
 
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
@@ -4313,9 +4393,21 @@ msgstr "Objekt auf Folie {n}"
 msgid "Objects"
 msgstr "Objekte"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Objects Here…"
+msgstr "Objekte hier…"
+
 #: web/app/lib/export-losses.ts
 msgid "Objects added to a file that was imported"
 msgstr "Objekte, die einer importierten Datei hinzugefügt wurden"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Objects cannot be grouped here yet."
+msgstr "Hier lassen sich Objekte noch nicht gruppieren."
+
+#: web/app/components/ObjectsList.vue
+msgid "Objects here"
+msgstr "Objekte hier"
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Off by default. Only the owner can change it."
@@ -4353,6 +4445,10 @@ msgstr "Auf {server}"
 msgid "One match"
 msgstr "Ein Treffer"
 
+#: web/app/components/ObjectsList.vue
+msgid "One object here"
+msgstr "Ein Objekt hier"
+
 #: web/app/components/SearchPanel.vue
 msgid "One step in the history. Undo brings it back."
 msgstr "Ein Schritt im Verlauf. Mit „Rückgängig“ ist alles wieder da."
@@ -4365,7 +4461,15 @@ msgstr "Ein Schritt im Verlauf. Mit „Rückgängig“ ist alles wieder da."
 msgid "Only a chart on a sheet moves to a slide."
 msgstr "Nur ein Diagramm auf einem Blatt lässt sich auf eine Folie verschieben."
 
-#: web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only a group can be ungrouped."
+msgstr "Nur eine Gruppe lässt sich auflösen."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only a member of a group can be taken out of it."
+msgstr "Nur ein Objekt einer Gruppe kann aus ihr herausgenommen werden."
+
+#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "Nur ein Bild kann ausgeschnitten oder kopiert werden."
 
@@ -4393,6 +4497,10 @@ msgstr "Nur eine Eigentümerin oder ein Eigentümer des Dokuments kann es lösch
 msgid "Only editors and owners can copy from this document."
 msgstr "Nur Bearbeitende, Eigentümerinnen und Eigentümer können aus diesem Dokument kopieren."
 
+#: web/app/components/SlideWorkspace.vue
+msgid "Only editors and owners can group or arrange objects."
+msgstr "Nur Bearbeitende, Eigentümerinnen und Eigentümer können Objekte gruppieren oder anordnen."
+
 #: web/app/lib/search.ts
 msgid "Only in cells matching"
 msgstr "Nur in Zellen, die passen zu"
@@ -4412,6 +4520,10 @@ msgstr "Nur in Texten, die passen zu (optional)"
 #: web/app/components/SearchPanel.vue
 msgid "Only in texts that…"
 msgstr "Nur in Texten, die…"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "Only objects that lie in the same place can be grouped."
+msgstr "Nur Objekte, die am selben Ort liegen, lassen sich gruppieren."
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Only on {sheet}"
@@ -4500,6 +4612,10 @@ msgstr "Offene Vorschläge sind nicht in der Datei"
 #: web/app/components/TextWorkspace.vue
 msgid "Open the first proposal"
 msgstr "Ersten Vorschlag öffnen"
+
+#: web/app/components/ObjectsList.vue
+msgid "Open the group"
+msgstr "Gruppe aufklappen"
 
 #: web/app/components/ImportDialog.vue
 msgid "Open the one here"
@@ -4653,7 +4769,7 @@ msgstr "Palette…"
 msgid "Paper"
 msgstr "Papier"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts web/app/lib/text-style-host.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts web/app/lib/object-style-host.ts web/app/lib/text-style-host.ts
 msgid "Paragraph"
 msgstr "Absatz"
 
@@ -4757,7 +4873,7 @@ msgstr "Auswählen, was geschwärzt wird"
 msgid "Picked to redact: {n}"
 msgstr "Zum Schwärzen ausgewählt: {n}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
 msgid "Picture"
 msgstr "Bild"
 
@@ -4913,10 +5029,6 @@ msgstr "Vorschau des Diagramms"
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr "Vorschau der Schwärzung: die markierten Stellen, wie sie danach wären. Noch hat sich nichts geändert."
 
-#: web/app/components/Workspace.vue
-msgid "Previous Object"
-msgstr "Vorheriges Objekt"
-
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr "Vorheriger Teil des Fensters"
@@ -5046,6 +5158,14 @@ msgid "Put the cursor into a text first."
 msgstr "Setzen Sie den Cursor zuerst in einen Text."
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the object you have selected behind all the others"
+msgstr "Das ausgewählte Objekt hinter alle anderen legen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the object you have selected in front of all the others"
+msgstr "Das ausgewählte Objekt vor alle anderen legen"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
 msgstr "Das Ergebnis einer Abfrage in die ausgewählte Zelle setzen"
 
@@ -5089,7 +5209,7 @@ msgstr "Zufallsgenerator"
 msgid "Random generator"
 msgstr "Zufallsgenerator"
 
-#: web/app/components/SidePanel.vue
+#: web/app/lib/chat-references.ts
 msgid "Range"
 msgstr "Bereich"
 
@@ -5344,6 +5464,10 @@ msgstr "Blatt umbenennen"
 #: web/app/components/SlideWorkspace.vue
 msgid "Rename slide"
 msgstr "Folie umbenennen"
+
+#: web/app/components/NameField.vue
+msgid "Rename {name}"
+msgstr "{name} umbenennen"
 
 #: web/app/components/OpenDialog.vue
 msgid "Rename {server}"
@@ -5753,9 +5877,25 @@ msgstr "Die Seiten ansehen und drucken"
 msgid "Seed of the random numbers"
 msgstr "Startwert der Zufallszahlen"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select All Objects"
+msgstr "Alle Objekte auswählen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Next Object"
+msgstr "Nächstes Objekt auswählen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select Previous Object"
+msgstr "Vorheriges Objekt auswählen"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a cell first."
 msgstr "Wählen Sie zuerst eine Zelle aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select a group first."
+msgstr "Wählen Sie zuerst eine Gruppe aus."
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select a merged cell first."
@@ -5770,20 +5910,20 @@ msgid "Select all"
 msgstr "Alle auswählen"
 
 #: web/app/lib/fits/conditions.ts
-msgid "Select an object on the grid first."
-msgstr "Wählen Sie zuerst ein Objekt am Raster aus."
+msgid "Select an object with something behind it first."
+msgstr "Wählen Sie zuerst ein Objekt aus, hinter dem etwas liegt."
 
 #: web/app/lib/fits/conditions.ts
-msgid "Select an object that can turn first."
-msgstr "Wählen Sie zuerst ein Objekt aus, das sich drehen lässt."
-
-#: web/app/lib/fits/conditions.ts
-msgid "Select an object with words in it first."
-msgstr "Wählen Sie zuerst ein Objekt mit Text darin aus."
+msgid "Select an object with something in front of it first."
+msgstr "Wählen Sie zuerst ein Objekt aus, vor dem etwas liegt."
 
 #: web/app/components/Workspace.vue
 msgid "Select cells or an object to style them"
 msgstr "Wählen Sie Zellen oder ein Objekt aus, um sie zu formatieren"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select every object on the slide, to move, delete or arrange them together; in words, all the words"
+msgstr "Alle Objekte der Folie auswählen, um sie zusammen zu verschieben, zu löschen oder anzuordnen; im Text den ganzen Text"
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select more than one cell of the table first."
@@ -5794,8 +5934,40 @@ msgid "Select none"
 msgstr "Keine auswählen"
 
 #: web/app/lib/fits/conditions.ts
+msgid "Select one object first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object for this."
+msgstr "Wählen Sie dafür ein einzelnes Objekt aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object on the grid first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt am Raster aus."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object that can turn first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt aus, das sich drehen lässt."
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select one object with words in it first."
+msgstr "Wählen Sie zuerst ein einzelnes Objekt mit Text aus."
+
+#: web/app/lib/fits/conditions.ts
 msgid "Select something first."
 msgstr "Wählen Sie zuerst etwas aus."
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object behind the one selected; with none selected, the one in front"
+msgstr "Das Objekt hinter dem ausgewählten auswählen; ist keines ausgewählt, das vorderste"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Select the object in front of the one selected; with none selected, the one at the back"
+msgstr "Das Objekt vor dem ausgewählten auswählen; ist keines ausgewählt, das hinterste"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Select two or more objects first."
+msgstr "Wählen Sie zuerst zwei oder mehr Objekte aus."
 
 #: web/app/components/ResultNote.vue
 msgid "Select {blocker}"
@@ -5808,6 +5980,10 @@ msgstr "Ausgewählt: {name}"
 #: web/app/lib/print/sheet.ts web/app/lib/sheet-search-host.ts web/app/lib/text-search-host.ts
 msgid "Selection"
 msgstr "Auswahl"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Send to Back"
+msgstr "In den Hintergrund"
 
 #: web/app/components/ImportDialog.vue
 msgid "Sending"
@@ -5857,7 +6033,7 @@ msgstr "Breite festlegen"
 msgid "Setup code"
 msgstr "Einrichtungscode"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Shape"
 msgstr "Form"
 
@@ -5881,7 +6057,7 @@ msgstr "Geteilt auf diesem Computer"
 msgid "Share…"
 msgstr "Teilen…"
 
-#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/SidePanel.vue web/app/components/Workspace.vue web/app/lib/session.ts
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/Workspace.vue web/app/lib/chat-references.ts web/app/lib/session.ts
 msgid "Sheet"
 msgstr "Blatt"
 
@@ -6021,6 +6197,10 @@ msgstr "Den Verweis anzeigen als: Text"
 msgid "Show the text as pages instead of a flowing text"
 msgstr "Den Text als Seiten statt als Fließtext anzeigen"
 
+#: web/app/components/ObjectsList.vue
+msgid "Show the whole slide ({count})"
+msgstr "Die ganze Folie zeigen ({count})"
+
 #: web/app/components/OpenDialog.vue
 msgid "Shown now. Choose it again, or Esc, to see all documents."
 msgstr "Wird gerade angezeigt. Wählen Sie sie noch einmal oder drücken Sie Esc, um alle Dokumente zu sehen."
@@ -6061,7 +6241,7 @@ msgstr "Vorerst überspringen"
 msgid "Skipped {where}"
 msgstr "{where} übersprungen"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts
 msgid "Slide"
 msgstr "Folie"
 
@@ -6373,7 +6553,7 @@ msgstr "Tab / Umschalt + Tab"
 msgid "Tab menu"
 msgstr "Registermenü"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/SidePanel.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/OpenDialog.vue web/app/components/TableOptionsDialog.vue web/app/components/TableView.vue web/app/lib/chat-references.ts
 msgid "Table"
 msgstr "Tabelle"
 
@@ -6493,7 +6673,7 @@ msgstr "Text nach Ebene {level}"
 msgid "Text before level {level}"
 msgstr "Text vor Ebene {level}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SidePanel.vue web/app/lib/descriptions.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Text box"
 msgstr "Textfeld"
 
@@ -7254,6 +7434,10 @@ msgid "The numbers that occur most often, in order of first appearance, as a col
 msgstr "Die Zahlen, die am häufigsten vorkommen, in der Reihenfolge ihres ersten Auftretens, als Spalte (#N/A, wenn keine sich wiederholt)."
 
 #: web/app/lib/export-losses.ts
+msgid "The objects in them are turned where they lie; the group itself comes back upright."
+msgstr "Die Objekte darin sind dort gedreht, wo sie liegen; die Gruppe selbst steht danach wieder aufrecht."
+
+#: web/app/lib/export-losses.ts
 msgid "The only time the format holds is when a slide moves on by itself."
 msgstr "Die einzige Zeit, die das Format fasst, ist, wann eine Folie von selbst weitergeht."
 
@@ -7448,6 +7632,14 @@ msgstr "Der Sekans eines Winkels im Bogenmaß (1 / COS)."
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The second, 0 to 59, of a time."
 msgstr "Die Sekunde, 0 bis 59, einer Uhrzeit."
+
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already at the back"
+msgstr "Die ausgewählten Objekte liegen schon ganz hinten"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "The selected objects are already in front"
+msgstr "Die ausgewählten Objekte liegen schon ganz vorn"
 
 #: web/app/lib/admin-api.ts web/app/lib/open.ts
 msgid "The server answered with an error ({status})."
@@ -7810,6 +8002,10 @@ msgid "Their text is not changed."
 msgstr "Ihr Text wird nicht geändert."
 
 #: web/app/lib/fits/conditions.ts
+msgid "There are no objects here."
+msgstr "Hier gibt es keine Objekte."
+
+#: web/app/lib/fits/conditions.ts
 msgid "There are no random numbers here."
 msgstr "Hier gibt es keine Zufallszahlen."
 
@@ -7824,6 +8020,10 @@ msgstr "Es gibt schon eine Farbrolle namens „{name}“"
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "There is already a container called “{name}”"
 msgstr "Es gibt schon einen Container namens „{name}“"
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "There is already a group called “{name}”"
+msgstr "Es gibt schon eine Gruppe namens „{name}“"
 
 #: packages/claudia-composes/src/claudia_composes/model.py
 msgid "There is already a heading called “{name}”"
@@ -7940,6 +8140,10 @@ msgstr "Diese Zellen werden von der Abfrage gefüllt, deshalb wird dort nichts e
 #: web/app/lib/export-losses.ts
 msgid "These cells keep the rest of their look."
 msgstr "Diese Zellen behalten den Rest ihres Aussehens."
+
+#: packages/claudia-core/src/claudia_core/objects.py
+msgid "These objects cannot be dropped on each other."
+msgstr "Diese Objekte können nicht aufeinander abgelegt werden."
 
 #: web/app/components/AdminLogin.vue
 msgid "These settings are for administrators only. Sign in with your name and password to continue."
@@ -8120,6 +8324,10 @@ msgstr "Diese Zeile verlangt {family}. Um stattdessen {other} zu verwenden, wäh
 #: web/app/components/RandomDialog.vue
 msgid "This number must be greater than zero."
 msgstr "Diese Zahl muss größer als null sein."
+
+#: web/app/components/SlideWorkspace.vue
+msgid "This object"
+msgstr "Dieses Objekt"
 
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
@@ -8385,6 +8593,10 @@ msgstr "Das ausgewählte Objekt auf einen Winkel in ganzen Grad drehen"
 msgid "Turn: drag, or arrow keys (Shift for 15°)"
 msgstr "Drehen: ziehen oder Pfeiltasten (mit Umschalt in 15°-Schritten)"
 
+#: web/app/lib/export-losses.ts
+msgid "Turned groups"
+msgstr "Gedrehte Gruppen"
+
 #: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Turned to {degrees}"
 msgstr "Gedreht auf {degrees}"
@@ -8437,13 +8649,17 @@ msgstr "Darunter: {list}"
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr "Rückgängig"
 
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
 msgstr "Rückgängig: {label}"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Ungroup"
+msgstr "Gruppierung aufheben"
 
 #: web/app/components/RandomDialog.vue
 msgid "Uniform"
@@ -9209,6 +9425,14 @@ msgstr "Ein Absatz hat höchstens {limit} Zeichen"
 msgid "a password is needed"
 msgstr "Ein Passwort wird gebraucht"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object and the members it holds"
+msgstr "ein eingefügtes Objekt ist ein Objekt mit den Objekten, die es enthält"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a pasted object is an object as the document sends it"
+msgstr "ein eingefügtes Objekt ist ein Objekt, wie das Dokument es sendet"
+
 #: web/app/lib/print/note-reasons.ts
 msgid "a picture inside it cannot be read"
 msgstr "ein Bild darin kann nicht gelesen werden"
@@ -9257,7 +9481,7 @@ msgstr "Eine Zeile kann nicht vor sich selbst verschoben werden"
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "Eine Zeile ist {lo} bis {hi} hoch, nicht {size}"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr "Eine Auswahl umfasst höchstens {limit} Objekte"
 
@@ -9457,6 +9681,10 @@ msgstr "ein Bild hat keine Wörter"
 msgid "an image is at most {megabytes} MB"
 msgstr "Ein Bild ist höchstens {megabytes} MB groß"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an object is named by its id"
+msgstr "Ein Objekt wird mit seiner ID genannt"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "an object on a sheet is placed with row and col"
 msgstr "Ein Objekt auf einem Blatt wird mit row und col platziert"
@@ -9548,6 +9776,10 @@ msgstr "Publikumsansicht"
 #: web/app/components/StyleBar.vue
 msgid "authorship colours"
 msgstr "Autorenfarben"
+
+#: web/app/components/ObjectsList.vue
+msgid "back"
+msgstr "hinten"
 
 #: web/app/lib/style-deletion.ts
 msgid "background"
@@ -10041,6 +10273,10 @@ msgstr "aus der Datei"
 msgid "from {version}"
 msgstr "aus {version}"
 
+#: web/app/components/ObjectsList.vue
+msgid "front"
+msgstr "vorne"
+
 #: web/app/components/PresentShow.vue
 msgid "full screen"
 msgstr "Vollbild"
@@ -10076,6 +10312,10 @@ msgstr "Überschrift"
 #: web/app/components/PrintPreview.vue
 msgid "height in millimetres"
 msgstr "Höhe in Millimetern"
+
+#: web/app/components/ObjectsList.vue
+msgid "held by {user}"
+msgstr "gehalten von {user}"
 
 #: web/app/components/StyleMenu.vue
 msgid "here"
@@ -10425,6 +10665,10 @@ msgstr "{name} verschieben"
 msgid "name"
 msgstr "Name"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "name one to {limit} objects"
+msgstr "Nennen Sie ein bis {limit} Objekte"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "name the sheet or the slide the object goes on"
 msgstr "Nenne das Blatt oder die Folie, auf die das Objekt kommt"
@@ -10668,6 +10912,10 @@ msgstr "Objekt"
 #: web/app/lib/export-losses.ts
 msgid "objects"
 msgstr "Objekte"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "objects go to the front or the back"
+msgstr "Objekte kommen nach vorn oder nach hinten"
 
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "objects must be a list of at most {limit} object ids"
@@ -11417,7 +11665,7 @@ msgstr "die Verbindung wurde geschlossen ({code})"
 msgid "the date and time as a day number with the time of day as its fraction."
 msgstr "das Datum und die Uhrzeit als Tageszahl, mit der Uhrzeit als Bruchteil."
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/object_commands.py packages/claudia-core/src/claudia_core/objects.py
 msgid "the description is text of at most {limit} characters"
 msgstr "Die Beschreibung ist ein Text mit höchstens {limit} Zeichen"
 
@@ -12170,6 +12418,10 @@ msgid "what removing this collection deletes has changed; look again"
 msgstr "was das Entfernen dieser Sammlung löscht, hat sich geändert; sehen Sie es sich noch einmal an"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when a group is selected"
+msgstr "wenn eine Gruppe ausgewählt ist"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when a merged box of a table is selected"
 msgstr "wenn ein verbundenes Feld einer Tabelle ausgewählt ist"
 
@@ -12182,12 +12434,24 @@ msgid "when an object that can turn is selected"
 msgstr "wenn ein drehbares Objekt ausgewählt ist"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when an object with something behind it is selected"
+msgstr "wenn ein Objekt ausgewählt ist, hinter dem etwas liegt"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when an object with something in front of it is selected"
+msgstr "wenn ein Objekt ausgewählt ist, vor dem etwas liegt"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when an object with words is selected"
 msgstr "wenn ein Objekt mit Text ausgewählt ist"
 
 #: web/app/lib/fits/conditions.ts
 msgid "when cells are selected"
 msgstr "wenn Zellen ausgewählt sind"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when one object is selected"
+msgstr "wenn ein einzelnes Objekt ausgewählt ist"
 
 #: web/app/lib/fits/conditions.ts
 msgid "when several boxes of a table are selected"
@@ -12218,6 +12482,10 @@ msgid "when the server has {tool}"
 msgstr "wenn der Server {tool} hat"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when there are objects here"
+msgstr "wenn es hier Objekte gibt"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when there are random numbers"
 msgstr "wenn es Zufallszahlen gibt"
 
@@ -12240,6 +12508,10 @@ msgstr "wenn es etwas gibt, worauf verwiesen werden kann"
 #: web/app/lib/fits/conditions.ts
 msgid "when there is something to undo"
 msgstr "wenn es etwas zum Rückgängigmachen gibt"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when two or more objects are selected"
+msgstr "wenn zwei oder mehr Objekte ausgewählt sind"
 
 #: web/app/components/PrintPreview.vue
 msgid "width in millimetres"
@@ -12437,6 +12709,14 @@ msgstr "{count} Treffer in {cells} Zellen"
 msgid "{count} objects"
 msgstr "{count} Objekte"
 
+#: web/app/components/ObjectsList.vue
+msgid "{count} objects here"
+msgstr "{count} Objekte hier"
+
+#: web/app/components/ObjectsList.vue
+msgid "{count} objects on this slide"
+msgstr "{count} Objekte auf dieser Folie"
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "{count} of {max} characters"
 msgstr "{count} von {max} Zeichen"
@@ -12621,6 +12901,18 @@ msgstr "{formula}  ergibt  {result}"
 msgid "{formula}  gives  {result}  (with {given})"
 msgstr "{formula}  ergibt  {result}  (mit {given})"
 
+#: web/app/components/SlideCanvas.vue
+msgid "{group} had one object left and is gone."
+msgstr "{group} hatte nur noch ein Objekt und ist aufgelöst."
+
+#: web/app/components/SlideCanvas.vue
+msgid "{group} made from {a} and {b}"
+msgstr "{group} aus {a} und {b} gebildet"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{group} made from {count} objects"
+msgstr "{group} aus {count} Objekten gebildet"
+
 #: web/app/components/FirstAdminSetup.vue
 msgid "{host} can be reached from other computers. To show that you run it, give the setup code from the server's log, then a name and a password for yourself. You will use them to sign in here from now on."
 msgstr "{host} ist von anderen Computern aus erreichbar. Zeigen Sie mit dem Einrichtungscode aus dem Protokoll des Servers, dass Sie ihn betreiben, und wählen Sie dann einen Namen und ein Passwort für sich. Damit melden Sie sich hier künftig an."
@@ -12700,6 +12992,10 @@ msgstr "{label}, wie stark"
 #: web/app/components/StyleColorPicker.vue
 msgid "{label}, system picker"
 msgstr "{label}, Systemauswahl"
+
+#: web/app/components/ObjectsList.vue
+msgid "{label}: {a} and {b}"
+msgstr "{label}: {a} und {b}"
 
 #: web/app/components/LineSizeDialog.vue
 msgid "{label}: {from} → {to} px"
@@ -12821,6 +13117,18 @@ msgstr "{name} ist ein Wert, kein Name"
 msgid "{name} is already a name"
 msgstr "{name} ist schon ein Name"
 
+#: web/app/components/SlideWorkspace.vue
+msgid "{name} is already at the back"
+msgstr "{name} liegt schon ganz hinten"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "{name} is already in front"
+msgstr "{name} liegt schon ganz vorn"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is held by {user} and is not selected."
+msgstr "{name} wird von {user} gehalten und ist nicht ausgewählt."
+
 #: web/app/components/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
 msgstr "{name} ist da und für Herunterladen im Dokument aufbewahrt."
@@ -12860,6 +13168,18 @@ msgstr "{name} liest den Verlauf, der den Eigentümern und Bearbeitenden des Dok
 #: web/app/components/SheetGrid.vue
 msgid "{name} · {purpose} — change what this column is for"
 msgstr "{name} · {purpose} – ändern, wofür diese Spalte gedacht ist"
+
+#: web/app/components/ObjectsList.vue
+msgid "{name}, {kind}"
+msgstr "{name}, {kind}"
+
+#: web/app/components/ObjectsList.vue
+msgid "{name}, {kind}, held by {user}"
+msgstr "{name}, {kind}, gehalten von {user}"
+
+#: web/app/lib/objects-list.ts
+msgid "{name}, {place} of {of} from the front"
+msgstr "{name}, {place} von {of} von vorne"
 
 #: web/app/components/Workspace.vue
 msgid "{name}: {role}"
@@ -13005,6 +13325,14 @@ msgstr "{n} Dinge zum Verweisen. Mit den Pfeiltasten wählen, dann Eingabe."
 msgid "{n} without a time"
 msgstr "{n} ohne Zeit"
 
+#: web/app/components/SlideCanvas.vue
+msgid "{object} added to {group}"
+msgstr "{object} zu {group} hinzugefügt"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{object} taken out of {group}"
+msgstr "{object} aus {group} herausgenommen"
+
 #: packages/claudia-computes/src/claudia_computes/name_commands.py
 msgid "{old} is a pivot table: a pivot keeps its name"
 msgstr "{old} ist eine PivotTable: Eine PivotTable behält ihren Namen"
@@ -13036,6 +13364,10 @@ msgstr "{place} hat schon ein Dokument namens {id}. Ein Name kann sich nicht än
 #: web/app/components/ImportDialog.vue
 msgid "{place} already holds this document, as {id}. It cannot be added a second time: open the one that is here."
 msgstr "{place} enthält dieses Dokument bereits, als {id}. Es kann nicht ein zweites Mal hinzugefügt werden: Öffnen Sie das vorhandene."
+
+#: web/app/lib/objects-list.ts
+msgid "{place} of {of} from the front"
+msgstr "{place} von {of} von vorne"
 
 #: web/app/components/OpenDialog.vue
 msgid "{place} · {count}"
@@ -13136,6 +13468,10 @@ msgstr "{type}-Container: {words}"
 #: web/app/components/TopBar.vue
 msgid "{user} (you)"
 msgstr "{user} (Sie)"
+
+#: web/app/components/NameField.vue
+msgid "{user} holds {name}"
+msgstr "{user} hält {name}"
 
 #: web/app/components/OtherOnObject.vue
 msgid "{user} is working on this"

@@ -83,8 +83,8 @@ def _slides(model: SlideModel, scope: Mapping | None) -> list[str]:
 
 
 def slide_texts(model: SlideModel, kinds: Sequence[str] = ("text",), scope: Mapping | None = None) -> Iterator[Text]:
-    """What a presentation offers a search: the ``kinds`` of text, slide by slide (objects back to front, then the
-    notes), on one slide or on all. ``ValueError`` for a kind, a slide or a scope that does not exist."""
+    """What a presentation offers a search: the ``kinds`` of text, slide by slide (objects front first, D1740, then
+    the notes), on one slide or on all. ``ValueError`` for a kind, a slide or a scope that does not exist."""
     _check_kinds(kinds)
     slides = _slides(model, scope)
     sources = [source for kind, source in _OBJECT_SOURCES.items() if kind in kinds]

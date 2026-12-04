@@ -20,9 +20,16 @@ and B (caret and typing in composes), each item checked first and started with a
   queue's rule for every change; not changed).
 - `<use>` inside an SVG read from a document file stays, because claudia's own typeset pictures are made of it.
 
+## Kept right while fixing
+
+- UX-109: an arrow key pressed while the caret waits for its paragraph acts once the caret is there (it raced the landing).
+- "… stays where it is": compared to within a pixel. The object no longer moves, so Firefox's shaping of the written words
+  (0.2 px) decided a rounded comparison.
+
 ## Found (proposed, not logged)
 
 | Size | What | How known |
 |---|---|---|
 | 2 | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs took 62 s, 3 MiB more than 110 s. One such file holds a worker for minutes | measured |
 | 3 | An import's reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back as a `TypeError` in the log; the person reads "cannot be read" either way | measured |
+| 3 | `test_names.py`, "Export offers a paragraph's description as a comment", compares a UTC date with a local one, so it fails between local midnight and midnight UTC | seen; passes after 01:00 CET |

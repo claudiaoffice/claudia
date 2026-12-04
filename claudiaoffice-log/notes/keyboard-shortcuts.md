@@ -30,6 +30,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste | Ctrl+V | the document view or the browser |
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
+| Edit | Select Next Object | Ctrl+Alt+PageDown |  |
+| Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Table of Contents | Ctrl+Shift+Alt+I |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
 | Insert | Table… | Ctrl+Shift+Alt+T |  |
@@ -98,6 +100,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Rename Sheet… | Ctrl+Shift+F11 |  |
 | Edit | Remove ▸ Row | Ctrl+Alt+- |  |
 | Edit | Remove ▸ Column | Ctrl+Alt+_ |  |
+| Edit | Select Next Object | Ctrl+Alt+PageDown |  |
+| Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Image… | Ctrl+Alt+I |  |
 | Insert | Container ▸ LaTeX | Ctrl+Shift+Alt+F |  |
 | Insert | Container ▸ Mermaid | Ctrl+Shift+Alt+G |  |
@@ -170,6 +174,9 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
+| Edit | Select All Objects | Ctrl+A |  |
+| Edit | Select Next Object | Ctrl+Alt+PageDown |  |
+| Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
 | Insert | Agenda | Ctrl+Shift+Alt+I |  |
 | Insert | Image… | Ctrl+Alt+I |  |
@@ -194,6 +201,11 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Number All Slide Titles | Ctrl+Shift+Alt+B |  |
 | Format | List ▸ All Numbering… | Ctrl+Shift+Alt+J |  |
 | Format | Palette… | Ctrl+Alt+K |  |
+| Format | Arrange ▸ Bring to Front | Ctrl+Shift+Alt+Home |  |
+| Format | Arrange ▸ Send to Back | Ctrl+Shift+Alt+End |  |
+| Format | Arrange ▸ Objects Here… | Ctrl+Shift+Alt+4 |  |
+| Format | Group | Ctrl+Shift+Alt+2 |  |
+| Format | Ungroup | Ctrl+Shift+Alt+3 |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Replay… | Ctrl+Alt+Z |  |

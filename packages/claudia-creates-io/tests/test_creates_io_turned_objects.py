@@ -68,7 +68,7 @@ def test_an_upright_object_writes_no_rotation_at_all():
 def test_a_turn_survives_a_trip_through_the_file():
     model = _model(("o1", "text", 100, 100, 400, 100, 30), ("o2", "text", 900, 500, 300, 150, 270))
     back = pptx_to_slides(slides_to_pptx(model))
-    assert [(o.anchor.x, o.anchor.y, o.body.w, o.body.h, o.body.rotation) for o in back.objects_on("s1")] == [
+    assert [(o.anchor.x, o.anchor.y, o.body.w, o.body.h, o.body.rotation) for o in back.painting_order("s1")] == [
         (100, 100, 400, 100, 30),
         (900, 500, 300, 150, 270),
     ]

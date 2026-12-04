@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (264)
+### Fixed (270)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -128,6 +128,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-99 | P3 | UX / menus | The workbook's context menus lack what the web's have: a reference's Show As and Remove Reference, an object's wrap Gap…, computes' purpose of a table's column | **fixed** on `menus` (a reference's Show As ▸ and Remove Reference in the workbook and the definition; D1655, for the owner to confirm) | 2026-11-25 | 2026-11-26 |
 | UX-100 | P3 | UX / composes | Shift+Home over words just typed, not sent yet, selects nothing: Copy, Cut and Name & Describe… are then not offered | **fixed** on `menus` (a selection into the words not sent yet is kept until they are sent) | 2026-11-25 | 2026-11-26 |
 | CODE-112 | P2 | Code / clients | The page told the Windows and macOS shells the states of context-menu entries, which they refused as unknown actions at every report | **fixed** on `menus` (slice 6: the page names only the bar's entries) | 2026-11-26 | 2026-11-26 |
+| CODE-135 | P3 | creates / docs | Stale "templates, layouts and groups come later (E10.4)" in `claudia_creates` and `pptx.py` | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-01 | 2026-12-02 |
+| CODE-136 | P3 | composes / objects | Composes draws its objects in the order the client learned of them, not in the stack's order, so overlapping objects can lie the other way round after a reload or for a colleague | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance (step 1) | 2026-12-01 | 2026-12-01 |
 | PROC-71 | P2 | Process | The Linux client's GTK tests had not run on `menus` since slice 2: seven of them still asked for File ▸ Save and Shift+F10 | **fixed** on `menus` (brought to the definition; run under Xvfb) | 2026-11-26 | 2026-11-26 |
 | PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
@@ -136,6 +138,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
 | CODE-144 | P2 | computes / print | Cells typed since a sheet was loaded did not print (a new sheet printed nothing) until the document was opened again | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
 | UX-110 | P3 | UX / print | Escape in an open menu closed the print preview as well | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) | 2026-12-01 | 2026-12-01 |
+| UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -286,6 +290,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-107 | P2 | computes I/O | In a kept xlsx, a formula Excel cannot say is written as its value, and no `formula` loss says so | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | CODE-109 | P3 | composes I/O | The patch of a kept odt reports losses (`style`, `removed-…`) that the server never passes on: they are not in the Export dialog | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
+| CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| CODE-157 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 | SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
@@ -3212,6 +3218,50 @@ with its reason in `pyproject.toml` (SEC-08).
 `@mapbox/node-pre-gyp`, which asks for tar 7); `web/package.json` overrides it to `^8.0.5`, which has none of the
 advisories (Node 22 or newer, as every CI job has). The web app builds, its tests and types pass, `npm audit` finds
 nothing.
+
+## Fixed by E10.1, order and groups (branch `e10-1-order-and-groups`, 2026-12-02)
+
+Fixed on the branch, waiting for the owner's acceptance. UX-116, CODE-156 and CODE-157 were found by the code review of
+the branch on 2026-12-02; the owner chose to fix all three in this work.
+
+### UX-116 · A screen reader read a slide's objects back to front · P2 · size 2 · fixed
+**Measured** 2026-12-02: `SlideCanvas.vue` listed the slide's objects in the order they are painted (the back one
+first), so a screen reader read them back to front, against D1740 and BITV 1.3.2 (meaningful sequence). The page now
+lists them front first and paints each at its place in the stack (`z-index`, in a layer of its own under the frames
+and chips). **Test:** the e2e helpers `front_first` and `_drawn` read the page's order as the front-first order; the
+stack-order and groups scenarios check it, and `seen_on_top` that the one in front is painted in front. Composes and
+computes list their objects the same way and wait for their stories (owner, 2026-12-01: creates first).
+
+### CODE-135 · Stale "groups come later" · P3 · size 3 · fixed
+`claudia_creates/__init__.py`, `model.py` and `claudia_creates_io/pptx.py` said groups come later (E10.4); groups came
+with E10.34 (step 8).
+
+### CODE-136 · Composes draws its objects in the order it learned of them · P3 · size 3 · fixed
+**Read** 2026-12-01 (branch `e10-1-order-and-groups`, E10.33): `TextObjectLayer.vue` builds the objects it draws from
+`Object.values(state.objects)`, the order in which the client learned of them, not from the stack the model keeps. Two
+objects that overlap can therefore lie one way for the person who placed them and the other way after a reload or for a
+colleague, and Bring to front (E10.33) would show no change. To be fixed in this work (owner, 2026-12-01).
+**Acceptance:** of two overlapping objects in a text, the one in front of the stack is drawn in front, the same for every
+user and after a reload.
+Fixed in step 1: composes draws its objects in the order of its one stack (D1754).
+
+### CODE-156 · Undoing a move in the stack after a colleague's change · P3 · size 3 · fixed
+**Read** 2026-12-02 (code review): `RestackObject` undid to the place the object had, so after a colleague added an
+object the undo put it one place off, and after one removed an object the undo was refused. The inverse now says the
+object it lay right behind (`under`) and goes back behind it (at the place it had, as far as the stack reaches, when that
+one is gone). **Test:** `test_stack_order.py` (creates), three cases.
+
+### CODE-157 · `move_objects` did not refit groups · P3 · size 3 · fixed
+**Read** 2026-12-02 (code review): the server's `move_objects` sent a plain `MoveObject` for members of a group, so their
+group kept its frame and the members could lie outside it (D1746); `move_object` refits. Members moved together are now
+one command whose groups are refitted once around all of them (`ObjectModel.members_command`). **Test:**
+`test_members_moved_together_keep_their_group_around_them` (server).
+
+### UX-117 · Paste of copied objects needed the clipboard's permission · P3 · size 3 · fixed
+**Read** 2026-12-02 while folding the object clipboard's two holds into one (code review): where the page may not read
+the system clipboard (a browser that does not grant it), a paste falls back to what this window copied last, but looked
+for it among pictures only, so copied objects (D1751) were not pasted. The clipboard now holds a picture or objects in one
+place, and the fallback finds either. **Test:** the object clipboard's unit tests; not reproduced in a browser here.
 
 ### CODE-148 · A Microsoft font kept in a document can be added to the server · P2 · size 2 · fixed 2026-12-02
 **Read** 2026-12-01 while grilling E3.13 slice d (branch `font-sources`): Add font… keeps Calibri in a document, as the

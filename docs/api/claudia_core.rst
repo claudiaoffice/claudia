@@ -253,6 +253,11 @@ An object is a shared body and a per-app anchor; everything but the anchor is wr
 .. autoclass:: claudia_core.Anchor
 .. autoclass:: claudia_core.ObjectModel
 .. autoclass:: claudia_core.ObjectSet
+.. autoclass:: claudia_core.ObjectStacks
+.. autoclass:: claudia_core.GroupAnchor
+.. autoclass:: claudia_core.object_groups.Frame
+.. autodata:: claudia_core.GROUP
+.. autodata:: claudia_core.MAX_GROUP_DEPTH
 .. autoclass:: claudia_core.ObjectsChanged
 .. autoclass:: claudia_core.ChartDefinition
 
@@ -263,6 +268,10 @@ The object commands, the same in all three apps:
 .. autoclass:: claudia_core.MoveObject
 .. autoclass:: claudia_core.ResizeObject
 .. autoclass:: claudia_core.RotateObject
+.. autoclass:: claudia_core.RestackObject
+.. autoclass:: claudia_core.GroupObjects
+.. autoclass:: claudia_core.UngroupObject
+.. autoclass:: claudia_core.ChangeGroup
 .. autoclass:: claudia_core.SetText
 .. autoclass:: claudia_core.SetParagraph
 .. autoclass:: claudia_core.SetObjectStyle
@@ -349,7 +358,7 @@ Shape outlines
 
 .. autoclass:: claudia_core.ShapeDefinition
 .. autofunction:: claudia_core.parse_shape
-.. autoclass:: claudia_core.objects.ReadAnchor
+.. autoclass:: claudia_core.object_parts.ReadAnchor
 
 The model an app implements
 ---------------------------
@@ -561,6 +570,7 @@ Errors
 .. autoexception:: claudia_core.UnknownCommand
 .. autoexception:: claudia_core.SchemaTooNew
 .. autoexception:: claudia_core.MissingUpcaster
+.. autoexception:: claudia_core.RetiredSchema
 .. autoexception:: claudia_core.RevisionMismatch
 .. autoexception:: claudia_core.RegionHeld
 .. autoexception:: claudia_core.UndoRefused
@@ -637,10 +647,16 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. autofunction:: claudia_core.object_texts
 .. autoclass:: claudia_core.ObjectText
 
-.. rubric:: ``claudia_core.objects``
+.. rubric:: ``claudia_core.object_commands``
 
-.. autodata:: claudia_core.ASPECT_TOLERANCE
 .. autoclass:: claudia_core.DescribeThing
+
+.. rubric:: ``claudia_core.object_parts``
+
+.. autodata:: claudia_core.ARRANGE_TO
+.. autoclass:: claudia_core.MemberPlace
+.. autoclass:: claudia_core.Refit
+.. autodata:: claudia_core.ASPECT_TOLERANCE
 .. autodata:: claudia_core.MAX_OBJECTS_PER_HOLDER
 .. autodata:: claudia_core.MAX_SELECTION
 .. autodata:: claudia_core.MIN_OBJECT_SIZE

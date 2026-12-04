@@ -200,7 +200,7 @@ class RemoveSheet(Command):
         cells = tuple((r, c, content) for (r, c), content in sorted(sheet.cells.items()))
         row_heights = tuple(sorted(sheet.row_heights.items()))
         col_widths = tuple(sorted(sheet.col_widths.items()))
-        objects = tuple(model.objects_on(self.id))  # bottom first; a removed sheet takes its objects with it
+        objects = tuple(model.objects_on(self.id))  # front first; a removed sheet takes its objects with it
         for obj in objects:
             model.delete_object(obj.id)
         model.close_holder(str(self.id))

@@ -135,11 +135,12 @@ def placed_object(
 
 
 def placed_objects(model: WorkbookModel, size: SlideSize = ONE_TO_ONE) -> tuple[Placed, ...]:
-    """Every object of ``model`` on its tab, tab by tab and each bottom first."""
+    """Every object of ``model`` on its tab, tab by tab and each back to front, as a file lists them (layer 0 is at
+    the back)."""
     return tuple(
-        placed_object(model, model.get_object(object_id), tab, layer, size)
+        placed_object(model, obj, tab, layer, size)
         for tab in file_tabs(model)
-        for layer, object_id in enumerate(model.stack_of(str(tab.id)))
+        for layer, obj in enumerate(model.painting_order(str(tab.id)))
     )
 
 
@@ -151,11 +152,11 @@ def placed_on_its_sheet(model: WorkbookModel, obj: VisualObject) -> Placed:
 
 
 def placed_on_their_sheets(model: WorkbookModel, ids: Collection[str]) -> list[Placed]:
-    """The objects ``ids`` of the sheets of ``model`` placed on their sheets, sheet by sheet and each bottom first, at
-    its place in the stack of its sheet (for a file that is patched: what it adds)."""
+    """The objects ``ids`` of the sheets of ``model`` placed on their sheets, sheet by sheet and each back to front, at
+    its layer in its sheet counted from the back (for a file that is patched: what it adds)."""
     return [
-        placed_object(model, model.get_object(object_id), FileTab(sheet.id, sheet.name, is_slide=False), layer)
+        placed_object(model, obj, FileTab(sheet.id, sheet.name, is_slide=False), layer)
         for sheet in model.sheets.values()
-        for layer, object_id in enumerate(model.stack_of(str(sheet.id)))
-        if object_id in ids
+        for layer, obj in enumerate(model.painting_order(str(sheet.id)))
+        if obj.id in ids
     ]

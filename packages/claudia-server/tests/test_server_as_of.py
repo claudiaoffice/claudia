@@ -33,7 +33,7 @@ def test_the_slide_is_answered_as_it_was(deck):
     now = call(deck, "slide", {"slide": "s1"})
 
     assert [o["id"] for o in then["objects"]] == [first]
-    assert [o["id"] for o in now["objects"]] == [first, second]
+    assert [o["id"] for o in now["objects"]] == [second, first], "front first (D1740)"
 
 
 def test_the_list_of_slides_follows_too(deck):

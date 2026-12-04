@@ -92,6 +92,7 @@ from .errors import (
     Refusal,
     RegionHeld,
     ReplayError,
+    RetiredSchema,
     RevisionMismatch,
     SchemaTooNew,
     StaleEdit,
@@ -197,38 +198,48 @@ from .manifest import (
 from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
 from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
-from .object_texts import ObjectText, edit_object_text, object_texts
-from .objects import (
-    ASPECT_TOLERANCE,
-    FILLER,
-    MAX_OBJECTS_PER_HOLDER,
-    MAX_SELECTION,
-    MIN_OBJECT_SIZE,
-    OBJECT_KINDS,
+from .object_commands import (
     AddObject,
-    Anchor,
-    ChartDefinition,
+    ChangeGroup,
     DescribeObject,
     DescribeThing,
+    GroupObjects,
     MoveObject,
-    ObjectBody,
-    ObjectModel,
-    ObjectsChanged,
-    ObjectSet,
     RemoveObject,
     RenameThing,
     ResizeObject,
+    RestackObject,
     RotateObject,
     SetObjectStyle,
     SetParagraph,
     SetParagraphStyle,
     SetSnap,
     SetText,
+    UngroupObject,
+)
+from .object_groups import GROUP, MAX_GROUP_DEPTH, GroupAnchor
+from .object_parts import (
+    ARRANGE_TO,
+    ASPECT_TOLERANCE,
+    MAX_OBJECTS_PER_HOLDER,
+    MAX_SELECTION,
+    MIN_OBJECT_SIZE,
+    OBJECT_KINDS,
+    Anchor,
+    ChartDefinition,
+    MemberPlace,
+    ObjectBody,
+    ObjectsChanged,
+    ObjectSet,
+    Refit,
     ThingDescribed,
     ThingRenamed,
     VisualObject,
     paragraph_for,
 )
+from .object_stacks import ObjectStacks
+from .object_texts import ObjectText, edit_object_text, object_texts
+from .objects import ObjectModel
 from .page import PAPERS, PageSetup, PageSetupError
 from .palette import (
     BUILTIN_ROLES,
@@ -332,6 +343,7 @@ from .table_commands import (
     entry_paragraph,
 )
 from .tables import (
+    FILLER,
     MAX_COLUMNS,
     MAX_ROWS,
     MAX_WIDTH,
@@ -539,10 +551,14 @@ __all__ = [
     "MAX_ROLES",
     "MAX_CONTAINER_SOURCE",
     "MAX_SELECTION",
+    "ARRANGE_TO",
+    "MemberPlace",
+    "Refit",
     "MAX_THING_NAME",
     "MemoryStore",
     "MIN_OBJECT_SIZE",
     "MissingUpcaster",
+    "RetiredSchema",
     "MoveObject",
     "N_",
     "new_registry",
@@ -561,6 +577,7 @@ __all__ = [
     "ObjectModel",
     "ObjectsChanged",
     "ObjectSet",
+    "ObjectStacks",
     "OUTLINE_FACET",
     "PAIRINGS",
     "Palette",
@@ -637,6 +654,13 @@ __all__ = [
     "RequirementReport",
     "Requirements",
     "ResizeObject",
+    "RestackObject",
+    "ChangeGroup",
+    "GroupObjects",
+    "UngroupObject",
+    "GroupAnchor",
+    "GROUP",
+    "MAX_GROUP_DEPTH",
     "resolve_css",
     "Restore",
     "ResultsStale",
