@@ -47,7 +47,10 @@ Left, with the reason:
 
 ## What was run
 
-See the delivery message for the gate and the `@core` end-to-end specs.
+- The gate (`check_debt.py`) on the last commit: clean, but the Linux client's tests were skipped because no Python
+  3.12+ with pytest and jsonschema is set up here (`CLAUDIA_CLIENT_PYTHON`).
+- `./run-e2e.sh core --no-setup`: green (1630 s); the steps not automated yet and the LaTeX font this server lacks
+  were skipped, as before.
 
 ## What could not be run
 
