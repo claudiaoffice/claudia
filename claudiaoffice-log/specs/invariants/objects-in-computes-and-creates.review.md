@@ -128,3 +128,40 @@ work on any selected objects (D1751).
 - Runs, counted from the examples above (each kind about 16: the scenarios, two export formats, two kept-file
   formats, copy and paste): composes about 80 (13 today), computes about 70 with the rows of B (30 in the draft,
   with the chart), creates about 65 (39 in the draft).
+
+---
+
+## The Gherkin (Dec 4 2026, step 5): what changed in the three files
+
+The three files now follow A to G and the test-library architecture (`notes/invariants-test-lib-architecture.md`, L1 to
+L4 agreed). Computes and creates stay `@draft` until the owner approves them. Composes is a running file, so it has no
+`@draft`: its new rows and scenarios skip with "not automated yet" until their step code is written, as every step
+without code does; its 13 table runs are unchanged.
+
+- **Kinds.** composes: table, text box, shape, picture, container. computes: picture and container on a sheet, text
+  box and shape on a slide tab. creates: text box, shape, picture, container. The chart is gone from computes (A2).
+- **New in all three:** the kept-file scenario (D) and copy and paste (F1). pptx rows `@pending:CODE-161`; the
+  copy-and-paste rows of composes and computes other than the picture `@pending:UX-48`.
+- **computes:** rows and columns before an object (B, `@pending:UX-53`, picture and container); typing in the cells
+  around it (sheet kinds); another tab and back with a text box laid over it (slide-tab kinds, C2).
+- **creates:** another slide and back with a text box laid over it (C, C1).
+- Runs, counted from the `Examples`: composes 80 (13 run today), computes 66, creates 64.
+
+Proposed defaults (cross out or change):
+
+- **H1. One set of words for working in an object.** The drafts' "select, move, resize and turn … with the mouse",
+  "reach it, move it and leave it with the keyboard alone", "I can still select and move" and "Cleo cannot move, resize,
+  turn or remove" become the composes words ("I can work in the <kind> with the mouse", "… with the keyboard alone, and
+  leave it again …", "I can still work in", "Cleo cannot change anything in"), so the three files share one step each.
+  What "work in" is per kind is A4; moving, resizing and turning every kind in every app is checked by
+  `web/e2e/objects.cjs`. Likewise "moved it" / "where I left it" become "worked in it" / "as I left it".
+- **H2. One computes Background, `<where>` as a column.** The workbook has "Sheet1" with numbers and a slide tab
+  "Board"; each row says where its kind goes (`at B5 on "Sheet1"` or `on "Board"`), so a scenario is written once for
+  both places. The scenarios that belong to one place have only that place's rows.
+- **H3. "download" in all three files.** The drafts said "export"; composes, already bound, says "download the document
+  as …". The drafts now say "download the workbook / presentation as …", one step.
+- **H4. Kept file in computes: sheet kinds only.** Whether a slide tab added to a kept xlsx or ods can be in that file
+  at all is not known; the text box and shape rows are left out until that is checked. *Default:* as written.
+- **H5. Copy and paste on a computes slide tab** is tagged `@pending:UX-48` with the other computes rows (F1). The slide
+  tab is drawn by the creates component, which copies any object (D1751); if it copies there, the strict tag fails the
+  run and comes off, and nothing else changes.

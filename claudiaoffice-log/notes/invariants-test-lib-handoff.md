@@ -43,9 +43,11 @@ name and description, export round trip, kept file, copy and paste.
    app (between paragraphs / at a cell / on a slide), common steps written once. Proposed stance: lift only what the
    three apps need now; reuse `Table` as is. Owner to agree.
    **Proposed** in `invariants-test-lib-architecture.md` (class diagram, what moves, order of work, L1 to L4 for the
-   owner); waiting for the owner's answer.
+   owner). **Agreed** by the owner, L1 to L4 as proposed.
 2. **The Gherkin** (step 5): edit the three feature files to match the review note and send them for review; they
    stay `@draft` until approved.
+   **Written** (2026-12-04); what changed and the defaults H1 to H5 are at the end of the review note. Waiting for the
+   owner's review.
 3. **Decision ids** (step 6): next free per `decision-log/ranges.md` is D1880–D1899; check every branch, then
    reserve it with a commit to `main` and this branch (`ranges.md` only).
 4. **CODE-161 in Taiga** as an Issue (the session that logged it had no `taiga` server).

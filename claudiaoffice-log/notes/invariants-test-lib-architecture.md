@@ -229,6 +229,8 @@ Every new failing row is a bug with an ID (size and fix-or-log asked first), nev
 
 ## For the owner
 
+**Owner (2026-12-04):** L1 to L4 agreed as proposed.
+
 - **L1. Stance.** Lift only what the three apps need now; `Table` stays in the composes file as it is, plus four
   one-line methods. No base class for "an object" in general, no kinds beyond the pilot. *Proposed.*
 - **L2. Common steps in one module, imported with `*`.** As `fonts_get_steps.py` does. The other way, one step module
