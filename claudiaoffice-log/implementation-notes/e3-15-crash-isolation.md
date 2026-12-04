@@ -60,6 +60,42 @@ pool (`WorkerPool` replaces the broken executor, D134).
 So a document process must not import `claudia_server` as it is. Budgets for the first slice: at most 60 MB for an idle
 document process and at most 150 ms to open a document, with a forkserver that has the kernel loaded.
 
+## S1: what a document process costs (#705, 2026-12-04)
+
+Measured with `document_process.document_processes` (a forkserver that loads the hub, every app's method table and
+model, then freezes the garbage collector) and a stand-in document process that opens a new document and runs a full
+collection (`tests/document_child.py`). Own memory is the process's private pages (`/proc/<pid>/smaps_rollup`): what
+ending it gives back.
+
+| Started by | Opens in | Own memory |
+|---|---|---|
+| `spawn` (imports everything itself) | 1,520–1,560 ms | 91–92 MB |
+| forkserver, no `gc.freeze`, after a full collection | 10–25 ms | 55–56 MB |
+| forkserver with `gc.freeze`: composes | 13–18 ms | 7.8 MB |
+| forkserver with `gc.freeze`: computes | 28–32 ms | 10.9 MB |
+| forkserver with `gc.freeze`: creates | 11–13 ms | 7.5 MB |
+
+The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which every document process shares.
+
+**Findings.**
+
+- **Both budgets hold without an import diet.** What a fork shares costs it nothing, so loading every app in the
+  forkserver costs one copy, not one per document. The diet would only shorten the forkserver's one start.
+- **`gc.freeze` is what makes it work.** A collection writes to every object it looks at, and without the freeze one
+  full collection made 48 MB of shared pages a process's own. The guard
+  (`tests/test_document_process_performance.py`, one of the performance guards) sets its tripwire at 25 MB, below
+  the budget, because that loss (56 MB) would still pass a 60 MB check.
+- **For S3: the parent's main module runs again in every child.** Python skips that for a package's `__main__`, so
+  `python -m claudia_server` is safe. But a launcher that is a file (a console script, the desktop shells, the
+  Windows installer's executable) is imported again by each document process, and whatever it imports at the top
+  level is then that process's own: a measuring script that imported pytest that way took 300 ms and 26 MB. Each
+  launcher is to be checked.
+- **For S3: the preload is global to the process.** On Linux a `ProcessPoolExecutor` forks from the same forkserver,
+  so the preload has to be set at the server's start, before anything starts a process, or it is silently ignored.
+- Not measured: a large document (its own data is its own whatever the process), a sealed store (the key derivation
+  is a login's cost, not a process's), macOS (forkserver exists, no `/proc`) and Windows (no forkserver: `spawn` only,
+  1.5 s and 90 MB per document; D1888 keeps the desktop in one process, but a Windows server would pay it).
+
 ## Slices, in order
 
 | # | Slice | Taiga |
