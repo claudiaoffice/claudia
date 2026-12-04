@@ -7,7 +7,8 @@ keeps its name."""
 import pytest
 from test_server_computes import BEN, VERA, call, typed
 
-from claudia_computes import AddSheet, NumberFormat, SetCellStyle, SheetId, WorkbookModel
+from claudia_computes import AddSheet, DefineName, NamedRange, NumberFormat, SetCellStyle, SheetId, WorkbookModel
+from claudia_computes.names import id_of
 from claudia_computes.testing import chart_definition
 from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, Document, MemoryStore, ObjectSet, StyleDef
 from claudia_server.protocol import RequestError
@@ -262,6 +263,19 @@ def test_a_chart_with_nothing_to_draw_is_not_inserted_and_one_there_can_still_be
         book, "update_chart", {"id": made["chart"], "definition": {**definition_of(book, made["chart"]), "title": "T"}}
     )
     assert definition_of(book, made["chart"])["title"] == "T"
+
+
+def test_a_chart_may_be_made_to_read_a_result_that_fails_at_the_moment(book):
+    made = on_sheet(book)
+    typed(book, "s1", [(0, 6, '=SQL("SELECT nothing FROM nowhere")')])
+    book.execute(DefineName(NamedRange("Later", None, header=True, anchor=(SheetId("s1"), 0, 6))), author="ann")
+    later = chart_definition(source="Later")
+    call(book, "update_chart", {"id": made["chart"], "definition": later})
+    assert definition_of(book, made["chart"])["subplots"][0]["source"]["named"] == id_of(None, "Later")
+    place = {"sheet": "s1", "row": 5, "col": 1, "w": 480, "h": 300}
+    with pytest.raises(RequestError):
+        nowhere = chart_definition(source="Nowhere")
+        call(book, "insert_chart", {"definition": nowhere, "show_as": "sheet", "place": place})
 
 
 def test_a_chart_that_gets_a_name_somebody_has_is_not_changed_at_all(book):

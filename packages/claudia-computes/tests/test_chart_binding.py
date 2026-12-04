@@ -47,6 +47,12 @@ def test_a_column_with_some_numbers_counts_as_numbers(sales):
     assert series(sales)["Amount"] == [300, 0, 70]
 
 
+def test_a_truth_value_is_one_or_nothing(sales):
+    fill(sales, {"C2": True, "C3": False})
+    put(sales)
+    assert series(sales)["Amount"] == [1, 0, 70]
+
+
 def test_a_column_of_numbers_may_give_the_categories(doc):
     fill(doc, {"F1": "Year", "G1": "Amount", "F2": 2025, "G2": 300, "F3": 2026, "G3": 120})
     put(doc, range="F1:G3")
@@ -113,6 +119,12 @@ def test_series_that_begin_with_other_categories_have_the_same_ones(long):
     assert categories(long) == ["Jan", "Dec", "Feb", "Mar"]
     assert series(long) == {"West": [300, 0, 0, 90], "East": [0, 120, 70, 0]}
     assert {tuple(trace["x"]) for trace in drawing(long).figure["data"]} == {("Jan", "Dec", "Feb", "Mar")}
+
+
+def test_the_column_that_splits_gives_no_automatic_category(long):
+    put(long, "Long", channels={"split": ("#1",)})
+    assert categories(long) == ["East", "West"]
+    assert series(long) == {"Jan": [300, 120], "Feb": [70, 0], "Mar": [0, 90]}
 
 
 def test_a_split_chart_does_not_add_up(long):
