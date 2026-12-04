@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (105)
+### Open (108)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -52,7 +52,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
-| PERF-21 | P2 | Performance / import | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs takes 62 s, 3 MiB more than 110 s, and holds a worker the whole time | **new, open** (measured; size 2) | 2026-12-04 |  |
+| PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -128,9 +128,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **new, open** (reported by the owner; cause read) | 2026-12-02 |  |
 | UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
-| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
-| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -138,6 +136,11 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-20 | P3 | Performance | Gets running at once hold whole families in memory, bounded only by the space limit | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | **new, open** (measured; size 3) | 2026-12-04 |  |
 | CODE-160 | P3 | tests | "Export offers a paragraph's description as a comment" fails between local midnight and midnight UTC: the comment is dated by the UTC day, the test expects the local one | **needs decision** (measured; size 3; which day is "today" for the comment) | 2026-12-04 |  |
+| PERF-22 | P3 | Performance / composes | Typing in a 40,000-paragraph text in the web app is slow: "Checked " reached the history as two steps 30 s apart, though the model takes about 50 ms a keystroke | **new, open** (seen; size 2; cause not measured) | 2026-12-04 |  |
+| PERF-23 | P3 | Performance / import | `distinct_name` builds the set of taken names on every call, so naming the paragraphs of an import with many named bookmarks is quadratic in them | **new, open** (read; size 3) | 2026-12-04 |  |
+| PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
+| PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
 
 ## Security
 
@@ -458,18 +461,6 @@ order previewed while a row is dragged, the group forming on a drop, what the li
 Two reasons to change in one file. **Acceptance:** the list's state and handlers live in a component or composable of
 their own with unit tests of their own; `SlideCanvas.vue` only places it and draws what it previews; the stack-order,
 groups and object-names scenarios pass unchanged.
-
-### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
-**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
-event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
-original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
-safe there), and another document's ping stays within 50 ms while it is.
-
-### PERF-18 · An import parses its file twice · P3 · size 3 · open
-**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
-now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
-`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
-not show in one pass; the import tests show the same documents and the same losses.
 
 ## Found while grilling E3.17 (2026-12-01)
 
@@ -998,13 +989,6 @@ test lists the files allowed to hold literal colours and fails on any other.
 
 ## Found while fixing batch 7 (2026-12-04; branch `batch-7`)
 
-### PERF-21 · A docx import takes far longer than its length · P2 · size 2 · open
-**Measured** (2026-12-04, while measuring SEC-19's memory): a docx of short paragraphs took 62 s to import at 1 MiB and
-more than 110 s at 3 MiB, so the time grows much faster than the file. The import runs in the worker pool, so one such
-file holds a worker for minutes, and a few hold the whole pool (CODE-151: the others are then refused). Where the time
-goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
-twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
-
 ### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
 **Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
 back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
@@ -1019,3 +1003,38 @@ before and after the export (`date.today()`), so between local midnight and midn
 after 01:00. **Decision:** is a comment dated by the server's UTC day (then the test takes the UTC day), or by the
 person's day (then the export is wrong for a person east of UTC)? **Acceptance:** the test passes at any hour, with the
 clock set to just after local midnight.
+
+## Found in batch 8 of the bug eater (2026-12-04; branch `batch-8`)
+
+### PROC-81 · The memory-cap test failed once under the full server suite · P2 · size 2 · open
+**Seen** (2026-12-04, batch 8): `test_server_memory_cap.py::test_a_task_that_needs_too_much_is_stopped_and_the_worker_then_has_its_memory_back`
+failed in one of two full runs of the server suite on a 2-core machine: the worker capped at 64 MiB died
+(`BrokenProcessPool`) instead of raising `TooMuchMemory`. Run alone it passed twice; batch 8 does not touch the pool or
+the cap. A flaky test (coding standards §2: fixed or deleted within a week). **Acceptance:** the test passes 20 times in a
+row under the full suite on a 2-core machine, or the cap leaves the worker room to raise.
+
+### PERF-22 · Typing in a very long text is slow in the web app · P3 · size 2 · open
+**Seen** (2026-12-04, the delivery run of batch 8): in a text of 40,000 short paragraphs imported from Word, "Checked "
+typed in the first paragraph reached the history as two steps 30 s apart. The model's cost of a keystroke is the same on
+`main` before and after batch 8 (45 and 50 ms), so the time goes elsewhere: the server's answer (settling, names,
+events) or the client. Not measured further. **Acceptance (first test):** a keystroke in a 40,000-paragraph text is
+answered within the typing budget, measured through the server and in the web app.
+
+### PERF-23 · Many named bookmarks make an import quadratic · P3 · size 3 · open
+**Read** (2026-12-04, batch 8): `name_paragraphs` calls `distinct_name(name, taken)` for each bookmark that gives a
+name, and `distinct_name` builds the set of `name_key`s of all names taken so far on every call. **Acceptance:** importing
+a file of twice as many named paragraphs is at most about twice the work (`work_of`).
+
+### PERF-24 · Reading an import's fonts opens the file once more · P3 · size 3 · open
+**Measured** (2026-12-04, batch 8, counting openings): `OfficeFormat.read` gives the model and the losses from one
+reading (D2021), and then `fonts_in` checks and reads the docx or odt package again. **Acceptance:** `DOCX.read` and
+`ODT.read` open the package once (the guard of `tests/test_import_reads_once_performance.py` without the fonts' share).
+
+### PERF-25 · Copying a document reads its kept original on the event loop · P3 · size 3 · open
+**Read** (2026-12-04, batch 8): `imported.original_may_go` calls `ctx.original()` on the event loop, which reads and
+decrypts the original from the document file, as `export_job` did before D2022. **Acceptance:** as PERF-17's, for a copy.
+
+### PROC-82 · Two coverage floors lag behind · P3 · size 3 · open
+**Measured** (2026-12-04, the gate of batch 8): `check_coverage.py --ratchet` would raise claudia-render from 92 to 96
+and claudia-test-documents from 89 to 94. **Acceptance:** the floors are raised in a patch of their own.
+
