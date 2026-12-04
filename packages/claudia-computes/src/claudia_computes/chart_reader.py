@@ -36,7 +36,7 @@ class Window:
     #: What a number in a cell (row, column, number) shows if its format is a date, else ``None``; ``None`` when no cell
     #: of the source has a date format.
     date_at: Callable[[int, int, float], str | None] | None = None
-    #: What the cell (row, column) is as a name cell (D1878, D1879); ``None``: no cell colours a series.
+    #: What the cell (row, column) is as a name cell (D1878, D1879), ``None`` when no cell colours a series.
     name_at: Callable[[int, int], NameCell | None] | None = None
 
 

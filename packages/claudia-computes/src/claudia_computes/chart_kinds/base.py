@@ -93,7 +93,7 @@ class ChartKind:
     sample: Columns
     draw: Callable[[Bound, Mapping[str, bool], Mapping[str, str]], Traces]
     #: What the panel says of a series whose name cell gives the colour an earlier one's gave, with the mark the kind
-    #: tells it apart by (D1888): ``{series}`` and ``{first}`` are their names.
+    #: tells it apart by (D1888), where ``{series}`` and ``{first}`` are their names.
     same_colour: str
 
     def defaults(self) -> dict[str, bool | None]:

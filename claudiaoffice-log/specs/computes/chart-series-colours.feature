@@ -1,5 +1,4 @@
 # The colours of a chart's series, taken from the cells that name them. Accepted by the owner on 2026-12-04 (D1878, D1879, D1886 to D1888).
-@draft
 Feature: Series colours from name cells (E6.33, task #606, slice C)
   As someone who colours the header of a column, I want a chart of that column to draw it in the same colour, so that
   the sheet is the legend of its charts and nothing about colours is stored anywhere else. The cases are drawn in
@@ -32,6 +31,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is teal, Cost is iris and Profit is rose
       And the panel says nothing about colours
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A style I added on the whole header row colours nothing
       # every name shares it, so it tells nothing apart
       Given I added the style "My header" with the background apricot #C97A33
@@ -39,11 +39,13 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I insert a bar chart of "Sales"
       Then Revenue is teal, Cost is iris and Profit is rose
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: Two names that share a style get colours by position
       Given B1 and D1 have "Money in", and C1 has "Money out"
       When I insert a bar chart of "Sales"
       Then Revenue is teal, Cost is red #C62828 and Profit is iris
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A name's colour that is one of the eight is not given to another series
       Given I added the style "Ours" with the background teal #13917F
       And C1 has "Ours"
@@ -51,24 +53,28 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is iris, Cost is teal and Profit is rose
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A colour near one of the eight takes nothing away
       Given I added the style "Almost teal" with the background #13917E
       And C1 has "Almost teal"
       When I insert a bar chart of "Sales"
       Then Revenue is teal, Cost is #13917E and Profit is iris
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: Only the name cell decides
       Given B2 and B3 have "Money out", and B1 has only the built-in "Header"
       When I insert a bar chart of "Sales"
       Then Revenue is teal
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A style without a background colours nothing
       Given I added the style "Bold name", which is bold and sets no background
       And B1 has "Bold name"
       When I insert a bar chart of "Sales"
       Then Revenue is teal, Cost is iris and Profit is rose
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A built-in style never counts, not even alone
       # Input has the background highlight at 14 percent
       Given B1 has the built-in style "Input"
@@ -76,6 +82,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is teal, Cost is iris and Profit is rose
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A name taken out of the chart shares its style no more
       Given B1 and D1 have "Money in"
       And I inserted a bar chart of "Sales"
@@ -93,12 +100,14 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       And I insert a bar chart of "Sales"
       Then Cost is red #C62828
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A background the style takes from its parent counts
       Given I added the style "Money in, bold", based on "Money in", which sets only bold
       And B1 has "Money in, bold"
       When I insert a bar chart of "Sales"
       Then Revenue is green #2E7D32
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A palette colour counts at full strength
       # accent is iris #5B4BC4 in a new document, so iris is taken
       Given I added the style "Ours" with the background of the palette colour accent at 14 percent
@@ -113,6 +122,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is blue #2A78D6, Cost is teal and Profit is iris
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A template's style counts
       Given the workbook has the template style "Target" with the background green #2E7D32
       And B1 has "Target"
@@ -120,6 +130,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is green #2E7D32
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A background that cannot be seen colours nothing
       Given I added the style "Clear" whose background is transparent
       And B1 has "Clear"
@@ -127,6 +138,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is teal
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A white background colours nothing
       Given I added the style "White" with the background white #FFFFFF
       And B1 has "White"
@@ -157,22 +169,26 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
   @extended
   Rule: The name cell is the header of a column, or the first cell of a row
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: With series in rows, the first cell of the row
       Given A2 has "Money in"
       When I insert a bar chart of "Sales" with series in rows
       Then East is green #2E7D32 and West is teal
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: Without a header row there is no name cell
       Given B1 has "Money in"
       When I insert a bar chart of B2:D3 without a header row
       Then the first series is teal
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: In a SQL() result it is the cell at that place, as seen
       Given F1 holds =SQL("SELECT Region, Revenue, Cost FROM Sales") and G1 has "Money in"
       And I inserted a bar chart of the result in F1
       When I change the query to "SELECT Region, Cost, Revenue FROM Sales"
       Then Cost is green #2E7D32 and Revenue is teal
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: The series of Split by are coloured by position
       Given F1:H5 is the table "Orders" with Month, Region and Amount
       And below them Jan East 300; Jan West 100; Feb East 120; and Feb West 200
@@ -209,6 +225,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       When I insert a line chart of "Sales"
       Then Revenue is solid, Cost is dashed and Profit is dotted
 
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A style that changes away from the same background ends the mark
       Given C1 has "Money in", D1 has "Income", both green, and I inserted a bar chart of "Sales"
       When I change the background of "Income" to red #C62828
@@ -236,6 +253,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
         | scatter | its points have a dark outline     |
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A palette colour can be hard to see as well
       # highlight is #F2A057 in a new document, contrast 2.1
       Given C1 has a style I added with the background of the palette colour highlight
@@ -244,6 +262,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       And the panel says "Cost is hard to see on white."
 
     @extended
+    @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario: A contrast of 3 or more needs nothing
       # apricot's contrast is 3.3
       Given C1 has a style I added with the background apricot #C97A33
@@ -313,6 +332,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
       Then Revenue is teal again
 
     @extended
+    @unit:packages/claudia-server/tests/test_server_chart_series_colours.py
     Scenario Outline: A style deleted while a name cell has it
       Given B1 has "Money in" and I inserted a bar chart of "Sales"
       When I delete "Money in" and choose to <how>

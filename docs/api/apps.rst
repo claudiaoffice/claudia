@@ -35,6 +35,8 @@ computes
    :members:
 .. automodule:: claudia_computes.chart_kinds.along
    :members:
+.. automodule:: claudia_computes.chart_colours
+   :members:
 .. autoclass:: claudia_computes.model.Restructured
 .. autoclass:: claudia_computes.numformats.Symbols
 .. automodule:: claudia_computes.chart_steps

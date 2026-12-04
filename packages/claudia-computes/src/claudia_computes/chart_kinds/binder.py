@@ -53,7 +53,7 @@ class BoundSeries:
     name: str
     column: Column
     values: tuple[float | None, ...]
-    #: The cell that names it, for its colour; ``None`` for a series of a split, which has none (D1878).
+    #: The cell that names it, for its colour, ``None`` for a series of a split, which has none (D1878).
     name_cell: NameCell | None = None
 
 
@@ -72,7 +72,7 @@ class Bound:
     #: Where each category lies along its axis when it lies by its value and not one step after the other, a date's
     #: day along time or a number along values (``None`` for a row that has none). ``None`` for steps.
     places: tuple[float | None, ...] | None = None
-    #: How each series is drawn: its colour, its mark and its outline (D1878, D1879, D1888).
+    #: How each series is drawn, its colour, its mark and its outline (D1878, D1879, D1888).
     looks: tuple[SeriesLook, ...] = ()
 
     @property

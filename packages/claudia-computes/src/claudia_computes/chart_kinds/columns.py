@@ -44,7 +44,7 @@ class Column:
     #: Whether the header names it for a person. Without a header row a row goes by its number, unless its first cell
     #: is a text.
     named: bool = True
-    #: The cell that names it as far as its colour goes (D1878, D1879): ``None`` without a header, or when the header's
+    #: The cell that names it as far as its colour goes (D1878, D1879), ``None`` without a header or when the header's
     #: style is a built-in one.
     name_cell: NameCell | None = None
 

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from claudia_core.palette import contrast
 
-#: A fixed, validated categorical order (D206, D1864): teal, iris, rose, a darkened "chart-safe" apricot, then brick,
+#: A fixed, checked categorical order (D206, D1864) of teal, iris, rose, a darkened "chart-safe" apricot, then brick,
 #: blue, olive and plum. The first four are the suite's own app/brand hues, with apricot darkened from the brand
 #: `#F2A057`, which is too light for the categorical lightness band. All eight pass the dataviz skill's
 #: `validate_palette.js --mode light` in this exact order (lightness, chroma, colour blindness and normal vision between
@@ -32,7 +32,7 @@ DASHES: tuple[str, ...] = (
 )  # fmt: skip
 #: The shapes of the points of a scatter chart that repeat a colour, as Plotly names them.
 SHAPES: tuple[str, ...] = ("circle", "square", "diamond", "triangle-up", "x", "cross", "star", "line-ew")
-#: What a colour hard to see is outlined with: the palette's text colour (D1888).
+#: What a colour hard to see is outlined with, the palette's text colour (D1888).
 OUTLINE = "#1F1A33"
 #: Under this contrast to white a series is hard to see (D1878).
 HARD_TO_SEE = 3.0
