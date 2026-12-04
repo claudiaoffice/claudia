@@ -36,7 +36,7 @@ from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start,
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .protocol import RESTARTED_CLOSE
-from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS
+from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS, ProcessSettings
 from .suite import Module
 from .supervisor import Supervisor
 
@@ -52,6 +52,8 @@ log = logging.getLogger("claudia_server")
 
 #: How long a document process may take to let go of its document before it is stopped by force.
 ENDING_TIMEOUT = 60.0
+#: How often the watchdog asks every document process whether its loop answers (D1886), in seconds.
+BEAT = 1.0
 #: The close code a window gets when the process of its document ended while it was open, unless it died (then
 #: ``protocol.RESTARTED_CLOSE``, D1886): the server is stopping.
 GONE_CLOSE = 1011
@@ -147,6 +149,8 @@ class RunningDocument:
         self.let_go = False  # whether it said it let go of its document: an end it was asked for, or chose
         self.died = False  # whether it ended unasked (D1886)
         self.killed_for = ""  # why the main process killed it, if it did
+        self.answered = processes.clock()  # when its loop last answered the watchdog
+        self.stalled = False  # whether the watchdog logged it as stalled
         self.ended: asyncio.Future[None] = asyncio.get_running_loop().create_future()
         self._admitted: dict[int, Callable[[], object]] = {}
         self._hashing = 0  # the hashing slots of the server this process holds now
@@ -237,6 +241,8 @@ class RunningDocument:
             self._release_hashing()
         elif op == "ending":
             self.ending = self.let_go = True
+        elif op == "beat":
+            self.answered = self._processes.clock()
         elif op == "ai_health":
             document_calls.note_ai_health(self._processes.hosts[self.app], message)
         else:
@@ -269,6 +275,24 @@ class RunningDocument:
             session.hang_up(RESTARTED_CLOSE if self.died else GONE_CLOSE)
         self.sessions.clear()
         asyncio.get_running_loop().create_task(self._reap())
+
+    def watch(self, settings: ProcessSettings, now: float) -> None:
+        """The watchdog's look at the process (D1886): it is asked to answer from its loop again; one that has not for
+        ``stall_log_seconds`` is logged (the process writes where its loop is stuck to the log itself), one that has
+        not for ``stall_kill_seconds`` is killed. A process that is ending is left to :data:`ENDING_TIMEOUT`."""
+        if self.ending:
+            return
+        quiet = now - self.answered
+        if quiet >= settings.stall_kill_seconds:
+            self.kill(f"the watchdog: its loop did not answer for {int(quiet)} s")
+            return
+        if quiet >= settings.stall_log_seconds and not self.stalled:
+            self.stalled = True
+            log.warning("the loop of %s/%s has not answered for %d s", self.app, self.doc_id, int(quiet))
+        elif quiet < settings.stall_log_seconds and self.stalled:
+            self.stalled = False
+            log.warning("the loop of %s/%s answers again", self.app, self.doc_id)
+        self.tell("beat", log_after=settings.stall_log_seconds)
 
     def kill(self, why: str) -> None:
         """End the process by force (the watchdog, D1886): a death."""
@@ -323,6 +347,7 @@ class DocumentProcesses:
         clock: Callable[[], float] = time.monotonic,
         spare: bool | None = None,
         supervisor: Supervisor | None = None,
+        watch: ProcessSettings | None = None,
     ):
         models = tuple(models)
         self.method = method or start_method()
@@ -330,6 +355,8 @@ class DocumentProcesses:
         self._preload = () if self.method == FORKSERVER else modules_of(models)
         self.clock = clock
         self.supervisor = supervisor or Supervisor(None)
+        self.watch = watch or ProcessSettings()  # changed on the settings pages; read at every beat
+        self._watchdog: asyncio.Task[None] | None = None
         self.most_open = most_open  # the most documents open at once (D1888)
         self._room = asyncio.Lock()  # one start at a time past the check of the limit
         self.numbers = itertools.count(1)
@@ -439,10 +466,22 @@ class DocumentProcesses:
         running.start(plan)
         return running
 
-    # -- the warm spare (D1890) ---------------------------------------------------------------------------------------
-    def start_spare(self) -> None:
-        """Start the spare now, where the server keeps one (the server's start: the first person need not wait)."""
+    # -- the watchdog (D1886) -----------------------------------------------------------------------------------------
+    def start(self) -> None:
+        """What runs while the server does: the watchdog, and the spare where the server keeps one (the first person
+        need not wait). Every app's host calls it; it starts once."""
         self._start_spare()
+        if self._watchdog is None:
+            self._watchdog = asyncio.get_running_loop().create_task(self._watch())
+
+    async def _watch(self) -> None:
+        while not self.stopping:
+            now = self.clock()
+            for running in list(self._running.values()):
+                running.watch(self.watch, now)
+            await asyncio.sleep(BEAT)
+
+    # -- the warm spare (D1890) ---------------------------------------------------------------------------------------
 
     def _start_spare(self) -> None:
         if self.keeps_spare and self._spare is None and not self.stopping:
@@ -480,6 +519,8 @@ class DocumentProcesses:
         """End every document process: each lets go of its document (a sealed one is packed into its file); and the
         spare."""
         self.stopping = True
+        if self._watchdog is not None:
+            self._watchdog.cancel()
         await self._end_spare()
         everyone = list(self._running.values())
         for running in everyone:
@@ -643,7 +684,7 @@ class ProcessHost(Module):
 
     async def start(self) -> None:
         """Start the store's housekeeping, and the spare document process where the server keeps one (D1890)."""
-        self.processes.start_spare()
+        self.processes.start()
         await self.hub.start()
 
     async def stop(self) -> None:

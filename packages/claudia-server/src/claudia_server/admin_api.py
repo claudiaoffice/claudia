@@ -19,7 +19,7 @@ import logging
 import math
 import secrets
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Annotated
 
@@ -51,6 +51,7 @@ from .server_settings import (
     AiSettings,
     Changed,
     ClaudeSettings,
+    ProcessSettings,
     ServerSettings,
     TypesetSettings,
     save_admins,
@@ -499,6 +500,24 @@ def _document_limit_routes(router: APIRouter, suite: Suite, context: AdminContex
         suite.most_open_documents = value
         context.settings.most_open_documents = value
         context.settings.note_changed("most_open_documents", admin)
+        _save()
+        return _dict()
+
+    @router.put("/settings/processes")
+    async def set_processes(admin: Signedin, body: JsonBody):
+        """How the supervisor watches the document processes (D1886): any of ``stall_log_seconds``,
+        ``stall_kill_seconds`` and ``memory_mib``; what is not sent stays as it is."""
+        known = asdict(context.settings.processes)
+        unknown = set(body) - set(known)
+        if unknown:
+            raise HTTPException(400, msg("unknown settings: {names}", names=", ".join(sorted(unknown))))
+        try:
+            chosen = ProcessSettings(**{**known, **body}).checked()
+        except ValueError as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        suite.watch(chosen)
+        context.settings.processes = chosen
+        context.settings.note_changed("processes", admin)
         _save()
         return _dict()
 

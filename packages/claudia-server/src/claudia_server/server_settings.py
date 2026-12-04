@@ -156,6 +156,42 @@ DEFAULT_MOST_OPEN_DOCUMENTS = 50
 """The most documents open at once by default (D1888): about 60 MB each when idle (D1880)."""
 
 
+LEAST_MEMORY_MIB = 512
+"""The least memory a document process may be held to, in MiB: what a large document needs to open."""
+
+
+@dataclass
+class ProcessSettings:
+    """How the supervisor watches the document processes of a server that has them (D1886). A document whose loop has
+    not answered for ``stall_log_seconds`` is logged, with where it is stuck; after ``stall_kill_seconds`` its process
+    is killed and the document starts again when its windows come back. ``memory_mib`` is the most address space a
+    document process may take, in MiB (``0``: no limit); it holds on Linux only (D1894) and for processes started
+    after a change."""
+
+    stall_log_seconds: float = 5.0
+    stall_kill_seconds: float = 120.0
+    memory_mib: int = 4096
+
+    def checked(self) -> ProcessSettings:
+        """These settings, or ``ValueError`` with a sentence for the first that is out of bounds."""
+        if not (_number(self.stall_log_seconds) and self.stall_log_seconds >= 1):
+            raise ValueError(msg("the time before a stalled document is logged must be at least 1 second"))
+        if not (_number(self.stall_kill_seconds) and self.stall_kill_seconds > self.stall_log_seconds):
+            raise ValueError(
+                msg("the time before a stalled document is stopped must be longer than the time before it is logged")
+            )
+        memory = self.memory_mib
+        if not (
+            isinstance(memory, int) and not isinstance(memory, bool) and (memory == 0 or memory >= LEAST_MEMORY_MIB)
+        ):
+            raise ValueError(msg("the memory of a document process must be 0 (no limit) or at least 512 MiB"))
+        return self
+
+
+def _number(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
 @dataclass
 class ServerSettings:
     """The mutable part of a server's configuration, plus who last changed each part of it. Nothing here is a
@@ -166,6 +202,8 @@ class ServerSettings:
     """The most documents open at once on a server whose documents run in processes of their own (D1888). Past it the
     idle document unused longest is unloaded first. A limit of memory, apart from ``max_documents``, which counts the
     stored ones."""
+    processes: ProcessSettings = field(default_factory=ProcessSettings)
+    """How the supervisor watches the document processes (D1886)."""
     name: str | None = None
     """The server's own name, which an administrator gives it (D1060). A document's history names the server by it,
     and says "this server" while it has none; the pages' label prefers it (D168). Never made from an account's name
@@ -187,6 +225,7 @@ class ServerSettings:
         return {
             "max_documents": self.max_documents,
             "most_open_documents": self.most_open_documents,
+            "processes": asdict(self.processes),
             "name": self.name,
             "access_secret_set": self.access_secret is not None,
             "ai": self.ai.public(),
@@ -203,6 +242,7 @@ class ServerSettings:
         return {
             "max_documents": self.max_documents,
             "most_open_documents": self.most_open_documents,
+            "processes": asdict(self.processes),
             "name": self.name,
             "access_secret": self.access_secret,
             "ai": asdict(self.ai),
@@ -219,6 +259,7 @@ class ServerSettings:
         settings = cls(
             max_documents=int(data["max_documents"]),
             most_open_documents=int(data.get("most_open_documents", DEFAULT_MOST_OPEN_DOCUMENTS)),
+            processes=ProcessSettings(**data.get("processes", {})),
             name=data.get("name"),
             access_secret=data.get("access_secret"),
             ai=AiSettings.load(data.get("ai", {})),

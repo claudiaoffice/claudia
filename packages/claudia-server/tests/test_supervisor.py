@@ -229,3 +229,124 @@ def test_a_process_that_dies_while_a_person_comes_in_is_a_death_and_the_hello_is
         with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
             ws.send_json(hello(create=True))
             assert ws.receive_json()["error"]["code"] == "held"
+
+
+# ------------------------------------------------------------------------------------------------- the watchdog
+def watched(tmp_path, *args):
+    state = tmp_path / "state"
+    plan = make_plan(
+        [
+            "--no-tls",
+            "--state-dir",
+            str(state),
+            "--document-processes",
+            "--plain-dir",
+            str(tmp_path / "documents"),
+            *args,
+        ]
+    )
+    return TestClient(plan.app)
+
+
+def test_how_the_documents_are_watched_is_a_setting_with_bounds(tmp_path):
+    from claudia_server.cli import UsageError
+    from claudia_server.server_settings import ProcessSettings, ServerSettings
+
+    settings = ServerSettings(max_documents=10)
+    assert settings.processes == ProcessSettings(5.0, 120.0, 4096)
+    settings.processes = ProcessSettings(2.0, 30.0, 0)
+    assert ServerSettings.load(settings.dump()).processes == ProcessSettings(2.0, 30.0, 0)
+    assert ServerSettings.load({"max_documents": 3}).processes == ProcessSettings()  # saved before it existed
+    for wrong in (ProcessSettings(0.5, 120, 4096), ProcessSettings(5, 5, 4096), ProcessSettings(5, 120, 100)):
+        with pytest.raises(ValueError):
+            wrong.checked()
+    with pytest.raises(UsageError, match="longer"):
+        watched(tmp_path, "--watchdog-log", "10", "--watchdog-kill", "10")
+    with watched(tmp_path / "a", "--watchdog-kill", "60", "--document-memory", "0") as client:
+        assert client.app.state.suite.module("composes").processes.watch == ProcessSettings(5.0, 60.0, 0)
+
+
+def test_an_administrator_changes_how_the_documents_are_watched(tmp_path):
+    with watched(tmp_path) as client:
+        admin_session(client, tmp_path)
+        answer = client.put("/api/admin/settings/processes", json={"stall_kill_seconds": 300})
+        assert answer.status_code == 200
+        assert answer.json()["processes"] == {"stall_log_seconds": 5.0, "stall_kill_seconds": 300, "memory_mib": 4096}
+        assert client.app.state.suite.module("computes").processes.watch.stall_kill_seconds == 300
+        assert client.put("/api/admin/settings/processes", json={"memory_mib": 12}).status_code == 400
+        assert client.put("/api/admin/settings/processes", json={"later": 1}).status_code == 400
+        assert client.get("/api/admin/settings").json()["processes"]["stall_kill_seconds"] == 300
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_a_document_whose_loop_does_not_answer_is_logged_then_stopped_and_comes_back(tmp_path, caplog):
+    with watched(tmp_path, "--watchdog-log", "1", "--watchdog-kill", "2.5") as client:
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello(create=True))
+            assert ws.receive_json()["ok"]
+            assert request(ws, "chat", {"text": "kept"})["ok"]
+            time.sleep(3)  # must not happen: a document that answers is stopped
+            assert request(ws, "ping", request_id=3)["ok"]
+            os.kill(process_of(client, "composes", "plan").process.pid, signal.SIGSTOP)  # a loop that hangs
+            assert closed_with(ws) == RESTARTED_CLOSE
+        assert "has not answered for" in caplog.text
+        (died,) = [record for record in caplog.records if "died" in record.getMessage()]
+        assert "the watchdog" in died.getMessage()
+        with client.websocket_connect("/api/composes/docs/plan/ws") as again:
+            again.send_json(hello())
+            assert again.receive_json()["ok"]
+            assert "kept" in str(request(again, "chat_log"))
+
+
+def test_a_loop_that_waits_a_while_is_logged_and_heard_again(tmp_path, caplog, monkeypatch):
+    """A loop that waits for the main process (adding a font to the server, ``call_blocking``) stalls without dying."""
+    import asyncio
+
+    from claudia_server.document_host import DocumentProcesses
+
+    answer = DocumentProcesses.answer
+
+    async def slow(self, running, name, args):
+        await asyncio.sleep(2.5)  # work: the main process takes its time to answer
+        return await answer(self, running, name, args)
+
+    monkeypatch.setattr(DocumentProcesses, "answer", slow)
+    with (
+        watched(tmp_path, "--watchdog-log", "1", "--watchdog-kill", "30") as client,
+        client.websocket_connect("/api/composes/docs/plan/ws") as ws,
+    ):
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        params = {"family": "Lato", "admin": "not-a-sign-in", "licence": "OFL"}
+        assert request(ws, "add_font_to_server", params)["error"]["code"] == "unauthorized"
+        until(lambda: "answers again" in caplog.text)
+        assert "has not answered for" in caplog.text
+
+
+def test_a_document_process_says_where_its_loop_is_stuck(monkeypatch):
+    """The alarm outside the loop (``faulthandler``) is put off every second, by as long as the watchdog says."""
+    import asyncio
+    import faulthandler
+    import multiprocessing
+
+    from claudia_server.document_side import DocumentSide
+
+    armed = []
+    monkeypatch.setattr(faulthandler, "dump_traceback_later", lambda after, repeat: armed.append((after, repeat)))
+
+    async def scenario():
+        main_end, document_end = multiprocessing.Pipe()
+        side = DocumentSide(document_end)
+        alarm = asyncio.get_running_loop().create_task(side._alarm())
+        await asyncio.sleep(0)
+        side._message({"op": "beat", "log_after": 7})
+        deadline = time.monotonic() + DEADLINE
+        while armed[-1][0] != 7.0 and time.monotonic() < deadline:
+            await asyncio.sleep(0.01)
+        alarm.cancel()
+        assert main_end.poll(1)  # it answered the beat
+        main_end.close()
+        document_end.close()
+
+    asyncio.run(scenario())
+    assert armed[0] == (5.0, False) and armed[-1] == (7.0, False)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import faulthandler
 import importlib
 import logging
 import signal
@@ -47,8 +48,10 @@ def run(connection: Connection, preload: tuple[str, ...] = ()) -> None:
     """The document process's ``target``: load ``preload`` (the modules of the apps), then serve until the end.
 
     Ctrl+C in the server's terminal reaches every process of it; a document process leaves it to the main process,
-    which ends its documents' processes in order as it stops (each packs its document first)."""
+    which ends its documents' processes in order as it stops (each packs its document first). A crash writes where
+    each thread was to the server's log (its standard error) before the process dies (D1886)."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+    faulthandler.enable()
     for name in preload:
         importlib.import_module(name)
     asyncio.run(DocumentSide(connection).serve())
@@ -100,11 +103,13 @@ class DocumentSide:
         self._guards = Guards(hashing=_LinkedHashing(self.link))  # type: ignore[arg-type]
         self._desk: LinkedDesk | None = None
         self._getter: LinkedFontGetter | None = None
+        self.log_after = 5.0  # the watchdog's: how long the loop may be stuck before it says where (D1886)
 
     # -- the life of the process --------------------------------------------------------------------------------------
     async def serve(self) -> None:
         """Serve the document until the process ends (see the module docstring)."""
         self.link.start()
+        alarm = asyncio.get_running_loop().create_task(self._alarm())
         try:
             await self._started.wait()
             if self.hub is not None:
@@ -114,6 +119,16 @@ class DocumentSide:
                 watching.cancel()
         finally:
             await self._end()
+            alarm.cancel()
+            faulthandler.cancel_dump_traceback_later()
+
+    async def _alarm(self) -> None:
+        """Say where the loop is stuck if it is (D1886): a timer outside the loop writes every thread's stack to the
+        log once the loop has not put it off for ``log_after`` seconds, as the main process's watchdog logs the stall.
+        """
+        while True:
+            faulthandler.dump_traceback_later(self.log_after, repeat=False)
+            await asyncio.sleep(1.0)
 
     async def _watch(self) -> None:
         """End once the document is not open any more and nobody is coming in (see the module docstring)."""
@@ -206,6 +221,9 @@ class DocumentSide:
                 self.hub.tell_open_documents(message["kind"], message["data"])
         elif op == "shared":
             self._share(message["shared"])
+        elif op == "beat":  # the watchdog's (D1886): answered from this loop, so only while it runs
+            self.log_after = float(message.get("log_after", self.log_after))
+            self.link.send("beat")
         elif op == "font_progress":
             if self._getter is not None:
                 self._getter.heard(message)

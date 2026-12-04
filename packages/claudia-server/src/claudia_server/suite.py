@@ -25,6 +25,7 @@ from .auth import Account, Credentials, UserDirectory
 from .hub import Hub, HubError, Room, StoredInfo
 from .i18n import msg
 from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
+from .server_settings import ProcessSettings
 from .supervisor import Supervisor
 
 if TYPE_CHECKING:
@@ -250,6 +251,13 @@ class Suite:
         processes = getattr(self.first, "processes", None)
         if processes is not None:
             processes.most_open = value
+
+    def watch(self, settings: ProcessSettings) -> None:
+        """How the supervisor watches the document processes from now on (D1886); nothing on a server whose documents
+        are in its own process."""
+        processes = getattr(self.first, "processes", None)
+        if processes is not None:
+            processes.watch = settings
 
     @property
     def supervisor(self) -> Supervisor | None:

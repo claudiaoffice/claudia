@@ -94,7 +94,16 @@ from .owner_proof import load_key
 from .protocol import Limits
 from .rasterise import svg_rasteriser
 from .sealed import SealedDocuments
-from .server_settings import CLAUDE, LOCAL, STAND_IN, AiSettings, ServerSettings, load_admins, load_settings
+from .server_settings import (
+    CLAUDE,
+    LOCAL,
+    STAND_IN,
+    AiSettings,
+    ProcessSettings,
+    ServerSettings,
+    load_admins,
+    load_settings,
+)
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
 from .supervisor import Supervisor
@@ -152,6 +161,30 @@ def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
         metavar="N",
         help="with --document-processes, the most documents open at once; past it the idle one unused longest is "
         "unloaded first (default: 50, or whatever an administrator last set on the settings pages)",
+    )
+    parser.add_argument(
+        "--watchdog-log",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, log a document whose loop has not answered for SECONDS, with where it is "
+        "stuck (default: 5, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--watchdog-kill",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, stop the process of a document whose loop has not answered for SECONDS; it "
+        "starts again when its windows come back (default: 120, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--document-memory",
+        type=int,
+        default=None,
+        metavar="MIB",
+        help="with --document-processes, the most memory (address space) a document process may take, in MiB; 0 for "
+        "no limit; Linux only (default: 4096, or whatever an administrator last set)",
     )
 
 
@@ -825,12 +858,30 @@ def _process_options(
         raise UsageError("--most-open-documents must be at least 1")
     return _ProcessOptions(
         DocumentProcesses(
-            [model_spec(model) for model in models], most_open=most, supervisor=Supervisor(state_dir)
+            [model_spec(model) for model in models],
+            most_open=most,
+            supervisor=Supervisor(state_dir),
+            watch=_watch(args, settings),
         ),
         RenderPlan(state_dir, plugins),
         desk,
         lambda: _tool_table(settings),
     )
+
+
+def _watch(args: argparse.Namespace, settings: ServerSettings) -> ProcessSettings:
+    """How the supervisor watches the document processes: the settings pages' choice, unless the command line says
+    otherwise (D1886)."""
+    chosen = settings.processes
+    watch = ProcessSettings(
+        chosen.stall_log_seconds if args.watchdog_log is None else args.watchdog_log,
+        chosen.stall_kill_seconds if args.watchdog_kill is None else args.watchdog_kill,
+        chosen.memory_mib if args.document_memory is None else args.document_memory,
+    )
+    try:
+        return watch.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
 
 
 def _document_plan(
