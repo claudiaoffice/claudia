@@ -25,7 +25,7 @@ _WORDS = re.compile(r"\w+|\W", re.UNICODE)
 
 
 def carried_over(before: str, after: str, old: Sequence[Any], default: Any = None) -> list[Any]:  # noqa: ANN401
-    """For each character of ``after``, what ``old`` (one value per character of ``before``, :data:`UNKNOWN` where
+    """For each character of ``after``, what ``old`` (one value per character of ``before``, ``UNKNOWN`` where
     nothing is known) says of the character it comes from; ``default`` where nothing at all is known."""
     new: list[Any] = [UNKNOWN] * len(after)
     for tag, start, end, place, stop in _edits(before, after):
