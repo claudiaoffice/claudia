@@ -1208,6 +1208,7 @@
    "sheet_name_of": "(self, sheet_id: 'SheetId') -> 'str | None'",
    "sheet_print_of": "(self, target: 'str') -> 'SheetPrintSetup'",
    "slide_ids": "(self) -> 'list[str]'",
+   "slots_taking": "(style: 'StyleDef') -> 'tuple[str, ...]'",
    "store": "(self, sheet: 'Sheet', row: 'int', col: 'int', content: 'Content') -> 'Content'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
    "style_named_at": "(self, sheet_id: 'str', row: 'int', col: 'int') -> 'StyleDef | None'",

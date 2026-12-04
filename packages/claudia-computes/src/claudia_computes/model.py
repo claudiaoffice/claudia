@@ -24,6 +24,7 @@ from typing import ClassVar, Literal, Self, TypeIs, cast
 from claudia_core import (
     N_,
     OBJECT_KINDS,
+    SLOTS,
     Command,
     CommandRegistry,
     DocumentModel,
@@ -40,6 +41,7 @@ from claudia_core import (
     StyleDef,
     VisualObject,
     builtin_palette,
+    fits,
     new_registry,
 )
 from claudia_core.slides import Slide, SlideAnchor, Slides, check_on_slide, room_on_slide, turned_on_slide
@@ -934,18 +936,24 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
 
     def style_named_at(self, sheet_id: str, row: int, col: int) -> StyleDef | None:
         """The style a cell's text is the name of, which its menu offers to apply (D1887): names compared as style names
-        are (case and extra spaces do not count), not a built-in or a hidden style, nor one of a kind a cell cannot
-        take, nor one the cell's box has already. ``None`` for any other cell."""
+        are (case and extra spaces do not count), not a built-in or a hidden style, nor one no slot of a cell takes (a
+        shape's outline style; a box style fits a cell's box, D305, D316), nor one the cell's box has already. ``None``
+        for any other cell. :meth:`slots_taking` says where it goes."""
         content = self.sheet(cast(SheetId, sheet_id)).view((row, col))
         text = content.get("v") if content is not None and content.get("t") == "text" else None
         if not isinstance(text, str) or not text.strip():
             return None
         wanted = " ".join(text.split()).casefold()
         found = next((style for style in self.styles if style.name.casefold() == wanted), None)
-        if found is None or found.origin == "builtin" or found.hidden or found.kind != "paragraph":
+        if found is None or found.origin == "builtin" or found.hidden or not self.slots_taking(found):
             return None
         has = self.sheet(cast(SheetId, sheet_id)).cell_styles.style_at(row, col, "box")[0]
         return None if has == found.id else found
+
+    @staticmethod
+    def slots_taking(style: StyleDef) -> tuple[str, ...]:
+        """The slots of a cell a style can be put into: both for a paragraph style, the box for a box style (D316)."""
+        return tuple(slot.name for slot in SLOTS.slots_of("cell") if fits(style.kind, slot))
 
     def _name_cell_in(self, sheet: Sheet) -> Callable[[int, int], NameCell | None]:
         """What says what a cell of ``sheet`` is as the name cell of a series (D1878, D1879): the style of its box
@@ -956,7 +964,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             style_id = sheet.cell_styles.style_at(row, col, "box")[0]
             if style_id not in self.styles or self.styles.get(style_id).origin == "builtin":
                 return None
-            return NameCell(style_id, shown_colour(self.styles.computed(style_id).get("background-color"), palette))
+            css = self.styles.computed(style_id)
+            return NameCell(style_id, shown_colour(css.get("background-color"), palette, css.get("color")))
 
         return name_at
 

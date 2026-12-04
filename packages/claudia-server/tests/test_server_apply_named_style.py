@@ -86,3 +86,25 @@ def test_a_cell_of_a_sql_result_is_offered_it_as_any_other(book):
 def test_a_viewer_may_not(book):
     with pytest.raises(RequestError):
         call(book, "apply_named_style", {"sheet": "s1", "row": 0, "col": 1}, account=VERA)
+
+
+def test_a_box_style_is_offered_and_fills_the_box_only(book):
+    """A cell's box takes a box style (D305, D316), and its background colours a series: it is offered, and goes into
+    the one slot that takes it."""
+    book.execute(
+        CreateStyle(StyleDef("band", "Band", "", None, {"background-color": "#C62828"}, kind="box")), author="ann"
+    )
+    call(book, "set_cells", {"sheet": "s1", "cells": [{"row": 0, "col": 6, "input": "Band"}]})
+    assert named(book, 0, 6) == "Band"
+    call(book, "apply_named_style", {"sheet": "s1", "row": 0, "col": 6})
+    assert styles_of(book, 0, 6) == {"box": "band", "words": "body-text"}
+    assert named(book, 0, 6) is None
+
+
+def test_an_outline_style_is_not_offered(book):
+    """No slot of a cell takes a shape's outline style (D305)."""
+    book.execute(CreateStyle(StyleDef("rim", "Rim", "", None, {"stroke": "#C62828"}, kind="outline")), author="ann")
+    call(book, "set_cells", {"sheet": "s1", "cells": [{"row": 0, "col": 7, "input": "Rim"}]})
+    assert named(book, 0, 7) is None
+    with pytest.raises(RequestError):
+        call(book, "apply_named_style", {"sheet": "s1", "row": 0, "col": 7})

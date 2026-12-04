@@ -17,6 +17,8 @@ there is still no matching by name (D1878), only an offer a person takes or leav
 
 * The text is compared as style names are: case and extra spaces do not count. Not for a hidden style, not when the cell
   has the style already, not for someone who may only look.
+* It goes into the slots of the cell the style fits: both for a paragraph style, the box for a box style (D305, D316),
+  whose background colours a series as well. A shape's outline style fits no slot of a cell and is not offered.
 * It acts on the cell pressed only, whatever else is selected.
 * A cell of a `SQL()` result or a pivot table is offered it as any other; the style lies on the place, so when the
   result's columns move it stays where it was (as seen, D1878).

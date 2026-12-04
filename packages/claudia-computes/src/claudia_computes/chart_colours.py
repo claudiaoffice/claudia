@@ -13,6 +13,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from claudia_core.css import colour_and_alpha
 from claudia_core.palette import contrast
 
 #: A fixed, checked categorical order (D206, D1864) of teal, iris, rose, a darkened "chart-safe" apricot, then brick,
@@ -38,9 +39,8 @@ OUTLINE = "#1F1A33"
 HARD_TO_SEE = 3.0
 WHITE = "#FFFFFF"
 
-_HEX = re.compile(r"#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})")
-_RGB = re.compile(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)(%?)\s*)?\)")
-_ROLE = re.compile(r"@([a-z0-9][a-z0-9-]{0,39})(?:/(\d{1,3}))?")
+#: A palette colour at any strength: the strength does not count (D1878).
+_ROLE = re.compile(r"@([a-z0-9][a-z0-9-]{0,39})(?:/\d{1,3})?")
 
 
 @dataclass(frozen=True)
@@ -120,25 +120,21 @@ def hard_to_see(colour: str) -> bool:
     return contrast(colour, WHITE) < HARD_TO_SEE
 
 
-def shown_colour(value: str | None, palette: Mapping[str, str]) -> str | None:
-    """The colour a background shows, as ``#RRGGBB`` at full strength (D1878): a palette colour (``@accent/14``) as the
-    palette has it. ``None`` for no background, one nobody sees (``transparent``, none of it) or white (D1879), and for
-    a colour this does not know (one named by a word: the menus give colours as numbers)."""
-    found = _colour_of(value.strip().lower(), palette) if value else None
+def shown_colour(value: str | None, palette: Mapping[str, str], words: str | None = None) -> str | None:
+    """The colour a background shows, as ``#RRGGBB`` at full strength (D1878, D1879): any colour a style may hold
+    (:func:`claudia_core.css.colour_and_alpha`), a palette colour (``@accent/14``) as the palette has it, and
+    ``currentcolor`` as the colour of the cell's ``words``. ``None`` for no background, one nobody sees
+    (``transparent``, none of it) or white."""
+    found = _colour_of(value, palette, words) if value else None
     return None if found is None or found == WHITE else found
 
 
-def _colour_of(value: str, palette: Mapping[str, str]) -> str | None:
-    if (role := _ROLE.fullmatch(value)) is not None:
+def _colour_of(value: str, palette: Mapping[str, str], words: str | None) -> str | None:
+    text = value.strip().lower()
+    if (role := _ROLE.fullmatch(text)) is not None:
         colour = palette.get(role.group(1))
-        return None if colour is None or role.group(2) == "0" else _colour_of(colour.strip().lower(), {})
-    if (found := _HEX.fullmatch(value)) is not None:
-        digits = found.group(1)
-        if len(digits) in (3, 4):
-            digits = "".join(digit * 2 for digit in digits)
-        return None if digits[6:] == "00" else "#" + digits[:6].upper()
-    if (found := _RGB.fullmatch(value)) is not None:
-        if found.group(4) is not None and float(found.group(4)) == 0:
-            return None
-        return "#" + "".join(f"{min(int(found.group(place)), 255):02X}" for place in (1, 2, 3))
-    return None
+        return None if colour is None else _colour_of(colour, {}, None)
+    if text == "currentcolor":
+        return None if words is None or words.strip().lower() == "currentcolor" else _colour_of(words, palette, None)
+    found = colour_and_alpha(text)
+    return None if found is None or found[1] == 0 else found[0]

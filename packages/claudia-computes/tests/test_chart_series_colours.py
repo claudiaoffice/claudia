@@ -216,7 +216,9 @@ def test_a_templates_style_counts(sales):
     assert colours(sales)["Revenue"] == GREEN
 
 
-@pytest.mark.parametrize("background", ["transparent", "#2E7D3200", "rgba(46, 125, 50, 0)", "#FFFFFF", "#fff"])
+@pytest.mark.parametrize(
+    "background", ["transparent", "#2E7D3200", "rgba(46, 125, 50, 0)", "#FFFFFF", "#fff", "white", "hsl(0 0% 100%)"]
+)
 def test_a_background_nobody_sees_and_white_colour_nothing(sales, background):
     style(sales, "clear", "Clear", background)
     give(sales, "B1", "clear")
@@ -227,11 +229,40 @@ def test_a_background_nobody_sees_and_white_colour_nothing(sales, background):
 
 @pytest.mark.parametrize(
     ("value", "colour"),
-    [("#2e7d32", GREEN), ("#2E7D3280", GREEN), ("rgb(46, 125, 50)", GREEN), ("rgba(46,125,50,0.3)", GREEN),
-     ("@accent/14", IRIS), ("@accent", IRIS), ("@nothing", None), ("", None), (None, None), ("green", None)],
+    [("#2e7d32", GREEN), ("#2E7D3280", GREEN), ("#0806", "#008800"), ("rgb(46, 125, 50)", GREEN),
+     ("rgba(46,125,50,0.3)", GREEN), ("rgb(46 125 50)", GREEN), ("rgb(46 125 50 / 0.5)", GREEN),
+     ("rgb(18% 49% 19.6%)", GREEN), ("RGB(46, 125, 50)", GREEN), ("green", "#008000"), ("RebeccaPurple", "#663399"),
+     ("lightyellow", "#FFFFE0"), ("hsl(120, 100%, 25%)", "#008000"), ("hsl(120deg 100% 25%)", "#008000"),
+     ("hsla(240, 100%, 50%, 0.4)", "#0000FF"), ("hsl(0 100% 50% / 50%)", "#FF0000"),
+     ("hsl(-240, 100%, 50%)", "#00FF00"),
+     ("@accent/14", IRIS), ("@accent", IRIS), ("@nothing", None), ("", None), (None, None)],
 )  # fmt: skip
 def test_the_colour_a_background_shows_at_full_strength(value, colour):
+    """Every form a style may hold a colour in (``claudia_core.css``) gives the colour the cell shows (D1879)."""
     assert shown_colour(value, {"accent": IRIS.lower()}) == colour
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["transparent", "white", "WHITE", "#fff", "#FFFFFF00", "rgba(46, 125, 50, 0)", "rgb(46 125 50 / 0%)",
+     "hsla(120, 100%, 25%, 0)", "hsl(0, 0%, 100%)", "rgb(100% 100% 100%)"],
+)  # fmt: skip
+def test_no_background_nobody_sees_and_white_are_no_colour(value):
+    assert shown_colour(value, {}) is None
+
+
+def test_currentcolor_is_the_colour_of_the_cells_words():
+    assert shown_colour("currentColor", {}, words="#2e7d32") == GREEN
+    assert shown_colour("currentcolor", {"text": "#1f1a33"}, words="@text") == "#1F1A33"
+    assert shown_colour("currentcolor", {}) is None
+
+
+def test_every_colour_a_style_may_hold_has_a_colour():
+    """No form ``claudia_core.css`` accepts falls back to colours by position for want of a reading."""
+    from claudia_core.css import COLOR_NAMES
+
+    assert len(COLOR_NAMES) == 148
+    assert all(shown_colour(name, {}) or name == "white" for name in COLOR_NAMES)
 
 
 # ---------------------------------------------------------------------------------------------- where the name cell is
@@ -399,3 +430,22 @@ def test_a_split_into_one_series_takes_nothing_of_its_value_columns_header(doc):
     give(doc, "H1", "money-in")
     put(doc, range="F1:H3", kind="line", channels={"category": (0,), "value": (2,), "split": (1,)})
     assert colours(doc) == {"East": TEAL}
+
+
+@pytest.mark.parametrize(
+    ("background", "colour"),
+    [("green", "#008000"), ("hsl(123 46% 34%)", "#2F7F33"), ("rgb(18% 49% 19.6%)", GREEN)],
+)
+def test_a_style_whose_background_is_a_word_or_hsl_colours_its_series(sales, background, colour):
+    style(sales, "worded", "Worded", background)
+    give(sales, "B1", "worded")
+    bar(sales)
+    assert colours(sales)["Revenue"] == colour
+
+
+def test_a_background_of_the_words_colour_is_that_colour(sales):
+    style(sales, "inked", "Inked", "currentcolor")
+    sales.execute(ChangeStyle("inked", {"color": GREEN}), author="ana")
+    give(sales, "B1", "inked")
+    bar(sales)
+    assert colours(sales)["Revenue"] == GREEN

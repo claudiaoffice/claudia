@@ -6,6 +6,11 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ## [Unreleased]
 
+### Added
+- `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
+  `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
+  `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+
 ### Changed
 - **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
   had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind

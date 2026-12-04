@@ -17,7 +17,8 @@ of the chart shares it. Only the names of series count for sharing: the header o
 
 **The background is the one the cell shows**, taken from the style's parents where the style does not set it. A
 palette colour (`@accent/14`) gives that palette colour at full strength, so a change of the palette or the theme
-recolours the chart. A background nobody sees (`transparent`, a colour at no strength) and white (#FFFFFF) count as
+recolours the chart. Every form of colour a style may hold counts (a number, `rgb()` and `hsl()` in their spellings,
+the 148 colour names, `currentcolor` as the colour of the cell's words). A background nobody sees (`transparent`, a colour at no strength) and white (#FFFFFF) count as
 no background: a white series is no colour.
 
 **The name cell** is the header cell when the series are in columns, the first cell of the row when they are in rows;
