@@ -19,4 +19,7 @@ stays as typed; clearing it returns to automatic. The third state is none (UX-11
 **Supersedes D1861 in part:** the format number, the channels that are always empty, and axis titles that are only words.
 That a chart is a title, a legend and a list of subplots stands.
 
-**Notes.** Settled by the owner on 2026-12-03. Documents of format 2 are not upgraded (pre-release).
+**Notes.** Settled by the owner on 2026-12-03. Documents of format 2 are not upgraded (pre-release). Accepted 2026-12-04: a tick
+before each axis title says whether there is one; several value columns have no automatic title, the legend names them. In a
+file an automatic title is its words, and that is a reported loss. A redacted chart has no axis titles: an automatic one
+would bring the headers back.

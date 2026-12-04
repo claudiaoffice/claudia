@@ -1,7 +1,14 @@
-# E6.33 slice A: channels, the binder, and changing a chart (draft of 2026-12-03)
+# E6.33 slice A: channels, the binder, and changing a chart (2026-12-03, built 2026-12-04)
 
-Waits for the owner's review of `specs/computes/chart-channels.feature` and `chart-editing.feature`. Decisions D1870 to
-D1877. Names in code font that do not exist yet are proposals. "Ran" is a probe of 2026-12-03 at `e6552fb2`.
+The plan slice A was built after; the specs are `specs/computes/chart-channels.feature` and `chart-editing.feature`, the
+decisions D1870 to D1877. "Ran" is a probe of 2026-12-03 at `e6552fb2`; "Q…" was a question of the reviews. Built otherwise:
+
+* The reader is `chart_reader.py`; `base`'s kinds declare `leads` (the first column) beside `accepts` and `missing`.
+* `RestoreCharts` (`chart_commands.py`) is the command called `RestoreChartSources` here. The hook for `UpdateAsset` is
+  `Command.moved_asset`, not one of `AssetKind`: the edit knows what it moves, a kind of asset does not.
+* `NamedRange` keeps `column_purposes` by offset and moves them with the new `columns` (ids) on every edit.
+* The client moves the draft itself (`web/app/lib/chart-moves.ts`); both sides are tested with one list of cases.
+* Formats of cells are read for a whole source at once (`CellStyles.styles_in`); there is no `number_format_at`.
 
 ## The path of the data
 

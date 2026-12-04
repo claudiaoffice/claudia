@@ -1,9 +1,7 @@
-# Changing a chart in computes. Draft of 2026-12-03, waiting for the owner's review (chart-editing.review.md).
-@draft
+# Changing a chart in computes. Approved by the owner 2026-12-04.
 Feature: Changing a chart that exists (E6.33, task #606, slice A)
   As someone whose chart is nearly right, I want to change it in the panel I made it in, so that I need not delete it and
   start again. The screen is `notes/mockups/computes-chart-panel-channels.svg`; the decision is D1876.
-  # "Q…" names a question of the review file; the scenario says the proposed default.
 
   Background:
     Given a new computes document "sales" in which I am Ann, an owner
@@ -42,7 +40,6 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
 
     @extended
     Scenario: The name is in the panel too
-      # Q1
       When I choose "Chart…" in the context menu of the chart
       Then the name of the chart reads "Chart 1"
 
@@ -77,13 +74,11 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
       Then the panel is closed and the chart has the title "Sales"
 
     Scenario: Update without a change is not possible
-      # Q2
       Given the panel is open on the chart
       Then "Update" is greyed
       And when I type another title it is not
 
     Scenario: The name changes in the same step
-      # Q1
       Given the panel is open on the chart
       When I type the name "Regions" and the title "Sales by region", update the chart and undo
       Then the chart is called "Chart 1" and has the title "Sales"
@@ -112,13 +107,11 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
   Rule: There is one chart panel
 
     Scenario: The panel of another chart, when I changed nothing
-      # Q3
       Given a chart "Chart 2" of A1:B3 is on Sheet1 and the panel is open on "Chart 1"
       When I choose "Chart…" in the context menu of "Chart 2"
       Then the panel shows "Chart 2"
 
     Scenario: The panel of another chart, when I changed something
-      # Q3
       Given a chart "Chart 2" of A1:B3 is on Sheet1
       And the panel is open on "Chart 1" and I typed the title "Sales by region"
       When I choose "Chart…" in the context menu of "Chart 2"
@@ -126,7 +119,6 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
       And it says that I have to update or cancel it first
 
     Scenario: Insert ▸ Chart… while I change a chart
-      # Q3
       Given the panel is open on the chart and I typed the title "Sales by region"
       When I choose Insert ▸ Chart…
       Then the panel still shows "Chart 1", and says that I have to update or cancel it first
@@ -152,7 +144,6 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
       And I can change it and update the chart
 
     Scenario: Keep mine
-      # Q11
       Given Ben gave the chart the title "Theirs" and no legend
       When I choose "Keep mine" and update the chart
       Then the chart has the title "Mine" and the legend it had when I opened the panel
@@ -174,21 +165,18 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
 
     @extended
     Scenario: The chart comes back
-      # Q4
       Given Ben deleted the chart
       When Ben undoes that
       Then I can update the chart, and the title in the panel is still "Mine"
 
     @extended
     Scenario: When I changed nothing I am asked nothing
-      # Q5
       Given I opened the panel anew and changed nothing
       When Ben gives the chart the title "Theirs"
       Then the title in the panel is "Theirs", and I am not asked to choose
 
     @extended
     Scenario: A row inserted by Ben is not a change of the chart
-      # Q6
       When Ben inserts a row above row 1
       Then the source in the panel reads Sheet1!A2:B5 and the title is still "Mine"
       And I am not asked to choose
@@ -206,7 +194,6 @@ Feature: Changing a chart that exists (E6.33, task #606, slice A)
 
     @extended
     Scenario: My own undo while the panel is open
-      # Q7
       Given the last step I made in the document was to give the chart the title "Sales"
       When I undo that step while the panel is open
       Then the panel says that this chart was changed, and offers "Load theirs" and "Keep mine"
