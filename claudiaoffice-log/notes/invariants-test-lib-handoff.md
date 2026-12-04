@@ -53,6 +53,7 @@ name and description, export round trip, kept file, copy and paste.
    **Done**, but with **D1900–D1919**: D1880–D1899 is `e3-15-crash-isolation`'s (D1880–D1890 used there, not yet on
    `main`). Reserved on `main` (`3bc46736`, local) and here (`fc87a106`).
 4. **CODE-161 in Taiga** as an Issue (the session that logged it had no `taiga` server).
+   **Done**: issue #724, pushed with `sync.sh push --item CODE-161`.
 5. **`backlog` into `main`**: this branch has `origin/backlog` merged (8 commits `main` lacked, up to PROC-83);
    `main` itself does not yet. Ask the owner whether to merge it, since Taiga is now the master.
 6. Coding starts only on the owner's word, with `/tdd`.
