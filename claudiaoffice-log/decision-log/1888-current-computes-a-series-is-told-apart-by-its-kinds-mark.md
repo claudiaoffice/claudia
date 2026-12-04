@@ -28,3 +28,8 @@ line, an area and a scatter chart mark a repeated colour too, where they repeate
 **Notes.** Settled by the owner on 2026-12-04 ("yes to all" for the review's Q1 to Q4 and Q23). Slice B's pending
 scenario "Two lines of the same colour are told apart by a dash" is the outline "What each kind draws" of
 `chart-series-colours.feature`.
+
+**In files** the marks and outlines are written as drawn. LibreOffice draws neither the dark edge of a line (a glow
+in xlsx and ods) nor the outline of a point in a scatter chart, and ods has no place for the latter; the owner
+accepted that on 2026-12-04 rather than drawing such a line or point darker in files only. Bars, areas, hatches,
+dashes and shapes show in both formats.
