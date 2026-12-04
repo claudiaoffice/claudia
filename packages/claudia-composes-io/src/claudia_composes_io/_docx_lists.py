@@ -31,6 +31,7 @@ from lxml import etree
 
 from claudia_core import MAX_LIST_LEVEL, LevelFormat, ListBook, ListDef, ListItem, Scheme, SchemeBook
 
+from ._docx_styles import ParagraphStyles
 from ._list_looks import read_word_level, scheme_for, word_level
 
 #: How far each level moves the text in: a scheme says it in em, a docx wants twentieths of a point (0.4 cm per em).
@@ -184,15 +185,15 @@ def numbering_of_style(style: object | None) -> tuple[int | None, int | None]:
     return num_id, level
 
 
-def numbering_of(paragraph: object) -> tuple[int | None, int | None, bool]:
-    """The ``w:numId`` and ``w:ilvl`` of a python-docx paragraph: its own, and its style's where it has none; and
-    whether the list comes from the style."""
+def numbering_of(paragraph: object, styles: ParagraphStyles) -> tuple[int | None, int | None, bool]:
+    """The ``w:numId`` and ``w:ilvl`` of a python-docx paragraph: its own, and its style's (looked up in ``styles``)
+    where it has none; and whether the list comes from the style."""
     properties = paragraph._p.pPr  # type: ignore[attr-defined]
     own = properties.find(qn("w:numPr")) if properties is not None else None
     num_id, level = _int(_val(own, "w:numId")), _int(_val(own, "w:ilvl"))
     styled = num_id is None
     if num_id is None or level is None:
-        from_style = numbering_of_style(paragraph.style)  # type: ignore[attr-defined]
+        from_style = numbering_of_style(styles.of(paragraph))
         num_id = from_style[0] if num_id is None else num_id
         level = from_style[1] if level is None else level
     return num_id, level, styled
@@ -204,9 +205,9 @@ def read_lists(paragraphs: Iterable[object], numbering: Numbering | None) -> Lis
     reading = ListReading()
     if numbering is None:
         return reading
-    nums, list_of = numbering.nums(), {}
+    nums, list_of, styles = numbering.nums(), {}, ParagraphStyles()
     for paragraph in paragraphs:
-        num_id, level, styled = numbering_of(paragraph)
+        num_id, level, styled = numbering_of(paragraph, styles)
         if not num_id or num_id not in nums:
             continue  # no numbering, "numId 0" (Word's way of saying none), or a list the file does not define
         if num_id not in list_of:
