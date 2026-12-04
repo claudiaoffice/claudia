@@ -56,6 +56,8 @@ name and description, export round trip, kept file, copy and paste.
    **Done**: issue #724, pushed with `sync.sh push --item CODE-161`.
 5. **`backlog` into `main`**: this branch has `origin/backlog` merged (8 commits `main` lacked, up to PROC-83);
    `main` itself does not yet. Ask the owner whether to merge it, since Taiga is now the master.
+   **Settled** (2026-12-04): `main` has it all now (`backlog` at `dc0b4285` is an ancestor of `main`, brought in by
+   the merge of batch 9); nothing to merge.
 6. Coding starts only on the owner's word, with `/tdd`.
 
 ## Running things (cloud workspace)
