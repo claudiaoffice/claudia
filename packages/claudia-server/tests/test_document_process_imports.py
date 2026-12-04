@@ -60,6 +60,12 @@ def test_a_document_of_one_app_loads_rendering_and_search_patterns_when_they_are
     assert sorted(loaded & set(ON_DEMAND)) == []
 
 
+def test_the_document_process_itself_loads_neither_the_web_server_nor_the_file_formats_nor_the_renderers():
+    """What runs a document process (S3, #707) adds nothing of the main process's to what its app loads."""
+    loaded = packages_loaded_by("claudia_server.document_side", "claudia_server.document_plan", "claudia_server.hub")
+    assert sorted(loaded & {*WEB_SERVER, *FILE_FORMATS, *ON_DEMAND, *APPS.values()}) == []
+
+
 def test_the_hub_loads_no_app():
     """Each app is its document process's own choice: the hub alone loads none of them."""
     assert sorted(packages_loaded_by("claudia_server.hub") & set(APPS.values())) == []

@@ -38,7 +38,8 @@ def test_entering_makes_a_new_document_for_its_first_person_and_a_session_carrie
         module, sent = a_module(), []
         entered = await module.enter(hello("plan", "ann", PASSWORD, create=True), Guards())
         session = entered.connect(sent.append, lambda _code: None)
-        welcome = session.welcome()
+        session.greet(1, {"created": entered.created})
+        welcome = json.loads(sent[0])["result"]
         await session.handle(json.dumps({"id": 7, "method": "ping"}))
         session.close()
         return entered, welcome, [json.loads(frame) for frame in sent]

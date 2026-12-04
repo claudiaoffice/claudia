@@ -78,12 +78,10 @@ class Session(Protocol):
         """Whether the window can take no more frames (it was too slow, or it was let go)."""
         ...
 
-    def welcome(self) -> dict:
-        """What the window needs to start: who it is, where the document is, who else is here."""
-        ...
-
-    def deliver(self, message: dict) -> None:
-        """Send ``message`` to the window, in order with everything else it is sent."""
+    def greet(self, request_id: object, extra: dict) -> None:
+        """Answer the window's hello (request ``request_id``) with its welcome, what it needs to start (who it is,
+        where the document is, who else is here) together with ``extra``, before anything else it is sent. One step,
+        so that a document in another process sends nothing to the window between its welcome and its answer."""
         ...
 
     async def handle(self, frame: str | bytes) -> None:
@@ -168,6 +166,15 @@ class AppHost(Protocol):
         ...
 
 
+def greeting(entered: Entered) -> dict:
+    """What the answer to a hello says besides the welcome: whether the document was just made, and what the import
+    that made it brought."""
+    extra: dict = {"created": entered.created}
+    if entered.imported is not None:
+        extra["imported"] = entered.imported
+    return extra
+
+
 # -- in the same process: what ``suite.Module`` does ------------------------------------------------------------------
 class LocalSession:
     """A :class:`Session` on a window of a document hosted in this process: a ``hub.Connection``. Before a frame is
@@ -184,12 +191,16 @@ class LocalSession:
         return self._connection.broken
 
     def welcome(self) -> dict:
-        """See :meth:`Session.welcome`."""
+        """What the window needs to start (``hub.Connection.welcome``)."""
         return self._connection.welcome()
 
     def deliver(self, message: dict) -> None:
-        """See :meth:`Session.deliver`."""
+        """Send ``message`` to the window, in order with everything else it is sent."""
         self._connection.deliver(message)
+
+    def greet(self, request_id: object, extra: dict) -> None:
+        """See :meth:`Session.greet`: the welcome is gated like every answer that tells a revision (D2012)."""
+        self.deliver({"id": request_id, "ok": True, "result": {**self.welcome(), **extra}})
 
     async def handle(self, frame: str | bytes) -> None:
         """Hash ahead what ``frame`` needs, then handle it. Whatever goes wrong while hashing ahead is left to the

@@ -1,5 +1,12 @@
-"""Where a document's own process comes from on a server (E3.15, D1880): a forkserver that has loaded the server and
-the apps once.
+"""Where a document's own process comes from on a server (E3.15, D1880): on Linux and macOS a forkserver that has
+loaded the server and the apps once, on Windows a process started from nothing (D1890).
+
+**The one place the systems part ways.** Whether this server can start document processes from a forkserver is asked
+of Python, not of the name of the system: :func:`start_method` is ``"forkserver"`` where ``multiprocessing`` offers one
+(Linux, macOS) and ``"spawn"`` where it does not (Windows, which has no ``fork()``). Everything that differs follows
+from that one answer and from nothing else: the start is :func:`document_processes` or a spawn context, and only a
+spawning server keeps a warm spare (``document_host``, D1890). The server says which way it runs in its start-up
+report (:func:`describe`).
 
 A process started from nothing imports the server and its apps itself: 1.5 s and about 90 MB of its own, for every
 open document. A fork of a process that has already imported them shares those pages with it instead, and is ready to
@@ -21,7 +28,9 @@ from __future__ import annotations
 
 import multiprocessing
 from collections.abc import Iterable
-from multiprocessing.context import ForkServerContext
+from multiprocessing.connection import Connection
+from multiprocessing.context import BaseContext, ForkServerContext
+from multiprocessing.process import BaseProcess
 
 #: What every document process needs whatever its app: the hub with the protocol, and every app's method table.
 SERVER_MODULES = ("claudia_server.hub", "claudia_server.apps")
@@ -43,3 +52,51 @@ def document_processes(models: Iterable[str]) -> ForkServerContext:
     context = multiprocessing.get_context("forkserver")
     context.set_forkserver_preload(preload_for(models))
     return context
+
+
+FORKSERVER, SPAWN = "forkserver", "spawn"
+
+
+def start_method(offered: Iterable[str] | None = None) -> str:
+    """How this server starts a document process: :data:`FORKSERVER` where Python offers one (``offered``, by default
+    ``multiprocessing.get_all_start_methods()``), else :data:`SPAWN` (Windows). See the module docstring."""
+    methods = multiprocessing.get_all_start_methods() if offered is None else list(offered)
+    return FORKSERVER if FORKSERVER in methods else SPAWN
+
+
+def context_for(method: str, models: Iterable[str]) -> BaseContext:
+    """The context that starts document processes by ``method`` (see :func:`start_method`) for documents of
+    ``models``."""
+    if method == FORKSERVER:
+        return document_processes(models)
+    return multiprocessing.get_context(SPAWN)
+
+
+def describe(method: str) -> str:
+    """The line of the start-up report that says how document processes start."""
+    if method == FORKSERVER:
+        return "document processes: one per open document, forked from a forkserver that has loaded the apps"
+    return (
+        "document processes: one per open document, each started from nothing (this system has no forkserver),"
+        " one kept started ahead"
+    )
+
+
+def modules_of(models: Iterable[str]) -> tuple[str, ...]:
+    """What a spawned document process loads before it is needed (``document_side.run``): what the forkserver would
+    have loaded for it."""
+    return tuple(name for name in preload_for(models) if name != FREEZE)
+
+
+def start(
+    context: BaseContext, preload: tuple[str, ...] = (), name: str = "claudia-document"
+) -> tuple[BaseProcess, Connection]:
+    """Start a document process from ``context``: the process, and the main process's end of its link. It loads
+    ``preload`` and then waits to be told its document (``document_side``)."""
+    from .document_side import run  # noqa: PLC0415 - only a server with document processes needs it
+
+    ours, theirs = context.Pipe()
+    process = context.Process(target=run, args=(theirs, preload), name=name)  # type: ignore[attr-defined]
+    process.start()
+    theirs.close()
+    return process, ours

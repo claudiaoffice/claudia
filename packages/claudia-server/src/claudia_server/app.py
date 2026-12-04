@@ -80,7 +80,7 @@ from claudia_fonts import DEFAULT_SUBSTITUTIONS
 from ._version import __version__
 from .admin_api import AdminContext, admin_router
 from .admin_fonts import ServerFonts
-from .app_host import AppHost, Entered, Guards, Hello
+from .app_host import AppHost, Entered, Guards, Hello, greeting
 from .auth import Account, AuthRefused, Credentials, UserDirectory
 from .client_address import ClientAddress
 from .font_getting import FontGetter
@@ -536,10 +536,7 @@ class _Live:
                 self.locale,
             )
             return
-        result = {**session.welcome(), "created": self.entered.created}
-        if self.entered.imported is not None:
-            result["imported"] = self.entered.imported
-        session.deliver({"id": self.request_id, "ok": True, "result": result})  # it tells the revision: gated
+        session.greet(self.request_id, greeting(self.entered))
         self.pump = asyncio.create_task(self._pump())
         try:
             while not session.broken:
