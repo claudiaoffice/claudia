@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (128)
+### Open (131)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -152,6 +152,9 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
+| UX-121 | P3 | UX / all apps | A refused undo or redo is said in English to every reader: the kernel's `UndoConflict` sentence is not translated | **new, open** (read; size 3) | 2026-12-04 |  |
+| UX-122 | P3 | UX / computes | On a slide, a press on a chart's margin goes through the chart to the slide | **new, open** (read; size 3) | 2026-12-04 |  |
+| UX-123 | P3 | UX / computes | Move to Sheet can leave part of a chart outside the sheet as shown, in its two last-resort places | **needs decision** (read; proposed: pull it in; size 3) | 2026-12-04 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -1253,3 +1256,32 @@ TableDialog, TextEditor, ToggleSwitch). Some are deliberate (the app icons' bran
 swatches); the others cannot follow the dark scheme (UX-05) or the server's theme file agreed in the E17 map (How
 glosses look in composes). **Acceptance:** every interface colour outside the deliberate cases comes from a token; a
 test lists the files allowed to hold literal colours and fails on any other.
+
+## Found while building E6.33 (2026-12-04; branches `e6-33-move-to-sheet-build`, `e6-33-channels-build`)
+
+Found by the builds of slices D and A of #606; logged at the owner's word of 2026-12-04.
+
+### UX-121 · A refused undo is said in English to every reader · P3 · size 3 · open
+**Read** 2026-12-04: when an undo or redo would overwrite a colleague's later work, `Document.undo` (`claudia_core/
+document.py`) raises `UndoConflict` with an English sentence made there ("… changed this after you (…). Undoing “…”
+would overwrite their work.", and "“…” can no longer be undone: …"); the server passes it on as it is
+(`protocol.py`), so a German reader gets it in English, in all three apps. The inner reason of a refused command has a
+German text; the sentence around it has none, and the step's label inside it is the English one. **Acceptance:** both
+sentences, with the step's label and the colleague's name, are in the reader's language, in English and German, for an
+undo and a redo.
+
+### UX-122 · On a slide, a press on a chart's margin goes through to the slide · P3 · size 3 · open
+**Read** 2026-12-04 (found by the build of slice D): `SlideCanvas.vue` gives `.chart`, the drawn figure, `pointer-events:
+none`; the object's own box carries the class `chart` too, and since that rule comes after `.obj`, it applies to the box
+as well. A press on a chart's margin, where the figure draws nothing, reaches what lies under it: the slide, or an
+object behind. On a sheet a chart is taken. **Acceptance:** a press anywhere in a chart's frame on a slide selects the
+chart, also on its margin and over an object behind it; the figure itself still takes no presses.
+
+### UX-123 · Move to Sheet can leave part of a chart outside the sheet as shown · P3 · size 3 · needs decision
+**Read** 2026-12-04 (built literally after D1868, question 4 and 5 of slice D): a chart moved to a sheet goes beside its
+source, else below it, wherever all of it can be seen; when neither fits it goes over the source's first cell, and a
+second chart at that cell steps one row down and one column right, stopping at the edge of the sheet as shown
+(`chart_places.py`). Near the last rows or columns shown, for a source in the last rows or a chart at ZV6, part of the
+chart then lies outside the sheet as shown. **Proposed:** pull it in, left and up, so that all of it shows, even where
+it covers cells. **Acceptance** (once decided): after Move to Sheet, a chart lies within the sheet as shown, for a
+source in the last rows, in the last columns, and for a second chart at the same cell.
