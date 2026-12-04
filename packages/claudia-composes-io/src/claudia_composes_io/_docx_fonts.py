@@ -61,3 +61,16 @@ def style_fonts(document: Any, word_names: Mapping[str, str]) -> dict[str, str]:
         if found := found or default:
             fonts[style_id] = found
     return fonts
+
+
+def own_fonts(document: Any, word_names: Mapping[str, str]) -> dict[str, str]:  # noqa: ANN401
+    """The font each style of ``word_names`` (a style id of the text to the name of its Word style) names itself, not
+    through the style it is based on: the style it is based on is a style of the text too (CODE-138)."""
+    theme = _theme(document)
+    by_name = {style.name: style.element for style in document.styles}
+    fonts: dict[str, str] = {}
+    for style_id, word_name in word_names.items():
+        element = by_name.get(word_name)
+        if element is not None and (found := _named(element.find(qn("w:rPr")), theme)):
+            fonts[style_id] = found
+    return fonts

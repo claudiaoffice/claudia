@@ -41,3 +41,21 @@ def style_fonts(roots: Iterable[etree._Element | None], odf_names: Mapping[str, 
         if found := found or default:
             fonts[style_id] = found
     return fonts
+
+
+def own_fonts(roots: Iterable[etree._Element | None], odf_names: Mapping[str, str]) -> dict[str, str]:
+    """The font each style of ``odf_names`` (a style id of the text to the name of the file's style) names itself, not
+    through the style it is based on: the style it is based on is a style of the text too (CODE-138)."""
+    present = [root for root in roots if root is not None]
+    faces = font_faces(*present)
+    styles: dict[str, etree._Element] = {}
+    for root in present:
+        for style in root.iter(qname("style:style")):
+            if style.get(_FAMILY) == "paragraph" and (name := style.get(_NAME)):
+                styles.setdefault(name, style)
+    fonts: dict[str, str] = {}
+    for style_id, name in odf_names.items():
+        style = styles.get(name)
+        if style is not None and (found := font_of(style.find("style:text-properties", NS), faces)):
+            fonts[style_id] = found
+    return fonts

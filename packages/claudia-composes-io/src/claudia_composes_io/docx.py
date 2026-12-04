@@ -52,7 +52,7 @@ from ._boxes import has_references as has_box_references
 from ._docx_boxes import BoxEdits, BoxWriter, FileBox, file_boxes, restyled_words
 from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
-from ._docx_fonts import style_fonts
+from ._docx_fonts import own_fonts, style_fonts
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_paragraphs import hidden_content, place, remove
@@ -78,6 +78,7 @@ from ._docx_setup import Setup, forget_the_template, read_setup, write_language,
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
+from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
@@ -433,9 +434,11 @@ def _tracked_change(
 
 def docx_to_text(docx_bytes: bytes) -> TextModel:
     """``docx_bytes`` as a :class:`~claudia_composes.TextModel`: one paragraph of the text per paragraph of the file, in
-    order, Word's built-in styles mapped back to claudia's (anything else -- "Normal", a custom style, no style at all
-    -- becomes body text, the same fallback ``text_to_docx`` uses going the other way), each of those styles with the
-    font the file gives it (E3.13: a style's own, the one it is based on, the document defaults, a theme font). A
+    order, Word's names of claudia's built-in styles mapped back to them ("Normal" and no style at all are body text),
+    each of those styles with the font the file gives it (E3.13: a style's own, the one it is based on, the document
+    defaults, a theme font). Any other paragraph style of the file -- a custom one, or one of Word's own like "Footer"
+    -- is a style of the document of that name, based on the style its Word style is based on, with the font it names
+    itself (CODE-138, D2024). A
     picture the model can show as it is (an image the app decodes, not cropped or flipped, in its own proportions) comes
     in as an image object hanging from its paragraph, with its alt text (D464). A regular table (E9.32, D1214: a
     rectangular grid of cells with at most one paragraph of words each) is an own table that hangs from the paragraph it
@@ -474,6 +477,15 @@ def _open(docx_bytes: bytes) -> _Opened:
     )
 
 
+def _word_bases(document: Any) -> dict[str, str | None]:  # noqa: ANN401
+    """Every paragraph style of ``document`` by its name, with the name of the style it is based on."""
+    return {
+        style.name: style.base_style.name if style.base_style is not None else None
+        for style in document.styles
+        if style.type == WD_STYLE_TYPE.PARAGRAPH
+    }
+
+
 def _text_of(opened: _Opened) -> TextModel:
     document, reading, setup = opened.document, opened.lists, opened.setup
     styles = builtin_styles()
@@ -485,6 +497,7 @@ def _text_of(opened: _Opened) -> TextModel:
     named: dict[str, list[str]] = {}  # the bookmarks around the words of exactly one paragraph, by its id
     referring: list[tuple[int, list[ReadReference]]] = []
     paragraph_styles = ParagraphStyles()
+    own = OwnStyles(styles, _word_bases(document), _CLAUDIA_STYLE.get, str)
     for at, toc in body_order(document):
         if toc is not None:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
@@ -492,7 +505,7 @@ def _text_of(opened: _Opened) -> TextModel:
         assert at is not None  # a paragraph of the body
         index, docx_paragraph = at + 1, docx_paragraphs[at]
         style = paragraph_styles.of(docx_paragraph)
-        style_id = _CLAUDIA_STYLE.get(style.name, DEFAULT_STYLE) if style is not None else DEFAULT_STYLE
+        style_id = own.of(style.name) if style is not None else DEFAULT_STYLE
         text, found = (
             read_words(docx_paragraph._p) if has_references(docx_paragraph._p) else (plain(docx_paragraph.text), [])
         )
@@ -520,6 +533,7 @@ def _text_of(opened: _Opened) -> TextModel:
     for style_id, list_id in numbered.items():
         model.styles.set_numbering(style_id, list_id)
     take_fonts(model, style_fonts(document, WORD_NAMES))
+    take_fonts(model, own_fonts(document, own.file_names()))
     floating: list[tuple[int, int, int, FilePicture | FileBox]] = [
         (each.paragraph, each.offset, 0, each) for each in opened.pictures
     ]
@@ -610,11 +624,7 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
 def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
     document, reading, held, boxes = opened.document, opened.lists, opened.pictures, opened.boxes
     body = document.element.body
-    losses, paragraph_styles = LossLog(), ParagraphStyles()
-    for paragraph in document.paragraphs:
-        style = paragraph_styles.of(paragraph)
-        if style is not None and style.name not in _CLAUDIA_STYLE and style.name != "Normal":
-            losses.add("style", style.name)
+    losses = LossLog()  # every paragraph style of the file is one of the text (CODE-138)
     plain = TextModel(None)
     counts = {
         "list-look": reading.odd_looks,
