@@ -74,7 +74,10 @@ Left, with the reason:
 
 - Every test of claudia-composes-io, claudia-creates-io and claudia-office-io; the whole Python suite once before the
   review (one server test failed only because the gate caught a file mid-edit; green on its own).
-- The gate (`check_debt.py`): see the delivery message for the last run.
+- The gate (`check_debt.py`) on the last commit: clean, but the Linux client's tests were skipped because no Python 3.12+
+  client environment is set up here.
+- `./run-e2e.sh core --no-setup`: the `@core` specs passed (1377 s). The steps that are not automated yet and the LaTeX
+  font missing on this server were skipped, as before this batch.
 - The UX-107 scenario in Chromium against the real server and web app (2 passed).
 - The 21 docx and odt of `test-documents`: each read, patched with no change, and written new without an error. Only
   `docx/lists` ("List Bullet", "List Number") and `odt/page-and-styles` ("Marker") bring styles of their own.
