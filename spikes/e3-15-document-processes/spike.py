@@ -84,9 +84,38 @@ def _wait(process, ready_in):
 
 
 def _own_memory_mb(pid):
+    """The memory only ``pid`` holds: USS where psutil may read it; on macOS, where that needs root even for a child
+    of one's own, the physical footprint (what Activity Monitor shows as Memory), which counts no shared page either."""
     import psutil
 
-    return psutil.Process(pid).memory_full_info().uss / 2**20
+    try:
+        return psutil.Process(pid).memory_full_info().uss / 2**20
+    except psutil.AccessDenied:
+        if sys.platform != "darwin":
+            raise
+        return _footprint_mb(pid)
+
+
+def _footprint_mb(pid):
+    """macOS: ``proc_pid_rusage`` (``RUSAGE_INFO_V2``), allowed for one's own processes without root.
+
+    The struct begins with a 16-byte uuid, then 64-bit counters: user and system time, two wakeup counts, page-ins,
+    wired size, resident size, physical footprint, and more. The resident size is checked against psutil's, so that a
+    wrong reading of the struct shows instead of passing for a number."""
+    import ctypes
+    import ctypes.util
+
+    import psutil
+
+    libproc = ctypes.CDLL(ctypes.util.find_library("proc") or "/usr/lib/libproc.dylib", use_errno=True)
+    counters = (ctypes.c_uint64 * 64)()  # larger than the struct, whatever its version adds at the end
+    if libproc.proc_pid_rusage(pid, 2, ctypes.byref(counters)) != 0:
+        raise OSError(ctypes.get_errno(), f"proc_pid_rusage({pid}) failed")
+    resident, footprint = counters[2 + 6], counters[2 + 7]
+    psutil_resident = psutil.Process(pid).memory_info().rss
+    if not 0.8 < resident / psutil_resident < 1.25:
+        raise RuntimeError(f"proc_pid_rusage read wrongly: resident {resident} against psutil's {psutil_resident}")
+    return footprint / 2**20
 
 
 def _stop(process, stop_out):
@@ -162,6 +191,7 @@ def _system():
         "memory_gb": round(psutil.virtual_memory().total / 2**30, 1),
         "start_methods": mp.get_all_start_methods(),
         "default_start_method": mp.get_start_method(),
+        "own_memory": "physical footprint" if sys.platform == "darwin" else "USS",
     }
 
 

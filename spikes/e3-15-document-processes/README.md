@@ -35,6 +35,10 @@ It takes three to five minutes. Leave the Mac on power and close what is busy, a
 table and writes `spikes/e3-15-document-processes/results/darwin-arm64-<date>.json`. Send me either: paste the table
 into #705, or commit the file and push it to this branch.
 
+**Memory on a Mac.** macOS lets psutil read a process's private memory (USS) only with root rights, even for a
+child of one's own; the spike then asks the system for the process's physical footprint instead (what Activity Monitor
+shows as Memory), which needs no rights and counts no shared page either. No `sudo` needed.
+
 **What to look out for on a Mac.** macOS can kill a forked process that touches Apple's system libraries a parent had
 loaded; Python's default there is spawn for that reason. If the forkserver rows say "error", or the terminal shows a
 line such as `objc[…]: … may have been in progress in another thread when fork() was called`, that is the answer to
