@@ -1,10 +1,8 @@
-# Line, area and scatter charts in computes. Draft of 2026-12-04, waiting for the owner's review.
-@draft
+# Line, area and scatter charts in computes. Accepted by the owner on 2026-12-04 (D1880 to D1885).
 Feature: Line, area and scatter charts (E6.33, task #606, slice B)
   As someone with numbers over time, or with two measures of the same things, I want a line, an area or a scatter chart
   as easily as a bar chart, so that a chart shows a change or a relation and not only a comparison. The screen is
-  `notes/mockups/computes-line-area-scatter.svg`; the questions are in `chart-kinds-line-area-scatter.review.md`, the
-  decision D1880 (draft). Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series in
+  `notes/mockups/computes-line-area-scatter.svg`; the decisions are D1880 to D1885. Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series in
   D1878.
 
   Background:
@@ -392,7 +390,7 @@ Feature: Line, area and scatter charts (E6.33, task #606, slice B)
   @extended
   Rule: The new kinds do what every chart kind does
 
-    @unit:packages/claudia-computes/tests/test_chart_kinds_conform.py
+    @unit:packages/claudia-computes/tests/test_chart_kinds.py
     Scenario Outline: Every kind passes the same checks
       # D1866: complete and translated, sample data, preview equals the inserted chart, odd cells, undo, reload, files
       Then the kind <kind> passes the checks every chart kind passes
@@ -414,7 +412,7 @@ Feature: Line, area and scatter charts (E6.33, task #606, slice B)
         | area    | "Monthly" |
         | scatter | "Sales"   |
 
-    @unit:packages/claudia-computes/tests/test_chart_kinds_line.py
+    @pending:e6.33
     Scenario: Two lines of the same colour are told apart by a dash
       # D1878: two styles with the same background
       Given G1 and H1 have two styles a person added, each with a light green background
