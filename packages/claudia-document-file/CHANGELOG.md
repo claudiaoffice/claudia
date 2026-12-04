@@ -16,6 +16,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   D2011); `append` is both in a row. `JournalWriter.durable_end` and `JournalWriter.drop_unsynced()`, which cuts the
   journal back to its last synced record after a failed write (D2013).
 
+### Fixed
+- `read_original` unpacks only the kept original (and the format and manifest), no longer every entry of the file
+  with the document's kept fonts (PERF-17, D2020).
+
 ## [0.13.0] - 2026-11-22
 
 ### Added

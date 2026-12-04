@@ -15,6 +15,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - **Breaking** — `TextObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
 
+### Fixed
+- Finding a paragraph by its id (`paragraph`, `index_of`, `has_thing` …) no longer reads the whole text: `TextModel` keeps
+  where each paragraph is and checks it on every look (PERF-21).
+
 ## [0.19.0] - 2026-11-25
 
 ### Added
