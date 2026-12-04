@@ -381,3 +381,11 @@ def test_nothing_of_the_colours_is_stored_in_the_chart(sales):
     give(sales, "B1", "money-in")
     bar(sales)
     assert GREEN not in str(sales.model.charts["c1"].to_data()).upper()
+
+
+def test_a_name_that_repeats_a_colour_used_by_position_is_no_clash_of_two_names():
+    """Teal by position in the second round, then a name of teal: told apart, but no two names share a background."""
+    names = [None] * 9 + [NameCell("ours", SERIES_COLOURS[1])]
+    coloured = colouring(names)
+    assert coloured.same_as == {}
+    assert len({(look.colour, look.mark) for look in coloured.looks}) == 10

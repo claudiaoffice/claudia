@@ -104,9 +104,10 @@ def colouring(names: Sequence[NameCell | None]) -> Colouring:
     same_as: dict[int, int] = {}
     for number, colour in enumerate(own):
         drawn, mark = (colour, 0) if colour is not None else next(free, (SERIES_COLOURS[0], 0))
-        if colour is not None and colour in first:
-            same_as[number] = first[colour]
-        first.setdefault(drawn, number)
+        if colour is not None:  # (only two names say "the same colour": a repeat by position is no clash)
+            if colour in first:
+                same_as[number] = first[colour]
+            first.setdefault(colour, number)
         while (drawn, mark) in used:
             mark += 1
         used.add((drawn, mark))
