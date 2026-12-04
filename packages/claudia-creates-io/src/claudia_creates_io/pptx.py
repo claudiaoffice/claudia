@@ -313,7 +313,17 @@ def pptx_import_losses(pptx_bytes: bytes) -> tuple[Loss, ...]:
     ``"formatting"`` and ``"link"``: what the model, which gives every object the default look, does not show) with how
     many there are, in the order they come. None of it is lost from the *file*: an edit exported with
     :func:`apply_edits_to_pptx` keeps all of it."""
+    return _losses_of(Presentation(BytesIO(pptx_bytes)))
+
+
+def read_pptx(pptx_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    """The model of ``pptx_bytes`` (:func:`pptx_to_slides`) and what it does not show (:func:`pptx_import_losses`),
+    from one reading of the file (PERF-18)."""
     prs = Presentation(BytesIO(pptx_bytes))
+    return _slides_of(prs), _losses_of(prs)
+
+
+def _losses_of(prs) -> tuple[Loss, ...]:  # noqa: ANN001 - python-pptx's Presentation
     losses = LossLog()
     scale_x, _ = _slide_scale(prs)
     plane = _plane(prs)
@@ -664,7 +674,10 @@ def pptx_to_slides(pptx_bytes: bytes) -> SlideModel:
     both, the same two styles ``slides_to_pptx`` itself falls back to. Their fonts can (E3.13): Body text takes the
     theme's body font, and words in another font (a title in the heading font, a font somebody picked) get a style of
     their own based on their usual one, named by the font until somebody names it."""
-    prs = Presentation(BytesIO(pptx_bytes))
+    return _slides_of(Presentation(BytesIO(pptx_bytes)))
+
+
+def _slides_of(prs) -> SlideModel:  # noqa: ANN001 - python-pptx's Presentation
     model = SlideModel()
     if len(prs.slides) == 0:
         return _with_setup(SlideModel.empty(), prs)
