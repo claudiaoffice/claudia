@@ -6,7 +6,7 @@ from collections.abc import Mapping
 
 from claudia_core import N_
 
-from ..chart_colours import series_fill
+from ..chart_colours import OUTLINE, SeriesLook
 from .along import hover_dates, see_through, x_axis, x_of
 from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
 from .binder import Bound, BoundSeries, Problem
@@ -17,8 +17,20 @@ from .line import OVER_TIME
 ZERO_IN_A_STACK = N_("An empty cell counts as 0 in a stacked area")
 
 
+def _marked(trace: dict, look: SeriesLook, width: float) -> dict:
+    """An area's top edge dark where its colour is hard to see, and its hatch where it repeats a colour (D1888)."""
+    if look.outline:
+        trace["line"] = {"color": OUTLINE, "width": 1.5}
+    else:
+        trace["line"] = {"color": look.colour, "width": width}
+    if look.pattern:
+        trace["fillpattern"] = {"shape": look.pattern, "fgcolor": look.colour}
+    return trace
+
+
 def _stacked(bound: Bound, number: int, one: BoundSeries, x: list) -> list[dict]:
-    colour = series_fill(number).colour
+    look = bound.looks[number]
+    colour = look.colour
     trace = {
         "type": "scatter",
         "name": one.name,
@@ -26,9 +38,9 @@ def _stacked(bound: Bound, number: int, one: BoundSeries, x: list) -> list[dict]
         "y": [0.0 if value is None else value for value in one.values],
         "mode": "lines+markers" if len(x) == 1 else "lines",
         "stackgroup": "one",
-        "line": {"color": colour, "width": 1},
         "fillcolor": see_through(colour, 0.8),
     }
+    _marked(trace, look, 1)
     hover_dates(bound, trace)
     return [trace]
 
@@ -49,7 +61,8 @@ def _runs(values: tuple[float | None, ...]) -> list[list[int]]:
 def _overlapping(bound: Bound, number: int, one: BoundSeries, x: list) -> list[dict]:
     """Each run of values its own area, so that nothing is filled across a gap (Plotly would); one entry in the
     legend for them all."""
-    colour = series_fill(number).colour
+    look = bound.looks[number]
+    colour = look.colour
     traces = []
     for turn, run in enumerate(_runs(one.values) or [[]]):
         trace = {
@@ -59,11 +72,11 @@ def _overlapping(bound: Bound, number: int, one: BoundSeries, x: list) -> list[d
             "y": [one.values[index] for index in run],
             "mode": "lines+markers" if len(run) == 1 else "lines",
             "fill": "tozeroy",
-            "line": {"color": colour, "width": 1.5},
             "fillcolor": see_through(colour, 0.35),
             "legendgroup": f"s{number}",
             "showlegend": turn == 0,
         }
+        _marked(trace, look, 1.5)
         hover_dates(bound, trace, [bound.categories[index] for index in run])
         traces.append(trace)
     return traces
@@ -101,4 +114,5 @@ AREA = ChartKind(
         ("2", "number", (8.0, 10.0, 12.0, 9.0)),
     ),
     draw=_draw,
+    same_colour=N_("{series} has the same colour as {first} and is hatched."),
 )

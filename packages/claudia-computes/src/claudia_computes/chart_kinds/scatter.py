@@ -6,18 +6,31 @@ from collections.abc import Mapping
 
 from claudia_core import N_
 
-from ..chart_colours import series_fill
+from ..chart_colours import OUTLINE, SeriesLook
 from .along import x_axis
 from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
 from .binder import Bound
 from .columns import columns_of
 
 
+def marker(look: SeriesLook, size: int) -> dict:
+    """A point as Plotly's ``marker`` says it: its colour, its shape and its dark outline (D1888). A bar, the last
+    shape, is drawn by its stroke."""
+    found: dict = {"color": look.colour, "size": size}
+    if look.mark:
+        found["symbol"] = look.shape
+    if look.outline:
+        found["line"] = {"color": OUTLINE, "width": 1}
+    elif look.shape == "line-ew":
+        found["line"] = {"color": look.colour, "width": 2}
+    return found
+
+
 def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
     places = bound.places or ()
     traces = []
-    for number, one in enumerate(bound.series):
-        colour = series_fill(number).colour
+    for one, look in zip(bound.series, bound.looks, strict=True):
+        colour = look.colour
         points = [
             (place, value, text)
             for place, value, text in zip(places, one.values, bound.categories, strict=False)
@@ -29,7 +42,7 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             "x": [place for place, _, _ in points],
             "y": [value for _, value, _ in points],
             "mode": "lines+markers" if options["lines"] else "markers",
-            "marker": {"color": colour, "size": 7},
+            "marker": marker(look, 7),
             "line": {"color": colour, "width": 1.5},
         }
         if bound.dated:
@@ -61,4 +74,5 @@ SCATTER = ChartKind(
         ("2", "number", (12.0, 15.0, 13.0, 21.0, 24.0, 22.0)),
     ),
     draw=_draw,
+    same_colour=N_("{series} has the same colour as {first} and is drawn in another shape."),
 )

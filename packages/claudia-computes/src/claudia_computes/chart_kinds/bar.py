@@ -6,10 +6,20 @@ from collections.abc import Mapping
 
 from claudia_core import N_
 
-from ..chart_colours import series_fill
+from ..chart_colours import OUTLINE, SeriesLook
 from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
 from .binder import Bound
 from .columns import columns_of
+
+
+def marker(look: SeriesLook) -> dict:
+    """A bar's fill as Plotly's ``marker`` says it: its colour, its hatch and its dark outline (D1888)."""
+    found: dict = {"color": look.colour}
+    if look.pattern:
+        found["pattern"] = {"shape": look.pattern}
+    if look.outline:
+        found["line"] = {"color": OUTLINE, "width": 1}
+    return found
 
 
 def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
@@ -19,9 +29,9 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             "name": one.name,
             "x": list(bound.categories),
             "y": list(one.values),
-            "marker": series_fill(i).plotly(),
+            "marker": marker(look),
         }
-        for i, one in enumerate(bound.series)
+        for one, look in zip(bound.series, bound.looks, strict=True)
     ]
     x_axis: dict = {"title": {"text": axis_titles["x"]}, "showgrid": False}
     if bound.dated:  # (as the sheet writes it: Plotly would read some of them as dates of its own)
@@ -56,4 +66,5 @@ BAR = ChartKind(
         ("2", "number", (22.0, 26.0, 12.0)),
     ),
     draw=_draw,
+    same_colour=N_("{series} has the same colour as {first} and is hatched."),
 )

@@ -417,7 +417,7 @@ def _kind(along: str, accepts: tuple[str, ...] = ("number", "date", "category"))
     values = ChannelDef("y", "Y", many=True, accepts=frozenset({"number"}), missing="gap")
     return ChartKind(
         "probe", "", "Probe", (leading, values), (), (), "categorical", {}, "svg", "basic",
-        columns_of(("", "number", (1.0,)), ("1", "number", (2.0,))), lambda *_: Traces([], {}, legend=False),
+        columns_of(("", "number", (1.0,)), ("1", "number", (2.0,))), lambda *_: Traces([], {}, legend=False), "",
     )  # fmt: skip
 
 

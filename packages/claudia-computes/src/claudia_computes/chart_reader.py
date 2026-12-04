@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast
 
+from .chart_colours import NameCell
 from .chart_kinds.columns import Column, Columns, ColumnType, Pointer, text_of
 from .values import ErrorValue, Value
 
@@ -35,6 +36,8 @@ class Window:
     #: What a number in a cell (row, column, number) shows if its format is a date, else ``None``; ``None`` when no cell
     #: of the source has a date format.
     date_at: Callable[[int, int, float], str | None] | None = None
+    #: What the cell (row, column) is as a name cell (D1878, D1879); ``None``: no cell colours a series.
+    name_at: Callable[[int, int], NameCell | None] | None = None
 
 
 def read(window: Window) -> Columns:
@@ -63,6 +66,12 @@ def read(window: Window) -> Columns:
         return headed or isinstance(value_at(line, cast(int, header_line)), str)
 
     headers = [None if header_line is None else text_of(value_at(line, header_line)) or None for line in lines]
+
+    def name_cell(line: int) -> NameCell | None:
+        if header_line is None or window.name_at is None:
+            return None
+        return window.name_at(*((line, header_line) if window.rows else (header_line, line)))
+
     pointers = _pointers(window, headers)
     columns = []
     for place, line in enumerate(lines):
@@ -70,7 +79,9 @@ def read(window: Window) -> Columns:
         shown = _dates(window, line, first, values)
         kind = "date" if shown else _type(values)
         total = place >= len(lines) - window.totals
-        columns.append(Column(pointers[place], line, headers[place], kind, values, shown, total, named(line)))
+        columns.append(
+            Column(pointers[place], line, headers[place], kind, values, shown, total, named(line), name_cell(line))
+        )
     return Columns(
         tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads, window.by, window.name
     )

@@ -46,6 +46,7 @@ from claudia_core.slides import Slide, SlideAnchor, Slides, check_on_slide, room
 from . import chart_reader
 from .calc import Calculator
 from .cellstyles import CellStyles, Piece
+from .chart_colours import NameCell, shown_colour
 from .chart_kinds import Columns, Problem
 from .charts import FORMAT as CHART_FORMAT
 from .charts import ChartSource, ChartSpec, Drawing, Reader, drawing_of, in_bounds, moved, moved_in
@@ -927,7 +928,21 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         if isinstance(window, Problem):
             return window
         cells = window.row0, window.col0, window.row1, window.col1
-        return chart_reader.read(replace(window, date_at=self._dates_in(window.sheet, cells, symbols)))
+        dates = self._dates_in(window.sheet, cells, symbols)
+        return chart_reader.read(replace(window, date_at=dates, name_at=self._name_cell_in(window.sheet)))
+
+    def _name_cell_in(self, sheet: Sheet) -> Callable[[int, int], NameCell | None]:
+        """What says what a cell of ``sheet`` is as the name cell of a series (D1878, D1879): the style of its box
+        unless that is a built-in one, and the background it shows at full strength, palette colours resolved."""
+        palette = self.palette.colours()
+
+        def name_at(row: int, col: int) -> NameCell | None:
+            style_id = sheet.cell_styles.style_at(row, col, "box")[0]
+            if style_id not in self.styles or self.styles.get(style_id).origin == "builtin":
+                return None
+            return NameCell(style_id, shown_colour(self.styles.computed(style_id).get("background-color"), palette))
+
+        return name_at
 
     def _chart_window(self, source: ChartSource) -> chart_reader.Window | Problem:
         """The cells a source is right now; the header row of a name is the name's."""

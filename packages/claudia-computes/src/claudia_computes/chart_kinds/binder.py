@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from claudia_core import N_
 
+from ..chart_colours import NameCell, SeriesLook, colouring
 from .columns import Column, Columns, Pointer
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ class BoundSeries:
     name: str
     column: Column
     values: tuple[float | None, ...]
+    #: The cell that names it, for its colour; ``None`` for a series of a split, which has none (D1878).
+    name_cell: NameCell | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +72,8 @@ class Bound:
     #: Where each category lies along its axis when it lies by its value and not one step after the other, a date's
     #: day along time or a number along values (``None`` for a row that has none). ``None`` for steps.
     places: tuple[float | None, ...] | None = None
+    #: How each series is drawn: its colour, its mark and its outline (D1878, D1879, D1888).
+    looks: tuple[SeriesLook, ...] = ()
 
     @property
     def blocked(self) -> bool:
@@ -105,6 +110,8 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
     else:
         categories, series = texts, list(_plain(kind, filled))
     problems.extend(_along_problems(along, categories, places, series))
+    coloured = colouring([one.name_cell for one in series])
+    problems.extend(_colour_problems(kind, series, coloured.same_as, coloured.hard_to_see))
     used = {column for each in filled.values() for column in each}
     return Bound(
         channels=filled,
@@ -115,7 +122,23 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
         axis_titles={axis.id: _title(filled.get(axis.channel, ())) for axis in kind.axes},
         dated=bool(leading) and leading[0].type == "date",
         places=None if along == "steps" else tuple(places),
+        looks=coloured.looks,
     )
+
+
+def _colour_problems(
+    kind: ChartKind, series: Sequence[BoundSeries], same_as: Mapping[int, int], hard: Sequence[int]
+) -> Iterable[Problem]:
+    """The two things the panel says of colours (D1878, D1886): two series with one background from two styles, and a
+    colour hard to see on white."""
+    for later, first in same_as.items():
+        yield Problem(kind.same_colour, {"series": series[later].name, "first": series[first].name})
+    for number in hard:
+        yield Problem(HARD_TO_SEE, {"series": series[number].name})
+
+
+#: What the panel says of a colour with a contrast under 3 to white (D1878).
+HARD_TO_SEE = N_("{series} is hard to see on white.")
 
 
 def _along(lead: ChannelDef | None, leading: Sequence[Column]) -> str:
@@ -215,7 +238,7 @@ def _unfilled(kind: ChartKind, channels: Channels, filled: Mapping[str, tuple[Co
 def _plain(kind: ChartKind, filled: Mapping[str, tuple[Column, ...]]) -> Iterable[BoundSeries]:
     for number, (channel, column) in enumerate(_values(kind, filled), start=1):
         values = tuple(_value(channel, column.number_at(index)) for index in range(len(column.values)))
-        yield BoundSeries(column.header or f"Series {number}", column, values)
+        yield BoundSeries(column.header or f"Series {number}", column, values, column.name_cell)
 
 
 def _split(  # noqa: PLR0913 (what a split is made of)

@@ -6,7 +6,7 @@ from collections.abc import Mapping
 
 from claudia_core import N_
 
-from ..chart_colours import series_fill
+from ..chart_colours import OUTLINE
 from .along import end_names, hover_dates, lone, x_axis, x_of
 from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
 from .binder import Bound
@@ -18,9 +18,9 @@ OVER_TIME = N_("Show change over time")
 
 def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
     x = x_of(bound)
-    traces = []
-    for number, one in enumerate(bound.series):
-        colour = series_fill(number).colour
+    traces: list[dict] = []
+    for one, look in zip(bound.series, bound.looks, strict=True):
+        colour = look.colour
         trace: dict = {
             "type": "scatter",
             "name": one.name,
@@ -28,8 +28,11 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             "y": list(one.values),
             "mode": "lines",
             "connectgaps": False,
-            "line": {"color": colour, "width": 2},
+            "line": {"color": colour, "width": 2} | ({"dash": look.dash} if look.mark else {}),
         }
+        if look.outline:  # (a dark edge each side: a wider dark line under it, D1888)
+            edge = {"line": {"color": OUTLINE, "width": 4}, "showlegend": False, "hoverinfo": "skip"}
+            traces.append({**trace, **edge})
         alone = lone(one.values)
         if options["markers"] or any(alone):  # (a value without a neighbour is a dot, or nothing at all)
             sizes = 6 if options["markers"] else [6 if dot else 0 for dot in alone]
@@ -72,4 +75,5 @@ LINE = ChartKind(
         ("2", "number", (20.0, 14.0, 22.0, 19.0)),
     ),
     draw=_draw,
+    same_colour=N_("{series} has the same colour as {first} and is dashed."),
 )
