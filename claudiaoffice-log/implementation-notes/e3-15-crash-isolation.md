@@ -1,0 +1,84 @@
+# E3.15 · Crash isolation: one process per open document
+
+Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
+**Status: design agreed with the owner on 2026-12-04 (grilling Q1–Q20); nothing built yet.** Decisions D1880–D1889.
+
+## The goal, and the two halves of it
+
+One person's document must not stop another's. Two different things get in the way, and the design needs both:
+
+- **The process boundary** decides how much a crash takes with it: a segfault in a C extension (lxml, Pillow,
+  openvino), an out-of-memory kill, a hang. Today it is everything: every app and every document runs in one process
+  (D430). With D1880 it is one document.
+- **Work off the loop** (the DocumentExecutor, D1882) decides whether the people *in the same document* go on typing
+  while a pack, an export, a render, outcomes or a heavy formula run.
+
+What is already isolated: an exception in a method (`Connection.handle` answers `internal`), and a dying worker of the
+pool (`WorkerPool` replaces the broken executor, D134).
+
+## The picture
+
+```
+                       windows (web, desktop)
+                                 |
+  +------------------------- main process ---------------------------+
+  | gateway (sockets, frames)  supervisor (restart, watchdog)         |
+  | shared services (web app, admin, fonts, hyphenation)  room (cap)  |
+  +----------+--------------------+--------------------+--------------+
+             | socket pair        |                    |
+     document A (computes)  document B (computes)  document C (composes) ---> AI host (E7.1: its own server later)
+     hub, journal, keys     hub, journal, keys     hub, journal, keys
+             |                    |                    |
+          helper A             helper B             helper C      (started on demand; tokens from the main process)
+```
+
+## What was decided (D1880–D1889)
+
+| | Decision |
+|---|---|
+| D1880 | One process per open document on a server; supersedes D436 |
+| D1881 | A document's key stays in its process and its helper; the password is checked there |
+| D1882 | One helper per document runs its heavy jobs in order; tokens from the main process bound them (D134 in part) |
+| D1883 | Results: a snapshot (pack, export) always lands; a view (heavy formula, outcomes, render) only with unchanged inputs, newest only |
+| D1884 | A formula that defers is computed whole, off the loop (D1314 in part) |
+| D1885 | Commands stay on the document's loop unless they meet a heavy function; PERF-07 to be measured |
+| D1886 | Supervisor: close 4512 (not final), watchdog 5 s log / 120 s kill, three deaths in five minutes, memory cap on every process (as D2017 caps an import) |
+| D1887 | One socket pair per document process; frames pass unread; small JSON for control |
+| D1888 | `--document-processes` / `--in-process-documents`; desktop in one process; most open documents, default 50 |
+| D1889 | The model runs in an AI host; documents hold a remote engine |
+
+## Measured on 2026-12-04
+
+| What | Time | Memory |
+|---|---|---|
+| `import claudia_core` | 0.14 s | 26 MB |
+| `import claudia_computes.model` | 0.29 s | 32 MB |
+| `import claudia_composes` / `claudia_creates` | 0.17 s / 0.16 s | 27 MB / 26 MB |
+| `import claudia_server.hub` (loads all apps, FastAPI, the readers and writers) | 1.49 s | 117 MB |
+| a bare `spawn` | 0.06 s | — |
+
+So a document process must not import `claudia_server` as it is. Budgets for the first slice: at most 60 MB for an idle
+document process and at most 150 ms to open a document, with a forkserver that has the kernel loaded.
+
+## Slices, in order
+
+| # | Slice | Taiga |
+|---|---|---|
+| S1 | Import diet and forkserver; measure the budgets. If they fail, D1880 is reopened | new task |
+| S2 | The seam in one process: the gateway and the administration reach a document only through `enter` → session (no change in behaviour) | new task |
+| S3 | Document processes: the socket pair (D1887), the switch and the open-document limit (D1888), idle exit, settings sent down | new task |
+| S4 | Supervisor (D1886) and the test that must not break: kill a computes document with SIGSEGV during an edit; another document's `ping` answers within 100 ms, the window reconnects, every acknowledged edit is there | new task |
+| S5 | DocumentExecutor: the helper and its tokens (D1882), results (D1883); export and import move from the pool to it; whole formulas (D1884) | replaces #683; #613 moves onto it |
+| S6 | Jobs onto the helper: render and rasterise (#614), packing with D1881 (#615), outcomes (#616) | existing tasks |
+| S7 | The AI host (D1889) | new task |
+| S8 | The administrator's page for document processes, screens first | new task |
+
+S5 can start as soon as S2 is in `main`, beside S3 and S4: the helper works in one process too. #618 was closed by the
+owner on 2026-12-04: SEC-19 is fixed (D2017, `memory_cap.py`, 2 GiB for reading a file); CODE-19 is still open in the
+tracker and goes with S5, since it lives in the journal's file writing.
+
+## Open, on purpose
+
+- The "calculating" mark for a deferred cell (D1314) needs its own round, screens first.
+- Whether PERF-07 is enough for long commands is to be measured (D1885).
+- Capacity and queueing of AI questions are E7.1.
