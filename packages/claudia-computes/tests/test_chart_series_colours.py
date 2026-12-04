@@ -389,3 +389,13 @@ def test_a_name_that_repeats_a_colour_used_by_position_is_no_clash_of_two_names(
     coloured = colouring(names)
     assert coloured.same_as == {}
     assert len({(look.colour, look.mark) for look in coloured.looks}) == 10
+
+
+def test_a_split_into_one_series_takes_nothing_of_its_value_columns_header(doc):
+    """With one series the value column's header would be no shared style: the split still has no name cell."""
+    rows = [("Month", "Region", "Amount"), ("Jan", "East", 300), ("Feb", "East", 120)]
+    fill(doc, {f"{c}{r}": v for r, row in enumerate(rows, start=1) for c, v in zip("FGH", row, strict=True)})
+    style(doc, "money-in", "Money in", GREEN)
+    give(doc, "H1", "money-in")
+    put(doc, range="F1:H3", kind="line", channels={"category": (0,), "value": (2,), "split": (1,)})
+    assert colours(doc) == {"East": TEAL}
