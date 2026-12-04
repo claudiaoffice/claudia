@@ -19,7 +19,9 @@ from claudia_computes import (
     ValueField,
     create_pivot,
 )
+from claudia_computes.chart_kinds import ChannelDef, ChartKind, Traces, bind
 from claudia_computes.chart_kinds.binder import MAX_SPLIT
+from claudia_computes.chart_kinds.columns import columns_of
 from claudia_computes.charts import Reader
 from claudia_computes.refs import SheetId
 from claudia_computes.testing import a_chart
@@ -405,3 +407,98 @@ def test_the_values_under_the_members_of_a_pivot_table_share_their_names_and_can
 def test_a_pivot_table_without_a_row_field_is_its_one_row(sales):
     pivot(sales, "Amount", rows=())
     assert len(categories(sales)) == 1 and series(sales)["Kim"] == [370]
+
+
+# ------------------------------------------------------------------------- along what a kind's leading channel lies
+# (E6.33 slice B, D1880 to D1882): line and area space dates by time; scatter sets numbers against numbers.
+def _kind(along: str, accepts: tuple[str, ...] = ("number", "date", "category")):
+    """A kind of a leading channel that lies ``along`` steps, time or values, and one of many numbers."""
+    leading = ChannelDef("x", "X", leads=True, accepts=frozenset(accepts), along=along)
+    values = ChannelDef("y", "Y", many=True, accepts=frozenset({"number"}), missing="gap")
+    return ChartKind(
+        "probe", "", "Probe", (leading, values), (), (), "categorical", {}, "svg", "basic",
+        columns_of(("", "number", (1.0,)), ("1", "number", (2.0,))), lambda *_: Traces([], {}, legend=False),
+    )  # fmt: skip
+
+
+def _bound(doc, kind, cells: str, channels=None):
+    put(doc, range=cells)
+    columns = drawing(doc).columns
+    return bind(kind, columns, channels or {})
+
+
+DAYS = {"J1": "Day", "K1": "Amount", "J2": 46083, "J3": 46084, "J4": 46090, "K2": 300, "K3": 120, "K4": 90}
+
+
+def test_dates_along_time_have_places_by_the_day_and_names_as_the_cells_show_them(doc):
+    fill(doc, DAYS)
+    date_format(doc, "J2:J4", "d mmm")
+    bound = _bound(doc, _kind("time"), "J1:K4")
+    assert bound.places == (46083.0, 46084.0, 46090.0)
+    assert bound.categories == ("2 Mar", "3 Mar", "9 Mar")
+    assert [one.values for one in bound.series] == [(300.0, 120.0, 90.0)]
+
+
+def test_texts_and_numbers_along_time_are_steps_and_so_are_dates_along_steps(doc):
+    fill(doc, {**DAYS, "L1": "Year", "L2": 2022, "L3": 2023, "L4": 2025})
+    date_format(doc, "J2:J4", "d mmm")
+    assert _bound(doc, _kind("time"), "J1:L4", {"x": (2,)}).places is None
+    assert bind_sales(doc, _kind("steps")).places is None
+
+
+def test_dates_out_of_order_along_time_are_drawn_as_they_are_and_said(doc):
+    fill(doc, {**DAYS, "J3": 46092})
+    date_format(doc, "J2:J4", "d mmm")
+    bound = _bound(doc, _kind("time"), "J1:K4")
+    assert bound.places == (46083.0, 46092.0, 46090.0)
+    assert [(p.said(), p.hint, p.blocks) for p in bound.problems] == [
+        ("The dates are not in order", "Sorting the table by them draws the line from left to right", False)
+    ]
+
+
+def test_a_leading_channel_of_values_takes_the_first_column_it_accepts(sales):
+    put(sales)
+    bound = bind_sales(sales, _kind("value", ("number", "date")))
+    assert [column.header for column in bound.channels["x"]] == ["Amount"]
+    assert [one.name for one in bound.series] == ["Costs"]
+    assert bound.places == (300.0, 120.0, 70.0)
+    assert [column.header for column in bound.left_out] == ["Region", "Manager"]
+    assert bound.axis_titles == {}
+
+
+def bind_sales(doc, kind, channels=None):
+    return bind(kind, drawing(doc).columns, channels or {})
+
+
+def test_rows_that_share_a_value_are_nothing_to_say_along_values(sales):
+    fill(sales, {"C3": 300})
+    put(sales)
+    assert bind_sales(sales, _kind("value", ("number", "date"))).problems == ()
+    assert [p.said() for p in bind_sales(sales, _kind("steps"), {"x": ("#3",)}).problems] == [
+        "Several rows share a category: a chart does not add them up, a pivot table does"
+    ]
+
+
+def test_a_row_without_a_number_along_values_has_no_point_and_that_is_said(sales):
+    fill(sales, {"C3": "n/a"})
+    put(sales)
+    bound = bind_sales(sales, _kind("value", ("number", "date")))
+    assert bound.places == (300.0, None, 70.0)
+    assert [p.said() for p in bound.problems] == ["Rows without a number have no point: 1"]
+
+
+def test_a_split_along_values_keeps_each_row_to_its_own_series(sales):
+    put(sales)
+    kind = _kind("value", ("number", "date"))
+    bound = bind_sales(sales, kind, {"x": ("#3",), "y": ("#4",), "split": ("#2",)})
+    assert bound.places == (300.0, 120.0, 70.0)
+    assert {one.name: one.values for one in bound.series} == {"Kim": (200.0, None, 60.0), "Lee": (None, 90.0, None)}
+    assert bound.problems == ()
+
+
+def test_a_split_along_time_has_the_place_of_each_date(doc):
+    fill(doc, {**DAYS, "L1": "Region", "L2": "East", "L3": "West", "L4": "East", "J4": 46083})
+    date_format(doc, "J2:J4", "d mmm")
+    bound = _bound(doc, _kind("time"), "J1:L4", {"x": (0,), "y": (1,), "split": (2,)})
+    assert (bound.categories, bound.places) == (("2 Mar", "3 Mar", "2 Mar"), (46083.0, 46084.0, 46083.0))
+    assert {one.name: one.values for one in bound.series} == {"East": (300.0, None, 90.0), "West": (None, 120.0, None)}

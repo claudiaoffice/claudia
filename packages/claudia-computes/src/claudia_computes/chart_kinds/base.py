@@ -11,13 +11,18 @@ from .columns import Columns, ColumnType
 
 #: What a file makes of a kind: a chart of that format, or a picture of it.
 FileForm = Literal["native", "picture"]
+#: How the values of a leading channel lie along its axis: one step for each row (a bar), by time when they are dates
+#: and else one step each (a line, an area), or by their values (a scatter chart).
+Along = Literal["steps", "time", "value"]
 
 
 @dataclass(frozen=True)
 class ChannelDef:
     """A role columns of the source play in a chart. ``accepts`` are the types of column it takes; ``leads`` says the
-    first column plays it unless another is chosen, whatever it holds (D207); ``missing`` what an empty, text or error
-    cell does: it is drawn as 0, or left out."""
+    first column plays it unless another is chosen, whatever it holds (D207), or the first of a type it accepts when it
+    takes no texts; ``missing`` what an empty, text or error cell does: it is drawn as 0, or left out; ``along`` how the
+    values of a leading channel lie along their axis; ``same_as`` the channel of other kinds whose columns it takes over
+    when a person changes the kind."""
 
     id: str
     name: str
@@ -26,6 +31,8 @@ class ChannelDef:
     accepts: frozenset[ColumnType] = frozenset(("number", "date", "category"))
     leads: bool = False
     missing: Literal["zero", "gap"] = "zero"
+    along: Along = "steps"
+    same_as: str = ""
 
 
 #: The channel every kind has beside its own (D1871): it is not filled unless somebody chooses a column for it.

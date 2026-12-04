@@ -4,6 +4,7 @@ what a channel takes, what a missing value does and what an axis is called by ar
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -65,6 +66,9 @@ class Bound:
     axis_titles: Mapping[str, str] = field(default_factory=dict)
     #: Whether the categories are dates as the sheet writes them, which nobody may read as dates of their own.
     dated: bool = False
+    #: Where each category lies along its axis, when it lies by its value and not one step after the other: a date's
+    #: day along time, a number along values (``None``: a row that has none). ``None`` for steps.
+    places: tuple[float | None, ...] | None = None
 
     @property
     def blocked(self) -> bool:
@@ -79,24 +83,28 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
     for channel in kind.channels:
         if channel.id not in channels:
             filled[channel.id] = _automatic(channel, columns, filled)
-    leading = next((filled[c.id] for c in kind.channels if c.leads), ())
+    lead = next((c for c in kind.channels if c.leads), None)
+    leading = filled[lead.id] if lead is not None else ()
     texts = [(leading[0].text_at(index) if leading else None) or str(index + 1) for index in range(len(columns))]
+    along = _along(lead, leading)
+    numbers = [leading[0].number_at(index) for index in range(len(columns))] if along != "steps" else []
     split = filled.get(SPLIT, ())
     problems = [*_missing_columns(kind, columns, channels, filled), *_unfilled(kind, channels, filled)]
     if split and not problems and len(_values(kind, filled)) != 1:
         problems.append(_needs_one_value(kind))
+    places: Sequence[float | None] = numbers
     if any(problem.blocks for problem in problems):
         categories: Sequence[str] = ()
         series: Sequence[BoundSeries] = ()
+        places = []
     elif split:
-        categories, series = _split(kind, filled, texts, split[0], translate)
+        categories, places, series = _split(kind, filled, texts, numbers, split[0], translate, by_row=along == "value")
         if len(series) > MAX_SPLIT:
             problems.append(Problem(N_("A chart has at most {limit} series"), {"limit": str(MAX_SPLIT)}, blocks=True))
-            categories, series = (), ()
+            categories, places, series = (), (), ()
     else:
         categories, series = texts, list(_plain(kind, filled))
-    if len(set(categories)) < len(categories):
-        problems.append(Problem(_SHARED))
+    problems.extend(_along_problems(along, categories, places, series))
     used = {column for each in filled.values() for column in each}
     return Bound(
         channels=filled,
@@ -106,9 +114,37 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
         problems=tuple(problems),
         axis_titles={axis.id: _title(filled.get(axis.channel, ())) for axis in kind.axes},
         dated=bool(leading) and leading[0].type == "date",
+        places=None if along == "steps" else tuple(places),
     )
 
 
+def _along(lead: ChannelDef | None, leading: Sequence[Column]) -> str:
+    """How the categories lie: by time only when they are dates."""
+    if lead is None or not leading or lead.along == "steps":
+        return "steps"
+    return "steps" if lead.along == "time" and leading[0].type != "date" else lead.along
+
+
+def _along_problems(
+    along: str, categories: Sequence[str], places: Sequence[float | None], series: Sequence[BoundSeries]
+) -> Iterable[Problem]:
+    """What to say of how the rows lie: shared categories along steps, dates out of order along time, rows without a
+    point along values (where two rows of one value are nothing to say)."""
+    if along != "value" and len(set(categories)) < len(categories):
+        yield Problem(_SHARED)
+    known = [place for place in places if place is not None]
+    if along == "time" and any(later < earlier for earlier, later in itertools.pairwise(known)):
+        yield Problem(_UNSORTED, hint=_SORT)
+    if along == "value":
+        pointless = sum(
+            1 for index, place in enumerate(places) if place is None or all(one.values[index] is None for one in series)
+        )
+        if pointless:
+            yield Problem(N_("Rows without a number have no point: {count}"), {"count": str(pointless)})
+
+
+_UNSORTED = N_("The dates are not in order")
+_SORT = N_("Sorting the table by them draws the line from left to right")
 _SHARED = N_("Several rows share a category: a chart does not add them up, a pivot table does")
 _GONE = N_("The column for “{channel}” is gone")
 _ONE_GONE = N_("A column for “{channel}” is gone")
@@ -133,6 +169,8 @@ def _automatic(channel: ChannelDef, columns: Columns, filled: Mapping[str, tuple
     columns takes the others of a type it accepts."""
     if channel.leads:
         split = filled.get(SPLIT, ())
+        if "category" not in channel.accepts:  # (one of numbers or dates: the first there is, Q9)
+            return tuple(c for c in columns.columns if c not in split and c.type in channel.accepts and not c.total)[:1]
         return tuple(column for column in columns.columns if column not in split)[:1] if columns.leads else ()
     if not channel.many:
         return ()
@@ -174,34 +212,46 @@ def _plain(kind: ChartKind, filled: Mapping[str, tuple[Column, ...]]) -> Iterabl
         yield BoundSeries(column.header or f"Series {number}", column, values)
 
 
-def _split(
+def _split(  # noqa: PLR0913 (what a split is made of)
     kind: ChartKind,
     filled: Mapping[str, tuple[Column, ...]],
     texts: Sequence[str],
+    numbers: Sequence[float | None],
     by: Column,
     translate: Callable[[str], str],
-) -> tuple[list[str], list[BoundSeries]]:
+    *,
+    by_row: bool,
+) -> tuple[list[str], list[float | None], list[BoundSeries]]:
     """One series of each value of ``by``, all over the same categories in the order they first appear, so that a
-    combination that does not occur is a missing value. Rows that share a category and a value are drawn as they are."""
+    combination that does not occur is a missing value. Rows that share a category and a value are drawn as they are.
+    ``by_row``: each row is a category of its own (along values, where nothing is joined). ``numbers`` are where the
+    rows lie along their axis, if they lie by value; the places of the categories are returned with them."""
     ((channel, column),) = _values(kind, filled)
     slots: dict[Hashable, int] = {}  # (a category, the how-manieth row of its series has it) -> its place
     found: dict[str | None, dict[Hashable, float | None]] = {}
     turns: dict[tuple[int, str], int] = {}
+    places: list[float | None] = []
     for index, text in enumerate(texts):
         series = found.setdefault(by.text_at(index) or None, {})
-        turn = turns.get((id(series), text), 0)
+        turn = index if by_row else turns.get((id(series), text), 0)
         turns[id(series), text] = turn + 1
-        slots.setdefault((text, turn), len(slots))
+        if (text, turn) not in slots:
+            slots[text, turn] = len(slots)
+            places.extend(numbers[index : index + 1])
         series[text, turn] = column.number_at(index)
     categories = [slot[0] for slot in slots]  # type: ignore[index]
-    return categories, [
-        BoundSeries(
-            translate(EMPTY) if name is None else name,
-            column,
-            tuple(_value(channel, values.get(slot)) for slot in slots),
-        )
-        for name, values in found.items()
-    ]
+    return (
+        categories,
+        places,
+        [
+            BoundSeries(
+                translate(EMPTY) if name is None else name,
+                column,
+                tuple(_value(channel, values.get(slot)) for slot in slots),
+            )
+            for name, values in found.items()
+        ],
+    )
 
 
 def _value(channel: ChannelDef, value: float | None) -> float | None:
