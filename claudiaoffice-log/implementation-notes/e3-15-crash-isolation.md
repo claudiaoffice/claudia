@@ -128,8 +128,12 @@ the app method modules, `composes_annotations`); fonts are changed through `font
 page's module; the hub loads computes for a workbook only. `tests/test_document_process_imports.py` holds it: a
 document process loads neither the web server nor a file format, the hub no app, the main server no file format.
 
-Round 2 (rendering, fonts and search loaded when needed; a floor of about 0.3 s and 45–50 MB) waits for the Windows
-numbers after round 1.
+On Windows (GitHub's `windows-latest`, spawn, spike run 47316328164) a document process went from 1.37–1.41 s and
+92 MB to 0.69–0.72 s and 49 MB, and twenty at once from 11.0 s and 1.7 GB to 5.3 s and 0.9 GB; Defender only slows
+the very first start. That meets the memory budget and still misses the one for opening (150 ms) about fivefold.
+
+Round 2 (rendering, fonts and search loaded when needed; a floor of about 0.3 s and 45–50 MB) is the owner's call,
+with the Windows server's question (#705).
 
 ## Slices, in order
 
