@@ -192,11 +192,13 @@ jobs:
             .claudia/e2e/logs/
           if-no-files-found: ignore
 
-  # Firefox is the main browser people test the web app in (PROC-59); the scenarios tagged `@firefox` run there.
+  # Firefox is the main browser people test the web app in (PROC-59): every `@core` scenario runs there, and the
+  # `@extended` ones tagged `@firefox` (D2020).
   e2e-firefox:
     name: End to end (Firefox)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020)
+    timeout-minutes: 60
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:
@@ -215,6 +217,9 @@ jobs:
             clients/neutralino/package-lock.json
       - name: The system libraries Firefox needs
         run: uv run playwright install-deps firefox
+      # pdftotext and pdftoppm read the PDFs that the @core print scenarios print, as in the Chromium job (D2020)
+      - name: poppler, for pdftotext
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Get ready as on a computer, with Firefox
         run: ./run-e2e.sh setup --browser firefox
       - name: The specs in Firefox

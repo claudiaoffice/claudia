@@ -10,7 +10,7 @@ against a real server and a real browser. A bug fix starts with a scenario that 
 | Scenarios | `claudiaoffice-log/specs/<app>/*.feature`, `objects/`, `invariants/` | tags: see `specs/README.md` |
 | Step code | `tests/e2e/specs/conftest.py`, `test_<feature>.py` | pytest-bdd 9 (a dev dependency), Python Playwright |
 | Server | session fixture `stack` | `live.server(..., "--model", "claudia_composes:TextModel", "--web", web/.output/public)`; one server per run, one document per scenario |
-| Browser | session fixture `browser` | Chromium (or `$CLAUDIA_CHROMIUM`), Firefox with `CLAUDIA_E2E_BROWSER=firefox` (only `@firefox` scenarios) |
+| Browser | session fixture `browser` | Chromium (or `$CLAUDIA_CHROMIUM`), Firefox with `CLAUDIA_E2E_BROWSER=firefox` (every `@core` scenario and the `@extended` ones tagged `@firefox`, D2020) |
 | Runner | `./run-e2e.sh` → `scripts/run_e2e.py` | set-up (npm, web build, browsers, fonts) and then `core`, `extended`, `regression`, `all` |
 
 **Rules the harness enforces** (`conftest.py`): `@needs-decision` is skipped; `@pending:<id>` is `xfail(strict)`; a scenario

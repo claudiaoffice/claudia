@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (108)
+### Open (111)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -52,6 +52,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
 | CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
+| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
@@ -114,6 +115,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
+| PROC-79 | P3 | Process / CI | A green CI run does not show what its end-to-end tests skipped and why: the log says "see its log", and that log is uploaded only when a job fails | **in progress** (measured; size 3; fixed on `proc-79-80-e2e-reporting`, D2019) | 2026-12-04 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
@@ -141,6 +143,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
 
 ## Security
 
@@ -1000,6 +1003,30 @@ after 01:00. **Decision:** is a comment dated by the server's UTC day (then the 
 person's day (then the export is wrong for a person east of UTC)? **Acceptance:** the test passes at any hour, with the
 clock set to just after local midnight.
 
+## Found in the report on which spec scenarios run in CI (2026-12-04, `main` at `f4b7162`)
+
+Measured: the spec suite run without a browser, through its own hooks, against the totals of CI run 47226117898 (they
+match). The report is the owner's doc "E2E spec scenarios: what runs in CI and what does not".
+
+### PROC-79 · A green CI run does not show what it skipped · P3 · size 3 · in progress
+**Measured:** CI's log of a green end-to-end job ends in "ok … 471 passed, 359 skipped" and "(some tests were skipped:
+see its log)"; the log is uploaded only when the job fails. The specs README says the list of skips "is shown in every
+run". The specs run (`./run-e2e.sh specs`) did not even ask pytest for the skips (`-rs`). **Escaped:** test passed but
+wrong: `test_on_a_computer_a_run_that_only_skipped_is_not_a_failure` checked the outcome, not what the person sees.
+**Fix** on `proc-79-80-e2e-reporting` (D2019): after a pytest run that passed, the runner shows every reason it skipped
+for, with how many, most first; the specs run uses the same pytest options as the regression run.
+**Test:** `tests/test_run_e2e.py::test_a_green_run_shows_what_it_skipped_and_why`.
+
+### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
+**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
+Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
+desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
+put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
+**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
+and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
+`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
+downloaded in this workspace).
+
 ## Found in batch 8 of the bug eater (2026-12-04; branch `batch-8`)
 
 ### PROC-81 · The memory-cap test failed once under the full server suite · P2 · size 2 · open
@@ -1033,4 +1060,13 @@ decrypts the original from the document file, as `export_job` did before D2022. 
 ### PROC-82 · Two coverage floors lag behind · P3 · size 3 · open
 **Measured** (2026-12-04, the gate of batch 8): `check_coverage.py --ratchet` would raise claudia-render from 92 to 96
 and claudia-test-documents from 89 to 94. **Acceptance:** the floors are raised in a patch of their own.
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · open
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
 
