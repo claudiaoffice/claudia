@@ -304,10 +304,10 @@ def _style_of(paragraph: etree._Element, parents: dict[str, str | None], losses:
 
 def _own_style(paragraph: etree._Element, parents: dict[str, str | None], common: frozenset[str]) -> str | None:
     """The file's own paragraph style ``paragraph`` has (CODE-138, D2024): the first common style of its chain that is
-    not one of the text app's, if the chain reaches none of those first; ``None`` for a heading whose style is not
-    one, which is a heading of its outline level."""
+    not one of the text app's, if the chain reaches none of those first; ``None`` for a heading of a level the text
+    has no heading for, which comes in as body text."""
     name = paragraph.get(_STYLE_NAME)
-    if paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE):
+    if paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE) and _heading_base(paragraph) is None:
         return None
     seen: set[str] = set()
     while name and name not in seen:
@@ -318,6 +318,12 @@ def _own_style(paragraph: etree._Element, parents: dict[str, str | None], common
         seen.add(name)
         name = parents.get(name)
     return None
+
+
+def _heading_base(paragraph: etree._Element) -> str | None:
+    """The text's heading a heading's own style is based on (CODE-164, D2025): the one of its outline level, so that
+    it stays a heading of that level; ``None`` for a paragraph that is no heading, or of a level the text lacks."""
+    return _HEADING_OF_LEVEL.get(_level(paragraph)) if paragraph.tag == _H else None
 
 
 def _common_styles(parts: dict[str, bytes]) -> frozenset[str]:
@@ -455,7 +461,8 @@ def _text_of(opened: _Opened) -> TextModel:
             referring.append((len(paragraphs), found))
         runs = (Run(len(text), None),) if text else ()
         own_name = _own_style(odt_paragraph, parents, opened.common)
-        style_id = own.of(own_name) if own_name is not None else _style_of(odt_paragraph, parents, None)
+        base = _heading_base(odt_paragraph) if _resolved(own_name, parents) in (None, DEFAULT_STYLE) else None
+        style_id = own.of(own_name, base) if own_name is not None else _style_of(odt_paragraph, parents, None)
         paragraphs.append(Paragraph(f"b{number}", style_id, text, runs, lists.items.get(odt_paragraph)))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)

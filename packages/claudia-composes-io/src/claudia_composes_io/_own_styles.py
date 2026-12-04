@@ -29,15 +29,16 @@ class OwnStyles:
         self._book, self._parents, self._known, self._display = book, parents, known, display
         self._made: dict[str, str] = {}
 
-    def of(self, name: str) -> str:
-        """The style of the text for the file style ``name``: the text's own, or one made for it."""
+    def of(self, name: str, base: str | None = None) -> str:
+        """The style of the text for the file style ``name``: the text's own, or one made for it, based on ``base``
+        when one is given (an odt heading's, which stays a heading of its level: D2025)."""
         if (found := self._known(name)) is not None:
             return found
         if (same := self._named(self._display(name))) is not None and name not in self._made:
             return same  # the text's own style by the name a person sees: "Body text" in a file that wrote it so
         if name not in self._made:
             self._made[name] = DEFAULT_STYLE  # while its bases are made: a file whose styles are based in a circle
-            based_on = self.of(parent) if (parent := self._parents.get(name)) else DEFAULT_STYLE
+            based_on = base or (self.of(parent) if (parent := self._parents.get(name)) else DEFAULT_STYLE)
             style_id = self._book.unique_id(self._display(name))
             self._book.add(StyleDef(style_id, self._display(name), "", based_on, {}))
             self._made[name] = style_id

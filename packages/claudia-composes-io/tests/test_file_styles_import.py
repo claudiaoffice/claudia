@@ -124,3 +124,51 @@ def test_a_docx_style_of_its_own_keeps_its_name_in_a_fresh_file():
 
     assert again.paragraphs[1].style.name == "Footer"
     assert _style_named(docx_to_text(text_to_docx(model)), "Footer").id == model.paragraphs[1].style
+
+
+def _chapter_heading_odt() -> bytes:
+    """A heading of level 2 in the file's own "Chapter heading" (Garamond), which sets no outline level."""
+    parts = read_parts(text_to_odt(model_of(("body", "Ein Text."), ("body", "Chapter one"))))
+    styles = etree.fromstring(parts["styles.xml"])
+    common = styles.find("office:styles", NS)
+    assert common is not None
+    chapter = etree.SubElement(common, f"{{{NS['style']}}}style")
+    chapter.set(f"{{{NS['style']}}}name", "Chapter_20_heading")
+    chapter.set(f"{{{NS['style']}}}display-name", "Chapter heading")
+    chapter.set(f"{{{NS['style']}}}family", "paragraph")
+    chapter.set(f"{{{NS['style']}}}parent-style-name", "Standard")
+    text = etree.SubElement(chapter, f"{{{NS['style']}}}text-properties")
+    text.set(f"{{{NS['fo']}}}font-family", "Garamond")
+    parts["styles.xml"] = etree.tostring(styles, xml_declaration=True, encoding="UTF-8")
+    content = etree.fromstring(parts["content.xml"])
+    paragraph = content.findall(".//text:p", NS)[1]
+    paragraph.tag = f"{{{NS['text']}}}h"
+    paragraph.set(f"{{{NS['text']}}}style-name", "Chapter_20_heading")
+    paragraph.set(f"{{{NS['text']}}}outline-level", "2")
+    parts["content.xml"] = etree.tostring(content, xml_declaration=True, encoding="UTF-8")
+    return write_parts(parts)
+
+
+def test_an_odt_heading_in_a_style_of_its_own_keeps_it_and_stays_a_heading():
+    """CODE-164, D2025: the style comes in based on the heading of the paragraph's outline level."""
+    model = odt_to_text(_chapter_heading_odt())
+
+    chapter = _style_named(model, "Chapter heading")
+    assert (chapter.based_on, chapter.origin) == ("heading-2", "document")
+    assert "Garamond" in chapter.css["font-family"]
+    assert model.paragraphs[1].style == chapter.id
+    assert model.heading_level(model.paragraphs[1]) == 2
+    assert not [loss for loss in odt_import_losses(_chapter_heading_odt()) if loss.kind == "style"]
+
+
+def test_a_kept_odt_heading_keeps_its_own_style_and_level_when_its_words_change():
+    original = _chapter_heading_odt()
+    baseline, current = odt_to_text(original), odt_to_text(original)
+    current.paragraphs[1] = current.paragraphs[1].with_text("Chapter two", ())
+
+    content = etree.fromstring(read_parts(apply_edits_to_odt(original, baseline, current))["content.xml"])
+
+    heading = content.find(".//text:h", NS)
+    assert heading is not None
+    assert heading.get(f"{{{NS['text']}}}style-name") == "Chapter_20_heading"
+    assert heading.get(f"{{{NS['text']}}}outline-level") == "2"
