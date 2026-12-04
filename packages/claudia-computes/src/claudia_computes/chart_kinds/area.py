@@ -114,5 +114,5 @@ AREA = ChartKind(
         ("2", "number", (8.0, 10.0, 12.0, 9.0)),
     ),
     draw=_draw,
-    same_colour=N_("{series} has the same colour as {first} and is hatched."),
+    same_colour=N_("{series} has the same colour as {first} and is hatched"),
 )

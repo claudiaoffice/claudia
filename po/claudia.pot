@@ -13642,19 +13642,19 @@ msgid "{row}, {column}"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
-msgid "{series} has the same colour as {first} and is dashed."
+msgid "{series} has the same colour as {first} and is dashed"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
-msgid "{series} has the same colour as {first} and is drawn in another shape."
+msgid "{series} has the same colour as {first} and is drawn in another shape"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
-msgid "{series} has the same colour as {first} and is hatched."
+msgid "{series} has the same colour as {first} and is hatched"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
-msgid "{series} is hard to see on white."
+msgid "{series} is hard to see on white"
 msgstr ""
 
 #: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue

@@ -13642,20 +13642,20 @@ msgid "{row}, {column}"
 msgstr "{row}, {column}"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
-msgid "{series} has the same colour as {first} and is dashed."
-msgstr "{series} hat dieselbe Farbe wie {first} und ist gestrichelt."
+msgid "{series} has the same colour as {first} and is dashed"
+msgstr "{series} hat dieselbe Farbe wie {first} und ist gestrichelt"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
-msgid "{series} has the same colour as {first} and is drawn in another shape."
-msgstr "{series} hat dieselbe Farbe wie {first} und ist in einer anderen Form gezeichnet."
+msgid "{series} has the same colour as {first} and is drawn in another shape"
+msgstr "{series} hat dieselbe Farbe wie {first} und ist in einer anderen Form gezeichnet"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
-msgid "{series} has the same colour as {first} and is hatched."
-msgstr "{series} hat dieselbe Farbe wie {first} und ist schraffiert."
+msgid "{series} has the same colour as {first} and is hatched"
+msgstr "{series} hat dieselbe Farbe wie {first} und ist schraffiert"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
-msgid "{series} is hard to see on white."
-msgstr "{series} ist auf Weiß schwer zu sehen."
+msgid "{series} is hard to see on white"
+msgstr "{series} ist auf Weiß schwer zu sehen"
 
 #: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue
 msgid "{server} did not take this sign-in; sign in again. Nothing was added."

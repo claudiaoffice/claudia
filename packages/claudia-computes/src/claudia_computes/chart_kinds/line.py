@@ -75,5 +75,5 @@ LINE = ChartKind(
         ("2", "number", (20.0, 14.0, 22.0, 19.0)),
     ),
     draw=_draw,
-    same_colour=N_("{series} has the same colour as {first} and is dashed."),
+    same_colour=N_("{series} has the same colour as {first} and is dashed"),
 )

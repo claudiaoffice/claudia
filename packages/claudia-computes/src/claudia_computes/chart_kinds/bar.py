@@ -66,5 +66,5 @@ BAR = ChartKind(
         ("2", "number", (22.0, 26.0, 12.0)),
     ),
     draw=_draw,
-    same_colour=N_("{series} has the same colour as {first} and is hatched."),
+    same_colour=N_("{series} has the same colour as {first} and is hatched"),
 )

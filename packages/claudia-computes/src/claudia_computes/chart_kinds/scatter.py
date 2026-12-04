@@ -74,5 +74,5 @@ SCATTER = ChartKind(
         ("2", "number", (12.0, 15.0, 13.0, 21.0, 24.0, 22.0)),
     ),
     draw=_draw,
-    same_colour=N_("{series} has the same colour as {first} and is drawn in another shape."),
+    same_colour=N_("{series} has the same colour as {first} and is drawn in another shape"),
 )

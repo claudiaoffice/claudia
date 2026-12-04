@@ -138,7 +138,7 @@ def _colour_problems(
 
 
 #: What the panel says of a colour with a contrast under 3 to white (D1878).
-HARD_TO_SEE = N_("{series} is hard to see on white.")
+HARD_TO_SEE = N_("{series} is hard to see on white")
 
 
 def _along(lead: ChannelDef | None, leading: Sequence[Column]) -> str:

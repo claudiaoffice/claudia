@@ -13642,20 +13642,20 @@ msgid "{row}, {column}"
 msgstr "[{row}, {column}~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
-msgid "{series} has the same colour as {first} and is dashed."
-msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dàshéd.~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "{series} has the same colour as {first} and is dashed"
+msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dàshéd~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
-msgid "{series} has the same colour as {first} and is drawn in another shape."
-msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dràwn în ànôthér shàpé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "{series} has the same colour as {first} and is drawn in another shape"
+msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dràwn în ànôthér shàpé~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
-msgid "{series} has the same colour as {first} and is hatched."
-msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs hàtchéd.~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "{series} has the same colour as {first} and is hatched"
+msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs hàtchéd~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
-msgid "{series} is hard to see on white."
-msgstr "[{series} îs hàrd tô séé ôn whîté.~~~~~~~~~~~~~]"
+msgid "{series} is hard to see on white"
+msgstr "[{series} îs hàrd tô séé ôn whîté~~~~~~~~~~~~~]"
 
 #: web/app/components/AddFontDialog.vue web/app/components/MoveFontDialog.vue
 msgid "{server} did not take this sign-in; sign in again. Nothing was added."

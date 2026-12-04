@@ -277,7 +277,7 @@ def test_what_each_kind_draws_of_two_styles_with_one_background(sales, kind):
     assert colours(sales)["Cost"] == colours(sales)["Profit"] == GREEN
     assert mark_of(sales, kind, "Cost") in (None, "solid", "circle")
     assert mark_of(sales, kind, "Profit") not in (None, "solid", "circle")
-    assert said(sales) == [f"Profit has the same colour as Cost and is {MARKED[kind]}."]
+    assert said(sales) == [f"Profit has the same colour as Cost and is {MARKED[kind]}"]
 
 
 def test_three_series_with_one_background_are_told_apart_from_each_other_too(sales):
@@ -315,7 +315,7 @@ def test_what_each_kind_draws_of_a_colour_hard_to_see(sales, kind):
         assert line["line"] == {"color": SUNNY, "width": 2}
     else:
         assert cost[0]["line"] == {"color": OUTLINE, "width": 1.5}
-    assert said(sales) == ["Cost is hard to see on white."]
+    assert said(sales) == ["Cost is hard to see on white"]
 
 
 def test_a_palette_colour_can_be_hard_to_see_as_well(sales):
@@ -323,7 +323,7 @@ def test_a_palette_colour_can_be_hard_to_see_as_well(sales):
     give(sales, "C1", "lit")
     bar(sales)
     assert colours(sales)["Cost"] == "#F2A057"
-    assert said(sales) == ["Cost is hard to see on white."]
+    assert said(sales) == ["Cost is hard to see on white"]
 
 
 def test_a_contrast_of_3_or_more_needs_nothing(sales):
