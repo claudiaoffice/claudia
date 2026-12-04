@@ -29,6 +29,11 @@ FILE_FORMATS = (
     "claudia_computes_io",
     "claudia_creates_io",
 )
+#: Round 2 (#705, owner's yes of 2026-12-04): what a document needs only when it is asked for: making a picture of a
+#: container (with the renderers' font tools), and the pattern engine of a search (the search methods themselves are
+#: registered with the app's table, so ``claudia_search`` loads). The fonts stay: a document attaches them on opening
+#: and its first styled edit looks them up (D1043).
+ON_DEMAND = ("claudia_render", "regex")
 APPS = {"composes": "claudia_composes", "computes": "claudia_computes", "creates": "claudia_creates"}
 
 
@@ -47,6 +52,12 @@ def packages_loaded_by(*modules: str) -> set[str]:
 def test_a_document_of_one_app_loads_neither_the_web_server_nor_the_file_formats(app):
     loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.{app}")
     assert sorted(loaded & {*WEB_SERVER, *FILE_FORMATS}) == []
+
+
+@pytest.mark.parametrize("app", sorted(APPS))
+def test_a_document_of_one_app_loads_rendering_and_search_patterns_when_they_are_asked_for(app):
+    loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.{app}")
+    assert sorted(loaded & set(ON_DEMAND)) == []
 
 
 def test_the_hub_loads_no_app():

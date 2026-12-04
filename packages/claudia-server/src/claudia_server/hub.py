@@ -46,7 +46,6 @@ from claudia_core import (
 from claudia_core.asset_store import CONTAINER
 from claudia_core.clock import utc_now
 from claudia_document_file import Part
-from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
@@ -822,6 +821,8 @@ class HostedDocument:
         return self._rendered.get(container_id) == (definition.source, tuple(definition.params.items()))
 
     async def _render_job(self, container_id: str, author: str) -> None:
+        from claudia_render import RenderFailed, ToolUnavailable  # loads every font tool: for a picture only (#705)
+
         assert self.renderings is not None
         result: dict = {"id": container_id, "ok": False, "diagnostics": [], "message": "", "unavailable": None}
         try:

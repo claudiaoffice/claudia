@@ -146,8 +146,21 @@ On Windows (GitHub's `windows-latest`, spawn, spike run 47316328164) a document 
 92 MB to 0.69–0.72 s and 49 MB, and twenty at once from 11.0 s and 1.7 GB to 5.3 s and 0.9 GB; Defender only slows
 the very first start. That meets the memory budget and still misses the one for opening (150 ms) about fivefold.
 
-Round 2 (rendering, fonts and search loaded when needed; a floor of about 0.3 s and 45–50 MB) is the owner's call,
-with the Windows server's question (#705).
+### Import diet, round 2 (owner's choice of option 3, 2026-12-04)
+
+Windows servers get document processes with a warm spare, and the diet goes one round further. What a document still
+loaded beyond its app was looked at piece by piece:
+
+- **Rendering** (`claudia_render`, which loads its renderers and their font tools): the hub needed only its two error
+  classes, `containers` an annotation and `default_alt`. Loaded now when a picture is made.
+- **Search patterns** (`regex`, 40 ms): loaded by `claudia_search.engine` when a search compiles. The search engine
+  itself stays: its methods are registered with each app's table, and splitting them would buy some 30 ms.
+- **Fonts** stay: a document attaches them on opening, and its first styled edit looks the family up in the server's
+  catalogue (D1043). Deferring them would move their 0.1 s onto the first keystroke.
+
+Round 2 takes 6–7 MB and about 0.07 s off round 1 (composes 64 → 58 MB, computes 69 → 62 MB, creates 64 → 58 MB, the
+main server 90 → 88 MB): less than the estimate of 45–50 MB, because the renderers' share was mostly the fonts. The
+guard holds it (`ON_DEMAND` in `tests/test_document_process_imports.py`).
 
 ## Slices, in order
 
