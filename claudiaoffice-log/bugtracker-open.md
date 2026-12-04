@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (111)
+### Open (114)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -144,6 +144,9 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
+| CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | **new, open** (read; size 3) | 2026-12-04 |  |
+| CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | **new, open** (read; size 3) | 2026-12-04 |  |
+| CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | **new, open** (read; size 3) | 2026-12-04 |  |
 
 ## Security
 
@@ -1070,3 +1073,25 @@ same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 m
 slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
 reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
 
+## Found in batch 9 of the bug eater (2026-12-04; branch `batch-9`)
+
+### CODE-163 · pptx: a field in a kept box is written as plain words · P3 · size 3 · open
+**Read** (the spec review of batch 9): a field (`a:fld`: a slide number, a date) is read as the words it shows; when
+the words of its box change, the patch writes them again as runs (`_pptx_words.write_words`, and before CODE-134
+`text_frame.text`), so the field is gone: the number no longer follows the slide, and the export's report does not say
+so. **Acceptance (first test):** a kept pptx box "Slide ‹field 3›" whose first word is changed still holds the field,
+with its type and its id, after the patched export.
+
+### CODE-164 · odt: a heading's own style is dropped without a loss · P3 · size 3 · open
+**Read** (the spec review of batch 9): `_own_style` (`claudia_composes_io/odt.py`) returns no style for a `text:h`
+whose style resolves to none of the text's, so the heading comes in as the text's heading of its outline level and its
+style, with its font, is gone; `_losses_of` reports nothing for it. **Acceptance (first test):** an
+odt heading of level 2 in a common style "Chapter heading" (Garamond, no outline level) imports with a style named
+"Chapter heading", based on Heading 2, with the font Garamond, the paragraph a heading of level 2 and no `style` loss.
+
+### CODE-165 · odt: a style name that does not round-trip gets a second style · P3 · size 3 · open
+**Read** (batch 9): a style of the file comes in under its decoded name; the patch names a style of the text by
+encoding that name again, so `P_Custom` (no `_5f_` escape, as LibreOffice would write it) becomes `P_5f_Custom` and an
+edited paragraph in it is written with a new style of that name. **Acceptance (first test):** a kept odt with a
+paragraph in the common style `P_Custom`, its words changed and the file patched, has the paragraph in `P_Custom` and
+no other new paragraph style.
