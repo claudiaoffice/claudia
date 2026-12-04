@@ -138,21 +138,23 @@ class Plan:
 
 
 def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
-    """``--document-processes`` and ``--in-process-documents`` (D1888)."""
+    """``--document-processes`` and ``--in-process-documents`` (D1888). Neither: document processes for a server that
+    keeps its documents in a folder, since the supervisor restarts one that dies (D1891, S4 of #708)."""
     documents = parser.add_mutually_exclusive_group()
     documents.add_argument(
         "--document-processes",
         dest="document_processes",
         action="store_true",
-        default=False,
+        default=None,
         help="run every open document in a process of its own, so that one that crashes takes no other with it "
-        "(D1880; needs --dir or --plain-dir)",
+        "(D1880; needs --dir or --plain-dir; the default with either of them)",
     )
     documents.add_argument(
         "--in-process-documents",
         dest="document_processes",
         action="store_false",
-        help="run every document in the server's own process (the default for now, D1888)",
+        help="run every document in the server's own process (the default for documents kept in memory, and the "
+        "desktop apps' choice, D1888)",
     )
     parser.add_argument(
         "--most-open-documents",
@@ -789,6 +791,8 @@ def _check_places(args: argparse.Namespace) -> None:
         raise UsageError(f"{args.web} does not contain a built web app (index.html); run `npm run build` in web/")
     if args.dir and args.plain_dir:
         raise UsageError("--dir (sealed documents) and --plain-dir (plain files) cannot be used together")
+    if args.document_processes is None:
+        args.document_processes = bool(args.dir or args.plain_dir)
     if args.document_processes and not (args.dir or args.plain_dir):
         # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
         raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")

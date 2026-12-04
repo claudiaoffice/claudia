@@ -96,6 +96,7 @@ def server_command(
         "--no-tls",
         "--dir",
         str(documents),
+        "--in-process-documents",  # one person's server: one process, as before (D1888)
         "--state-dir",
         str(state),
         "--web",

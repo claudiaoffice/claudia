@@ -13,13 +13,15 @@
     writes %ProgramData%\Claudia\service.json with its address and its state folder, and every person's apps list it
     beside her own server. Its port is in that file too (claudia.iss, ServiceFile; test_windows_packaging.py holds them together).
   * No exit-when-idle option: a service stays until it is stopped.
+  * Every document in the server's own process (in-process-documents), until document processes have run on a real
+    Windows server (E3.15, #708): elsewhere a server that keeps its documents in a folder gives each open one a process.
 -->
 <service>
   <id>ClaudiaServer</id>
   <name>Claudia server</name>
   <description>Hosts the documents of Claudia Composes, Computes and Creates for this computer.</description>
   <executable>%BASE%\..\server\claudia-server.exe</executable>
-  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web"</arguments>
+  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --in-process-documents --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web"</arguments>
   <startmode>Automatic</startmode>
   <onfailure action="restart" delay="10 sec"/>
   <onfailure action="restart" delay="30 sec"/>

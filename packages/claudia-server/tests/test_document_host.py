@@ -154,8 +154,20 @@ def test_document_processes_need_a_folder_and_say_how_they_start(tmp_path):
         make_plan(["--no-tls", "--state-dir", str(tmp_path), "--document-processes"])
     plan = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--document-processes", "--plain-dir", str(tmp_path)])
     assert any(line.startswith("document processes: one per open document") for line in plan.banner)
-    one = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--plain-dir", str(tmp_path / "other")])
+    one = make_plan(
+        ["--no-tls", "--state-dir", str(tmp_path), "--in-process-documents", "--plain-dir", str(tmp_path / "b")]
+    )
     assert not any(line.startswith("document processes") for line in one.banner)
+
+
+def test_a_server_with_a_folder_runs_document_processes_unless_told_otherwise(tmp_path):
+    """Since the supervisor (S4 of #708, D1891): a server that keeps its documents in a folder gives each open one a
+    process of its own; a server of documents in memory keeps one process."""
+    folder = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--plain-dir", str(tmp_path / "a")])
+    assert any(line.startswith("document processes") for line in folder.banner)
+    folder.close()
+    memory = make_plan(["--no-tls", "--state-dir", str(tmp_path)])
+    assert not any(line.startswith("document processes") for line in memory.banner)
 
 
 # --------------------------------------------------------------------------------------- the most open at once

@@ -76,6 +76,7 @@ export function buildServerCommand(program: ServerProgram, options: ServerComman
     '--no-tls',
     '--dir',
     options.documents,
+    '--in-process-documents', // one person's server: one process, as before (D1888)
     '--state-dir',
     options.state,
     '--web',
