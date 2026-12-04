@@ -1,0 +1,56 @@
+# Spike E3.15 S1 (#705), throwaway: what one document process costs on Windows (spawn only) and, for comparison, on
+# Linux. Runs on pushes to the spike's own branch; the tables are in the job summary, the numbers in the artifact.
+# See spikes/e3-15-document-processes/README.md.
+name: Spike - document processes
+
+on:
+  push:
+    branches: [e3-15-spike-document-processes]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: Measure (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - run: uv sync --locked
+      # First as a person's Windows has it: Defender scans every file a new process opens.
+      - name: Measure (Windows Defender as installed)
+        shell: bash
+        env:
+          SPIKE_LABEL: ${{ runner.os == 'Windows' && 'defender-on' || '' }}
+          PYTHONIOENCODING: utf-8
+        run: uv run --with psutil python spikes/e3-15-document-processes/spike.py | tee -a "$GITHUB_STEP_SUMMARY"
+      # Then with the checkout and the temp folders excluded, as the CI's own Windows job does.
+      - name: Exclude the work and temp directories from Windows Defender
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Add-MpPreference -ExclusionPath "${{ github.workspace }}"
+          Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP"
+          Add-MpPreference -ExclusionPath "$env:TEMP"
+          Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\uv"
+      - name: Measure (Windows Defender excluded)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          SPIKE_LABEL: defender-excluded
+          PYTHONIOENCODING: utf-8
+        run: uv run --with psutil python spikes/e3-15-document-processes/spike.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: spike-document-processes-${{ matrix.os }}
+          path: spikes/e3-15-document-processes/results/
