@@ -102,13 +102,27 @@ The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which e
 | Where | Server started as | Documents (D1888) | A child process (document or job helper) |
 |---|---|---|---|
 | Linux desktop (GTK), Linux server (Debian package, Docker) | `python -m claudia_server` | desktop: one process; server: one each | forkserver: 10–12 MB, 12–44 ms (measured) |
-| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver possible; spike for the owner's Mac (branch `e3-15-spike-document-processes`) |
+| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver: 25–28 MB, 10–17 ms (measured on the owner's MacBook Air M1, with round 1 of the diet) |
 | Windows desktop (installer) and Windows server (service `ClaudiaServer`, D743) | `claudia-server.exe` (PyInstaller, D740) | desktop: one process; server: open (#705) | spawn only: 1.37–1.41 s and 92 MB before the diet (GitHub's `windows-latest`, with and without Defender; Defender adds about 3 s to the very first start only) |
 
 Windows has no `fork()`: `CreateProcess` always starts a program fresh, so a child cannot share what its parent loaded.
 macOS has `fork()`, but Python starts with spawn there because a fork of a process that loaded Apple's frameworks can
-crash; the forkserver avoids most of that (it has no threads and loads only Claudia's modules), unverified until the
-spike runs on a Mac.
+crash; the forkserver avoids most of that (it has no threads and loads only Claudia's modules).
+
+**macOS, measured** (owner's MacBook Air, M1, 8 GB, macOS 27.2, spike `e3-15-spike-document-processes` with round 1 of
+the diet; memory is the physical footprint, as macOS lets psutil read USS only with root):
+
+| Started by | Opens in | Own memory |
+|---|---|---|
+| spawn | 272–291 ms | 48 MB |
+| forkserver, no `gc.freeze` | 26–37 ms | 45 MB |
+| forkserver + `gc.freeze`: composes / computes / creates | 10–11 / 17 / 9.5 ms | 25 / 28 / 25 MB |
+| 20 at once (forkserver + `gc.freeze`) | all open in 105 ms, none failed | 504 MB together |
+
+The forkserver works on macOS: no crash, no warning about `fork()`, all twenty up. Each process holds about three
+times as much of its own as on Linux. Two reasons, neither separated by this spike: the footprint is not USS, and
+Apple Silicon's pages are 16 KB instead of 4 KB, so one write copies four times as much. It is within the budget of
+60 MB, above the guard's tripwire of 25 MB (the guard runs on Linux only).
 
 ### Import diet, round 1 (owner's yes, 2026-12-04)
 
@@ -128,8 +142,25 @@ the app method modules, `composes_annotations`); fonts are changed through `font
 page's module; the hub loads computes for a workbook only. `tests/test_document_process_imports.py` holds it: a
 document process loads neither the web server nor a file format, the hub no app, the main server no file format.
 
-Round 2 (rendering, fonts and search loaded when needed; a floor of about 0.3 s and 45–50 MB) waits for the Windows
-numbers after round 1.
+On Windows (GitHub's `windows-latest`, spawn, spike run 47316328164) a document process went from 1.37–1.41 s and
+92 MB to 0.69–0.72 s and 49 MB, and twenty at once from 11.0 s and 1.7 GB to 5.3 s and 0.9 GB; Defender only slows
+the very first start. That meets the memory budget and still misses the one for opening (150 ms) about fivefold.
+
+### Import diet, round 2 (owner's choice of option 3, 2026-12-04)
+
+Windows servers get document processes with a warm spare, and the diet goes one round further. What a document still
+loaded beyond its app was looked at piece by piece:
+
+- **Rendering** (`claudia_render`, which loads its renderers and their font tools): the hub needed only its two error
+  classes, `containers` an annotation and `default_alt`. Loaded now when a picture is made.
+- **Search patterns** (`regex`, 40 ms): loaded by `claudia_search.engine` when a search compiles. The search engine
+  itself stays: its methods are registered with each app's table, and splitting them would buy some 30 ms.
+- **Fonts** stay: a document attaches them on opening, and its first styled edit looks the family up in the server's
+  catalogue (D1043). Deferring them would move their 0.1 s onto the first keystroke.
+
+Round 2 takes 6–7 MB and about 0.07 s off round 1 (composes 64 → 58 MB, computes 69 → 62 MB, creates 64 → 58 MB, the
+main server 90 → 88 MB): less than the estimate of 45–50 MB, because the renderers' share was mostly the fonts. The
+guard holds it (`ON_DEMAND` in `tests/test_document_process_imports.py`).
 
 ## Slices, in order
 
