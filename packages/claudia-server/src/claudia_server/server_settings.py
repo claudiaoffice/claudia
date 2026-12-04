@@ -152,12 +152,20 @@ def checked_got_fonts_limit(value: object) -> int:
     return value
 
 
+DEFAULT_MOST_OPEN_DOCUMENTS = 50
+"""The most documents open at once by default (D1888): about 60 MB each when idle (D1880)."""
+
+
 @dataclass
 class ServerSettings:
     """The mutable part of a server's configuration, plus who last changed each part of it. Nothing here is a
     document, and nothing here is kept per document."""
 
     max_documents: int
+    most_open_documents: int = DEFAULT_MOST_OPEN_DOCUMENTS
+    """The most documents open at once on a server whose documents run in processes of their own (D1888): past it the
+    idle document unused longest is unloaded first. A limit of memory, apart from ``max_documents``, which counts the
+    stored ones."""
     name: str | None = None
     """The server's own name, which an administrator gives it (D1060). A document's history names the server by it,
     and says "this server" while it has none; the pages' label prefers it (D168). Never made from an account's name
@@ -178,6 +186,7 @@ class ServerSettings:
         """Everything a settings page may see: never the access secret itself, only whether one is set."""
         return {
             "max_documents": self.max_documents,
+            "most_open_documents": self.most_open_documents,
             "name": self.name,
             "access_secret_set": self.access_secret is not None,
             "ai": self.ai.public(),
@@ -193,6 +202,7 @@ class ServerSettings:
         file (see module docstring); never sent to a client as this."""
         return {
             "max_documents": self.max_documents,
+            "most_open_documents": self.most_open_documents,
             "name": self.name,
             "access_secret": self.access_secret,
             "ai": asdict(self.ai),
@@ -208,6 +218,7 @@ class ServerSettings:
         """The settings of :meth:`dump`."""
         settings = cls(
             max_documents=int(data["max_documents"]),
+            most_open_documents=int(data.get("most_open_documents", DEFAULT_MOST_OPEN_DOCUMENTS)),
             name=data.get("name"),
             access_secret=data.get("access_secret"),
             ai=AiSettings.load(data.get("ai", {})),

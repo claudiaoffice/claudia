@@ -470,6 +470,39 @@ def _name_route(router: APIRouter, context: AdminContext, require_admin: Callabl
         return settings_view(context)
 
 
+def _document_limit_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
+    """The limits of documents: the most the server holds, and the most open at once (D1888)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    def _dict() -> dict:
+        return settings_view(context)
+
+    def _save() -> None:
+        save_settings(context.state_dir, context.settings)
+
+    @router.put("/settings/max-documents")
+    async def set_max_documents(admin: Signedin, body: JsonBody):
+        value = body.get("max_documents")
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
+            raise HTTPException(400, msg("max_documents must be a whole number of at least 1"))
+        suite.max_documents = value
+        context.settings.max_documents = value
+        context.settings.note_changed("max_documents", admin)
+        _save()
+        return _dict()
+
+    @router.put("/settings/most-open-documents")
+    async def set_most_open_documents(admin: Signedin, body: JsonBody):
+        value = body.get("most_open_documents")
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
+            raise HTTPException(400, msg("most_open_documents must be a whole number of at least 1"))
+        suite.most_open_documents = value
+        context.settings.most_open_documents = value
+        context.settings.note_changed("most_open_documents", admin)
+        _save()
+        return _dict()
+
+
 def _settings_routes(
     router: APIRouter,
     suite: Suite,
@@ -488,17 +521,6 @@ def _settings_routes(
 
     @router.get("/settings")
     async def get_settings(admin: Signedin):
-        return _dict()
-
-    @router.put("/settings/max-documents")
-    async def set_max_documents(admin: Signedin, body: JsonBody):
-        value = body.get("max_documents")
-        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
-            raise HTTPException(400, msg("max_documents must be a whole number of at least 1"))
-        suite.max_documents = value
-        context.settings.max_documents = value
-        context.settings.note_changed("max_documents", admin)
-        _save()
         return _dict()
 
     @router.get("/settings/access-secret")
@@ -662,6 +684,7 @@ def admin_router(
     _identity_routes(router, context, require_admin, throttle, address_of)
     _admin_routes(router, context, require_admin)
     _settings_routes(router, suite, set_access_secret, context, require_admin)
+    _document_limit_routes(router, suite, context, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     if context.fonts is not None:

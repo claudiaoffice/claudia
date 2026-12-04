@@ -228,6 +228,19 @@ class Suite:
     def max_documents(self, value: int) -> None:
         self._room.max_documents = value
 
+    @property
+    def most_open_documents(self) -> int | None:
+        """The most documents open at once (D1888), on a server whose documents run in processes of their own;
+        ``None`` on one whose documents are in its own process, which has no such limit."""
+        processes = getattr(self.first, "processes", None)
+        return None if processes is None else processes.most_open
+
+    @most_open_documents.setter
+    def most_open_documents(self, value: int) -> None:
+        processes = getattr(self.first, "processes", None)
+        if processes is not None:
+            processes.most_open = value
+
     def listing(self) -> list[dict]:
         """The documents of every app (``Hub.listing``), the most recently changed first."""
         found = [entry for module in self._modules.values() for entry in module.listing()]

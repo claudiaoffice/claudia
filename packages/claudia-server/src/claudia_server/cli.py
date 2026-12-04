@@ -144,6 +144,14 @@ def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
         action="store_false",
         help="run every document in the server's own process (the default for now, D1888)",
     )
+    parser.add_argument(
+        "--most-open-documents",
+        type=int,
+        default=None,
+        metavar="N",
+        help="with --document-processes, the most documents open at once; past it the idle one unused longest is "
+        "unloaded first (default: 50, or whatever an administrator last set on the settings pages)",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -811,8 +819,11 @@ def _process_options(
     if not args.document_processes:
         return None
     plugins = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
+    most = args.most_open_documents if args.most_open_documents is not None else settings.most_open_documents
+    if most < 1:
+        raise UsageError("--most-open-documents must be at least 1")
     return _ProcessOptions(
-        DocumentProcesses([model_spec(model) for model in models]),
+        DocumentProcesses([model_spec(model) for model in models], most_open=most),
         RenderPlan(state_dir, plugins),
         desk,
         lambda: _tool_table(settings),

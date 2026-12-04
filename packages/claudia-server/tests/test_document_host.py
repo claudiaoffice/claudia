@@ -155,3 +155,102 @@ def test_document_processes_need_a_folder_and_say_how_they_start(tmp_path):
     assert any(line.startswith("document processes: one per open document") for line in plan.banner)
     one = make_plan(["--no-tls", "--state-dir", str(tmp_path), "--plain-dir", str(tmp_path / "other")])
     assert not any(line.startswith("document processes") for line in one.banner)
+
+
+# --------------------------------------------------------------------------------------- the most open at once
+def enter_and_leave(client, app, doc_id):
+    with client.websocket_connect(f"/api/{app}/docs/{doc_id}/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        assert request(ws, "ping")["ok"]
+
+
+def until(condition):
+    deadline = time.monotonic() + DEADLINE
+    while not condition():
+        assert time.monotonic() < deadline, "not in time"
+        time.sleep(0.01)
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_past_the_most_open_documents_the_idle_one_unused_longest_is_unloaded_first(tmp_path):
+    """The key risk of the limit (D1888): a server full of open documents refuses the next one while some of them
+    sit unused, or unloads one somebody is in."""
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents"), "--most-open-documents", "2") as client:
+        enter_and_leave(client, "composes", "first")
+        enter_and_leave(client, "composes", "second")
+        with client.websocket_connect("/api/composes/docs/second/ws") as busy:
+            busy.send_json(hello())
+            assert busy.receive_json()["ok"]
+            enter_and_leave(client, "computes", "third")  # "first" is idle and unused longest: it makes room
+            assert process_of(client, "composes", "first") is None
+            assert process_of(client, "composes", "second") is not None
+            assert request(busy, "ping", request_id=9)["ok"]
+        enter_and_leave(client, "composes", "first")  # and opens again, from its file
+        assert process_of(client, "computes", "third") is None  # unused longest now, second was just used
+
+
+def test_when_every_open_document_is_in_use_the_next_is_refused_for_now(tmp_path):
+    with (
+        server(tmp_path, "--plain-dir", str(tmp_path / "documents"), "--most-open-documents", "1") as client,
+        client.websocket_connect("/api/composes/docs/first/ws") as busy,
+    ):
+        busy.send_json(hello(create=True))
+        assert busy.receive_json()["ok"]
+        with client.websocket_connect("/api/composes/docs/second/ws") as ws:
+            ws.send_json(hello(create=True))
+            refused = ws.receive_json()
+            assert refused["error"]["code"] == "unavailable"
+            with pytest.raises(WebSocketDisconnect) as closed:
+                ws.receive_json()
+            assert closed.value.code == 1013
+
+
+def test_the_most_open_documents_is_a_setting_of_its_own(tmp_path):
+    from claudia_server.server_settings import ServerSettings
+
+    settings = ServerSettings(max_documents=1000)
+    assert settings.most_open_documents == 50
+    settings.most_open_documents = 7
+    assert ServerSettings.load(settings.dump()).most_open_documents == 7
+    assert ServerSettings.load({"max_documents": 3}).most_open_documents == 50  # saved before it existed
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents")) as client:
+        suite = client.app.state.suite
+        assert suite.most_open_documents == 50
+        suite.most_open_documents = 3
+        assert suite.module("composes").processes.most_open == 3
+    with pytest.raises(UsageError, match="at least 1"):
+        make_plan(
+            [
+                "--no-tls",
+                "--state-dir",
+                str(tmp_path),
+                "--document-processes",
+                "--plain-dir",
+                str(tmp_path),
+                "--most-open-documents",
+                "0",
+            ]
+        )
+
+
+def test_a_document_nobody_uses_is_unloaded_and_its_process_ends(tmp_path):
+    from claudia_composes import TextModel
+    from claudia_server import create_app
+    from claudia_server.apps import methods_for
+    from claudia_server.document_host import DocumentProcesses
+    from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
+    from claudia_server.filestore import FileDirectory, FileProvider
+    from claudia_server.hub import Hub
+    from claudia_server.suite import Suite
+
+    folder = tmp_path / "documents"
+    processes = DocumentProcesses([model_spec(TextModel)])
+    plan = DocumentPlan("composes", model_spec(TextModel), PLAIN, folder, idle_unload=0.05, sweep_interval=0.02)
+    store = Hub(FileProvider(folder, TextModel), methods=methods_for(TextModel))
+    host = ProcessHost(store, FileDirectory(folder), processes=processes, plan=plan)
+    with TestClient(create_app(Suite([host]), allowed_hosts={"testserver", "localhost"})) as client:
+        enter_and_leave(client, "composes", "plan")
+        until(lambda: processes.running("composes", "plan") is None and processes.count == 0)
+        assert [d["online"] for d in client.get("/api/docs").json()["documents"]] == [0]
+        enter_and_leave(client, "composes", "plan")  # a new process opens it from its file

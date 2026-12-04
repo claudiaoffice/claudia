@@ -34,6 +34,7 @@ from .document_plan import DocumentPlan, Shared
 from .document_process import FORKSERVER, context_for, modules_of, start, start_method
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
+from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS
 from .suite import Module
 
 if TYPE_CHECKING:
@@ -166,6 +167,11 @@ class RunningDocument:
             self.link.send(op, **data)
 
     @property
+    def idle(self) -> bool:
+        """Whether nobody is in the document or coming in: it may be unloaded to make room (D1888)."""
+        return not (self.ending or self.sessions or self.entering)
+
+    @property
     def people(self) -> set[str]:
         """The people with a window on the document now (``Hub.listing``'s ``online``)."""
         return {session.user.casefold() for session in self.sessions.values()}
@@ -276,6 +282,7 @@ class DocumentProcesses:
         models: Iterable[str],
         *,
         method: str | None = None,
+        most_open: int = DEFAULT_MOST_OPEN_DOCUMENTS,
         clock: Callable[[], float] = time.monotonic,
     ):
         models = tuple(models)
@@ -283,6 +290,8 @@ class DocumentProcesses:
         self._context = context_for(self.method, models)  # before anything starts a process (document_process)
         self._preload = () if self.method == FORKSERVER else modules_of(models)
         self.clock = clock
+        self.most_open = most_open  # the most documents open at once (D1888)
+        self._room = asyncio.Lock()  # one start at a time past the check of the limit
         self.numbers = itertools.count(1)
         self.hashing = asyncio.Semaphore(2)  # the gateway's, once a person entered (``Guards.hashing``, SEC-03)
         self._running: dict[tuple[str, str], RunningDocument] = {}
@@ -339,9 +348,36 @@ class DocumentProcesses:
                 return current
             if current is not None:
                 await current.ended
-            running = await self._start(app, doc_id, plan())
-            self._running[key] = running
+            async with self._room:
+                await self._make_room()
+                running = await self._start(app, doc_id, plan())
+                self._running[key] = running
             return running
+
+    async def _make_room(self) -> None:
+        """Below the most documents open at once (D1888): the idle document unused longest is unloaded first, its
+        process ends (a sealed document is packed); ``HubError('unavailable')`` (1013) if none is idle."""
+        refused: set[int] = set()
+        while self.count >= self.most_open:
+            idle = sorted(
+                (r for r in self._running.values() if r.idle and id(r) not in refused),
+                key=lambda running: running.last_used,
+            )
+            if not idle:
+                raise HubError(
+                    "unavailable",
+                    msg("this server has {limit} documents open, the most it may at once", limit=self.most_open),
+                )
+            unused = idle[0]
+            try:
+                ended = bool(await unused.link.call("end"))
+            except (LinkClosed, CallFailed):
+                ended = True  # it is gone already
+            if ended:
+                log.info("unloaded %s/%s to make room for another document", unused.app, unused.doc_id)
+                await unused.ended
+            else:
+                refused.add(id(unused))  # somebody came in after all
 
     async def _start(self, app: str, doc_id: str, plan: DocumentPlan) -> RunningDocument:
         process, connection = await asyncio.to_thread(start, self._context, self._preload, f"claudia-{app}-{doc_id}")

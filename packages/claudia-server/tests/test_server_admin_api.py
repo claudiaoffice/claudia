@@ -319,6 +319,25 @@ def test_max_documents_takes_effect_on_the_live_hub_and_is_saved(tmp_path):
     assert hub.max_documents == 20
 
 
+def test_the_most_open_documents_is_set_and_saved_and_refuses_nonsense(tmp_path):
+    """D1888: a setting of its own; it limits a server of document processes, and one process keeps it for later."""
+    app, _, _ = serve(state_dir=tmp_path)
+    with TestClient(app) as client:
+        token = client.post("/api/admin/setup", json={"name": "tobi", "password": PASSWORD, "code": CODE}).json()[
+            "token"
+        ]
+        headers = {"Authorization": f"Bearer {token}"}
+        assert client.get("/api/admin/settings", headers=headers).json()["most_open_documents"] == 50
+        url = "/api/admin/settings/most-open-documents"
+        response = client.put(url, headers=headers, json={"most_open_documents": 12})
+        assert (response.status_code, response.json()["most_open_documents"]) == (200, 12)
+        assert response.json()["changed"]["most_open_documents"]["by"] == "tobi"
+        for bad in (0, -1, "many", True):
+            assert client.put(url, headers=headers, json={"most_open_documents": bad}).status_code == 400
+        assert client.put(url, json={"most_open_documents": 3}).status_code == 401
+    assert load_settings(tmp_path, default_max_documents=1).most_open_documents == 12
+
+
 def test_the_server_gets_a_name_of_its_own_from_an_administrator_and_keeps_it(tmp_path):
     """D1060: unnamed until an administrator names it; a blank name takes it away again."""
     app, _, _ = serve(state_dir=tmp_path)
