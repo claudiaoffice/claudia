@@ -166,7 +166,7 @@ class Result:
     note: str = ""
 
 
-_SKIPPED = re.compile(r"^SKIPPED \[(\d+)\] [^:]+:\d+: (.*)$")  # a line of pytest's -rs summary
+_SKIPPED = re.compile(r"^SKIPPED \[(\d+)\] [^:]+(?::\d+)?: (.*)$")  # a line of pytest's -rs summary
 
 
 def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
@@ -437,7 +437,8 @@ class Runner:
                 return False
             self.results[-1].note = "skipped some" if "skipped" in summary else ""
             self.say(f"   ok ({seconds:.0f} s){note}")
-            self._show_skips(lines)
+            if summary:  # a pytest run
+                self._show_skips(lines)
         return code == 0
 
     def _show_skips(self, lines: list[str]) -> None:

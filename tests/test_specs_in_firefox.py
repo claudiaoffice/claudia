@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -31,3 +32,14 @@ def test_every_core_scenario_runs_in_firefox_and_firefox_adds_extended_ones():
     assert "test_the_server_says_the_setup_code_where_only_its_operator_looks" in collected  # @core
     assert "test_a_font_that_came_with_the_file_is_moved_to_the_server_from_its_line" in collected  # @extended @firefox
     assert "test_the_code_may_be_typed_in_lower_case_with_spaces_and_with_o_for_zero" not in collected  # @extended
+
+
+def test_no_step_file_skips_a_scenario_because_of_the_browser():
+    """D2020: which scenarios run in Firefox is decided in one place, ``conftest.py``. Two fixtures skipped every
+    scenario of their file in Firefox ("these scenarios are not tagged @firefox"), which hid @core ones."""
+    asking = [
+        path.name
+        for path in (ROOT / "tests" / "e2e" / "specs").glob("*.py")
+        if path.name != "conftest.py" and re.search(r"\bBROWSER\b", path.read_text(encoding="utf-8"))
+    ]
+    assert not asking, f"step files that look at the browser: {asking}"

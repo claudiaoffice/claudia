@@ -15,6 +15,16 @@ def _runner(run_e2e):
     return run_e2e.Runner(argparse.Namespace(shots=None, dry_run=True))
 
 
+def _record(run_e2e, name: str, tests: str) -> bool:
+    """Run pytest on ``tests`` as one result of a real runner; whether it passed. The runner keeps its logs in the
+    repo's state, so the log goes when the run is done."""
+    runner = run_e2e.Runner(argparse.Namespace(shots=None, dry_run=False))
+    try:
+        return runner._record(name, run_e2e.pytest_command(tests))
+    finally:
+        (runner.logs / f"{name}.log").unlink(missing_ok=True)
+
+
 def test_a_port_a_stopped_server_has_just_closed_is_free(run_e2e):
     """A server that closed its connections first leaves them in TIME_WAIT; the next server binds its port anyway
     (SO_REUSEADDR), so the runner must not call the port busy. It did, and every run stopped after the shared servers
@@ -62,11 +72,7 @@ def test_a_failed_pytest_run_names_the_tests_that_failed(run_e2e, tmp_path, caps
         "def test_this_one_fails():\n    assert False\n\n"
         + "".join(f"@pytest.mark.skip(reason='not yet {i}')\ndef test_skipped_{i}():\n    pass\n\n" for i in range(30))
     )
-    runner = run_e2e.Runner(argparse.Namespace(shots=None, dry_run=False))
-    try:
-        assert not runner._record("proc-52-check", run_e2e.pytest_command(str(specs)))
-    finally:
-        (runner.logs / "proc-52-check.log").unlink(missing_ok=True)  # the runner keeps its logs in the repo's state
+    assert not _record(run_e2e, "proc-52-check", str(specs))
     assert "test_some_specs.py::test_this_one_fails" in capsys.readouterr().out
 
 
@@ -96,11 +102,7 @@ def test_on_ci_a_pytest_run_in_which_nothing_passed_fails(run_e2e, tmp_path, cap
 def test_on_a_computer_a_run_that_only_skipped_is_not_a_failure(run_e2e, tmp_path, monkeypatch):
     """PROC-48: a computer without the browser is not a broken app; the run says what it skipped."""
     monkeypatch.delenv("CI", raising=False)
-    runner = run_e2e.Runner(argparse.Namespace(shots=None, dry_run=False))
-    try:
-        assert runner._record("proc-59-check", run_e2e.pytest_command(_only_skips(tmp_path)))
-    finally:
-        (runner.logs / "proc-59-check.log").unlink(missing_ok=True)
+    assert _record(run_e2e, "proc-59-check", _only_skips(tmp_path))
 
 
 def test_a_green_run_shows_what_it_skipped_and_why(run_e2e, tmp_path, capsys, monkeypatch):
@@ -114,10 +116,12 @@ def test_a_green_run_shows_what_it_skipped_and_why(run_e2e, tmp_path, capsys, mo
         "import pytest\n\ndef test_this_one_runs():\n    pass\n\n"
         + "".join(f"def test_skipped_{i}():\n    pytest.skip({reason!r})\n\n" for i, reason in enumerate(reasons))
     )
-    runner = run_e2e.Runner(argparse.Namespace(shots=None, dry_run=False))
-    try:
-        assert runner._record("proc-79-check", run_e2e.pytest_command(str(specs)))
-    finally:
-        (runner.logs / "proc-79-check.log").unlink(missing_ok=True)
+    assert _record(run_e2e, "proc-79-check", str(specs))
     shown = [line.split("|", 1)[1].strip() for line in capsys.readouterr().out.splitlines() if "|" in line]
     assert shown == ["2  not automated yet: Given a table", "1  no TeX"]
+
+
+def test_a_skip_raised_where_pytest_knows_no_line_is_counted_too(run_e2e):
+    """pytest's summary names a skip's place without a line number when it has none (a module skipped at import)."""
+    lines = ["SKIPPED [2] tests/e2e/specs/conftest.py:123: no TeX", "SKIPPED [1] tests/e2e/test_greeting.py: no TeX"]
+    assert run_e2e.skip_reasons(lines) == [(3, "no TeX")]

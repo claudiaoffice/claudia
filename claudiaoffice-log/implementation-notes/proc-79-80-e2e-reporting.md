@@ -13,15 +13,25 @@ Firefox ran 233).
 - `test_administrators.py`, `test_claude_provider.py`: their fixtures no longer skip in Firefox ("these scenarios are not
   tagged @firefox"); the selection is the conftest's alone.
 - `.github/workflows/ci.yml`, job `e2e-firefox`: poppler-utils, and 60 minutes.
-- Docs: `specs/README.md` (tags; the list of skips), `specs/running.md`, `notes/spec-first-e2e.md`.
+- Docs: `specs/README.md` (tags; the list of skips), `specs/running.md`, `notes/spec-first-e2e.md`, and
+  `notes/e2e-rework-plan.md` (O6 and WP3 point to D2020).
 
 ## Tests
 
 - `tests/test_run_e2e.py::test_a_green_run_shows_what_it_skipped_and_why` (red first: nothing shown).
 - `tests/test_specs_in_firefox.py::test_every_core_scenario_runs_in_firefox_and_firefox_adds_extended_ones` (red
-  first: the `@core` example was not collected). It collects the real suite in a subprocess, about 10 s.
+  first: the `@core` example was not collected). It collects the real suite in a subprocess, about 10 s; its three
+  examples are named scenarios, so renaming one of them means changing the test.
+- `tests/test_specs_in_firefox.py::test_no_step_file_skips_a_scenario_because_of_the_browser`: the rule of D2020 that
+  only `conftest.py` decides the browser's scenarios.
+- `tests/test_run_e2e.py::test_a_skip_raised_where_pytest_knows_no_line_is_counted_too`.
 
 Seams: the runner's screen output (as the existing `test_run_e2e.py` tests), and what pytest collects in Firefox.
+
+## Bugs found
+
+None while fixing. PROC-79 (size 3) and PROC-80 (size 2) are the two this branch fixes; the branch's CI may find
+`@core` scenarios that fail in Firefox, which are logged then.
 
 ## Assumptions
 
