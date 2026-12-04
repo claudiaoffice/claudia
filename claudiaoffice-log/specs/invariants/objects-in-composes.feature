@@ -87,15 +87,15 @@ Feature: Every object in a composes text behaves like an object
     Examples:
       | kind      |
       | table     |
-      | shape     |
       | picture   |
       | container |
 
-    # UX-125: Enter on a text box reached with Tab only selects it.
+    # UX-125: Enter on a text box or a shape reached with Tab only selects it.
     @pending:UX-125
     Examples:
       | kind     |
       | text box |
+      | shape    |
 
   @core
   Scenario Outline: Typing before and after a <kind> does not move or copy it

@@ -146,7 +146,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
 | UX-124 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-04 |  |
-| UX-125 | P3 | UX / keyboard | A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
+| UX-125 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
 
 ## Security
 
@@ -1101,10 +1101,11 @@ objects (`SheetGrid.vue`) name them their own way. A table was fixed the same wa
 name, and its description as its description (the kind and the wrap may follow the name, as the table does). The rows
 are `@pending:UX-124` until then.
 
-### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
+### UX-125 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · open
 **Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
 the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
 `TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
 types writes nowhere.
-**Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the invariant's text box row of
-that scenario is `@pending:UX-125` until then.
+A shape does the same (seen in the shape row).
+**Acceptance:** Tab to the text box or the shape, one Enter, and what is typed goes into its words; the invariant's
+text box and shape rows of that scenario are `@pending:UX-125` until then.
