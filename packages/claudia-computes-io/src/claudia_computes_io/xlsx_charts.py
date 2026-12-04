@@ -295,7 +295,7 @@ def _plot(chart: DrawnChart, sheet: str) -> str:
         grouping = "stacked" if options["stacked"] else "standard"
         drawn = f'<c:areaChart><c:grouping val="{grouping}"/><c:varyColors val="0"/>{series}{_AXES}</c:areaChart>'
     by_time = kind != "bar" and chart.bound.places is not None
-    x_axis = _category_axis(x_title, None if kind == "bar" else chart.date_code, by_time=by_time)
+    x_axis = _category_axis(x_title, chart.date_code, by_time=by_time)
     return drawn + x_axis + y_axis
 
 

@@ -50,3 +50,17 @@ def test_a_bar_chart_draws_and_exports_exactly_as_recorded(case):
 
 def test_every_recording_has_its_case():
     assert {path.stem for path in RECORDINGS.glob("*.json")} == set(CASES)
+
+
+def test_a_bar_chart_along_dates_says_a_bar_of_each_day_under_the_day_as_the_cells_show_it():
+    """Q25 (D1881): dates do not space bars by time in a file either, and are written as the sheet shows them. Without
+    ``c:auto val="0"`` LibreOffice makes a time axis of the dates and writes their numbers under it; that it does not
+    any more was seen in its pictures (an ods it always drew so). Its xlsx written again says neither, so it is no
+    test of this."""
+    from lxml import etree
+
+    model = a_workbook("dates_as_categories")
+    chart = etree.fromstring(read_parts(workbook_to_xlsx(model))["xl/charts/chart1.xml"])
+    axis = chart.find(".//{*}catAx")
+    assert chart.find(".//{*}dateAx") is None and axis.find("{*}auto").get("val") == "0"
+    assert axis.find("{*}numFmt").get("formatCode") == "dd.mm.yyyy"
