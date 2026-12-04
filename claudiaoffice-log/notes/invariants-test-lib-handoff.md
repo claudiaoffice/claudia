@@ -46,10 +46,12 @@ name and description, export round trip, kept file, copy and paste.
    owner). **Agreed** by the owner, L1 to L4 as proposed.
 2. **The Gherkin** (step 5): edit the three feature files to match the review note and send them for review; they
    stay `@draft` until approved.
-   **Written** (2026-12-04); what changed and the defaults H1 to H5 are at the end of the review note. Waiting for the
-   owner's review.
+   **Written** (2026-12-04); what changed and the defaults H1 to H5 are at the end of the review note. **Approved** by the
+   owner, H1 to H5 as proposed; `@draft` comes off when each file is bound.
 3. **Decision ids** (step 6): next free per `decision-log/ranges.md` is D1880–D1899; check every branch, then
    reserve it with a commit to `main` and this branch (`ranges.md` only).
+   **Done**, but with **D1900–D1919**: D1880–D1899 is `e3-15-crash-isolation`'s (D1880–D1890 used there, not yet on
+   `main`). Reserved on `main` (`3bc46736`, local) and here (`fc87a106`).
 4. **CODE-161 in Taiga** as an Issue (the session that logged it had no `taiga` server).
 5. **`backlog` into `main`**: this branch has `origin/backlog` merged (8 commits `main` lacked, up to PROC-83);
    `main` itself does not yet. Ask the owner whether to merge it, since Taiga is now the master.

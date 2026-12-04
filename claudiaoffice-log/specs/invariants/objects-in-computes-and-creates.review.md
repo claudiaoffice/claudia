@@ -147,6 +147,9 @@ without code does; its 13 table runs are unchanged.
 - **creates:** another slide and back with a text box laid over it (C, C1).
 - Runs, counted from the `Examples`: composes 80 (13 run today), computes 66, creates 64.
 
+**Owner (2026-12-04):** approved, H1 to H5 as proposed. The two drafts keep `@draft` until the commit that binds
+them to step code takes it off (`specs/README.md`).
+
 Proposed defaults (cross out or change):
 
 - **H1. One set of words for working in an object.** The drafts' "select, move, resize and turn … with the mouse",
