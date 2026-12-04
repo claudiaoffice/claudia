@@ -101,3 +101,23 @@ def test_on_a_computer_a_run_that_only_skipped_is_not_a_failure(run_e2e, tmp_pat
         assert runner._record("proc-59-check", run_e2e.pytest_command(_only_skips(tmp_path)))
     finally:
         (runner.logs / "proc-59-check.log").unlink(missing_ok=True)
+
+
+def test_a_green_run_shows_what_it_skipped_and_why(run_e2e, tmp_path, capsys, monkeypatch):
+    """PROC-79: CI's log of a green run said only "some tests were skipped: see its log", and that log is kept only
+    when a job fails, so the list of what the specs promise and the tests do not yet check was never seen. A run shows
+    every reason it skipped for, with how many tests it skipped for it, most first."""
+    monkeypatch.setenv("CI", "true")
+    specs = tmp_path / "test_some_skipped.py"
+    reasons = ["not automated yet: Given a table", "not automated yet: Given a table", "no TeX"]
+    specs.write_text(
+        "import pytest\n\ndef test_this_one_runs():\n    pass\n\n"
+        + "".join(f"def test_skipped_{i}():\n    pytest.skip({reason!r})\n\n" for i, reason in enumerate(reasons))
+    )
+    runner = run_e2e.Runner(argparse.Namespace(shots=None, dry_run=False))
+    try:
+        assert runner._record("proc-79-check", run_e2e.pytest_command(str(specs)))
+    finally:
+        (runner.logs / "proc-79-check.log").unlink(missing_ok=True)
+    shown = [line.split("|", 1)[1].strip() for line in capsys.readouterr().out.splitlines() if "|" in line]
+    assert shown == ["2  not automated yet: Given a table", "1  no TeX"]

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (133)
+### Open (135)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -140,6 +140,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
+| PROC-79 | P3 | Process / CI | A green CI run does not show what its end-to-end tests skipped and why: the log says "see its log", and that log is uploaded only when a job fails | **in progress** (measured; size 3; fixed on `proc-79-80-e2e-reporting`, D2019) | 2026-12-04 |  |
+| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
@@ -1297,3 +1299,27 @@ before and after the export (`date.today()`), so between local midnight and midn
 after 01:00. **Decision:** is a comment dated by the server's UTC day (then the test takes the UTC day), or by the
 person's day (then the export is wrong for a person east of UTC)? **Acceptance:** the test passes at any hour, with the
 clock set to just after local midnight.
+
+## Found in the report on which spec scenarios run in CI (2026-12-04, `main` at `f4b7162`)
+
+Measured: the spec suite run without a browser, through its own hooks, against the totals of CI run 47226117898 (they
+match). The report is the owner's doc "E2E spec scenarios: what runs in CI and what does not".
+
+### PROC-79 · A green CI run does not show what it skipped · P3 · size 3 · in progress
+**Measured:** CI's log of a green end-to-end job ends in "ok … 471 passed, 359 skipped" and "(some tests were skipped:
+see its log)"; the log is uploaded only when the job fails. The specs README says the list of skips "is shown in every
+run". The specs run (`./run-e2e.sh specs`) did not even ask pytest for the skips (`-rs`). **Escaped:** test passed but
+wrong: `test_on_a_computer_a_run_that_only_skipped_is_not_a_failure` checked the outcome, not what the person sees.
+**Fix** on `proc-79-80-e2e-reporting` (D2019): after a pytest run that passed, the runner shows every reason it skipped
+for, with how many, most first; the specs run uses the same pytest options as the regression run.
+**Test:** `tests/test_run_e2e.py::test_a_green_run_shows_what_it_skipped_and_why`.
+
+### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
+**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
+Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
+desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
+put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
+**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
+and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
+`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
+downloaded in this workspace).

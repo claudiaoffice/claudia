@@ -33,7 +33,8 @@ A feature file starts with a `# title` comment line, then `Feature:`. Which test
 - **Tags**, one vocabulary for all files:
   - `@core`: the journeys that must always work; run on every delivery.
   - `@extended`: edge cases and rarer paths; run before delivery and nightly.
-  - `@firefox`: also run in Firefox (all `@core` should be). Chromium is the default.
+  - `@firefox`: also run an `@extended` scenario in Firefox. Every `@core` scenario runs in Firefox anyway (D2020), so
+    `@firefox` on a `@core` scenario changes nothing. Chromium is the default.
   - `@two-users`: needs two browser windows.
   - `@desktop`: also to be driven through the GTK client (AT-SPI), later.
   - `@needs-decision`: the expected behaviour is a proposal; the scenario is skipped until the question in the review
@@ -56,7 +57,8 @@ A feature file starts with a `# title` comment line, then `Feature:`. Which test
   only shrinks, and adding to it is the owner's call. In a file that runs, a test tag must name a test that exists and runs, and
   `@pending:<story>` a story that is not done.
 - **A step that has no code skips its scenario**, with its words. The list of skips is the list of what the specs
-  promise and the tests do not yet check; it is shown in every run.
+  promise and the tests do not yet check; every run shows it, one line for each reason with how many it skipped
+  (PROC-79), on CI too.
 
 ## What every scenario run checks without being asked (the "always" steps)
 

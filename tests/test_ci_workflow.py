@@ -157,8 +157,9 @@ def test_the_libreoffice_job_fails_ci_when_libreoffice_cannot_read_a_file():
 
 
 def test_ci_runs_the_firefox_specs_in_firefox():
-    """PROC-59: Firefox is the owner's main test browser, but CI ran the specs in Chromium only. The scenarios tagged
-    ``@firefox`` (``tests/e2e/specs/conftest.py`` keeps only those in Firefox) run there on every push."""
+    """PROC-59: Firefox is the owner's main test browser, but CI ran the specs in Chromium only. Every ``@core``
+    scenario and the ``@extended`` ones tagged ``@firefox`` (``tests/e2e/specs/conftest.py``, D2020) run there on every
+    push."""
     jobs = [name for name in re.findall(r"\n  ([a-z0-9-]+):\n", CI) if "--browser firefox" in _job(name)]
     assert jobs, "no job of ci.yml runs ./run-e2e.sh with --browser firefox"
     job = _job(jobs[0])

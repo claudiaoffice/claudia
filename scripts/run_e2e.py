@@ -58,6 +58,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
@@ -163,6 +164,20 @@ class Result:
     ok: bool
     seconds: float
     note: str = ""
+
+
+_SKIPPED = re.compile(r"^SKIPPED \[(\d+)\] [^:]+:\d+: (.*)$")  # a line of pytest's -rs summary
+
+
+def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
+    """How many tests a pytest log skipped for each reason, most first (PROC-79). pytest's summary lists a reason once
+    per place it was raised, so one reason can come from several lines."""
+    counts: Counter[str] = Counter()
+    for line in lines:
+        found = _SKIPPED.match(line)
+        if found:
+            counts[found.group(2)] += int(found.group(1))
+    return [(count, reason) for reason, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))]
 
 
 def pytest_command(path: str) -> list[str]:
@@ -422,7 +437,17 @@ class Runner:
                 return False
             self.results[-1].note = "skipped some" if "skipped" in summary else ""
             self.say(f"   ok ({seconds:.0f} s){note}")
+            self._show_skips(lines)
         return code == 0
+
+    def _show_skips(self, lines: list[str]) -> None:
+        """What a run skipped and why, on screen: the list of what the specs promise and the tests do not yet check
+        (PROC-79; CI keeps a green job's logs nowhere else)."""
+        reasons = skip_reasons(lines)
+        if reasons:
+            self.say(f"   skipped, by reason ({sum(count for count, _ in reasons)} tests):")
+        for count, reason in reasons:
+            self.say(f"   | {count:3}  {reason}")
 
     def regression(self) -> None:
         only = set(self.args.only or [])
@@ -517,7 +542,7 @@ class Runner:
     def specs(self, level: str) -> None:
         self.head(f"specs ({level})")
         marker = "core" if level == "core" else "core or extended"
-        command = [sys.executable, "-m", "pytest", "tests/e2e/specs", "-m", marker]
+        command = [*pytest_command("tests/e2e/specs"), "-m", marker]
         if self.args.feature:
             command += ["-k", self.args.feature]
         env = {
@@ -537,7 +562,7 @@ class Runner:
             flag = "ok    " if result.ok else "FAILED"
             self.say(
                 f"  {flag}  {result.name:<28} {result.seconds:5.0f} s"
-                f"  {'(some tests were skipped: see its log)' if result.note else ''}"
+                f"  {'(some tests were skipped: see the reasons above)' if result.note else ''}"
             )
         failed = [r for r in self.results if not r.ok]
         self.say(
