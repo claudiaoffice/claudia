@@ -8162,12 +8162,12 @@ msgid "These {count} cells only"
 msgstr "[Thésé {count} célls ônly~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
-msgid "They are empty in the file. Export again once they are drawn."
-msgstr "[Théy àré émpty în thé fîlé. Éxpôrt àgàîn ôncé théy àré dràwn.~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/export-losses.ts
 msgid "They are left out of the file."
 msgstr "[Théy àré léft ôût ôf thé fîlé.~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "They are left out of the file. Export again once they are drawn."
+msgstr "[Théy àré léft ôût ôf thé fîlé. Éxpôrt àgàîn ôncé théy àré dràwn.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "They are written as plain words."
