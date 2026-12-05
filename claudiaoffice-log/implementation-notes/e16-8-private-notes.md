@@ -33,7 +33,7 @@ field, images are matched against their sha256, and the limits of D1920 hold on 
 
 ## Assumptions
 
-- The words "note" and "pin" (glossary, D1920) wait for the owner's confirmation; they replace "item" and "place",
+- The words "note" and "pin" (glossary, D1920) were confirmed by the owner; they replace "item" and "place",
   which the glossary already uses for other things.
 - An image is kept as the bytes `decode_image` returns (an SVG sanitised), so a picture is checked once, when it comes in.
 

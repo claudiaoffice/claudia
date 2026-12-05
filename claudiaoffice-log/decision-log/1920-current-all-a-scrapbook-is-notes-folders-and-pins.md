@@ -1,7 +1,7 @@
 ---
 id: D1920
 title: "A scrapbook is notes, folders and pins, kept in the private domain as one record and one block per image"
-status: undecided
+status: current
 applies-to: all
 date: 2026-12-05
 round: "E16.8 Private notes (branch e16-8-private-notes)"
@@ -11,7 +11,7 @@ superseded-by: []
 
 # D1920 · A scrapbook is notes, folders and pins, kept in the private domain as one record and one block per image
 
-**Proposal, built in the kernel (`claudia_core.scrapbook`); the owner has not confirmed the words "note" and "pin".**
+**Built in the kernel (`claudia_core.scrapbook`). The owner confirmed the words "note" and "pin" on 2026-12-05.**
 
 - **A note** is one thing in a person's scrapbook: a text, or an image with an optional text. It has an id, the time it
   was made, at most one folder of the person's own (none: it is in the Inbox), and any number of **pins**.
