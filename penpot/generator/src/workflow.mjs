@@ -1,5 +1,5 @@
 // The designs of E16 Workflow as Penpot components and screens: the corkboard (composes, computes, creates), quiet
-// mode (Focus mode) and the binder (Here, Everything by folder and by place, the docks open and hidden).
+// mode (Focus mode) and the scrapbook (Here, Everything by folder and by place, the docks open and hidden).
 // They are the mocks agreed with the owner (decisions D1101 to D1116 in claudiaoffice-log), drawn in the language of the
 // file: the workspace of the web app (top bar, menus, tab strip, the History & Chat panel) and its tokens.
 //
@@ -19,7 +19,7 @@ const MIST_SOFT = { raw: '#E7E1F4', opacity: 0.55 } // the wash behind a board o
 const BOARD = { raw: '#EFEBF7' }
 const DARK_EDGE = '#4A4566'
 const DOCK = 340
-const BINDER = 260
+const SCRAPBOOK = 260
 
 // --- the library -----------------------------------------------------------------------------------------------
 
@@ -73,14 +73,14 @@ export function buildWorkflowLibrary() {
     { w: 600 },
   )
 
-  // Workflow / Binder row: Kind × State (one line: icon, first words, a ring with the number of places, a flag)
+  // Workflow / Scrapbook row: Kind × State (one line: icon, first words, a ring with the number of places, a flag)
   f.row = variantSet(
-    'Binder row',
+    'Scrapbook row',
     'Workflow',
     { Kind: ['text', 'sketch', 'image', 'source'], State: ['default', 'selected'] },
     ({ Kind, State }) =>
       board(
-        'Binder row',
+        'Scrapbook row',
         { w: 236, h: 'auto', layout: 'row', align: 'center', gap: 'space.8', pad: ['space.3', 'space.4'], radius: 'radius.control', stroke: State === 'selected' ? { raw: IRIS_HEX, width: 'border.2' } : undefined, fill: State === 'selected' ? IRIS_WASH : undefined },
         kindIcon(Kind),
         text('title', 'First words of the item', { style: State === 'selected' ? 'control-strong' : 'control', color: 'color.ink', w: 'fill' }),
@@ -136,7 +136,7 @@ function dock(items) {
 const flag = (n, open = true) =>
   board('flag', { abs: true, x: 0, y: 0, layout: 'row', align: 'center', justify: 'center', w: 14, h: 14, radius: 'radius.mark', fill: open ? IRIS : 'color.surface', stroke: open ? undefined : { color: 'color.teal', width: 1.2 } }, text('n', n, { style: 'badge', color: open ? WHITE : 'color.teal' }))
 
-/** A screen of the workspace with the docks as the owner drew them: left binder (or its tab), content, right dock (or its tab). */
+/** A screen of the workspace with the docks as the owner drew them: left scrapbook (or its tab), content, right dock (or its tab). */
 function screen(name, { lib, f, app, doc, toolbar, left, tabLeft, content, dockItems, dockOpen = true, tabRight, over = [], footerKids }) {
   const hl = (x) => handle(f, 'left', x)
   return board(
@@ -148,10 +148,10 @@ function screen(name, { lib, f, app, doc, toolbar, left, tabLeft, content, dockI
     board(
       'body',
       { w: 'fill', h: 'fill', layout: 'row' },
-      left ? board('Binder', { w: BINDER, h: 'fill', layout: 'column', fill: 'color.page', gap: 'space.6', pad: ['space.10', 'space.12'] }, ...left, hline('edge', 0)) : null,
+      left ? board('Scrapbook', { w: SCRAPBOOK, h: 'fill', layout: 'column', fill: 'color.page', gap: 'space.6', pad: ['space.10', 'space.12'] }, ...left, hline('edge', 0)) : null,
       board('content', { w: 'fill', h: 'fill', clip: true }, ...content, tabLeft ? instance(pick(f.handle, { Points: 'right' }), { abs: true, x: 0, y: 190 }) : null, ...(tabRight ?? [])),
       dockOpen ? dock(dockItems) : null,
-      left ? instance(pick(f.handle, { Points: 'left' }), { abs: true, x: BINDER - 9, y: 190 }) : null,
+      left ? instance(pick(f.handle, { Points: 'left' }), { abs: true, x: SCRAPBOOK - 9, y: 190 }) : null,
       dockOpen ? instance(pick(f.handle, { Points: 'right' }), { abs: true, x: W - DOCK - 9, y: 190 }) : null,
       void hl,
     ),
@@ -199,7 +199,7 @@ export function corkboardComposes(lib, f, bar) {
     { n: 6, title: 'Appendix', st: ['none', 'No status'], note: '', words: '—' },
   ]
   const [a, b, c, d, e, g] = cards.map((x) => chapterCard(f, x))
-  const newCard = board('New chapter', { w: 208, h: 120, layout: 'column', align: 'center', justify: 'center', gap: 'space.4', radius: 'radius.row', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('label', '+ New chapter', { style: 'control-strong', color: 'color.muted' }), hint('or drop a binder item here'))
+  const newCard = board('New chapter', { w: 208, h: 120, layout: 'column', align: 'center', justify: 'center', gap: 'space.4', radius: 'radius.row', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('label', '+ New chapter', { style: 'control-strong', color: 'color.muted' }), hint('or drop a scrapbook item here'))
   const grid = board('Cards', { abs: true, x: 16, y: 80, layout: 'column', gap: 'space.16' }, board('row 1', { layout: 'row', gap: 'space.16' }, a, b, c), board('row 2', { layout: 'row', gap: 'space.16' }, d, e, g), newCard)
   const drop = [rect('insertion', { abs: true, x: 464, y: 92, w: 3, h: 144, radius: 2, fill: IRIS }), board('Becomes chapter 3', { abs: true, x: 486, y: 52, layout: 'row', pad: ['space.5', 'space.14'], radius: 'radius.control', fill: 'color.ink' }, text('label', 'Becomes chapter 3', { style: 'control-strong', color: WHITE }))]
   const area = [rect('board', { w: 'fill', h: 'fill', fill: BOARD }), board('Header', { abs: true, x: 0, y: 0, w: 'fill' }, corkHeader(f, 'Corkboard', '6 chapters · 1 polishing · 2 writing · 2 draft · 1 no status', ['Polishing', 'No status'], pill('Status filter', 'All statuses ▾'))), grid, ...drop]
@@ -273,7 +273,7 @@ export function corkboardCreates(lib, f, bar) {
     { n: 6, title: 'Next steps', mins: 2, st: ['draft', 'Draft'], note: 'Ask for funding for 20 more schools.' },
     { n: 7, title: 'Questions', mins: 2, st: ['none', 'No status'], note: '', lines: 0 },
   ].map((x) => slideCard(f, x))
-  const newSlide = board('New slide', { w: 214, h: 200, layout: 'column', align: 'center', justify: 'center', gap: 'space.4', radius: 'radius.row', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('label', '+ New slide', { style: 'control-strong', color: 'color.muted' }), hint('or drop a binder item here'))
+  const newSlide = board('New slide', { w: 214, h: 200, layout: 'column', align: 'center', justify: 'center', gap: 'space.4', radius: 'radius.row', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('label', '+ New slide', { style: 'control-strong', color: 'color.muted' }), hint('or drop a scrapbook item here'))
   const planned = board('Planned talk', { layout: 'row', align: 'center', gap: 'space.14', pad: ['space.6', 'space.14'], radius: 'radius.field', fill: 'color.surface', stroke: { color: 'color.line', width: 'border.1' } }, board('t', { layout: 'column' }, hint('Planned talk'), text('minutes', '14 min', { style: 'formula', color: 'color.ink' })), hint('of 15'))
   const area = [
     rect('board', { w: 'fill', h: 'fill', fill: BOARD }),
@@ -308,7 +308,7 @@ export function quietMode(f) {
   )
 }
 
-// --- the binder ------------------------------------------------------------------------------------------------
+// --- the scrapbook ------------------------------------------------------------------------------------------------
 
 const inboxRow = (n) => board('Inbox', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: 'space.8', pad: ['space.5', 'space.8'], radius: 'radius.control', fill: { raw: '#E7E1F4', opacity: 0.7 } }, kindIcon('text'), text('label', `Inbox · ${n} not placed yet`, { style: 'control', color: 'color.ink', w: 'fill' }), text('chevron', '›', { style: 'sign', color: 'color.muted' }))
 
@@ -320,7 +320,7 @@ const place = (label, here) => board('place', { w: 'fill', layout: 'row', align:
 
 function detail(f, { title, kind = 'text', body, meta, places }) {
   return board(
-    'Binder item',
+    'Scrapbook item',
     { w: 'fill', h: 'auto', layout: 'column', gap: 'space.8', pad: ['space.10', 'space.12'], radius: 'radius.row', fill: 'color.surface', stroke: { raw: IRIS_HEX, width: 'border.2' } },
     board('title', { w: 'fill', layout: 'row', align: 'center', gap: 'space.8' }, kindIcon(kind), text('title', title, { style: 'control-strong', color: 'color.ink', w: 'fill' }), glyphSpeech(IRIS)),
     text('body', body, { style: 'hint', color: 'color.text', w: 'fill' }),
@@ -339,24 +339,24 @@ const byKind = ['Folders', 'By place']
 const more = (t) => board('more', { w: 'fill', layout: 'row', justify: 'space-between' }, hint(t.split('|')[0]), text('link', 'Everything ›', { style: 'link-strong', color: IRIS }))
 
 /** Here, in composes. */
-export const binderHereComposes = (f) => [head('Binder'), seg(f, 'first'), inboxRow(3), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', '4 Findings', { style: 'control-strong', color: 'color.ink' }), hint('5 items')), detail(f, { title: 'Is 11 % weather-corrected?', body: 'Need degree-day data for the pilot winter. @ai can you find a source?', meta: 'Today 09:12 · You', places: [['4 Findings, ¶1', true], ['2 Background, ¶3'], ['5 Recommendations, ¶2']] }), brow(f, 'text', 'Confirm: 14 schools, not 15', { flag: 'none' }), brow(f, 'sketch', 'Savings logic (scribble)', { flag: 'none' }), brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }), brow(f, 'source', 'Stadtwerke tariff sheet 2025', { flag: 'none' }), more('4 more elsewhere|'), spacer(), jot()]
+export const scrapbookHereComposes = (f) => [head('Scrapbook'), seg(f, 'first'), inboxRow(3), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', '4 Findings', { style: 'control-strong', color: 'color.ink' }), hint('5 items')), detail(f, { title: 'Is 11 % weather-corrected?', body: 'Need degree-day data for the pilot winter. @ai can you find a source?', meta: 'Today 09:12 · You', places: [['4 Findings, ¶1', true], ['2 Background, ¶3'], ['5 Recommendations, ¶2']] }), brow(f, 'text', 'Confirm: 14 schools, not 15', { flag: 'none' }), brow(f, 'sketch', 'Savings logic (scribble)', { flag: 'none' }), brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }), brow(f, 'source', 'Stadtwerke tariff sheet 2025', { flag: 'none' }), more('4 more elsewhere|'), spacer(), jot()]
 
-const search = () => board('Search', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: 'space.6', pad: ['space.6', 'space.10'], radius: 'radius.control', fill: 'color.surface', stroke: { color: 'color.line-field', width: 'border.1' } }, circle('lens', { w: 11, h: 11, stroke: { color: 'color.muted', width: 1.4 } }), text('label', 'Search the binder …', { style: 'search', color: 'color.faint' }))
+const search = () => board('Search', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: 'space.6', pad: ['space.6', 'space.10'], radius: 'radius.control', fill: 'color.surface', stroke: { color: 'color.line-field', width: 'border.1' } }, circle('lens', { w: 11, h: 11, stroke: { color: 'color.muted', width: 1.4 } }), text('label', 'Search the scrapbook …', { style: 'search', color: 'color.faint' }))
 
 const folder = (name, n, auto, open) => board('folder', { w: 'fill', layout: 'row', align: 'center', gap: 'space.6' }, text('chevron', open ? '▾' : '▸', { style: 'glyph-small', color: 'color.muted' }), rect('icon', { w: 16, h: 12, radius: 3, stroke: { color: 'color.ink', width: 1.2, ...(auto ? { style: 'dashed', dash: 2, dashGap: 2 } : {}) } }), text('name', name, { style: 'control-strong', color: 'color.ink' }), auto ? text('auto', 'auto', { style: 'hint', color: 'color.muted', italic: true }) : null, board('fill', { w: 'fill', h: 1 }), text('count', String(n), { style: 'count', color: 'color.muted' }))
 const indent = (n) => board('indent', { w: 'fill', layout: 'row', pad: [0, 0, 0, 'space.14'] }, n)
 
 /** Everything ▸ Folders, in composes. */
-export const binderFolders = (f) => [head('Binder'), seg(f, 'second'), search(), seg(f, 'first', 170, byKind), folder('Inbox', 3, true, true), indent(brow(f, 'text', 'Ask Mara: figures?', { flag: 'none' })), indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })), indent(brow(f, 'source', 'Tariff sheet 2025', { flag: 'none' })), folder('Open points', 2, true, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3 })), indent(brow(f, 'text', 'Add sample caveat')), folder('Sources', 2, true, false), folder('Media', 1, true, false), folder('Interviews', 2, false, true), indent(brow(f, 'text', 'Janitor, school 7', { flag: 'none' })), indent(brow(f, 'text', 'Head teacher', { places: 2, flag: 'none' })), text('new', '+ New folder', { style: 'link', color: 'color.muted' }), spacer(), jot()]
+export const scrapbookFolders = (f) => [head('Scrapbook'), seg(f, 'second'), search(), seg(f, 'first', 170, byKind), folder('Inbox', 3, true, true), indent(brow(f, 'text', 'Ask Mara: figures?', { flag: 'none' })), indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })), indent(brow(f, 'source', 'Tariff sheet 2025', { flag: 'none' })), folder('Open points', 2, true, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3 })), indent(brow(f, 'text', 'Add sample caveat')), folder('Sources', 2, true, false), folder('Media', 1, true, false), folder('Interviews', 2, false, true), indent(brow(f, 'text', 'Janitor, school 7', { flag: 'none' })), indent(brow(f, 'text', 'Head teacher', { places: 2, flag: 'none' })), text('new', '+ New folder', { style: 'link', color: 'color.muted' }), spacer(), jot()]
 
 const chapter = (n, name, count, open) => board('chapter', { w: 'fill', layout: 'row', align: 'center', gap: 'space.6' }, text('chevron', open ? '▾' : '▸', { style: 'glyph-small', color: 'color.muted' }), text('number', String(n), { style: 'pick-display', color: 'color.muted' }), text('name', name, { style: 'control-strong', color: 'color.ink' }), board('fill', { w: 'fill', h: 1 }), text('count', String(count), { style: 'count', color: 'color.muted' }))
 
 /** Everything ▸ By place, in composes. */
-export const binderByPlace = (f) => [head('Binder'), seg(f, 'second'), search(), seg(f, 'second', 170, byKind), inboxRow(3), chapter(2, 'Background', 1, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3 })), chapter(3, 'Method', 2, true), indent(brow(f, 'text', 'Add sample caveat')), chapter(4, 'Findings', 5, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3, selected: true })), indent(brow(f, 'text', 'Confirm: 14 schools, not 15', { flag: 'none' })), indent(brow(f, 'sketch', 'Savings logic (scribble)', { flag: 'none' })), indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })), chapter(5, 'Recommendations', 1, false), spacer(), jot()]
+export const scrapbookByPlace = (f) => [head('Scrapbook'), seg(f, 'second'), search(), seg(f, 'second', 170, byKind), inboxRow(3), chapter(2, 'Background', 1, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3 })), chapter(3, 'Method', 2, true), indent(brow(f, 'text', 'Add sample caveat')), chapter(4, 'Findings', 5, true), indent(brow(f, 'text', 'Weather-corrected?', { places: 3, selected: true })), indent(brow(f, 'text', 'Confirm: 14 schools, not 15', { flag: 'none' })), indent(brow(f, 'sketch', 'Savings logic (scribble)', { flag: 'none' })), indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })), chapter(5, 'Recommendations', 1, false), spacer(), jot()]
 
-export const binderHereComputes = (f) => [head('Binder'), seg(f, 'first'), inboxRow(2), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', 'Tariffs · Inputs!B3:D11', { style: 'control-strong', color: 'color.ink' }), hint('3 items')), detail(f, { title: 'Tariff rises 3 %/yr: source?', body: 'The 2025 tariff sheet shows 2.8 %. @ai please check and tell me which to use.', meta: 'Today 09:12 · You', places: [['Inputs!D2:D9', true], ['Costs!E3']] }), brow(f, 'source', 'Stadtwerke tariff sheet 2025', { flag: 'none' }), brow(f, 'text', 'Rounding: 2 decimals', { flag: 'none' }), more('3 more elsewhere|'), spacer(), jot()]
+export const scrapbookHereComputes = (f) => [head('Scrapbook'), seg(f, 'first'), inboxRow(2), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', 'Tariffs · Inputs!B3:D11', { style: 'control-strong', color: 'color.ink' }), hint('3 items')), detail(f, { title: 'Tariff rises 3 %/yr: source?', body: 'The 2025 tariff sheet shows 2.8 %. @ai please check and tell me which to use.', meta: 'Today 09:12 · You', places: [['Inputs!D2:D9', true], ['Costs!E3']] }), brow(f, 'source', 'Stadtwerke tariff sheet 2025', { flag: 'none' }), brow(f, 'text', 'Rounding: 2 decimals', { flag: 'none' }), more('3 more elsewhere|'), spacer(), jot()]
 
-export const binderHereCreates = (f) => [board('tabs', { w: 'fill', layout: 'row', gap: 'space.14' }, text('slides', 'Slides', { style: 'body', color: 'color.muted' }), board('on', { layout: 'row', pad: [0, 0, 'space.4', 0], stroke: undefined }, text('binder', 'Binder', { style: 'tab-on', color: 'color.ink' }), rect('underline', { abs: true, x: 0, y: 22, w: 'fill', h: 'border.2', fill: 'color.app' }))), seg(f, 'first'), inboxRow(2), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', 'Slide 4 · 11 % less heating', { style: 'control-strong', color: 'color.ink' }), hint('3 items')), detail(f, { title: 'Caveat: not weather-corre…', body: 'Say it out loud before the chart, not after. Repeat on the recommendation slide.', meta: 'Today 09:12 · You', places: [['Slide 4, chart', true], ['Slide 5, text']] }), brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }), brow(f, 'sketch', 'Story arc (scribble)', { flag: 'none' }), more('5 more elsewhere|'), spacer(), jot()]
+export const scrapbookHereCreates = (f) => [board('tabs', { w: 'fill', layout: 'row', gap: 'space.14' }, text('slides', 'Slides', { style: 'body', color: 'color.muted' }), board('on', { layout: 'row', pad: [0, 0, 'space.4', 0], stroke: undefined }, text('scrapbook', 'Scrapbook', { style: 'tab-on', color: 'color.ink' }), rect('underline', { abs: true, x: 0, y: 22, w: 'fill', h: 'border.2', fill: 'color.app' }))), seg(f, 'first'), inboxRow(2), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', 'Slide 4 · 11 % less heating', { style: 'control-strong', color: 'color.ink' }), hint('3 items')), detail(f, { title: 'Caveat: not weather-corre…', body: 'Say it out loud before the chart, not after. Repeat on the recommendation slide.', meta: 'Today 09:12 · You', places: [['Slide 4, chart', true], ['Slide 5, text']] }), brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }), brow(f, 'sketch', 'Story arc (scribble)', { flag: 'none' }), more('5 more elsewhere|'), spacer(), jot()]
 
 // the page of composes, with the flags in the margin
 function pageOfComposes(contentW, { selection = false } = {}) {
@@ -370,7 +370,7 @@ function pageOfComposes(contentW, { selection = false } = {}) {
       para('Across the 14 pilot schools, heating demand fell by 11 % in the first winter. The effect was largest in buildings with older boilers, where the new controls replaced manual scheduling.', 84),
       para('The comparison is not yet weather-corrected. Degree days in the pilot winter were below the long-term average, so part of the saving may come from a mild season.', 196),
       text('sub number', '4.1', { style: 'pick-display', color: 'color.muted', x: 44, y: 300 }), text('sub heading', 'Heating', { style: 'pick-display', color: 'color.ink', x: 76, y: 300 }),
-      para('Heating demand dropped most in the three schools with the oldest boilers (7, 9 and 12), as the sketch in the binder shows.', 332),
+      para('Heating demand dropped most in the three schools with the oldest boilers (7, 9 and 12), as the sketch in the scrapbook shows.', 332),
       board('Chart', { abs: true, x: 44, y: 414, w: pw - 88, h: 110, radius: 'radius.field', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('title', 'Chart · Savings by school', { style: 'control-strong', color: 'color.ink', x: 160, y: 20 }), text('source', 'from computes ▸ Summary, rev 12', { style: 'hint', color: 'color.muted', x: 160, y: 42 }), text('changed', 'Source changed — ask before updating', { style: 'hint', color: IRIS, x: 160, y: 62 }), ...[0, 1, 2, 3, 4, 5].map((i) => rect('bar', { x: 18 + i * 20, y: 80 - [50, 34, 60, 24, 42, 18][i], w: 14, h: [50, 34, 60, 24, 42, 18][i], fill: { raw: '#BBB1EA' } }))),
       ...(selection ? [rect('selected text', { x: 270, y: 84, w: 74, h: 20, fill: { raw: '#5B4BC4', opacity: 0.22 } })] : []),
     ),
@@ -382,17 +382,17 @@ function pageOfComposes(contentW, { selection = false } = {}) {
 
 const dockComposes = { history: [['session', 'SESSION · since 09:12', 'Finish the findings chapter'], ['change', 'pin item#4 → ¶1'], ['change', 'open item#4'], ['change', 'status 4 → writing']], chat: [['ai', 'Mara', '@ai can you draft a short note for the Findings card?'], ['ai', 'ai', 'Proposal ready: note for card 4. Review it on the corkboard.']] }
 
-export function binderScreens(lib, f, bar) {
+export function scrapbookScreens(lib, f, bar) {
   const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report' }
   const footer1 = () => status(['4 Findings', '2 304 words', '4 open points'])
-  const one = screen('1 · Binder: Here (composes)', { ...base, left: binderHereComposes(f), content: pageOfComposes(1360 - BINDER - DOCK, { selection: true }), footerKids: footer1 })
-  const two = screen('2 · Binder: Everything, by folder', { ...base, left: binderFolders(f), content: pageOfComposes(1360 - BINDER - DOCK), footerKids: footer1 })
-  const three = screen('3 · Binder: Everything, by place', { ...base, left: binderByPlace(f), content: pageOfComposes(1360 - BINDER - DOCK, { selection: true }), footerKids: footer1 })
+  const one = screen('1 · Scrapbook: Here (composes)', { ...base, left: scrapbookHereComposes(f), content: pageOfComposes(1360 - SCRAPBOOK - DOCK, { selection: true }), footerKids: footer1 })
+  const two = screen('2 · Scrapbook: Everything, by folder', { ...base, left: scrapbookFolders(f), content: pageOfComposes(1360 - SCRAPBOOK - DOCK), footerKids: footer1 })
+  const three = screen('3 · Scrapbook: Everything, by place', { ...base, left: scrapbookByPlace(f), content: pageOfComposes(1360 - SCRAPBOOK - DOCK, { selection: true }), footerKids: footer1 })
   return { one, two, three }
 }
 
 /** computes: Here follows the named range under the cell. */
-export function binderComputes(lib, f, w) {
+export function scrapbookComputes(lib, f, w) {
   const heads = ['School', 'Boiler', 'kWh 2024', '€/kWh', 'Cost €', 'Saving %']
   const rows = [['School 1', 'Gas', '182 400', '0.092', '16 781', '12 %'], ['School 2', 'Oil', '143 900', '0.104', '14 966', '17 %'], ['School 3', 'Gas', '201 700', '0.092', '18 556', '9 %'], ['School 4', 'District', '98 500', '0.081', '7 978', '11 %'], ['School 5', 'Oil', '167 300', '0.104', '17 399', '19 %'], ['School 6', 'Gas', '120 800', '0.092', '11 114', '8 %'], ['School 7', 'Oil', '155 600', '0.104', '16 182', '21 %'], ['School 8', 'District', '110 200', '0.081', '8 926', '7 %']]
   const cw = 110
@@ -403,31 +403,31 @@ export function binderComputes(lib, f, w) {
   heads.forEach((t, c) => kids.push(text('head', t, { style: 'cell', color: 'color.ink', x: 52 + c * cw + 8, y: 30, w: cw - 16, align: c > 1 ? 'right' : 'left' })))
   rows.forEach((r, i) => r.forEach((t, c) => kids.push(text('cell', t, { style: c > 1 ? 'formula' : 'cell', color: 'color.text', x: 52 + c * cw + 8, y: 56 + i * 26, w: cw - 16, align: c > 1 ? 'right' : 'left' }))))
   kids.push(rect('named range', { x: 52 + 3 * cw, y: 52, w: cw, h: 208, stroke: { raw: IRIS_HEX, width: 'border.2', style: 'dashed', dash: 5, dashGap: 4 } }), board('flag', { x: 52 + 3 * cw + cw - 14, y: 52, w: 14, h: 14, fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })), text('places', '2 places', { style: 'badge', color: IRIS, x: 52 + 3 * cw + 24, y: 262 }))
-  return screen('4 · Binder: Here in computes', {
-    lib, f, app: 'computes', doc: 'School energy model', toolbar: () => formulaBar('Tariffs', '=C4*D4'), left: binderHereComputes(f), content: [board('Sheet', { abs: true, x: 0, y: 0, w: 'fill', h: 'fill' }, ...kids)],
-    dockItems: { history: [['session', 'SESSION · since 09:12', 'Check the tariff inputs']], chat: [['you', 'You', '@ai please check the tariff assumption in the binder.'], ['ai', 'ai', 'The 2025 sheet shows +2.8 %, not 3 %. I replied on the item; the cell is unchanged (propose mode).']] },
+  return screen('4 · Scrapbook: Here in computes', {
+    lib, f, app: 'computes', doc: 'School energy model', toolbar: () => formulaBar('Tariffs', '=C4*D4'), left: scrapbookHereComputes(f), content: [board('Sheet', { abs: true, x: 0, y: 0, w: 'fill', h: 'fill' }, ...kids)],
+    dockItems: { history: [['session', 'SESSION · since 09:12', 'Check the tariff inputs']], chat: [['you', 'You', '@ai please check the tariff assumption in the scrapbook.'], ['ai', 'ai', 'The 2025 sheet shows +2.8 %, not 3 %. I replied on the item; the cell is unchanged (propose mode).']] },
     footerKids: () => footer(w, [['sheet', 'on', 'Inputs'], ['sheet', 'default', 'Costs'], ['sheet', 'default', 'Summary'], ['sheet', 'default', 'Chart']]),
   })
 }
 
-/** creates: the binder is the second tab of the left panel, next to the slide strip. */
-export function binderCreates(lib, f, bar) {
+/** creates: the scrapbook is the second tab of the left panel, next to the slide strip. */
+export function scrapbookCreates(lib, f, bar) {
   const slide = board('Slide', { abs: true, x: 60, y: 24, w: 640, h: 360, fill: WHITE, shadow: 'shadow.card', clip: true }, rect('bar', { x: 0, y: 0, w: 8, h: 360, fill: 'color.app' }), text('title', '11 % less heating', { style: 'dialog-title', color: 'color.ink', x: 44, y: 38 }), text('subtitle', 'in the first winter, across 14 schools', { style: 'body', color: 'color.muted', x: 44, y: 78 }), ...[0, 1, 2, 3, 4, 5].map((i) => rect('bar', { x: 54 + i * 40, y: 300 - [100, 70, 130, 56, 100, 40][i], w: 28, h: [100, 70, 130, 56, 100, 40][i], fill: { raw: '#BBB1EA' } })), rect('image', { x: 360, y: 130, w: 230, h: 160, radius: 4, fill: { raw: '#D4E1E6' } }), text('caption', 'Savings by school (computes ▸ Summary)', { style: 'hint', color: 'color.muted', x: 44, y: 326 }), rect('linked', { x: 44, y: 118, w: 270, h: 186, stroke: { raw: IRIS_HEX, width: 'border.2', style: 'dashed', dash: 5, dashGap: 4 } }), board('flag', { x: 300, y: 112, w: 14, h: 14, fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })))
   const notes = board('Speaker notes', { abs: true, x: 60, y: 404, w: 640, h: 120, layout: 'column', gap: 'space.4', pad: 'space.14', radius: 'radius.row', fill: WHITE, stroke: { color: 'color.line', width: 'border.1' } }, text('title', 'Speaker notes (Markdown)', { style: 'control-strong', color: 'color.ink' }), text('body', 'Say plainly: the 11 % is not yet weather-corrected. Then show the three oldest boilers.', { style: 'hint', color: 'color.text', w: 'fill' }))
-  return screen('5 · Binder: Here in creates', { lib, f, app: 'creates', doc: 'Energy savings in schools — talk', toolbar: bar, left: binderHereCreates(f), content: [rect('mist', { w: 'fill', h: 'fill', fill: BOARD }), slide, notes], dockItems: { history: [['session', 'SESSION · since 09:12', 'Build the key slide']], chat: [['ai', 'Mara', 'Use the boiler photo on slide 4?'], ['you', 'You', 'Already there. Check the caveat.']] }, footerKids: () => status(['Slide 4 of 7', 'Planned 3 min', 'Here = this slide']) })
+  return screen('5 · Scrapbook: Here in creates', { lib, f, app: 'creates', doc: 'Energy savings in schools — talk', toolbar: bar, left: scrapbookHereCreates(f), content: [rect('mist', { w: 'fill', h: 'fill', fill: BOARD }), slide, notes], dockItems: { history: [['session', 'SESSION · since 09:12', 'Build the key slide']], chat: [['ai', 'Mara', 'Use the boiler photo on slide 4?'], ['you', 'You', 'Already there. Check the caveat.']] }, footerKids: () => status(['Slide 4 of 7', 'Planned 3 min', 'Here = this slide']) })
 }
 
 /** The docks, hidden and shown. */
-export function binderDocks(lib, f, bar) {
+export function scrapbookDocks(lib, f, bar) {
   const base = { lib, f, toolbar: bar, app: 'composes', doc: 'Energy savings in schools — report', footerKids: () => status(['4 Findings', '2 304 words', '4 open points']) }
-  const hiddenChat = screen('6 · Binder open, History & Chat hidden', {
-    ...base, left: binderHereComposes(f), content: pageOfComposes(1360 - BINDER, { selection: true }), dockOpen: false,
-    tabRight: [instance(pick(f.handle, { Points: 'left' }), { abs: true, x: 1360 - BINDER - 18, y: 190 }), board('unread', { abs: true, x: 1360 - BINDER - 30, y: 176, w: 18, h: 18, layout: 'row', align: 'center', justify: 'center', radius: 'radius.pill', fill: IRIS, stroke: { raw: '#FFFFFF', width: 'border.2' } }, text('n', '1', { style: 'badge', color: WHITE })), tip('Show History & Chat', 1360 - BINDER - 190, 232)],
+  const hiddenChat = screen('6 · Scrapbook open, History & Chat hidden', {
+    ...base, left: scrapbookHereComposes(f), content: pageOfComposes(1360 - SCRAPBOOK, { selection: true }), dockOpen: false,
+    tabRight: [instance(pick(f.handle, { Points: 'left' }), { abs: true, x: 1360 - SCRAPBOOK - 18, y: 190 }), board('unread', { abs: true, x: 1360 - SCRAPBOOK - 30, y: 176, w: 18, h: 18, layout: 'row', align: 'center', justify: 'center', radius: 'radius.pill', fill: IRIS, stroke: { raw: '#FFFFFF', width: 'border.2' } }, text('n', '1', { style: 'badge', color: WHITE })), tip('Show History & Chat', 1360 - SCRAPBOOK - 190, 232)],
   })
-  const hiddenBinder = screen('7 · History & Chat open, binder hidden', {
-    ...base, tabLeft: true, content: [...pageOfComposes(1360 - DOCK, { selection: true }), tip('Show Binder', 26, 232)], dockItems: dockComposes,
+  const hiddenScrapbook = screen('7 · History & Chat open, scrapbook hidden', {
+    ...base, tabLeft: true, content: [...pageOfComposes(1360 - DOCK, { selection: true }), tip('Show Scrapbook', 26, 232)], dockItems: dockComposes,
   })
-  return { hiddenChat, hiddenBinder }
+  return { hiddenChat, hiddenScrapbook }
 }
 
 // --- the pages -------------------------------------------------------------------------------------------------
@@ -439,7 +439,7 @@ export function workflowPages(lib, f, w) {
     withNotes(w, corkboardComposes(lib, f, bar), [
       'Overview and progress: the header counts chapters by status. It is a count, not a score. Filter by status to see what is still draft.',
       'A card is a view of the text: number and title come from the heading (read-only). Status and note are yours: one free note with grey priming text when empty. Open points show as a badge.',
-      'Moving a card moves the chapter: the drop is a logged move_section command, numbers and references update. A card can exist before there is text: add one, or drop a binder item on the board.',
+      'Moving a card moves the chapter: the drop is a logged move_section command, numbers and references update. A card can exist before there is text: add one, or drop a scrapbook item on the board.',
       'Status words are editable per document; the defaults are Draft, Writing, Polishing in composes. A status is an icon and a word, never a colour alone.',
     ]),
     withNotes(w, corkboardComputes(lib, f, bar), [
@@ -449,7 +449,7 @@ export function workflowPages(lib, f, w) {
     ]),
     withNotes(w, corkboardCreates(lib, f, bar), [
       'Planned time, summed: each slide carries a planned time (as in presenter mode) and the corkboard adds it up. It informs, it does not stop you.',
-      'Same card, same attributes: number and title come from the slide; status, free note and time are yours. Open points from the binder show as a badge.',
+      'Same card, same attributes: number and title come from the slide; status, free note and time are yours. Open points from the scrapbook show as a badge.',
       'This is the slide sorter: the slide strip stays in the editor. Dragging a card moves the slide; page numbers follow because they come from the template.',
     ]),
   ]
@@ -460,21 +460,21 @@ export function workflowPages(lib, f, w) {
       'The session intent stays in view as one faint line. Mouse to the top edge shows the bars again. (D1102)',
     ]),
   ]
-  const b = binderScreens(lib, f, bar)
-  const d = binderDocks(lib, f, bar)
-  const binder = [
+  const b = scrapbookScreens(lib, f, bar)
+  const d = scrapbookDocks(lib, f, bar)
+  const scrapbook = [
     withNotes(w, b.one, [
       'Opens on Here: only what is linked to the chapter you are in, one line per item. Everything else is one click away, so the panel stays calm.',
       'The selected item opens into a card with its full text and all its places. Each place is a flag in the text; the ring and number on a row say how many.',
       'The inbox is just a count: unplaced items wait behind one slim row. "+ Place" pins the item to the text you have selected. (D1107, D1108)',
-      'The hide arrow sits on the binder\'s edge like History & Chat\'s: both docks can be hidden to their own side. The binder is a private drawer in the document (D1110).',
+      'The hide arrow sits on the scrapbook\'s edge like History & Chat\'s: both docks can be hidden to their own side. The scrapbook is a private drawer in the document (D1110).',
     ]),
     withNotes(w, b.two, ['Folders without filing: Inbox, Open points, Sources and Media are generated (dashed folder, "auto"), so they are never out of date. Your own folders are manual: an item lives in one of them.', 'The same one-line row: icon, first words, a flag if open, and a ring with the number of places.', 'Search covers text, source names and place labels. "By place" regroups the same items by chapter.']),
     withNotes(w, b.three, ['The document is the folder tree: by place groups items by chapter, in document order. Pinning an item is what puts it in a chapter, so the list cannot drift from the text.', 'One item, several places: the weather question is linked to chapters 2, 4 and 5, so it shows under each. Selecting it highlights its place in the text.', 'Collapsed means quiet: chapters without a pending item stay folded.']),
-    withNotes(w, binderComputes(lib, f, w), ['Here follows the cell: in computes it means the named range under the cursor (or the sheet, if there is none).', 'Several places, one item: the tariff question lives on Inputs!D2:D9 and on Costs!E3. "Go" jumps there and Shift+F8 cycles through them.', 'The place is outlined: the selected item\'s range gets a dashed iris outline and a corner flag in the grid, like a comment.']),
-    withNotes(w, binderCreates(lib, f, bar), ['Same panel, one tab over: the left panel is the slide strip in creates, so the binder is its second tab. Here means the slide you are on.', 'Places can be slides or objects: the caveat is linked to the chart on slide 4 and to the text on slide 5.', 'Visible in the editor only: the dashed outline and flag never appear in the show or in exports.']),
+    withNotes(w, scrapbookComputes(lib, f, w), ['Here follows the cell: in computes it means the named range under the cursor (or the sheet, if there is none).', 'Several places, one item: the tariff question lives on Inputs!D2:D9 and on Costs!E3. "Go" jumps there and Shift+F8 cycles through them.', 'The place is outlined: the selected item\'s range gets a dashed iris outline and a corner flag in the grid, like a comment.']),
+    withNotes(w, scrapbookCreates(lib, f, bar), ['Same panel, one tab over: the left panel is the slide strip in creates, so the scrapbook is its second tab. Here means the slide you are on.', 'Places can be slides or objects: the caveat is linked to the chart on slide 4 and to the text on slide 5.', 'Visible in the editor only: the dashed outline and flag never appear in the show or in exports.']),
     withNotes(w, d.hiddenChat, ['The page takes the room: with History & Chat tucked away it re-centres in the space that is left; nothing floats over it.', 'A quiet tab remains: the small number only counts things addressed to you (@mentions, an ai reply to you). No popup, no sound.', 'Hidden is not off: a mention waits behind the tab, and jotting still lands in the inbox.']),
-    withNotes(w, d.hiddenBinder, ['The binder leaves a tab, not a hole: the same handle on the left edge, chevron pointing in. The hover label says what it is.', 'The place flags stay: they belong to the document view, not to the dock.', 'Both docks open (screen 1) is the full view; Focus mode hides both at once.']),
+    withNotes(w, d.hiddenScrapbook, ['The scrapbook leaves a tab, not a hole: the same handle on the left edge, chevron pointing in. The hover label says what it is.', 'The place flags stay: they belong to the document view, not to the dock.', 'Both docks open (screen 1) is the full view; Focus mode hides both at once.']),
   ]
-  return { cork, quiet, binder }
+  return { cork, quiet, scrapbook }
 }

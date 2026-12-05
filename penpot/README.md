@@ -5,7 +5,7 @@
 
 Pages: Foundations, Icons, Components, Front page, Dialog components, Styles dialog, Search & replace,
 **Workspace foundations**, **Workspace components**, **E6.31 Slides in computes** (the agreed designs of that story),
-**Workflow components**, **E16 Corkboard**, **E16 Quiet mode**, **E16 Binder** (the agreed designs of the epic E16
+**Workflow components**, **E16 Corkboard**, **E16 Quiet mode**, **E16 Scrapbook** (the agreed designs of the epic E16
 Workflow: decisions D1101 to D1116 in claudiaoffice-log),
 **AI provider components**, **E7.11 Server settings AI**, **E7.11 AI states**, **E7.11 Owners' consent**,
 **E7.11 Chat panel** (the agreed designs of E7.11 "Claude as an AI provider"; the SVG mocks are

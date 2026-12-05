@@ -64,7 +64,7 @@ const wfPages = workflowPages(lib, wf, workspace)
 pages['Workflow components'] = await stack(Object.values(wf))
 pages['E16 Corkboard'] = await stack(wfPages.cork, 120)
 pages['E16 Quiet mode'] = await stack(wfPages.quiet, 120)
-pages['E16 Binder'] = await stack(wfPages.binder, 120)
+pages['E16 Scrapbook'] = await stack(wfPages.scrapbook, 120)
 // E7.11 Claude as an AI provider comes last of all, for the same reason
 const ai = buildAiProviderLibrary()
 const aiPages = aiProviderPages(lib, ai, dialogs, workspace)
