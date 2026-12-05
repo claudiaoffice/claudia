@@ -7677,7 +7677,7 @@ msgstr "[Thé sérvér dîd nôt ûndérstànd thé réqûést.~~~~~~~~~~~~~~~~~
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
 msgstr "[Thé sérvér dôés nôt kéép ît ànd wîll {never}: wrîté ît dôwn ôr pût ît în yôûr pàsswôrd mànàgér, ànd kéép ît àwày frôm thé dôcûmént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/office_export.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/office_export.py
 msgid "The server is busy, try again in a moment."
 msgstr "[Thé sérvér îs bûsy, try àgàîn în à mômént.~~~~~~~~~~~~~~~~~]"
 
@@ -9317,6 +9317,10 @@ msgstr "[à côlûmn îs {lo} tô {hi} wîdé, nôt {size}~~~~~~~~~~~~~~~~]"
 msgid "a digit"
 msgstr "[à dîgît~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "a document's worker must be kept for some time without work"
+msgstr "[à dôcûmént's wôrkér mûst bé képt fôr sômé tîmé wîthôût wôrk~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "a file becomes a new document: hello needs create"
 msgstr "[à fîlé bécômés à néw dôcûmént: héllô nééds créàté~~~~~~~~~~~~~~~~~~~~]"
@@ -9577,6 +9581,10 @@ msgstr "[à tàrgét nàmés ôné ôf: {adapters}~~~~~~~~~~~~~]"
 msgid "a text"
 msgstr "[à téxt~~]"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "a time limit is for a formula, an import or an export"
+msgstr "[à tîmé lîmît îs fôr à fôrmûlà, àn împôrt ôr àn éxpôrt~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/charts.py
 msgid "a title of a chart has at most {limit} characters"
 msgstr "[à tîtlé ôf à chàrt hàs àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~]"
@@ -9772,6 +9780,10 @@ msgstr "[àré éxàctly “{text}”~~~~~~~~]"
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
 msgstr "[àré nôt éxàctly “{text}”~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "at least one heavy job must be able to run at once"
+msgstr "[àt léàst ôné héàvy jôb mûst bé àblé tô rûn àt ôncé~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "at most {n} fonts can be got at once"
@@ -11997,6 +12009,10 @@ msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs lôggéd mûst bé �
 msgid "the time before a stalled document is stopped must be longer than the time before it is logged"
 msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs stôppéd mûst bé lôngér thàn thé tîmé béfôré ît îs lôggéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time limit of a heavy job must be more than 0 seconds"
+msgstr "[thé tîmé lîmît ôf à héàvy jôb mûst bé môré thàn 0 sécônds~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value at position ``index`` (counting from 1); only that one is evaluated."
 msgstr "[thé vàlûé àt pôsîtîôn ``îndéx`` (côûntîng frôm 1); ônly thàt ôné îs évàlûàtéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -12012,6 +12028,10 @@ msgstr "[thé vàlûé, ôr thé àltérnàtîvé whén thé vàlûé îs #N/À 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value, or the alternative when the value is an error of any kind."
 msgstr "[thé vàlûé, ôr thé àltérnàtîvé whén thé vàlûé îs àn érrôr ôf àny kînd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the wait before a computation starts cannot be negative"
+msgstr "[thé wàît béfôré à cômpûtàtîôn stàrts cànnôt bé négàtîvé~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/names.ts
 msgid "the whole table, header included"

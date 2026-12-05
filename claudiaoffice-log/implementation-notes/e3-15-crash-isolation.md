@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898)
+## What was decided (D1880–D1898, D1920–D1923)
 
 | | Decision |
 |---|---|
@@ -55,6 +55,10 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1896 | A document held closed after three deaths stays closed on disk until an administrator opens it (4513) |
 | D1897 | The watchdog (a beat a second, 5 s logged with the stack, 120 s killed) and the memory cap (4 GiB, Linux) are settings |
 | D1898 | Document processes by default for a server with a folder; the desktop apps and the Windows service keep one process |
+| D1920 | A document's executor is a thin layer around a worker pool of its own, in both kinds of server |
+| D1921 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
+| D1922 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
+| D1923 | The main process never waits on a document process |
 
 ## Measured on 2026-12-04
 
@@ -302,6 +306,57 @@ forkserver's pages, its threads' stacks), so the cap is on address space with ro
 
 **Not in S4.** The page for document processes and the documents held closed (S8); a job object for the memory on
 Windows (once document processes run there, D1898); a run on a real Windows server.
+
+## S5: every document's heavy jobs in a worker of its own (#709, 2026-12-05)
+
+Two rounds of questions (#739): the first from a session that had proposed to replace `WorkerPool`, the second with the
+owner after a review of what S1-S4 had built. What the owner meant by the DocumentExecutor was always only this: every
+document is isolated from the others, and its heavy work leaves its loop so that its people can go on. So the pool
+stays; the executor is a thin layer around a pool of one per document (D1920), and a document may get more workers
+later. Written up as D1920-D1923.
+
+| Where | What |
+|---|---|
+| `document_link`, `document_host`, `document_calls` | the main process never waits on a document (D1923): the main end of a link writes from a thread through a queue of at most 32 MB (`LinkFull`); making room stops an idle document that has not ended within 10 s (`END_WAIT`); the fonts a document adds are written in a thread |
+| `document_executor` | `DocumentExecutor`: `snapshot()` (always lands) and `view()` (lands only if `inputs()` is unchanged; newest request of a kind and cell only, after `wait_seconds`; `changed()` stops a running one with its worker); one job at a time per worker, the time limit of its kind counted from its start; an idle end. `Tokens`, `LocalTokens`, `HeldTokens` (what one document process holds, all given back when it ends) |
+| `hub` | the shared pool goes: `Hub.executor_for(doc_id)` (an import's executor comes before the document), `forget_executor`, `use_jobs`, `tokens` (every hub of a server shares them), `make_pool` (a test's own pool) |
+| `office_export`, `app_host`, `heavy_dispatch` | export and import are snapshots; a heavy formula is a view of the whole formula (`claudia_computes.heavy`, D1884), whose inputs are compared by value |
+| `claudia_computes.heavy` | `heavy_job` (the formula and a frozen copy of the cells it reads, sparse), `compute_heavy` (in the worker, heavy calls inline), `heavy_inputs` (the fingerprint); `Calculator.landed` keeps an answer for equal inputs, so that a dynamic formula does not send a new job after every landing |
+| `server_settings`, `admin_api`, `cli`, `suite` | `JobSettings` (`heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits`), `PUT /api/admin/settings/jobs`, `--heavy-jobs`, `Suite.use_jobs`: the main process holds the tokens, every document process is sent the rest (`Shared.jobs`) |
+| `document_side` | its hub takes its tokens from the main process over the link (`LinkedTokens`) |
+| `workers` | `WorkerPool.kill()`, `pids()`; `submit()` hands a job over in a thread, because a pool starts its processes there: on the loop that held a document's people up for 80-150 ms on its first heavy job |
+
+**The tests that must not break** (`tests/test_document_heavy_jobs.py`, a server of document processes over real
+sockets, with a workbook that knows a slow heavy function): an edit to a document is answered within 100 ms while its
+heavy formula runs in its worker, and the formula's answer lands afterwards, computed whole; a worker killed with
+SIGKILL during a heavy job fails only that job, the formula is computed again in a new worker, and the document goes
+on editing and exporting. That an export answers `internal` when its own worker dies is `test_server_export_offload.py`.
+(Round 1 Q10 asked for SIGKILL during an export; an export is too short to be killed reliably in a test, so the heavy
+job stands in for it.)
+
+**How the worker starts inside a document process (round 2 Q4, measured 2026-12-05 on Linux, the owner to decide).**
+A `ProcessPoolExecutor` in a document process does not use the server's forkserver: it starts a forkserver of the
+document's own, a fresh Python, and forks the worker from that. Option (a) was to preload what the jobs need into that
+forkserver. Measured with a stand-in document process:
+
+| Case | First job | Next job | Document | Its forkserver | Worker (own) |
+|---|---|---|---|---|---|
+| export, nothing preloaded | 0.91-0.93 s | 1 ms | 5.8 MB | 17 MB resident | 55 MB |
+| export, office formats preloaded, frozen | 0.94 s | 1 ms | 5.9 MB | 76 MB resident, shared with the worker | 5.9 MB |
+| heavy formula, nothing preloaded | 0.33-0.35 s | 1 ms | 5.8 MB | 17 MB resident | 23 MB |
+| heavy formula, computes preloaded, frozen | 0.34 s | 1 ms | 5.8 MB | 35 MB resident, shared with the worker | 7 MB |
+
+So the preload only moves the imports from the worker to its forkserver: the first job costs the same (about a third of
+a second for a formula, one second for an export, again after each idle end), and so does the memory of the pair (about
+70-90 MB while a document has a worker). The other way, option (b), forks the worker from the server's forkserver,
+which has the hub and every app loaded already (10-40 ms, 8-12 MB of its own) and needs the main process to start it
+and hand its pipe to the document process. Built as it stands: (a) without a preload, the Python default. Since
+`submit` runs in a thread, the start no longer holds up the document's people; it delays only the first job.
+
+**Not in S5.** Packing, render and what-if outcomes move in S6; a "calculating" mark (D1314) needs its own round; a
+heavy formula that keeps failing is tried again on every change; `NOW()` in a heavy formula reads the worker's clock
+and moves only when its inputs change; `INDIRECT`/`OFFSET` after a heavy call in a formula give `#REF!` (their reads are
+not known when the job is made); a run on Windows and macOS.
 
 ## Slices, in order
 
