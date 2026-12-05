@@ -206,6 +206,12 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Arrange ▸ Objects Here… | Ctrl+Shift+Alt+4 |  |
 | Format | Group | Ctrl+Shift+Alt+2 |  |
 | Format | Ungroup | Ctrl+Shift+Alt+3 |  |
+| Format | Template ▸ Change Theme… | Ctrl+Shift+Alt+U |  |
+| Format | Template ▸ Change Template… | Ctrl+Shift+Alt+V |  |
+| Format | Template ▸ Save as Template… | Ctrl+Shift+F12 |  |
+| Format | Layout ▸ Edit This Layout… | Ctrl+Shift+Alt+O |  |
+| Format | Layout ▸ New Layout… | Ctrl+Shift+Alt+5 |  |
+| Format | Layout ▸ Make Placeholder | Ctrl+Shift+Alt+6 |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Replay… | Ctrl+Alt+Z |  |

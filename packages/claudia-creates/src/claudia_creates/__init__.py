@@ -50,17 +50,31 @@ from claudia_core import (  # noqa: F401
     parse_shape,
 )
 
-from . import commands  # noqa: F401  (registers the commands)
+from . import commands, layout_commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .commands import AddSlide, RemoveSlide, SetPrintSetup, SetSlideNotes, SetSlideTime
 from .events import (
+    LayoutsChanged,
     ObjectsChanged,
     PrintSetupChanged,
+    SlideLayoutChanged,
     SlideNotesChanged,
     SlidesChanged,
     SlideTimeChanged,
+    TemplateChanged,
+)
+from .layout_commands import (
+    DefineLayout,
+    DescribeLayout,
+    HideLayout,
+    MoveLayout,
+    RemoveLayout,
+    RenameLayout,
+    SetPlaceholder,
+    SetSlideLayout,
 )
 from .model import (
+    BASIC_LAYOUT,
     FIRST_SLIDE,
     MAX_NOTES_LENGTH,
     MAX_SLIDE_SECONDS,
@@ -70,11 +84,35 @@ from .model import (
 from .printing import LAYOUTS, PrintSetup, PrintSetupError
 from .shapes import BUILTIN_DIRECTORY, ShapeLibrary
 from .styles import ALLOWED_CSS, BUILTIN_STYLES, DEFAULT_STYLE, builtin_styles
+from .template import (
+    ChangePreview,
+    SetTemplate,
+    Template,
+    TemplateRefused,
+    basic_template,
+    check_template,
+    plan_change_template,
+    plan_change_theme,
+    preview_change,
+    start_from_template,
+    template_state,
+)
+from .template_info import TemplateInfo
 
 __all__ = [
     "__version__",
     "AddObject",
     "AddSlide",
+    "BASIC_LAYOUT",
+    "DefineLayout",
+    "DescribeLayout",
+    "HideLayout",
+    "MoveLayout",
+    "RenameLayout",
+    "LayoutsChanged",
+    "TemplateChanged",
+    "RemoveLayout",
+    "SlideLayoutChanged",
     "ALLOWED_CSS",
     "BOX",
     "BUILTIN_DIRECTORY",
@@ -99,12 +137,26 @@ __all__ = [
     "parse_shape",
     "RemoveObject",
     "RemoveSlide",
+    "basic_template",
+    "plan_change_template",
+    "plan_change_theme",
+    "preview_change",
+    "check_template",
+    "start_from_template",
+    "template_state",
     "SetLanguage",
     "ResizeObject",
     "RotateObject",
     "Run",
     "SetParagraphStyle",
+    "SetPlaceholder",
     "SetPrintSetup",
+    "SetSlideLayout",
+    "ChangePreview",
+    "SetTemplate",
+    "Template",
+    "TemplateInfo",
+    "TemplateRefused",
     "SetSlideNotes",
     "SetSlideTime",
     "SetSnap",

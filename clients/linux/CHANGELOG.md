@@ -4,6 +4,11 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Added (E10.4, D1539): the template entries of creates
+- Format ▸ Template ▸ Change Theme… (Ctrl+Alt+Shift+U), Change Template… (Ctrl+Alt+Shift+V) and Save as Template…
+  (Ctrl+Shift+F12) in creates, from the menu definition (`claudia_menus.manifest.TEMPLATE`), the same entries as in the
+  web app. The keys are provisional until the owner confirms them (`claudia-menus.xlsx`, rows 104–106).
+
 ### Changed (E1.18, D1439)
 - The bundled catalogue's English texts say "proposal" where they said "suggestion"; the German texts are unchanged.
 

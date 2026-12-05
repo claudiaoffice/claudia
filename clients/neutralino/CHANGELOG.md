@@ -5,6 +5,10 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Added (E10.4, D1539): the template entries of creates
+- The generated menu of Claudia Creates has Format ▸ Template ▸ Change Theme…, Change Template… and Save as Template…,
+  from the same menu definition as the web app and the Linux client.
+
 ### Changed (E5.23, E5.24, D1643–D1656): the menus are the workbook's, and they show what fits
 - The generated menus follow the owner's workbook (`claudiaoffice-log/notes/claudia-menus.xlsx`): File ▸ Save and the
   three role entries left, File ▸ Manage ▸ My Role… (Ctrl+Shift+Alt+L) came, and Delete From Server… is on the front

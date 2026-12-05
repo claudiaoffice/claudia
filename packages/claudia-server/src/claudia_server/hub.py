@@ -459,6 +459,7 @@ class Connection:
                 hosted.original,
                 hosted.render_outcomes,
                 hosted.font_catalogue,
+                hosted.template_library,
                 hosted.consent,
                 hosted.answering,
                 hosted.offers_claude,
@@ -564,6 +565,7 @@ class HostedDocument:
         uid: Callable[[], str | None] = lambda: None,
         workers: WorkerPool | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
+        template_library: Callable[[], Any] = lambda: None,
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
         keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
@@ -573,6 +575,7 @@ class HostedDocument:
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
+        self.template_library = template_library  # the templates this server offers (E10.4)
         self.document = document
         # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
         self._fonts = DocumentFonts(font_catalogue, kept_fonts, keep_fonts)
@@ -950,9 +953,11 @@ class Hub:
         renderings: RenderDesk | None = None,
         max_waiting: int | None = DEFAULT_MAX_WAITING,
         font_catalogue: Callable[[], Any] = lambda: None,
+        template_library: Callable[[], Any] = lambda: None,
         import_memory: int = DEFAULT_IMPORT_MEMORY,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
+        self.template_library = template_library  # what templates this server offers (E10.4)
         # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
         self.server_fonts: ServerFonts | None = None
         # Getting open fonts from font sources (D1800): set by ``create_app`` for a server with its settings and fonts.
@@ -1188,6 +1193,7 @@ class Hub:
                 uid=lambda: self.uid_of(doc_id),
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
+                template_library=self.template_library,
                 kept_fonts=lambda: self.kept_fonts(doc_id),
                 keep_fonts=lambda files: self.keep_fonts(doc_id, files),
                 server_fonts=lambda: self.server_fonts,

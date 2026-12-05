@@ -287,3 +287,14 @@ The rest of what ``claudia_server.__all__`` lists, by the module that defines it
 .. rubric:: ``claudia_server.standin_text``
 
 .. autoclass:: claudia_server.TextEngine
+
+Templates
+---------
+
+What is not in ``__all__``, documented because the routes and methods name it (E10.4, E10.22, D1537, D1538).
+
+.. autoclass:: claudia_server.template_library.Listed
+.. autoclass:: claudia_server.template_library.TemplateLibrary
+   :members:
+.. autofunction:: claudia_server.template_library.template_file
+.. autofunction:: claudia_server.template_library.read_template_file
