@@ -138,3 +138,16 @@ directly under a higher one is indented by one step"). The rows now carry `inden
 panel indents by it; the tree's `aria-level` stays the nesting, and a row's label says its level ("Interviews, level
 3"). Red first: the test now asserts that a level change moves the row even where the nesting stays. Checked in the
 browser (36 px at level 3, 20 px at level 2); the 15 scenarios still pass in Chromium; the fast gate is clean.
+
+# Bug found by the owner: Alt+Shift+arrows did nothing after a click on a row
+
+Reported 2026-12-05. A click on a row went to the heading (D1923 as first written), which put the keyboard into the
+text, where nobody listens for Alt+Shift+arrows; after a drag or with the keyboard they worked. Size 2. Why it escaped:
+spec gap — no scenario changed a level after choosing a row with the pointer.
+
+The owner chose: a click shows the heading (caret at its start, scrolled into view) and the row keeps the keyboard;
+Enter or a double click goes into the text (D1923 updated). `TextEditor.showAt` does the first half of `goTo`. The
+scenario "Choosing a heading in the outline shows it in the text and keeps the outline at hand" was changed first and
+failed; it then still failed because `placeSelection` put the page's caret into the words while the row had the
+keyboard, and Chromium hands the keyboard to the words with the selection. `placeSelection` now leaves the page's
+caret alone while a control outside the words has the keyboard; `focus` places it when the words get it back.

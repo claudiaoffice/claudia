@@ -23,11 +23,16 @@ Feature: I see the sections of my text in the outline and move them there
     And "Sites" and "Interviews" are indented under "Methods"
     And the outline does not show "Field study"
 
+  # Changed with the owner 2026-12-05: a click left the keyboard in the text, so Alt+Shift+arrows did nothing after it.
   @core
-  Scenario: Choosing a heading in the outline goes to it in the text
+  Scenario: Choosing a heading in the outline shows it in the text and keeps the outline at hand
     Given the outline panel is open
     When I choose "Results" in the outline
-    Then the text shows "Results" and the caret stands at its start
+    Then the text shows "Results" with the caret at its start, and "Results" is still chosen in the outline
+    When I press Alt+Shift+Right
+    Then "Results" is a heading of level 2 with the style Heading 2
+    When I press Enter
+    Then I am typing at the start of "Results"
 
   @core @firefox @must-not-break:E9.12
   Scenario: Dragging a heading moves its whole section, and one undo puts it back
