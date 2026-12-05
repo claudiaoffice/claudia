@@ -24,6 +24,7 @@ of it — pure, so it needs no model.
 
 from __future__ import annotations
 
+import math
 import re
 import textwrap
 from collections.abc import Callable, Mapping, Sequence
@@ -32,7 +33,19 @@ from html import escape
 
 from claudia_core import N_, Refusal
 
-from .chart_kinds import CATALOGUE, SPLIT, SPLIT_CHANNEL, Bound, ChannelDef, Columns, Pointer, Problem, bind
+from .chart_kinds import (
+    CATALOGUE,
+    SPLIT,
+    SPLIT_CHANNEL,
+    Bound,
+    ChannelDef,
+    Columns,
+    OptionDef,
+    OptionValue,
+    Pointer,
+    Problem,
+    bind,
+)
 from .limits import MAX_COLS, MAX_ROWS
 from .numformats import ENGLISH, Symbols
 from .refs import CellRef, RangeRef, StructuralEdit
@@ -86,6 +99,30 @@ def _check_bool(value: object, name: str) -> bool:
     if type(value) is not bool:
         raise ChartError(f"{name}: must be true or false")
     return value
+
+
+#: The largest number an option may hold: a bin width beyond it is no width a sheet has (D1940).
+MAX_OPTION_NUMBER = 1e15
+
+
+def _check_option(value: object, option: OptionDef) -> OptionValue:
+    """An option's value as its type allows: yes or no (``None`` for an automatic one), a positive number (``None``:
+    the kind works it out), or the id of one of its choices."""
+    name = option.id
+    if value is None and (option.automatic or option.type == "number"):
+        return None
+    if option.type == "number":
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ChartError(f"{name}: must be a positive number")
+        if not math.isfinite(value) or not 0 < value <= MAX_OPTION_NUMBER:
+            raise ChartError(f"{name}: must be a positive number")
+        return float(value)
+    if option.type == "choice":
+        ids = [id_ for id_, _ in option.choices]
+        if value not in ids:
+            raise ChartError(f"{name}: must be one of {', '.join(ids)}")
+        return str(value)
+    return _check_bool(value, name)
 
 
 def _check_range(value: object) -> RangeRef:
@@ -200,7 +237,7 @@ class Subplot:
 
     source: ChartSource
     kind: str = "bar"
-    options: Mapping[str, bool | None] = field(default_factory=dict)
+    options: Mapping[str, OptionValue] = field(default_factory=dict)
     axis_titles: Mapping[str, str | None] = field(default_factory=dict)
     channels: Mapping[str, tuple[Pointer | None, ...]] = field(default_factory=dict)
 
@@ -208,15 +245,12 @@ class Subplot:
         kind = CATALOGUE[_check_kind(self.kind)]
         given = _keys(self.options, f"the options of {self.kind!r}", {option.id for option in kind.options})
         titles = _keys(self.axis_titles, f"the axis titles of {self.kind!r}", {axis.id for axis in kind.axes})
-        automatic = {option.id for option in kind.options if option.automatic}
-        options = {
-            key: None if value is None and key in automatic else _check_bool(value, key)
-            for key, value in {**kind.defaults(), **given}.items()
-        }
+        defs = {option.id: option for option in kind.options}
+        options = {key: _check_option(value, defs[key]) for key, value in {**kind.defaults(), **given}.items()}
         object.__setattr__(self, "options", options)
         axes = {axis.id: _check_axis_title(titles.get(axis.id), f"axis_titles.{axis.id}") for axis in kind.axes}
         object.__setattr__(self, "axis_titles", axes)
-        known = {channel.id: channel for channel in (*kind.channels, SPLIT_CHANNEL)}
+        known = {channel.id: channel for channel in (*kind.channels, *((SPLIT_CHANNEL,) if kind.splits else ()))}
         chosen = _keys(self.channels, f"the channels of {self.kind!r}", set(known))
         channels = {key: _check_channel(chosen[key], known[key]) for key in known if key in chosen}
         if SPLIT in channels and any(len(pointers) > 1 for pointers in channels.values()):
@@ -394,7 +428,7 @@ class Drawing:
     bound: Bound
     problems: tuple[Problem, ...]
     #: What each option of the kind is for this chart, an automatic one by its rule.
-    options: Mapping[str, bool] = field(default_factory=dict)
+    options: Mapping[str, OptionValue] = field(default_factory=dict)
 
 
 def drawing_of(spec: ChartSpec, read: Sequence[Columns | Problem], reader: Reader) -> Drawing:

@@ -477,6 +477,10 @@ msgstr "Eine Palette hat höchstens {limit} Farbrollen"
 msgid "A picture is printed without some of it: {reason}."
 msgstr "Ein Bild wird ohne einen Teil davon gedruckt: {reason}."
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
+msgstr "Ein Kreisdiagramm zeigt eine Spalte mit Werten: Wählen Sie {columns}"
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr "Ein Programm, das keine Vektorbilder zeichnen kann, zeigt dort nichts."
@@ -1329,7 +1333,7 @@ msgstr "Rechenschritt"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr "Kategorie"
 
@@ -3024,6 +3028,10 @@ msgstr "Verlauf des Originals"
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
 msgstr "Enthält"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
+msgstr "Loch"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
 msgid "How Do I…?"
@@ -4773,6 +4781,10 @@ msgstr "Die Zeilen der Tabelle nach der Spalte ordnen, in der die Schreibmarke s
 msgid "Orientation"
 msgstr "Seitenausrichtung"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr "Andere"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr "Weitere Argumente werden an GTK weitergereicht."
@@ -4992,6 +5004,10 @@ msgstr "Als Dekoration markierte Bilder"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "Bilder ohne ihre Bilddatei"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
+msgstr "Kreis"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -5829,6 +5845,10 @@ msgstr "Zeilen oder Spalten jenseits der Grenzen des Formats"
 msgid "Rows without a number have no point: {count}"
 msgstr "Zeilen ohne Zahl haben keinen Punkt: {count}"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
+msgstr "Zeilen ohne Stück, da ein Stück eine positive Zahl braucht: {count}"
+
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
 msgstr "Linien"
@@ -6280,6 +6300,10 @@ msgstr "Die Notizen unter der Folie ein- oder ausblenden"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
 msgstr "Die Leiste mit den Feldern der PivotTable ein- oder ausblenden"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
+msgstr "Teile eines Ganzen zeigen"
 
 #: web/app/components/PasswordInput.vue
 msgid "Show password"
@@ -8937,7 +8961,7 @@ msgstr "Verwendet von: {uses}"
 msgid "Valid."
 msgstr "Gültig."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "Wert"
 
@@ -13645,6 +13669,10 @@ msgstr "{revision} gehört nicht zur aktuellen Linie des Dokuments; laden Sie es
 msgid "{row}, {column}"
 msgstr "{row}, {column}"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr "{series} hat dieselbe Farbe wie {first}"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr "{series} hat dieselbe Farbe wie {first} und ist gestrichelt"
@@ -13672,6 +13700,10 @@ msgstr "{sheets} und {slides}"
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
 msgstr "{shown}; nicht mitgeführt: {why}"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
+msgstr "{some} oder {last}"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{source} could not be reached from this server. Nothing changed. Try again later."

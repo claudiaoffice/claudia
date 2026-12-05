@@ -477,6 +477,10 @@ msgstr "[À pàlétté hôlds àt môst {limit} côlôûr rôlés~~~~~~~~~~~~~~~
 msgid "A picture is printed without some of it: {reason}."
 msgstr "[À pîctûré îs prîntéd wîthôût sômé ôf ît: {reason}.~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
+msgstr "[À pîé shôws ôné côlûmn ôf vàlûés: chôôsé {columns}~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr "[À prôgràm thàt cànnôt dràw véctôr pîctûrés shôws nôthîng théré.~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -1329,7 +1333,7 @@ msgstr "[Càlcûlàtîôn stép~~~~~~]"
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr "[Càtégôry~~~]"
 
@@ -3024,6 +3028,10 @@ msgstr "[Hîstôry ôf thé ôrîgînàl~~~~~~~~~]"
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
 msgstr "[Hôlds~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
+msgstr "[Hôlé~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
 msgid "How Do I…?"
@@ -4773,6 +4781,10 @@ msgstr "[Ôrdér thé rôws ôf thé tàblé by thé côlûmn thé càrét îs �
 msgid "Orientation"
 msgstr "[Ôrîéntàtîôn~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr "[Ôthér~~]"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr "[Ôthér àrgûménts àré hàndéd tô GTK.~~~~~~~~~~~~~~]"
@@ -4992,6 +5004,10 @@ msgstr "[Pîctûrés màrkéd às décôràtîôn~~~~~~~~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "[Pîctûrés wîthôût théîr îmàgé~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
+msgstr "[Pîé~]"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -5829,6 +5845,10 @@ msgstr "[Rôws ôr côlûmns béyônd thé fôrmàt’s lîmîts~~~~~~~~~~~~~~~~
 msgid "Rows without a number have no point: {count}"
 msgstr "[Rôws wîthôût à nûmbér hàvé nô pôînt: {count}~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
+msgstr "[Rôws wîthôût à slîcé, sîncé à slîcé nééds à pôsîtîvé nûmbér: {count}~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
 msgstr "[Rûlés~~]"
@@ -6280,6 +6300,10 @@ msgstr "[Shôw ôr hîdé thé nôtés ûndér thé slîdé~~~~~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
 msgstr "[Shôw ôr hîdé thé pànél wîth thé fîélds ôf thé pîvôt tàblé~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
+msgstr "[Shôw pàrts ôf à whôlé~~~~~~~~]"
 
 #: web/app/components/PasswordInput.vue
 msgid "Show password"
@@ -8937,7 +8961,7 @@ msgstr "[Ûséd by: {uses}~~~~~~]"
 msgid "Valid."
 msgstr "[Vàlîd.~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "[Vàlûé~~]"
 
@@ -13645,6 +13669,10 @@ msgstr "[{revision} îs nôt pàrt ôf thé dôcûmént's cûrrént lîné; rél
 msgid "{row}, {column}"
 msgstr "[{row}, {column}~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr "[{series} hàs thé sàmé côlôûr às {first}~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dàshéd~~~~~~~~~~~~~~~~~~~~~]"
@@ -13672,6 +13700,10 @@ msgstr "[{sheets} ànd {slides}~~~~~~~~]"
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
 msgstr "[{shown}; nôt képt: {why}~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
+msgstr "[{some} ôr {last}~~~~~~]"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{source} could not be reached from this server. Nothing changed. Try again later."

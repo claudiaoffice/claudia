@@ -477,6 +477,10 @@ msgstr ""
 msgid "A picture is printed without some of it: {reason}."
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr ""
@@ -1329,7 +1333,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr ""
 
@@ -3023,6 +3027,10 @@ msgstr ""
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
@@ -4773,6 +4781,10 @@ msgstr ""
 msgid "Orientation"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr ""
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr ""
@@ -4991,6 +5003,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
 msgstr ""
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
@@ -5829,6 +5845,10 @@ msgstr ""
 msgid "Rows without a number have no point: {count}"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
+msgstr ""
+
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
 msgstr ""
@@ -6279,6 +6299,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
 msgstr ""
 
 #: web/app/components/PasswordInput.vue
@@ -8937,7 +8961,7 @@ msgstr ""
 msgid "Valid."
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr ""
 
@@ -13645,6 +13669,10 @@ msgstr ""
 msgid "{row}, {column}"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr ""
@@ -13671,6 +13699,10 @@ msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
 msgstr ""
 
 #: web/app/lib/fonts-in-document.ts

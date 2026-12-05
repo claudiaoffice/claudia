@@ -8,7 +8,7 @@ from claudia_core import N_
 
 from ..chart_colours import OUTLINE, SeriesLook
 from .along import x_axis
-from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
+from .base import AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import Bound
 from .columns import columns_of
 
@@ -26,7 +26,7 @@ def marker(look: SeriesLook, size: int) -> dict:
     return found
 
 
-def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
+def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping[str, str]) -> Traces:
     places = bound.places or ()
     traces = []
     for one, look in zip(bound.series, bound.looks, strict=True):
@@ -49,7 +49,7 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             trace |= {"text": [text for _, _, text in points], "hovertemplate": "%{text}: %{y}"}
         traces.append(trace)
     layout = {
-        "xaxis": x_axis(bound, axis_titles["x"], grid=options["gridlines"]),
+        "xaxis": x_axis(bound, axis_titles["x"], grid=bool(options["gridlines"])),
         "yaxis": {"title": {"text": axis_titles["y"]}, "showgrid": options["gridlines"]},
     }
     return Traces(traces, layout, legend=len(bound.series) > 1)

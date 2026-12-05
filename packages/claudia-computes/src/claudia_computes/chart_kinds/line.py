@@ -8,7 +8,7 @@ from claudia_core import N_
 
 from ..chart_colours import OUTLINE
 from .along import end_names, hover_dates, lone, x_axis, x_of
-from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
+from .base import AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import Bound
 from .columns import columns_of
 
@@ -16,7 +16,7 @@ from .columns import columns_of
 OVER_TIME = N_("Show change over time")
 
 
-def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
+def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping[str, str]) -> Traces:
     x = x_of(bound)
     traces: list[dict] = []
     for one, look in zip(bound.series, bound.looks, strict=True):

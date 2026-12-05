@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
-from claudia_computes.chart_kinds import CATALOGUE, SPLIT, Bound
+from claudia_computes.chart_kinds import CATALOGUE, SPLIT, Bound, OptionValue
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 
 
@@ -75,7 +75,7 @@ class DrawnChart(NamedTuple):
     titles: dict[str, str]
     whole: Area | None
     kind: str = "bar"
-    options: Mapping[str, bool] = {}
+    options: Mapping[str, OptionValue] = {}
     bound: Bound = Bound()
     date_code: str | None = None
 

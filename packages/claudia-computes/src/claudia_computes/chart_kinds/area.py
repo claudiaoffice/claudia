@@ -8,7 +8,7 @@ from claudia_core import N_
 
 from ..chart_colours import OUTLINE, SeriesLook
 from .along import hover_dates, see_through, x_axis, x_of
-from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
+from .base import AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import Bound, BoundSeries, Problem
 from .columns import columns_of
 from .line import OVER_TIME
@@ -82,7 +82,7 @@ def _overlapping(bound: Bound, number: int, one: BoundSeries, x: list) -> list[d
     return traces
 
 
-def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
+def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping[str, str]) -> Traces:
     x = x_of(bound)
     way = _stacked if options["stacked"] else _overlapping
     traces = [trace for number, one in enumerate(bound.series) for trace in way(bound, number, one, x)]

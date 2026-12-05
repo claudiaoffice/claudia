@@ -295,7 +295,7 @@ def _series(chart: DrawnChart, sheet: str) -> str:
 def _plot(chart: DrawnChart, sheet: str) -> str:
     """What the ``c:plotArea`` of a chart holds: its kind's chart of its series, and its axes."""
     kind, options, series = chart.kind, chart.options, _series(chart, sheet)
-    x_title, y_title, grid = chart.titles["x"], chart.titles["y"], options["gridlines"]
+    x_title, y_title, grid = chart.titles["x"], chart.titles["y"], bool(options["gridlines"])
     y_axis = _value_axis(500000002, 500000001, "l", y_title, grid=grid)
     if kind == "scatter":
         x_axis = _value_axis(500000001, 500000002, "b", x_title, grid=grid, code=chart.date_code or "General")

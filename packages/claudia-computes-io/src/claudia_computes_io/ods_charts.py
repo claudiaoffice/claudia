@@ -32,7 +32,7 @@ from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
 from claudia_computes.chart_colours import OUTLINE, SeriesLook
-from claudia_computes.chart_kinds import Bound
+from claudia_computes.chart_kinds import Bound, OptionValue
 from claudia_computes.chart_kinds.along import last_value, lone
 from claudia_computes.chart_kinds.binder import BoundSeries
 from claudia_computes.model import MIN_OBJECT_SIZE
@@ -220,7 +220,9 @@ LOEXT = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"
 _OUTLINED = {"draw:stroke": "solid", "svg:stroke-color": OUTLINE, "svg:stroke-width": "0.026cm"}
 
 
-def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> tuple[tuple[str, dict[str, str]], ...]:
+def _series_style(
+    kind: str, look: SeriesLook, options: Mapping[str, OptionValue]
+) -> tuple[tuple[str, dict[str, str]], ...]:
     """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1928)."""
     if kind == "bar":
         edge = _OUTLINED if look.outline else {"draw:stroke": "none"}
@@ -244,7 +246,7 @@ def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> t
     return (("chart-properties", symbol), ("graphic-properties", {**lines, "draw:fill-color": look.colour}))
 
 
-def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, bool], styles: list[str]) -> str:
+def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, OptionValue], styles: list[str]) -> str:
     """The ``chart:data-point`` of a series of a line: a dot of a value that has no neighbour (Q16) and the name beside
     its last value (D1925); every other value as the series is. Nothing for another kind."""
     if kind != "line":

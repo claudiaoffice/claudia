@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from claudia_core import N_
 
 from ..chart_colours import OUTLINE, SeriesLook
-from .base import AxisDef, ChannelDef, ChartKind, OptionDef, Traces
+from .base import AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import Bound
 from .columns import columns_of
 
@@ -22,7 +22,7 @@ def marker(look: SeriesLook) -> dict:
     return found
 
 
-def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, str]) -> Traces:
+def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping[str, str]) -> Traces:
     traces: list[dict] = [
         {
             "type": "bar",
