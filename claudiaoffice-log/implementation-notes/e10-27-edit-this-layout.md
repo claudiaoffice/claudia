@@ -136,6 +136,46 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
   needs (D1614): it has Ctrl+Shift+Alt+6, provisional, in the definition and the workbook.
 * **The translations**: every new string has its German, the pseudo-locale is made again.
 
+## BITV
+
+Target BITV 2.0 (coding standards). Checked on the built page: contrast measured from the colour tokens, the keyboard
+walked in the browser, names read from the accessibility properties. Three faults of my own were found and fixed;
+what diverges or was not checked is listed after them.
+
+**Fixed in the check**
+* 1.4.3: a placeholder's words (its hint) were drawn at 55 % of the ink, 3.8:1 on white; now 65 %, 5.3:1.
+* 1.4.11: the dashed frame of the place of a picture used the light line colour, 1.3:1; now `--line-field`, 3.1:1.
+* 4.1.3: the band's "1 other here" changed without being said; its sentence is now a polite live region.
+
+**Holds** (each checked)
+* 1.4.1 / 1.3.1: a placeholder is known by its label in words ("Left list · Body text"), not only by its dashes or
+  colour; a screen reader hears its kind, purpose and hint ("Text placeholder “Left list”, hint “Click to add text”").
+  The dashed outline is 7.7:1 on white, the label 14:1, the band 5.7:1, a refusal 6.1:1.
+* 2.1.1: Edit This Layout… (Ctrl+Shift+Alt+O), New Layout… (Ctrl+Shift+Alt+5) and Make Placeholder (Ctrl+Shift+Alt+6,
+  also in the context menu, Shift+F10) have keys; Insert ▸ Text Box, the arrows and Make Placeholder made and moved a
+  placeholder without a mouse; Escape and Done leave the editor; Escape in a field of the band or the panel only puts
+  the field back.
+* 2.4.3: from the canvas Tab reaches the panel's fields and buttons in their visual order, then the side panel, then
+  the layouts of the strip; Shift+Tab reaches "What is it for?" and Done.
+* 3.3.1 / 3.3.3: a taken purpose or layout name is refused in words in the field (`role=alert`, `aria-invalid`,
+  `aria-describedby`), with what to change; nothing is sent.
+* 4.1.2: the band is a labelled region, the strip a tablist with the chosen layout `aria-selected`, the panel a
+  labelled `aside`, every field has a label; the dialogs are the app's `Modal`. The layout drawn under a slide is
+  `aria-hidden` and takes no pointer: it is not part of the slide being edited.
+
+**Diverges**
+* 2.1.1 / 4.1.2: the strip's tabs are reached with Tab, one by one, not with the arrow keys of the ARIA tab pattern;
+  the slide tabs of the page are the same (not changed in this story).
+* 1.4.11: an empty text box on a slide is still outlined in the light line colour (1.3:1), as before this story; its
+  hint is said in words, which is what identifies it. Changing it belongs to the canvas, not the editor.
+* 1.4.4 / 1.4.10: the label of a placeholder is 11 px, as the canvas's other chips; it grows with the browser's zoom,
+  not with a larger default font. The editor, like the canvas, does not reflow to 320 px: the panel keeps its width.
+
+**Not checked**
+* A real screen reader (NVDA, Orca, VoiceOver): the names were read from the page, not heard.
+* Contrast of a placeholder's words on a slide whose background is not white (templates may colour slides).
+* Windows High Contrast and forced colours.
+
 ## Found on the way
 
 * **Nothing gives a slide its boxes when it starts to follow a layout.** `SetSlideLayout`, `set_layout_command` and a new
