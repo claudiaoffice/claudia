@@ -94,6 +94,7 @@ from .sealed import SealedDocuments
 from .server_settings import CLAUDE, LOCAL, STAND_IN, AiSettings, ServerSettings, load_admins, load_settings
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
+from .template_library import TemplateLibrary
 
 
 class UsageError(Exception):
@@ -789,6 +790,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     limits = Limits()
     library = _shapes(args, models)
     fonts = _fonts(args, state_dir)
+    templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
@@ -801,6 +803,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "max_connections": args.max_connections,
         "renderings": renderings,
         "font_catalogue": lambda: fonts.catalogue,
+        "template_library": lambda: templates,
     }
     kdf = _kdf_policy(args, settings)
     suite = _suite(
@@ -816,6 +819,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         ai_runtime=ai_runtime,
         exposed=exposed,
         fonts=fonts,
+        templates=templates,
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
@@ -833,6 +837,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         api_docs=args.api_docs,
         admin=admin,
         fonts=fonts,
+        templates=templates,
         hyphenation=hyphenation,
         idle=idle,
         owner_key=owner_key,

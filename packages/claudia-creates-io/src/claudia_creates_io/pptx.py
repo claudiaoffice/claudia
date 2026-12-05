@@ -440,7 +440,7 @@ def slides_to_pptx(model: SlideModel, *, rasterise: Rasterise | None = None, inf
             slide.background.fill.fore_color.rgb = RGBColor(*background)
         if model.notes_of(slide_id):
             _write_notes(slide, model.notes_of(slide_id))
-        for obj in model.painting_order(slide_id):  # a slide's shape tree lists its shapes back to front
+        for obj in model.objects_drawn_on(slide_id):  # a slide's shape tree lists its shapes back to front
             writer.write(slide.shapes, slide.part, obj, (0, 0))
     write_print_setup(prs, model.print_setup)  # a new presentation always has the part that says it
     speak(_runs_of_words(prs.slides), model.language)

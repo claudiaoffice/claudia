@@ -150,6 +150,20 @@
             "label": "Ungroup",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>6"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+            "id": "format.make-placeholder",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Make Placeholder",
+            "role": null,
+            "start": false
           }
         ],
         [
@@ -1304,6 +1318,100 @@
             "label": "Ungroup",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>u"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.change-theme",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Change Theme\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>v"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.change-template",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Change Template\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>F12"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "format.save-as-template",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Save as Template\u2026",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Template"
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>o"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.edit-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Edit This Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>5"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.new-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "New Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>6"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+                "id": "format.make-placeholder",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Make Placeholder",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Layout"
           }
         ]
       ],

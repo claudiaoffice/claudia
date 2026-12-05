@@ -5,6 +5,26 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- Editing layouts (E10.27, D1542–D1544): the commands `SetPlaceholder` (make an object of a layout a placeholder,
+  give it another purpose, or make it free again) and `DescribeLayout` (what a layout is for); the plans
+  `add_placeholder`, `mark_placeholder`, `unmark_placeholder`, `remove_from_layout` and `copy_layout` in `layout_plans`,
+  which give the slides that follow a layout an empty box for a new placeholder and free the boxes of one taken away,
+  in one step. A picture placeholder is an image without a picture; `is_empty` is true for one. Nothing is put on a
+  built-in layout (Basic) and it is not described: `Refusal`.
+  `copy_layout` returns the new layout's id with the command; `mark_placeholder` on a placeholder only gives it
+  another purpose. `SlideModel.remove_command` of an object of a layout is `remove_from_layout`.
+- `ChangePreview` and `preview_change(model, template)` (E10.4, D1540): the ten counts Change template would make
+  (styles and colours replaced and added, styles kept, layouts matched, added and kept, slides reframed and unchanged),
+  counted from the same plan as the change and changing nothing.
+- Templates (E10.4, E10.22, D1537, D1539): `TemplateInfo` (name, what it is for, language), kept in the state as
+  `template` (state schema 20; absent: none) and set by `SetTemplate` (event `TemplateChanged`); `Template`,
+  `template_state` (a presentation as a template: no slides, notes, times or pictures of slides), `check_template`,
+  `basic_template`, `start_from_template`, `plan_change_theme` and `plan_change_template`, which give a presentation the
+  theme of a template, or the theme and the layouts, in one step (a layout is matched by name in any letters; a bound box
+  follows the placeholder with the same purpose; nothing the presentation has is deleted). `TemplateRefused` is a
+  `Refusal`. `layout_plans.free_id` is public.
+
 ### Changed
 - **Breaking** — `SlideObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
@@ -28,6 +48,16 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - An object body has one `ref` instead of a field per kind (see `claudia-core`); state schema 16.
 
 ### Added
+- Layouts, placeholders and what a slide follows (E10.4, E10.5, D1530): `SlideModel.layouts`, `layout_of`,
+  `slides_following`, `layout_objects_of`; commands `DefineLayout`, `RemoveLayout`, `RenameLayout`, `HideLayout`,
+  `MoveLayout`, `SetSlideLayout`, and `AddSlide.layout` (undoing the removal of a slide gives its layout back); events
+  `LayoutsChanged` and `SlideLayoutChanged`; the plans `claudia_creates.layout_plans` (`set_layout_command`,
+  `deviate_layout`, `update_layout`, `delete_layout`, `remove_slide_command`; D1536: they take an unnamed provisional
+  layout that nobody follows any more away in the same step). A bound object keeps the place, size, turn and look of its
+  placeholder; `settle` repairs it. State schema 19: `layouts` and `slide_layouts` are new (absent: every slide on the
+  basic layout).
+- `SetSlideLayout` carries `frames` (what undoing it gives back, CODE-161); settling the bound copies looks only at what a
+  command touched (PERF-12); a layout's id is a part for redacting an import (CODE-162).
 - The refusals a person can meet are `Refusal`s (CODE-78, D1510); `SlideModel.name_taken` adds slides.
   `PrintSetupError` is a refusal.
 - `SlideModel.room_for_new_object`: what is left of the slide to the right of a new object's anchor (D1332).

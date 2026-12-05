@@ -965,6 +965,10 @@ leaves the group. The dialog is rendered inside the slide's element (`SlideCanva
 bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
 element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
 slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
+**Creates, 2026-12-04** (merge of `main` into `e10-4-templates-and-layouts`): the slide's key handler asks
+`keysAreTheirs` (UX-78, D1541), which sees a native `<dialog>`, so Esc in Name & describe… on a slide no longer reaches
+the slide; `test_groups.py`'s paste scenario, which leaned on the old behaviour, was changed. `SheetGrid.vue` still has
+the old guard, and no scenario for Esc is written yet: open until both are done.
 
 ## Found while working the E17 map (2026-12-02; branch `e17-wayfinder`)
 

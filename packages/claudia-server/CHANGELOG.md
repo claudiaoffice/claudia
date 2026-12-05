@@ -18,6 +18,23 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   definition is of format 3 (`charts`), and `chart_figure` has dates and words in the language of the connection.
 - computes' `move_to_sheet(object)`: a chart of a slide beside the cells it reads, in one step; answers the sheet
   (UX-119, D1867, D1869).
+- The layout editor's methods of a presentation (E10.27, D1545–D1547; `claudia_server.layout_methods`): `layouts`,
+  `layout`, `new_layout` (a copy of a layout), `describe_layout`, `add_placeholder` (text or picture; a text one's
+  words, its hint, are "Click to add text" in the person's language, D1542),
+  `mark_placeholder`, `unmark_placeholder` and `set_slide_layout`. The object methods take a layout id where they take a
+  slide id, and taking an object of a layout away frees the slides' boxes. The `slide` read says the `layout` a slide
+  follows and what lies `under` it.
+- `template_change_preview(template)`, a read method of a presentation (E10.4, D1540): what Change template would do,
+  counted and not done. `describe` and the admin check name only the layouts a person can choose, the hidden ones
+  (Basic in a template of its own layouts) are left out (CODE-90).
+- Templates (E10.4, E10.22, D1537–D1539). `claudia_server.template_library`: `template_file`, `read_template_file`,
+  `TemplateLibrary` (the built-in Basic template and the files under `STATE_DIR/templates`), `describe`.
+  `GET /api/templates?locale=` lists them and `POST /api/templates/{id}/upload?locale=` makes the new presentation a
+  template starts, as an upload for `hello` with `create` (D1538). Server settings ▸ Templates: `GET`, `POST
+  /check`, `POST` and `DELETE /api/admin/templates…` (`AdminContext.templates`, `create_app(templates=)`), the whole
+  page as the answer, administrators only. Methods of a presentation: `template`, `save_as_template` (an export in
+  the audit record), `change_theme` and `change_template` (`Context.template_library`). The `template` event is
+  content in the audience table. The server starts with `STATE_DIR/templates`.
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`

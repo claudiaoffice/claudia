@@ -375,6 +375,22 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   `indent_item`, `continue_list` and `list_start` for the lists; `new_scheme`, `change_scheme`, `reset_scheme` and
   `remove_scheme` for the numbering schemes; `number_headings` for numbered slide titles; `reference_targets`,
   `insert_reference`, `fields` and `set_field` for references; `set_contents` for an agenda's options.
+* **Templates (E10.4, E10.22, E10.23, D1537–D1540).** `template` answers the note of the template the presentation came
+  from, or `null`; `save_as_template` (`name`, `purpose`, `language`) answers the presentation without its slides as a
+  template file, recorded as an export (the ai may not); `change_theme` and `change_template` (`template`: the id of a
+  template of the server) give it that template's styles and colours, and with `change_template` also its layouts,
+  matched by name, as one step; `template_change_preview` (`template`) counts what Change template would do and changes
+  nothing. The state events are `layouts`, `slide_layout` and `template`. The server's templates are listed by
+  `GET /api/templates` and added and removed in Server settings ▸ Templates (`/api/admin/templates`).
+* **Layouts (E10.4, E10.27, D1542–D1547).** `layouts` lists them with what each is for, where it comes from and how
+  many slides follow it; `layout` (`layout`) reads one like a slide, placeholders with their `purpose` in the anchor.
+  `new_layout` (`copy_of`, `name`, `purpose`) makes a copy, `describe_layout` (`layout`, `purpose`) says what one is
+  for, `set_slide_layout` (`slide`, `layout`) lets a slide follow one. `add_placeholder` (`layout`, `kind` `text` or
+  `picture`, `purpose`, `x`, `y`, `w`, `h`) and `mark_placeholder` (`id`, `purpose`) give every slide that follows the
+  layout an empty box (a text placeholder's words, its hint, are "Click to add text" in the person's language); `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
+  holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
+  built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
+  Who else edits a layout is `presence` with the layout as the region's `holder`.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an
