@@ -34,7 +34,7 @@ from .pie import PIE
 from .scatter import SCATTER
 
 #: Every chart kind, by its id, in the order the panel shows them.
-CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER, PIE, HISTOGRAM, BOX, HEATMAP)}
+CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, HEATMAP, LINE, AREA, SCATTER, PIE, HISTOGRAM, BOX)}
 
 __all__ = [
     "CATALOGUE",

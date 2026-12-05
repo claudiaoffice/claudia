@@ -753,7 +753,8 @@ def test_update_chart_refuses_an_unknown_id(book):
 
 
 def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
-    bar, line, area, scatter, *_ = call(book, "chart_kinds")
+    kinds = {kind["id"]: kind for kind in call(book, "chart_kinds")}
+    bar, line, area, scatter = (kinds[name] for name in ("bar", "line", "area", "scatter"))
     assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
     assert [c["id"] for c in bar["channels"]] == ["category", "value", "split"]
     assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True, "type": "yes", "choices": []}]

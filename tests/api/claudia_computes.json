@@ -97,7 +97,7 @@
   "value": "('box', 'words')"
  },
  "CHART_KINDS": {
-  "value": "('bar', 'line', 'area', 'scatter', 'pie', 'histogram', 'box', 'heatmap')"
+  "value": "('bar', 'heatmap', 'line', 'area', 'scatter', 'pie', 'histogram', 'box')"
  },
  "CellAnchor": {
   "class": [
