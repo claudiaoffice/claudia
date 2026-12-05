@@ -21,10 +21,11 @@ from claudia_core import (
     RotateObject,
     SetObjectStyle,
     SlideAnchor,
+    VisualObject,
     paragraph_for,
 )
 
-from .commands import RemoveSlide
+from .commands import AddSlide, RemoveSlide
 from .layout_commands import DefineLayout, RemoveLayout, SetPlaceholder, SetSlideLayout
 from .model import SlideModel, SlideObject, binding_of, is_empty, purpose_of
 
@@ -37,11 +38,23 @@ _DEVIATIONS = (MoveObject, ResizeObject, RotateObject, SetObjectStyle, RemoveObj
 
 
 def set_layout_command(model: SlideModel, slide: str, layout: str) -> Command:
-    """The command that lets a slide follow ``layout``: what is bound to a placeholder follows the placeholder with
-    the same purpose on the new layout, and where there is none it becomes a free box where it stands (E10.4). A
-    provisional layout that nobody follows then and nobody named goes with the step (D1536)."""
+    """The command that lets a slide follow ``layout`` (E10.4, E10.5): what is bound to a placeholder follows the
+    placeholder with the same purpose on the new layout; where there is none, a filled box becomes a free box where it
+    stands and an empty one goes; every placeholder the slide then has nothing in gets an empty box. A provisional
+    layout that nobody follows then and nobody named goes with the step (D1536)."""
     left = model.layout_of(slide)
-    return _one((_follow(model, slide, layout), *_forgotten(model, left, {slide})))
+    return _one((*_follow(model, slide, layout, set()), *_forgotten(model, left, {slide})))
+
+
+def add_slide_command(
+    model: SlideModel, slide: str, at: int | None = None, name: str = "", layout: str = ""
+) -> Command:
+    """The command that adds the empty slide ``slide`` at ``at`` (at the end if ``None``), on ``layout`` or else on the
+    layout of the slide before it, with an empty box in each placeholder of that layout (E10.5): one step, one undo."""
+    follows = model.layout_for_new_slide(layout, len(model.order) if at is None else at)
+    added = AddSlide(slide, at, name=name, layout=follows)
+    boxes = [AddObject(box.body, box.anchor.to_data()) for box in empty_boxes(model, slide, follows)]
+    return Batch((added, *boxes), added.label) if boxes else added
 
 
 def remove_slide_command(model: SlideModel, slide: str) -> Command:
@@ -51,15 +64,26 @@ def remove_slide_command(model: SlideModel, slide: str) -> Command:
     return _one((*objects, RemoveSlide(slide), *_forgotten(model, model.layout_of(slide), {slide})))
 
 
-def _follow(model: SlideModel, slide: str, layout: str) -> SetSlideLayout:
-    """The step that lets ``slide`` follow ``layout``, with every bound object rebound by purpose."""
-    by_purpose = {obj.anchor.purpose: obj.id for obj in model.objects_on(layout) if obj.anchor.purpose}
-    rebind = tuple(
-        (obj.id, by_purpose.get(model.objects[obj.anchor.bound_to_placeholder].anchor.purpose, ""))
-        for obj in model.objects_on(slide)
-        if obj.anchor.bound_to_placeholder in model.objects
-    )
-    return SetSlideLayout(slide, layout, rebind)
+def _follow(model: SlideModel, slide: str, layout: str, chosen: set[str]) -> list[Command]:
+    """The steps that let ``slide`` follow ``layout``: every bound object rebound by purpose, an empty one without a
+    placeholder of its purpose taken away, and an empty box for each placeholder nothing is bound to. ``chosen`` holds
+    the ids of boxes other steps of the same command make, and gets the ones made here."""
+    placeholders = [obj for obj in model.painting_order(layout) if obj.anchor.purpose]
+    by_purpose = {obj.anchor.purpose: obj.id for obj in placeholders}
+    removed: list[Command] = []
+    rebind: list[tuple[str, str]] = []
+    for obj in model.objects_on(slide):
+        old = model.objects.get(obj.anchor.bound_to_placeholder) if obj.anchor.bound_to_placeholder else None
+        if old is None:
+            continue
+        new = by_purpose.get(old.anchor.purpose, "")
+        if not new and is_empty(obj):
+            removed.append(RemoveObject(obj.id))
+        else:
+            rebind.append((obj.id, new))
+    taken = {placeholder for _, placeholder in rebind}
+    boxes = [_box(model, obj, slide, chosen) for obj in placeholders if obj.id not in taken]
+    return [*removed, SetSlideLayout(slide, layout, tuple(rebind)), *boxes]
 
 
 def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:
@@ -107,7 +131,10 @@ def delete_layout(model: SlideModel, layout: str, move_to: str) -> Command:
     if move_to == layout:
         raise ValueError("the slides cannot move to the layout that is taken away")
     model.layouts.require(move_to)
-    steps: list[Command] = [_follow(model, slide, move_to) for slide in model.slides_following(layout)]
+    chosen: set[str] = set()
+    steps: list[Command] = [
+        step for slide in model.slides_following(layout) for step in _follow(model, slide, move_to, chosen)
+    ]
     steps += [RemoveObject(obj.id) for obj in model.objects_on(layout)]
     steps.append(RemoveLayout(layout))
     return Batch(tuple(steps))
@@ -192,14 +219,30 @@ def _freeing(model: SlideModel, placeholder: SlideObject) -> list[Command]:
 
 def _boxes_for(model: SlideModel, placeholder: SlideObject) -> list[Command]:
     """An empty box bound to ``placeholder`` for every slide that follows its layout, in its place."""
-    steps: list[Command] = []
     chosen: set[str] = {placeholder.id}
-    for slide in model.slides_following(placeholder.holder):
-        box_id = free_id(model, placeholder.id, chosen)
-        chosen.add(box_id)
-        anchor = SlideAnchor(slide, placeholder.anchor.x, placeholder.anchor.y, bound_to_placeholder=placeholder.id)
-        steps.append(AddObject(_emptied(placeholder.body, box_id), anchor.to_data()))
-    return steps
+    return [_box(model, placeholder, slide, chosen) for slide in model.slides_following(placeholder.holder)]
+
+
+def _box(model: SlideModel, placeholder: SlideObject, slide: str, chosen: set[str]) -> Command:
+    """The step that puts an empty box bound to ``placeholder`` on ``slide`` (see :func:`_empty_box`)."""
+    box = _empty_box(model, placeholder, slide, chosen)
+    return AddObject(box.body, box.anchor.to_data())
+
+
+def empty_boxes(model: SlideModel, slide: str, layout: str) -> list[SlideObject]:
+    """An empty box for every placeholder of ``layout``, for ``slide``, in its place, back to front as the layout has
+    them (E10.5): what a new slide on the layout holds."""
+    chosen: set[str] = set()
+    return [_empty_box(model, obj, slide, chosen) for obj in model.painting_order(layout) if obj.anchor.purpose]
+
+
+def _empty_box(model: SlideModel, placeholder: SlideObject, slide: str, chosen: set[str]) -> SlideObject:
+    """An empty box bound to ``placeholder`` on ``slide``, in its place, with an id that is not in ``chosen``, which
+    gets it."""
+    box_id = free_id(model, placeholder.id, chosen)
+    chosen.add(box_id)
+    anchor = SlideAnchor(slide, placeholder.anchor.x, placeholder.anchor.y, bound_to_placeholder=placeholder.id)
+    return VisualObject(_emptied(placeholder.body, box_id), anchor)
 
 
 def _emptied(body: ObjectBody, object_id: str) -> ObjectBody:

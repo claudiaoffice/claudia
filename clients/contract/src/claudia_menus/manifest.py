@@ -537,9 +537,18 @@ MAKE_PLACEHOLDER = _page(
     key="<Primary><Alt><Shift>6",
     fits=f"{EDITORS} · selection: a free text box or picture of a layout",
 )
+#: Choose Layout… (E10.5) opens the layout chip's list from the keyboard; provisional key 7, after New Layout…'s 5 and
+#: Make Placeholder's 6 (the owner's answer of 2026-12-05).
 LAYOUT = Submenu(
     "Layout",
     (
+        _page(
+            "format.choose-layout",
+            "Choose Layout…",
+            "Choose the layout this slide follows: its boxes go to the places with the same purpose on the new layout",
+            key="<Primary><Alt><Shift>7",
+            fits=EDITORS,
+        ),
         _page(
             "format.edit-layout",
             "Edit This Layout…",

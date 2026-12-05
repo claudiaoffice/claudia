@@ -28,7 +28,6 @@ from claudia_core import (
     paragraph_for,
 )
 from claudia_creates import (
-    AddSlide,
     PrintSetup,
     PrintSetupError,
     SetPrintSetup,
@@ -38,6 +37,7 @@ from claudia_creates import (
     SlideAnchor,
     SlideModel,
 )
+from claudia_creates.layout_plans import add_slide_command
 
 from .containers import add_container_methods
 from .creates_search import add_search_methods
@@ -226,9 +226,11 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
 
     @table.method("add_slide", "base:revision?", write=True)
     def _add_slide(ctx, base):
-        """Add an empty slide at the end. Returns its id and the revision."""
-        slide = fresh_id("s", _deck(ctx).order)
-        return done(ctx, AddSlide(slide, name=default_name(ctx, "slide")), base, slide=slide)
+        """Add a slide at the end, on the layout of the slide before it, with an empty box in each placeholder of that
+        layout (E10.5). One step. Returns its id and the revision."""
+        deck = _deck(ctx)
+        slide = fresh_id("s", deck.order)
+        return done(ctx, add_slide_command(deck, slide, name=default_name(ctx, "slide")), base, slide=slide)
 
     @table.method("insert_agenda", "slide:str base:revision?", write=True)
     def _insert_agenda(ctx, *, slide, base):

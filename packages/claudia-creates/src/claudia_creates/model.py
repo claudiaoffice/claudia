@@ -578,7 +578,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         self.check_thing_name(slide, name)
         self.slides.add(Slide(slide, name, description))
         place = len(self.order) if at is None else at
-        self.slide_layouts[slide] = self._layout_for_new_slide(layout, place)
+        self.slide_layouts[slide] = self.layout_for_new_slide(layout, place)
         self.order.insert(place, slide)
         self.open_holder(slide)
         self._slide_order += 1
@@ -587,7 +587,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if seconds is not None:
             self.times[slide] = seconds
 
-    def _layout_for_new_slide(self, layout: str, place: int) -> str:
+    def layout_for_new_slide(self, layout: str, place: int) -> str:
         """The layout a slide added at ``place`` follows: the one asked for, else the one of the slide before it."""
         if layout:
             self.layouts.require(layout)

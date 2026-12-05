@@ -232,3 +232,34 @@ def test_a_viewer_does_not_edit_a_layout(deck):
     with pytest.raises(RequestError) as refused:
         call(doc, "describe_layout", {"layout": layout, "purpose": "x"}, account=VERA)
     assert refused.value.code == "forbidden"
+
+
+# -- E10.5: a slide put on a layout, or added after one on it, gets a box in every placeholder ---------------------
+def test_a_slide_put_on_a_layout_gets_a_box_in_every_placeholder_and_one_undo_takes_the_step_back():
+    doc = Document(SlideModel.empty(), store=MemoryStore())
+    layout = call(doc, "new_layout", {"copy_of": "basic", "name": "Two lists", "purpose": "Compare two things"})[
+        "layout"
+    ]
+    title = call(
+        doc,
+        "add_placeholder",
+        {"layout": layout, "kind": "text", "purpose": "Title", "x": 0, "y": 0, "w": 400, "h": 100},
+    )["object"]
+    call(doc, "set_slide_layout", {"slide": "s1", "layout": layout})
+    assert list(boxes(doc, title)) == ["s1"]
+    call(doc, "undo")
+    assert doc.model.layout_of("s1") == "basic" and boxes(doc, title) == {}
+
+
+def test_a_slide_added_after_one_on_a_layout_follows_it_with_its_boxes(deck):
+    doc, layout = deck
+    title = call(
+        doc,
+        "add_placeholder",
+        {"layout": layout, "kind": "text", "purpose": "Title", "x": 0, "y": 0, "w": 400, "h": 100},
+    )["object"]
+    added = call(doc, "add_slide")["slide"]
+    assert doc.model.layout_of(added) == layout
+    assert added in boxes(doc, title)
+    call(doc, "undo")
+    assert added not in doc.model.order

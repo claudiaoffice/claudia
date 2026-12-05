@@ -1370,6 +1370,20 @@
             "items": [
               {
                 "accelerators": [
+                  "<Primary><Alt><Shift>7"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.choose-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Choose Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
                   "<Primary><Alt><Shift>o"
                 ],
                 "checkable": false,

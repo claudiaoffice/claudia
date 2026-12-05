@@ -181,7 +181,7 @@ msgstr ""
 msgid "1 sheet"
 msgstr ""
 
-#: web/app/lib/print/sheet.ts
+#: web/app/lib/layout-editor.ts web/app/lib/print/sheet.ts
 msgid "1 slide"
 msgstr ""
 
@@ -1593,6 +1593,10 @@ msgstr ""
 msgid "Checkpoint saved."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose Layout…"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "Choose Table, Text or Slides first."
 msgstr ""
@@ -1631,6 +1635,10 @@ msgstr ""
 
 #: web/app/components/HandOverDialog.vue
 msgid "Choose somebody…"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose the layout this slide follows: its boxes go to the places with the same purpose on the new layout"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -1731,6 +1739,10 @@ msgstr ""
 
 #: web/app/components/ObjectsList.vue
 msgid "Close the group"
+msgstr ""
+
+#: web/app/components/SlideWorkspace.vue
+msgid "Close the layout first."
 msgstr ""
 
 #: web/app/components/PivotPanel.vue
@@ -2361,7 +2373,7 @@ msgstr ""
 msgid "Edit Text"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue
 msgid "Edit This Layout…"
 msgstr ""
 
@@ -3665,7 +3677,7 @@ msgstr ""
 msgid "Laying out the pages…"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/PrintPreview.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue web/app/components/PrintPreview.vue
 msgid "Layout"
 msgstr ""
 
@@ -3673,7 +3685,15 @@ msgstr ""
 msgid "Layout editor"
 msgstr ""
 
-#: web/app/components/AdminTemplates.vue web/app/lib/template-change.ts
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide"
+msgstr ""
+
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide: {name}"
+msgstr ""
+
+#: web/app/components/AdminTemplates.vue web/app/components/LayoutPicker.vue web/app/lib/template-change.ts
 msgid "Layouts"
 msgstr ""
 
@@ -11397,6 +11417,10 @@ msgstr ""
 msgid "no paragraph {id!r}"
 msgstr ""
 
+#: web/app/lib/layout-editor.ts
+msgid "no slide"
+msgstr ""
+
 #: web/app/lib/cell-styles.ts
 msgid "no style of their own"
 msgstr ""
@@ -14111,6 +14135,10 @@ msgstr ""
 
 #: web/app/lib/template-change.ts
 msgid "{n} slide takes its layout’s frames"
+msgstr ""
+
+#: web/app/lib/layout-editor.ts
+msgid "{n} slides"
 msgstr ""
 
 #: web/app/lib/template-change.ts

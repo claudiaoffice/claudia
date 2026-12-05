@@ -7,8 +7,9 @@ from claudia_creates import AddSlide, DefineLayout, SetSlideLayout
 from claudia_creates.layout_plans import delete_layout, deviate_layout, update_layout
 
 
-def two_slides_on_a_layout_with_a_title(doc):
-    """Layout "two-lists" with a title placeholder and a logo, slides s1 and s2 on it, each with a bound heading."""
+def two_slides_on_a_layout_with_a_title(doc, words: str = "Results"):
+    """Layout "two-lists" with a title placeholder and a logo, slides s1 and s2 on it, each with a bound heading
+    that holds ``words`` (an empty one goes when its slide moves to a layout without a title, E10.5)."""
     doc.execute(DefineLayout("two-lists", "Two lists"), author="ana")
     doc.execute(add(text_box("title", slide="two-lists", purpose="Title", x=100, y=50, w=800, h=100)), author="ana")
     doc.execute(add(text_box("logo", slide="two-lists", x=900, y=10, w=60, h=40)), author="ana")
@@ -16,7 +17,9 @@ def two_slides_on_a_layout_with_a_title(doc):
     for slide in ("s1", "s2"):
         doc.execute(SetSlideLayout(slide, "two-lists"), author="ana")
         doc.execute(
-            add(text_box(f"h-{slide}", slide=slide, x=100, y=50, w=800, h=100, bound_to_placeholder="title")),
+            add(
+                text_box(f"h-{slide}", slide=slide, x=100, y=50, w=800, h=100, text=words, bound_to_placeholder="title")
+            ),
             author="ana",
         )
 
@@ -87,7 +90,7 @@ def test_updating_a_layout_with_a_change_to_a_layout_object_changes_that_object(
 
 
 def test_deleting_a_placeholder_takes_the_empty_objects_with_it_and_frees_the_filled_ones(doc):
-    two_slides_on_a_layout_with_a_title(doc)
+    two_slides_on_a_layout_with_a_title(doc, words="")
     doc.execute(InsertText("h-s2", 0, "Hello"), author="ana")
     doc.execute(update_layout(doc.model, "s1", RemoveObject("h-s1")), author="ana")
     assert "title" not in doc.model.objects and "h-s1" not in doc.model.objects

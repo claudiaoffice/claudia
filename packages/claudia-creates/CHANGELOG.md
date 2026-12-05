@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- A slide's boxes (E10.5): `add_slide_command` and `empty_boxes` in `layout_plans` add a slide on a layout, or the one
+  of the slide before it (`SlideModel.layout_for_new_slide`), with an empty box in each placeholder, in one step;
+  `start_from_template` gives the first slide the boxes of its layout.
+
 - Editing layouts (E10.27, D1542–D1544): the commands `SetPlaceholder` (make an object of a layout a placeholder,
   give it another purpose, or make it free again) and `DescribeLayout` (what a layout is for); the plans
   `add_placeholder`, `mark_placeholder`, `unmark_placeholder`, `remove_from_layout` and `copy_layout` in `layout_plans`,
@@ -26,6 +30,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Refusal`. `layout_plans.free_id` is public.
 
 ### Changed
+- `set_layout_command` and `delete_layout` (E10.5, the owner's rule of 2026-12-05): a slide that follows another
+  layout gets an empty box for each placeholder it has nothing in, and an empty box without a placeholder of its
+  purpose there is taken away; a box with something in it stays free where it stands, as before.
 - **Breaking** — `SlideObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
 

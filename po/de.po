@@ -181,7 +181,7 @@ msgstr "1 Absatz"
 msgid "1 sheet"
 msgstr "1 Tabelle"
 
-#: web/app/lib/print/sheet.ts
+#: web/app/lib/layout-editor.ts web/app/lib/print/sheet.ts
 msgid "1 slide"
 msgstr "1 Folie"
 
@@ -1593,6 +1593,10 @@ msgstr "Datei wird geprüft…"
 msgid "Checkpoint saved."
 msgstr "Prüfpunkt gespeichert."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose Layout…"
+msgstr "Layout wählen…"
+
 #: web/app/components/OpenDialog.vue
 msgid "Choose Table, Text or Slides first."
 msgstr "Erst Tabelle, Text oder Folien wählen."
@@ -1632,6 +1636,10 @@ msgstr "Elemente wählen…"
 #: web/app/components/HandOverDialog.vue
 msgid "Choose somebody…"
 msgstr "Jemanden auswählen…"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose the layout this slide follows: its boxes go to the places with the same purpose on the new layout"
+msgstr "Das Layout wählen, dem diese Folie folgt: Ihre Felder gehen an die Plätze mit demselben Zweck im neuen Layout"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Circle"
@@ -1732,6 +1740,10 @@ msgstr "Ersetzen schließen"
 #: web/app/components/ObjectsList.vue
 msgid "Close the group"
 msgstr "Gruppe zuklappen"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "Close the layout first."
+msgstr "Schließen Sie zuerst das Layout."
 
 #: web/app/components/PivotPanel.vue
 msgid "Close the pivot table panel"
@@ -2361,7 +2373,7 @@ msgstr "Bearbeiten"
 msgid "Edit Text"
 msgstr "Text bearbeiten"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue
 msgid "Edit This Layout…"
 msgstr "Dieses Layout bearbeiten…"
 
@@ -3665,7 +3677,7 @@ msgstr "Letzter Fehler: keiner"
 msgid "Laying out the pages…"
 msgstr "Seiten werden umbrochen…"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/PrintPreview.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue web/app/components/PrintPreview.vue
 msgid "Layout"
 msgstr "Layout"
 
@@ -3673,7 +3685,15 @@ msgstr "Layout"
 msgid "Layout editor"
 msgstr "Layout-Editor"
 
-#: web/app/components/AdminTemplates.vue web/app/lib/template-change.ts
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide"
+msgstr "Layout dieser Folie"
+
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide: {name}"
+msgstr "Layout dieser Folie: {name}"
+
+#: web/app/components/AdminTemplates.vue web/app/components/LayoutPicker.vue web/app/lib/template-change.ts
 msgid "Layouts"
 msgstr "Layouts"
 
@@ -11397,6 +11417,10 @@ msgstr "Mit diesem Passwort wartet keine Eigentümerübergabe auf Sie"
 msgid "no paragraph {id!r}"
 msgstr "kein Absatz {id!r}"
 
+#: web/app/lib/layout-editor.ts
+msgid "no slide"
+msgstr "keine Folie"
+
 #: web/app/lib/cell-styles.ts
 msgid "no style of their own"
 msgstr "kein eigenes Format"
@@ -14112,6 +14136,10 @@ msgstr "{n} Folie bleibt unverändert"
 #: web/app/lib/template-change.ts
 msgid "{n} slide takes its layout’s frames"
 msgstr "{n} Folie übernimmt die Rahmen ihres Layouts"
+
+#: web/app/lib/layout-editor.ts
+msgid "{n} slides"
+msgstr "{n} Folien"
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides are unchanged"

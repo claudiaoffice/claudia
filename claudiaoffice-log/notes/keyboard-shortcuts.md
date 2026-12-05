@@ -209,6 +209,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Template ▸ Change Theme… | Ctrl+Shift+Alt+U |  |
 | Format | Template ▸ Change Template… | Ctrl+Shift+Alt+V |  |
 | Format | Template ▸ Save as Template… | Ctrl+Shift+F12 |  |
+| Format | Layout ▸ Choose Layout… | Ctrl+Shift+Alt+7 |  |
 | Format | Layout ▸ Edit This Layout… | Ctrl+Shift+Alt+O |  |
 | Format | Layout ▸ New Layout… | Ctrl+Shift+Alt+5 |  |
 | Format | Layout ▸ Make Placeholder | Ctrl+Shift+Alt+6 |  |

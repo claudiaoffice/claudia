@@ -637,6 +637,7 @@
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
    "kept_in": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'SlideAnchor'",
    "labels": "(self) -> 'dict[str, Label]'",
+   "layout_for_new_slide": "(self, layout: 'str', place: 'int') -> 'str'",
    "layout_holders": "(self) -> 'list[str]'",
    "layout_objects_of": "(self, slide: 'str') -> 'list[SlideObject]'",
    "layout_of": "(self, slide: 'str') -> 'str'",
