@@ -526,7 +526,8 @@ TEMPLATE = Submenu(
 )
 #: Format ▸ Layout ▸ (E10.27, D1545): open the layout of the slide shown in place of the slide, and make a free text
 #: box or picture on it a placeholder (also in the object's context menu). Provisional key: the mock's Ctrl+Shift+Alt+L
-#: and N are My Role… and Start At…, so Edit This Layout… takes the free O (it opens the layout).
+#: and N are My Role… and Start At…, so Edit This Layout… takes the free O (it opens the layout); every other
+#: Ctrl+Shift+Alt letter is taken in creates, so New Layout… takes the free 5, after Arrange's 1 to 4.
 MAKE_PLACEHOLDER = _page(
     "format.make-placeholder",
     "Make Placeholder",
@@ -542,6 +543,13 @@ LAYOUT = Submenu(
             "Edit This Layout…",
             "Open the layout of this slide to change it for every slide that follows it",
             key="<Primary><Alt><Shift>o",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.new-layout",
+            "New Layout…",
+            "Make a layout of your own as a copy of the layout of this slide, and open it to change it",
+            key="<Primary><Alt><Shift>5",
             fits=EDITORS,
         ),
         MAKE_PLACEHOLDER,

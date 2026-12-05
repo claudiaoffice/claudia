@@ -405,6 +405,10 @@ msgstr "Ein Schlüssel Ihres Anthropic-Kontos. Anthropic berechnet die Nutzung g
 msgid "A layout has one placeholder for each purpose: {purpose}"
 msgstr "Ein Layout hat für jeden Zweck einen Platzhalter: {purpose}"
 
+#: web/app/lib/layout-editor.ts
+msgid "A layout needs a name"
+msgstr "Ein Layout braucht einen Namen"
+
 #: web/app/components/AddFontsDialog.vue
 msgid "A licence for your organisation. Handed only to people who have this server’s access secret."
 msgstr "Eine Lizenz für Ihre Organisation. Nur an Menschen ausgegeben, die den Zugangsschlüssel dieses Servers haben."
@@ -981,6 +985,10 @@ msgstr "Andere Schrift"
 msgid "Another font…"
 msgstr "Andere Schrift…"
 
+#: web/app/lib/layout-editor.ts
+msgid "Another layout has the name {name}"
+msgstr "Ein anderes Layout heißt schon {name}"
+
 #: web/app/components/AiConsentDialog.vue
 msgid "Answering @ai in this document now"
 msgstr "@ai wird in diesem Dokument jetzt beantwortet von"
@@ -1349,7 +1357,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -2324,6 +2332,10 @@ msgstr "Abfrage bearbeiten…"
 #: web/app/components/ContentsDialog.vue
 msgid "Edit these styles in All Styles…"
 msgstr "Diese Formatvorlagen bearbeiten Sie unter Alle Formatvorlagen…"
+
+#: web/app/components/BuiltInLayoutDialog.vue
+msgid "Edit this layout"
+msgstr "Dieses Layout bearbeiten"
 
 #: web/app/components/NumberingDialog.vue web/app/components/StylesDialog.vue
 msgid "Edit {name}"
@@ -3790,6 +3802,10 @@ msgid "Make a checkpoint of the document and give it a name"
 msgstr "Einen Prüfpunkt des Dokuments anlegen und ihm einen Namen geben"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make a layout of your own as a copy of the layout of this slide, and open it to change it"
+msgstr "Ein eigenes Layout als Kopie des Layouts dieser Folie anlegen und zum Bearbeiten öffnen"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a merged cell into single cells again"
 msgstr "Eine verbundene Zelle wieder in einzelne Zellen teilen"
 
@@ -3804,6 +3820,10 @@ msgstr "Aus einer Tabelle eine PivotTable machen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a slide right after the sheet and move the chart onto it"
 msgstr "Gleich nach dem Blatt eine Folie anlegen und das Diagramm darauf verschieben"
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "Make and edit"
+msgstr "Anlegen und bearbeiten"
 
 #: web/app/components/LayoutPanel.vue
 msgid "Make free object"
@@ -4029,7 +4049,7 @@ msgstr "Meine Orte"
 msgid "My places and collections"
 msgstr "Meine Orte und Sammlungen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/components/Workspace.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/components/Workspace.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "Name"
 
@@ -4130,6 +4150,10 @@ msgid "New"
 msgstr "Neu"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "New Layout…"
+msgstr "Neues Layout…"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "New Sheet…"
 msgstr "Neues Blatt…"
 
@@ -4152,6 +4176,14 @@ msgstr "Neue Dokumente verwenden {memory} MiB und {passes} Durchläufe."
 #: web/app/components/SlideCanvas.vue
 msgid "New group of both"
 msgstr "Neue Gruppe aus beiden"
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "New layout"
+msgstr "Neues Layout"
+
+#: web/app/components/BuiltInLayoutDialog.vue
+msgid "New layout…"
+msgstr "Neues Layout…"
 
 #: web/app/components/StylesDialog.vue
 msgid "New name of {name}"
@@ -4262,8 +4294,8 @@ msgid "No shell access, no network, no files outside the job — always on, whic
 msgstr "Kein Shell-Zugriff, kein Netzwerk, keine Dateien außerhalb der Aufgabe – immer aktiv, auf welche Installation Sie auch verweisen."
 
 #: web/app/lib/layout-editor.ts
-msgid "No slide follows it yet."
-msgstr "Noch folgt ihm keine Folie."
+msgid "No slide follows it yet"
+msgstr "Noch folgt ihm keine Folie"
 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "No style gives a heading level here."
@@ -6640,6 +6672,10 @@ msgstr "Neu beginnen"
 #: clients/linux/src/claudia_shell_gtk/window.py
 msgid "Starting {app}…"
 msgstr "{app} wird gestartet…"
+
+#: web/app/lib/layout-editor.ts
+msgid "Starts as a copy of “{name}”: its placeholders and the objects on it."
+msgstr "Beginnt als Kopie von „{name}“: seine Platzhalter und die Objekte darauf."
 
 #: web/app/components/FontsDialog.vue
 msgid "Status"
@@ -9141,7 +9177,7 @@ msgstr "Was sich damit ändert"
 msgid "What differs: {what}"
 msgstr "Was abweicht: {what}"
 
-#: web/app/components/LayoutBand.vue
+#: web/app/components/LayoutBand.vue web/app/components/NewLayoutDialog.vue
 msgid "What is it for?"
 msgstr "Wofür ist es?"
 
@@ -9500,6 +9536,10 @@ msgstr "Sie werden Eigentümer des neuen Dokuments. Die in seinem Verlauf genann
 #: web/app/components/PaletteDialog.vue
 msgid "You can change it anyway — this is a warning, not a refusal."
 msgstr "Sie können es trotzdem ändern – das ist eine Warnung, keine Ablehnung."
+
+#: web/app/components/BuiltInLayoutDialog.vue
+msgid "You can make a layout of your own from it and edit that. The slide stays on “{name}” until you choose the new layout for it."
+msgstr "Sie können daraus ein eigenes Layout machen und das bearbeiten. Die Folie bleibt bei „{name}“, bis Sie das neue Layout für sie wählen."
 
 #: web/app/components/MyRoleDialog.vue
 msgid "You can no longer open it, unless somebody adds you again. The only owner cannot leave."
@@ -14297,9 +14337,9 @@ msgstr "„{name}“ ist schon Administratorin oder Administrator"
 msgid "“{name}” is built in and cannot be changed"
 msgstr "„{name}“ ist eingebaut und kann nicht geändert werden"
 
-#: web/app/components/SlideWorkspace.vue
-msgid "“{name}” is built in and cannot be changed; a layout of your own made from it can be."
-msgstr "„{name}“ ist eingebaut und lässt sich nicht ändern; ein eigenes Layout, das daraus gemacht ist, schon."
+#: web/app/components/BuiltInLayoutDialog.vue
+msgid "“{name}” is built in and cannot be changed."
+msgstr "„{name}“ ist eingebaut und lässt sich nicht ändern."
 
 #: web/app/components/ChartPanel.vue
 msgid "“{name}” is gone. Choose another source."

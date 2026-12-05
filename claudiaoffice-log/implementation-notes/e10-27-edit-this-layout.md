@@ -84,6 +84,21 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
   Done and Escape going back, the slide's empty boxes showing their hints and nothing in the show, Basic refused,
   Make Placeholder in the context menu.
 
+## Slice 5: New layout… and a built-in layout
+
+* **New layout…** (Format ▸ Layout, Ctrl+Shift+Alt+5, provisional) opens `NewLayoutDialog.vue`: a name, what it is for
+  (the copied layout's words to start with), and "Starts as a copy of “…”". It copies the layout being edited, else the
+  one the slide shown follows (`SlideSession.layoutToCopy`, `newLayout`), and opens the copy in the editor; the slide
+  keeps its own layout. A name another layout has, whatever the case, is refused in the server's words as it is
+  typed (`nameRefused`), and Make and edit is off; Cancel makes nothing.
+* **A built-in layout** (Edit This Layout… on a slide that follows one, or choosing it in the strip) opens
+  `BuiltInLayoutDialog.vue` (mock D): it is built in and cannot be changed, and New layout… makes a layout of one's own
+  from that very layout.
+* The band says "No slide follows it yet." for a layout nobody follows, without "0 slides follow it".
+* Looked at by hand on a local server: Basic chosen in the strip gives the dialog, its New layout… starts from Basic, a
+  taken name is refused and the button is off, "My basic" is made and opened; the key on a slide opens the dialog
+  from that slide's layout, and Cancel makes nothing.
+
 ## Found on the way
 
 * **Nothing gives a slide its boxes when it starts to follow a layout.** `SetSlideLayout`, `set_layout_command` and a new
@@ -94,7 +109,11 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
   paragraphs take the list style", but creates has no built-in list paragraph style; lists in text boxes are list items
   (E10.21). To be settled with the panel slice.
 
+* **No check catches two entries of one app with the same key.** Ctrl+Shift+Alt+Y, which looked free in the
+  manifest's `key=` arguments, is Insert ▸ Typst (given through a helper); only trying it in the app showed it. New
+  Layout… took 5 instead. Every Ctrl+Shift+Alt letter is taken in creates now.
+
 ## Not yet run
 
-New layout… and the built-in layout dialog, E2E, and the desktop clients by hand follow with the later slices. The
+E2E and the desktop clients by hand follow with the last slice. The
 "n others here" count was tested in the session, not with two browsers.

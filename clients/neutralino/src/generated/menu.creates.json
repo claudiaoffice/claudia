@@ -1381,6 +1381,20 @@
                 "start": false
               },
               {
+                "accelerators": [
+                  "<Primary><Alt><Shift>5"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.new-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "New Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
                 "accelerators": [],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
