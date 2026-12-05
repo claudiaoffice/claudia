@@ -150,6 +150,18 @@
             "label": "Ungroup",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+            "id": "format.make-placeholder",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Make Placeholder",
+            "role": null,
+            "start": false
           }
         ],
         [
@@ -1351,6 +1363,37 @@
               }
             ],
             "label": "Template"
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>o"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.edit-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Edit This Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+                "id": "format.make-placeholder",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Make Placeholder",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Layout"
           }
         ]
       ],

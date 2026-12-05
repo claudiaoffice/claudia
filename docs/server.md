@@ -387,7 +387,7 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   `new_layout` (`copy_of`, `name`, `purpose`) makes a copy, `describe_layout` (`layout`, `purpose`) says what one is
   for, `set_slide_layout` (`slide`, `layout`) lets a slide follow one. `add_placeholder` (`layout`, `kind` `text` or
   `picture`, `purpose`, `x`, `y`, `w`, `h`) and `mark_placeholder` (`id`, `purpose`) give every slide that follows the
-  layout an empty box; `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
+  layout an empty box (a text placeholder's words, its hint, are "Click to add text" in the person's language); `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
   holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
   built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
   Who else edits a layout is `presence` with the layout as the region's `holder`.

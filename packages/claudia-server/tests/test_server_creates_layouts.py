@@ -96,6 +96,20 @@ def test_a_placeholder_added_on_the_wire_reaches_every_slide_and_one_undo_takes_
     assert picture not in objects_of(doc, layout) and boxes(doc, picture) == {}
 
 
+def test_a_text_placeholder_starts_with_its_hint_in_the_persons_language_and_its_boxes_empty(deck):
+    """D1542: the hint is the placeholder's own words; the slides' boxes start empty, so only the layout shows it."""
+    doc, layout = deck
+    title = call(
+        doc,
+        "add_placeholder",
+        {"layout": layout, "kind": "text", "purpose": "Title", "x": 0, "y": 0, "w": 400, "h": 100},
+    )["object"]
+    assert objects_of(doc, layout)[title]["paragraph"]["text"] == "Click to add text"
+    for slide, box in boxes(doc, title).items():
+        read = {obj["id"]: obj for obj in call(doc, "slide", {"slide": slide})["objects"]}
+        assert read[box]["paragraph"]["text"] == ""
+
+
 def test_nothing_is_added_to_the_built_in_layout(deck):
     doc, _ = deck
     with pytest.raises(RequestError, match="built in"):

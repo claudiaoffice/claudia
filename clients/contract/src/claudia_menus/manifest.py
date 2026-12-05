@@ -524,6 +524,29 @@ TEMPLATE = Submenu(
         ),
     ),
 )
+#: Format ▸ Layout ▸ (E10.27, D1545): open the layout of the slide shown in place of the slide, and make a free text
+#: box or picture on it a placeholder (also in the object's context menu). Provisional key: the mock's Ctrl+Shift+Alt+L
+#: and N are My Role… and Start At…, so Edit This Layout… takes the free O (it opens the layout).
+MAKE_PLACEHOLDER = _page(
+    "format.make-placeholder",
+    "Make Placeholder",
+    "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout "
+    "gets an empty box in its place",
+    fits=f"{EDITORS} · selection: a free text box or picture of a layout",
+)
+LAYOUT = Submenu(
+    "Layout",
+    (
+        _page(
+            "format.edit-layout",
+            "Edit This Layout…",
+            "Open the layout of this slide to change it for every slide that follows it",
+            key="<Primary><Alt><Shift>o",
+            fits=EDITORS,
+        ),
+        MAKE_PLACEHOLDER,
+    ),
+)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -1078,12 +1101,18 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
-def _object_menu(
-    *, native: bool, edit_text: bool, wrap: bool, grid: bool, arranging: tuple[MenuEntry, ...] = ()
+def _object_menu(  # noqa: PLR0913 - one switch for each thing an app's objects can do
+    *,
+    native: bool,
+    edit_text: bool,
+    wrap: bool,
+    grid: bool,
+    arranging: tuple[MenuEntry, ...] = (),
+    layouts: tuple[MenuEntry, ...] = (),
 ) -> ContextMenu:
     """A picture, text box, shape, container or chart (D1229, D1024, D1064). Its Cut and Copy are Edit's: in composes
     WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arranging``: as in
-    the Format menu."""
+    the Format menu; ``layouts``: what an object of a layout can become (creates: Make Placeholder, E10.27)."""
     copy, cut, _, _ = _clipboard(native=native)
     first: tuple[MenuEntry, ...] = (
         _here(DESCRIBE, fits=EDITORS),
@@ -1105,6 +1134,7 @@ def _object_menu(
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
         *arranging,
+        *layouts,
         *(
             (
                 _page(
@@ -1650,13 +1680,15 @@ def creates() -> Manifest:
                 look="Change how the object you have selected looks",
                 headings=SLIDE_TITLES,
                 arranging=ARRANGING,
-                templates=(TEMPLATE,),
+                templates=(TEMPLATE, LAYOUT),
             ),
             view,
             tools,
         ),
         context_menus=(
-            _object_menu(native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING),
+            _object_menu(
+                native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING, layouts=(MAKE_PLACEHOLDER,)
+            ),
             *_paragraph_menus(),
             _thing("tab", "Slide Tab"),
             _thing("slide", "Slide"),

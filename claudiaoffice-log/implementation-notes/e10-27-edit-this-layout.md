@@ -53,6 +53,37 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
 * Looked at by hand on a local server: a footer on a layout is drawn under both slides on the canvas, in the show and in
   the print preview, and a click on it selects nothing.
 
+## Slice 4: the layout editor in the page
+
+* **The canvas edits the layout itself** (D1545): while a layout is open, `activeSlide` is the layout's id, so the
+  canvas, the tools, selecting, moving, Undo and the object methods work on it unchanged. `state.editing` holds the
+  layout and the slide it was opened from; Done or Escape (with nothing selected and no field being written) go back.
+  A reload of the slides keeps the editor open, and a layout that went closes it.
+* **The session** (`slide-session.ts`) loads the `layouts` read and every layout a slide follows whole, with its
+  placeholders (an empty box on a slide shows its placeholder's words as the hint), and follows the `layouts` and
+  `slide_layout` events (the band's count of slides moves with them). `editLayout`, `leaveLayout`, `othersOnLayout`
+  (presence on the layout, D1547: the resting region while editing is the layout), `describeLayout`, `addPlaceholder`,
+  `makePlaceholder`, `setPurpose` (a taken purpose is refused before anything is sent) and `unmarkPlaceholder`.
+* **The rules without a page** are `lib/layout-editor.ts`: the band's words, the strip's label ("Basic · built in"),
+  a placeholder's label ("Left list · Body text") and what a screen reader hears, the purpose of a new placeholder
+  ("Text", "Text 2", as proposed to the owner in task 726), the refusal and what Make placeholder did.
+* **Components**: `LayoutBand.vue` (the band, Done, "What is it for?"), `LayoutPanel.vue` (purpose label, the two
+  styles, hint text, Make free object, Add placeholder Text/List/Picture, Make placeholder). The strip is the tabs along
+  the bottom, which list the layouts instead of the slides while one is open: the page has no strip on the left, as the
+  mock drew it. A placeholder is drawn with a dashed frame and its label above it (inside, top right, where the slide's
+  edge would cut it); a picture placeholder and an empty picture box show the word "Picture".
+* **Menus**: Format ▸ Layout ▸ Edit This Layout… (Ctrl+Shift+Alt+O, provisional: the mock's L and N are taken) and Make
+  Placeholder, also in the object's context menu with the new condition "selection: a free text box or picture of a
+  layout". The rows are in the owner's workbook, the desktop menus are regenerated.
+* **The server** gives a new text placeholder the words "Click to add text" in the person's language (D1542), so that
+  adding one stays one step.
+* **List** adds a text placeholder with the purpose "List": its words take no list style until there is one.
+* **A built-in layout** is said to be built in, in a notice; the dialog with New layout… comes with slice 5.
+* Looked at by hand on a local server: opening with the key, the band and strip, a picture placeholder added, a free
+  text box made a placeholder with its sentence, a taken purpose refused in the field and Escape putting it back,
+  Done and Escape going back, the slide's empty boxes showing their hints and nothing in the show, Basic refused,
+  Make Placeholder in the context menu.
+
 ## Found on the way
 
 * **Nothing gives a slide its boxes when it starts to follow a layout.** `SetSlideLayout`, `set_layout_command` and a new
@@ -65,5 +96,5 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
 
 ## Not yet run
 
-The editor (band, strip, panel, Make placeholder), New layout… and the built-in layout dialog, E2E, the desktop clients
-and the translations of the new refusals follow with the later slices.
+New layout… and the built-in layout dialog, E2E, and the desktop clients by hand follow with the later slices. The
+"n others here" count was tested in the session, not with two browsers.

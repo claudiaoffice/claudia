@@ -161,6 +161,10 @@ msgstr "[1 ôf yôûrs hàs nô màtch ànd stàys~~~~~~~~~~~~~]"
 msgid "1 of {total} fonts is not as written: {said}."
 msgstr "[1 ôf {total} fônts îs nôt às wrîttén: {said}.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "1 other here"
+msgstr "[1 ôthér héré~~~~~]"
+
 #: web/app/lib/audit.ts web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "1 page"
 msgstr "[1 pàgé~~]"
@@ -176,6 +180,10 @@ msgstr "[1 shéét~~~]"
 #: web/app/lib/print/sheet.ts
 msgid "1 slide"
 msgstr "[1 slîdé~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "1 slide follows it"
+msgstr "[1 slîdé fôllôws ît~~~~~~~]"
 
 #: web/app/lib/print/setup.ts
 msgid "1 slide on {pages}"
@@ -393,6 +401,10 @@ msgstr "[À hyphén thé lîné îs névér brôkén àt~~~~~~~~~~~~~~]"
 msgid "A key of your Anthropic account. Anthropic bills its use apart from any Claude subscription."
 msgstr "[À kéy ôf yôûr Ànthrôpîc àccôûnt. Ànthrôpîc bîlls îts ûsé àpàrt frôm àny Clàûdé sûbscrîptîôn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "A layout has one placeholder for each purpose: {purpose}"
+msgstr "[À làyôût hàs ôné plàcéhôldér fôr éàch pûrpôsé: {purpose}~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AddFontsDialog.vue
 msgid "A licence for your organisation. Handed only to people who have this server’s access secret."
 msgstr "[À lîcéncé fôr yôûr ôrgànîsàtîôn. Hàndéd ônly tô péôplé whô hàvé thîs sérvér’s àccéss sécrét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -469,6 +481,10 @@ msgstr "[À pàlétté hôlds àt môst {limit} côlôûr rôlés~~~~~~~~~~~~~~~
 msgid "A picture is printed without some of it: {reason}."
 msgstr "[À pîctûré îs prîntéd wîthôût sômé ôf ît: {reason}.~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "A placeholder needs a purpose label."
+msgstr "[À plàcéhôldér nééds à pûrpôsé làbél.~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr "[À prôgràm thàt cànnôt dràw véctôr pîctûrés shôws nôthîng théré.~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -512,6 +528,10 @@ msgstr "[À schémé's îndént îs frôm 0 tô {làrgést:g} ém, gôt {vàlû�
 #: web/app/components/ChartPanel.vue
 msgid "A slide"
 msgstr "[À slîdé~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "A slide’s picture fills the frame and keeps its proportions: it is cut to fill, never stretched."
+msgstr "[À slîdé’s pîctûré fîlls thé fràmé ànd kééps îts prôpôrtîôns: ît îs cût tô fîll, névér strétchéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/search.ts
 msgid "A square bracket is never closed."
@@ -724,6 +744,10 @@ msgstr "[Àdd môré fîlés…~~~~~~]"
 #: web/app/components/ShareDialog.vue
 msgid "Add person"
 msgstr "[Àdd pérsôn~~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Add placeholder"
+msgstr "[Àdd plàcéhôldér~~~~~~]"
 
 #: web/app/components/DetailsFields.vue
 msgid "Add tags, e.g. finance, 2027"
@@ -1253,6 +1277,10 @@ msgstr "[Bôrdér~~]"
 msgid "Box"
 msgstr "[Bôx~]"
 
+#: web/app/components/LayoutPanel.vue
+msgid "Box takes the style"
+msgstr "[Bôx tàkés thé stylé~~~~~~~~]"
+
 #: web/app/lib/cell-styles.ts
 msgid "Box {box} · Words {words} — the two slots now differ"
 msgstr "[Bôx {box} · Wôrds {words} — thé twô slôts nôw dîffér~~~~~~~~~~~~~~~~~~~~~]"
@@ -1449,6 +1477,14 @@ msgstr "[Chàngé {user} tô “ônly lôôk”?~~~~~~~~~~~~]"
 msgid "Changes 1 style ({styles}). One step in the history; undo brings {font} back."
 msgstr "[Chàngés 1 stylé ({styles}). Ôné stép în thé hîstôry; ûndô brîngs {font} bàck.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "Changes apply to all of them."
+msgstr "[Chàngés àpply tô àll ôf thém.~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "Changes apply to it."
+msgstr "[Chàngés àpply tô ît.~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "Changes since you started: {n}"
 msgstr "[Chàngés sîncé yôû stàrtéd: {n}~~~~~~~~~~~~]"
@@ -1468,6 +1504,10 @@ msgstr "[Chàràctérs frôm thé mîddlé ôf thé téxt: whéré tô stàrt (f
 #: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/ChartPanel.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Chart"
 msgstr "[Chàrt~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Chart and Table come when those objects exist."
+msgstr "[Chàrt ànd Tàblé cômé whén thôsé ôbjécts éxîst.~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Chart on a Sheet"
@@ -1608,6 +1648,10 @@ msgstr "[Clîck~~]"
 #: web/app/components/SidePanel.vue
 msgid "Click something in the document to write a reference to it."
 msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé tô ît.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "Click to add text"
+msgstr "[Clîck tô àdd téxt~~~~~~~]"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Click {what} in the document to pick them · {n} picked"
@@ -2165,7 +2209,7 @@ msgstr "[Dôcûmént…~~~~]"
 msgid "Don't save the path"
 msgstr "[Dôn't sàvé thé pàth~~~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/PaletteDialog.vue web/app/components/RedactionDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/LayoutBand.vue web/app/components/PaletteDialog.vue web/app/components/RedactionDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue
 msgid "Done"
 msgstr "[Dôné~~]"
 
@@ -2261,9 +2305,17 @@ msgstr "[Édît~~]"
 msgid "Edit Text"
 msgstr "[Édît Téxt~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Edit This Layout…"
+msgstr "[Édît Thîs Làyôût…~~~~~~~]"
+
 #: web/app/components/StylePicker.vue
 msgid "Edit This Style…"
 msgstr "[Édît Thîs Stylé…~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "Edit a layout and select a text box or picture on it that is not a placeholder yet."
+msgstr "[Édît à làyôût ànd séléct à téxt bôx ôr pîctûré ôn ît thàt îs nôt à plàcéhôldér yét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/NamesDialog.vue web/app/components/ResultNote.vue
 msgid "Edit query…"
@@ -2276,6 +2328,10 @@ msgstr "[Édît thésé stylés în Àll Stylés…~~~~~~~~~~~~~]"
 #: web/app/components/NumberingDialog.vue web/app/components/StylesDialog.vue
 msgid "Edit {name}"
 msgstr "[Édît {name}~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "Editing layout “{name}”"
+msgstr "[Édîtîng làyôût “{name}”~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Edit…"
@@ -2681,6 +2737,10 @@ msgstr "[Fôr~]"
 msgid "For a Word, Excel or PowerPoint file, use File ▸ Export… instead."
 msgstr "[Fôr à Wôrd, Éxcél ôr PôwérPôînt fîlé, ûsé Fîlé ▸ Éxpôrt… înstéàd.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/LayoutPanel.vue
+msgid "For a free text box or picture you put on the layout."
+msgstr "[Fôr à fréé téxt bôx ôr pîctûré yôû pût ôn thé làyôût.~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "For the cell"
 msgstr "[Fôr thé céll~~~~~]"
@@ -3016,6 +3076,10 @@ msgstr "[Hîdé~~]"
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
 msgstr "[Hîdé pàsswôrd~~~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Hint text"
+msgstr "[Hînt téxt~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "History"
@@ -3361,6 +3425,10 @@ msgstr "[Ît càn stîll bé àddéd tô thé sérvér.~~~~~~~~~~~~~~]"
 msgid "It fills nothing yet."
 msgstr "[Ît fîlls nôthîng yét.~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "It is a placeholder now."
+msgstr "[Ît îs à plàcéhôldér nôw.~~~~~~~~~~]"
+
 #: web/app/lib/search.ts
 msgid "It is not run, so nothing is found or replaced."
 msgstr "[Ît îs nôt rûn, sô nôthîng îs fôûnd ôr réplàcéd.~~~~~~~~~~~~~~~~~~~]"
@@ -3525,9 +3593,13 @@ msgstr "[Làst érrôr: nôné~~~~~~]"
 msgid "Laying out the pages…"
 msgstr "[Làyîng ôût thé pàgés…~~~~~~~~]"
 
-#: web/app/components/PrintPreview.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/PrintPreview.vue
 msgid "Layout"
 msgstr "[Làyôût~~]"
+
+#: web/app/components/LayoutBand.vue
+msgid "Layout editor"
+msgstr "[Làyôût édîtôr~~~~~]"
 
 #: web/app/components/AdminTemplates.vue web/app/lib/template-change.ts
 msgid "Layouts"
@@ -3621,7 +3693,7 @@ msgstr "[Lîmît chàngéd.~~~~~~]"
 msgid "Links in speaker notes"
 msgstr "[Lînks în spéàkér nôtés~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleBar.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPanel.vue web/app/components/StyleBar.vue web/app/lib/layout-editor.ts
 msgid "List"
 msgstr "[Lîst~~]"
 
@@ -3710,6 +3782,10 @@ msgid "Make"
 msgstr "[Màké~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make Placeholder"
+msgstr "[Màké Plàcéhôldér~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make a checkpoint of the document and give it a name"
 msgstr "[Màké à chéckpôînt ôf thé dôcûmént ànd gîvé ît à nàmé~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -3729,9 +3805,17 @@ msgstr "[Màké à pîvôt tàblé frôm à tàblé~~~~~~~~~~~~]"
 msgid "Make a slide right after the sheet and move the chart onto it"
 msgstr "[Màké à slîdé rîght àftér thé shéét ànd môvé thé chàrt ôntô ît~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/LayoutPanel.vue
+msgid "Make free object"
+msgstr "[Màké fréé ôbjéct~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make one object of the objects you have selected: they move, turn and are held as one"
 msgstr "[Màké ôné ôbjéct ôf thé ôbjécts yôû hàvé séléctéd: théy môvé, tûrn ànd àré héld às ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Make placeholder"
+msgstr "[Màké plàcéhôldér~~~~~~]"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "Make somebody who edits it the owner; you become an editor once they accept."
@@ -3744,6 +3828,10 @@ msgstr "[Màké thé pàràgràphs à lîst wîth bûlléts, ôr plàîn àgàî
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make the paragraphs a numbered list, or plain again"
 msgstr "[Màké thé pàràgràphs à nûmbéréd lîst, ôr plàîn àgàîn~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout gets an empty box in its place"
+msgstr "[Màké thé téxt bôx ôr pîctûré yôû hàvé séléctéd ôn à làyôût à plàcéhôldér: évéry slîdé thàt fôllôws thé làyôût géts àn émpty bôx în îts plàcé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make this cell and the one next to it one cell"
@@ -4172,6 +4260,10 @@ msgstr "[Nô pôrt frôm {first} tô {last} îs fréé fôr yôûr Clàûdîà s
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
 msgstr "[Nô shéll àccéss, nô nétwôrk, nô fîlés ôûtsîdé thé jôb — àlwàys ôn, whîchévér înstàllàtîôn yôû pôînt tô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "No slide follows it yet."
+msgstr "[Nô slîdé fôllôws ît yét.~~~~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "No style gives a heading level here."
@@ -4693,6 +4785,10 @@ msgstr "[Ôpén thé fîrst prôpôsàl~~~~~~~~~]"
 msgid "Open the group"
 msgstr "[Ôpén thé grôûp~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Open the layout of this slide to change it for every slide that follows it"
+msgstr "[Ôpén thé làyôût ôf thîs slîdé tô chàngé ît fôr évéry slîdé thàt fôllôws ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/ImportDialog.vue
 msgid "Open the one here"
 msgstr "[Ôpén thé ôné héré~~~~~~~]"
@@ -4949,9 +5045,17 @@ msgstr "[Pîck whàt tô blànk~~~~~~~]"
 msgid "Picked to redact: {n}"
 msgstr "[Pîckéd tô rédàct: {n}~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/LayoutPanel.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/layout-editor.ts web/app/lib/object-clipboard.ts
 msgid "Picture"
 msgstr "[Pîctûré~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Picture placeholder"
+msgstr "[Pîctûré plàcéhôldér~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "Picture placeholder “{purpose}”"
+msgstr "[Pîctûré plàcéhôldér “{purpose}”~~~~~~~~~~~~]"
 
 #: web/app/components/StyleMenu.vue
 msgid "Picture properties…"
@@ -5000,6 +5104,10 @@ msgstr "[Pîvôt tàblés~~~~~]"
 #: web/app/components/PivotCreateDialog.vue
 msgid "Place it"
 msgstr "[Plàcé ît~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Placeholders"
+msgstr "[Plàcéhôldérs~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "Places that differ from now: {n}"
@@ -5164,6 +5272,10 @@ msgstr "[Prôpôsé gôîng bàck tô thîs chéckpôînt~~~~~~~~~~~~~~~]"
 #: web/app/components/AdminAi.vue
 msgid "Provider key"
 msgstr "[Prôvîdér kéy~~~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Purpose label"
+msgstr "[Pûrpôsé làbél~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put a circle here"
@@ -6801,7 +6913,7 @@ msgstr "[Témplàtés~~~~]"
 msgid "Test answered"
 msgstr "[Tést ànswéréd~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/InsertBar.vue web/app/components/OpenDialog.vue web/app/components/SearchPanel.vue web/app/components/StyleBar.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/InsertBar.vue web/app/components/LayoutPanel.vue web/app/components/OpenDialog.vue web/app/components/SearchPanel.vue web/app/components/StyleBar.vue web/app/components/StyleSpec.vue web/app/lib/layout-editor.ts web/app/lib/reference-labels.ts
 msgid "Text"
 msgstr "[Téxt~~]"
 
@@ -6832,6 +6944,18 @@ msgstr "[Téxt ôf thé réplàcémént~~~~~~~~~]"
 #: web/app/components/ContainerEditor.vue
 msgid "Text of the {type} container"
 msgstr "[Téxt ôf thé {type} côntàînér~~~~~~~~~~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Text placeholder"
+msgstr "[Téxt plàcéhôldér~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "Text placeholder “{purpose}”"
+msgstr "[Téxt plàcéhôldér “{purpose}”~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "Text placeholder “{purpose}”, hint “{hint}”"
+msgstr "[Téxt plàcéhôldér “{purpose}”, hînt “{hint}”~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/wrap.ts
 msgid "Text wrap: {mode}"
@@ -7636,6 +7760,10 @@ msgstr "[Thé pàsswôrds dô nôt màtch.~~~~~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The payment per period that pays off a loan (or saves up a sum) at a fixed rate."
 msgstr "[Thé pàymént pér pérîôd thàt pàys ôff à lôàn (ôr sàvés ûp à sûm) àt à fîxéd ràté.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "The picture was dropped; its frame stays as the place for a picture."
+msgstr "[Thé pîctûré wàs drôppéd; îts fràmé stàys às thé plàcé fôr à pîctûré.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue
 msgid "The planned times of the slides, added up"
@@ -8577,6 +8705,10 @@ msgstr "[Thîs séctîôn~~~~~]"
 msgid "This server"
 msgstr "[Thîs sérvér~~~~]"
 
+#: web/app/components/SlideWorkspace.vue
+msgid "This server cannot edit layouts."
+msgstr "[Thîs sérvér cànnôt édît làyôûts.~~~~~~~~~~~~~]"
+
 #: web/app/components/FontsDialog.vue
 msgid "This server cannot say which fonts it has."
 msgstr "[Thîs sérvér cànnôt sày whîch fônts ît hàs.~~~~~~~~~~~~~~~~~]"
@@ -9009,6 +9141,10 @@ msgstr "[Whàt chàngés wîth ît~~~~~~~~]"
 msgid "What differs: {what}"
 msgstr "[Whàt dîfférs: {what}~~~~~~~~]"
 
+#: web/app/components/LayoutBand.vue
+msgid "What is it for?"
+msgstr "[Whàt îs ît fôr?~~~~~~]"
+
 #: web/app/components/PrintPreview.vue
 msgid "What is printed"
 msgstr "[Whàt îs prîntéd~~~~~~]"
@@ -9248,6 +9384,10 @@ msgstr "[Wôrd, ÔpénDôcûmént ôr Clàûdîà téxts, ôr drôp ôné ànywh
 #: web/app/components/TableOptionsDialog.vue web/app/lib/object-style-host.ts
 msgid "Words"
 msgstr "[Wôrds~~]"
+
+#: web/app/components/LayoutPanel.vue
+msgid "Words take the style"
+msgstr "[Wôrds tàké thé stylé~~~~~~~~]"
 
 #: web/app/components/Workspace.vue
 msgid "Workbook"
@@ -10728,6 +10868,10 @@ msgstr "[làîd ôût wîth thé fônts ôf {server}~~~~~~~~~~~~~~]"
 #: web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "landscape"
 msgstr "[làndscàpé~~~~]"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "layouts"
+msgstr "[làyôûts~~~]"
 
 #: web/app/components/OutcomePopover.vue
 msgid "least"
@@ -12738,6 +12882,10 @@ msgid "when a merged box of a table is selected"
 msgstr "[whén à mérgéd bôx ôf à tàblé îs séléctéd~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when a text box or picture of a layout is selected"
+msgstr "[whén à téxt bôx ôr pîctûré ôf à làyôût îs séléctéd~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when an object on the grid is selected"
 msgstr "[whén àn ôbjéct ôn thé grîd îs séléctéd~~~~~~~~~~~~~~~]"
 
@@ -13477,6 +13625,10 @@ msgstr "[{name} réàds thé chàt, whîch îs fôr thé dôcûmént's ôwnérs 
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "[{name} réàds thé hîstôry, whîch îs fôr thé dôcûmént's ôwnérs ànd édîtôrs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "{name} · built in"
+msgstr "[{name} · bûîlt în~~~~~~~]"
+
 #: web/app/components/SheetGrid.vue
 msgid "{name} · {purpose} — change what this column is for"
 msgstr "[{name} · {purpose} — chàngé whàt thîs côlûmn îs fôr~~~~~~~~~~~~~~~~~~~~]"
@@ -13637,6 +13789,10 @@ msgstr "[{n} ôf {total} fônts àré nôt às wrîttén: {said}.~~~~~~~~~~~~~~~
 msgid "{n} of {total} slides"
 msgstr "[{n} ôf {total} slîdés~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "{n} others here"
+msgstr "[{n} ôthérs héré~~~~~~]"
+
 #: web/app/lib/outcomes.ts
 msgid "{n} outcome"
 msgstr "[{n} ôûtcômé~~~~]"
@@ -13676,6 +13832,10 @@ msgstr "[{n} slîdé tàkés îts làyôût’s fràmés~~~~~~~~~~~~~~]"
 #: web/app/lib/template-change.ts
 msgid "{n} slides are unchanged"
 msgstr "[{n} slîdés àré ûnchàngéd~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "{n} slides follow it"
+msgstr "[{n} slîdés fôllôw ît~~~~~~~~]"
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides take their layout’s frames"
@@ -13764,6 +13924,10 @@ msgstr "[{problem}~~~~]"
 #: packages/claudia-server/src/claudia_server/typeset_check.py
 msgid "{program} does not say it is {setting}: asked with {asked}, it should answer with a line that begins “{banner}”"
 msgstr "[{program} dôés nôt sày ît îs {setting}: àskéd wîth {asked}, ît shôûld ànswér wîth à lîné thàt bégîns “{banner}”~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "{purpose} · {style}"
+msgstr "[{purpose} · {style}~~~~~~~~]"
 
 #: web/app/lib/grid-a11y.ts
 msgid "{range} selected, {count} cells"
@@ -13985,6 +14149,10 @@ msgstr "[{who} swîtchéd Clàûdé ôff fôr thîs dôcûmént.~~~~~~~~~~~~~~~~
 msgid "{width} × {height} px"
 msgstr "[{width} × {height} px~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "{word} {n}"
+msgstr "[{word} {n}~~~~]"
+
 #: web/app/components/SheetGrid.vue
 msgid "· editing"
 msgstr "[· édîtîng~~~~]"
@@ -14129,6 +14297,10 @@ msgstr "[“{name}” îs àlréàdy àn àdmînîstràtôr~~~~~~~~~~~~~~]"
 msgid "“{name}” is built in and cannot be changed"
 msgstr "[“{name}” îs bûîlt în ànd cànnôt bé chàngéd~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SlideWorkspace.vue
+msgid "“{name}” is built in and cannot be changed; a layout of your own made from it can be."
+msgstr "[“{name}” îs bûîlt în ànd cànnôt bé chàngéd; à làyôût ôf yôûr ôwn màdé frôm ît càn bé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/ChartPanel.vue
 msgid "“{name}” is gone. Choose another source."
 msgstr "[“{name}” îs gôné. Chôôsé ànôthér sôûrcé.~~~~~~~~~~~~~~~~]"
@@ -14164,6 +14336,10 @@ msgstr "[“{sheet}” màkés môré thàn {pages} pàgés; thé rést îs nôt
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr "[“{sheet}” wôûld nééd léss thàn 10 % tô fît thé pàgé, sô ît îs prîntéd àt 10 % ànd cût întô pàgés~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-editor.ts
+msgid "“{words}” is its hint now."
+msgstr "[“{words}” îs îts hînt nôw.~~~~~~~~~~]"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

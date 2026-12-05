@@ -18,7 +18,7 @@ from claudia_creates.layout_plans import (
     unmark_placeholder,
 )
 
-from .i18n import msg
+from .i18n import localized, msg
 from .object_methods import IMAGE_STYLE
 from .protocol import Context, MethodTable, RequestError
 from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
@@ -128,12 +128,13 @@ def _require(deck: SlideModel, layout: str) -> None:
 
 
 def _placeholder_body(ctx: Context, object_id: str, kind: str, w: int, h: int) -> ObjectBody:
-    """The body of a new placeholder: a text box with no words in the styles a new one has, or the place of a picture
-    (D1543)."""
+    """The body of a new placeholder: a text box in the styles a new one has, whose words are its hint ("Click to add
+    text" in the person's language, D1542; the slides' boxes start empty), or the place of a picture (D1543)."""
     name = default_name(ctx, kind)
     if kind == "image":
         return ObjectBody(object_id, "image", w, h, IMAGE_STYLE, None, name=name)
-    words = paragraph_for(object_id, PARAGRAPH_STYLE_OF_KIND["text"], "", ctx.user)
+    hint = localized(msg("Click to add text"), ctx.locale)
+    words = paragraph_for(object_id, PARAGRAPH_STYLE_OF_KIND["text"], hint, ctx.user)
     return ObjectBody(object_id, "text", w, h, STYLE_OF_KIND["text"], words, name=name)
 
 
