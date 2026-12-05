@@ -2006,6 +2006,10 @@ msgid "Delete…"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Demote"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
 msgstr ""
 
@@ -2166,7 +2170,7 @@ msgid "Drag"
 msgstr ""
 
 #: web/app/components/OutlinePanel.vue
-msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one"
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one, Alt+Shift+←→ changes its level"
 msgstr ""
 
 #: web/app/components/PivotPanel.vue
@@ -2785,6 +2789,14 @@ msgstr ""
 msgid "Give names to {n} things without one"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level down; the headings under it keep theirs"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level up; the headings under it keep theirs"
+msgstr ""
+
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
 msgstr ""
@@ -2947,6 +2959,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts
 msgid "Heading"
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Heading menu"
 msgstr ""
 
 #: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
@@ -3845,6 +3861,14 @@ msgstr ""
 msgid "More time"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Down"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Up"
+msgstr ""
+
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
 msgstr ""
@@ -4119,6 +4143,14 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes after it."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes before it."
 msgstr ""
 
 #: web/app/components/AdminTypesetting.vue
@@ -5089,6 +5121,10 @@ msgstr ""
 msgid "Private on this computer"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Promote"
+msgstr ""
+
 #: web/app/components/ProposalPopover.vue
 msgid "Proposal"
 msgstr ""
@@ -5177,6 +5213,10 @@ msgstr ""
 msgid "Put the cursor into a box of the table first."
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "Put the cursor into a heading first."
+msgstr ""
+
 #: web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a list first."
 msgstr ""
@@ -5195,6 +5235,14 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section after the section below it"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section before the section above it"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -8113,6 +8161,10 @@ msgstr ""
 msgid "There is already a text box called “{name}”"
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "There is no heading style a level deeper."
+msgstr ""
+
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "There is no history to replay yet."
 msgstr ""
@@ -8327,6 +8379,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "This format has no place to keep it."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "This heading is at the top level already."
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

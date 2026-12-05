@@ -116,3 +116,11 @@ Feature: I see the sections of my text in the outline and move them there
     When I press Alt+Shift+Left
     Then "Sites" is a heading of level 1 with the style Heading 1
     And "Interviews" is now inside "Sites"
+
+  @extended
+  Scenario: The Heading menu moves a section and changes a heading's level, in the text and in the outline
+    Given the outline panel is open
+    When I open the menu of "Methods" in the outline and choose Move Section Down
+    Then the text reads "Introduction", "Results", "Methods", "Sites", "Interviews", "Discussion"
+    When I open the menu of the heading "Sites" in the text
+    Then Promote and Demote can be chosen, and Promote is not offered for "Introduction"

@@ -72,6 +72,32 @@ same place after a reload; no errors in the console. Not tried: two people at on
 
 ## Not done in this slice
 
-- The panel's context menu (mock-up D): every menu entry comes from the menu definition with a key of its own; the
+- (Done in S3.) The panel's context menu (mock-up D): every menu entry comes from the menu definition with a key of its own; the
   drag and the keys do what it would. To be decided with S3, whose promote and demote it would hold.
 - While dragging, the drop line shows only at the rows that are shown: a place inside a folded heading is not offered.
+
+# Slice S3: promote, demote and the Heading menu
+
+Taiga task #771; the owner asked for the context menu with it (2026-12-05). Decision D1924.
+
+## What changed
+
+- `sections.ts`: `levelStyle(sections, heading, ±1, styleFor)`: the built-in heading style one level up or down, `null`
+  above level 1 or past the deepest built-in style. `TextSession.changeHeadingLevel` and `levelStyleOf` send it as
+  `set_style` (one step; the headings under it keep their styles).
+- The menu definition: Move Section Up, Move Section Down, Promote, Demote in the Heading context menu (composes),
+  without keys (D1614). The window's handlers act on the heading the caret is in (and say "Put the cursor into a
+  heading first." elsewhere); a row of the Document Outline opens the same menu for its own heading, by a right press,
+  Shift+F10 or the menu key. Alt+Shift+←/→ on a row promote and demote.
+- The workbook: four rows in "Context menus" (#60–#63, after Reference in chat), their Decision cell left to the owner;
+  the sheet's conditional format (to row 57) and the Decision column's list (to row 44) moved with the rows.
+- The panel refits into the window when it opens: a place kept in a larger window could leave it half outside.
+
+## Tried in the browser
+
+Right press on Methods in the outline: the Heading menu, Move Section Down off (the last of its level), Promote off
+(level 1); Move Section Up moved Methods before Results. Alt+Shift+← on Sites made it Heading 1 (Interviews then inside
+it), Alt+Shift+→ put it back, the row stayed chosen. The menu of the heading Methods in the text has the same entries.
+A fresh tab has no console errors (the first build logged "no handler for edit.move-section-…": the window's table of
+handlers needs every action, now given). Screenshots of the pane were a zoomed crop at a device pixel ratio of 2, so
+the clicks were made by element, not by place.

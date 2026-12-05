@@ -387,6 +387,58 @@
             "role": null,
             "start": false
           }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-up",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Up",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-down",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Down",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.promote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Promote",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.demote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Demote",
+            "role": null,
+            "start": false
+          }
         ]
       ]
     },

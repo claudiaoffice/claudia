@@ -2006,6 +2006,10 @@ msgid "Delete…"
 msgstr "[Délété…~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Demote"
+msgstr "[Démôté~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
 msgstr "[Déscéndîng~~~~]"
 
@@ -2166,8 +2170,8 @@ msgid "Drag"
 msgstr "[Dràg~~]"
 
 #: web/app/components/OutlinePanel.vue
-msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one"
-msgstr "[Dràg à héàdîng tô môvé îts séctîôn · Àlt+Shîft+↑↓ môvés thé chôsén ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one, Alt+Shift+←→ changes its level"
+msgstr "[Dràg à héàdîng tô môvé îts séctîôn · Àlt+Shîft+↑↓ môvés thé chôsén ôné, Àlt+Shîft+←→ chàngés îts lévél~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotPanel.vue
 msgid "Drag fields between the boxes, or use a chip’s ▾ menu."
@@ -2785,6 +2789,14 @@ msgstr "[Gîvé à côlléàgûé à nàmé ànd à pàsswôrd fôr {doc}. Théy
 msgid "Give names to {n} things without one"
 msgstr "[Gîvé nàmés tô {n} thîngs wîthôût ôné~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level down; the headings under it keep theirs"
+msgstr "[Gîvé thé héàdîng thé héàdîng stylé ôné lévél dôwn; thé héàdîngs ûndér ît kéép théîrs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level up; the headings under it keep theirs"
+msgstr "[Gîvé thé héàdîng thé héàdîng stylé ôné lévél ûp; thé héàdîngs ûndér ît kéép théîrs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
 msgstr "[Gîvé thé lîmît às à nûmbér ôf mégàbytés, sûch às 2048.~~~~~~~~~~~~~~~~~~~~~~]"
@@ -2948,6 +2960,10 @@ msgstr "[Héàdér rôws, bàndîng, lôôk, wîdth ànd thé côlûmns ôf thî
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts
 msgid "Heading"
 msgstr "[Héàdîng~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Heading menu"
+msgstr "[Héàdîng ménû~~~~~]"
 
 #: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
 msgid "Headings"
@@ -3845,6 +3861,14 @@ msgstr "[Môré thàn {n} plàcés dîffér frôm nôw~~~~~~~~~~~~~~]"
 msgid "More time"
 msgstr "[Môré tîmé~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Down"
+msgstr "[Môvé Séctîôn Dôwn~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Up"
+msgstr "[Môvé Séctîôn Ûp~~~~~~]"
+
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
 msgstr "[Môvé nàmé~~~~]"
@@ -4120,6 +4144,14 @@ msgstr "[Nô nôtés fôr thîs slîdé.~~~~~~~~~~]"
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr "[Nô pôrt frôm {first} tô {last} îs fréé fôr yôûr Clàûdîà sérvér ôn thîs cômpûtér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes after it."
+msgstr "[Nô séctîôn ôf îts lévél cômés àftér ît.~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes before it."
+msgstr "[Nô séctîôn ôf îts lévél cômés béfôré ît.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
@@ -5089,6 +5121,10 @@ msgstr "[Prînt…~~]"
 msgid "Private on this computer"
 msgstr "[Prîvàté ôn thîs cômpûtér~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Promote"
+msgstr "[Prômôté~~~]"
+
 #: web/app/components/ProposalPopover.vue
 msgid "Proposal"
 msgstr "[Prôpôsàl~~~]"
@@ -5177,6 +5213,10 @@ msgstr "[Pût thé cûrsôr în à pîvôt tàblé fîrst.~~~~~~~~~~~~~~~]"
 msgid "Put the cursor into a box of the table first."
 msgstr "[Pût thé cûrsôr întô à bôx ôf thé tàblé fîrst.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/TextWorkspace.vue
+msgid "Put the cursor into a heading first."
+msgstr "[Pût thé cûrsôr întô à héàdîng fîrst.~~~~~~~~~~~~~~]"
+
 #: web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a list first."
 msgstr "[Pût thé cûrsôr întô à lîst fîrst.~~~~~~~~~~~~~]"
@@ -5196,6 +5236,14 @@ msgstr "[Pût thé ôbjéct yôû hàvé séléctéd în frônt ôf àll thé ô
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
 msgstr "[Pût thé résûlt ôf à qûéry ôn thé séléctéd céll~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section after the section below it"
+msgstr "[Pût thîs séctîôn àftér thé séctîôn bélôw ît~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section before the section above it"
+msgstr "[Pût thîs séctîôn béfôré thé séctîôn àbôvé ît~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Puts ranges one below the other; the narrower ones are filled up with #N/A."
@@ -8113,6 +8161,10 @@ msgstr "[Théré îs àlréàdy à tàblé càlléd “{name}”~~~~~~~~~~~~~~~~
 msgid "There is already a text box called “{name}”"
 msgstr "[Théré îs àlréàdy à téxt bôx càlléd “{name}”~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/TextWorkspace.vue
+msgid "There is no heading style a level deeper."
+msgstr "[Théré îs nô héàdîng stylé à lévél déépér.~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "There is no history to replay yet."
 msgstr "[Théré îs nô hîstôry tô réplày yét.~~~~~~~~~~~~~~]"
@@ -8328,6 +8380,10 @@ msgstr "[Thîs fôrmàt hàs nô plàcé fôr ît.~~~~~~~~~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "This format has no place to keep it."
 msgstr "[Thîs fôrmàt hàs nô plàcé tô kéép ît.~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "This heading is at the top level already."
+msgstr "[Thîs héàdîng îs àt thé tôp lévél àlréàdy.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "This is a table. Open it with Claudia Computes."

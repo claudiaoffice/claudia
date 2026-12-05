@@ -2006,6 +2006,10 @@ msgid "Delete…"
 msgstr "Löschen …"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Demote"
+msgstr "Herabstufen"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
 msgstr "Absteigend"
 
@@ -2166,8 +2170,8 @@ msgid "Drag"
 msgstr "Ziehen"
 
 #: web/app/components/OutlinePanel.vue
-msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one"
-msgstr "Eine Überschrift ziehen verschiebt ihren Abschnitt · Alt+Umschalt+↑↓ verschiebt den gewählten"
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one, Alt+Shift+←→ changes its level"
+msgstr "Eine Überschrift ziehen verschiebt ihren Abschnitt · Alt+Umschalt+↑↓ verschiebt den gewählten, Alt+Umschalt+←→ ändert seine Ebene"
 
 #: web/app/components/PivotPanel.vue
 msgid "Drag fields between the boxes, or use a chip’s ▾ menu."
@@ -2785,6 +2789,14 @@ msgstr "Geben Sie einer Kollegin oder einem Kollegen einen Namen und ein Passwor
 msgid "Give names to {n} things without one"
 msgstr "{n} Dingen ohne Namen einen Namen geben"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level down; the headings under it keep theirs"
+msgstr "Der Überschrift die Überschriften-Formatvorlage eine Ebene tiefer geben; die Überschriften darunter behalten ihre"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level up; the headings under it keep theirs"
+msgstr "Der Überschrift die Überschriften-Formatvorlage eine Ebene höher geben; die Überschriften darunter behalten ihre"
+
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
 msgstr "Geben Sie die Grenze als Zahl von Megabyte an, etwa 2048."
@@ -2948,6 +2960,10 @@ msgstr "Kopfzeilen, Einfärbung, Aussehen, Breite und die Spalten dieser Tabelle
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/StyleSpec.vue web/app/lib/chat-references.ts
 msgid "Heading"
 msgstr "Überschrift"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Heading menu"
+msgstr "Überschriftenmenü"
 
 #: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
 msgid "Headings"
@@ -3845,6 +3861,14 @@ msgstr "Mehr als {n} Stellen weichen von jetzt ab"
 msgid "More time"
 msgstr "Mehr Zeit"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Down"
+msgstr "Abschnitt nach unten"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Up"
+msgstr "Abschnitt nach oben"
+
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
 msgstr "Namen verschieben"
@@ -4120,6 +4144,14 @@ msgstr "Keine Notizen zu dieser Folie."
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr "Kein Port von {first} bis {last} ist für Ihren Claudia-Server auf diesem Computer frei."
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes after it."
+msgstr "Nach ihm kommt kein Abschnitt seiner Ebene mehr."
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes before it."
+msgstr "Vor ihm steht kein Abschnitt seiner Ebene."
 
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
@@ -5089,6 +5121,10 @@ msgstr "Drucken…"
 msgid "Private on this computer"
 msgstr "Privat auf diesem Computer"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Promote"
+msgstr "Höherstufen"
+
 #: web/app/components/ProposalPopover.vue
 msgid "Proposal"
 msgstr "Vorschlag"
@@ -5177,6 +5213,10 @@ msgstr "Setzen Sie den Cursor zuerst in eine PivotTable."
 msgid "Put the cursor into a box of the table first."
 msgstr "Setzen Sie den Cursor zuerst in ein Feld der Tabelle."
 
+#: web/app/components/TextWorkspace.vue
+msgid "Put the cursor into a heading first."
+msgstr "Setzen Sie zuerst den Cursor in eine Überschrift."
+
 #: web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a list first."
 msgstr "Setzen Sie den Cursor zuerst in eine Liste."
@@ -5196,6 +5236,14 @@ msgstr "Das ausgewählte Objekt vor alle anderen legen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
 msgstr "Das Ergebnis einer Abfrage in die ausgewählte Zelle setzen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section after the section below it"
+msgstr "Diesen Abschnitt hinter den Abschnitt darunter setzen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section before the section above it"
+msgstr "Diesen Abschnitt vor den Abschnitt darüber setzen"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Puts ranges one below the other; the narrower ones are filled up with #N/A."
@@ -8113,6 +8161,10 @@ msgstr "Es gibt schon eine Tabelle namens „{name}“"
 msgid "There is already a text box called “{name}”"
 msgstr "Es gibt schon ein Textfeld namens „{name}“"
 
+#: web/app/components/TextWorkspace.vue
+msgid "There is no heading style a level deeper."
+msgstr "Es gibt keine Überschriften-Formatvorlage eine Ebene tiefer."
+
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "There is no history to replay yet."
 msgstr "Es gibt noch keinen Verlauf zum Abspielen."
@@ -8328,6 +8380,10 @@ msgstr "Dieses Format hat keinen Platz dafür."
 #: web/app/lib/export-losses.ts
 msgid "This format has no place to keep it."
 msgstr "Dieses Format hat keinen Platz, um es zu behalten."
+
+#: web/app/components/TextWorkspace.vue
+msgid "This heading is at the top level already."
+msgstr "Diese Überschrift ist schon auf der obersten Ebene."
 
 #: web/app/components/OpenDialog.vue
 msgid "This is a table. Open it with Claudia Computes."
