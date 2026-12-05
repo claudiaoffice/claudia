@@ -62,6 +62,8 @@ field, images are matched against their sha256, and the limits of D1920 hold on 
 
 - The words "note" and "pin" (glossary, D1920) were confirmed by the owner; they replace "item" and "place",
   which the glossary already uses for other things.
+- In German the scrapbook is the **Sammelmappe** (owner, 2026-12-05); a note is a *Notiz*, a pin a *Pin*, a folder a
+  *Ordner*.
 - An image is kept as the bytes `decode_image` returns (an SVG sanitised), so a picture is checked once, when it comes in.
 
 ## Not run

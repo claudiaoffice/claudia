@@ -1,7 +1,7 @@
 ---
 id: D1921
 title: "The server holds a person's private-notes key in her windows only, and her scrapbook reaches her alone"
-status: undecided
+status: current
 applies-to: all
 date: 2026-12-05
 round: "E16.8 Private notes (branch e16-8-private-notes)"
@@ -11,7 +11,7 @@ superseded-by: []
 
 # D1921 · The server holds a person's private-notes key in her windows only, and her scrapbook reaches her alone
 
-**Made while building the server's slice of E16.8; the owner has not seen it yet (proposal, built).** D1265 says the
+**Made while building the server's slice of E16.8, and confirmed by the owner on 2026-12-05.** D1265 says the
 server holds the key to a person's private notes only while she is connected; this is how.
 
 - **At login** (a password, a new document, or the recovery key), the key to her private notes is kept for a moment
