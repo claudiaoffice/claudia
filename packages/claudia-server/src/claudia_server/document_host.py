@@ -54,6 +54,9 @@ log = logging.getLogger("claudia_server")
 ENDING_TIMEOUT = 60.0
 #: How often the watchdog asks every document process whether its loop answers (D1886), in seconds.
 BEAT = 1.0
+#: How long making room waits for an idle document to end (it packs a sealed one into its file) before it is stopped
+#: (S5, #709): a stuck one must not hold up every document that wants to open.
+END_WAIT = 10.0
 #: The close code a window gets when the process of its document ended while it was open, unless it died (then
 #: ``protocol.RESTARTED_CLOSE``, D1886): the server is stopping.
 GONE_CLOSE = 1011
@@ -390,7 +393,7 @@ class DocumentProcesses:
         if name == "font_admin":
             return document_calls.answer_font_admin(host, args)
         if name == "font_add":
-            return document_calls.answer_font_add(host, args)
+            return await document_calls.answer_font_add(host, args)
         if name == "font_get":
             return await document_calls.answer_font_get(host, running, args)
         raise CallRefused("internal", "unknown", f"no call {name!r}")
@@ -461,9 +464,12 @@ class DocumentProcesses:
                 )
             unused = idle[0]
             try:
-                ended = bool(await unused.link.call("end"))
+                ended = bool(await asyncio.wait_for(unused.link.call("end"), END_WAIT))
             except (LinkClosed, CallFailed):
                 ended = True  # it is gone already
+            except TimeoutError:  # stuck: it must not hold up every document that wants to open (S5, #709)
+                unused.kill(f"it did not end within {END_WAIT:g} s to make room for another document")
+                ended = True
             if ended:
                 log.info("unloaded %s/%s to make room for another document", unused.app, unused.doc_id)
                 await unused.ended

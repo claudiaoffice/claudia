@@ -341,3 +341,23 @@ def test_a_change_on_the_settings_pages_reaches_every_open_document_before_its_a
             told.clear()
             assert client.get("/api/admin/settings", headers=headers).status_code == 200
             assert told == []  # reading changes nothing, and sends nothing
+
+
+def test_an_idle_document_that_does_not_end_to_make_room_is_stopped_after_a_while(tmp_path, monkeypatch):
+    """A stuck idle document must not hold up every document that wants to open (S5, #709, round 2 Q2): making room
+    waits ``END_WAIT`` for it to end, then stops it."""
+    from claudia_server import document_host
+
+    monkeypatch.setattr(document_host, "END_WAIT", 1.0)
+    with server(tmp_path, "--plain-dir", str(tmp_path / "documents"), "--most-open-documents", "1") as client:
+        enter_and_leave(client, "composes", "first")
+        stuck = process_of(client, "composes", "first").process
+        os.kill(stuck.pid, signal.SIGSTOP)  # reads nothing, answers nothing
+        try:
+            started = time.monotonic()
+            enter_and_leave(client, "composes", "second")
+            assert time.monotonic() - started < DEADLINE / 2
+            assert process_of(client, "composes", "first") is None
+        finally:
+            if stuck.is_alive():
+                os.kill(stuck.pid, signal.SIGKILL)

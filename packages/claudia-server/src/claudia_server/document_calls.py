@@ -18,6 +18,7 @@ answers carry the server's font catalogue as it is after the change, so that the
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 from collections.abc import Callable, Sequence
@@ -302,14 +303,17 @@ def answer_font_admin(host: ProcessHost, args: dict) -> str | None:
     return server_fonts.administrator(token) if server_fonts is not None and isinstance(token, str) else None
 
 
-def answer_font_add(host: ProcessHost, args: dict) -> object:
-    """``font_add``: add a document's fonts to the server (``ServerFonts.add``); the catalogue after it."""
+async def answer_font_add(host: ProcessHost, args: dict) -> object:
+    """``font_add``: add a document's fonts to the server (``ServerFonts.add``); the catalogue after it. The files are
+    written in a thread: on the main loop they would hold up every document of the server (S5, #709)."""
     server_fonts = host.state.server_fonts
     if server_fonts is None:
         raise CallRefused("font", "refused", "this server takes no fonts from a document")
     files = [(str(name), base64.b64decode(data)) for name, data in args.get("files") or []]
     try:
-        server_fonts.add(files, family=str(args["family"]), licence=str(args["licence"]), admin=str(args["admin"]))
+        await asyncio.to_thread(
+            server_fonts.add, files, family=str(args["family"]), licence=str(args["licence"]), admin=str(args["admin"])
+        )
     except AddRefused as exc:
         raise CallRefused("font", "refused", str(exc)) from exc
     return host.hub.font_catalogue()

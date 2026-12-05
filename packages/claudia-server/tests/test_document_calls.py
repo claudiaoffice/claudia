@@ -222,3 +222,27 @@ def test_when_the_servers_fonts_change_every_open_document_is_told(tmp_path):
         texts = client.app.state.suite.module("composes")
         assert client.portal.call(texts.open_documents_asking_for, {"Inter"}) == 1  # a new text asks for it
         assert client.portal.call(texts.open_documents_asking_for, {"Nobody Sans"}) == 0
+
+
+def test_adding_a_documents_fonts_runs_off_the_main_loop():
+    """Writing font files and changing the catalogue takes a while; on the main loop it would hold up every document
+    of the server (S5, #709, round 2 Q2)."""
+    import asyncio
+    import threading
+    from types import SimpleNamespace
+
+    from claudia_server import document_calls
+
+    main_thread = threading.get_ident()
+    seen = {}
+
+    class SlowFonts:
+        def add(self, files, *, family, licence, admin):
+            seen["thread"] = threading.get_ident()
+
+    host = SimpleNamespace(
+        state=SimpleNamespace(server_fonts=SlowFonts()), hub=SimpleNamespace(font_catalogue=lambda: "catalogue")
+    )
+    args = {"files": [], "family": "Sans", "licence": "OFL", "admin": "root"}
+    assert asyncio.run(document_calls.answer_font_add(host, args)) == "catalogue"
+    assert seen["thread"] != main_thread

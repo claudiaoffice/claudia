@@ -38,6 +38,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Module.start()`, `Module.stop()`, `Suite.in_this_process`, `Hub.note_made()`.
 
 ### Changed
+- No document process can hold up the main process any more (E3.15 S5, #709): the main process writes to a document's
+  link from a thread of its own through a queue of at most `document_link.MOST_QUEUED` bytes, and a link whose queue is
+  full refuses with `document_link.LinkFull` (a kind of `LinkClosed`), so the window that sent is closed; making room
+  for a document stops an idle one that has not ended within `document_host.END_WAIT` (10 s); the fonts a document
+  adds to the server are written in a thread. `Link(most_queued=...)`; `document_calls.answer_font_add()` is a
+  coroutine.
 - A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898). The
   desktop apps' server and the Windows service template pass `--in-process-documents`.
 - `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document

@@ -11,9 +11,15 @@ document process sends is JSON only, and the main process never unpickles anythi
 process reads people's files with C libraries, and if one of them is ever made to run foreign code, that code must
 not reach the main process by way of a pickle (D1887).
 
-Each end reads in a thread of its own, which hands every message to the end's event loop, and writes from that loop.
-Both kinds of pipe ``multiprocessing.Pipe`` makes (a socket pair on Linux and macOS, a named pipe on Windows) work that
-way, which ``asyncio``'s readers alone do not (D1890).
+Each end reads in a thread of its own, which hands every message to the end's event loop. Both kinds of pipe
+``multiprocessing.Pipe`` makes (a socket pair on Linux and macOS, a named pipe on Windows) work that way, which
+``asyncio``'s readers alone do not (D1890).
+
+A document process writes from its event loop: the main process reads its end in a thread that nothing holds up. The
+main process writes from a thread of its own instead, through a queue of at most ``most_queued`` bytes (S5, #709): a
+document stuck in C code that holds the GIL, or a stopped one, reads nothing, and a write that waited for room in the
+full pipe would stop the main loop, every other document and the watchdog with it. Sending never waits; a link whose
+queue is full refuses with :class:`LinkFull`, and the window that sent is closed like one whose document is gone.
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ import json
 import logging
 import os
 import pickle
+import queue
 import socket
 import threading
 from collections.abc import Callable
@@ -34,6 +41,10 @@ from typing import Any
 log = logging.getLogger("claudia_server")
 
 _TEXT, _BYTES, _JSON, _PICKLE = b"T", b"B", b"J", b"P"
+
+MOST_QUEUED = 32 << 20
+"""The most bytes the main process queues for one document process that does not read (S5, #709): about a minute of
+several people typing and pasting, far more than a document that reads at all ever has waiting."""
 _SID = 4  # bytes of a window's number
 
 
@@ -47,6 +58,12 @@ class Frame:
 
 class LinkClosed(ConnectionError):
     """The other end of the link is gone: its process ended, or the link was closed."""
+
+
+class LinkFull(LinkClosed):
+    """The other end has not read what was queued for it (``Link.most_queued`` bytes): nothing more is taken for it
+    until it reads again. A kind of :class:`LinkClosed`, so that whoever handles a link that is gone handles this the
+    same way."""
 
 
 class CallFailed(Exception):
@@ -132,6 +149,7 @@ class Link:
         on_message: Callable[[dict], None] = lambda _message: None,
         answer: Handler | None = None,
         on_closed: Callable[[], None] = lambda: None,
+        most_queued: int = MOST_QUEUED,
     ):
         self._connection = connection
         self._pickles = not trusted_peer  # this end sends pickles only to a document process
@@ -144,6 +162,11 @@ class Link:
         self._waiting: dict[int, _Waiting] = {}  # the calls waited for without the event loop (:meth:`call_blocking`)
         self._numbers = itertools.count(1)
         self._write = threading.Lock()
+        # the main process's end writes from a thread of its own (see the module docstring); a document's from its loop
+        self._queue: queue.SimpleQueue[bytes | None] | None = None if trusted_peer else queue.SimpleQueue()
+        self._queued = 0  # bytes in the queue, not yet written
+        self.most_queued = most_queued
+        self._writer: threading.Thread | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._reader: threading.Thread | None = None
         self.closed = False
@@ -185,6 +208,8 @@ class Link:
     def close(self) -> None:
         """Close this end; the other end sees the link closed. Calls still waiting fail with :class:`LinkClosed`."""
         if not self.closed:
+            if self._queue is not None:
+                self._queue.put(None)  # the writer stops; what it had not written is dropped with the link
             _shut_down(self._connection)
             self._connection.close()
         self._gone()
@@ -205,11 +230,36 @@ class Link:
         if self.closed:
             raise LinkClosed("the link is closed")
         data = _encode(message, self._pickles)
+        if self._queue is not None:
+            self._enqueue(data)
+            return
         try:
             with self._write:
                 self._connection.send_bytes(data)
         except (OSError, ValueError) as exc:
             raise LinkClosed("the link is closed") from exc
+
+    def _enqueue(self, data: bytes) -> None:
+        assert self._queue is not None
+        with self._write:
+            if self._queued and self._queued + len(data) > self.most_queued:
+                raise LinkFull(f"the other end has not read {self._queued} bytes")
+            self._queued += len(data)
+            self._queue.put(data)
+            if self._writer is None:
+                self._writer = threading.Thread(target=self._write_queued, name="document-link-writer", daemon=True)
+                self._writer.start()
+
+    def _write_queued(self) -> None:
+        assert self._queue is not None
+        while (data := self._queue.get()) is not None:
+            try:
+                self._connection.send_bytes(data)
+            except (OSError, ValueError):
+                return  # the link closed: the reader sees it too, and says so on the loop
+            finally:
+                with self._write:
+                    self._queued -= len(data)
 
     def send_frame(self, sid: int, data: str | bytes) -> None:
         """Send one frame of window ``sid``, as it is."""

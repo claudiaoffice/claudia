@@ -237,12 +237,12 @@ async def test_the_main_process_answers_the_font_calls_with_its_own_fonts():
     assert answer_font_admin(host, {"token": "good"}) == "tobi"
     assert answer_font_admin(host, {"token": 7}) is None
     args = {"files": [["a.ttf", "eA=="]], "family": "A", "licence": "OFL", "admin": "tobi"}
-    assert answer_font_add(host, args) == "catalogue after"
+    assert await answer_font_add(host, args) == "catalogue after"
     assert added == [([("a.ttf", b"x")], "A", "OFL", "tobi")]
     with pytest.raises(CallRefused):
-        answer_font_add(host, {**args, "family": "Refused"})
+        await answer_font_add(host, {**args, "family": "Refused"})
     with pytest.raises(CallRefused):
-        answer_font_add(SimpleNamespace(state=SimpleNamespace(server_fonts=None)), args)
+        await answer_font_add(SimpleNamespace(state=SimpleNamespace(server_fonts=None)), args)
 
     class Getter:
         def find(self, family):
