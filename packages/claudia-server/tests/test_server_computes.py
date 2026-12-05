@@ -753,11 +753,18 @@ def test_update_chart_refuses_an_unknown_id(book):
 
 
 def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
-    (bar,) = call(book, "chart_kinds")
+    bar, line, area, scatter = call(book, "chart_kinds")
     assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
-    assert [c["id"] for c in bar["channels"]] == ["category", "value"]
+    assert [c["id"] for c in bar["channels"]] == ["category", "value", "split"]
     assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True}]
     assert bar["sample"]["data"]
+    assert [(k["id"], k["purpose"]) for k in (line, area, scatter)] == [
+        ("line", "Show change over time"),
+        ("area", "Show change over time"),
+        ("scatter", "Show how two measures relate"),
+    ]
+    assert line["options"][2] == {"id": "end_names", "name": "Names at the ends of lines", "default": None}
+    assert [(c["id"], c["same_as"]) for c in scatter["channels"]] == [("x", ""), ("y", "value"), ("split", "")]
 
 
 def test_a_preview_is_the_figure_of_the_inserted_chart_and_changes_nothing(book):

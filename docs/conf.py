@@ -54,6 +54,7 @@ nitpick_ignore_regex = [
     # `type` aliases (PEP 695) for the per-app object types and a container's setting values: an alias is not a class
     (r"py:class", r"claudia_(creates|computes|composes)\.model\.(Slide|Sheet|Text)Object"),
     (r"py:class", r"claudia_core\.containers\.Scalar"),
+    (r"py:class", r"claudia_computes\.chart_kinds\.(columns\.(ColumnType|Pointer|Area)|binder\.Channels)"),
     (r"py:(class|data)", r"(claudia_core\.styles\.)?HeadingLevel"),
     (r"py:(class|data)", r"(claudia_core\.generated\.)?Generated"),
     (r"py:(class|data)", r"(claudia_core\.fields\.)?(Field|Show)"),

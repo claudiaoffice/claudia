@@ -18,6 +18,7 @@
  "computes.RenameName": "person",
  "computes.Resample": "person",
  "computes.ResizeLines": "person",
+ "computes.RestoreCharts": "person",
  "computes.RestoreNames": "person",
  "computes.SetCellStyle": "person",
  "computes.SetCells": "person",

@@ -17,11 +17,13 @@ import re
 from dataclasses import dataclass, replace
 from typing import ClassVar
 
-from claudia_core import N_, SLOTS, AddObject, Batch, Command, Context, PageSetup, Refusal, fits
+from claudia_core import N_, SLOTS, AddObject, AssetsChanged, Batch, Command, Context, PageSetup, Refusal, fits
+from claudia_core.asset_store import CHART
 from claudia_core.commands import Sender
 from claudia_core.slides import Slide
 
 from .cellstyles import CELL_SLOTS, LAYERS, Area, Piece, check_area, layer_of
+from .charts import ChartSpec, moved, points_by_position
 from .events import (
     CellsChanged,
     CellStylesChanged,
@@ -170,6 +172,17 @@ class AddSheet(Command):
         return AddSheet(self.id, self.id, self.index, legacy_names=True)
 
 
+def _still_read(model: WorkbookModel, sheet: str, specs: list[str]) -> Refusal:
+    """Why a sheet cannot be removed whose cells the charts ``specs`` read, by the names people know them by."""
+    names = [model.thing_name(object_id) for spec in specs for object_id in model.users_of(CHART, spec)]
+    if not names:
+        return Refusal("the sheet “{name}” still has the data of a chart that is shown nowhere", name=sheet)
+    if len(names) == 1:
+        return Refusal("the sheet “{name}” still has the data of the chart “{chart}” on it", name=sheet, chart=names[0])
+    quoted = ", ".join(f"“{name}”" for name in names)
+    return Refusal("the sheet “{name}” still has the data of these charts on it: {charts}", name=sheet, charts=quoted)
+
+
 @register
 @dataclass(frozen=True)
 class RemoveSheet(Command):
@@ -189,13 +202,9 @@ class RemoveSheet(Command):
         sheet = model.sheet(self.id)
         blocking = model.charts_reading(self.id)
         if blocking:
-            # A chart's range is frozen at the cells it names (E6.6, same policy as an object's anchor) — it
-            # does not follow the sheet elsewhere the way a formula reference would, so removing the sheet
-            # would leave it pointing nowhere. Refusing is the same answer ``forget_shape``/``forget_image``
-            # give while something still uses them.
-            raise Refusal(
-                "the sheet “{name}” still has the data of the chart “{chart}” on it", name=sheet.name, chart=blocking[0]
-            )
+            # Removing the sheet would leave the chart reading nothing. Refusing is the same answer ``forget_shape`` and
+            # ``forget_image`` give while something still uses them (E6.6; UX-120: by the name a person knows).
+            raise _still_read(model, sheet.name, blocking)
         index = model.tab_index(self.id)
         cells = tuple((r, c, content) for (r, c), content in sorted(sheet.cells.items()))
         row_heights = tuple(sorted(sheet.row_heights.items()))
@@ -518,28 +527,44 @@ class Structure(Command):
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         edit = self.edit
-        destroyed, restores, destroyed_sizes, cut_styles, name_restores = ctx.model.restructure(edit)
+        was = ctx.model.restructure(edit)
+        restores, cut_styles = was.formulas, was.styles
         ctx.emit(StructureChanged(edit))
-        undo = Structure(_OPPOSITE[type(edit)](edit.sheet, edit.at, edit.count))
+        back = _OPPOSITE[type(edit)](edit.sheet, edit.at, edit.count)
+        undo = Structure(back)
         # Deleted cells come back, and so do the formulas that pointed at them, as they were typed.
-        restores[edit.sheet] = [*restores.get(edit.sheet, []), *destroyed]
+        restores[edit.sheet] = [*restores.get(edit.sheet, []), *was.destroyed]
         sets: list[Command] = [
             SetCells(sheet, tuple(sorted(items, key=lambda t: t[:2]))) for sheet, items in restores.items() if items
         ]
-        if destroyed_sizes:  # the deleted lines' own sizes, which a reference can't bring back
-            sets.append(ResizeLines(edit.sheet, edit.axis, destroyed_sizes))
+        if was.sizes:  # the deleted lines' own sizes, which a reference can't bring back
+            sets.append(ResizeLines(edit.sheet, edit.axis, was.sizes))
         # The style ranges that lay on the deleted lines, put back where the lines come back (E6.13, D307).
         sets.extend(
             SetCellStyle(edit.sheet, slot, layer, area, ((area, style),)) for slot, layer, (area, style) in cut_styles
         )
         if cut_styles:
             ctx.emit(CellStylesChanged(edit.sheet, (0, 0, MAX_ROWS - 1, MAX_COLS - 1)))
-        if name_restores:  # names that moved or went, as they were (last: they are about the cells put back above)
+        if was.names:  # names that moved or went, as they were (last: they are about the cells put back above)
             from .name_commands import RestoreNames
 
             ctx.emit(NamesChanged())
-            sets.append(RestoreNames(tuple(reversed(name_restores))))
+            sets.append(RestoreNames(tuple(reversed(was.names))))
+        if was.charts:  # what a chart read before lines of it were deleted
+            from .chart_commands import RestoreCharts
+
+            for chart in was.charts:
+                ctx.emit(AssetsChanged(CHART, chart.id, ctx.model.charts[chart.id]))
+            sets.append(RestoreCharts.after(back, was.charts, ctx.model))
         return Batch((undo, *sets)) if sets else undo
+
+    def moved_asset(self, kind: str, data: dict) -> dict | None:
+        """A chart's definition as it reads after this edit (D1874); ``None`` for one that points to rows of a table,
+        whose cells only the model knows."""
+        if kind != CHART.name:
+            return data
+        spec = ChartSpec.from_data(data)
+        return None if points_by_position(spec, self.edit.axis) else moved(spec, self.edit).to_data()
 
     def to_data(self) -> dict:
         e = self.edit

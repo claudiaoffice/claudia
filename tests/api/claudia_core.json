@@ -341,6 +341,7 @@
    "ends_paragraph": "(self, paragraph_id: 'str') -> 'bool'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'Command'",
    "leaves": "(self) -> 'Iterator[Command]'",
+   "moved_asset": "(self, kind: 'str', data: 'dict') -> 'dict | None'",
    "redacted": "(self) -> 'Command'",
    "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
    "regions": "(self, model: 'DocumentModel') -> 'tuple[Region, ...]'",

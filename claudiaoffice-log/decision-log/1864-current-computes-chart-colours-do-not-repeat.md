@@ -28,3 +28,7 @@ red-green colour blindness (ΔE 4.5 against a target of 8).
 the validator in order (colour blindness ΔE 10.2, normal vision ΔE 15.5 between neighbours, light surface). Seven patterns
 follow the solid fills, so 64 series differ; a larger chart begins again. An ods defines its hatches in the `styles.xml`
 of the chart's folder. `claudia_computes.chart_colours`.
+
+**Superseded in part, 2026-12-04, by D1928:** a series repeats a colour with a pattern only when all eight are used,
+which a name cell's colour may delay (D1879), and a line, an area and a scatter chart mark it as their kind does (a
+dash, a hatch, a shape). The eight colours and their order stand.

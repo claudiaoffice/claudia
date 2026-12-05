@@ -23,6 +23,22 @@ computes
 .. autoclass:: claudia_computes.CellAnchor
 .. autoclass:: claudia_computes.ChartSpec
 .. autoclass:: claudia_computes.ChartError
+.. autoclass:: claudia_computes.RestoreCharts
+.. autoclass:: claudia_computes.chart_commands.ChartReads
+.. autoclass:: claudia_computes.charts.Reader
+.. autoclass:: claudia_computes.charts.Drawing
+.. automodule:: claudia_computes.chart_reader
+   :members:
+.. automodule:: claudia_computes.chart_kinds.columns
+   :members:
+.. automodule:: claudia_computes.chart_kinds.binder
+   :members:
+.. automodule:: claudia_computes.chart_kinds.along
+   :members:
+.. automodule:: claudia_computes.chart_colours
+   :members:
+.. autoclass:: claudia_computes.model.Restructured
+.. autoclass:: claudia_computes.numformats.Symbols
 .. automodule:: claudia_computes.chart_steps
    :members:
 .. autoclass:: claudia_computes.NamedRange

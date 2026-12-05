@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (301)
+### Fixed (304)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -155,6 +155,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-02 | 2026-12-04 |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, on `main` 2026-12-05 (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
+| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-04 | 2026-12-04 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3321,6 +3324,42 @@ loop, several records per fsync, the request acknowledged after its batch is syn
 and on a network volume.
 **Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
+## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, on `main` 2026-12-05
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472).
+**Decided** 2026-12-03: where it lands and what it does at the edges (D1867, D1868, D1869).
+**Fixed** 2026-12-03: `chart_steps.to_sheet` and `chart_places` in computes, the method `move_to_sheet`, the context menu
+"Chart on a Slide". **Tests:** `specs/computes/move-to-sheet.feature` (`tests/e2e/specs/test_move_to_sheet.py`),
+`packages/claudia-computes/tests/test_move_to_sheet.py`, `test_server_computes_chart_steps.py`. **Why it escaped:** spec
+gap: E6.31 specified the move onto a slide and no way back.
+
+## UX-118 and UX-120, with the channels of charts (branch `e6-33-channels-build`): fixed 2026-12-04, on `main` 2026-12-05
+
+### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
+of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
+headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
+the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
+follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
+cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
+**Fixed** 2026-12-04: an axis title is automatic, typed or none (chart format 3, D1875); the automatic one is read off the
+header when the chart is drawn. **Tests:** `packages/claudia-computes/tests/test_chart_binding.py`
+(`test_an_automatic_axis_title_is_the_header_as_it_is_now`), `specs/computes/chart-channels.feature`. **Why it escaped:** spec
+gap: the panel was to save typing, and nobody asked what becomes of a filled-in title when its header changes.
+
+### UX-120 · Removing a sheet that a chart reads is refused with an internal id · P3 · size 3 · fixed
+**Measured** 2026-12-04 at the model (found by the draft of slice A of #606): removing a sheet that a chart reads answers "the
+sheet “Sheet1” still has the data of the chart “g2” on it". "g2" is the id of the chart's definition, which a person never
+sees; she knows the chart by its name. A person cannot reach `RemoveSheet` from the menus today (UX-68), so it shows with
+that fix, or through `apply`. **Acceptance:** the refusal names the chart as Name & Describe… does, in English and German, and
+says so for each chart when several read the sheet; a definition no chart shows is named in words without an id.
+**Fixed** 2026-12-04: the refusal names every chart that reads the sheet by its name, and one that no chart shows in words.
+**Tests:** `packages/claudia-computes/tests/test_charts.py`. **Why it escaped:** missing test: the message was never read.
 ## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 7, and earlier work already on `main`
 
 Batch 7 (SEC-19, SEC-30, UX-91, UX-108, UX-109, UX-111) reached `main` on 2026-12-04 with CI green. The others were fixed

@@ -1400,11 +1400,23 @@ def computes() -> Manifest:
         ),
     )
     copy, cut, paste, plain = _clipboard(native=False)
+    # E6.33 slice C (D1927): shown first while the cell's text names a style; the page puts the name into the label.
+    named_style = _page(
+        "format.apply-named-style",
+        "Apply Style “…”",
+        "Give the cell the style its text names",
+        fits=f"{EDITORS} · selection: a cell whose text names a style",
+    )
     cell = ContextMenu(
         "cell",
         "Cell",
         (
-            (_here(DESCRIBE, fits=EDITORS), _here(STYLE, "Style…", fits=EDITORS), _here(REFERENCE, fits=EDITORS)),
+            (
+                named_style,
+                _here(DESCRIBE, fits=EDITORS),
+                _here(STYLE, "Style…", fits=EDITORS),
+                _here(REFERENCE, fits=EDITORS),
+            ),
             (
                 _here(copy, fits=EDITORS),
                 _here(cut, fits=EDITORS),
@@ -1459,10 +1471,26 @@ def computes() -> Manifest:
         "Chart on a Sheet",
         (
             (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
                 _page(
                     "edit.move-to-slide",
                     "Move to Slide",
                     "Make a slide right after the sheet and move the chart onto it",
+                    fits=EDITORS,
+                ),
+            ),
+        ),
+    )
+    chart_on_slide = ContextMenu(
+        "chart-on-slide",
+        "Chart on a Slide",
+        (
+            (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
+                _page(
+                    "edit.move-to-sheet",
+                    "Move to Sheet",
+                    "Put the chart back on a sheet, beside the cells it reads",
                     fits=EDITORS,
                 ),
             ),
@@ -1489,6 +1517,7 @@ def computes() -> Manifest:
             _thing("tab", "Sheet Tab"),
             *_header_menus(),
             chart,
+            chart_on_slide,
             pivot,
             _reference_menu(),
         ),

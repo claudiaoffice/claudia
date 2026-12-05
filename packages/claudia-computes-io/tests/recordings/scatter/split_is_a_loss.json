@@ -1,0 +1,69 @@
+{
+ "figure": {
+  "data": [
+   {
+    "line": {
+     "color": "#13917F",
+     "width": 1.5
+    },
+    "marker": {
+     "color": "#13917F",
+     "size": 7
+    },
+    "mode": "markers",
+    "name": "Kim",
+    "type": "scatter",
+    "x": [
+     300.0,
+     70.0
+    ],
+    "y": [
+     200.0,
+     60.0
+    ]
+   },
+   {
+    "line": {
+     "color": "#5B4BC4",
+     "width": 1.5
+    },
+    "marker": {
+     "color": "#5B4BC4",
+     "size": 7
+    },
+    "mode": "markers",
+    "name": "Lee",
+    "type": "scatter",
+    "x": [
+     120.0
+    ],
+    "y": [
+     90.0
+    ]
+   }
+  ],
+  "layout": {
+   "showlegend": true,
+   "title": {
+    "text": ""
+   },
+   "xaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    },
+    "type": "linear"
+   },
+   "yaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    }
+   }
+  }
+ },
+ "ods": null,
+ "ods_back": [],
+ "xlsx": null,
+ "xlsx_back": []
+}

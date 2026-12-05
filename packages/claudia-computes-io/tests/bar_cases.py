@@ -9,14 +9,21 @@ from claudia_computes import (
     ChartSource,
     ChartSpec,
     NamedRange,
+    NumberFormat,
     ObjectBody,
+    PivotDefinition,
+    PivotEntry,
     RangeRef,
     Sheet,
     SheetId,
     Subplot,
+    ValueField,
     VisualObject,
     WorkbookModel,
+    content_of,
 )
+from claudia_computes.names import id_of
+from claudia_core import StyleDef
 
 S1 = SheetId("s1")
 DEFAULTS = {
@@ -53,13 +60,20 @@ CASES: dict[str, tuple[tuple[int, int, int, int] | None, dict]] = {
     "a_named_table": (None, {"title": "Sales"}),
     "five_series": ((0, 0, 3, 5), {}),
     "nine_series": ((0, 0, 3, 9), {}),
+    # what the first recordings had none of (slice A): a column of texts, dates as categories and as values, a pivot
+    "a_column_of_texts": ((20, 0, 23, 3), {}),
+    "dates_as_categories": ((30, 0, 32, 1), {}),
+    "dates_as_values": ((30, 1, 32, 3), {}),
+    "a_pivot_table": (None, {"source": "ByManager"}),
 }
+#: The cases that need more than the regions and their measures.
+DEALS_AND_DAYS = {"a_column_of_texts", "dates_as_categories", "dates_as_values", "a_pivot_table"}
 
 
 def a_spec(case: str) -> ChartSpec:
     cells, said = CASES[case]
     f = {**DEFAULTS, **said}
-    where = {"name": "Sales"} if cells is None else {"range": _range(*cells)}
+    where = {"named": id_of(None, f["source"] or "Sales")} if cells is None else {"range": _range(*cells)}
     source = ChartSource(**where, series_in=f["series_in"], header_row=f["header_row"])
     options, titles = {"gridlines": f["gridlines"]}, {"x": f["x_title"], "y": f["y_title"]}
     return ChartSpec("c1", (Subplot(source, "bar", options, titles),), f["title"], f["legend"])
@@ -71,15 +85,37 @@ def said_by(spec: ChartSpec) -> dict:
     area = one.source.range
     return {
         "cells": None if area is None else [area.first.row, area.first.col, area.last.row, area.last.col],
-        "source": one.source.name,
+        "source": next((name for name in ("Sales", "ByManager") if one.source.named == id_of(None, name)), ""),
         "series_in": one.source.series_in,
         "header_row": one.source.header_row,
         "title": spec.title,
-        "x_title": one.axis_titles["x"],
-        "y_title": one.axis_titles["y"],
+        "x_title": one.axis_titles["x"] or "",
+        "y_title": one.axis_titles["y"] or "",
         "legend": spec.legend,
         "gridlines": one.options["gridlines"],
     }
+
+
+def _put(model: WorkbookModel, sheet: Sheet, row: int, rows: list[list]) -> None:
+    for r, line in enumerate(rows, start=row):
+        for c, value in enumerate(line):
+            model.store(sheet, r, c, content_of(value))
+
+
+def _deals_and_days(model: WorkbookModel, sheet: Sheet) -> None:
+    """The table Deals with a column of texts, a pivot table of it, and days shown as dates beside numbers."""
+    deals = [["East", "Kim", 300, 200], ["West", "Lee", 120, 90], ["North", "Kim", 70, 60]]
+    _put(model, sheet, 20, [["Region", "Manager", "Amount", "Costs"], *deals])
+    model.names.put(NamedRange("Deals", None, _range(20, 0, 23, 3), header=True))
+    _put(model, sheet, 30, [["Day", "Amount", "Costs", "Paid"], [46082, 3, 2, 46090], [46083, 4, 1, 46091]])
+    model.number_formats.add(NumberFormat("date", "Day", "dd.mm.yyyy"))
+    model.styles.add(StyleDef("day", "Day", "Shows a day.", "body-text", {}, number_format="date"))
+    for col in (0, 3):
+        model.sheets[S1].cell_styles.replace("words", "range", (31, col, 32, col), [((31, col, 32, col), "day")])
+    definition = PivotDefinition("Deals", ("Region",), ("Manager",), (ValueField("Amount"),))
+    model.pivots.put("ByManager", PivotEntry("ByManager", definition))
+    model.store(sheet, 40, 0, {"t": "formula", "v": 'PIVOT("ByManager")'})
+    model.names.put(NamedRange("ByManager", None, anchor=(S1, 40, 0), header=True))
 
 
 def a_workbook(case: str) -> WorkbookModel:
@@ -98,6 +134,8 @@ def a_workbook(case: str) -> WorkbookModel:
     model.store(sheet, 5, 1, {"t": "formula", "v": "1/0"})
     model.store(sheet, 6, 1, {"t": "bool", "v": True})
     model.store(sheet, 7, 2, {"t": "float", "v": 2.5})
+    if case in DEALS_AND_DAYS:
+        _deals_and_days(model, sheet)
     model.calculate_loaded()
     if CASES[case][0] is None:
         model.names.put(NamedRange("Sales", None, _range(0, 0, 3, 2), header=True))

@@ -6,6 +6,18 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- computes: `apply_named_style(sheet, row, col)`, "Apply style “Revenue”" of a cell's menu (E6.33 slice C, D1927): the
+  style the cell's text names, into both slots of that one cell, in one step. A chart's figure and the panel's
+  `problems` carry the colours of series from the cells that name them (D1878, D1879, D1926, D1928).
+- computes' line, area and scatter charts (E6.33 slice B, D1920 to D1925): `chart_kinds` lists them, a channel says
+  which channel of another kind it takes over (`same_as`) and an option may be automatic (`default` `null`);
+  `preview_figure`'s `reading` says what each option is for the chart (`options`).
+- computes' charts (E6.33 slice A, D1873 to D1876): `preview_figure` answers `reading` too, what the draft read and what
+  there is to say of it; `update_chart(id, definition, was?, name?)` changes and renames a chart in one step and answers
+  `conflict` when it is no longer `was`; `insert_chart` and `update_chart` refuse a chart with nothing to draw. A chart
+  definition is of format 3 (`charts`), and `chart_figure` has dates and words in the language of the connection.
+- computes' `move_to_sheet(object)`: a chart of a slide beside the cells it reads, in one step; answers the sheet
+  (UX-119, D1867, D1869).
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
