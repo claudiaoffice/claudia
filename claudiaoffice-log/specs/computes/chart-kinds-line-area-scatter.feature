@@ -1,8 +1,8 @@
-# Line, area and scatter charts in computes. Accepted by the owner on 2026-12-04 (D1880 to D1885).
+# Line, area and scatter charts in computes. Accepted by the owner on 2026-12-04 (D1920 to D1925).
 Feature: Line, area and scatter charts (E6.33, task #606, slice B)
   As someone with numbers over time, or with two measures of the same things, I want a line, an area or a scatter chart
   as easily as a bar chart, so that a chart shows a change or a relation and not only a comparison. The screen is
-  `notes/mockups/computes-line-area-scatter.svg`; the decisions are D1880 to D1885. Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series, and
+  `notes/mockups/computes-line-area-scatter.svg`; the decisions are D1920 to D1925. Channels, Split by and dates as such are in `chart-channels.feature`; the colours of series, and
   how two lines of one colour are told apart, in `chart-series-colours.feature`.
 
   Background:

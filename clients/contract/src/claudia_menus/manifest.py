@@ -1400,7 +1400,7 @@ def computes() -> Manifest:
         ),
     )
     copy, cut, paste, plain = _clipboard(native=False)
-    # E6.33 slice C (D1887): shown first while the cell's text names a style; the page puts the name into the label.
+    # E6.33 slice C (D1927): shown first while the cell's text names a style; the page puts the name into the label.
     named_style = _page(
         "format.apply-named-style",
         "Apply Style “…”",

@@ -24,6 +24,25 @@ from claudia_core import StyleBook, StyleDef
 
 from ._style_look import Look, look_for
 
+
+class ParagraphStyles:
+    """The style of each paragraph of one document part, each style looked up once.
+
+    python-docx looks a paragraph's style up among all the file's styles each time it is asked, and a paragraph that
+    names no style has the default, found by reading the type of every style (PERF-21). Only while the styles do not
+    change: a reading, not a patch that rewrites them."""
+
+    def __init__(self) -> None:
+        self._found: dict[str | None, Any] = {}
+
+    def of(self, paragraph: Any) -> Any:  # noqa: ANN401 - a python-docx paragraph and its style
+        """The style of ``paragraph``, as ``paragraph.style`` gives it."""
+        style_id = paragraph._p.style
+        if style_id not in self._found:
+            self._found[style_id] = paragraph.style
+        return self._found[style_id]
+
+
 #: The built-in styles of the model by the name that Word has for them.
 WORD_NAMES = {
     "body": "Normal",
@@ -40,6 +59,8 @@ WORD_NAMES = {
 }
 #: What Word keeps of a style that it replaces: where the style stands in the document, not how it looks.
 _KEPT = ("w:keepNext", "w:keepLines", "w:outlineLvl", "w:numPr")
+#: What a replaced style keeps of its words: what they are, which the model does not say (CODE-147), not how they look.
+_KEPT_WORDS = ("w:lang", "w:noProof")
 _ALIGN = {
     "left": WD_ALIGN_PARAGRAPH.LEFT,
     "center": WD_ALIGN_PARAGRAPH.CENTER,
@@ -158,16 +179,14 @@ def _set_auto_hyphenation(document: DocxDocument, on: bool) -> None:
 
 
 def _clear(element: Any) -> None:
-    """Remove the look a style has, keeping what it is in a document (its outline level...)."""
-    for tag in ("w:pPr", "w:rPr"):
+    """Remove the look a style has, keeping what it is in a document (its outline level...) and what its words are
+    (their language...)."""
+    for tag, kept in (("w:pPr", _KEPT), ("w:rPr", _KEPT_WORDS)):
         child = element.find(qn(tag))
         if child is None:
             continue
-        if tag == "w:rPr":
-            element.remove(child)
-            continue
         for part in list(child):
-            if part.tag not in {qn(kept) for kept in _KEPT}:
+            if part.tag not in {qn(name) for name in kept}:
                 child.remove(part)
 
 

@@ -1,9 +1,9 @@
-# The colours of a chart's series, taken from the cells that name them. Accepted by the owner on 2026-12-04 (D1878, D1879, D1886 to D1888).
+# The colours of a chart's series, taken from the cells that name them. Accepted by the owner on 2026-12-04 (D1878, D1879, D1926 to D1928).
 Feature: Series colours from name cells (E6.33, task #606, slice C)
   As someone who colours the header of a column, I want a chart of that column to draw it in the same colour, so that
   the sheet is the legend of its charts and nothing about colours is stored anywhere else. The cases are drawn in
   `notes/mockups/computes-name-cell-colours.svg` and `computes-ten-series.svg`; the rule is D1878 with D1879, the marks
-  D1888, the screen, the files and the panel D1886, the menu D1887. The eight colours by position are D1864's:
+  D1928, the screen, the files and the panel D1926, the menu D1927. The eight colours by position are D1864's:
   teal #13917F, iris #5B4BC4, rose #D6477A, apricot #C97A33, then brick, blue, olive and plum.
 
   Background:
@@ -290,7 +290,7 @@ Feature: Series colours from name cells (E6.33, task #606, slice C)
 
     @unit:packages/claudia-computes/tests/test_chart_series_colours.py
     Scenario Outline: The ninth series by position is marked as each kind marks
-      # the same marks as two series of one background (D1888)
+      # the same marks as two series of one background (D1928)
       Given a table of nine series and no name with a style of its own
       When I insert a <kind> chart of it
       Then the ninth is teal and <marked>

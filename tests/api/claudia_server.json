@@ -366,7 +366,7 @@
   "class": [
    "object"
   ],
-  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, ai_factory: 'Callable[[], Ai] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, max_workers: 'int' = 4, renderings: 'RenderDesk | None' = None, max_waiting: 'int | None' = 8, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>)",
+  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, ai_factory: 'Callable[[], Ai] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, max_workers: 'int' = 4, renderings: 'RenderDesk | None' = None, max_waiting: 'int | None' = 8, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>, import_memory: 'int' = 2147483648)",
   "methods": {
    "check_id": "(doc_id: 'object') -> 'str'",
    "count_known": "(self) -> 'int'",

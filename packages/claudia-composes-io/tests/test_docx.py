@@ -103,13 +103,13 @@ def test_docx_to_text_maps_a_built_in_style_back_to_claudias_id():
     assert model.paragraphs[0].style == "title"
 
 
-def test_docx_to_text_falls_back_to_default_style_for_normal_and_unmapped_styles():
+def test_docx_to_text_reads_normal_as_body_text_and_a_style_it_has_no_name_for_as_one_of_the_document():
     document = docx.Document()
     document.add_paragraph("Plain text.")  # Word's own default is "Normal"
-    document.add_paragraph("A bullet.", style="List Bullet")  # a real style, just not one _WORD_STYLE knows
+    document.add_paragraph("A bullet.", style="List Bullet")  # a real style, not one of the text app's (CODE-138)
     model = docx_to_text(_docx_bytes(document))
     assert model.paragraphs[0].style == DEFAULT_STYLE
-    assert model.paragraphs[1].style == DEFAULT_STYLE
+    assert model.styles.get(model.paragraphs[1].style).name == "List Bullet"
 
 
 def test_docx_to_text_round_trips_through_text_to_docx():

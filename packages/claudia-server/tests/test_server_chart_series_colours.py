@@ -1,4 +1,4 @@
-"""Series colours follow their cells (E6.33 slice C, D1886): a style deleted while a name cell has it leaves the chart
+"""Series colours follow their cells (E6.33 slice C, D1926): a style deleted while a name cell has it leaves the chart
 what the deletion leaves the cell. Nothing of the colours is stored, so the chart needs nothing of its own."""
 
 from __future__ import annotations

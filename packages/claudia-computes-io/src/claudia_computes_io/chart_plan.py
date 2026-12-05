@@ -225,7 +225,7 @@ def number_text(value: float) -> str:
 
 
 def end_names_back(labelled: bool, series: int) -> bool | None:
-    """What a file's labels at the ends of lines say of the option (D1885): automatic where that is what they show (on
+    """What a file's labels at the ends of lines say of the option (D1925): automatic where that is what they show (on
     from two series), else on or off."""
     automatic = series > 1
     return None if labelled == automatic else labelled

@@ -298,7 +298,9 @@ def _paragraph_plan(
             commands.append(SplitParagraph(cursor, offset, new, style, next(made, "")))
             cursor, offset = new, 0
         if line:
-            commands.append(InsertText(cursor, offset, line))
+            # words put in place of others stay in front of what hung behind those; typed ones go after it (D2018)
+            typed = n == 0 and (first, start) == (last, end)
+            commands.append(InsertText(cursor, offset, line, keep=typed))
             offset += len(line)
     return commands, (cursor, offset)
 

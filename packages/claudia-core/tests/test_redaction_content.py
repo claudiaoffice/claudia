@@ -6,7 +6,7 @@ from claudia_core.assets import BLANK_GIF, ImageAsset
 from claudia_core.object_parts import blank_body
 from claudia_core.tables import FILLER
 
-PIXELS = b"\x89PNG secret pixels"
+PIXELS = b"\x89PNG\r\n\x1a\n secret pixels"
 
 
 def asset() -> ImageAsset:

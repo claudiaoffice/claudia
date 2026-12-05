@@ -8346,12 +8346,12 @@ msgid "These {count} cells only"
 msgstr "[Thésé {count} célls ônly~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
-msgid "They are empty in the file. Export again once they are drawn."
-msgstr "[Théy àré émpty în thé fîlé. Éxpôrt àgàîn ôncé théy àré dràwn.~~~~~~~~~~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/export-losses.ts
 msgid "They are left out of the file."
 msgstr "[Théy àré léft ôût ôf thé fîlé.~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "They are left out of the file. Export again once they are drawn."
+msgstr "[Théy àré léft ôût ôf thé fîlé. Éxpôrt àgàîn ôncé théy àré dràwn.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "They are written as plain words."
@@ -13392,6 +13392,10 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "{name} needs more memory to read than one file may take on this server"
+msgstr "[{name} nééds môré mémôry tô réàd thàn ôné fîlé mày tàké ôn thîs sérvér~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} needs the editor role"

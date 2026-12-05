@@ -13,7 +13,7 @@ from .columns import columns_of
 
 
 def marker(look: SeriesLook) -> dict:
-    """A bar's fill as Plotly's ``marker`` says it: its colour, its hatch and its dark outline (D1888)."""
+    """A bar's fill as Plotly's ``marker`` says it: its colour, its hatch and its dark outline (D1928)."""
     found: dict = {"color": look.colour}
     if look.pattern:
         found["pattern"] = {"shape": look.pattern}

@@ -1,4 +1,4 @@
-"""Line, area and scatter charts draw and export as recorded (E6.33 slice B, D1866, D1881): the figure, the xlsx and
+"""Line, area and scatter charts draw and export as recorded (E6.33 slice B, D1866, D1921): the figure, the xlsx and
 the ods of the charts of ``kind_cases``, and what comes back of the files. A chart that a file cannot hold (split by a
 column) records that there is none.
 

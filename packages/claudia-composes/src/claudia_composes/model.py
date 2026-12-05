@@ -26,6 +26,7 @@ from claudia_core import (
     FontPins,
     FontRequirement,
     Generated,
+    InsertText,
     Label,
     ListBook,
     ListItem,
@@ -485,6 +486,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         #: ``name_key`` of every stored name of a paragraph that is in the text, worked out when first needed and kept
         #: up as paragraphs are made: a paste of two thousand lines would otherwise read every name for each.
         self._stored_keys: set[str] | None = None
+        #: Where each paragraph was, by id, when last looked (``_position``).
+        self._places: dict[str, int] = {}
         self._last = {"b": _highest(b.id for b in self.paragraphs), "s": 0}
         for paragraph in self.paragraphs:
             self.open_holder(paragraph.id)
@@ -638,13 +641,24 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         anchor.check_floating()
         anchor.check_wrap()
 
+    @staticmethod
+    def _typed_after(command: TextCommand, obj: TextObject) -> bool:
+        """Were the words typed at the very place ``obj`` floats from, to go on after it (D2018)? A table does not
+        float: it stays behind the words of its paragraph (D1781)."""
+        return (
+            isinstance(command, InsertText)
+            and command.keep
+            and obj.body.kind != "table"
+            and (obj.anchor.paragraph, obj.anchor.offset) == (command.paragraph, command.offset)
+        )
+
     def move_objects(self, command: TextCommand) -> list[dict]:
         """Let the objects follow ``command`` (see ``claudia_composes.anchors``); returns the ones that moved,
         as sent to clients. A paragraph that was joined away takes its objects with it to the surviving one."""
         moved: list[dict] = []
         for obj in list(self.objects.values()):
             span = command.follow(obj.anchor.span)
-            if span == obj.anchor.span:
+            if span == obj.anchor.span or self._typed_after(command, obj):
                 continue
             self.carry_object(replace(obj, anchor=obj.anchor.followed(span)))
             moved.append(self.objects[obj.id].to_data())
@@ -723,7 +737,23 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             yield self.paragraph_kind(paragraph), paragraph.id
 
     def _has_paragraph(self, paragraph_id: str) -> bool:
-        return any(paragraph.id == paragraph_id for paragraph in self.paragraphs)
+        return self._position(paragraph_id) is not None
+
+    def _position(self, paragraph_id: str) -> int | None:
+        """Where the paragraph with this id is, ``None`` if there is none. Paragraphs are looked up by id all the time,
+        so where each one is is kept (PERF-21). Anyone may change ``paragraphs`` in place, so a place found is checked
+        against it; when it is wrong, or the id is not known (as an object's is not), the paragraphs are read as before,
+        and the places again only if it is found."""
+        at = self._places.get(paragraph_id)
+        if at is not None and at < len(self.paragraphs) and self.paragraphs[at].id == paragraph_id:
+            return at
+        for found, paragraph in enumerate(self.paragraphs):
+            if paragraph.id == paragraph_id:
+                self._places = {}
+                for place, each in enumerate(self.paragraphs):
+                    self._places.setdefault(each.id, place)  # the first, as the reading finds it
+                return found
+        return None
 
     def has_thing(self, thing_id: str) -> bool:
         """Is there an object or a paragraph with this id, named or not?"""
@@ -789,15 +819,14 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # -- reading -----------------------------------------------------------------
     def paragraph(self, paragraph_id: str) -> Paragraph:
         """The paragraph with this id; ``KeyError`` if there is none."""
-        for paragraph in self.paragraphs:
-            if paragraph.id == paragraph_id:
-                return paragraph
-        raise KeyError(f"no paragraph {paragraph_id!r}")
+        return self.paragraphs[self.index_of(paragraph_id)]
 
     def index_of(self, paragraph_id: str) -> int:
         """The place of the paragraph in the document; ``KeyError`` if there is none."""
-        self.paragraph(paragraph_id)
-        return next(i for i, b in enumerate(self.paragraphs) if b.id == paragraph_id)
+        at = self._position(paragraph_id)
+        if at is None:
+            raise KeyError(f"no paragraph {paragraph_id!r}")
+        return at
 
     def fresh_ids(self, count: int) -> list[str]:
         """``count`` ids for new paragraphs. Ids are never used twice, not even after a join, so undo can bring one

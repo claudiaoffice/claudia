@@ -1,9 +1,9 @@
-"""The colours of a chart's series, for the screen and for every file format alike (D206, D1864, D1878, D1879, D1888).
+"""The colours of a chart's series, for the screen and for every file format alike (D206, D1864, D1878, D1879, D1928).
 
 A series takes the background of the cell that names it (its *name cell*) when that cell has a style of its own: not a
 built-in one, and one no other series name of the chart shares (D1878, D1879). The others get the eight colours by
 position, the first that no name cell's colour equals. A series whose colour an earlier one has is marked as its kind
-marks it (D1888), and a colour hard to see on white gets a dark outline. Nothing of it is stored: :func:`colouring`
+marks it (D1928), and a colour hard to see on white gets a dark outline. Nothing of it is stored: :func:`colouring`
 works it out from the name cells each time a chart is drawn, and every format draws from what it says.
 """
 
@@ -24,7 +24,7 @@ from claudia_core.palette import contrast
 SERIES_COLOURS: tuple[str, ...] = (
     "#13917F", "#5B4BC4", "#D6477A", "#C97A33", "#B03A2E", "#2A78D6", "#7A5A00", "#A02D7A",
 )  # fmt: skip
-#: The hatches of a bar or an area that repeats a colour, one for each further time (D1888), named as Plotly names
+#: The hatches of a bar or an area that repeats a colour, one for each further time (D1928), named as Plotly names
 #: them; the first is none. A chart of more than 64 series begins again.
 PATTERNS: tuple[str, ...] = ("", "/", "\\", "x", "-", "|", "+", ".")
 #: The dashes of a line that repeats a colour, as Plotly names them (lengths where it has no name for one).
@@ -33,7 +33,7 @@ DASHES: tuple[str, ...] = (
 )  # fmt: skip
 #: The shapes of the points of a scatter chart that repeat a colour, as Plotly names them.
 SHAPES: tuple[str, ...] = ("circle", "square", "diamond", "triangle-up", "x", "cross", "star", "line-ew")
-#: What a colour hard to see is outlined with, the palette's text colour (D1888).
+#: What a colour hard to see is outlined with, the palette's text colour (D1928).
 OUTLINE = "#1F1A33"
 #: Under this contrast to white a series is hard to see (D1878).
 HARD_TO_SEE = 3.0
@@ -55,7 +55,7 @@ class NameCell:
 @dataclass(frozen=True)
 class SeriesLook:
     """How a series is drawn: its colour, the how-manieth mark of its kind it has (0: none; a hatch, a dash or a shape,
-    D1888), and whether it has a dark outline because it is hard to see on white."""
+    D1928), and whether it has a dark outline because it is hard to see on white."""
 
     colour: str
     mark: int = 0
@@ -94,7 +94,7 @@ def colouring(names: Sequence[NameCell | None]) -> Colouring:
         None if name is None or name.colour is None or styles.count(name.style) > 1 else name.colour for name in names
     ]
     taken = {colour for colour in own if colour is not None}
-    # (the free ones of the eight first, then rounds of all eight, each with the next mark: D1879, D1888)
+    # (the free ones of the eight first, then rounds of all eight, each with the next mark: D1879, D1928)
     queue = [(colour, 0) for colour in SERIES_COLOURS if colour not in taken]
     queue += [(colour, turn) for turn in range(1, len(PATTERNS)) for colour in SERIES_COLOURS]
     free = iter(queue)

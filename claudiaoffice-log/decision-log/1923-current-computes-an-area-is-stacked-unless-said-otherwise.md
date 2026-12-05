@@ -1,5 +1,5 @@
 ---
-id: D1883
+id: D1923
 title: "An area chart is stacked unless a person says otherwise; in a stack a missing value is 0"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1883 · An area chart is stacked unless a person says otherwise; in a stack a missing value is 0
+# D1923 · An area chart is stacked unless a person says otherwise; in a stack a missing value is 0
 
 **Area has the option "Stacked", on** (Q14): overlapping areas hide each other. Off, they overlap and can be seen
 through.

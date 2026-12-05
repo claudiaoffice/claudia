@@ -1,4 +1,4 @@
-"""The area chart (E6.33 slice B, D1880, D1883): stacked unless a person says otherwise; in a stack a missing value is
+"""The area chart (E6.33 slice B, D1920, D1923): stacked unless a person says otherwise; in a stack a missing value is
 0 and that is said, overlapping areas leave a gap."""
 
 from __future__ import annotations

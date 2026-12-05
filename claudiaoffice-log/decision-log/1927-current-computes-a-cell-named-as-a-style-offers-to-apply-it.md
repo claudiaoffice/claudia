@@ -1,5 +1,5 @@
 ---
-id: D1887
+id: D1927
 title: "A cell whose text is the name of a style offers to apply it first in its menu"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1887 · A cell whose text is the name of a style offers to apply it first in its menu
+# D1927 · A cell whose text is the name of a style offers to apply it first in its menu
 
 **While a cell's text is the name of a style that counts for D1879 (not a built-in one), the first entry of its context
 menu is "Apply style “Revenue”"** (German: Stil „Umsatz“ anwenden). It is the one place where a name meets a style:

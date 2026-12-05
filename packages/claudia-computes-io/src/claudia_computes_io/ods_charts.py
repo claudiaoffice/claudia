@@ -146,7 +146,7 @@ _HATCHES = {
 }  # fmt: skip
 
 
-#: Plotly's dashes as OpenDocument stroke dashes, in the order of ``DASHES`` (D1888): the dots and dashes of each run
+#: Plotly's dashes as OpenDocument stroke dashes, in the order of ``DASHES`` (D1928): the dots and dashes of each run
 #: (a number and a length each) and the distance between them, in cm.
 _STROKE_DASHES: tuple[tuple[str, ...], ...] = (
     (),
@@ -158,7 +158,7 @@ _STROKE_DASHES: tuple[tuple[str, ...], ...] = (
     ("1", "0.4cm", "2", "0.02cm", "0.15cm"),
     ("1", "0.1cm", "0", "0", "0.05cm"),
 )
-#: Plotly's shapes of a point as OpenDocument's named symbols, in the order of ``SHAPES`` (D1888).
+#: Plotly's shapes of a point as OpenDocument's named symbols, in the order of ``SHAPES`` (D1928).
 _SYMBOLS = ("circle", "square", "diamond", "arrow-up", "x", "plus", "star", "horizontal-bar")
 
 
@@ -182,7 +182,7 @@ def _fill(look: SeriesLook) -> dict[str, str]:
 
 
 def chart_styles(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
-    """The ``styles.xml`` of the embedded chart: the hatches and dashes its series are drawn in (D1888), or ``None``
+    """The ``styles.xml`` of the embedded chart: the hatches and dashes its series are drawn in (D1928), or ``None``
     when all are plain."""
     kind = spec.subplot.kind
     defined = ""
@@ -216,12 +216,12 @@ _DOT = {"chart:symbol-type": "named-symbol", "chart:symbol-name": "circle"}
 
 #: LibreOffice's namespace of its own properties, declared where it is used.
 LOEXT = "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"
-#: The dark outline of a bar hard to see (D1888).
+#: The dark outline of a bar hard to see (D1928).
 _OUTLINED = {"draw:stroke": "solid", "svg:stroke-color": OUTLINE, "svg:stroke-width": "0.026cm"}
 
 
 def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> tuple[tuple[str, dict[str, str]], ...]:
-    """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1888)."""
+    """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1928)."""
     if kind == "bar":
         edge = _OUTLINED if look.outline else {"draw:stroke": "none"}
         return (("graphic-properties", {**edge, **_fill(look)}),)
@@ -230,7 +230,7 @@ def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> t
         dots = _DOT if options["markers"] else {"chart:symbol-type": "none"}
         if look.mark % len(_STROKE_DASHES):
             stroke |= {"draw:stroke": "dash", "draw:stroke-dash": _dash_name(look)}
-        if look.outline:  # (a dark edge each side: a glow of LibreOffice's, D1888)
+        if look.outline:  # (a dark edge each side: a glow of LibreOffice's, D1928)
             stroke |= {"xmlns:loext": LOEXT, "loext:glow-radius": "0.035cm", "loext:glow-color": OUTLINE}
         return (("chart-properties", dots), ("graphic-properties", {**stroke, "draw:fill-color": look.colour}))
     if kind == "area":
@@ -246,7 +246,7 @@ def _series_style(kind: str, look: SeriesLook, options: Mapping[str, bool]) -> t
 
 def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, bool], styles: list[str]) -> str:
     """The ``chart:data-point`` of a series of a line: a dot of a value that has no neighbour (Q16) and the name beside
-    its last value (D1885); every other value as the series is. Nothing for another kind."""
+    its last value (D1925); every other value as the series is. Nothing for another kind."""
     if kind != "line":
         return ""
     alone = [False] * len(one.values) if options["markers"] else lone(one.values)
@@ -492,7 +492,7 @@ def _named_areas(  # noqa: PLR0912 (each way the cells are not one range of one 
 
 
 def _labelled_at_an_end(root: etree._Element, one: etree._Element) -> bool:
-    """Whether a series has its name written beside one of its values, as the model writes it at the last (D1885)."""
+    """Whether a series has its name written beside one of its values, as the model writes it at the last (D1925)."""
     return any(
         _properties(root, point.get(_q("chart:style-name"))).get("data-label-series") == "true"
         for point in one.iterfind("chart:data-point", NS)

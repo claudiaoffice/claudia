@@ -1,5 +1,5 @@
 ---
-id: D1882
+id: D1922
 title: "A scatter chart sets X, numbers or dates, against Y; each row is a point of its own"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1882 · A scatter chart sets X, numbers or dates, against Y; each row is a point of its own
+# D1922 · A scatter chart sets X, numbers or dates, against Y; each row is a point of its own
 
 **Channels** (Q8): line and area have bar's Category and Value, so that changing the kind keeps a choice; scatter has
 X and Y, and a bar's Value becomes its Y and back.

@@ -584,7 +584,7 @@
   "class": [
    "TextCommand"
   ],
-  "init": "(paragraph: 'str', offset: 'int', length: 'int') -> None",
+  "init": "(paragraph: 'str', offset: 'int', length: 'int', keep: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "breaks": "(self, span: 'Span') -> 'bool'",
@@ -1163,7 +1163,7 @@
   "class": [
    "TextCommand"
   ],
-  "init": "(paragraph: 'str', offset: 'int', text: 'str', by: 'tuple[Run, ...]' = (), fields: 'tuple[Field, ...]' = ()) -> None",
+  "init": "(paragraph: 'str', offset: 'int', text: 'str', by: 'tuple[Run, ...]' = (), fields: 'tuple[Field, ...]' = (), keep: 'bool' = False) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "breaks": "(self, span: 'Span') -> 'bool'",

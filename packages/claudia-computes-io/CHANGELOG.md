@@ -6,11 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- Series colours from name cells in xlsx and ods (E6.33 slice C, D1886, D1888): the colours as drawn, with the hatch,
+- Series colours from name cells in xlsx and ods (E6.33 slice C, D1926, D1928): the colours as drawn, with the hatch,
   dash or shape of a repeated colour (`a:pattFill`, `a:prstDash`, `c:symbol`; `draw:hatch`, `draw:stroke-dash`,
   `chart:symbol-name`) and the dark outline of a colour hard to see (`a:ln`, an `a:glow` under a line;
   `svg:stroke-color`, a `loext:glow` under a line). Read back, the colours come from the cells again.
-- Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1881): `c:lineChart`, `c:areaChart` (stacked or not),
+- Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1921): `c:lineChart`, `c:areaChart` (stacked or not),
   `c:scatterChart`, `chart:class` line, area and scatter, written and read back with their options; empty cells leave
   a gap; names at the ends of lines are labels of the last values; a line or an area along dates has a time axis in the
   number format of the cells. A chart of these kinds that claudia does not draw (smoothed, 3D, stacked to 100 percent)
@@ -26,6 +26,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   D1820).
 
 ### Fixed
+- `XLSX.read` and `ODS.read` read the file once for the model and its losses (PERF-18, D2021); the losses no longer
+  build the sheets, looks and objects again, nor a second model for pivot tables.
 - A chart's fifth and later series no longer repeat the colours of the first four; from the ninth on they have a pattern
   (E6.33, D1864).
 - CODE-66: a picture added to an imported xlsx or ods, or one of its pictures moved, resized, turned, renamed,

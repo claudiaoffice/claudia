@@ -1,5 +1,5 @@
 ---
-id: D1886
+id: D1926
 title: "Series colours follow their cells everywhere at once: the screen, every window, the files, the panel"
 status: current
 applies-to: computes
@@ -9,14 +9,14 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1886 · Series colours follow their cells everywhere at once: the screen, every window, the files, the panel
+# D1926 · Series colours follow their cells everywhere at once: the screen, every window, the files, the panel
 
 **A change of a style's background, or of the style of a name cell, recolours every open chart at once, in every
 window, and the preview of an open chart panel.** Nothing is stored for it (D1878), so an undo, a deleted style and a
 redaction need nothing of their own: the chart follows what the cells are. A deleted style's cells take the style the
 deletion leaves them ("… (kept)" is a person's style and keeps the colour; a built-in one colours nothing).
 
-**xlsx and ods get the colours as they are drawn**, with the marks and the dark outline of D1888. Read back, the colours
+**xlsx and ods get the colours as they are drawn**, with the marks and the dark outline of D1928. Read back, the colours
 come from the cells again; the colours in the file are ignored and are no reported loss. Print is as the screen, marks
 and outlines included, with no grey mode. The chart stays on white in dark mode and is drawn as in light mode; styles
 never change by themselves.

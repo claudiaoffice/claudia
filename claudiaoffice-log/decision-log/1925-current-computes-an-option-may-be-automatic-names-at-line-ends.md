@@ -1,5 +1,5 @@
 ---
-id: D1885
+id: D1925
 title: "An option may be automatic until a person sets it; names at the ends of lines take the legend's place"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1885 · An option may be automatic until a person sets it; names at the ends of lines take the legend's place
+# D1925 · An option may be automatic until a person sets it; names at the ends of lines take the legend's place
 
 **Options and their defaults** (Q21): Line: Gridlines on, Markers off, Names at the ends of lines. Area: Gridlines on,
 Stacked on. Scatter: Gridlines on (both ways), Lines off.

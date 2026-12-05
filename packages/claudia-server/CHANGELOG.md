@@ -6,10 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- computes: `apply_named_style(sheet, row, col)`, "Apply style “Revenue”" of a cell's menu (E6.33 slice C, D1887): the
+- computes: `apply_named_style(sheet, row, col)`, "Apply style “Revenue”" of a cell's menu (E6.33 slice C, D1927): the
   style the cell's text names, into both slots of that one cell, in one step. A chart's figure and the panel's
-  `problems` carry the colours of series from the cells that name them (D1878, D1879, D1886, D1888).
-- computes' line, area and scatter charts (E6.33 slice B, D1880 to D1885): `chart_kinds` lists them, a channel says
+  `problems` carry the colours of series from the cells that name them (D1878, D1879, D1926, D1928).
+- computes' line, area and scatter charts (E6.33 slice B, D1920 to D1925): `chart_kinds` lists them, a channel says
   which channel of another kind it takes over (`same_as`) and an option may be automatic (`default` `null`);
   `preview_figure`'s `reading` says what each option is for the chart (`options`).
 - computes' charts (E6.33 slice A, D1873 to D1876): `preview_figure` answers `reading` too, what the draft read and what
@@ -18,6 +18,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   definition is of format 3 (`charts`), and `chart_figure` has dates and words in the language of the connection.
 - computes' `move_to_sheet(object)`: a chart of a slide beside the cells it reads, in one step; answers the sheet
   (UX-119, D1867, D1869).
+- `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
+  past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`
   (`server_settings.FontSettings`: `get_open_fonts`, on by default, and `got_fonts_limit`, 2 GB by default;
   `checked_got_fonts_limit` refuses less than 100 MB). `GET /api/admin/fonts` answers `getting: {on, limit, used}` and
@@ -109,6 +111,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   window with a code; `Connection.not_saved`, `HostedDocument.not_saved`; `journal_queue.NotSaved`.
 
 ### Fixed
+- An export to an office format reads the kept original in a thread, not on the event loop (PERF-17, D2022):
+  `office_export.export_job` gives the job and a `KeptToRead`, which `export_later` reads just before the file is made.
 - A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
   although the change had been refused. The journal is now cut back first (both stores).
 

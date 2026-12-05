@@ -34,6 +34,6 @@ eight chart colours are under 4.5 as words. Not chosen: a notion of its own ("co
 or a rule one cannot see. The price: a split series may change its colour when values go. Supersedes the last paragraph of
 D1862 (a concept that may own a colour). Names at the ends of lines are an option of the line kind, on from two series (slice B).
 
-**Superseded in part, 2026-12-04, by D1888:** the patterns begin when the eight colours are used up, not with the ninth
+**Superseded in part, 2026-12-04, by D1928:** the patterns begin when the eight colours are used up, not with the ninth
 series by position, and they are each kind's mark (hatch, dash, shape). The rest stands; D1879 says which cells and
 styles count.

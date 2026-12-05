@@ -12,6 +12,10 @@ While the major version is 0, a minor version may break the API; every break is 
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).
 
 ### Changed
+- `InsertText.keep` and `DeleteText.keep` (UX-108, D2018): what floats and hangs exactly where a person types stays there.
+  Not written when false, so older logs read and replay as before.
+- `ImageAsset.from_data` sanitises an SVG and refuses data that is not of the format it names (SEC-30), so an asset of a
+  document file is as safe as one a person imports. What `decode_image` made comes back byte for byte.
 - **Breaking** — `ObjectModel.restack_object(object_id, place, under="")` returns `(was, under)`: the place the object
   had and the object it lay right behind; `RestackObject` has `under`, so that an undo puts an object back behind
   that one, whatever colleagues added or removed meanwhile (CODE-156).

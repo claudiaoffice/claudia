@@ -59,7 +59,7 @@ Feature: Every object in a composes text behaves like an object
 
   # ---------------------------------------------------------------- I can work in it
 
-  @core
+  @core @firefox
   Scenario Outline: I can work in a new <kind> straight away
     When I insert a <kind>
     Then I can work in the <kind> with the mouse
@@ -312,6 +312,80 @@ Feature: Every object in a composes text behaves like an object
         | table             |
         | table of contents |
 
+    # UX-108 (2026-12-01, size 2): the object moved right as the words typed at its place came (reason: spec gap).
+    Scenario Outline: Typing at the place a <kind> hangs from leaves the <kind> where it is (D2018)
+      Given the text has an empty paragraph after "After", the last of the text
+      And my caret is in that empty paragraph
+      And I have inserted a <kind> there
+      When I press Esc, then Ctrl+End, and type "Below"
+      Then "Below" is shown below the <kind>
+      And the <kind> is where it was on the page
+      And after undo and redo the <kind> is still where it was on the page
+
+      Examples:
+        | kind            |
+        | text box        |
+        | rectangle       |
+        | picture         |
+        | LaTeX container |
+
+    Scenario: Typing at an object's place in the middle of words goes on after its place (D2018)
+      Given my caret is in the middle of "Before"
+      And I have inserted a rectangle there
+      When I press Esc and type "xyz" at its place
+      Then the text reads "Befxyzore", "After"
+      And the rectangle is where it was on the page
+
+    # UX-109 (2026-12-01, size 3): the caret jumped into the paragraph made late, and keys typed before it was there were
+    # lost (reason: missing test; the steps above wait for the paragraph before the next key).
+    Scenario Outline: A click elsewhere while the paragraph after a <kind> is being made keeps the caret where I clicked
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I press Esc, then Ctrl+End, click at the end of "Before" at once, and the paragraph has been made
+      Then my caret is at the end of "Before"
+      And when I press Ctrl+End twice more, exactly one empty paragraph comes after the <kind>
+
+      Examples:
+        | kind              |
+        | table             |
+        | table of contents |
+
+    Scenario Outline: Ctrl+End again while the paragraph after a <kind> is being made makes no second one
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I press Esc, then Ctrl+End, click at the end of "Before" at once, press Ctrl+End, and type "Next"
+      Then the text reads <then>
+
+      Examples:
+        | kind              | then                                                          |
+        | table             | "Before", "After", the table, "Next"                          |
+        | table of contents | "Before", "After", "Contents", the table of contents, "Next" |
+
+    Scenario Outline: What I type before the paragraph after a <kind> is made is written in it
+      Given my caret is at the end of "After"
+      And I have inserted a <kind> there
+      And the server takes a while to make a paragraph
+      When I <way> and type "Next" at once
+      Then the text reads <then>
+
+      Examples:
+        | kind              | way                                       | then                                                          |
+        | table             | click in the empty space below it         | "Before", "After", the table, "Next"                          |
+        | table             | press the down arrow in its last box      | "Before", "After", the table, "Next"                          |
+        | table             | press Esc, then Ctrl+End                  | "Before", "After", the table, "Next"                          |
+        | table of contents | click in the empty space below it         | "Before", "After", "Contents", the table of contents, "Next" |
+        | table of contents | press Esc, then Ctrl+End                  | "Before", "After", "Contents", the table of contents, "Next" |
+
+    Scenario: The up arrow before the paragraph after a table is made goes back into the table once it is
+      Given my caret is at the end of "After"
+      And I have inserted a table there
+      And the server takes a while to make a paragraph
+      When I press the down arrow in its last box and the up arrow at once
+      Then my caret is in the last row of the table
+      And the text reads "Before", "After", the table, ""
+
     Scenario Outline: Undo takes back what going past a <kind> made, and the <kind> stays the last thing in the text
       Given my caret is at the end of "After"
       And I have inserted a <kind> there
@@ -390,9 +464,15 @@ Feature: Every object in a composes text behaves like an object
         | table of contents | OpenDocument |
         | table of contents | Word         |
 
-      # UX-107 (2026-12-01, size 3): an empty container is not in the file at all, so it cannot end the text there.
-      @pending:UX-107
+    # UX-107: a container is written into a file as the picture of what it draws (D464), so one that has nothing drawn
+    # yet is left out of the file, and the export says so.
+    Scenario Outline: A container with nothing drawn yet is left out of a <format> file, and the export says so
+      Given my caret is at the end of "After"
+      And I have inserted a LaTeX container there
+      When I export the document as <format>
+      Then the export says a container that is not drawn yet is left out of the file
+
       Examples:
-        | kind            | format       |
-        | LaTeX container | OpenDocument |
-        | LaTeX container | Word         |
+        | format       |
+        | OpenDocument |
+        | Word         |

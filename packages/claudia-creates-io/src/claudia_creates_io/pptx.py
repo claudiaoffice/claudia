@@ -42,6 +42,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import PP_ALIGN
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.opc.package import Part
+from pptx.text.text import _Run
 from pptx.util import Emu, Pt
 
 from claudia_core import GROUP, Rasterise, blank_png, frame_changed, nudge_into, picture_body
@@ -102,6 +103,7 @@ from ._pptx_groups import (
 )
 from ._pptx_looks import Theme, read_look
 from ._pptx_placeholders import for_words, inherited_list_styles
+from ._pptx_words import write_words
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
 from ._unwritten import PPTX_WRITTEN, authored_objects, notes_losses, slides_unwritten_changes
 from .pptx_pictures import alt_text_of, held_picture
@@ -172,7 +174,7 @@ def _style_text(text_frame, css: dict[str, str], pt_per_unit: float, over: str |
     for paragraph in text_frame.paragraphs:
         if align is not None:
             paragraph.alignment = align
-        for run in paragraph.runs:
+        for run in _words_runs(paragraph):
             if size is not None:
                 run.font.size = size
             if color is not None:
@@ -183,6 +185,13 @@ def _style_text(text_frame, css: dict[str, str], pt_per_unit: float, over: str |
                 run.font.italic = True
             if font is not None:
                 run.font.name = font
+
+
+def _words_runs(paragraph) -> list[_Run]:  # noqa: ANN001 - python-pptx's _Paragraph
+    """The runs of ``paragraph`` that hold words: its runs and its fields (a slide number, a date: CODE-163), which
+    python-pptx's ``runs`` leaves out though they take a look as a run does."""
+    words = (f"{{{ANS}}}r", f"{{{ANS}}}fld")
+    return [_Run(child, paragraph) for child in paragraph._p if child.tag in words]  # noqa: SLF001
 
 
 def _style_shape(shape, css: dict[str, str], pt_per_unit: float, over: str | None = None) -> None:
@@ -313,7 +322,17 @@ def pptx_import_losses(pptx_bytes: bytes) -> tuple[Loss, ...]:
     ``"formatting"`` and ``"link"``: what the model, which gives every object the default look, does not show) with how
     many there are, in the order they come. None of it is lost from the *file*: an edit exported with
     :func:`apply_edits_to_pptx` keeps all of it."""
+    return _losses_of(Presentation(BytesIO(pptx_bytes)))
+
+
+def read_pptx(pptx_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    """The model of ``pptx_bytes`` (:func:`pptx_to_slides`) and what it does not show (:func:`pptx_import_losses`),
+    from one reading of the file (PERF-18)."""
     prs = Presentation(BytesIO(pptx_bytes))
+    return _slides_of(prs), _losses_of(prs)
+
+
+def _losses_of(prs) -> tuple[Loss, ...]:  # noqa: ANN001 - python-pptx's Presentation
     losses = LossLog()
     scale_x, _ = _slide_scale(prs)
     plane = _plane(prs)
@@ -664,7 +683,10 @@ def pptx_to_slides(pptx_bytes: bytes) -> SlideModel:
     both, the same two styles ``slides_to_pptx`` itself falls back to. Their fonts can (E3.13): Body text takes the
     theme's body font, and words in another font (a title in the heading font, a font somebody picked) get a style of
     their own based on their usual one, named by the font until somebody names it."""
-    prs = Presentation(BytesIO(pptx_bytes))
+    return _slides_of(Presentation(BytesIO(pptx_bytes)))
+
+
+def _slides_of(prs) -> SlideModel:  # noqa: ANN001 - python-pptx's Presentation
     model = SlideModel()
     if len(prs.slides) == 0:
         return _with_setup(SlideModel.empty(), prs)
@@ -869,12 +891,14 @@ def _patch_frame(  # noqa: ANN001 (python-pptx's own shape classes are not one t
         losses.add("flip")
 
 
-def _patch_content(shape, before: VisualObject, after: VisualObject, pt_per_unit: float, current: SlideModel) -> None:  # noqa: ANN001
+def _patch_content(shape, before: VisualObject, after: VisualObject, pt_per_unit: float, edit: _Edit) -> None:  # noqa: ANN001
     """Make ``shape`` say what ``after`` says: what it says to someone who cannot see it, its name and -- for an object
     with words -- the words and their look, resolved against the document's own palette and style book as
     :func:`slides_to_pptx` does it (*computed* CSS still holds palette roles such as ``@accent/14``, which no file
-    format can hold: a patched file came out with its colours missing, bugtracker UX-15). Where it lies is
-    :meth:`_SlidePatch.place`'s."""
+    format can hold: a patched file came out with its colours missing, bugtracker UX-15). The words keep the runs and
+    fields the file gave them (CODE-134, CODE-163, D2023); a look the person gave the box is written over all of them.
+    Where it lies is :meth:`_SlidePatch.place`'s."""
+    baseline, current = edit
     body = after.body
     if (before.body.description, before.body.decorative) != (body.description, body.decorative):
         _describe(shape, body)
@@ -882,12 +906,25 @@ def _patch_content(shape, before: VisualObject, after: VisualObject, pt_per_unit
         _call(shape, body.name)
     if body.kind in ("image", GROUP):
         return  # a picture and a group have no words and no look of their own
-    shape.text_frame.text = words_of(current, body)
     page = page_colour(current)
-    words_css = look(current, body.paragraph.style) if body.paragraph is not None else {}
-    _style_text(shape.text_frame, words_css, pt_per_unit, page)
+    words_css = _words_look(current, body)
+    same_look = (_words_look(baseline, before.body), page_colour(baseline)) == (words_css, page)
+    kept = write_words(shape.text_frame, words_of(baseline, before.body), words_of(current, body))
+    if not kept:
+        shape.text_frame.text = words_of(current, body)
+    if not (same_look and kept):
+        _style_text(shape.text_frame, words_css, pt_per_unit, page)
     if body.kind == "shape":
         _style_shape(shape, look(current, body.style), pt_per_unit, page)
+
+
+#: A patch's two models: the one the file was read as, and the one to write.
+type _Edit = tuple[SlideModel, SlideModel]
+
+
+def _words_look(model: SlideModel, body: ObjectBody) -> dict[str, str]:
+    """The look of the words of ``body`` as ``model`` computes it."""
+    return look(model, body.paragraph.style) if body.paragraph is not None else {}
 
 
 def _without_place(body: ObjectBody) -> ObjectBody:
@@ -996,7 +1033,7 @@ class _SlidePatch:
                 "changing an object's kind or shape outline cannot be patched onto the original file yet"
             )
         shape = self.shapes[object_id]
-        _patch_content(shape, before, after, self.pt_per_unit, self.current)
+        _patch_content(shape, before, after, self.pt_per_unit, (self.baseline, self.current))
         if after.body.kind not in ("image", GROUP):
             paragraph = shape.text_frame.paragraphs[0]._p  # type: ignore[attr-defined]  # noqa: SLF001
             write_pptx_mark(paragraph, mark_after, inherited_list_styles(shape))

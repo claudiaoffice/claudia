@@ -935,7 +935,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         return chart_reader.read(replace(window, date_at=dates, name_at=self._name_cell_in(window.sheet)))
 
     def style_named_at(self, sheet_id: str, row: int, col: int) -> StyleDef | None:
-        """The style a cell's text is the name of, which its menu offers to apply (D1887): names compared as style names
+        """The style a cell's text is the name of, which its menu offers to apply (D1927): names compared as style names
         are (case and extra spaces do not count), not a built-in or a hidden style, nor one no slot of a cell takes (a
         shape's outline style; a box style fits a cell's box, D305, D316), nor one the cell's box has already. ``None``
         for any other cell. :meth:`slots_taking` says where it goes."""

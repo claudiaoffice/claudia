@@ -1,5 +1,5 @@
 ---
-id: D1888
+id: D1928
 title: "A series that repeats a colour is told apart by its kind's mark; a colour hard to see gets a dark outline"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1888 · A series that repeats a colour is told apart by its kind's mark; a colour hard to see gets a dark outline
+# D1928 · A series that repeats a colour is told apart by its kind's mark; a colour hard to see gets a dark outline
 
 **A series whose colour an earlier series has already is marked as its kind marks:** a bar and an area are hatched, a
 line is dashed, the points of a scatter chart are drawn in another shape. That is so for two names with two styles of

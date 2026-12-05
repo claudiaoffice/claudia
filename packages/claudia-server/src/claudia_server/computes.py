@@ -536,7 +536,7 @@ def _clear_cell_style(ctx, *, sheet, range, slot, base):
 
 @computes_methods.method("apply_named_style", "sheet:str row:int col:int base:revision?", write=True)
 def _apply_named_style(ctx, *, sheet, row, col, base):
-    """“Apply style “Revenue””, the first entry of a cell's menu while its text is the name of a style (D1887): put
+    """“Apply style “Revenue””, the first entry of a cell's menu while its text is the name of a style (D1927): put
     that style into the slots of this one cell it fits (both for a paragraph style, the box for a box style), in one
     step the history names so. The style is the one `WorkbookModel.style_named_at` finds (case and extra spaces do
     not count; not a built-in, hidden or outline style, not one the cell has already); `command_error` when the cell
@@ -765,7 +765,7 @@ def _chart_kinds(ctx):
     """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
     options, axes, sample}`: `channels` as `{id, name, required, many, accepts, same_as}` (the types of column it takes,
     and the channel of other kinds whose columns it takes over when the kind is changed, `""` for none; the last one,
-    `split`, is unset unless it is chosen), `options` as `{id, name, default}` (`default` `null`: automatic, D1885),
+    `split`, is unset unless it is chosen), `options` as `{id, name, default}` (`default` `null`: automatic, D1925),
     `axes` as `{id, name}`, and `sample` the figure of the kind's sample data. The words are in the language of the
     connection."""
     return _chart_kinds_in(ctx.locale)

@@ -1,4 +1,4 @@
-"""The scatter chart: how two measures of the same things relate (E6.33 slice B, D1880, D1882)."""
+"""The scatter chart: how two measures of the same things relate (E6.33 slice B, D1920, D1922)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from .columns import columns_of
 
 
 def marker(look: SeriesLook, size: int) -> dict:
-    """A point as Plotly's ``marker`` says it: its colour, its shape and its dark outline (D1888). A bar, the last
+    """A point as Plotly's ``marker`` says it: its colour, its shape and its dark outline (D1928). A bar, the last
     shape, is drawn by its stroke."""
     found: dict = {"color": look.colour, "size": size}
     if look.mark:

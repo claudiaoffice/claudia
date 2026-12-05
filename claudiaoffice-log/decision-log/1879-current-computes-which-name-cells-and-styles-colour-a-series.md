@@ -27,7 +27,7 @@ own counts: it is the cell at that place.
 
 **"The first that is free"** of the eight colours of D1864: a colour is taken only by a name cell's colour exactly equal
 to it. Near colours are not compared. The eight go in turn to the series without a colour of their own; only when all
-eight are used do the marks of D1888 begin.
+eight are used do the marks of D1928 begin.
 
 **Notes.** Settled by the owner on 2026-12-04 (ten answers, then "yes to all" for the review's Q1 and Q8 to Q11).
 "Name cell" is a word of this rule, not of the glossary. The mock-up is `notes/mockups/computes-name-cell-colours.svg`.

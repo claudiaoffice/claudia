@@ -410,7 +410,7 @@ def test_a_pivot_table_without_a_row_field_is_its_one_row(sales):
 
 
 # ------------------------------------------------------------------------- along what a kind's leading channel lies
-# (E6.33 slice B, D1880 to D1882): line and area space dates by time; scatter sets numbers against numbers.
+# (E6.33 slice B, D1920 to D1922): line and area space dates by time; scatter sets numbers against numbers.
 def _kind(along: str, accepts: tuple[str, ...] = ("number", "date", "category")):
     """A kind of a leading channel that lies ``along`` steps, time or values, and one of many numbers."""
     leading = ChannelDef("x", "X", leads=True, accepts=frozenset(accepts), along=along)

@@ -1,4 +1,4 @@
-"""Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1881): what the file says of gaps, names at the
+"""Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1921): what the file says of gaps, names at the
 ends of lines, stacking and dates, what LibreOffice makes of it, what of a file's charts claudia leaves as they are, and
 that a split chart is a loss. The recordings are ``test_kind_recordings.py``; the pictures a person looks at are made
 by ``scripts/chart_kinds_pictures.py``."""

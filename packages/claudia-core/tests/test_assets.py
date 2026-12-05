@@ -530,3 +530,49 @@ def test_a_sanitised_svg_keeps_the_xlink_prefix_because_other_programs_look_for_
     which is made of ``<use xlink:href>``, came out of an office file empty."""
     data = decode_image(GLYPHS, checked_drawing=True).data
     assert b'xmlns:xlink="http://www.w3.org/1999/xlink"' in data and b'xlink:href="#g1"' in data and b"ns1:" not in data
+
+
+# ------------------------------------------------------- an asset read back from a document file (SEC-30)
+def stored(data: bytes, fmt: str = "svg", first_frame: bytes | None = None) -> dict:
+    """An image as a document file holds it, without ever having been through :func:`decode_image`."""
+    return ImageAsset("a" * 64, fmt, 3, 3, False, data, first_frame).to_data()
+
+
+@pytest.mark.parametrize(
+    "body", ["<script>1</script>", "<rect onclick='x()'/>", "<image href='https://evil.example/a'/>"]
+)
+def test_an_svg_read_from_a_document_file_is_sanitized(body):
+    read = ImageAsset.from_data(stored(svg_bytes(body="<circle r='5'/>" + body)))
+    assert b"circle" in read.data
+    for unsafe in (b"script", b"onclick", b"evil"):
+        assert unsafe not in read.data
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b'<?xml version="1.0"?><!DOCTYPE svg><svg width="1" height="1"/>',
+        '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE svg><svg width="1" height="1"/>'.encode("utf-16"),
+        b"<svg",
+    ],
+    ids=["doctype", "doctype-utf16", "not-well-formed"],
+)
+def test_an_svg_from_a_document_file_that_cannot_be_made_safe_is_refused(data):
+    with pytest.raises(ImageError):
+        ImageAsset.from_data(stored(data))
+
+
+@pytest.mark.parametrize("data", [svg_bytes(body="<script>1</script>"), b"  <svg><script>1</script></svg>"])
+def test_an_svg_that_calls_itself_something_else_is_refused(data):
+    with pytest.raises(ImageError):
+        ImageAsset.from_data(stored(data, "png"))
+    with pytest.raises(ImageError):
+        ImageAsset.from_data(stored(SAMPLE_GIF, "gif", first_frame=data))
+
+
+@pytest.mark.parametrize("drawing", [False, True])
+def test_a_picture_claudia_made_is_read_back_byte_for_byte(drawing):
+    asset = decode_image(
+        GLYPHS if drawing else svg_bytes(body="<a href='#x'><circle r='5'/></a>"), checked_drawing=drawing
+    )
+    assert ImageAsset.from_data(asset.to_data()) == asset

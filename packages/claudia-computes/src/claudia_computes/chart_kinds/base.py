@@ -43,7 +43,7 @@ SPLIT_CHANNEL = ChannelDef(SPLIT, SPLIT_NAME, required=False, accepts=frozenset(
 class OptionDef:
     """Something a person can set for a kind. Yes or no is the only type so far; another type comes with the kind that
     needs it. An option with an ``automatic`` rule is stored as ``None`` until a person sets it, and is then what the
-    rule says of what is drawn (D1885), as an axis title follows its header (D1875)."""
+    rule says of what is drawn (D1925), as an axis title follows its header (D1875)."""
 
     id: str
     name: str
@@ -93,7 +93,7 @@ class ChartKind:
     sample: Columns
     draw: Callable[[Bound, Mapping[str, bool], Mapping[str, str]], Traces]
     #: What the panel says of a series whose name cell gives the colour an earlier one's gave, with the mark the kind
-    #: tells it apart by (D1888), where ``{series}`` and ``{first}`` are their names.
+    #: tells it apart by (D1928), where ``{series}`` and ``{first}`` are their names.
     same_colour: str
 
     def defaults(self) -> dict[str, bool | None]:

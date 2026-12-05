@@ -6,7 +6,15 @@ character. ``dx`` and ``dy`` let it float into a margin or beside a paragraph wh
 
 import pytest
 
-from claudia_composes import MAX_ANCHOR_OFFSET, InsertText, JoinParagraphs, ParagraphAnchor, SplitParagraph, TextModel
+from claudia_composes import (
+    MAX_ANCHOR_OFFSET,
+    DeleteText,
+    InsertText,
+    JoinParagraphs,
+    ParagraphAnchor,
+    SplitParagraph,
+    TextModel,
+)
 from claudia_core import Document, MemoryStore, MoveObject, ObjectBody, VisualObject, paragraph_for
 
 
@@ -91,3 +99,49 @@ def test_the_model_refuses_an_offset_out_of_reach_even_when_built_in_code():
     far = VisualObject(box.body, ParagraphAnchor("b1", 6, dx=MAX_ANCHOR_OFFSET + 1))
     with pytest.raises(ValueError, match="offset"):
         d.model.check_anchor(far.anchor, far.body)
+
+
+# -- typing at the very place an object hangs from (UX-108, D2018) ---------------------------------------------------
+def typed(text: str, offset: int) -> InsertText:
+    """What a person types, as the server makes it."""
+    return InsertText("b1", offset, text, keep=True)
+
+
+@pytest.mark.parametrize("offset", [0, 6, 11], ids=["start", "middle", "end"])
+def test_typing_at_the_place_an_object_hangs_from_leaves_it_there(offset):
+    d = text_with_a_box(ParagraphAnchor("b1", offset, dx=40))
+    d.execute(typed("new ", offset), author="ben")
+    assert placed(d) == ("b1", offset, 40, 0)
+    d.undo("ben")
+    assert placed(d) == ("b1", offset, 40, 0)
+    d.redo("ben")
+    assert placed(d) == ("b1", offset, 40, 0)
+
+
+def test_typing_before_the_place_still_takes_the_object_along():
+    d = text_with_a_box(ParagraphAnchor("b1", 6))
+    d.execute(typed("x", 5), author="ben")
+    assert placed(d) == ("b1", 7, 0, 0)
+
+
+def test_undoing_a_deletion_puts_an_object_back_behind_the_words():
+    """Must not break: the words come back in front of the object they were in front of."""
+    d = text_with_a_box(ParagraphAnchor("b1", 5))
+    d.execute(DeleteText("b1", 0, 5), author="ann")
+    assert placed(d) == ("b1", 0, 0, 0)
+    d.undo("ann")
+    assert placed(d) == ("b1", 5, 0, 0)
+
+
+def test_what_an_older_log_typed_moves_objects_as_it_did():
+    old = {"paragraph": "b1", "offset": 6, "text": "new "}
+    d = text_with_a_box(ParagraphAnchor("b1", 6))
+    command = InsertText.from_data(old, TextModel.registry)
+    assert command.to_data() == old
+    d.execute(command, author="ben")
+    assert placed(d) == ("b1", 10, 0, 0)
+
+
+@pytest.mark.parametrize("command", [InsertText("b1", 6, "x", keep=True), DeleteText("b1", 6, 1, keep=True)])
+def test_the_rule_is_stored_with_the_step(command):
+    assert type(command).from_data(command.to_data(), TextModel.registry) == command

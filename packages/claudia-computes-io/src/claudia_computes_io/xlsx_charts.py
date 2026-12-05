@@ -152,13 +152,13 @@ def _colour(colour: str, alpha: float = 1.0) -> str:
     return f'<a:srgbClr val="{value}"><a:alpha val="{round(alpha * 100000)}"/></a:srgbClr>'
 
 
-#: Plotly's dashes as DrawingML presets, in the order of ``DASHES`` (D1888).
+#: Plotly's dashes as DrawingML presets, in the order of ``DASHES`` (D1928).
 _DASHES = ("solid", "dash", "sysDot", "dashDot", "lgDash", "lgDashDot", "lgDashDotDot", "sysDash")
-#: Plotly's shapes of a point as DrawingML's, in the order of ``SHAPES`` (D1888).
+#: Plotly's shapes of a point as DrawingML's, in the order of ``SHAPES`` (D1928).
 _SHAPES = ("circle", "square", "diamond", "triangle", "x", "plus", "star", "dash")
-#: The dark outline of a bar or a point hard to see (D1888).
+#: The dark outline of a bar or a point hard to see (D1928).
 _OUTLINE = f'<a:ln w="9525"><a:solidFill>{_colour(OUTLINE)}</a:solidFill></a:ln>'
-#: The dark edge each side of a line hard to see: a glow of the outline's colour (D1888).
+#: The dark edge each side of a line hard to see: a glow of the outline's colour (D1928).
 _EDGE = f'<a:effectLst><a:glow rad="12700">{_colour(OUTLINE)}</a:glow></a:effectLst>'
 
 
@@ -197,7 +197,7 @@ _LABEL_OFF = (
 
 
 def _end_name(at: int | None) -> str:
-    """The name of a series written beside its last value (D1885)."""
+    """The name of a series written beside its last value (D1925)."""
     if at is None:
         return ""
     name = _LABEL_OFF.replace('<c:showSerName val="0"/>', '<c:showSerName val="1"/>')

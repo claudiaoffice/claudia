@@ -6,6 +6,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Changed
+- An object that floats stays where it is when words are typed at the place it hangs from (UX-108, D2018).
 - **Breaking** — the glossary's word is **proposal** (E1.18, D1439): `Suggestion` is `Proposal`, `ProposeSuggestion`,
   `AcceptSuggestion` and `ResolveSuggestion` are `Propose`, `AcceptProposal` and `ResolveProposal`, the event
   `SuggestionsChanged` is `ProposalsChanged` (its type `proposals`), `TextModel.suggestions` is `.proposals`, and every
@@ -13,6 +14,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `proposed_by`), without an upgrade of older documents (pre-release, D1430).
 - **Breaking** — `TextObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
+
+### Fixed
+- Finding a paragraph by its id (`paragraph`, `index_of`, `has_thing` …) no longer reads the whole text: `TextModel` keeps
+  where each paragraph is and checks it on every look (PERF-21).
 
 ## [0.19.0] - 2026-11-25
 

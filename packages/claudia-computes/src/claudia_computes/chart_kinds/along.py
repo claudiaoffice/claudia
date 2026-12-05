@@ -1,4 +1,4 @@
-"""What the kinds that draw along an axis of values share (line, area and scatter; E6.33 slice B, D1880 to D1885):
+"""What the kinds that draw along an axis of values share (line, area and scatter; E6.33 slice B, D1920 to D1925):
 where a value lies along X, the axis that says it, a value that has no neighbour, and names at the ends of lines."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from .binder import Bound, BoundSeries
 
 #: The most dates written under an axis of time; more are thinned to every second, third, … one.
 MAX_TICKS = 12
-#: How long a name at the end of a line may be (D1885, Q24); a longer one is cut with "…".
+#: How long a name at the end of a line may be (D1925, Q24); a longer one is cut with "…".
 MAX_END_NAME = 16
 #: How far apart two names at the ends of lines are at least, as a share of what the values span.
 END_NAME_GAP = 0.07
@@ -81,7 +81,7 @@ def short(name: str) -> str:
 
 
 def end_names(bound: Bound, x: Sequence) -> tuple[list[dict], dict]:
-    """The names at the ends of lines (D1885): each beside its last value, moved apart where two would lie on each
+    """The names at the ends of lines (D1925): each beside its last value, moved apart where two would lie on each
     other, cut when long (pointing at one says it whole); and the room right of the plot they need."""
     ends = [(index, one, at) for index, one in enumerate(bound.series) if (at := last_value(one)) is not None]
     values = [value for one in bound.series for value in one.values if value is not None]

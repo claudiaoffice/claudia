@@ -27,28 +27,19 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (131)
+### Open (118)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
 | ID | Pri | Category | Title | Status | Opened | Fixed |
 |---|---|---|---|---|---|---|
-| SEC-19 | P1 | Security / Perf | Imports run on the worker pool with no memory cap; `check_package` bounds the input, not the parsed model | **new, open** |  |  |
-| SEC-22 | P2 | Security | Who wrote which stretch (`runs`, E9.10) is part of the content state, so a viewer still receives it: in the `blocks` method, in `text` events, in the snapshot and in her own sealed file, although D1261 says no data should be behind "show who wrote what" for a viewer | **new, open**, needs the owner's decision (mask it live and in the viewer's file, or accept it as content) |  |  |
-| SEC-24 | P2 | Security / privacy | An owner's export writes every chat message into the file, also the private ones between other people that she cannot read in the document | **new, open** (read) | 2026-11-25 |  |
-| SEC-25 | P2 | Security | Through `apply` an editor can send any command the server knows: wipe the document with `Import` (no undo), forge checkpoints, redaction and restore records, also inside a `Batch` | **new, open** (measured; widened 2026-11-25) | 2026-11-25 |  |
-| SEC-26 | P2 | Security | A viewer's office export (odt, docx) says who made and last changed the document and when, and dates the open suggestions, all from the history her role may not read | **new, open** (measured) | 2026-11-25 |  |
-| SEC-27 | P2 | Security / privacy | A picture's local path (`source_path`) is stored in the document's content, so every key holder reads it (snapshot, sealed file, export), although only the importer was meant to see it | **new, open** (measured; no app sends a path today) | 2026-11-25 |  |
-| SEC-30 | P2 | Security | A person's raw `core.DefineAsset` / `UpdateAsset` skips what `add_image` does to a picture: an SVG is not sanitised when an asset is read from its data | **new, open** (read) | 2026-11-26 |  |
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
 | PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **new, open** |  |  |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
-| UX-51 | P2 | UX / composes | The words go round the unturned frame of a turned object, not its bounding box (D1226 decides the box); turning is on screen in composes since D1232 | **open** (measured 2026-11-30) |  |  |
 | UX-68 | P2 | UX / computes | A sheet or a chart tab (after E6.31: a slide) cannot be deleted: nothing in the menus or the tab strip reaches `RemoveSheet` or `remove_chart` | **new, open** (read; size 2) | 2026-11-22 |  |
 | UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | open (scenario `@pending:UX-69`) | 2026-11-22 |  |
 | UX-71 | P2 | UX / computes | Text on a workbook's slide is drawn in the workbook's Body text (13 px), tiny on a 1600-unit slide | **needs decision** (measured; size 2) | 2026-11-22 |  |
-| UX-91 | P2 | UX / composes / Firefox | In Firefox the down arrow from the paragraph above a new table does not put the caret in its first box (Chromium does) | **new, open** (measured on CI) | 2026-11-25 |  |
 | UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | **new, open** (measured) | 2026-11-25 |  |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
@@ -56,20 +47,14 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| UX-108 | P2 | UX / composes | Typing at the place an object hangs from carries the object along: the words go before its place, not after it as D1780 says, and the object moves right as the words come | **new, open** (measured; size 2) | 2026-12-01 |  |
-| CODE-129 | P2 | composes / Page view | The Page view laid the text out on a Letter page whatever the document's page setup, so its lines broke differently from print | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
-| CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
-| CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
-| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **new, open** (measured) | 2026-11-30 |  |
+| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | in progress (ready for test) | 2026-11-30 |  |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
-| CODE-115 | P2 | composes / print | Print and PDF of a text drop the shapes and pictures made in the editor ("its outline is missing", "its picture is missing"), turned or not | **new, open** (measured) | 2026-11-30 |  |
-| CODE-116 | P2 | composes / print | Print and PDF place the floating objects elsewhere than the editor does: objects that hang from different paragraphs share one gap | **new, open** (measured) | 2026-11-30 |  |
-| CODE-117 | P2 | composes, computes / print | A container is never printed in a text or on a sheet, turned or not, and the preview says nothing about it | **new, open** (measured) | 2026-11-30 |  |
-| CODE-119 | P2 | creates I/O | pptx: an object read upright because its turn cannot fit on the slide loses the file's turn when it is edited and the kept file is patched, with no loss | **new, open** (read) | 2026-11-30 |  |
-| CODE-120 | P2 | composes I/O | odt: turning a file's frame that is placed from the paragraph or the page makes it jump in the kept file; a box turned back upright does not get its place back | **new, open** (read) | 2026-11-30 |  |
-| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
-| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | in progress (ready for test) | 2026-11-30 |  |
+| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | in progress (ready for test) | 2026-12-01 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
+| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
+| PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
+| CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -114,23 +99,15 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-102 | P3 | Code / Import | A pptx box with several bulleted paragraphs comes in with one bullet (one paragraph per box), and no loss says so | **new, open** (measured) | 2026-11-25 |  |
 | CODE-103 | P3 | computes I/O | The ods chart patch: a chart in a cell that is moved and described in one export makes overlapping edits, so the kept file is written anew | **new, open** (read) | 2026-11-25 |  |
 | CODE-104 | P3 | computes I/O | The pictures of an xlsx that LibreOffice wrote are not read in, nor the turned ones of such an ods | **new, open** (measured) | 2026-11-25 |  |
-| CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | **new, open** (measured) | 2026-11-25 |  |
+| CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | in progress (ready for test) | 2026-11-25 |  |
 | CODE-110 | P3 | Code / desktop clients | Both desktop shells cut a path longer than 4096 characters without a word; such a picture path would be saved wrong | **new, open** (read) | 2026-11-26 |  |
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
 | PROC-72 | P3 | Process / tests | The composes-computes-creates scenario "The way back stays until I use it or start working" failed once in creates when the machine was busy: the text box on slide 9 was not there to click within 30 s | **new, open** (measured once) | 2026-11-26 |  |
 | PROC-74 | P3 | Process / tests | `tests/test_must_not_break.py` fails on `main`: eight stories that are `done` have no test marked `must not break` (E0.6, E0.7, E11.7, E2.2, E3.11, E5.15, E5.2, E6.1); since 2026-12-01 eleven more (E10.7, E10.8, E2.8, E5.11, E6.20, E6.5, E8.1, E9.10, E9.28, E9.3, E9.32) | **new, open** (measured) | 2026-11-29 |  |
 | CODE-113 | P3 | Code / tooling | `ruff check clients/linux` reports four errors (three `PLR0917`, one `PLW0108`) and `ruff format --check scripts` would reformat three scripts, on `main` already | **new, open** (measured) | 2026-11-29 |  |
-| CODE-118 | P3 | computes / print | Print and PDF of a sheet cut a turned object at the edge of its unturned frame | **new, open** (measured) | 2026-11-30 |  |
-| CODE-121 | P3 | composes I/O | docx: a turn is not written into a kept drawing without `a:xfrm`, and a turned drawing is written with `effectExtent` 0, so Word wraps round the unturned frame | **new, open** (read) | 2026-11-30 |  |
-| CODE-122 | P3 | computes I/O | ods: a turn alone puts a kept picture back at its cell's corner (xlsx keeps the file's offset) | **new, open** (read) | 2026-11-30 |  |
-| CODE-123 | P3 | creates I/O | pptx: empty title or body placeholders, which are not read in, can count as a `turn` loss | **new, open** (read) | 2026-11-30 |  |
-| CODE-124 | P3 | creates I/O | odp leaves out a turned object that sticks out of the slide (`off-slide-object`) where pptx nudges it in | **new, open** (read) | 2026-11-30 |  |
-| CODE-125 | P3 | creates I/O | pptx: a flipped text box or shape comes in upright and unflipped, and no loss says so | **new, open** (read) | 2026-11-30 |  |
-| CODE-126 | P3 | computes I/O | xlsx, ods: a turned chart comes in upright, and no loss says so | **new, open** (read) | 2026-11-30 |  |
 | CODE-127 | P3 | Code / Import | The import loss codes have no words (`turn`, `rotated-object`, `off-slide-object`, `unfit-object`, `unplaced-object`, `overhanging-object`), and the Open dialog shows only a count | **new, open** (read) | 2026-11-30 |  |
 | CODE-128 | P3 | Code / docs | The docstring of composes' `objects` method describes the anchor as `container: <paragraph id>`; the key is `holder` | **new, open** (read) | 2026-11-30 |  |
-| CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **open** (fixed on `rotation-drawn`, not merged) | 2026-11-30 |  |
 | CODE-133 | P3 | composes I/O | A turned text box in a fresh docx shows its words upright in LibreOffice 24.2 | **new, open** (measured) | 2026-11-30 |  |
 | CODE-137 | P3 | Code / architecture | `ObjectModel` holds two more modules than it should: the names of things and the words of an object | **new, open** (read) | 2026-12-01 |  |
 | CODE-139 | P3 | Code / Performance | Add to server… (`add_font_to_server`) reloads the server's whole font catalogue on the request path, holding every open document's requests meanwhile | **new, open** (read) | 2026-11-30 |  |
@@ -139,14 +116,13 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-105 | P3 | UX / accessibility, all apps | Every notice goes away after 6 seconds, also the warning "Your last edit was not saved", which should stay until it is dismissed (BITV 2.2.1) | **new, open** (read) | 2026-12-01 |  |
 | PROC-76 | P3 | Process / tests | The e2e notice recorder misses a notice that replaces one still on screen: the `.toast` element is reused and recorded once | **new, open** (measured) | 2026-12-01 |  |
 | PROC-78 | P3 | Process / web | 21 Vue components write colours as literal hex values instead of tokens, so they cannot follow dark mode or a theme file; some are deliberate (app icons, the palette's own defaults) | **new, open** (read; size 3) | 2026-12-02 |  |
+| PROC-79 | P3 | Process / CI | A green CI run does not show what its end-to-end tests skipped and why: the log says "see its log", and that log is uploaded only when a job fails | **in progress** (measured; size 3; fixed on `proc-79-80-e2e-reporting`, D2019) | 2026-12-04 |  |
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
-| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
-| UX-109 | P3 | UX / composes | While the paragraph after a table or a table of contents is still being made, a click elsewhere loses the caret to it when the server answers, and a key typed lands nowhere | **new, open** (seen in a test; size 3) | 2026-12-01 |  |
-| CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
-| CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
-| UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | in progress (ready for test) | 2026-12-01 |  |
+| CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | in progress (ready for test) | 2026-12-01 |  |
+| CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | in progress (ready for test) | 2026-12-01 |  |
 | UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
@@ -156,14 +132,25 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-122 | P3 | UX / computes | On a slide, a press on a chart's margin goes through the chart to the slide | **new, open** (read; size 3) | 2026-12-04 |  |
 | UX-123 | P3 | UX / computes | Move to Sheet can leave part of a chart outside the sheet as shown, in its two last-resort places | **needs decision** (read; proposed: pull it in; size 3) | 2026-12-04 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
-| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
-| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-154 | P3 | fonts | Hidden staging folders left by a server stopped mid-add are ignored but never deleted | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-155 | P3 | tests | `layout/tests/fonts.ts` says no font file is committed (D93), which D500 made untrue | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-19 | P3 | Performance | Server settings ▸ Fonts loads a preview font of every family when it opens, so the first change waits about 6 s | **new, open** (read; size 3) | 2026-12-02 |  |
 | PERF-20 | P3 | Performance | Gets running at once hold whole families in memory, bounded only by the space limit | **new, open** (read; size 3) | 2026-12-02 |  |
+| CODE-159 | P3 | Code / import | A reader error that cannot be pickled (lxml's `XMLSyntaxError`) comes back from the worker pool as a `TypeError`, so the log names the wrong error | **new, open** (measured; size 3) | 2026-12-04 |  |
+| CODE-160 | P3 | tests | "Export offers a paragraph's description as a comment" fails between local midnight and midnight UTC: the comment is dated by the UTC day, the test expects the local one | **needs decision** (measured; size 3; which day is "today" for the comment) | 2026-12-04 |  |
+| PERF-22 | P3 | Performance / composes | Typing in a 40,000-paragraph text in the web app is slow: "Checked " reached the history as two steps 30 s apart, though the model takes about 50 ms a keystroke | **new, open** (seen; size 2; cause not measured) | 2026-12-04 |  |
+| PERF-23 | P3 | Performance / import | `distinct_name` builds the set of taken names on every call, so naming the paragraphs of an import with many named bookmarks is quadratic in them | **new, open** (read; size 3) | 2026-12-04 |  |
+| PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
+| PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
+| CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | in progress (ready for test) | 2026-12-04 |  |
+| CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | in progress (ready for test) | 2026-12-04 |  |
+| CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | in progress (ready for test) | 2026-12-04 |  |
+| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | new, open | 2026-12-04 |  |
+| UX-127 | P3 | UX / keyboard | A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | new, open | 2026-12-04 |  |
 
 ## Security
 
@@ -327,96 +314,6 @@ translated right, and the bottom bar's lone "word"/"words" are not even counted 
 the places moved to it. **Acceptance:** a unit test with a three-form language picks the right form for 1, 2 and 5;
 `git grep` finds no `=== 1 ? t(` in `web/app`.
 
-### CODE-115 · Composes print drops the shapes and pictures made in the editor · P2 · size 1 · open
-**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium, server with its fonts): in a new text, a
-rectangle (Insert ▸ Shape) and a picture (Insert ▸ Image…), each in its own paragraph, show in the Flow and Page views;
-File ▸ Print… notes "An object cannot be printed: its outline is missing" and "…: its picture is missing", the shape is
-not printed and the picture is printed as an empty dashed box (`drawObject`, `layout/src/apps/objects.ts`). The same
-with nothing turned. **Read:** `TextSession.printExtras` (`web/app/lib/text-session.ts`) turns every failed or
-unexpected answer of `shapes` and `images` into an empty list (`.catch(() => [])`); which of the two comes back
-without the object's outline or picture was not traced. **Acceptance:** a text with a rectangle and a picture made in
-the editor prints both, with no note, in the preview and in the PDF.
-
-### CODE-116 · Composes print places floating objects elsewhere than the editor · P2 · size 2 · open
-**Measured** 2026-11-30, same run as CODE-115: a text box, a shape, a picture and a container inserted in paragraphs
-2 to 5 (wrap "above and below", the default for a new object) stand each above its own paragraph in the Flow and the
-Page view; in the preview and the PDF the words of paragraphs 2 to 5 run on without a gap, and one gap after the first
-paragraph holds what is drawn of them. The cause was not read (`standing` and the wrap passes of
-`layout/src/apps/composes.ts`). **Acceptance:** the four objects stand at the same place on the page in Page view, in
-the preview and in the PDF, within a tolerance of 2 pt.
-
-### CODE-117 · A container never prints in a text or on a sheet · P2 · size 2 · open
-**Measured** 2026-11-30, same run: a LaTeX container drawn on screen in composes and in computes is missing from the
-preview and the PDF, turned or not, and no note says so (in creates it prints). **Read:** `drawObject` leaves out a
-container without `image` on purpose (D390); creates passes the container's picture
-(`slideObjectsOf`, `pictureOf(containers[…])` in `web/app/lib/print/sheet-document.ts`), but the sheet's
-`picturesOf` passes only `pointer(o, 'image')`, which a container does not have; composes was not traced.
-**Acceptance:** a drawn container prints as its picture in all three apps; one that has no picture yet gets a note.
-
-### CODE-118 · Sheet print cuts a turned object at its unturned frame · P3 · size 3 · open
-**Measured** 2026-11-30, same run: a picture on a sheet turned by 30° prints with the corner that hangs below its
-unturned frame cut off flat, in the preview and in the PDF. **Read:** `layout/src/apps/computes.ts` tests whether an
-object reaches the printed part with its unturned `rect`, and the main part the objects are cut at does not take a
-turned object's bounding box into account. **Acceptance:** a picture turned by 30° and one turned by 90° print whole,
-and the page cuts and the print area count their bounding box (as composes' wrap does, D1226).
-
-### CODE-119 · pptx: an object read upright loses the file's turn when it is patched · P2 · size 2 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): an object whose turn
-cannot lie on the slide is read upright (`_turned_place`, `claudia_creates_io/pptx.py`; the import reports `turn`).
-When the person later changes it (its words, say), the patch of the kept file writes `shape.rotation = body.rotation`
-(`_patch_shape`), that is 0, and the file's turn is gone without an export loss. **Acceptance (E10.32 rule: a kept
-file's turn and place change only when the person changed them in claudia):** such an object, given new words and
-exported to its kept pptx, keeps the file's `rot`.
-
-### CODE-120 · odt: turning a file's frame placed from the paragraph or the page makes it jump · P2 · size 2 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): the patch of a turned frame or box
-(`_odt_pictures.py`, `_odt_boxes.py`) places it with `odf_place(..., dx, dy)`, and `odf_offset_of` (`_wrap.py`) reads
-a place measured from anything but the character and the line as 0, 0, so a file's frame placed from the paragraph or
-the page moves when it is turned. A box turned back upright does not get the file's `svg:x`/`svg:y` back (a picture
-does). **Acceptance:** a frame and a box placed from the paragraph and from the page, turned by 30° and back to 0° in
-claudia, stand where the file had them, measured in LibreOffice.
-
-### CODE-121 · docx: kept drawings without `a:xfrm` are not turned; turned drawings wrap round the unturned frame · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `restyle` (`_docx_boxes.py`,
-`_docx_pictures.py`) sets `rot` only where the drawing has an `a:xfrm`, so a turn of such a kept drawing is not
-written and nothing says so. Fresh and patched turned drawings are written with `<wp:effectExtent l="0" t="0" r="0"
-b="0"/>`, so Word wraps the words round the unturned frame, not the bounding box (D1226). **Acceptance:** a kept
-drawing without `a:xfrm` turned in claudia is turned in the file; a turned drawing's `effectExtent` covers its
-bounding box.
-
-### CODE-122 · ods: a turn alone puts a kept picture back at its cell's corner · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_change` in `ods_picture_patch.py`
-counts a turn as a change of place and writes the place from the model's anchor (`place_of`), which drops the file's
-own offset in the cell; the xlsx patch keeps it (`xlsx_picture_patch.py`). **Acceptance:** a picture of a kept ods,
-placed off its cell's corner, turned by 30° in claudia, keeps its offset in the file.
-
-### CODE-123 · pptx: empty placeholders can count as a `turn` loss · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): in `pptx_import_losses`
-(`pptx.py`), a title or body placeholder with no words is not read in, but falls through to `_cannot_turn`, so a turned
-empty placeholder that would not fit is reported as `turn`. **Acceptance:** a deck whose only turned object is an
-empty placeholder reports no `turn` loss.
-
-### CODE-124 · odp leaves out a turned object that sticks out of the slide · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_box` in `odp.py` returns
-`"off-slide"` for a turned object whose outline is not on the slide, and the object is not read in; pptx moves it the
-least that brings it in (`nudge_into`, D1022) and reads it upright with `turn` only when it can never fit. **Owner,
-2026-11-30:** odp does as pptx does. **Acceptance:** the same deck as odp and as pptx comes in with the same objects at
-the same places and turns.
-
-### CODE-125 · pptx: a flipped text box or shape comes in unflipped, with no loss · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): `_classify` (`pptx.py`) takes a
-text box or shape without looking at `flipH`/`flipV` (a picture is refused when flipped, `turn_of` in
-`claudia_opc_io/drawingml.py`). **Owner, 2026-11-30:** claudia has no flip; a flipped object comes in upright with a
-`flip` loss, and a kept file keeps its flip unless the object is changed. **Acceptance:** a flipped triangle reads
-with a `flip` loss; exported to its kept file unchanged, it is still flipped.
-
-### CODE-126 · xlsx, ods: a turned chart comes in upright, with no loss · P3 · size 3 · open
-**Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats, for E10.32): a chart's turn in the file is
-not read (`file_object` in `claudia_computes_io/_charts.py` makes the chart's body without one) and no import loss
-says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright with a `turn` loss, and a kept file
-keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
-on import and keep the turn in the kept file.
-
 ### CODE-127 · The import loss codes have no words, and the Open dialog shows only a count · P3 · size 2 · open
 **Read** 2026-11-30 on `main` at `b49fe65` (map of rotation in the office formats): the words of a loss code are made by
 `lossLines` (`web/app/lib/export-losses.ts`), which only the Export dialog uses; `OpenDialog.vue` adds up the import
@@ -429,27 +326,6 @@ import loss code has words in English, German and the pseudolocale, and a person
 **Read** 2026-11-30 on `main` at `b49fe65` (rotation trace): `_objects` in `claudia_server/composes.py` says an
 object's anchor is `container: <paragraph id>`; the anchor's key is `holder` (`claudia_composes/anchors.py`).
 **Acceptance:** the docstring names `holder`.
-
-### CODE-129 · The Page view was always a Letter page · P2 · size 2 · open (fixed on `rotation-drawn`)
-**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. The composes Page view laid the text out on a fixed Letter page, so with another page setup its lines broke
-differently from the preview and the PDF, and CODE-116's 2 pt acceptance could not be met. **Fix:** the Page view
-uses the document's paper and margins (decision on `rotation-drawn`). **Acceptance:** an A4 text breaks its lines at the same words in the
-Page view, the preview and the PDF.
-
-### CODE-130 · Print hung an object 3 pt higher than the editor · P3 · size 3 · open (fixed on `rotation-drawn`)
-**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. Print hung a floating object at the top of its line; the editor measures it from the top of its character's
-letters, 3 pt lower at body size. **Fix:** print uses the letters' top too (decision on `rotation-drawn`). **Acceptance:** an object stands
-within 2 pt of the same place in the Page view and in print.
-
-### CODE-131 · An editor float's top margin pushed the lines before it down · P2 · size 2 · open (fixed on `rotation-drawn`)
-**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. In the editor, the top margin of a wrap float (`wrap-flow.ts`) pushed down the lines of its paragraph that come
-before it (the second limit D1068 names). **Fix:** the float is hung where its band starts, with no margin above it
-(decision on `rotation-drawn`). **Acceptance:** the lines before an object's band keep their place when the object is added.
-
-### CODE-132 · A paragraph pushed off a page was printed under the object · P2 · size 2 · open (fixed on `rotation-drawn`)
-**Found and fixed** 2026-11-30 by workstream A of the rotation work (branch `rotation-drawn`, E10.31), not merged yet. When an object's band pushed a paragraph's rows past the end of a page, print drew them under the object, and the
-wrap passes never settled ("did not settle in six passes"); the same on `main`. **Fix:** a row an object pushes off a
-page starts the next page (decision on `rotation-drawn`). **Acceptance:** such a text prints its paragraph on the next page and settles.
 
 ### CODE-133 · A turned text box in a fresh docx shows its words upright in LibreOffice · P3 · size 3 · open
 **Measured** 2026-11-30 by workstream B (branch `rotation-files`, E10.32): a text box turned in claudia and written to
@@ -580,18 +456,6 @@ order previewed while a row is dragged, the group forming on a drop, what the li
 Two reasons to change in one file. **Acceptance:** the list's state and handlers live in a component or composable of
 their own with unit tests of their own; `SlideCanvas.vue` only places it and draws what it previews; the stack-order,
 groups and object-names scenarios pass unchanged.
-
-### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · open
-**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
-event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
-original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
-safe there), and another document's ping stays within 50 ms while it is.
-
-### PERF-18 · An import parses its file twice · P3 · size 3 · open
-**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
-now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
-`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
-not show in one pass; the import tests show the same documents and the same losses.
 
 ## Found while grilling E3.17 (2026-12-01)
 
@@ -786,13 +650,6 @@ of silently using another.
 that is free; when it is held, on the next port of her range (D1621), written down as `instead`, so her apps agree on
 it. The bounded wait the acceptance asks for is not built.
 
-### SEC-19 · Imports have no memory cap · P2 · open
-Imports run on `hub.workers`; `check_package` refuses bombs by declared size, but a 512 MiB package may still build a
-model several times that size, in the server's own address space. **Fix.** Run import in a worker process with a
-resource limit (`RLIMIT_AS`), or lower the defaults for a public demo. **Acceptance.** A hostile 500 MiB part of
-many small nodes is refused with a sentence and the server stays up.
-**Also:** SEC-11 (no back-off on failed logins) is P2, not P3, for as long as the demo is public.
-
 ## Round of 2026-11-19 (object interaction, branch `object-interaction`, D1221–D1231)
 
 ### UX-45 · A resize from the top or left handle is two history entries in composes · P3 · new, open
@@ -844,18 +701,6 @@ The table menu of the workbook has *Height / width…* and *Insert / delete ▸*
 for them. Not part of the object work (`notes/object-interaction-contract.md`, open point 2). **Acceptance.** A header
 click selects the row or column and opens the menu of the workbook; the entries do what computes' do.
 
-### UX-51 · The words go round the unturned frame of a turned object · P2 · size 2 · open (measured 2026-11-30)
-D1226: in composes the wrap (D1061) of a turned object uses the box that holds the turned frame. Not built (D1228 says so:
-nothing was turned on screen before). Since patch 10 Format ▸ Rotate works in composes, so a turned picture or box lets
-words run into its corners, and Page view and print do the same. **Fix.** The layout takes the bounding box of
-the turned frame (`layout/`), the editor draws the same. **Acceptance.** Turn a wrapped picture by 45° and by 90°: no line
-of words enters the turned box in the editor, in Page view and in print, and the DOCX/ODT export writes the wrap of the box.
-An exact outline for the wrap is a later story (D1226).
-**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey): a text box and a square shape turned by 30° lie over the
-lines above and below them, a picture turned by 90° over the start of the next paragraph, the same in the Flow view,
-the Page view and the PDF: both take the unturned frame (`exclusionsOn` in `layout/src/apps/composes.ts`,
-`web/app/lib/wrap-flow.ts`).
-
 ### UX-52 · A dropped object snaps to a cell border in computes · P3 · needs decision
 The anchor of an object in computes is a cell (D1230): during the drag the frame follows the pointer, on release the object
 goes to the nearer line at a cell border, so the position the person chose is lost. Stated as by design; entered because
@@ -882,16 +727,6 @@ The client tests of the three desktops pass, and a hand check on each of Format 
 Edit text in composes and computes is recorded in the implementation note.
 
 ## Method, this round
-
-### SEC-22 · A viewer still receives who wrote which stretch · P2 · new, open (needs a decision)
-**Evidence (read, `e2-document-sec`).** The authorship (`runs`) of every block is part of the content state: the `blocks`
-method, the `text` events, the snapshot and so the viewer's own sealed file (content key) all carry it. D1261 says the
-viewer's "show who wrote what" should have no data behind it. **Options.** (a) Mask `runs` for a viewer live and in her
-file (a viewer's snapshot would be written without them: a second snapshot); (b) accept the authorship as content and say
-so in D1261. **Proposal:** (b) until the owner says otherwise, because masking in the snapshot means the content is stored
-twice. Not built either way.
-**Decided** 2026-11-25 by the owner, option (b): who wrote which stretch is content (note of that day in D1261).
-**Guard** on `batch-5`: `test_a_viewer_receives_who_wrote_which_words_as_part_of_the_content`.
 
 ### CODE-74 · `export_content` is a third kind of export nobody asked for · P3 · new, open
 `export_content` (a JSON object with `format: "claudia-export 1"`) predates D1270 and is not called by any window. It is
@@ -991,50 +826,12 @@ one, the server refuses it, and the code field appears with the usual hint. The 
 D1373. **Proposed fix:** the core reads the code anew at every hello of the page (the bridge asks the core instead of
 keeping it). **Acceptance:** a core test where the code changes between two hellos.
 
-## Found in batch 3 of the bug eater (2026-11-25; branch `batch-3`)
-
-### UX-91 · In Firefox the down arrow does not go into a new table · P2 · size 2 · open
-**Measured** by the first Firefox job that ran (CI on `batch-3`, twice): `test_objects_in_composes.py::
-test_i_can_work_in_a_new_kind_straight_away[table]` fails at "Ctrl+Home, End, ↓": no box has the caret
-("expected 'r1/c1', the page shows None"); 44 other scenarios pass in Firefox. Read, not run (Firefox cannot be
-installed in this workspace, and CI's screenshots cannot be downloaded from it): the editor decides that the caret is on
-the last line of the paragraph from the rectangle of the collapsed selection (`onEdgeLine` in `TextEditor.vue`), which
-Firefox reports differently at the end of a line. A first guess (the table not there yet when it was inserted) was
-tried on CI and was wrong. **Until it is fixed** (the owner, 2026-11-25) the scenario "I can work in a new <kind>
-straight away" of `invariants/objects-in-composes.feature` carries no `@firefox` tag; put it back with the fix.
-
 ## Found after batch 3 of the bug eater (2026-11-25)
 
 ## Found in batch 4 of the bug eater (2026-11-25)
 
 Logged by the owner's word of 2026-11-25. "Helper" means a helper of batch 4 found it while fixing CODE-66, CODE-70 or
 PROC-37; the evidence label says how far it was checked.
-
-### SEC-24 · An owner's export carries private chat messages · P2 · size 2 · open
-**Read:** `_export_claudia` in `claudia_server/protocol.py` writes `chat_payloads(ctx.document.chat)`, every message,
-when an owner exports with the history; the `chat` method gives each person only the messages for everybody and those
-to or from her (`readable`, same file). So an owner's file holds private messages between two other people that she
-cannot read in the document, and anybody she gives the file to can. (D2005 already keeps private messages out of the
-note an imported export brings; this is the export itself.) Found by a helper (PROC-37), confirmed by reading.
-**Acceptance:** an export of a document in which Ben wrote privately to Cleo holds no such message when Ann exports it;
-one Ann wrote or received privately, the owner decides (keep, or leave out too).
-**Fix** on `batch-5` (D2008): `audience.Reader` decides what a person may read of the chat; the export with history,
-the chat log, the redaction numbers and the live push ask it. **Test:** Ann's export holds "for everybody", her own
-private message and Ben's to her, not the messages between Ben and Cleo (red: both were in it).
-
-### SEC-25 · An editor can replace the document with a raw `Import` · P2 · size 2 · open
-**Read:** `apply` (`_apply` in `protocol.py`) decodes any command the registry knows and executes it as the editor; it
-refuses only the assistant (SEC-10). `core.Import` is such a command, so an editor can replace the whole content, and
-since D2005 also give it a forged `original` ("History of the original" with words nobody said). The app's own import
-path is an owner's upload. Found by a helper (PROC-37), confirmed by reading. **Acceptance:** `apply` with an `Import`
-from an editor is refused (`forbidden`), and the history is unchanged; the owner says whether any other command is
-for the server's own use only.
-**Fix** on `batch-5` (D2007): every kind of change says who may send it (`Command.sender`); `apply` decodes with
-`registry.for_persons()`, which refuses `Import`, `Setup`, `Checkpoint`, `Redaction`, `Redacted`, `Restore`, `Switch`
-and computes' `ApplyCalculated` with `forbidden`, at any depth. `tests/command_senders.json` lists all 91 kinds. **Test:** an editor's `apply` of each
-of the seven, alone and inside a `Batch`, is refused and the history unchanged (red: all seven accepted).
-**Batch 6** (D2016, owner 2026-11-26): `apply` is gone; no method takes a raw change any more, so the way in is closed
-for every kind, not only the eight. **Test:** `test_no_method_takes_a_change_in_its_stored_form`.
 
 ### UX-93 · The font banner cannot be read · P2 · size 2 · open
 **Re-checked** (triage of 2026-11-25, computed from the CSS): 1.13:1. The same slip elsewhere: `--ink-soft` is used
@@ -1100,62 +897,11 @@ Logged by the owner's word of 2026-11-25 (`/tmp` report "Architecture review · 
 triage that went with it). SEC-25 was widened by the same triage. CODE-109 and PERF-15 were logged on `batch-5` as
 CODE-106 and PERF-14, numbers the `test-quality` branch had taken meanwhile; renumbered 2026-11-26.
 
-### SEC-25, widened (2026-11-25, measured)
-Not only `Import`: `_apply` (`protocol.py`) decodes every command the registry knows and refuses only the assistant. As
-an editor the triage sent `core.Import` (the document wiped, no undo, a forged "History of the original" taken),
-`core.Checkpoint` (listed by `checkpoints` as "Approved by legal"), `core.Redaction` (a record that 1 change and 1
-message were redacted, when nothing was) and `core.Restore`; all were accepted. `Switch` and `Setup` are of the same
-kind. A check of the top-level command alone is not enough: `Batch.from_data` decodes nested commands. No client sends
-raw commands (only the server's tests use `apply`). **Batch 5** (owner, 2026-11-25): every command kind says whether a
-person may send it, kept in a golden file; `apply` checks every nested command.
-
-### SEC-26 · A viewer's office export carries who and when from the history · P2 · size 3 · open
-**Measured** (triage of 2026-11-25): a viewer's `log` is refused, but her odt from `export_office` carries
-`meta:initial-creator`, `meta:creation-date`, `dc:creator` and `dc:date`, and her docx `dc:creator`, `lastModifiedBy`,
-`created` and `modified`: `export_info(ctx.document.log, …)` (`claudia_composes_io/_history.py`, used by
-`composes.py`'s `_export_office`; computes and creates the same, by reading). With tracked changes, each open suggestion
-is dated from the history too. **Batch 5** (owner, 2026-11-25): for a person whose role does not hold the history, the
-export says neither who made or changed the document nor when; a suggestion keeps its author (who wrote what is
-content, SEC-22) and is dated with the time of the export. **First test:** a viewer's odt and docx carry no creator,
-changer or date from the history.
-**Fix** on `batch-5` (D2008): the office exports of the three apps take the history from `Reader.log`, empty for a
-role without its key; a viewer's open suggestions are dated with the export. **Test:** a viewer's odt, docx, xlsx, ods,
-pptx and odp carry no creator, changer or date from the history (red in all three apps).
-
-### SEC-27 · A picture's local path is readable by everyone who can open the document · P2 · size 2 · open
-**Measured** (triage of 2026-11-25): `add_image` takes a `source_path`; it is stored in the picture's `ImageImport`
-(`claudia_core/assets.py`), in the content state and in the command in the history. `objects` and the pushed events
-mask it for everybody but the importer (`ImageImport.masked`), but `model.serialize()` does not: a viewer's `snapshot`
-and her `export_claudia` `content.json` hold e.g. `/home/ann/Private/medical/red.gif`, and so does the content part of
-the document file, which every key holder can open. No app sends a path today (a browser cannot know it; the desktop
-shells pick the file but pass only its name, D501), so only a caller of the protocol has stored one. **Batch 5**
-(owner, 2026-11-25): on a single desktop install it is useful to know where a picture came from, so the path is kept
-when the person asks for it on import ("save the path"), and then readable by everyone who can open the document;
-otherwise it is not stored at all.
-**Fix** on `batch-5` (D2009): Insert ▸ Image has "Don't save the path", unticked, with the hint "Everyone who can open
-this document sees it.", shown only when a desktop shell says where the picked file is (GTK and Neutralino now send
-`path` with `picked`; a browser never knows it). Ticked, an empty path goes and none is stored (`ImageImport.from_data`).
-The per-person mask (`ImageImport.masked`, `to_data_for`) is gone: a kept path is the same for everyone. **Tests:**
-server (everyone sees the same path; an empty one is nowhere), core, web (`images`, `shell-bridge`, `local-files`),
-both shells' `picked`; each seen red first.
-
 ## Found in batch 5 of the bug eater (2026-11-26)
 
 Logged by the owner's word of 2026-11-26. Found while fixing SEC-25 and SEC-27 and in the code review of batch 5
 (`implementation-notes/bug-eater-batch-5.md`, where they were proposed as SEC-28, CODE-108 and PROC-67: numbers other
 branches had taken meanwhile).
-
-### SEC-30 · A raw asset skips the picture checks of add_image · P2 · size 2 · open
-**Read** (batch 5, reviewing the list of who may send which change, D2007): `add_image` decodes a picture, checks it and
-sanitises an SVG before it becomes an asset; a person who sends `core.DefineAsset` or `core.UpdateAsset` through `apply`
-gives the asset's data directly, and `ImageAsset.from_data` checks its size and format but does not sanitise an SVG.
-Claudia's own pages show pictures only through `<img>`, where an SVG's scripts never run, so the editor is not attacked;
-but an export (odt, docx, pptx, odp, xlsx, ods) or a downloaded picture carries the SVG as it was given to programs that
-may run it. **Acceptance:** an SVG with a script sent as a raw `DefineAsset` is refused or stored sanitised, the same as
-through `add_image`; the decision is whether the asset kinds become changes only the server makes (D2007) or whether
-`from_data` sanitises wherever an asset comes in (also a document file or an import).
-**Narrowed by batch 6** (D2016): the person's way in went with `apply`. What is left: an asset read from a document
-file or an import (`ImageAsset.from_data`) is still not sanitised.
 
 ### CODE-110 · The desktop shells cut a long path without a word · P3 · size 3 · open
 **Read** by the helper of batch 5 (SEC-27): the GTK shell's `file_result` and the Neutralino core's `fileResult` cut a
@@ -1187,25 +933,6 @@ the two `@pending:UX-107` rows of "A text that ends with a <kind> still ends wit
 (`invariants/objects-in-composes.feature`) pass, or the owner decides that an empty container is left out and the file's
 report says so.
 
-### UX-108 · Typing at an object's place carries the object along · P2 · size 2 · open
-**Measured** 2026-12-01 in Chromium (the "use it before delivery" journey of UX-104): a LaTeX container inserted into
-an empty last paragraph hangs from its place 0; Ctrl+End and typing "Below the formula." put the words at that place,
-and the object's place moves along behind them, so the container moves right by the width of the words as they come
-(the object is drawn at the place it hangs from, D1023). D1780 says the words typed there go on *after* the object's
-place. The same holds wherever words are typed at the place an object hangs from. **Acceptance:** a scenario in
-`invariants/objects-in-composes.feature`, for every kind that floats: typing at the end of the paragraph an object hangs
-from leaves the object where it was on the page, and the words follow its place; to decide first with the owner: what
-typing at an object's place in the *middle* of words does (today: the same, the object goes along).
-
-### UX-109 · The caret jumps into a paragraph made after a click elsewhere · P3 · size 3 · open
-**Seen** 2026-12-01 in a test of UX-104: Ctrl+End past a table of contents that ends the text asks the server for a
-new paragraph (D1331's way, D1780); a click at the start of "Before" before the answer came was followed by the caret
-jumping to the new paragraph when the answer came (`land` in `TextEditor.vue` puts the caret there after
-`add_paragraph_after`). The same path serves a table. **Also seen** in Firefox on CI (2026-12-01, `main` at
-`a44ed20b`): a click below a table of contents that ends the text and "Next" typed at once gave "ext": a key typed
-before the answer is lost. **Acceptance:** scenarios: a click elsewhere while the paragraph is being made keeps the
-caret where the click put it, and the paragraph is still made once; keys typed before the answer land in it.
-
 ## Found while charting E17 Writing tools (2026-12-01; branch `e17-wayfinder`)
 
 Found by the research tickets of the E17 map (`notes/e17-wayfinder/`), from reading the code; nothing was run.
@@ -1231,12 +958,6 @@ states no East Asian or complex-script language Claudia did not set, and no proo
 drops the style's `w:rPr`), in a kept odt the whole `style:style` is replaced (`odt.py`, around line 1330); either way
 a language the style stated in the original file is gone. **Acceptance:** a kept docx and odt whose "Quote" style is
 English, the style's size changed and the file exported, still say the style is English.
-
-### UX-111 · Ctrl+Backspace and Ctrl+Delete cut German words apart · P3 · size 3 · open
-**Read:** `wordStart` and `wordEnd` (`web/app/lib/paragraphs.ts:246–259`) test `/\w/u`, which matches only ASCII
-letters, digits and `_` even with the `u` flag; ä, ö, ü, ß and every other letter outside ASCII end a word. They serve
-Ctrl+Backspace, Ctrl+Delete and the pending-word cut (`text-session.ts`). **Acceptance:** with the caret after
-"Grüße", Ctrl+Backspace deletes the whole word; the same for Ctrl+Delete before it, in Firefox and in the GTK client.
 
 ### UX-112 · Esc that closes a dialog on the slide also reaches the slide · P3 · size 3 · open
 **Measured** 2026-12-01 while building E10.34 step 4 (branch `e10-1-order-and-groups`): with a group selected,
@@ -1285,3 +1006,145 @@ second chart at that cell steps one row down and one column right, stopping at t
 chart then lies outside the sheet as shown. **Proposed:** pull it in, left and up, so that all of it shows, even where
 it covers cells. **Acceptance** (once decided): after Move to Sheet, a chart lies within the sheet as shown, for a
 source in the last rows, in the last columns, and for a second chart at the same cell.
+## Found while fixing batch 7 (2026-12-04; branch `batch-7`)
+
+### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
+**Measured** (2026-12-04, while fixing SEC-19): a reader that raises lxml's `XMLSyntaxError` in a worker cannot send it
+back, because its `error_log` (`lxml.etree._ListErrorLog`) cannot be pickled; the pool raises
+`TypeError: cannot pickle 'lxml.etree._ListErrorLog' object` instead. The person reads "… cannot be read" either way;
+the log names the wrong error. **Acceptance (first test):** a docx with broken XML imported through the pool logs the
+reader's error (its type and message), and the person reads that the file cannot be read.
+
+### CODE-160 · The export's comment date and the test's "today" disagree after midnight · P3 · needs decision
+**Measured** (2026-12-04, 00:30 CET): `test_names.py::test_export_offers_a_paragraphs_description_as_a_comment_d1318`
+failed with `('docx', 'ann', '2026-12-03')`: the comment in the file carries the UTC day, the test takes the local day
+before and after the export (`date.today()`), so between local midnight and midnight UTC they differ; it passed again
+after 01:00. **Decision:** is a comment dated by the server's UTC day (then the test takes the UTC day), or by the
+person's day (then the export is wrong for a person east of UTC)? **Acceptance:** the test passes at any hour, with the
+clock set to just after local midnight.
+
+## Found in the report on which spec scenarios run in CI (2026-12-04, `main` at `f4b7162`)
+
+Measured: the spec suite run without a browser, through its own hooks, against the totals of CI run 47226117898 (they
+match). The report is the owner's doc "E2E spec scenarios: what runs in CI and what does not".
+
+### PROC-79 · A green CI run does not show what it skipped · P3 · size 3 · in progress
+**Measured:** CI's log of a green end-to-end job ends in "ok … 471 passed, 359 skipped" and "(some tests were skipped:
+see its log)"; the log is uploaded only when the job fails. The specs README says the list of skips "is shown in every
+run". The specs run (`./run-e2e.sh specs`) did not even ask pytest for the skips (`-rs`). **Escaped:** test passed but
+wrong: `test_on_a_computer_a_run_that_only_skipped_is_not_a_failure` checked the outcome, not what the person sees.
+**Fix** on `proc-79-80-e2e-reporting` (D2019): after a pytest run that passed, the runner shows every reason it skipped
+for, with how many, most first; the specs run uses the same pytest options as the regression run.
+**Test:** `tests/test_run_e2e.py::test_a_green_run_shows_what_it_skipped_and_why`.
+
+### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
+**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
+Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
+desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
+put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
+**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
+and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
+`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
+downloaded in this workspace).
+
+## Found in batch 8 of the bug eater (2026-12-04; branch `batch-8`)
+
+### PROC-81 · The memory-cap test failed once under the full server suite · P2 · size 2 · open
+**Seen** (2026-12-04, batch 8): `test_server_memory_cap.py::test_a_task_that_needs_too_much_is_stopped_and_the_worker_then_has_its_memory_back`
+failed in one of two full runs of the server suite on a 2-core machine: the worker capped at 64 MiB died
+(`BrokenProcessPool`) instead of raising `TooMuchMemory`. Run alone it passed twice; batch 8 does not touch the pool or
+the cap. A flaky test (coding standards §2: fixed or deleted within a week). **Acceptance:** the test passes 20 times in a
+row under the full suite on a 2-core machine, or the cap leaves the worker room to raise.
+
+### PERF-22 · Typing in a very long text is slow in the web app · P3 · size 2 · open
+**Seen** (2026-12-04, the delivery run of batch 8): in a text of 40,000 short paragraphs imported from Word, "Checked "
+typed in the first paragraph reached the history as two steps 30 s apart. The model's cost of a keystroke is the same on
+`main` before and after batch 8 (45 and 50 ms), so the time goes elsewhere: the server's answer (settling, names,
+events) or the client. Not measured further. **Acceptance (first test):** a keystroke in a 40,000-paragraph text is
+answered within the typing budget, measured through the server and in the web app.
+
+### PERF-23 · Many named bookmarks make an import quadratic · P3 · size 3 · open
+**Read** (2026-12-04, batch 8): `name_paragraphs` calls `distinct_name(name, taken)` for each bookmark that gives a
+name, and `distinct_name` builds the set of `name_key`s of all names taken so far on every call. **Acceptance:** importing
+a file of twice as many named paragraphs is at most about twice the work (`work_of`).
+
+### PERF-24 · Reading an import's fonts opens the file once more · P3 · size 3 · open
+**Measured** (2026-12-04, batch 8, counting openings): `OfficeFormat.read` gives the model and the losses from one
+reading (D2021), and then `fonts_in` checks and reads the docx or odt package again. **Acceptance:** `DOCX.read` and
+`ODT.read` open the package once (the guard of `tests/test_import_reads_once_performance.py` without the fonts' share).
+
+### PERF-25 · Copying a document reads its kept original on the event loop · P3 · size 3 · open
+**Read** (2026-12-04, batch 8): `imported.original_may_go` calls `ctx.original()` on the event loop, which reads and
+decrypts the original from the document file, as `export_job` did before D2022. **Acceptance:** as PERF-17's, for a copy.
+
+### PROC-82 · Two coverage floors lag behind · P3 · size 3 · open
+**Measured** (2026-12-04, the gate of batch 8): `check_coverage.py --ratchet` would raise claudia-render from 92 to 96
+and claudia-test-documents from 89 to 94. **Acceptance:** the floors are raised in a patch of their own.
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · open
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
+
+## Found in batch 9 of the bug eater (2026-12-04; branch `batch-9`)
+
+### CODE-163 · pptx: a field in a kept box is written as plain words · P3 · size 3 · open
+**Read** (the spec review of batch 9): a field (`a:fld`: a slide number, a date) is read as the words it shows; when
+the words of its box change, the patch writes them again as runs (`_pptx_words.write_words`, and before CODE-134
+`text_frame.text`), so the field is gone: the number no longer follows the slide, and the export's report does not say
+so. **Acceptance (first test):** a kept pptx box "Slide ‹field 3›" whose first word is changed still holds the field,
+with its type and its id, after the patched export.
+
+### CODE-164 · odt: a heading's own style is dropped without a loss · P3 · size 3 · open
+**Read** (the spec review of batch 9): `_own_style` (`claudia_composes_io/odt.py`) returns no style for a `text:h`
+whose style resolves to none of the text's, so the heading comes in as the text's heading of its outline level and its
+style, with its font, is gone; `_losses_of` reports nothing for it. **Acceptance (first test):** an
+odt heading of level 2 in a common style "Chapter heading" (Garamond, no outline level) imports with a style named
+"Chapter heading", based on Heading 2, with the font Garamond, the paragraph a heading of level 2 and no `style` loss.
+
+### CODE-165 · odt: a style name that does not round-trip gets a second style · P3 · size 3 · open
+**Read** (batch 9): a style of the file comes in under its decoded name; the patch names a style of the text by
+encoding that name again, so `P_Custom` (no `_5f_` escape, as LibreOffice would write it) becomes `P_5f_Custom` and an
+edited paragraph in it is written with a new style of that name. **Acceptance (first test):** a kept odt with a
+paragraph in the common style `P_Custom`, its words changed and the file patched, has the paragraph in `P_Custom` and
+no other new paragraph style.
+
+## Reported in Taiga, 2026-12-04
+
+### CODE-166 · pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) · P2 · new, open
+#### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
+**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises
+`UnsupportedEdit` ("adding or removing an object cannot be patched onto the original file yet") for any object but a
+group, and the export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or
+removed in a kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and
+removes objects. A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before
+it). The owner asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
+**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file once
+each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there; the
+export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
+saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
+
+### UX-126 · A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description · P3 · new, open
+#### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
+**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
+(text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
+grow, by crop, Above and below the object" and it has no accessible description. `objectName`
+(`web/app/lib/descriptions.ts`) builds the label from the kind and the description (or the words, for a text box or a
+shape), and the composes object layer (`TextObjectLayer.vue`) adds the wrap; the object's own name (D550, the one in
+Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.vue`) uses the same function; the sheet's
+objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
+invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
+description as its description (the kind and the wrap may follow the name, as the table does). The rows are
+`@pending:UX-124` until then.
+
+### UX-127 · A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it · P3 · new, open
+#### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
+**Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
+the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
+`TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
+types writes nowhere. **Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the
+invariant's text box row of that scenario is `@pending:UX-125` until then.

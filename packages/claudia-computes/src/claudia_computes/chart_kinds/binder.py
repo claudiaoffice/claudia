@@ -72,7 +72,7 @@ class Bound:
     #: Where each category lies along its axis when it lies by its value and not one step after the other, a date's
     #: day along time or a number along values (``None`` for a row that has none). ``None`` for steps.
     places: tuple[float | None, ...] | None = None
-    #: How each series is drawn, its colour, its mark and its outline (D1878, D1879, D1888).
+    #: How each series is drawn, its colour, its mark and its outline (D1878, D1879, D1928).
     looks: tuple[SeriesLook, ...] = ()
 
     @property
@@ -129,7 +129,7 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
 def _colour_problems(
     kind: ChartKind, series: Sequence[BoundSeries], same_as: Mapping[int, int], hard: Sequence[int]
 ) -> Iterable[Problem]:
-    """The two things the panel says of colours (D1878, D1886): two series with one background from two styles, and a
+    """The two things the panel says of colours (D1878, D1926): two series with one background from two styles, and a
     colour hard to see on white."""
     for later, first in same_as.items():
         yield Problem(kind.same_colour, {"series": series[later].name, "first": series[first].name})

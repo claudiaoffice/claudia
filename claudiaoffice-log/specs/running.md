@@ -35,7 +35,8 @@ marked `@draft`.
 
 **One list (D1452).** The browser scripts are listed once, in `SCRIPTS` in `scripts/run_e2e.py`. CI runs
 `./run-e2e.sh setup` and `./run-e2e.sh regression`, so what passes here and what passes in CI are the same scripts. A
-second job runs `./run-e2e.sh specs --browser firefox`: the scenarios tagged `@firefox`, in Firefox (PROC-59). A new
+second job runs `./run-e2e.sh specs --browser firefox`: every `@core` scenario and the `@extended` ones tagged
+`@firefox`, in Firefox (PROC-59, D2020). A new
 script goes into `web/package.json` and into `SCRIPTS`; `tests/test_ci_workflow.py` fails if the two differ.
 `$CLAUDIA_CHROMIUM` points at a Chromium that is already installed (a machine that cannot download Playwright's), for
 the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a Node script in Firefox.
@@ -44,6 +45,8 @@ the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a 
 
 - Screenshots: `.claudia/e2e/shots/` (one per script or scenario).
 - Full output of every script: `.claudia/e2e/logs/`. When one fails, the last lines are shown on screen.
+- After each pytest run that passed, the reasons it skipped tests for, one a line with how many, most first (PROC-79):
+  `not automated yet: <step>` is a step without code. CI's log shows the same lines.
 - The summary at the end lists every script with `ok` or `FAILED`, and says when tests were skipped (a skip is not a pass:
   for instance when no browser is installed).
 - Exit status: `0` all passed, `1` something failed, `2` setup failed or a wrong option.

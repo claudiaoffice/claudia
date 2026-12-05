@@ -78,6 +78,13 @@ def test_a_table_is_an_object_that_hangs_from_a_paragraph_and_follows_the_words_
     assert d.model.objects["tb1"].anchor.offset == 9
 
 
+def test_a_table_goes_along_with_what_is_typed_at_its_place():
+    """D2018 is for what floats: a table stays at the end, for Enter there takes it along (D1781)."""
+    d = table_in_a_text()
+    d.execute(InsertText("b1", 9, " more", keep=True), author="ben")
+    assert d.model.objects["tb1"].anchor.offset == 14
+
+
 def test_a_table_object_needs_a_definition_the_document_has():
     d = Document(TextModel(), store=MemoryStore())
     body = ObjectBody("tb1", "table", 480, 120, "plain-box", ref="t1")

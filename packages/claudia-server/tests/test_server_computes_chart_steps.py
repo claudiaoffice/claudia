@@ -301,7 +301,7 @@ def test_a_preview_says_what_it_read(book):
 
 
 def test_a_preview_says_what_an_automatic_option_is_for_the_chart(book):
-    """Names at the ends of lines are on from two series (D1885): the panel shows what the chart does."""
+    """Names at the ends of lines are on from two series (D1925): the panel shows what the chart does."""
     typed(book, "s1", [(0, 0, "Month"), (0, 1, "East"), (0, 2, "West"), (1, 0, "Jan"), (1, 1, "3"), (1, 2, "4")])
 
     def names_at_ends(last_col: int) -> bool:

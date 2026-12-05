@@ -53,7 +53,7 @@ def test_every_recording_has_its_case():
 
 
 def test_a_bar_chart_along_dates_says_a_bar_of_each_day_under_the_day_as_the_cells_show_it():
-    """Q25 (D1881): dates do not space bars by time in a file either, and are written as the sheet shows them. Without
+    """Q25 (D1921): dates do not space bars by time in a file either, and are written as the sheet shows them. Without
     ``c:auto val="0"`` LibreOffice makes a time axis of the dates and writes their numbers under it; that it does not
     any more was seen in its pictures (an ods it always drew so). Its xlsx written again says neither, so it is no
     test of this."""

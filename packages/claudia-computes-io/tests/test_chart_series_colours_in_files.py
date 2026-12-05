@@ -1,4 +1,4 @@
-"""Series colours from name cells in files (E6.33 slice C, D1878, D1879, D1886, D1888): the scenarios of
+"""Series colours from name cells in files (E6.33 slice C, D1878, D1879, D1926, D1928): the scenarios of
 ``chart-series-colours.feature`` about xlsx and ods. The fills of an opened file are styles and colour a chart as any
 style does; a file gets the colours as they are drawn, marks and outlines too; read back, the colours come from the
 cells again, and the colours in the file are neither kept nor a loss."""

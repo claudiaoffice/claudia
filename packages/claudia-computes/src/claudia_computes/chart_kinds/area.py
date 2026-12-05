@@ -1,4 +1,4 @@
-"""The area chart: how a whole and its parts change over time (E6.33 slice B, D1880, D1883)."""
+"""The area chart: how a whole and its parts change over time (E6.33 slice B, D1920, D1923)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ ZERO_IN_A_STACK = N_("An empty cell counts as 0 in a stacked area")
 
 
 def _marked(trace: dict, look: SeriesLook, width: float) -> dict:
-    """An area's top edge dark where its colour is hard to see, and its hatch where it repeats a colour (D1888)."""
+    """An area's top edge dark where its colour is hard to see, and its hatch where it repeats a colour (D1928)."""
     if look.outline:
         trace["line"] = {"color": OUTLINE, "width": 1.5}
     else:

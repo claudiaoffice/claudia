@@ -1,5 +1,5 @@
 ---
-id: D1884
+id: D1924
 title: "A line along dates is spaced by time and drawn in the order of the rows; other categories are one step each"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1884 · A line along dates is spaced by time and drawn in the order of the rows; other categories are one step each
+# D1924 · A line along dates is spaced by time and drawn in the order of the rows; other categories are one step each
 
 **Markers** (Q16) are an option of line, off. A value with no neighbour (one row, between gaps) is always a dot:
 Plotly draws nothing of it otherwise.

@@ -1,5 +1,5 @@
 """Pictures of the recorded line, area and scatter charts and of the colours of series, for a person to look at
-(E6.33 slice B, D1881; slice C, D1888).
+(E6.33 slice B, D1921; slice C, D1928).
 
 ``uv run python scripts/chart_kinds_pictures.py``                   every case, into ``.claudia/chart-pictures``
 ``uv run python scripts/chart_kinds_pictures.py line area --out d``  the cases of these kinds, into ``d``

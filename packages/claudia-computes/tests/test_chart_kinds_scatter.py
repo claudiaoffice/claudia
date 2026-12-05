@@ -1,4 +1,4 @@
-"""The scatter chart (E6.33 slice B, D1880, D1882): one measure against another. X is the first column of numbers or
+"""The scatter chart (E6.33 slice B, D1920, D1922): one measure against another. X is the first column of numbers or
 dates; a row without a number has no point; rows of one X are nothing to warn about; a split keeps each row to its own
 series."""
 

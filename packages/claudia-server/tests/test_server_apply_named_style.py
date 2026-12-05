@@ -1,4 +1,4 @@
-"""A cell whose text is the name of a style offers to apply it (E6.33 slice C, D1887): `apply_named_style` and what
+"""A cell whose text is the name of a style offers to apply it (E6.33 slice C, D1927): `apply_named_style` and what
 the model says a cell's text names. The client offers the entry by the same rule; the server decides."""
 
 from __future__ import annotations

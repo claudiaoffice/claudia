@@ -1,4 +1,4 @@
-"""The line chart (E6.33 slice B, D1880, D1884, D1885): the scenarios of ``chart-kinds-line-area-scatter.feature`` that
+"""The line chart (E6.33 slice B, D1920, D1924, D1925): the scenarios of ``chart-kinds-line-area-scatter.feature`` that
 need no page. A gap is never drawn as 0; dates lie by time; the names at the ends of the lines."""
 
 from __future__ import annotations

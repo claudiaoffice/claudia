@@ -1,4 +1,4 @@
-"""The line chart: how values change over time (E6.33 slice B, D1880, D1884, D1885)."""
+"""The line chart: how values change over time (E6.33 slice B, D1920, D1924, D1925)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             "connectgaps": False,
             "line": {"color": colour, "width": 2} | ({"dash": look.dash} if look.mark else {}),
         }
-        if look.outline:  # (a dark edge each side: a wider dark line under it, D1888)
+        if look.outline:  # (a dark edge each side: a wider dark line under it, D1928)
             edge = {"line": {"color": OUTLINE, "width": 4}, "showlegend": False, "hoverinfo": "skip"}
             traces.append({**trace, **edge})
         alone = lone(one.values)

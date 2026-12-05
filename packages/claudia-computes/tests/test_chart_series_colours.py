@@ -1,4 +1,4 @@
-"""Series colours from name cells (E6.33 slice C, D1878, D1879, D1886, D1888): the scenarios of
+"""Series colours from name cells (E6.33 slice C, D1878, D1879, D1926, D1928): the scenarios of
 ``chart-series-colours.feature`` that need no page, and the rules under the others.
 
 A series takes the background of the cell that names it when that cell has a style of its own: not a built-in one, and

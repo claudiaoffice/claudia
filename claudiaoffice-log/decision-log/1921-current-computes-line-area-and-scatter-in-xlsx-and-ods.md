@@ -1,5 +1,5 @@
 ---
-id: D1881
+id: D1921
 title: "Line, area and scatter are charts of their own in xlsx and ods; a bar's dates are no time axis"
 status: current
 applies-to: computes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1881 · Line, area and scatter are charts of their own in xlsx and ods; a bar's dates are no time axis
+# D1921 · Line, area and scatter are charts of their own in xlsx and ods; a bar's dates are no time axis
 
 **Each kind is written as the format's own chart and read back as the same definition** (Q1, Q2): xlsx `c:lineChart`
 (grouping standard, `c:smooth val="0"`, without which LibreOffice draws curves), `c:areaChart` (stacked or standard)
@@ -23,7 +23,7 @@ draws an overlapping area's gap as 0, Excel a text in a line as 0 (read, not run
 
 **Names at the ends of lines** are labels of the series name on each line's last value (Q4: xlsx `c:dLbl` with
 `showSerName`, ods a `chart:data-point` with `chart:data-label-series`; LibreOffice draws both). Such labels on every
-last value read back as the option on; where that is what the rule gives, as automatic (D1885).
+last value read back as the option on; where that is what the rule gives, as automatic (D1925).
 
 **Along dates a line or an area has a time axis in the cells' number format** (xlsx `c:dateAx`, ods LibreOffice's
 `chartooo:axis-type="date"`, linked to the cells' format). **A bar's category axis says it is no time axis**

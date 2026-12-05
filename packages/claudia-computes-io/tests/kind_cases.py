@@ -1,4 +1,4 @@
-"""The line, area and scatter charts whose figure and files are recorded (E6.33 slice B, D1866, D1881), as the bar
+"""The line, area and scatter charts whose figure and files are recorded (E6.33 slice B, D1866, D1921), as the bar
 charts of ``bar_cases`` are: each case in a flat form of its own, so that the cases stay as they are when the stored
 format of a chart changes. One sheet holds every table the cases read."""
 
@@ -90,7 +90,7 @@ CASES: dict[str, dict[str, tuple[str, dict]]] = {
     },
 }
 
-#: The cases of the colours of series (E6.33 slice C, D1878, D1879, D1888), of every kind: Cost hard to see on white,
+#: The cases of the colours of series (E6.33 slice C, D1878, D1879, D1928), of every kind: Cost hard to see on white,
 #: Profit and Tax with two styles of one background; and ten series by position, the ninth and tenth marked.
 #: ``names`` gives the header of a column of the table (by its place in it) a style.
 COLOUR_CASES: dict[str, dict[str, tuple[str, dict]]] = {
