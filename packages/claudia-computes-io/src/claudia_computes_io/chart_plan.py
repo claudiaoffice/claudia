@@ -200,15 +200,18 @@ def with_id(spec: ChartSpec, spec_id: str) -> ChartSpec:
     return replace(spec, id=spec_id)
 
 
-def chart_losses(model: WorkbookModel, format_: str) -> list[str]:
+def chart_losses(model: WorkbookModel, format_: str, pictures: Mapping[str, bytes] | None = None) -> list[str]:
     """What a file of ``format_`` (``xlsx``, ``ods``) cannot keep of the charts of ``model``, one detail for each:
     ``source`` (a chart that follows a name has the cells the name is now), ``rotation`` (a chart in a file stands
     upright), ``titles`` (axis titles no longer follow the headers), ``empty`` (a chart that reads nothing is not
     written), ``cells`` (nor is one that is split or whose cells do not lie together), ``picture`` (a kind the format
-    has no chart of is a picture, D1942), ``bins`` (a histogram in ods holds its own numbers, D1941) and ``shown-as``
+    has no chart of is the picture the window drew of it, D1942, and ``unseen`` when no window drew one, which leaves
+    it out; ``pictures`` are those drawn, by the object's id), ``bins`` (a histogram in ods holds its own numbers,
+    D1941) and ``shown-as``
     (Excel's histogram counts: one shown as percent or density is written as counts)."""
     lost: list[str] = []
     shown = [obj.body.chart for obj in model.objects.values() if obj.body.chart is not None]
+    objects = {obj.body.chart: obj.id for obj in model.objects.values() if obj.body.chart is not None}
     lost.extend("rotation" for obj in model.objects.values() if obj.body.chart is not None and obj.body.rotation)
     for spec_id in shown:
         spec = model.charts.get(spec_id)
@@ -218,7 +221,7 @@ def chart_losses(model: WorkbookModel, format_: str) -> list[str]:
         kind = spec.subplot.kind
         form = CATALOGUE[kind].files[format_]
         if form == "picture":
-            lost.append("picture")
+            lost.append("picture" if objects[spec_id] in (pictures or {}) else "unseen")
             continue
         if form == "bins" or (format_ == "xlsx" and kind in NEWER_CHARTS):  # (no cells of a range: D1941)
             if SPLIT in spec.subplot.channels:

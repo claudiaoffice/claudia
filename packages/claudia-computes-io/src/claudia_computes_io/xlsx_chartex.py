@@ -19,7 +19,7 @@ from html import escape
 from lxml import etree
 
 from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
-from claudia_computes.chart_kinds import CATALOGUE, SPLIT
+from claudia_computes.chart_kinds import CATALOGUE, SPLIT, OptionValue
 from claudia_computes.chart_kinds.histogram import bins, nice_width
 
 from ._placed import Placed
@@ -166,7 +166,7 @@ class _Series:
 
 
 def _text(element: etree._Element | None) -> str:
-    return "" if element is None else "".join(element.itertext())
+    return "" if element is None else "".join(str(text) for text in element.itertext())
 
 
 def read_chartex(content: bytes, sheet_ids: Mapping[str, SheetId]) -> ReadChart | None:  # noqa: PLR0911 (each way a chart is not the model's)
@@ -181,15 +181,14 @@ def read_chartex(content: bytes, sheet_ids: Mapping[str, SheetId]) -> ReadChart 
     kinds = {next((k for k, layout in _LAYOUTS.items() if layout == one.get("layoutId")), None) for one in listed}
     if chart is None or not listed or len(kinds) != 1 or None in kinds:
         return None
-    (kind,) = kinds
+    kind = str(next(iter(kinds)))
     data = {one.get("id"): one for one in root.iterfind("cx:chartData/cx:data", _NSX)}
     found: list[_Series] = []
     for one in listed:
         if kind == "histogram" and one.find("cx:layoutPr/cx:binning", _NSX) is None:
             return None  # (a Pareto chart: a histogram with its line)
-        dimension = data.get(
-            one.find("cx:dataId", _NSX).get("val") if one.find("cx:dataId", _NSX) is not None else None
-        )
+        pointer = one.find("cx:dataId", _NSX)
+        dimension = None if pointer is None else data.get(pointer.get("val"))
         values = None if dimension is None else read_address(_text(dimension.find("cx:numDim/cx:f", _NSX)), sheet_ids)
         if values is None or values[1][0][1] != values[1][1][1]:
             return None
@@ -236,7 +235,7 @@ def _spec(kind: str, found: Sequence[_Series], chart: etree._Element) -> ReadCha
         channels["value"] = places
     if group is not None:
         channels["group"] = (group[1][0][1] - first_col,)
-    options: dict[str, object] = {}
+    options: dict[str, OptionValue] = {}
     if kind == "histogram":
         width = found[0].width
         numbers = [value for one in found for value in one.numbers]
