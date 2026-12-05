@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (304)
+### Fixed (305)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -298,6 +298,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-67 | P3 | Process / AI | A server's shutdown, or a switch of provider, waited for the read timeout (30 s) when Anthropic had sent its headers and then nothing | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-68 | P3 | Process / tests | "Must not break" (coding standards §2) had no form and no check: no test carried it | **fixed** 2026-11-25 (`test-quality`, D1663) | 2026-11-25 | 2026-11-25 |
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
 | DOC-01 | P2 | Docs | Decision numbers D70–D82 and D97–D99 are used twice for different decisions | fixed |  |  |
 | DOC-02 | P3 | Docs | `start-client.sh` was renamed; the Linux README and the other launchers still named it | **fixed** 2026-11-13 |  | 2026-11-13 |
 | DOC-03 | P3 | Docs | Current decisions that later ones contradict (D2, D44, D84, D115, D242); a stale row in `ranges.md`; stale lines in two notes | **fixed** 2026-11-17 (log audit: D44, D84, D115 superseded; D2, D242 noted) |  | 2026-11-17 |
@@ -3672,3 +3673,18 @@ file holds a worker for minutes, and a few hold the whole pool (CODE-151: the ot
 goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
 twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
 **Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+## PROC-83, the end-to-end job in two parts (branch `proc-83-split-e2e`): fixed 2026-12-05, on `main` 2026-12-05
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · fixed
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
+**Fixed** 2026-12-05: CI runs `./run-e2e.sh regression` in two jobs side by side, tests/e2e (`--only pytest`) and the
+scripts of web/e2e (`--skip pytest`), from the one list (D1452); `run-e2e.sh` has `--skip` for it. **Tests:**
+`tests/test_ci_workflow.py` (`test_the_two_parts_of_the_chromium_job_run_the_whole_list`). **Why it escaped:** the job
+grew a scenario at a time; nothing watched its time against its limit.
