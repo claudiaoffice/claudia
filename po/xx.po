@@ -13042,8 +13042,12 @@ msgid "{group} made from {count} objects"
 msgstr "[{group} màdé frôm {count} ôbjécts~~~~~~~~~~~~~]"
 
 #: web/app/components/OutlinePanel.vue
-msgid "{heading}, {count} headings inside"
-msgstr "[{heading}, {count} héàdîngs însîdé~~~~~~~~~~~~~~]"
+msgid "{heading}, level {level}"
+msgstr "[{heading}, lévél {level}~~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}, {count} headings inside"
+msgstr "[{heading}, lévél {level}, {count} héàdîngs însîdé~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "{host} can be reached from other computers. To show that you run it, give the setup code from the server's log, then a name and a password for yourself. You will use them to sign in here from now on."

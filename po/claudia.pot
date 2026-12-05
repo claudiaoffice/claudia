@@ -13042,7 +13042,11 @@ msgid "{group} made from {count} objects"
 msgstr ""
 
 #: web/app/components/OutlinePanel.vue
-msgid "{heading}, {count} headings inside"
+msgid "{heading}, level {level}"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}, {count} headings inside"
 msgstr ""
 
 #: web/app/components/FirstAdminSetup.vue

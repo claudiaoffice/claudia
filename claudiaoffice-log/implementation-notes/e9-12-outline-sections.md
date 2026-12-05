@@ -125,3 +125,16 @@ Chromium: 15 passed, twice in a row (about 70 s each, `CLAUDIA_E2E_BROWSER=chrom
 tests/e2e/specs/test_outline.py`). Firefox: the 4 scenarios D2020 runs there (`@core`) passed. The runner
 (`./run-e2e.sh extended --feature outline`) was used for the first run, which set up the browsers; it failed all 15 on
 the menu step, since fixed.
+
+# Bug found by the owner: a level change did not show in the outline
+
+Reported 2026-12-05 after trying the panel. A heading promoted or demoted where its nesting stayed the same (Interviews,
+the only heading inside Sites, from Heading 2 to Heading 3) changed in the text but not in the panel: rows were
+indented by how deep they are nested, not by their level. Moving the section then followed the level (D1922) while
+the panel showed the nesting. Size 2.
+
+Why it escaped: test passed but wrong. `sections.test.ts` asserted the nesting indent on purpose ("a lower level
+directly under a higher one is indented by one step"). The rows now carry `indent` (the heading level − 1) and the
+panel indents by it; the tree's `aria-level` stays the nesting, and a row's label says its level ("Interviews, level
+3"). Red first: the test now asserts that a level change moves the row even where the nesting stays. Checked in the
+browser (36 px at level 3, 20 px at level 2); the 15 scenarios still pass in Chromium; the fast gate is clean.
