@@ -29,7 +29,7 @@ from __future__ import annotations
 import multiprocessing
 from collections.abc import Iterable
 from multiprocessing.connection import Connection
-from multiprocessing.context import BaseContext, ForkServerContext
+from multiprocessing.context import BaseContext
 from multiprocessing.process import BaseProcess
 
 #: What every document process needs whatever its app: the hub with the protocol, and every app's method table.
@@ -46,9 +46,11 @@ def preload_for(models: Iterable[str]) -> list[str]:
     return [*SERVER_MODULES, *dict.fromkeys(modules), FREEZE]
 
 
-def document_processes(models: Iterable[str]) -> ForkServerContext:
+def document_processes(models: Iterable[str]) -> BaseContext:
     """The context that starts document processes for documents of ``models`` (see :func:`preload_for`): its
-    ``Process`` is a fork of the forkserver, which is started by the first one."""
+    ``Process`` is a fork of the forkserver, which is started by the first one. Only where Python offers a forkserver
+    (:func:`start_method`); the type says ``BaseContext`` because Windows has no ``ForkServerContext`` at all, and this
+    module is imported there too (#746)."""
     context = multiprocessing.get_context("forkserver")
     context.set_forkserver_preload(preload_for(models))
     return context
@@ -102,4 +104,5 @@ def start(
     process = context.Process(target=run, args=(theirs, preload), name=name)  # type: ignore[attr-defined]
     process.start()
     theirs.close()
-    return process, ours
+    # on Windows a PipeConnection, which reads and writes the same way; mypy knows its type only on Windows
+    return process, ours  # type: ignore[return-value, unused-ignore]

@@ -5,6 +5,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Fixed
+- The server starts on Windows again: `document_process` imported `ForkServerContext`, which Windows does not have
+  (E3.15, #746). `document_processes()` gives a `BaseContext`.
+- An import's memory cap (D2017) holds what reading the file takes, not loading the readers: `formats.import_within()`
+  loads them first, in a document's fresh worker (E3.15 S5).
+
 ### Added
 - `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` (`cli.REQUIRE_DOCUMENT_PROCESSES`, D1925): a server that would keep its
   documents in its own process does not start; `./run-e2e.sh` sets it for every server of the browser tests.

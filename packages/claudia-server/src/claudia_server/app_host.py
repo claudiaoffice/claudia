@@ -24,10 +24,10 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from claudia_core import Import, LanguageError, Setup, normalize_language
 
 from .auth import Account, Credentials, RecoverableDirectory
-from .formats import CLAUDIA_EXPORT, Imported, import_state
+from .formats import CLAUDIA_EXPORT, Imported, import_within
 from .hub import HubError
 from .i18n import msg, translate
-from .memory_cap import TooMuchMemory, within_memory
+from .memory_cap import TooMuchMemory
 from .original_history import original_lines
 from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
 from .thing_names import naming_steps
@@ -319,9 +319,8 @@ async def _read_upload(hub: Hub, doc_id: str, upload: Upload, locale: str) -> tu
     try:
         imported = await executor.snapshot(
             "import",
-            within_memory,
+            import_within,
             hub.import_memory,
-            import_state,
             upload.fmt,
             upload.data,
             locale,

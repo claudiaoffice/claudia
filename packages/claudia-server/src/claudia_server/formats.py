@@ -175,6 +175,20 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
     return Imported(reading.model.serialize(), losses, carried=reading.fonts)
 
 
+
+def import_within(
+    memory: int, fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_schema: int | None = None
+) -> Imported:
+    """:func:`import_state` held to ``memory`` bytes more than the worker has (``memory_cap.within_memory``, D2017).
+    The readers are loaded first, outside the cap, so that it holds what reading the file takes and not what loading
+    the code that reads it takes: each document has a fresh worker of its own (E3.15 S5), which has loaded nothing."""
+    from .memory_cap import within_memory  # noqa: PLC0415 - in the worker only
+
+    if fmt in FORMAT_APPS:
+        from .office_formats import FORMATS  # noqa: F401, PLC0415 - loaded before the cap, see above
+
+    return within_memory(memory, import_state, fmt, data, locale, state_schema=state_schema)
+
 # -- what a file says about itself ------------------------------------------------------------------------------------
 _DC = "{http://purl.org/dc/elements/1.1/}"
 _OOXML_KEYWORDS = "{http://schemas.openxmlformats.org/package/2006/metadata/core-properties}keywords"
