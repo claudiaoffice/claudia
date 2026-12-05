@@ -2,10 +2,6 @@
  "figure": {
   "data": [
    {
-    "line": {
-     "color": "#13917F",
-     "width": 1.5
-    },
     "marker": {
      "color": "#13917F",
      "size": 7
@@ -23,10 +19,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#5B4BC4",
-     "width": 1.5
-    },
     "marker": {
      "color": "#5B4BC4",
      "size": 7
@@ -44,10 +36,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#D6477A",
-     "width": 1.5
-    },
     "marker": {
      "color": "#D6477A",
      "size": 7
@@ -65,10 +53,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#C97A33",
-     "width": 1.5
-    },
     "marker": {
      "color": "#C97A33",
      "size": 7
@@ -86,10 +70,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#B03A2E",
-     "width": 1.5
-    },
     "marker": {
      "color": "#B03A2E",
      "size": 7
@@ -107,10 +87,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#2A78D6",
-     "width": 1.5
-    },
     "marker": {
      "color": "#2A78D6",
      "size": 7
@@ -128,10 +104,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#7A5A00",
-     "width": 1.5
-    },
     "marker": {
      "color": "#7A5A00",
      "size": 7
@@ -149,10 +121,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#A02D7A",
-     "width": 1.5
-    },
     "marker": {
      "color": "#A02D7A",
      "size": 7
@@ -170,10 +138,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#13917F",
-     "width": 1.5
-    },
     "marker": {
      "color": "#13917F",
      "size": 7,
