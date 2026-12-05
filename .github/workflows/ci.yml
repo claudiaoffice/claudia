@@ -285,15 +285,19 @@ jobs:
       - run: uv sync --locked
       - name: The tests of document processes
         shell: bash
-        run: >
-          uv run python -m pytest -v -p no:cacheprovider -o faulthandler_timeout=120
-          packages/claudia-server/tests/test_document_link.py packages/claudia-server/tests/test_document_link_full.py
-          packages/claudia-server/tests/test_document_process.py packages/claudia-server/tests/test_document_executor.py
-          packages/claudia-server/tests/test_document_tokens.py packages/claudia-server/tests/test_document_job_settings.py
-          packages/claudia-server/tests/test_document_calls.py packages/claudia-server/tests/test_document_side.py
-          packages/claudia-server/tests/test_document_edges.py packages/claudia-server/tests/test_document_host.py
-          packages/claudia-server/tests/test_supervisor.py packages/claudia-server/tests/test_document_crash.py
-          packages/claudia-server/tests/test_document_heavy_jobs.py packages/claudia-server/tests/test_server_heavy_dispatch.py
+        # One run per file: a test that hangs ends its file's run after two minutes, with every thread's stack, and the
+        # other files still run and say what failed.
+        run: |
+          status=0
+          for name in link link_full process executor tokens job_settings calls side edges host crash heavy_jobs; do
+            uv run python -m pytest -v -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+              -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/test_document_${name}.py" || status=1
+          done
+          for file in test_supervisor test_server_heavy_dispatch; do
+            uv run python -m pytest -v -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+              -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
+          done
+          exit $status
 
   # The macOS and Windows client is one TypeScript package around Neutralino (D660). Its unit tests, which test both
   # platforms' code wherever they run, its types, its builds and its generated menu (made from the Linux client's
