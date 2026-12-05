@@ -2357,6 +2357,10 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Export my private notes…"
+msgstr ""
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Export this document"
 msgstr ""
@@ -3181,6 +3185,10 @@ msgstr ""
 msgid "In {name}"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Inbox"
+msgstr ""
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Include history and chat"
 msgstr ""
@@ -3631,6 +3639,10 @@ msgstr ""
 
 #: web/app/components/SearchPanel.vue
 msgid "Made from what you typed. Your own pattern replaces it."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Made {time}"
 msgstr ""
 
 #: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
@@ -4891,6 +4903,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Pinned to"
 msgstr ""
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
@@ -7574,6 +7590,10 @@ msgid "The rate at which cash flows (the first one now, one per period after it)
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
+msgid "The recovery key gives you a new password and keeps your role. It cannot open your private notes: your scrapbook in this document starts empty again."
+msgstr ""
+
+#: web/app/components/OpenDialog.vue
 msgid "The recovery key was shown to the owner when the document was made (or when they made a new one). With it you choose a new password; you keep what you were allowed to do."
 msgstr ""
 
@@ -7999,6 +8019,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "Their text is not changed."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "There are no notes in your scrapbook."
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
@@ -9255,6 +9279,10 @@ msgstr ""
 
 #: web/app/components/DownloadDialog.vue
 msgid "Your password, to prepare your copy"
+msgstr ""
+
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Your private notes in “{doc}” are deleted when you leave. Nobody can get them back afterwards."
 msgstr ""
 
 #: web/app/components/RecoveryKeyDialog.vue
@@ -12835,6 +12863,10 @@ msgstr ""
 
 #: web/app/components/RedactionDialog.vue
 msgid "{doc} on {host}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "{doc} – my private notes"
 msgstr ""
 
 #: web/app/lib/admin-fonts.ts

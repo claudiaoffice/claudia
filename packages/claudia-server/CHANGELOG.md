@@ -14,6 +14,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   and held by that window alone (`Connection.private`, `Context.private`); a viewer's is never kept.
   `SealedDocuments.scrapbook` and `change_scrapbook` read and change it; `private_notes.PrivateNotesStore` is what a
   store offers for it, and the memory and plain stores answer `unavailable`. A what-if preview never reaches it.
+- `scrapbook_export` (E16.8, D1922): a person's own private notes as one HTML page, in her window's language
+  (`scrapbook_page.notes_page`, `notes_filename`); not recorded as an export of the document.
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`

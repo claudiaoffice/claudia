@@ -157,3 +157,69 @@ def test_a_recovery_starts_her_on_a_new_empty_scrapbook_she_can_write_to(tmp_pat
     assert key is not None and store.scrapbook("plan", key) == Scrapbook()
     written = store.change_scrapbook("plan", key, lambda book: book.jot("n1", "after the recovery", made="now"))
     assert store.scrapbook("plan", key) == written
+
+
+def exported(peer) -> str:
+    answer = peer.request("scrapbook_export")["result"]
+    assert answer["content_type"] == "text/html"
+    return base64.b64decode(answer["data"]).decode("utf-8"), answer["filename"]
+
+
+def test_my_notes_export_as_one_page_by_folder_with_their_pictures(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        ann.request("scrapbook_jot", {"text": "In the inbox <b>as typed</b>"})
+        folder = ann.request("scrapbook_make_folder", {"name": "Interviews"})["result"]["folders"][0]["id"]
+        added = ann.request("scrapbook_add_image", {"image": base64.b64encode(BLANK_GIF).decode(), "text": "Boiler"})
+        note = added["result"]["notes"][1]["id"]
+        ann.request("scrapbook_file", {"note": note, "folder": folder})
+        ann.request("scrapbook_pin", {"note": note, "element": "p-4-1", "quote": "fell by 11 %"})
+        page, filename = exported(ann)
+        assert filename == "plan – my private notes.html"
+        assert "In the inbox &lt;b&gt;as typed&lt;/b&gt;" in page and "<b>as typed" not in page
+        assert page.index("Inbox") < page.index("Interviews") < page.index("Boiler")
+        assert "fell by 11 %" in page and "data:image/gif;base64," in page
+        assert all(frame.get("event") != "audit_recorded" for frame in ann.pushed)
+        ann.close()
+
+
+def test_the_page_speaks_the_language_of_the_window(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True, locale="de")
+        try:
+            page, filename = exported(ann)
+        finally:
+            ann.close()
+    assert filename == "plan – meine privaten Notizen.html"
+    assert '<html lang="de">' in page and "In Ihrer Sammelmappe sind keine Notizen." in page
+
+
+def test_a_viewer_has_nothing_to_export(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        ann.request("add_user", {"name": VERA, "password": VERA_PW, "role": "viewer"})
+        vera = Peer(client, user=VERA, password=VERA_PW)
+        assert vera.request("scrapbook_export")["error"]["code"] == "forbidden"
+        vera.close()
+        ann.close()
+
+
+def test_exporting_the_document_never_takes_anybodys_private_notes_along(tmp_path):
+    import io
+    import zipfile
+
+    from claudia_composes import TextModel
+    from claudia_server.composes import composes_methods
+
+    store = SealedDocuments(tmp_path, TextModel, kdf=CHEAP)
+    with TestClient(create_app(Hub(store, methods=composes_methods), store)) as client:
+        ann, ben = with_ben(client)
+        try:
+            ben.request("scrapbook_jot", {"text": SECRET})
+            files = [ann.request("export_office", {"format": "odt"}), ben.request("export_office", {"format": "docx"})]
+        finally:
+            ann.close()
+            ben.close()
+    for answer in files:
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(answer["result"]["data"]))) as archive:
+            assert all(SECRET.encode() not in archive.read(name) for name in archive.namelist())

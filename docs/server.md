@@ -199,7 +199,7 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   (`text`), `scrapbook_add_image` (`image` as base64, optional `text`), `scrapbook_edit` (`note`, `text`),
   `scrapbook_remove` (`note`), `scrapbook_make_folder` (`name`), `scrapbook_rename_folder` (`folder`, `name`),
   `scrapbook_remove_folder` (`folder`), `scrapbook_file` (`note`, `folder` or null) and `scrapbook_pin` /
-  `scrapbook_unpin` (`note`, `element`, optional `quote`), each answering the whole scrapbook as it now is. Every answer
+  `scrapbook_unpin` (`note`, `element`, optional `quote`), each answering the whole scrapbook as it now is. `scrapbook_export` gives your notes as one HTML page to keep (`{filename, content_type, data}`, D1922); it is not an export of the document and is not recorded. Every answer
   goes to the window that asked; nothing is broadcast or written to the history. A viewer is `forbidden`; a server
   whose store keeps no document files answers `unavailable`.
 * **Help (E13).** `help_search` (an optional `query`, blank for everything) and `help_topic` (an id from a search result)

@@ -21,6 +21,7 @@ from .i18n import msg
 from .images import image_bytes
 from .private_notes import PrivateNotesStore
 from .protocol import Context, Later, MethodTable, RequestError
+from .scrapbook_page import notes_filename, notes_page
 
 Change = Callable[[Scrapbook], Scrapbook]
 
@@ -100,6 +101,24 @@ def _add_reading(table: MethodTable) -> None:
     def scrapbook_image(ctx: Context, *, image: str) -> Later:
         """The picture of one of your notes, by its id: `{data}`, base64."""
         return _image(ctx, image)
+
+    @table.method("scrapbook_export", late=True)
+    def scrapbook_export(ctx: Context) -> Later:
+        """Your private notes as one HTML page to keep (D1922): `{filename, content_type, data}`, `data` base64. It is
+        not an export of the document, and it is not recorded (D1271): the record would tell the others that you have
+        notes."""
+        return _export(ctx)
+
+
+def _export(ctx: Context) -> Later:
+    store, key = _own(ctx)
+
+    def work() -> dict:
+        page = notes_page(store.scrapbook(ctx.doc_id, key), ctx.doc_id, ctx.locale)
+        filename = notes_filename(ctx.doc_id, ctx.locale)
+        return {"filename": filename, "content_type": "text/html", "data": base64.b64encode(page).decode("ascii")}
+
+    return Later(asyncio.to_thread(work))
 
 
 def _add_note_changes(table: MethodTable) -> None:

@@ -2357,6 +2357,10 @@ msgstr "[Éxpônéntîàl~~~~]"
 msgid "Export"
 msgstr "[Éxpôrt~~]"
 
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Export my private notes…"
+msgstr "[Éxpôrt my prîvàté nôtés…~~~~~~~~~~]"
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Export this document"
 msgstr "[Éxpôrt thîs dôcûmént~~~~~~~~]"
@@ -3181,6 +3185,10 @@ msgstr "[În thîs dôcûmént nôw:~~~~~~~~]"
 msgid "In {name}"
 msgstr "[În {name}~~~~]"
 
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Inbox"
+msgstr "[Înbôx~~]"
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Include history and chat"
 msgstr "[Înclûdé hîstôry ànd chàt~~~~~~~~~~]"
@@ -3632,6 +3640,10 @@ msgstr "[Màdé frôm thé fîélds în thé pànél.~~~~~~~~~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "[Màdé frôm whàt yôû typéd. Yôûr ôwn pàttérn réplàcés ît.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Made {time}"
+msgstr "[Màdé {time}~~~~]"
 
 #: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
@@ -4892,6 +4904,10 @@ msgstr "[Pîctûrés màrkéd às décôràtîôn~~~~~~~~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "[Pîctûrés wîthôût théîr îmàgé~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Pinned to"
+msgstr "[Pînnéd tô~~~~]"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -7574,6 +7590,10 @@ msgid "The rate at which cash flows (the first one now, one per period after it)
 msgstr "[Thé ràté àt whîch càsh flôws (thé fîrst ôné nôw, ôné pér pérîôd àftér ît) àré wôrth nôthîng tôdày.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
+msgid "The recovery key gives you a new password and keeps your role. It cannot open your private notes: your scrapbook in this document starts empty again."
+msgstr "[Thé récôvéry kéy gîvés yôû à néw pàsswôrd ànd kééps yôûr rôlé. Ît cànnôt ôpén yôûr prîvàté nôtés: yôûr scràpbôôk în thîs dôcûmént stàrts émpty àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OpenDialog.vue
 msgid "The recovery key was shown to the owner when the document was made (or when they made a new one). With it you choose a new password; you keep what you were allowed to do."
 msgstr "[Thé récôvéry kéy wàs shôwn tô thé ôwnér whén thé dôcûmént wàs màdé (ôr whén théy màdé à néw ôné). Wîth ît yôû chôôsé à néw pàsswôrd; yôû kéép whàt yôû wéré àllôwéd tô dô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8000,6 +8020,10 @@ msgstr "[Thé “[” àt chàràctér {position} hàs nô “]”. Nôthîng î
 #: web/app/lib/admin-fonts.ts
 msgid "Their text is not changed."
 msgstr "[Théîr téxt îs nôt chàngéd.~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "There are no notes in your scrapbook."
+msgstr "[Théré àré nô nôtés în yôûr scràpbôôk.~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "There are no objects here."
@@ -9256,6 +9280,10 @@ msgstr "[Yôûr pàsswôrd, tô cônfîrm~~~~~~~~~~]"
 #: web/app/components/DownloadDialog.vue
 msgid "Your password, to prepare your copy"
 msgstr "[Yôûr pàsswôrd, tô prépàré yôûr côpy~~~~~~~~~~~~~~]"
+
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Your private notes in “{doc}” are deleted when you leave. Nobody can get them back afterwards."
+msgstr "[Yôûr prîvàté nôtés în “{doc}” àré délétéd whén yôû léàvé. Nôbôdy càn gét thém bàck àftérwàrds.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your recovery key"
@@ -12836,6 +12864,10 @@ msgstr "[{doc} càn bé réàd ànd édîtéd às ûsûàl whîlé thîs rûns. 
 #: web/app/components/RedactionDialog.vue
 msgid "{doc} on {host}"
 msgstr "[{doc} ôn {host}~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "{doc} – my private notes"
+msgstr "[{doc} – my prîvàté nôtés~~~~~~~~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "{families} will no longer be on this server."

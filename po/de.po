@@ -2357,6 +2357,10 @@ msgstr "Exponential"
 msgid "Export"
 msgstr "Exportieren"
 
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Export my private notes…"
+msgstr "Meine privaten Notizen exportieren…"
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Export this document"
 msgstr "Dieses Dokument exportieren"
@@ -3181,6 +3185,10 @@ msgstr "Jetzt in diesem Dokument:"
 msgid "In {name}"
 msgstr "In {name}"
 
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Inbox"
+msgstr "Posteingang"
+
 #: web/app/components/ExportFormatDialog.vue
 msgid "Include history and chat"
 msgstr "Verlauf und Chat einschließen"
@@ -3632,6 +3640,10 @@ msgstr "Aus den Feldern der Leiste gebildet."
 #: web/app/components/SearchPanel.vue
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "Aus Ihrer Eingabe erstellt. Ihr eigenes Muster ersetzt sie."
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Made {time}"
+msgstr "Angelegt {time}"
 
 #: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
@@ -4892,6 +4904,10 @@ msgstr "Als Dekoration markierte Bilder"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "Bilder ohne ihre Bilddatei"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "Pinned to"
+msgstr "Angeheftet an"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -7574,6 +7590,10 @@ msgid "The rate at which cash flows (the first one now, one per period after it)
 msgstr "Der Zins, bei dem Zahlungsströme (der erste jetzt, danach einer je Periode) heute nichts wert sind."
 
 #: web/app/components/OpenDialog.vue
+msgid "The recovery key gives you a new password and keeps your role. It cannot open your private notes: your scrapbook in this document starts empty again."
+msgstr "Der Wiederherstellungsschlüssel gibt Ihnen ein neues Passwort und lässt Ihnen Ihre Rolle. Ihre privaten Notizen kann er nicht öffnen: Ihre Sammelmappe in diesem Dokument beginnt wieder leer."
+
+#: web/app/components/OpenDialog.vue
 msgid "The recovery key was shown to the owner when the document was made (or when they made a new one). With it you choose a new password; you keep what you were allowed to do."
 msgstr "Der Wiederherstellungsschlüssel wurde dem Eigentümer beim Erstellen des Dokuments gezeigt (oder als er einen neuen erstellte). Damit wählen Sie ein neues Passwort; Ihre Berechtigungen bleiben erhalten."
 
@@ -8000,6 +8020,10 @@ msgstr "Zur „[“ bei Zeichen {position} fehlt die „]“. Es wird nichts ers
 #: web/app/lib/admin-fonts.ts
 msgid "Their text is not changed."
 msgstr "Ihr Text wird nicht geändert."
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "There are no notes in your scrapbook."
+msgstr "In Ihrer Sammelmappe sind keine Notizen."
 
 #: web/app/lib/fits/conditions.ts
 msgid "There are no objects here."
@@ -9256,6 +9280,10 @@ msgstr "Ihr Passwort zur Bestätigung"
 #: web/app/components/DownloadDialog.vue
 msgid "Your password, to prepare your copy"
 msgstr "Ihr Passwort, um Ihre Kopie vorzubereiten"
+
+#: web/app/components/LeaveDocumentDialog.vue
+msgid "Your private notes in “{doc}” are deleted when you leave. Nobody can get them back afterwards."
+msgstr "Ihre privaten Notizen in „{doc}“ werden gelöscht, wenn Sie gehen. Niemand kann sie danach zurückholen."
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your recovery key"
@@ -12836,6 +12864,10 @@ msgstr "{doc} kann währenddessen wie gewohnt gelesen und bearbeitet werden. Ein
 #: web/app/components/RedactionDialog.vue
 msgid "{doc} on {host}"
 msgstr "{doc} auf {host}"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+msgid "{doc} – my private notes"
+msgstr "{doc} – meine privaten Notizen"
 
 #: web/app/lib/admin-fonts.ts
 msgid "{families} will no longer be on this server."

@@ -43,6 +43,19 @@ after the other (a lock per private-notes id), so two of her windows lose nothin
 (`secrets.token_hex`) and the time (`utc_now`). A what-if copy is dispatched with `private=None`, so a preview never
 reaches private notes.
 
+## Slice 3: what the dialogs say (task #762)
+
+The scenarios `specs/document-file/private-notes-dialogs.feature` were reviewed and approved by the owner (D1922; a
+viewer's leave dialog says nothing about private notes). `scrapbook_export` (`scrapbook_page.py`) makes the page of a
+person's own notes in her window's language: an image is shown inline as a `data:` URL of the type `decode_image`
+finds; all text is escaped. It is not recorded in the audit chain. The web app's leave dialog
+(`LeaveDocumentDialog.vue`) shows the box and "Export my private notes…" to owners and editors, and the open
+dialog's "I forgot my password" form says what the recovery key cannot give back (`OpenDialog.vue`).
+
+The steps (`tests/e2e/specs/test_private_notes_dialogs.py`) jot a note and read a scrapbook through a WebSocket the
+person's page opens with her name and password, because the scrapbook has no panel yet (E16.7). Three scenarios are
+checked by unit tests: the recovery, the password change, and that exporting the document leaves private notes out.
+
 ## Threat note (coding standards §7)
 
 **Slice 2.** The key to a person's private notes is now in the server's memory: in the pending place for at most
@@ -68,4 +81,6 @@ field, images are matched against their sha256, and the limits of D1920 hold on 
 
 ## Not run
 
-The browser journeys (`tests/e2e`) were not run: no slice so far has a user interface.
+The browser journeys (`tests/e2e`) of slice 3 were not run before the owner allowed it (they open browser windows).
+`web/tests/print-assets.test.ts` fails in this worktree only: the main checkout's `layout/node_modules`, linked
+here, has no `harfbuzz.wasm`.

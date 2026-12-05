@@ -1,9 +1,10 @@
 # What the dialogs say about a person's private notes (E16.8)
-@draft @app:composes
+@app:composes
 Feature: The dialogs tell a person what happens to her private notes
   A person's private notes are her scrapbook (D1110). They open with her own password only: not with the recovery key,
   and not for an owner (D1111). Leaving the document or being removed deletes them (D1112). The dialogs where this
-  happens say so in words, before anything is lost, and nobody learns whether another person has any notes.
+  happens say so in words, before anything is lost, and nobody learns whether another person has any notes. The
+  answers of the review are D1922.
 
   @core
   Scenario: Leaving the document says that my private notes will be deleted
@@ -42,7 +43,7 @@ Feature: The dialogs tell a person what happens to her private notes
     Then Ben is told that the recovery key gives him a new password but not his private notes
     And Ben is told that his scrapbook in this document starts empty again
 
-  @extended
+  @extended @unit:packages/claudia-server/tests/test_server_scrapbook.py
   Scenario: After the recovery key my scrapbook is empty, and I can jot into it again
     Given a new composes document in which I am Ann, an owner, and Ben is an editor
     And Ben has jotted "Ask Mara about the figures" into his scrapbook
@@ -50,14 +51,14 @@ Feature: The dialogs tell a person what happens to her private notes
     Then Ben's scrapbook is empty
     And Ben can jot "A fresh start" into his scrapbook
 
-  @extended
+  @extended @unit:packages/claudia-document-file/tests/test_private_notes.py
   Scenario: Changing my password keeps my private notes
     Given a new composes document in which I am Ann, an owner, and Ben is an editor
     And Ben has jotted "Ask Mara about the figures" into his scrapbook
     When Ben changes his password and opens the document with the new one
     Then Ben's scrapbook holds "Ask Mara about the figures"
 
-  @extended
+  @extended @unit:packages/claudia-server/tests/test_server_scrapbook.py
   Scenario: Exporting the document never takes anybody's private notes along
     Given a new composes document in which I am Ann, an owner, and Ben is an editor
     And Ben has jotted "Ask Mara about the figures" into his scrapbook
