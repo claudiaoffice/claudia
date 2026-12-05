@@ -211,7 +211,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Template ▸ Save as Template… | Ctrl+Shift+F12 |  |
 | Format | Layout ▸ Edit This Layout… | Ctrl+Shift+Alt+O |  |
 | Format | Layout ▸ New Layout… | Ctrl+Shift+Alt+5 |  |
-| Format | Layout ▸ Make Placeholder | — |  |
+| Format | Layout ▸ Make Placeholder | Ctrl+Shift+Alt+6 |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Replay… | Ctrl+Alt+Z |  |

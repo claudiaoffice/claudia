@@ -99,6 +99,19 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
   taken name is refused and the button is off, "My basic" is made and opened; the key on a slide opens the dialog
   from that slide's layout, and Cancel makes nothing.
 
+## Slice 6: the browser specs, the desktop clients, the translations
+
+* **The browser specs** (`tests/e2e/specs/test_layout_editor.py`) bind `layout-editor.feature`: 17 scenarios pass in
+  Chromium, among them the must-not-break outline (Text, List, Picture), and 19 skip with the step that has no code
+  yet (a slide number object, the export, a picture put into a box, the keyboard and screen reader walks, a colleague
+  typing while the layout moves, the desktop clients, the @extended ones). The setup goes over the wire as Ann's
+  second connection, since only E10.5 lets a slide choose its layout in the page. They are committed together with
+  taking `@draft` off the feature, once the owner has approved the scenarios (`test_specs_are_bound`, D1451).
+* **The desktop clients**: the macOS and Windows client's menus are regenerated and its 628 tests pass; the Linux
+  client's tests (run with the distribution's Python) found that Make Placeholder had no key, which every menu entry
+  needs (D1614): it has Ctrl+Shift+Alt+6, provisional, in the definition and the workbook.
+* **The translations**: every new string has its German, the pseudo-locale is made again.
+
 ## Found on the way
 
 * **Nothing gives a slide its boxes when it starts to follow a layout.** `SetSlideLayout`, `set_layout_command` and a new

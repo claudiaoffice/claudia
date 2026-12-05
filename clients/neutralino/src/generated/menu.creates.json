@@ -152,7 +152,9 @@
             "start": false
           },
           {
-            "accelerators": [],
+            "accelerators": [
+              "<Primary><Alt><Shift>6"
+            ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
             "id": "format.make-placeholder",
@@ -1395,7 +1397,9 @@
                 "start": false
               },
               {
-                "accelerators": [],
+                "accelerators": [
+                  "<Primary><Alt><Shift>6"
+                ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
                 "id": "format.make-placeholder",
