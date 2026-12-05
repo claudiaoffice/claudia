@@ -292,6 +292,10 @@ that a burst of typing computes it once). A worker that dies takes only its own 
 (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by `formula`, `import`,
 `export`; `--heavy-jobs N` for one run).
 
+**For tests (D1925).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
+process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every
+browser test runs against document processes, as the products do.
+
 **The main process never waits on a document (D1923).** It writes to a document's process from a thread of its own,
 with at most 32 MB queued: a window whose document reads nothing (stuck, or stopped) is closed instead of holding up
 the others. Making room for a document waits at most 10 seconds for an idle one to end, then stops it.

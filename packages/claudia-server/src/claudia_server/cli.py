@@ -794,6 +794,11 @@ def _tls_banner_lines(certificate: Certificate | None, *, behind_proxy: bool) ->
     return [f"connections are encrypted (TLS), certificate {origin}", f"  fingerprint {certificate.fingerprint}"]
 
 
+REQUIRE_DOCUMENT_PROCESSES = "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES"
+"""Set to ``1``, a server that would keep its documents in its own process does not start (D1925): ``./run-e2e.sh`` sets
+it, so that the browser tests prove the path the products run."""
+
+
 def _check_places(args: argparse.Namespace) -> None:
     """The folders and files the options name must fit together and exist."""
     if args.web and not (Path(args.web) / "index.html").is_file():
@@ -805,6 +810,12 @@ def _check_places(args: argparse.Namespace) -> None:
     if args.document_processes and not (args.dir or args.plain_dir):
         # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
         raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")
+    if os.environ.get(REQUIRE_DOCUMENT_PROCESSES) == "1" and not args.document_processes:
+        # the browser tests prove the path the products run (D1925): ./run-e2e.sh sets it for every server it starts
+        raise UsageError(
+            f"{REQUIRE_DOCUMENT_PROCESSES}=1: this server must run its documents in processes of their own (D1925); "
+            "give it --dir or --plain-dir, and not --in-process-documents"
+        )
 
 
 def _suite(

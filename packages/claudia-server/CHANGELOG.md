@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` (`cli.REQUIRE_DOCUMENT_PROCESSES`, D1925): a server that would keep its
+  documents in its own process does not start; `./run-e2e.sh` sets it for every server of the browser tests.
 - Every document runs its heavy jobs in a worker of its own (E3.15 S5, #709, D1882-D1884): `DocumentExecutor`
   (`document_executor`), one per document (`Hub.executor_for()`, `HostedDocument.executor`, `Context.executor`), around
   a `WorkerPool` of one worker. `snapshot(kind, fn, ...)` for a job whose result always lands (an export, an import),
