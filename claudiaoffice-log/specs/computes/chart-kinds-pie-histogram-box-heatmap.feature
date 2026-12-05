@@ -1,10 +1,10 @@
-# Pie, histogram, box and heatmap charts in computes. Settled by the owner on 2026-12-05 (D1940 to D1944); not built yet.
-@draft
+# Pie, histogram, box and heatmap charts in computes. Settled by the owner on 2026-12-05 (D1940 to D1944).
 Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
   As someone who wants to see parts of a whole, how values spread, or a table of numbers at a glance, I want a pie, a
   histogram, a box or a heatmap chart as easily as a bar chart, and I want each to reach Excel and LibreOffice as well as
-  those programs can show it. The decisions are D1940 to D1944. Channels and Split by as such are in `chart-channels.feature`; the
-  colours of series in `chart-series-colours.feature`.
+  those programs can show it. The decisions are D1940 to D1944. Channels and Split by as such are in
+  `chart-channels.feature`; the colours of series in `chart-series-colours.feature`. The scenarios that need no page
+  carry the tag of the test that checks them.
 
   Background:
     Given a new computes document "survey" in which I am Ann, an owner
@@ -69,15 +69,18 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
         | nothing |
         | "n/a"   |
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
     Scenario: Names and percentages on the large slices only
       When I insert a pie chart of "Share" with Sales for Value
       Then Tea, Coffee and Juice show their name and percent on the slice
       And Water, 5 %, is named in the legend only
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
     Scenario: Split by is not offered for a pie
       When I open the chart panel on "Share" and choose "Pie"
       Then the panel has no "Split by"
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
     Scenario: A hole makes a donut
       Given a pie chart of "Share"
       When I turn on "Hole" in its panel
@@ -86,12 +89,14 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
   @core
   Rule: A slice takes the colour of its category's name cell, and the smallest go into "Other" after eight
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
     Scenario: A styled category colours its slice
       Given E3 "Coffee" has the style "Coffee" with the background #6F4E37
       When I insert a pie chart of "Share"
       Then the slice Coffee is #6F4E37
       And the other slices take the first free of the eight colours, by position
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
     Scenario: Ten categories give eight slices, the last one "Other"
       Given "Share" has ten products, each with a different value
       When I insert a pie chart of "Share"
@@ -117,6 +122,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the bins are 0 to 10, 10 to 20, 20 to 30, 30 to 40 and 40 to 50
       And they count 2, 3, 2, 0 and 1
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_histogram.py
     Scenario Outline: Count, percent or density
       Given a histogram of "Visits" with Minutes for Value and a bin width of 10
       When I set "Show as" to <show> in its panel
@@ -129,15 +135,18 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
         | "Percent" | 25 %   | "Percent" |
         | "Density" | 0.025  | "Density" |
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_histogram.py
     Scenario: Two columns share the bins
       When I insert a histogram of "Visits" with Minutes and Age for Value
       Then each bin has two bars side by side, Minutes and Age, over the same edges
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_histogram.py
     Scenario: Dates are counted in bins of time
       Given B2:B9 hold dates over three months
       When I insert a histogram of "Visits" with Minutes for Value
       Then the bins are weeks, and the axis shows their first days
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_histogram.py
     Scenario: Values that are not numbers are left out, and said
       Given B5 holds "n/a"
       When I insert a histogram of "Visits" with Minutes for Value
@@ -155,20 +164,24 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then there are three boxes, East, West and North, in the order of the rows
       And each shows the median, the quartiles and the whiskers
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: The whiskers and quartiles are Excel's
       When I insert a box chart of "Visits" with Age for Value and Region for Group
       Then the quartiles are those of Excel's inclusive method
       And the whiskers reach the last values within 1.5 times the box's height
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: Two columns give two boxes per group
       When I insert a box chart of "Visits" with Minutes and Age for Value and Region for Group
       Then each group has two boxes side by side, Minutes and Age
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: A value far out is a dot
       Given C9 holds 120
       When I insert a box chart of "Visits" with Age for Value and Region for Group
       Then the box North has a dot at 120 beyond its whisker
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: Split by makes one box per value, as it makes a series in every kind
       When I insert a box chart of "Visits" with Age for Value and Split by Region
       Then there are three boxes, East, West and North, each in a colour of its own
@@ -186,16 +199,19 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       And a colour bar beside it goes from 2 to 9
       And each cell shows its value
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: More than 100 cells show no values
       Given "Hours" has 12 rows and 10 columns of values
       When I insert a heatmap of "Hours"
       Then the cells show no values
       And "Values in the cells" is off in the panel
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: A missing value is no colour, not 0
       When I insert a heatmap of "Hours"
       Then the cell Tue, Noon has no colour and no value
 
+    @unit:packages/claudia-computes/tests/test_chart_kinds_box_heatmap.py
     Scenario: Values of both signs meet at grey
       Given J2:L4 hold -4 to 5
       When I insert a heatmap of "Hours"
@@ -203,7 +219,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
 
   # ================================================================ files
 
-  @core @unit:packages/claudia-computes-io/tests/test_pie_histogram_box_heatmap_in_files.py
+  @core @unit:packages/claudia-computes-io/tests/test_kind_recordings.py
   Rule: Each kind reaches a file as that format best shows it
 
     Scenario Outline: What each format gets
@@ -246,6 +262,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the file holds a PNG of the heatmap at twice its size on the screen
       And the PNG has the light colours
 
+    @unit:web/tests/export-losses.test.ts
     Scenario: The export says which charts became pictures
       Given a heatmap of "Hours" and a box chart of "Visits"
       When I export the document as ods
@@ -263,6 +280,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       When I export the document as ods
       Then the file holds its picture
 
+    @unit:web/tests/export-losses.test.ts
     Scenario: The ods histogram does not follow the sheet
       Given a histogram of "Visits"
       When I export the document as ods
@@ -274,9 +292,10 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the file has no heatmap
       And the export reports it as a loss
 
-  @core @unit:packages/claudia-computes-io/tests/test_pie_histogram_box_heatmap_in_files.py
+  @core @unit:packages/claudia-computes-io/tests/test_kind_recordings.py
   Rule: Reading a file back gives the same kinds; a picture stays a picture
 
+    @unit:packages/claudia-computes-io/tests/test_chart_pictures_in_files.py
     Scenario Outline: Read back
       Given a <kind> chart of <table> exported as <format>
       When I import the file
@@ -287,7 +306,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
         | "pie"       | "Share"  | xlsx   | a pie chart of "Share", Sales for Value         |
         | "pie"       | "Share"  | ods    | a pie chart of "Share", Sales for Value         |
         | "histogram" | "Visits" | xlsx   | a histogram of Minutes with the same bin width  |
-        | "histogram" | "Visits" | ods    | a bar chart of the bins, and the import says so |
+        | "histogram" | "Visits" | ods    | no chart, and the import says so                |
         | "box"       | "Visits" | xlsx   | a box chart of Age by Region                    |
         | "box"       | "Visits" | ods    | a picture                                       |
         | "heatmap"   | "Hours"  | xlsx   | a picture                                       |

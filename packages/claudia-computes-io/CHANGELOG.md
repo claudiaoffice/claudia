@@ -6,6 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Pie, histogram, box and heatmap charts in xlsx and ods (E6.33 #607, D1941, D1942): a pie or donut chart of its own in
+  both; Excel's histogram and box and whisker chart (`xlsx_chartex`, a `chartEx` part held as alternate content with
+  the window's picture as the fallback); a histogram in ods as a bar chart of its bins over a table of its own; a
+  heatmap, and a box in ods, as the picture the window drew (`workbook_to_xlsx` / `workbook_to_ods`'
+  `chart_pictures`). `chart_losses` takes the format: `picture`, `unseen`, `bins` and `shown-as` are new details.
 - Series colours from name cells in xlsx and ods (E6.33 slice C, D1926, D1928): the colours as drawn, with the hatch,
   dash or shape of a repeated colour (`a:pattFill`, `a:prstDash`, `c:symbol`; `draw:hatch`, `draw:stroke-dash`,
   `chart:symbol-name`) and the dark outline of a colour hard to see (`a:ln`, an `a:glow` under a line;

@@ -26,3 +26,11 @@ chart of an ods histogram comes back as a bar chart, and the import says so. A p
 
 **Notes.** Settled by the owner on 2026-12-05 (grilling of #607, Q2, Q9 to Q12, Q14). Q2 was proposed as a bar chart in
 both formats; the owner chose Excel's histogram for xlsx and the bar chart for LibreOffice.
+
+**Found while building** (2026-12-05): a chart of the model reads cells, so the bar chart of an ods histogram, which
+holds its own numbers, comes back as no chart; the import says so as it does of any chart the model does not draw.
+Excel's histogram counts: one shown as percent or density is written as counts, and the export says so (`shown-as`).
+A width that is what claudia works out for those values comes back automatic. Not checked in Excel itself, which is
+not at hand: that Excel's first bin starts where claudia's does (Excel starts at the smallest value; only the width
+and the closed side are written), that it draws several columns of one histogram, and that it opens the chartEx part
+without the style and colour parts Excel writes beside it.
