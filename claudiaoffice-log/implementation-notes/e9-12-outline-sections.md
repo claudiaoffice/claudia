@@ -101,3 +101,27 @@ it), Alt+Shift+→ put it back, the row stayed chosen. The menu of the heading M
 A fresh tab has no console errors (the first build logged "no handler for edit.move-section-…": the window's table of
 handlers needs every action, now given). Screenshots of the pane were a zoomed crop at a device pixel ratio of 2, so
 the clicks were made by element, not by place.
+
+# Slice S4: the spec in the browser
+
+Taiga task #772. `tests/e2e/specs/test_outline.py` has the steps of all 15 scenarios of `outline.feature`.
+
+## How the steps work
+
+- The text is typed into a new document: the title, then each heading and its paragraphs, which carry their heading's
+  name ("Sites paragraph 2"), so `_owned` can tell that every heading kept its own paragraphs after a move. Each style
+  comes from the style box and is waited for. Ann's caret is then put in the title: left in the last heading, her own
+  zone covered it, and Ben's hold there fell back to looking, so the refused drop was never refused (found in the run).
+- A paragraph's words leave out what the editor marks `data-skip`: on Ben's page Ann's caret flag says "ann" inside
+  the heading.
+- Moves are a pointer pressed on a row and dragged in steps; keys and the Heading menu as a person uses them.
+  View ▸ Document Outline is a switch (`menuitemcheckbox`), so the step finds it by its words, not by the
+  `menu_item` helper's start-of-label match.
+- The notice names people as the app does, by their sign-in name ("ben is writing right here…").
+
+## Runs
+
+Chromium: 15 passed, twice in a row (about 70 s each, `CLAUDIA_E2E_BROWSER=chromium uv run pytest
+tests/e2e/specs/test_outline.py`). Firefox: the 4 scenarios D2020 runs there (`@core`) passed. The runner
+(`./run-e2e.sh extended --feature outline`) was used for the first run, which set up the browsers; it failed all 15 on
+the menu step, since fixed.
