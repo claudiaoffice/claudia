@@ -19,3 +19,7 @@ so does the Windows service's template, until document processes have run on a r
 **Notes.** Owner, 2026-12-04, Q7 of #708 (yes to the recommendation). The Windows path is tested by spawning on Linux
 (D1894), which is not the same as Windows; a service a person installs on their own computer is the last place to find
 out. Docker and a plain `python -m claudia_server --dir` get document processes.
+
+Superseded in part, 2026-12-05, by D1925: the desktop apps and the Windows service run document processes too (Windows
+once document processes run green on a Windows runner). What stands: document processes are the default for a server
+with a folder, and a server of documents in memory keeps one process (as a test and development mode).

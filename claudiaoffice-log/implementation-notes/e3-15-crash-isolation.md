@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898, D1920–D1924)
+## What was decided (D1880–D1898, D1920–D1925)
 
 | | Decision |
 |---|---|
@@ -60,6 +60,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1922 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
 | D1923 | The main process never waits on a document process |
 | D1924 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744) |
+| D1925 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
 
