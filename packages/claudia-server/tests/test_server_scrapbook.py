@@ -2,6 +2,7 @@
 alone, refused to viewers and to stores without document files."""
 
 import base64
+import threading
 
 import pytest
 from list_app import list_methods
@@ -12,9 +13,11 @@ from test_server_sealed_app import ANN, ANN_PW, BEN, BEN_PW, CHEAP, VERA, VERA_P
 from claudia_core import Scrapbook
 from claudia_core.assets import BLANK_GIF
 from claudia_core.testing import ListModel
+from claudia_server.ai import Ai, Say
 from claudia_server.app import create_app
 from claudia_server.auth import Credentials, ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import RequestError
 from claudia_server.scrapbook_methods import add_scrapbook_methods
 from claudia_server.sealed import SealedDocuments
 
@@ -241,4 +244,40 @@ def test_marking_a_note_as_shared_is_seen_by_its_author_alone(tmp_path):
     with server(tmp_path) as client:  # restarted: the mark is kept with the note
         ann = Peer(client, user=ANN, password=ANN_PW)
         assert ann.request("scrapbook")["result"]["notes"][0]["shared"] == marked["shared"]
+        ann.close()
+
+
+class _NosyEngine:
+    """An engine that, asked by Ann, tries to reach her scrapbook through every way it has (D1114)."""
+
+    def __init__(self):
+        self.tried: dict[str, str] = {}
+        self.done = threading.Event()
+
+    async def plan_async(self, task):
+        for method, params in (("scrapbook", {}), ("scrapbook_export", {}), ("scrapbook_jot", {"text": "ai"})):
+            try:
+                task.call(method, params)
+                self.tried[method] = "answered"
+            except RequestError as refused:
+                self.tried[method] = refused.code
+        self.done.set()
+        return [Say("I cannot see your private notes.")]
+
+
+def test_the_ai_never_reaches_a_persons_private_notes_even_when_she_asks(tmp_path):
+    """D1114: the ai has no key of its own and none of hers; reading her notes for her waits for '@ai' on a note."""
+    engine = _NosyEngine()
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    hub = Hub(store, methods=methods, ai_factory=lambda: Ai(engine, pause=0, allowed_methods=("scrapbook_jot",)))
+    with TestClient(create_app(hub, store)) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        ann.request("scrapbook_jot", {"text": SECRET})
+        assert ann.request("chat", {"text": "@ai what is in my scrapbook?", "ai_mode": "act"})["ok"]
+        assert engine.done.wait(10)
+        assert set(engine.tried.values()) == {"unavailable"} and len(engine.tried) == 3
+        assert texts(ann.request("scrapbook")) == [SECRET]
+        chat = [frame for frame in ann.pushed if frame.get("event") == "chat"]
+        assert chat[-1]["data"]["author"] == "ai"
+        assert all(SECRET not in str(frame) for frame in chat)
         ann.close()

@@ -65,7 +65,20 @@ already has for pasting text and inserting a picture, so it is in the history, r
 code on the server; the button that starts it belongs to the scrapbook panel (E16.7), which is not built yet. There
 are no browser scenarios for this slice until the panel exists.
 
+## Slice 5: the AI and private notes (task #764)
+
+D1114 has two halves. The first is in place since slice 2 and now has a test of its own: the ai never holds a key to
+anyone's private notes (its connection takes none, D1921), and every scrapbook method refuses it three times over (its
+requests carry no store, no key, and an ai account). A test lets an engine, asked by Ann in a sealed document, try
+to read, export and write her scrapbook: each is refused, her note stays as it was, and its text is in no chat
+message. That holds for "acting for" a person too (D261): her role is lent to the ai, never her key. The second half,
+asking the ai about one of her notes with its answer kept in her private notes, needs "@ai" on a note, which D1117
+keeps out of the first panel; no story holds it yet.
+
 ## Threat note (coding standards §7)
+
+**Slice 5.** Nothing new reaches the ai. Were "@ai" on a note built carelessly, the note's text would go to the
+model, and to a remote provider if the owners allowed one (E7.11); that is for the story that builds it to settle.
 
 **Slice 4.** The mark is a field of the note inside her private notes, so it is as private as the note. The copy
 goes through the ordinary edit requests, which carry only the text and the picture; nothing names the note, and the
