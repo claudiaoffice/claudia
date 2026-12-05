@@ -289,6 +289,15 @@ from .schemes import (
     builtin_scheme,
     builtin_schemes,
 )
+from .scrapbook import (
+    MAX_NOTE_CHARS,
+    Folder,
+    Note,
+    Pin,
+    Scrapbook,
+    ScrapbookRefusal,
+    UnreadableScrapbook,
+)
 from .shapes import BOX, FORMAT, PRIMITIVES, ShapeDefinition, ShapeError, parse_shape, primitive
 from .sizing import BASE_FONT_PX, font_size_px, new_object_size
 from .slides import (
@@ -412,6 +421,13 @@ __all__ = [
     "ItemHost",
     "SetListItem",
     "Scheme",
+    "MAX_NOTE_CHARS",
+    "Folder",
+    "Note",
+    "Pin",
+    "Scrapbook",
+    "ScrapbookRefusal",
+    "UnreadableScrapbook",
     "RemoveList",
     "ListsChanged",
     "ListItem",

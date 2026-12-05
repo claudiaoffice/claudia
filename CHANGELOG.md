@@ -6,6 +6,12 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ## [Unreleased]
 
+### Added
+- `Scrapbook`, `Note`, `Folder`, `Pin`, `ScrapbookRefusal`, `UnreadableScrapbook` and `MAX_NOTE_CHARS` (E16.8, D1920): a
+  person's scrapbook, its notes (a text, or an image with a text), her own folders and the pins that link a note to a
+  spot in the document. `Scrapbook.to_payloads` and `from_payloads` are its kept form in her private notes: one record,
+  then one block per image; a newer version is refused.
+
 ### Changed
 - `InsertText.keep` and `DeleteText.keep` (UX-108, D2018): what floats and hangs exactly where a person types stays there.
   Not written when false, so older logs read and replay as before.

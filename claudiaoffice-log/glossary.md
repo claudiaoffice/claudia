@@ -206,8 +206,16 @@ Something of a document that a file in another format cannot hold, said to the p
 _avoid_: warning, dropped content, lost data
 
 **Scrapbook**
-A person's own place beside a document for notes, sources and images, each linked to one or more places in the document; what is in it are her private notes.
+A person's own collection of notes beside a document, sorted into her folders and pinned to spots in the document; what is in it are her private notes.
 _avoid_: binder, notebook, parking lot
+
+**Note**
+One thing in a person's scrapbook: a text, or an image with an optional text.
+_avoid_: item, entry, clipping
+
+**Pin**
+A link from a note to a spot in the document: an element, and optionally the words it was pinned to.
+_avoid_: place, link
 
 **Private notes**
 A person's own notes in a document, kept in her scrapbook. Nobody else can read them, not an owner and not the recovery key; sharing one makes an independent copy, and they are deleted when she leaves the document or is removed from it.
