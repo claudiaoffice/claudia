@@ -111,7 +111,8 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
 
 * **No check catches two entries of one app with the same key.** Ctrl+Shift+Alt+Y, which looked free in the
   manifest's `key=` arguments, is Insert ▸ Typst (given through a helper); only trying it in the app showed it. New
-  Layout… took 5 instead. Every Ctrl+Shift+Alt letter is taken in creates now.
+  Layout… took 5 instead. Every Ctrl+Shift+Alt letter is taken in creates now. `tests/test_menu_keys.py` now holds
+  every app to one entry per key, on every platform (computes' Delete and Clear share theirs on purpose).
 
 ## Not yet run
 
