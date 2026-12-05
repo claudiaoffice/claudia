@@ -240,7 +240,7 @@ Feature: I edit the layout of a slide in one place, and every slide that follows
     Then I hear that it is a text placeholder with the purpose "Left list" and the hint "Click to add text"
     And on screen its label "Left list · Body text" says the same in words
 
-  @extended @desktop @app:creates
+  @extended @desktop @app:creates @unit:clients/linux/tests/test_e2e_layout_editor.py
   Scenario: The same editor in the desktop clients
     Given the Linux, macOS or Windows client
     When I do what the scenarios above do
