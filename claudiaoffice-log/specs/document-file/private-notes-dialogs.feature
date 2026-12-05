@@ -30,11 +30,10 @@ Feature: The dialogs tell a person what happens to her private notes
     And when Ann adds Ben again, Ben's scrapbook is empty
 
   @extended
-  Scenario: A viewer who leaves is told that any private notes she had are deleted
+  Scenario: A viewer's leave dialog says nothing about private notes
     Given a new composes document in which I am Ann, an owner, and Vera is a viewer
     When Vera opens the document and chooses File ▸ Manage ▸ My Role… ▸ Leave the Document…
-    Then Vera is told that any private notes she had in this document are deleted
-    And Vera is not offered to export private notes
+    Then Vera is not told anything about private notes
 
   @core
   Scenario: Using the recovery key tells me first that my private notes cannot come back

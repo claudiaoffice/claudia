@@ -17,10 +17,8 @@ Questions the draft `private-notes-dialogs.feature` raises. Each has a proposed 
    can get them back afterwards." and the button "Export my private notes…". The box is there whether or not you have
    notes, so the dialog looks the same for everybody.
 
-4. **A viewer has no scrapbook (D1118). What does her leave dialog say?**
-   *Proposed:* "Any private notes you had in “plan” are deleted when you leave.", without an export: a viewer cannot open
-   them (an editor who became a viewer keeps them unreachable, D1118). The sentence is there for every viewer, so it does
-   not tell whether she has any.
+4. ~~A viewer's leave dialog mentions private notes.~~ **Answered (owner, 2026-12-05):** viewers have no private notes,
+   so a viewer's leave dialog says nothing about them.
 
 5. **What does "I forgot my password" say?**
    *Proposed:* above the fields: "The recovery key gives you a new password and keeps your role. It cannot open your
