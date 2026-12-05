@@ -122,7 +122,7 @@ def hard_to_see(colour: str) -> bool:
 
 def shown_colour(value: str | None, palette: Mapping[str, str], words: str | None = None) -> str | None:
     """The colour a background shows, as ``#RRGGBB`` at full strength (D1878, D1879): any colour a style may hold
-    (:func:`claudia_core.css.colour_and_alpha`), a palette colour (``@accent/14``) as the palette has it, and
+    (``claudia_core.css.colour_and_alpha``), a palette colour (``@accent/14``) as the palette has it, and
     ``currentcolor`` as the colour of the cell's ``words``. ``None`` for no background, one nobody sees
     (``transparent``, none of it) or white."""
     found = _colour_of(value, palette, words) if value else None
