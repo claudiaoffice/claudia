@@ -245,6 +245,8 @@ class ServerSettings:
     stored ones."""
     processes: ProcessSettings = field(default_factory=ProcessSettings)
     """How the supervisor watches the document processes (D1886)."""
+    jobs: JobSettings = field(default_factory=JobSettings)
+    """How the heavy jobs of the server's documents run (D1882, E3.15 S5)."""
     name: str | None = None
     """The server's own name, which an administrator gives it (D1060). A document's history names the server by it,
     and says "this server" while it has none; the pages' label prefers it (D168). Never made from an account's name
@@ -267,6 +269,7 @@ class ServerSettings:
             "max_documents": self.max_documents,
             "most_open_documents": self.most_open_documents,
             "processes": asdict(self.processes),
+            "jobs": asdict(self.jobs),
             "name": self.name,
             "access_secret_set": self.access_secret is not None,
             "ai": self.ai.public(),
@@ -284,6 +287,7 @@ class ServerSettings:
             "max_documents": self.max_documents,
             "most_open_documents": self.most_open_documents,
             "processes": asdict(self.processes),
+            "jobs": asdict(self.jobs),
             "name": self.name,
             "access_secret": self.access_secret,
             "ai": asdict(self.ai),
@@ -301,6 +305,7 @@ class ServerSettings:
             max_documents=int(data["max_documents"]),
             most_open_documents=int(data.get("most_open_documents", DEFAULT_MOST_OPEN_DOCUMENTS)),
             processes=ProcessSettings(**data.get("processes", {})),
+            jobs=JobSettings(**data.get("jobs", {})),
             name=data.get("name"),
             access_secret=data.get("access_secret"),
             ai=AiSettings.load(data.get("ai", {})),

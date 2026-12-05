@@ -737,7 +737,7 @@
   "class": [
    "object"
   ],
-  "init": "(max_documents: 'int', most_open_documents: 'int' = 50, processes: 'ProcessSettings' = <factory>, name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
+  "init": "(max_documents: 'int', most_open_documents: 'int' = 50, processes: 'ProcessSettings' = <factory>, jobs: 'JobSettings' = <factory>, name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
   "methods": {
    "dump": "(self) -> 'dict'",
    "load": "(data: 'dict') -> 'ServerSettings'",
@@ -777,6 +777,7 @@
    "single": "(hub: 'Hub', directory: 'UserDirectory') -> 'Suite'",
    "start": "(self) -> 'None'",
    "stop": "(self) -> 'None'",
+   "use_jobs": "(self, jobs: 'JobSettings') -> 'None'",
    "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'",
    "watch": "(self, settings: 'ProcessSettings') -> 'None'"
   },

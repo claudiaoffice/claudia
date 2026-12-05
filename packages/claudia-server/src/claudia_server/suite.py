@@ -25,7 +25,7 @@ from .auth import Account, Credentials, UserDirectory
 from .hub import Hub, HubError, Room, StoredInfo
 from .i18n import msg
 from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
-from .server_settings import ProcessSettings
+from .server_settings import JobSettings, ProcessSettings
 from .supervisor import Supervisor
 
 if TYPE_CHECKING:
@@ -258,6 +258,18 @@ class Suite:
         processes = getattr(self.first, "processes", None)
         if processes is not None:
             processes.watch = settings
+
+    def use_jobs(self, jobs: JobSettings) -> None:
+        """How the heavy jobs of the server's documents run from now on (D1882): how many at once, their limits. A
+        server of document processes holds the tokens for all of them and sends each process the rest
+        (:meth:`share_settings`)."""
+        for module in self._modules.values():
+            module.hub.use_jobs(jobs)
+        processes = getattr(self.first, "processes", None)
+        if processes is not None:
+            processes.jobs = jobs
+            processes.tokens.count = jobs.heavy_jobs
+            self.share_settings()
 
     @property
     def supervisor(self) -> Supervisor | None:

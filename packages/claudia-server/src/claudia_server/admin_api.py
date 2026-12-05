@@ -51,6 +51,7 @@ from .server_settings import (
     AiSettings,
     Changed,
     ClaudeSettings,
+    JobSettings,
     ProcessSettings,
     ServerSettings,
     TypesetSettings,
@@ -522,6 +523,33 @@ def _document_limit_routes(router: APIRouter, suite: Suite, context: AdminContex
         return _dict()
 
 
+def _job_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
+    """How the heavy jobs of the documents run (D1882, E3.15 S5)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.put("/settings/jobs")
+    async def set_jobs(admin: Signedin, body: JsonBody):
+        """How the heavy jobs of the documents run (D1882, E3.15 S5): any of ``heavy_jobs`` (how many at once on the
+        server), ``wait_seconds``, ``idle_seconds`` and ``limits`` (seconds by kind of job: ``formula``, ``import``,
+        ``export``); what is not sent stays as it is."""
+        known = asdict(context.settings.jobs)
+        unknown = set(body) - set(known)
+        if unknown:
+            raise HTTPException(400, msg("unknown settings: {names}", names=", ".join(sorted(unknown))))
+        limits = body.get("limits", {})
+        if not isinstance(limits, dict) or set(limits) - set(known["limits"]):
+            raise HTTPException(400, msg("a time limit is for a formula, an import or an export"))
+        try:
+            chosen = JobSettings(**{**known, **body, "limits": {**known["limits"], **limits}}).checked()
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        suite.use_jobs(chosen)
+        context.settings.jobs = chosen
+        context.settings.note_changed("jobs", admin)
+        save_settings(context.state_dir, context.settings)
+        return settings_view(context)
+
+
 def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> None:
     """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
     A server whose documents run in its own process has no supervisor: it holds none."""
@@ -726,6 +754,7 @@ def admin_router(
     _admin_routes(router, context, require_admin)
     _settings_routes(router, suite, set_access_secret, context, require_admin)
     _document_limit_routes(router, suite, context, require_admin)
+    _job_routes(router, suite, context, require_admin)
     _held_routes(router, suite, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)

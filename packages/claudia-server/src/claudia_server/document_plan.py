@@ -68,6 +68,7 @@ class Shared:
     getting: dict | None = None
     ai: dict | None = None
     tools: dict[str, object] = field(default_factory=dict)
+    jobs: JobSettings = field(default_factory=JobSettings)  # how heavy jobs run (D1882): every executor's
 
 
 @dataclass(frozen=True)
@@ -95,7 +96,6 @@ class DocumentPlan:
     render: RenderPlan | None = None
     shared: Shared = field(default_factory=Shared)
     memory: int = 0
-    jobs: JobSettings = field(default_factory=JobSettings)  # how its heavy jobs run (D1882)
 
     def storage(self) -> tuple[DocumentProvider, UserDirectory]:
         """The store of the app's documents and their people, as the main process made it (``cli._storage``)."""

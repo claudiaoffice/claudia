@@ -37,7 +37,7 @@ from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start,
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .protocol import RESTARTED_CLOSE
-from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS, ProcessSettings, default_heavy_jobs
+from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS, JobSettings, ProcessSettings
 from .suite import Module
 from .supervisor import Supervisor
 
@@ -371,7 +371,7 @@ class DocumentProcesses:
         spare: bool | None = None,
         supervisor: Supervisor | None = None,
         watch: ProcessSettings | None = None,
-        tokens: LocalTokens | None = None,
+        jobs: JobSettings | None = None,
     ):
         models = tuple(models)
         self.method = method or start_method()
@@ -385,7 +385,8 @@ class DocumentProcesses:
         self._room = asyncio.Lock()  # one start at a time past the check of the limit
         self.numbers = itertools.count(1)
         self.hashing = asyncio.Semaphore(2)  # the gateway's, once a person entered (``Guards.hashing``, SEC-03)
-        self.tokens = tokens or LocalTokens(default_heavy_jobs())  # how many heavy jobs run at once (D1882)
+        self.jobs = jobs or JobSettings()  # how the heavy jobs of every document run (D1882)
+        self.tokens = LocalTokens(self.jobs.heavy_jobs)  # how many run at once on the server: held here
         self._running: dict[tuple[str, str], RunningDocument] = {}
         self._locks: dict[tuple[str, str], asyncio.Lock] = {}
         self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
@@ -616,6 +617,7 @@ class ProcessHost(Module):
             getting={"on": getter.on, "limit": getter.limit} if getter is not None else None,
             ai=desk_state(self.desk) if self.state.ai_on and self.desk is not None else None,
             tools=self.tools(),
+            jobs=self.processes.jobs,
         )
 
     def _plan_now(self) -> DocumentPlan:

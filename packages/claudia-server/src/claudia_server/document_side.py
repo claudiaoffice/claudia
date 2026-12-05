@@ -185,7 +185,7 @@ class DocumentSide:
             max_connections=plan.max_connections,
             sweep_interval=plan.sweep_interval,
             tokens=LinkedTokens(self.link),  # the server's, held by the main process (D1882)
-            jobs=plan.jobs,
+            jobs=plan.shared.jobs,
             renderings=plan.renderings(self.shared),
             font_catalogue=lambda: self.shared.catalogue,
             directory=directory,
@@ -241,6 +241,8 @@ class DocumentSide:
         own object, so it is changed in place."""
         for name, value in vars(shared).items():
             setattr(self.shared, name, value)
+        if self.hub is not None:
+            self.hub.use_jobs(shared.jobs)  # its tokens are the main process's: only how its jobs run changes
         if self._desk is not None and shared.ai is not None:
             self._desk.take(
                 shared.ai

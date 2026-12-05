@@ -56,7 +56,7 @@ import importlib
 import os
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -99,6 +99,7 @@ from .server_settings import (
     LOCAL,
     STAND_IN,
     AiSettings,
+    JobSettings,
     ProcessSettings,
     ServerSettings,
     load_admins,
@@ -163,6 +164,14 @@ def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
         metavar="N",
         help="with --document-processes, the most documents open at once; past it the idle one unused longest is "
         "unloaded first (default: 50, or whatever an administrator last set on the settings pages)",
+    )
+    parser.add_argument(
+        "--heavy-jobs",
+        type=int,
+        default=None,
+        metavar="N",
+        help="the most heavy jobs (an export, an import, a heavy formula) that run at once on the server, each in the "
+        "worker of its document (default: one for each CPU, at least 2, or whatever an administrator last set)",
     )
     parser.add_argument(
         "--watchdog-log",
@@ -808,6 +817,7 @@ def _suite(
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
     processes: _ProcessOptions | None = None,
+    jobs: JobSettings | None = None,
 ) -> Suite:
     """The server's apps (D430): for each document model its store, its methods, its ai and its hub; with
     ``processes``, a host that runs each open document in a process of its own instead (E3.15 S3)."""
@@ -831,7 +841,10 @@ def _suite(
         )
         host.use_ai(ai_factory_by_app[model.app])
         modules.append(host)
-    return Suite(modules, max_documents=hub_options["max_documents"])
+    suite = Suite(modules, max_documents=hub_options["max_documents"])
+    if jobs is not None:
+        suite.use_jobs(jobs)
+    return suite
 
 
 @dataclass(frozen=True)
@@ -871,6 +884,15 @@ def _process_options(
         desk,
         lambda: _tool_table(settings),
     )
+
+
+def _jobs(args: argparse.Namespace, settings: ServerSettings) -> JobSettings:
+    """How the heavy jobs of the documents run: the settings pages' choice, unless ``--heavy-jobs`` says otherwise."""
+    chosen = settings.jobs if args.heavy_jobs is None else replace(settings.jobs, heavy_jobs=args.heavy_jobs)
+    try:
+        return chosen.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
 
 
 def _watch(args: argparse.Namespace, settings: ServerSettings) -> ProcessSettings:
@@ -979,6 +1001,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         hub_options=hub_options,
         kdf=kdf,
         processes=processes,
+        jobs=_jobs(args, settings),
     )
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)

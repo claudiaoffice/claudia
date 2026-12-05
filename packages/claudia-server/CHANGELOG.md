@@ -15,7 +15,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   the heavy jobs of the whole server (`Tokens`, `LocalTokens`; `HeldTokens` in the main process for each document
   process, `document_calls.LinkedTokens` in one): a job without one is refused at once (`PoolBusy`, `busy`).
   `server_settings.JobSettings` (`heavy_jobs`: the CPUs, at least 2; `wait_seconds` 0.3; `idle_seconds` 60; `limits`:
-  formula 30 s, import and export 120 s), `JobSettings.checked()`, `default_heavy_jobs()`, `DocumentPlan.jobs`,
+  formula 30 s, import and export 120 s), `JobSettings.checked()`, `default_heavy_jobs()`, `ServerSettings.jobs`,
+  `PUT /api/admin/settings/jobs`, `--heavy-jobs N`, `Suite.use_jobs()`, `DocumentProcesses.jobs`,
+  `DocumentProcesses.tokens`, `Shared.jobs` (sent to every document process),
   `Hub(tokens=, jobs=)`, `Hub.use_jobs()`, `Hub.forget_executor()`, `Hub.make_pool`, `WorkerPool.kill()`,
   `WorkerPool.pids()`.
 - A heavy formula is computed whole in the document's worker (D1884): `=HEAVY(A1:A5)+1` and a formula with two heavy
