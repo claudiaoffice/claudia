@@ -155,9 +155,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
-| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **fixed** 2026-12-04 on `e6-33-channels-build`, not merged (E6.33 slice A) | 2026-12-02 | 2026-12-04 |
-| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, not merged (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
-| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **fixed** 2026-12-04 on `e6-33-channels-build`, not merged (E6.33 slice A) | 2026-12-04 | 2026-12-04 |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-02 | 2026-12-04 |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, on `main` 2026-12-05 (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
+| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-04 | 2026-12-04 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3324,7 +3324,7 @@ loop, several records per fsync, the request acknowledged after its batch is syn
 and on a network volume.
 **Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
-## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, not merged
+## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, on `main` 2026-12-05
 
 ### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · fixed
 **Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
@@ -3338,7 +3338,7 @@ way back; it is one undo step, the chart keeps its name and what it reads, and t
 `packages/claudia-computes/tests/test_move_to_sheet.py`, `test_server_computes_chart_steps.py`. **Why it escaped:** spec
 gap: E6.31 specified the move onto a slide and no way back.
 
-## UX-118 and UX-120, with the channels of charts (branch `e6-33-channels-build`): fixed 2026-12-04, not merged
+## UX-118 and UX-120, with the channels of charts (branch `e6-33-channels-build`): fixed 2026-12-04, on `main` 2026-12-05
 
 ### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · fixed
 **Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
