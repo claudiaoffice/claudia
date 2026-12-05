@@ -26,15 +26,16 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from lxml import etree
 
 from claudia_computes import ChartSpec, SheetId, WorkbookModel
 from claudia_computes.chart_colours import OUTLINE, SeriesLook
-from claudia_computes.chart_kinds import Bound, OptionValue
+from claudia_computes.chart_kinds import SPLIT, Bound, OptionValue
 from claudia_computes.chart_kinds.along import last_value, lone
 from claudia_computes.chart_kinds.binder import BoundSeries
+from claudia_computes.chart_kinds.histogram import SHOW_AS, bins, heights, iso
 from claudia_computes.chart_kinds.pie import LABELLED, OTHER_COLOUR, slice_colours, slices
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_name
@@ -308,9 +309,93 @@ def _slices(number: int, bound: Bound, styles: list[str]) -> str:
     return out
 
 
+def _bins_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:
+    """The ``content.xml`` of a histogram in ods (D1941): a bar chart of the bins claudia counted, the bars touching,
+    over a table of its own (the bins are in no cell), so LibreOffice draws the same bars; ``None`` when it reads
+    nothing or is split."""
+    drawing = model.chart_drawing(spec.id)
+    bound = drawing.bound
+    if drawing.columns is None or bound.blocked or not bound.series or SPLIT in spec.subplot.channels:
+        return None
+    found = bins(bound, drawing.options)
+    shown = heights(found, drawing.options["show_as"])
+    dated = found.unit != "number"
+    labels = tuple(
+        f"{iso(low) if dated else number_text(low)}–{iso(high) if dated else number_text(high)}"
+        for low, high in zip(found.edges, found.edges[1:], strict=False)
+    )
+    drawn = replace(
+        bound,
+        categories=labels,
+        places=None,
+        series=tuple(replace(one, values=tuple(column)) for one, column in zip(bound.series, shown, strict=True)),
+    )
+    count = len(labels)
+    titles = {
+        axis: bound.axis_titles.get(axis, "") if typed is None else typed
+        for axis, typed in spec.subplot.axis_titles.items()
+    }
+    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if drawing.options.get("gridlines") else ""
+    styles = [
+        _style(
+            "ch1",
+            "chart",
+            ("graphic-properties", {"draw:stroke": "none", "draw:fill": "solid", "draw:fill-color": "#ffffff"}),
+        ),
+        _style("ch2", "chart", ("chart-properties", {"chart:auto-position": "true"})),
+        _style("ch3", "chart", ("chart-properties", {"chart:include-hidden-cells": "false"})),
+        _style("ch4", "chart", ("chart-properties", {"chart:display-label": "true"})),
+        _style(
+            "ch5",
+            "chart",
+            ("chart-properties", {"chart:display-label": "true", "chart:gap-width": "0", "chart:overlap": "0"}),
+        ),
+        _style("ch6", "chart", ("graphic-properties", {"svg:stroke-color": "#d9d9d9"})),
+        _style("ch7", "chart", ("graphic-properties", {"draw:stroke": "none", "draw:fill": "none"})),
+    ]
+    series = ""
+    for number, look in enumerate(bound.looks):
+        edge = {"draw:stroke": "solid", "svg:stroke-color": OUTLINE if look.outline else "#ffffff"}
+        styles.append(_style(f"chs{number}", "chart", ("graphic-properties", {**edge, **_fill(look)})))
+        column = column_name(number + 1)
+        series += (
+            f'<chart:series chart:style-name="chs{number}" chart:class="chart:bar"'
+            f' chart:values-cell-range-address="local-table.${column}$2:.${column}${count + 1}"'
+            f' chart:label-cell-address="local-table.${column}$1"/>'
+        )
+    x_axis = (
+        '<chart:axis chart:dimension="x" chart:name="primary-x" chart:style-name="ch4">'
+        f"{_title(titles['x']) if titles.get('x') else ''}"
+        f'<chart:categories table:cell-range-address="local-table.$A$2:.$A${count + 1}"/></chart:axis>'
+    )
+    y_axis = (
+        '<chart:axis chart:dimension="y" chart:name="primary-y" chart:style-name="ch5">'
+        f"{_title(bound.translate(dict(SHOW_AS)[str(drawing.options['show_as'])]))}{grid}</chart:axis>"
+    )
+    legend = (
+        '<chart:legend chart:legend-position="end" style:legend-expansion="high" chart:style-name="ch2"/>'
+        if spec.legend and len(bound.series) > 1
+        else ""
+    )
+    content = (
+        f'{_DECLARATION}<office:document-content {_DECLARED} office:version="1.3">'
+        f"<office:automatic-styles>{''.join(styles)}</office:automatic-styles>"
+        "<office:body><office:chart>"
+        f'<chart:chart svg:width="{text_of(width)}" svg:height="{text_of(height)}" xlink:href=".." xlink:type="simple" '
+        'chart:class="chart:bar" chart:style-name="ch1">'
+        f"{_title(spec.title) if spec.title else ''}{legend}"
+        '<chart:plot-area chart:style-name="ch3" chart:data-source-has-labels="both">'
+        f'{x_axis}{y_axis}{series}<chart:wall chart:style-name="ch7"/></chart:plot-area>'
+        f"{_local_table(drawn)}</chart:chart></office:chart></office:body></office:document-content>"
+    )
+    return content.encode()
+
+
 def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:  # noqa: PLR0914 (what a chart part says)
     """The ``content.xml`` of the embedded chart for ``spec`` drawn at ``width`` by ``height`` pixels, or ``None`` when
     a file has no such chart."""
+    if spec.subplot.kind == "histogram":
+        return _bins_document(model, spec, width, height)
     chart = drawn_chart(model, spec)
     if chart is None or chart.kind not in OWN_CHARTS:
         return None

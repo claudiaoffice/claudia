@@ -335,6 +335,6 @@ def patch_charts(
     whether anything in the file changed (:meth:`Drawings.finish` writes the drawings back). What a file cannot keep
     of the charts is said through ``lose`` (``chart``, with the detail). Raises
     :class:`~claudia_computes_io.UnsupportedEdit` for a baseline that does not know the charts of the file."""
-    for detail in chart_losses(current):
+    for detail in chart_losses(current, "xlsx"):
         lose("chart", detail)
     return ChartPatch(drawings, package, baseline, current, lose).run()

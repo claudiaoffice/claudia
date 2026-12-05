@@ -313,6 +313,10 @@ msgstr "Ein Diagramm, das einem Namen folgt, wird mit den Zellen geschrieben, di
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr "Ein aufgeteiltes Diagramm, oder eines, dessen Spalten nicht beieinander liegen, ist nicht in der Datei."
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, ist in der Datei ein Bild und kommt als Bild zurück."
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr "Eine schließende Klammer hat keine öffnende."
@@ -392,6 +396,10 @@ msgstr "Eine Überschrift heißt wie ihr Text."
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
 msgstr "Eine Überschrift beginnt einen Teil des Textes auf ihrer Ebene: der Titel über allem, dann Ebene 1, Ebene 2 und so weiter"
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
+msgstr "Ein Histogramm hat in der Datei eigene Zahlen und folgt den Zellen nicht."
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A hyphen the line is never broken at"
@@ -2412,6 +2420,10 @@ msgstr "Excel-Arbeitsmappe (.xlsx)"
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
 msgstr "Excel-, OpenDocument- oder Claudia-Tabellen, oder eine Datei irgendwo auf diese Seite ziehen."
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
+msgstr "Das Histogramm von Excel zählt: Eines, das Prozent oder Dichte zeigt, wird als Anzahl geschrieben."
 
 #: web/app/components/RandomDialog.vue
 msgid "Exponential"

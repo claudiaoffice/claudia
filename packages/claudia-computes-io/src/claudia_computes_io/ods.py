@@ -1034,7 +1034,7 @@ def ods_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tupl
     wrote the words of a box on a slide) and ``"look"`` (``too-many-cells``: cells of style ranges too large
     to write one by one). A slide written as a table of its own is not reported (``_placed``, D1477)."""
     losses = LossLog()
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "ods"):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):
@@ -1211,7 +1211,7 @@ class _Patch:
     def _patch_drawings(self) -> None:
         """The charts (added, removed, moved, drawn again; and what a file cannot keep of the ones there are, D462) and
         the pictures (added, removed, moved, turned, described, CODE-66)."""
-        for detail in chart_losses(self.current):
+        for detail in chart_losses(self.current, "ods"):
             self._lose("chart", detail)
         tables = {SheetId(table.id): table.element for table in self.tables}
         shapes = SheetShapes(self.part, tables, self.new_tables)

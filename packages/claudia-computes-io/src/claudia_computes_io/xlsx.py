@@ -174,7 +174,7 @@ def xlsx_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tup
     dropped = sum(sheet_styling(sheet).dropped for sheet in model.sheets.values())
     if dropped:
         losses.add("look", "too-many-cells", dropped)
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "xlsx"):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):

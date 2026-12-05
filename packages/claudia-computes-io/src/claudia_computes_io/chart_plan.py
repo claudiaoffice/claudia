@@ -200,11 +200,13 @@ def with_id(spec: ChartSpec, spec_id: str) -> ChartSpec:
     return replace(spec, id=spec_id)
 
 
-def chart_losses(model: WorkbookModel) -> list[str]:
-    """What a file cannot keep of the charts of ``model``, one detail for each: ``source`` (a chart that follows a name
-    has the cells the name is now), ``rotation`` (a chart in a file stands upright), ``titles`` (axis titles no longer
-    follow the headers), ``empty`` (a chart that reads nothing is not written) and ``cells`` (nor is one that is split
-    or whose cells do not lie together)."""
+def chart_losses(model: WorkbookModel, format_: str) -> list[str]:
+    """What a file of ``format_`` (``xlsx``, ``ods``) cannot keep of the charts of ``model``, one detail for each:
+    ``source`` (a chart that follows a name has the cells the name is now), ``rotation`` (a chart in a file stands
+    upright), ``titles`` (axis titles no longer follow the headers), ``empty`` (a chart that reads nothing is not
+    written), ``cells`` (nor is one that is split or whose cells do not lie together), ``picture`` (a kind the format
+    has no chart of is a picture, D1942), ``bins`` (a histogram in ods holds its own numbers, D1941) and ``shown-as``
+    (Excel's histogram counts: one shown as percent or density is written as counts)."""
     lost: list[str] = []
     shown = [obj.body.chart for obj in model.objects.values() if obj.body.chart is not None]
     lost.extend("rotation" for obj in model.objects.values() if obj.body.chart is not None and obj.body.rotation)
@@ -212,6 +214,19 @@ def chart_losses(model: WorkbookModel) -> list[str]:
         spec = model.charts.get(spec_id)
         if not isinstance(spec, ChartSpec) or model.chart_drawing(spec_id).bound.categories == ():
             lost.append("empty")
+            continue
+        kind = spec.subplot.kind
+        form = CATALOGUE[kind].files[format_]
+        if form == "picture":
+            lost.append("picture")
+            continue
+        if form == "bins" or (format_ == "xlsx" and kind in NEWER_CHARTS):  # (no cells of a range: D1941)
+            if SPLIT in spec.subplot.channels:
+                lost.append("cells")
+                continue
+            lost.extend(["bins"] if form == "bins" else [])
+            lost.extend(["shown-as"] if kind == "histogram" and spec.subplot.options["show_as"] != "count" else [])
+            lost.extend(["source"] if spec.subplot.source.named else [])
             continue
         drawn = drawn_chart(model, spec)
         if drawn is None:
@@ -221,6 +236,10 @@ def chart_losses(model: WorkbookModel) -> list[str]:
         automatic = [axis for axis, typed in spec.subplot.axis_titles.items() if typed is None and drawn.titles[axis]]
         lost.extend(["titles"] if automatic else [])
     return lost
+
+
+#: The kinds that are Excel's newer charts in xlsx, which name their cells column by column (D1941).
+NEWER_CHARTS = ("histogram", "box")
 
 
 def number_text(value: float) -> str:

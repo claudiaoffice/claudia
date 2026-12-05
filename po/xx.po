@@ -313,6 +313,10 @@ msgstr "[À chàrt thàt fôllôws à nàmé îs wrîttén wîth thé célls ît
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr "[À chàrt thàt îs splît, ôr whôsé côlûmns dô nôt lîé tôgéthér, îs nôt în thé fîlé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr îs à pîctûré în thé fîlé, ànd cômés bàck às à pîctûré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr "[À clôsîng bràckét hàs nô ôpénîng ôné.~~~~~~~~~~~~~~~]"
@@ -392,6 +396,10 @@ msgstr "[À héàdîng îs càlléd by îts wôrds.~~~~~~~~~~~~~]"
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
 msgstr "[À héàdîng stàrts à pàrt ôf thé téxt àt îts lévél: thé tîtlé àbôvé àll, thén lévél 1, lévél 2 ànd sô ôn~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
+msgstr "[À hîstôgràm hôlds îts ôwn nûmbérs în thé fîlé ànd dôés nôt fôllôw thé célls.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A hyphen the line is never broken at"
@@ -2412,6 +2420,10 @@ msgstr "[Éxcél wôrkbôôk (.xlsx)~~~~~~~~~]"
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
 msgstr "[Éxcél, ÔpénDôcûmént ôr Clàûdîà tàblés, ôr drôp ôné ànywhéré ôn thîs pàgé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
+msgstr "[Éxcél’s hîstôgràm côûnts: ôné shôwn às pércént ôr dénsîty îs wrîttén às côûnts.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RandomDialog.vue
 msgid "Exponential"

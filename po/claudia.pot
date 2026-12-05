@@ -313,6 +313,10 @@ msgstr ""
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr ""
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr ""
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr ""
@@ -391,6 +395,10 @@ msgstr ""
 
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2411,6 +2419,10 @@ msgstr ""
 
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
 msgstr ""
 
 #: web/app/components/RandomDialog.vue
