@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- A person's scrapbook (E16.8, D1921): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
+  `scrapbook_add_image`, `scrapbook_edit`, `scrapbook_remove`, `scrapbook_make_folder`, `scrapbook_rename_folder`,
+  `scrapbook_remove_folder`, `scrapbook_file`, `scrapbook_pin` and `scrapbook_unpin` (owners and editors, never the ai;
+  answered late, D1823), registered in every app by `scrapbook_methods.add_scrapbook_methods`. The key to a person's
+  private notes is kept from her login for the window it opens (`SealedDocuments.take_private`, also after a recovery)
+  and held by that window alone (`Connection.private`, `Context.private`); a viewer's is never kept.
+  `SealedDocuments.scrapbook` and `change_scrapbook` read and change it; `private_notes.PrivateNotesStore` is what a
+  store offers for it, and the memory and plain stores answer `unavailable`. A what-if preview never reaches it.
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`

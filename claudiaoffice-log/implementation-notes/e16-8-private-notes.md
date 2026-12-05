@@ -24,9 +24,36 @@ refused as `UnreadableScrapbook` and never half read. A newer version is refused
 `tests/test_scrapbook_in_the_document_file.py` writes a scrapbook into a real document file and reads it back after a
 fresh login, and shows that another person's key does not open it.
 
+## Slice 2: the server path (task #761)
+
+D1921. Until now the server dropped the key to a person's private notes at every login (`SealedDocuments.verify`
+kept only the document's keys). Now each login path (`verify`, the first owner's `_start`, `recover`) goes through
+`_admitted`, which keeps the document's keys as before and, unless she is a viewer, the key to her private notes
+under her name for `key_ttl` seconds. `HostedDocument.connect` gives it to the new window (`take_private`, once); the
+window holds it (`Connection.private`) and drops it in `close`. `Context.private` hands it to a method. After a
+recovery the recovery slot holds no private key, so `recover` unlocks her own new slot once more to get the key to
+her new, empty private notes.
+
+`scrapbook_methods.add_scrapbook_methods` registers the twelve methods in composes, computes and creates (and in the
+tests' list app). They check, in this order: the store keeps private notes (`private_notes.PrivateNotesStore`, else
+`unavailable`), the asker is an owner or editor and not the ai (else `forbidden`), her window holds a key (else
+`forbidden`, "log in again"). The work runs in a thread (`Later` around `asyncio.to_thread`): reading private notes
+reads the document file, and writing rewrites it. `SealedDocuments.change_scrapbook` makes one person's changes one
+after the other (a lock per private-notes id), so two of her windows lose nothing. The server makes the ids
+(`secrets.token_hex`) and the time (`utc_now`). A what-if copy is dispatched with `private=None`, so a preview never
+reaches private notes.
+
 ## Threat note (coding standards §7)
 
-Nothing in the container changes: the scrapbook is a payload of the existing private domain, sealed with the
+**Slice 2.** The key to a person's private notes is now in the server's memory: in the pending place for at most
+`key_ttl` seconds after her login, then in each of her open windows. It is never written, logged or kept per
+document, a viewer's and the ai's are never kept, and a window's copy goes when the window closes. Whoever can read
+the server process's memory while she is connected can read her notes; that was already true of the document's own
+keys (D101), and D1265 accepts it ("the server holds the domain's key only while that person is connected"). The
+methods answer only the window that asked, so no event carries a note to anyone else, and the test that is marked
+"must not break" for E16.8 checks exactly that, and that her text is nowhere readable on disk.
+
+**Slice 1.** Nothing in the container changes: the scrapbook is a payload of the existing private domain, sealed with the
 person's own key (D1265). What a reader of the file learns is unchanged from D1283: the size of each person's chain,
 which now grows with her notes and images. The record is parsed as untrusted input: its JSON is checked field by
 field, images are matched against their sha256, and the limits of D1920 hold on reading as on writing.
@@ -39,4 +66,4 @@ field, images are matched against their sha256, and the limits of D1920 hold on 
 
 ## Not run
 
-The browser journeys (`tests/e2e`) were not run: this slice has no user interface.
+The browser journeys (`tests/e2e`) were not run: no slice so far has a user interface.

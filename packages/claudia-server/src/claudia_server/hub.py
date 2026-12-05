@@ -47,6 +47,7 @@ from claudia_core import (
 from claudia_core.asset_store import CONTAINER
 from claudia_core.clock import utc_now
 from claudia_document_file import Part
+from claudia_document_file.slots import PrivateNotesKey
 from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
@@ -58,6 +59,7 @@ from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .memory_cap import DEFAULT_IMPORT_MEMORY
 from .office_export import Exports
+from .private_notes import PrivateNotesStore
 from .protocol import (
     DEFAULT_LOCALE,
     NOT_SAVED_CLOSE,
@@ -308,6 +310,8 @@ class Connection:
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
         self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
         self._late: set[asyncio.Task] = set()  # the answers still to come (E3.17, D1823), held so they are not lost
+        # The key to this person's private notes, held by this window alone while it is open (D1921).
+        self.private: PrivateNotesKey | None = None
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
@@ -467,6 +471,7 @@ class Connection:
                 hosted.workers,
                 hosted.exports,
                 font_getter=hosted.font_getter,
+                private=self.private,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -531,6 +536,7 @@ class Connection:
         if self.closed:
             return
         self.closed = True
+        self.private = None  # the window's copy of the key goes with it (D1921)
         hosted = self.hosted
         hosted.connections.discard(self)
         if not any(c.account.user == self.account.user for c in hosted.connections):
@@ -694,6 +700,8 @@ class HostedDocument:
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
         connection = Connection(self, account, send, locale=locale, hang_up=hang_up)
+        if not account.is_ai and isinstance(self.directory, PrivateNotesStore):
+            connection.private = self.directory.take_private(self.id, account.user)
         self.connections.add(connection)
         if not account.is_ai:
             self.restore.joined(account.user, account.can_write)

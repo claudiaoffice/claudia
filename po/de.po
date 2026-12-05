@@ -9321,6 +9321,10 @@ msgstr "Eine Datei wird nicht mehr bereitgehalten; wählen Sie sie erneut aus"
 msgid "a floating table is printed in the flow, below its paragraph"
 msgstr "eine schwebende Tabelle wird im Textfluss gedruckt, unter ihrem Absatz"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a folder's name has 1 to {limit} characters"
+msgstr "Der Name eines Ordners hat 1 bis {limit} Zeichen"
+
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "eine Schriftdatei liegt nicht mehr bereit; wählen Sie sie erneut"
@@ -9385,6 +9389,18 @@ msgstr "Ein Name braucht etwas Text"
 msgid "a name starts with a letter and has only letters, digits, _ and ."
 msgstr "Ein Name beginnt mit einem Buchstaben und besteht nur aus Buchstaben, Ziffern, _ und ."
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note has at most {limit} characters"
+msgstr "Eine Notiz hat höchstens {limit} Zeichen"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note has at most {limit} pins"
+msgstr "Eine Notiz hat höchstens {limit} Pins"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note needs some text"
+msgstr "Eine Notiz braucht etwas Text"
+
 #: web/app/components/SearchPanel.vue web/app/lib/search.ts
 msgid "a number"
 msgstr "eine Zahl"
@@ -9437,6 +9453,14 @@ msgstr "ein eingefügtes Objekt ist ein Objekt, wie das Dokument es sendet"
 msgid "a picture inside it cannot be read"
 msgstr "ein Bild darin kann nicht gelesen werden"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a pin names an element of at most {limit} characters"
+msgstr "Ein Pin nennt ein Element mit höchstens {limit} Zeichen"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a pinned quote has 1 to {limit} characters"
+msgstr "Ein angeheftetes Zitat hat 1 bis {limit} Zeichen"
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "Eine geplante Zeit ist eine ganze Zahl von Sekunden von 1 bis {limit}"
@@ -9480,6 +9504,14 @@ msgstr "Eine Zeile kann nicht vor sich selbst verschoben werden"
 #: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "Eine Zeile ist {lo} bis {hi} hoch, nicht {size}"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a scrapbook has at most {limit} folders"
+msgstr "Eine Sammelmappe hat höchstens {limit} Ordner"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a scrapbook has at most {limit} notes"
+msgstr "Eine Sammelmappe hat höchstens {limit} Notizen"
 
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
@@ -10561,6 +10593,10 @@ msgstr "Links"
 msgid "locked by {name}"
 msgstr "gesperrt von {name}"
 
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "log in again to open your scrapbook"
+msgstr "Melden Sie sich erneut an, um Ihre Sammelmappe zu öffnen"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "log more and enable the web inspector"
 msgstr "mehr protokollieren und den Web-Inspektor aktivieren"
@@ -10992,6 +11028,10 @@ msgstr "nur seine Box"
 #: web/app/components/ShareDialog.vue web/app/lib/people.ts
 msgid "only look"
 msgstr "nur ansehen"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "only owners and editors have a scrapbook"
+msgstr "Nur Eigentümer und Bearbeiter haben eine Sammelmappe"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only owners, and editors on their own work, redact"
@@ -11997,6 +12037,18 @@ msgstr "für {language} gibt es keine Trennmuster"
 msgid "there is a table of contents here already"
 msgstr "hier steht schon ein Inhaltsverzeichnis"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a folder called “{name}”"
+msgstr "Es gibt schon einen Ordner namens „{name}“"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a folder with this id"
+msgstr "Es gibt schon einen Ordner mit dieser Kennung"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a note with this id"
+msgstr "Es gibt schon eine Notiz mit dieser Kennung"
+
 #: packages/claudia-computes/src/claudia_computes/numformats.py
 msgid "there is already a number format called “{name}”"
 msgstr "Es gibt schon ein Zahlenformat namens „{name}“"
@@ -12129,6 +12181,10 @@ msgstr "Dieses Dokument ist kein Text"
 msgid "this document is not a workbook"
 msgstr "Dieses Dokument ist keine Arbeitsmappe"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "this folder is not in the scrapbook any more"
+msgstr "Dieser Ordner ist nicht mehr in der Sammelmappe"
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this is not a file Claudia can open"
 msgstr "Diese Datei kann Claudia nicht öffnen"
@@ -12140,6 +12196,10 @@ msgstr "Das ist nicht der Vorschlag, der im Dokument steht"
 #: web/app/components/NumberingDialog.vue
 msgid "this level"
 msgstr "diese Ebene"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "this note is not in the scrapbook any more"
+msgstr "Diese Notiz ist nicht mehr in der Sammelmappe"
 
 #: packages/claudia-core/src/claudia_core/slides.py
 msgid "this object is too large to turn that way: it would be {width} by {height} units on a slide of {slide_width} by {slide_height}"
@@ -12156,6 +12216,10 @@ msgstr "Dieser Absatz ist kein Listeneintrag"
 #: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "this paragraph is not a table of contents"
 msgstr "dieser Absatz ist kein Inhaltsverzeichnis"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "this picture is not in the scrapbook any more"
+msgstr "Dieses Bild ist nicht mehr in der Sammelmappe"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "this preview is gone: start it again"
@@ -12260,6 +12324,10 @@ msgstr "Dieser Server hält {limit} Dokumente, mehr sind nicht erlaubt"
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "dieser Server hält seine Dokumente nur im Speicher und kann keine Datei aufnehmen"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "this server keeps no scrapbooks"
+msgstr "Dieser Server führt keine Sammelmappen"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server takes no fonts from a document"

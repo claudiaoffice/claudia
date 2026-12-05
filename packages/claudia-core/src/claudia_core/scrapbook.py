@@ -19,7 +19,7 @@ from types import MappingProxyType
 from typing import Any, Literal
 
 from .assets import ImageError, decode_image
-from .errors import KernelError, Refusal
+from .errors import N_, KernelError, Refusal
 
 FORMAT = "claudia-scrapbook"
 VERSION = 1
@@ -51,9 +51,9 @@ class Pin:
 
     def __post_init__(self) -> None:
         if not self.element or len(self.element) > MAX_ELEMENT_CHARS:
-            raise ScrapbookRefusal("a pin names an element of at most {limit} characters", limit=MAX_ELEMENT_CHARS)
+            raise ScrapbookRefusal(N_("a pin names an element of at most {limit} characters"), limit=MAX_ELEMENT_CHARS)
         if self.quote is not None and not 0 < len(self.quote) <= MAX_QUOTE_CHARS:
-            raise ScrapbookRefusal("a pinned quote has 1 to {limit} characters", limit=MAX_QUOTE_CHARS)
+            raise ScrapbookRefusal(N_("a pinned quote has 1 to {limit} characters"), limit=MAX_QUOTE_CHARS)
 
 
 @dataclass(frozen=True)
@@ -124,7 +124,7 @@ class Scrapbook:
     def jot(self, note_id: str, text: str, *, made: str) -> Scrapbook:
         """A new text note in the Inbox."""
         if not text.strip():
-            raise ScrapbookRefusal("a note needs some text")
+            raise ScrapbookRefusal(N_("a note needs some text"))
         return self._added(Note(note_id, _checked_text(text), made))
 
     def add_image(self, note_id: str, data: bytes, *, made: str, text: str = "") -> Scrapbook:
@@ -140,7 +140,7 @@ class Scrapbook:
         """The note with a new text."""
         note = self._note(note_id)
         if note.image is None and not text.strip():
-            raise ScrapbookRefusal("a note needs some text")
+            raise ScrapbookRefusal(N_("a note needs some text"))
         return self._with(replace(note, text=_checked_text(text)))
 
     def remove(self, note_id: str) -> Scrapbook:
@@ -153,9 +153,9 @@ class Scrapbook:
     def make_folder(self, folder_id: str, name: str) -> Scrapbook:
         """A new, empty folder of the person's own."""
         if len(self.folders) >= MAX_FOLDERS:
-            raise ScrapbookRefusal("a scrapbook has at most {limit} folders", limit=MAX_FOLDERS)
+            raise ScrapbookRefusal(N_("a scrapbook has at most {limit} folders"), limit=MAX_FOLDERS)
         if any(folder.id == folder_id for folder in self.folders):
-            raise ScrapbookRefusal("there is already a folder with this id")
+            raise ScrapbookRefusal(N_("there is already a folder with this id"))
         return replace(self, folders=(*self.folders, Folder(folder_id, self._free_name(name))))
 
     def rename_folder(self, folder_id: str, name: str) -> Scrapbook:
@@ -185,7 +185,7 @@ class Scrapbook:
         if pin in note.pins:
             return self
         if len(note.pins) >= MAX_PINS:
-            raise ScrapbookRefusal("a note has at most {limit} pins", limit=MAX_PINS)
+            raise ScrapbookRefusal(N_("a note has at most {limit} pins"), limit=MAX_PINS)
         return self._with(replace(note, pins=(*note.pins, pin)))
 
     def unpin(self, note_id: str, pin: Pin) -> Scrapbook:
@@ -226,19 +226,19 @@ class Scrapbook:
         for note in self.notes:
             if note.id == note_id:
                 return note
-        raise ScrapbookRefusal("this note is not in the scrapbook any more")
+        raise ScrapbookRefusal(N_("this note is not in the scrapbook any more"))
 
     def _folder(self, folder_id: str) -> Folder:
         for folder in self.folders:
             if folder.id == folder_id:
                 return folder
-        raise ScrapbookRefusal("this folder is not in the scrapbook any more")
+        raise ScrapbookRefusal(N_("this folder is not in the scrapbook any more"))
 
     def _added(self, note: Note) -> Scrapbook:
         if any(kept.id == note.id for kept in self.notes):
-            raise ScrapbookRefusal("there is already a note with this id")
+            raise ScrapbookRefusal(N_("there is already a note with this id"))
         if len(self.notes) >= MAX_NOTES:
-            raise ScrapbookRefusal("a scrapbook has at most {limit} notes", limit=MAX_NOTES)
+            raise ScrapbookRefusal(N_("a scrapbook has at most {limit} notes"), limit=MAX_NOTES)
         return replace(self, notes=(*self.notes, note))
 
     def _with(self, changed: Note) -> Scrapbook:
@@ -252,15 +252,15 @@ class Scrapbook:
     def _free_name(self, name: str) -> str:
         name = name.strip()
         if not 0 < len(name) <= MAX_FOLDER_NAME_CHARS:
-            raise ScrapbookRefusal("a folder's name has 1 to {limit} characters", limit=MAX_FOLDER_NAME_CHARS)
+            raise ScrapbookRefusal(N_("a folder's name has 1 to {limit} characters"), limit=MAX_FOLDER_NAME_CHARS)
         if any(folder.name.casefold() == name.casefold() for folder in self.folders):
-            raise ScrapbookRefusal("there is already a folder called “{name}”", name=name)
+            raise ScrapbookRefusal(N_("there is already a folder called “{name}”"), name=name)
         return name
 
 
 def _checked_text(text: str) -> str:
     if len(text) > MAX_NOTE_CHARS:
-        raise ScrapbookRefusal("a note has at most {limit} characters", limit=MAX_NOTE_CHARS)
+        raise ScrapbookRefusal(N_("a note has at most {limit} characters"), limit=MAX_NOTE_CHARS)
     return text
 
 

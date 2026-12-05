@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from claudia_core import ChatRecord, CommandLog, Document, DocumentModel, Import, Snapshot
+from claudia_core import ChatRecord, CommandLog, Document, DocumentModel, Import, Scrapbook, Snapshot
 from claudia_document_file import (
     AuditRecord,
     ConsentRecord,
@@ -77,6 +77,7 @@ from claudia_document_file import (
     read_manifest,
     read_original,
     read_people,
+    read_private,
     read_state,
     record_audit,
     record_consent,
@@ -92,7 +93,9 @@ from claudia_document_file import (
     unlock_with_recovery,
     warm,
     write_original,
+    write_private,
 )
+from claudia_document_file.slots import PrivateNotesKey, Unlocked
 
 from .auth import AI_USER, Account, AuthRefused, Credentials, is_reserved
 from .filestore import JournalStore, chat_items, history_items, replay
@@ -266,6 +269,9 @@ class SealedDocuments:
         self._options = options
         self._lock = threading.RLock()  # logins run in threads
         self._pending: dict[str, tuple[dict[Part, bytes], float]] = {}
+        # The keys to people's private notes, from a login to the window it opens (D1921), by document and name.
+        self._private: dict[tuple[str, str], tuple[PrivateNotesKey, float]] = {}
+        self._scrapbook_locks: dict[str, threading.Lock] = {}  # one person's changes one after the other
         self._open: dict[str, _Held] = {}
         self._transfers: dict[str, tuple[str, str, str, float]] = {}  # doc_id -> (old, old_pw, new, expires)
         private_dir(self.root / "docs")
@@ -309,6 +315,41 @@ class SealedDocuments:
         with self._lock:
             self._pending[doc_id] = (keys, self._clock() + self._key_ttl)
 
+    def _admitted(self, doc_id: str, unlocked: Unlocked) -> None:
+        """Keep what a login unlocked for the window it opens: the document's keys if she holds them all, and the key
+        to her private notes unless she is a viewer, who has no scrapbook (D1118, D1921)."""
+        if set(unlocked.keys) == set(Part):
+            self._keep_pending(doc_id, unlocked.keys)
+        if unlocked.private is not None and unlocked.role is not Role.VIEWER:
+            with self._lock:
+                self._private[(doc_id, unlocked.name.casefold())] = (unlocked.private, self._clock() + self._key_ttl)
+
+    def take_private(self, doc_id: str, name: str) -> PrivateNotesKey | None:
+        """The key to ``name``'s private notes that her login just unlocked, given once to the window it opens; ``None``
+        if there is none, it was taken, or it waited too long (D1921)."""
+        with self._lock:
+            now = self._clock()
+            for stale in [k for k, (_, expires) in self._private.items() if expires <= now]:
+                del self._private[stale]
+            entry = self._private.pop((doc_id, name.casefold()), None)
+            return entry[0] if entry else None
+
+    def scrapbook(self, doc_id: str, private: PrivateNotesKey) -> Scrapbook:
+        """The scrapbook kept in these private notes (D1920). Slow: it reads the document file."""
+        return Scrapbook.from_payloads(read_private(self._file(doc_id), private))
+
+    def change_scrapbook(
+        self, doc_id: str, private: PrivateNotesKey, change: Callable[[Scrapbook], Scrapbook]
+    ) -> Scrapbook:
+        """Apply ``change`` to the scrapbook in these private notes and keep what it returns; one person's changes
+        are made one after the other, so that none is lost (D1921). Slow: it rewrites the document file."""
+        with self._lock:
+            lock = self._scrapbook_locks.setdefault(private.id, threading.Lock())
+        with lock:
+            changed = change(self.scrapbook(doc_id, private))
+            write_private(self._file(doc_id), private, changed.to_payloads())
+            return changed
+
     def _all_keys(self, doc_id: str) -> dict[Part, bytes]:
         """The keys of an open document (or one that was just made), or ``ValueError`` if it is sealed."""
         with self._lock:
@@ -346,8 +387,7 @@ class SealedDocuments:
             return None
         if unlocked is None:
             return None
-        if set(unlocked.keys) == set(Part):
-            self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, unlocked)
         return Account(unlocked.name, unlocked.role.value)
 
     def warm(self, doc_id: str, name: str, password: str) -> None:
@@ -392,7 +432,7 @@ class SealedDocuments:
             password=password,
             kdf=self._new_kdf(),
         )
-        self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, unlocked)
         return Account(unlocked.name, "owner")
 
     def remove_user(self, doc_id: str, name: str) -> None:
@@ -843,6 +883,8 @@ class SealedDocuments:
         try:
             person = recover_access(path, key, clean, new_password)
             unlocked = unlock_with_recovery(path, key) if person is not None else None
+            # her own new slot, for the key to her new, empty private notes (D1921): the recovery slot has none
+            own = unlock(path, person.name, new_password) if unlocked is not None and person is not None else None
         except WeakPassword as problem:
             raise ValueError(explain(problem)) from problem
         except (DocumentFileError, OSError) as error:
@@ -850,8 +892,7 @@ class SealedDocuments:
             return None
         if person is None or unlocked is None:
             return None
-        if person.role is not Role.VIEWER:
-            self._keep_pending(doc_id, unlocked.keys)
+        self._admitted(doc_id, own or unlocked)
         return Account(person.name, person.role.value)
 
     def uid_of(self, doc_id: str) -> str | None:

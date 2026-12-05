@@ -142,6 +142,7 @@ from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
 from .protocol import Context, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
+from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import add_shape_methods
 from .style_targets import OBJECTS
 from .styles import add_style_methods
@@ -201,6 +202,7 @@ add_style_methods(computes_methods, targets=(OBJECTS, _CellTargets()))
 add_name_methods(computes_methods)
 add_replay_methods(computes_methods)
 add_what_if_methods(computes_methods)
+add_scrapbook_methods(computes_methods)
 add_fonts_in_document_methods(computes_methods)
 
 

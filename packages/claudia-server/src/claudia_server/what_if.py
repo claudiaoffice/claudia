@@ -175,7 +175,8 @@ def add_what_if_methods(table: MethodTable) -> None:
         idea = desk_of(ctx.document).get(ctx.user, token)
         if method in NOT_TRIED or method in VIEW_READS:
             raise RequestError("forbidden", msg("{method} cannot be tried on a preview", method=method))
-        copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None)  # type: ignore[arg-type]
+        # a preview never reaches the asker's private notes (D1921): without her key the scrapbook refuses
+        copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None, private=None)  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)
 
     @table.method("as_what_if", "token:str method:str params:dict={}")

@@ -1,0 +1,159 @@
+"""A person's scrapbook through the server (E16.8, D1921): kept in her private notes, read and changed by her windows
+alone, refused to viewers and to stores without document files."""
+
+import base64
+
+import pytest
+from list_app import list_methods
+from starlette.testclient import TestClient
+from test_server_app import Peer, build
+from test_server_sealed_app import ANN, ANN_PW, BEN, BEN_PW, CHEAP, VERA, VERA_PW, all_bytes
+
+from claudia_core import Scrapbook
+from claudia_core.assets import BLANK_GIF
+from claudia_core.testing import ListModel
+from claudia_server.app import create_app
+from claudia_server.auth import Credentials, ScryptDirectory
+from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.scrapbook_methods import add_scrapbook_methods
+from claudia_server.sealed import SealedDocuments
+
+methods = list_methods.extended()
+add_scrapbook_methods(methods)
+SECRET = "the-merger-is-off-4711"
+
+
+def server(tmp_path, **options):
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP, **options)
+    return TestClient(create_app(Hub(store, methods=methods), store))
+
+
+def with_ben(client):
+    ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+    assert ann.request("add_user", {"name": BEN, "password": BEN_PW, "role": "editor"})["ok"]
+    return ann, Peer(client, user=BEN, password=BEN_PW)
+
+
+def texts(answer) -> list[str]:
+    return [note["text"] for note in answer["result"]["notes"]]
+
+
+@pytest.mark.must_not_break("E16.8")
+def test_her_notes_reach_her_alone_and_stay_in_the_file_unreadable(tmp_path):
+    """The key risk of E16.8: a person's private notes reach someone else, or lie readable in the file."""
+    with server(tmp_path) as client:
+        ann, ben = with_ben(client)
+        assert texts(ann.request("scrapbook_jot", {"text": SECRET})) == [SECRET]
+        assert texts(ben.request("scrapbook")) == []
+        assert all(SECRET not in str(frame) for frame in ben.pushed)
+        ann.close()
+        ben.close()
+    assert SECRET.encode() not in all_bytes(tmp_path)
+    with server(tmp_path) as client:  # restarted
+        ann = Peer(client, user=ANN, password=ANN_PW)
+        assert texts(ann.request("scrapbook")) == [SECRET]
+        ann.close()
+
+
+def test_a_new_person_starts_with_an_empty_scrapbook(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        assert ann.request("scrapbook")["result"] == {"notes": [], "folders": []}
+        ann.close()
+
+
+def test_notes_are_filed_into_folders_and_pinned(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        note = ann.request("scrapbook_jot", {"text": "Is 11 % weather-corrected?"})["result"]["notes"][0]
+        assert note["folder"] is None and note["kind"] == "text" and note["made"].endswith("Z")
+        folder = ann.request("scrapbook_make_folder", {"name": "Interviews"})["result"]["folders"][0]
+        ann.request("scrapbook_file", {"note": note["id"], "folder": folder["id"]})
+        pinned = ann.request("scrapbook_pin", {"note": note["id"], "element": "p-4-1", "quote": "fell by 11 %"})
+        assert pinned["result"]["notes"][0]["folder"] == folder["id"]
+        assert pinned["result"]["notes"][0]["pins"] == [{"element": "p-4-1", "quote": "fell by 11 %"}]
+        unpinned = ann.request("scrapbook_unpin", {"note": note["id"], "element": "p-4-1", "quote": "fell by 11 %"})
+        assert unpinned["result"]["notes"][0]["pins"] == []
+        renamed = ann.request("scrapbook_rename_folder", {"folder": folder["id"], "name": "Talks"})
+        assert renamed["result"]["folders"] == [{"id": folder["id"], "name": "Talks"}]
+        back = ann.request("scrapbook_remove_folder", {"folder": folder["id"]})
+        assert back["result"]["folders"] == [] and back["result"]["notes"][0]["folder"] is None
+        edited = ann.request("scrapbook_edit", {"note": note["id"], "text": "Weather-corrected?"})
+        assert texts(edited) == ["Weather-corrected?"]
+        assert ann.request("scrapbook_remove", {"note": note["id"]})["result"]["notes"] == []
+        ann.close()
+
+
+def test_an_image_note_answers_its_id_and_the_bytes_come_one_at_a_time(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        picture = base64.b64encode(BLANK_GIF).decode()
+        added = ann.request("scrapbook_add_image", {"image": picture, "text": "Boiler room"})["result"]
+        (note,) = added["notes"]
+        assert note["kind"] == "image" and picture not in str(added)
+        assert ann.request("scrapbook_image", {"image": note["image"]})["result"] == {"data": picture}
+        assert ann.request("scrapbook_image", {"image": "0" * 64})["error"]["code"] == "command_error"
+        ann.close()
+
+
+def test_a_change_that_cannot_be_made_is_refused_in_words(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        assert ann.request("scrapbook_jot", {"text": "   "})["error"]["code"] == "command_error"
+        assert ann.request("scrapbook_edit", {"note": "nowhere", "text": "x"})["error"]["code"] == "command_error"
+        ann.close()
+
+
+def test_a_viewer_has_no_scrapbook(tmp_path):
+    with server(tmp_path) as client:
+        ann = Peer(client, user=ANN, password=ANN_PW, create=True)
+        ann.request("add_user", {"name": VERA, "password": VERA_PW, "role": "viewer"})
+        vera = Peer(client, user=VERA, password=VERA_PW)
+        assert vera.request("scrapbook")["error"]["code"] == "forbidden"
+        assert vera.request("scrapbook_jot", {"text": "mine"})["error"]["code"] == "forbidden"
+        vera.close()
+        ann.close()
+
+
+def test_two_windows_of_one_person_lose_none_of_each_others_notes(tmp_path):
+    with server(tmp_path) as client:
+        first = Peer(client, user=ANN, password=ANN_PW, create=True)
+        second = Peer(client, user=ANN, password=ANN_PW)
+        first.request("scrapbook_jot", {"text": "from the first"})
+        second.request("scrapbook_jot", {"text": "from the second"})
+        assert texts(first.request("scrapbook")) == ["from the first", "from the second"]
+        first.close()
+        second.close()
+
+
+def test_a_store_without_document_files_has_no_scrapbook():
+    directory = ScryptDirectory()
+    with TestClient(build(MemoryProvider(ListModel), directory, methods=methods)) as client:
+        ann = Peer(client, user="ann", create=True)
+        assert ann.request("scrapbook")["error"]["code"] == "unavailable"
+        ann.close()
+
+
+def test_the_key_is_taken_once_and_not_kept_past_its_time(tmp_path):
+    now = [0.0]
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP, clock=lambda: now[0])
+    store.add_user("plan", ANN, ANN_PW, "owner")
+    assert store.take_private("plan", ANN) is not None
+    assert store.take_private("plan", ANN) is None
+    assert store.verify("plan", Credentials(ANN, ANN_PW)) is not None
+    now[0] = 3600.0
+    assert store.take_private("plan", ANN) is None
+
+
+def test_a_recovery_starts_her_on_a_new_empty_scrapbook_she_can_write_to(tmp_path):
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    store.add_user("plan", ANN, ANN_PW, "owner")
+    store.take_private("plan", ANN)
+    store.create("plan")
+    text = store.new_recovery_key("plan")
+    store.release("plan")
+    assert store.recover("plan", text, ANN, "Fresh-Start-42") is not None
+    key = store.take_private("plan", ANN)
+    assert key is not None and store.scrapbook("plan", key) == Scrapbook()
+    written = store.change_scrapbook("plan", key, lambda book: book.jot("n1", "after the recovery", made="now"))
+    assert store.scrapbook("plan", key) == written

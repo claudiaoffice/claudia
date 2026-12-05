@@ -9321,6 +9321,10 @@ msgstr "[à fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~
 msgid "a floating table is printed in the flow, below its paragraph"
 msgstr "[à flôàtîng tàblé îs prîntéd în thé flôw, bélôw îts pàràgràph~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a folder's name has 1 to {limit} characters"
+msgstr "[à fôldér's nàmé hàs 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
@@ -9385,6 +9389,18 @@ msgstr "[à nàmé nééds sômé téxt~~~~~~~~~]"
 msgid "a name starts with a letter and has only letters, digits, _ and ."
 msgstr "[à nàmé stàrts wîth à léttér ànd hàs ônly léttérs, dîgîts, _ ànd .~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note has at most {limit} characters"
+msgstr "[à nôté hàs àt môst {limit} chàràctérs~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note has at most {limit} pins"
+msgstr "[à nôté hàs àt môst {limit} pîns~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a note needs some text"
+msgstr "[à nôté nééds sômé téxt~~~~~~~~~]"
+
 #: web/app/components/SearchPanel.vue web/app/lib/search.ts
 msgid "a number"
 msgstr "[à nûmbér~~~]"
@@ -9437,6 +9453,14 @@ msgstr "[à pàstéd ôbjéct îs àn ôbjéct às thé dôcûmént sénds ît~~
 msgid "a picture inside it cannot be read"
 msgstr "[à pîctûré însîdé ît cànnôt bé réàd~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a pin names an element of at most {limit} characters"
+msgstr "[à pîn nàmés àn élémént ôf àt môst {limit} chàràctérs~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a pinned quote has 1 to {limit} characters"
+msgstr "[à pînnéd qûôté hàs 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "a planned time is a whole number of seconds from 1 to {limit}"
 msgstr "[à plànnéd tîmé îs à whôlé nûmbér ôf sécônds frôm 1 tô {limit}~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9480,6 +9504,14 @@ msgstr "[à rôw cànnôt bé môvéd în frônt ôf îtsélf~~~~~~~~~~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "[à rôw îs {lo} tô {hi} hîgh, nôt {size}~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a scrapbook has at most {limit} folders"
+msgstr "[à scràpbôôk hàs àt môst {limit} fôldérs~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "a scrapbook has at most {limit} notes"
+msgstr "[à scràpbôôk hàs àt môst {limit} nôtés~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
@@ -10561,6 +10593,10 @@ msgstr "[lînks~~]"
 msgid "locked by {name}"
 msgstr "[lôckéd by {name}~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "log in again to open your scrapbook"
+msgstr "[lôg în àgàîn tô ôpén yôûr scràpbôôk~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "log more and enable the web inspector"
 msgstr "[lôg môré ànd énàblé thé wéb înspéctôr~~~~~~~~~~~~~~~]"
@@ -10992,6 +11028,10 @@ msgstr "[ônly îts bôx~~~~~]"
 #: web/app/components/ShareDialog.vue web/app/lib/people.ts
 msgid "only look"
 msgstr "[ônly lôôk~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "only owners and editors have a scrapbook"
+msgstr "[ônly ôwnérs ànd édîtôrs hàvé à scràpbôôk~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only owners, and editors on their own work, redact"
@@ -11997,6 +12037,18 @@ msgstr "[théré àré nô hyphénàtîôn pàttérns fôr {language}~~~~~~~~~~~
 msgid "there is a table of contents here already"
 msgstr "[théré îs à tàblé ôf cônténts héré àlréàdy~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a folder called “{name}”"
+msgstr "[théré îs àlréàdy à fôldér càlléd “{name}”~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a folder with this id"
+msgstr "[théré îs àlréàdy à fôldér wîth thîs îd~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "there is already a note with this id"
+msgstr "[théré îs àlréàdy à nôté wîth thîs îd~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/numformats.py
 msgid "there is already a number format called “{name}”"
 msgstr "[théré îs àlréàdy à nûmbér fôrmàt càlléd “{name}”~~~~~~~~~~~~~~~~~~~]"
@@ -12129,6 +12181,10 @@ msgstr "[thîs dôcûmént îs nôt à téxt~~~~~~~~~~~]"
 msgid "this document is not a workbook"
 msgstr "[thîs dôcûmént îs nôt à wôrkbôôk~~~~~~~~~~~~]"
 
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "this folder is not in the scrapbook any more"
+msgstr "[thîs fôldér îs nôt în thé scràpbôôk àny môré~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this is not a file Claudia can open"
 msgstr "[thîs îs nôt à fîlé Clàûdîà càn ôpén~~~~~~~~~~~~~~]"
@@ -12140,6 +12196,10 @@ msgstr "[thîs îs nôt thé prôpôsàl thàt îs ôn thé dôcûmént~~~~~~~~~
 #: web/app/components/NumberingDialog.vue
 msgid "this level"
 msgstr "[thîs lévél~~~~]"
+
+#: packages/claudia-core/src/claudia_core/scrapbook.py
+msgid "this note is not in the scrapbook any more"
+msgstr "[thîs nôté îs nôt în thé scràpbôôk àny môré~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/slides.py
 msgid "this object is too large to turn that way: it would be {width} by {height} units on a slide of {slide_width} by {slide_height}"
@@ -12156,6 +12216,10 @@ msgstr "[thîs pàràgràph îs nôt à lîst îtém~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/structure_methods.py
 msgid "this paragraph is not a table of contents"
 msgstr "[thîs pàràgràph îs nôt à tàblé ôf cônténts~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "this picture is not in the scrapbook any more"
+msgstr "[thîs pîctûré îs nôt în thé scràpbôôk àny môré~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "this preview is gone: start it again"
@@ -12260,6 +12324,10 @@ msgstr "[thîs sérvér hôlds {limit} dôcûménts, thé môst ît mày hôld~~
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server keeps its documents in memory and cannot take in a file"
 msgstr "[thîs sérvér kééps îts dôcûménts în mémôry ànd cànnôt tàké în à fîlé~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/scrapbook_methods.py
+msgid "this server keeps no scrapbooks"
+msgstr "[thîs sérvér kééps nô scràpbôôks~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "this server takes no fonts from a document"
