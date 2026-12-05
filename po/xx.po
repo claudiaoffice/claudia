@@ -29,6 +29,10 @@ msgstr "[(+{size})~~~~]"
 msgid "(All)"
 msgstr "[(Àll)~~]"
 
+#: web/app/components/OutlinePanel.vue
+msgid "(a heading without words)"
+msgstr "[(à héàdîng wîthôût wôrds)~~~~~~~~~~]"
+
 #: web/app/components/AdminTypesetting.vue
 msgid "(auto-detect on PATH)"
 msgstr "[(àûtô-détéct ôn PÀTH)~~~~~~~~]"
@@ -1565,7 +1569,7 @@ msgstr "[Clîck sôméthîng în thé dôcûmént tô wrîté à référéncé t
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "[Clîck {what} în thé dôcûmént tô pîck thém · {n} pîckéd~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "[Clôsé~~]"
 
@@ -2085,6 +2089,10 @@ msgstr "[Dô yôûr làst ûndôné stép àgàîn~~~~~~~~~~~~]"
 msgid "Document"
 msgstr "[Dôcûmént~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/OutlinePanel.vue
+msgid "Document Outline"
+msgstr "[Dôcûmént Ôûtlîné~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py web/app/components/AdminAi.vue
 msgid "Document content is sent to Anthropic when someone asks @ai."
 msgstr "[Dôcûmént côntént îs sént tô Ànthrôpîc whén sôméôné àsks @àî.~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -2156,6 +2164,10 @@ msgstr "[Dôwnlôàdéd.~~~~]"
 #: web/app/components/SlideWorkspace.vue
 msgid "Drag"
 msgstr "[Dràg~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one"
+msgstr "[Dràg à héàdîng tô môvé îts séctîôn · Àlt+Shîft+↑↓ môvés thé chôsén ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PivotPanel.vue
 msgid "Drag fields between the boxes, or use a chip’s ▾ menu."
@@ -2441,6 +2453,10 @@ msgstr "[Fîlléd în frôm whàt thé fônts sày àbôût thémsélvés; chàn
 msgid "Fills {range}. Its cells can’t be typed over."
 msgstr "[Fîlls {range}. Îts célls càn’t bé typéd ôvér.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/OutlinePanel.vue
+msgid "Filter headings"
+msgstr "[Fîltér héàdîngs~~~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "Filters"
 msgstr "[Fîltérs~~~]"
@@ -2544,6 +2560,14 @@ msgstr "[Flôw~~]"
 #: web/app/components/StyleBar.vue
 msgid "Flow: the text runs to the width of the window"
 msgstr "[Flôw: thé téxt rûns tô thé wîdth ôf thé wîndôw~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold"
+msgstr "[Fôld~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold all"
+msgstr "[Fôld àll~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
 msgid "Follow Computation"
@@ -2925,7 +2949,7 @@ msgstr "[Héàdér rôws, bàndîng, lôôk, wîdth ànd thé côlûmns ôf thî
 msgid "Heading"
 msgstr "[Héàdîng~~~]"
 
-#: web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
+#: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
 msgid "Headings"
 msgstr "[Héàdîngs~~~]"
 
@@ -4064,6 +4088,10 @@ msgstr "[Nô héàdîng~~~~]"
 #: web/app/lib/heading-level.ts
 msgid "No heading (no parent)"
 msgstr "[Nô héàdîng (nô pàrént)~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "No heading holds these words."
+msgstr "[Nô héàdîng hôlds thésé wôrds.~~~~~~~~~~~~]"
 
 #: web/app/components/TextEditor.vue
 msgid "No headings yet: the table lists them as they are written."
@@ -6166,6 +6194,10 @@ msgid "Show the grid that objects snap to"
 msgstr "[Shôw thé grîd thàt ôbjécts snàp tô~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Show the headings of the text in a panel, to go to a section or drag it elsewhere"
+msgstr "[Shôw thé héàdîngs ôf thé téxt în à pànél, tô gô tô à séctîôn ôr dràg ît élséwhéré~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the presentation full screen, beginning with the first slide"
 msgstr "[Shôw thé préséntàtîôn fûll scréén, bégînnîng wîth thé fîrst slîdé~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -6296,6 +6328,10 @@ msgstr "[Sô whàt thîs prôgràm dôés nôt shôw ôf thé ôrîgînàl îs n
 #: web/app/lib/export-losses.ts
 msgid "Some programs cannot show them."
 msgstr "[Sômé prôgràms cànnôt shôw thém.~~~~~~~~~~~~]"
+
+#: web/app/lib/text-session.ts
+msgid "Somebody is writing right here. Drop elsewhere, or wait a moment."
+msgstr "[Sômébôdy îs wrîtîng rîght héré. Drôp élséwhéré, ôr wàît à mômént.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminApp.vue
 msgid "Someone has named this server's first administrator in the meantime. Sign in, or ask them to add you."
@@ -8489,6 +8525,10 @@ msgstr "[Thîs tàb îs nôt sîgnéd în tô {server}’s séttîngs.~~~~~~~~~~
 msgid "This text box only"
 msgstr "[Thîs téxt bôx ônly~~~~~~~]"
 
+#: web/app/components/OutlinePanel.vue
+msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
+msgstr "[Thîs téxt hàs nô héàdîngs yét. Gîvé à pàràgràph à héàdîng stylé tô séé ît héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
 msgstr "[Thîs vàlûé îs nôt în thé pîvôt tàblé (àny môré).~~~~~~~~~~~~~~~~~~~]"
@@ -8664,6 +8704,14 @@ msgstr "[Ûndô~~]"
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
 msgstr "[Ûndô {label}~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold"
+msgstr "[Ûnfôld~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold all"
+msgstr "[Ûnfôld àll~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Ungroup"
@@ -9180,6 +9228,10 @@ msgstr "[Yôû bécômé thé ôwnér ôf thé néw dôcûmént. Thé péôplé 
 #: web/app/components/PaletteDialog.vue
 msgid "You can change it anyway — this is a warning, not a refusal."
 msgstr "[Yôû càn chàngé ît ànywày — thîs îs à wàrnîng, nôt à réfûsàl.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "You can look at the outline, not move sections."
+msgstr "[Yôû càn lôôk àt thé ôûtlîné, nôt môvé séctîôns.~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "You can no longer open it, unless somebody adds you again. The only owner cannot leave."
@@ -12705,6 +12757,10 @@ msgstr "[{count} fîélds~~~~~~]"
 msgid "{count} headings of levels {range}"
 msgstr "[{count} héàdîngs ôf lévéls {range}~~~~~~~~~~~~~~]"
 
+#: web/app/components/OutlinePanel.vue
+msgid "{count} inside"
+msgstr "[{count} însîdé~~~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "{count} kept"
 msgstr "[{count} képt~~~~~]"
@@ -12928,6 +12984,10 @@ msgstr "[{group} màdé frôm {a} ànd {b}~~~~~~~~~~~~]"
 #: web/app/components/SlideCanvas.vue
 msgid "{group} made from {count} objects"
 msgstr "[{group} màdé frôm {count} ôbjécts~~~~~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, {count} headings inside"
+msgstr "[{heading}, {count} héàdîngs însîdé~~~~~~~~~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "{host} can be reached from other computers. To show that you run it, give the setup code from the server's log, then a name and a password for yourself. You will use them to sign in here from now on."
@@ -13164,6 +13224,14 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{name} is writing here"
+msgstr "[{name} îs wrîtîng héré~~~~~~~~~]"
+
+#: web/app/lib/text-session.ts
+msgid "{name} is writing right here. Drop elsewhere, or wait a moment."
+msgstr "[{name} îs wrîtîng rîght héré. Drôp élséwhéré, ôr wàît à mômént.~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "{name} needs more memory to read than one file may take on this server"

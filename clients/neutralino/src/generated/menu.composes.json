@@ -1452,6 +1452,20 @@
             "label": "Page View",
             "role": null,
             "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>o"
+            ],
+            "checkable": true,
+            "fits": "role: anyone",
+            "id": "view.outline",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Document Outline",
+            "role": null,
+            "start": false
           }
         ]
       ],

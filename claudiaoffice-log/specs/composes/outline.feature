@@ -2,7 +2,7 @@
 # notes/mockups/composes-outline-panel.svg, agreed by the owner 2026-12-05). Reviewed by the owner 2026-12-05, every
 # proposed default accepted; decisions D1920–D1924.
 Feature: I see the sections of my text in the outline and move them there
-  View ▸ Outline opens a floating panel that lists the text's headings, by their levels. Dragging a heading there moves
+  View ▸ Document Outline opens a floating panel that lists the text's headings, by their levels. Dragging a heading there moves
   its whole section: the heading, its paragraphs and its lower headings. The text changes on the drop, for everybody,
   and one undo puts the section back.
 
@@ -18,7 +18,7 @@ Feature: I see the sections of my text in the outline and move them there
 
   @core @firefox
   Scenario: The outline lists the headings by level, without the title
-    When I choose View ▸ Outline
+    When I choose View ▸ Document Outline
     Then the outline panel shows "Introduction", "Methods", "Sites", "Interviews", "Results" and "Discussion" in this order
     And "Sites" and "Interviews" are indented under "Methods"
     And the outline does not show "Field study"

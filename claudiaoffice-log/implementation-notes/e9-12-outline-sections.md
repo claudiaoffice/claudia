@@ -39,3 +39,39 @@ browser step code yet). The side-by-side versions of a paragraph were split off 
 
 The panel (S2), promote and demote (S3), the browser runs of the spec (S4). Import and export are untouched: a move
 changes only the order of paragraphs, which every exporter already writes.
+
+# Slice S2: the outline panel
+
+Taiga task #770. The owner approved `outline.feature` with every default (D1922, D1924); the file is bound by
+`tests/e2e/specs/test_outline.py`, whose steps come with S4, so its scenarios are skipped until then.
+
+## What changed
+
+- `web/app/lib/sections.ts`: the sections from the paragraphs the page holds (the same rule as the server's), the
+  panel's rows (folding, the filter, how deep a row is, how many headings it holds), where a dragged section may land
+  (`dropTargets`, D1922) and where Alt+Shift+↑/↓ moves it (`stepTarget`), and the section a paragraph is in. Plain data,
+  no Vue, so the corkboard (E16.4) can use it.
+- `TextSession.sections()` and `moveSection(heading, before)`; a move refused at a colleague's place says who
+  (`writerAt`, from presence). The session now routes the `move` event to `applyEvent` (S1 had taught `applyEvent` only).
+- `OutlinePanel.vue`: floating over the left of the text, moved by its header (`useDraggable`; Alt+arrows only on the
+  header, since Alt+Shift+↑/↓ on a row move the section), its place kept per server and document in this browser
+  (`claudia.outline.place.<host>.<doc>`). Rows are a `tree` of `treeitem`s with a roving tab stop; the section of the
+  caret has a bar (not colour alone); colleagues' initials show on the section they write in.
+- View ▸ **Document Outline** (Ctrl+Shift+Alt+O) in the menu definition, generated into the web menus and the key table.
+  Not "Outline": the catalogue has one translation per English text and "Outline" is a shape's (German "Kontur");
+  D1923 and the spec say so.
+- German for every new string.
+
+## Tried in the browser (built-in pane, local server on 8799, data in the scratchpad)
+
+A text with Introduction, Methods (Sites, Interviews), Results: the panel lists them by level and marks the caret's
+section; dragging Methods below Results moves the heading and its four paragraphs (checked in the page's text), and one
+undo puts them back; Alt+Shift+↓ on Methods moves it below Results and keeps it chosen; ← folds Methods ("2 inside")
+and the text does not fold; the filter "view" leaves Methods ▸ Interviews; the panel moved by its header opens at the
+same place after a reload; no errors in the console. Not tried: two people at once, a viewer, dark mode, Firefox.
+
+## Not done in this slice
+
+- The panel's context menu (mock-up D): every menu entry comes from the menu definition with a key of its own; the
+  drag and the keys do what it would. To be decided with S3, whose promote and demote it would hold.
+- While dragging, the drop line shows only at the rows that are shown: a place inside a folded heading is not offered.

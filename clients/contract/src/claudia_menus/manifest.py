@@ -1215,6 +1215,14 @@ def composes() -> Manifest:
                 checkable=True,
                 fits=ANYONE,
             ),
+            _page(
+                "view.outline",
+                "Document Outline",
+                "Show the headings of the text in a panel, to go to a section or drag it elsewhere",
+                key="<Primary><Alt><Shift>o",
+                checkable=True,
+                fits=ANYONE,
+            ),
         ),
     )
     tools = Menu(
