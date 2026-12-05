@@ -154,14 +154,17 @@ jobs:
     name: End to end (Chromium, ${{ matrix.part }})
     runs-on: ubuntu-24.04
     # One job ran tests/e2e and the scripts of web/e2e one after the other, and reached its 45 minutes on a slow runner
-    # (PROC-77, PROC-83): two parts of the one list run side by side, each well within the limit.
+    # (PROC-77, PROC-83): parts of the one list run side by side, each well within the limit; the specs alone took 43
+    # minutes, so they run in two shards of whole files (tests/e2e/conftest.py).
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - part: specs
-            which: --only pytest
+          - part: specs 1 of 2
+            which: --only pytest --shard 1/2
+          - part: specs 2 of 2
+            which: --only pytest --shard 2/2
           - part: scripts
             which: --skip pytest
     env:
@@ -195,7 +198,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-screenshots-and-logs-${{ matrix.part }}
+          name: e2e-screenshots-and-logs-${{ strategy.job-index }}
           path: |
             shots/
             .claudia/e2e/logs/

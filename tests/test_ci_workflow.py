@@ -42,7 +42,10 @@ def test_the_two_parts_of_the_chromium_job_run_the_whole_list():
     """PROC-83: the end-to-end job reached its time limit, so it runs in two parts side by side. Together they must
     run everything ``./run-e2e.sh regression`` runs: tests/e2e in one, every other script in the other."""
     parts = re.findall(r"^\s*which: (.+)$", _job("e2e"), re.MULTILINE)
-    assert sorted(parts) == ["--only pytest", "--skip pytest"], parts
+    shards = sorted(part.removeprefix("--only pytest --shard ") for part in parts if part.startswith("--only pytest"))
+    count = len(shards)
+    assert shards == [f"{n}/{count}" for n in range(1, count + 1)] or shards == ["--only pytest"], parts
+    assert [part for part in parts if not part.startswith("--only pytest")] == ["--skip pytest"], parts
     assert "${{ matrix.which }}" in _job("e2e")
 
 
