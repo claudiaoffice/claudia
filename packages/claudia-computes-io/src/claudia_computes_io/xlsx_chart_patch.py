@@ -27,6 +27,7 @@ from ._charts import chart_change, definition_of
 from ._pictures import MEDIA_TYPES, WrittenPicture
 from ._placed import Placed, placed_on_its_sheet
 from .chart_plan import chart_losses
+from .xlsx_chartex import CHARTEX_REL, CHARTEX_TYPE, chartex_anchor
 from .xlsx_charts import (
     CHART_TYPE,
     DRAWING_TYPE,
@@ -111,6 +112,20 @@ class Drawings:
         self.patch.declare(part, CHART_TYPE)
         rid = self.patch.add_relationship(drawing, "chart", part)
         self._append(drawing, lambda number: anchor_element(rid, number, f"Chart {number - 1}", placed))
+
+    def add_chartex(self, sheet_part: str, xml: bytes, placed: Placed, picture: bytes | None = None) -> None:
+        """One of Excel's newer charts ``xml`` on the sheet in ``sheet_part``, with ``picture`` (a PNG) for a program
+        that cannot draw it (D1941)."""
+        drawing = self._drawing_of(sheet_part)
+        part = self.patch.free_name("xl/charts/chartEx{}.xml")
+        self.patch.parts[part] = xml
+        self.patch.declare(part, CHARTEX_TYPE)
+        rid = self.patch.add_relationship(drawing, CHARTEX_REL, part)
+        picture_rid = None
+        if picture is not None:
+            media = self._media_part((placed.obj.id, "chart"), "png", picture, MEDIA_TYPES["png"])
+            picture_rid = self.patch.add_relationship(drawing, "image", media)
+        self._append(drawing, lambda number: chartex_anchor(rid, number, f"Chart {number - 1}", placed, picture_rid))
 
     def _append(self, drawing: str, make: Callable[[int], etree._Element]) -> None:
         """The anchor ``make(number)`` gives, at the end of ``drawing`` (in front of what it has), its shape the next

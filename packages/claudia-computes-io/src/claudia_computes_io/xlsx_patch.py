@@ -436,14 +436,14 @@ class PackagePatch:
         return pattern.format(n)
 
     def add_relationship(self, source: str, kind: str, target_part: str) -> str:
-        """A new relationship from ``source`` to ``target_part``; returns its id."""
+        """A new relationship from ``source`` to ``target_part``; returns its id. ``kind`` is a type of the standard's
+        (``chart``) or a whole one (Excel's newer charts, ``http://schemas.microsoft.com/…/chartEx``)."""
         name = rels_part(source)
         root = parse_xml(self.parts.get(name) or f'<Relationships xmlns="{_PR}"/>'.encode())
         used = {rel.get("Id") for rel in root}
         rid = next(f"rId{n}" for n in range(1, len(used) + 2) if f"rId{n}" not in used)
-        etree.SubElement(
-            root, f"{{{_PR}}}Relationship", Id=rid, Type=_REL + kind, Target=_relative(source, target_part)
-        )
+        rel_type = kind if kind.startswith("http") else _REL + kind
+        etree.SubElement(root, f"{{{_PR}}}Relationship", Id=rid, Type=rel_type, Target=_relative(source, target_part))
         self.parts[name] = serialized(root)
         return rid
 

@@ -27,7 +27,9 @@ from lxml import etree
 
 from claudia_computes import MAX_OBJECTS_PER_SHEET, ChartSpec, SheetId, WorkbookModel
 from claudia_computes.chart_colours import OUTLINE, SeriesLook
+from claudia_computes.chart_kinds import OptionValue
 from claudia_computes.chart_kinds.along import last_value, lone
+from claudia_computes.chart_kinds.pie import LABELLED, OTHER_COLOUR, slice_colours, slices
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_index, column_name
@@ -260,6 +262,8 @@ def _series(chart: DrawnChart, sheet: str) -> str:
     along = "" if plan.categories is None else _strings(sheet, plan.categories, list(bound.categories))
     if plan.categories is not None and bound.places is not None:  # (along time or values: the numbers themselves)
         along = _numbers(sheet, plan.categories, list(bound.places), code)
+    if kind == "pie":
+        return _pie_series(chart, sheet, along)
     written = ""
     for number, (one, drawn) in enumerate(zip(plan.series, bound.series, strict=False)):
         name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn.name])}</c:tx>"
@@ -292,9 +296,46 @@ def _series(chart: DrawnChart, sheet: str) -> str:
     return written
 
 
+def _pie_series(chart: DrawnChart, sheet: str, along: str) -> str:
+    """The one ``c:ser`` of a pie: a slice for each row, in the colour claudia draws it (D1943), the slices folded into
+    "Other" in its grey, and the name and percent on a slice of 10 % or more (D1944)."""
+    plan, bound = chart.plan, chart.bound
+    one, drawn = plan.series[0], bound.series[0]
+    pieces, _ = slices(bound)
+    colours, outlined = slice_colours(pieces)
+    by_name = {piece.name: (colour, out) for piece, colour, out in zip(pieces, colours, outlined, strict=True)}
+    folded = {name for piece in pieces for name in piece.folded}
+    total = sum(value for value in drawn.values if value is not None and value > 0) or 1.0
+    points, labels = "", ""
+    for index, (name, value) in enumerate(zip(bound.categories, drawn.values, strict=False)):
+        colour, out = (OTHER_COLOUR, False) if name in folded else by_name.get(name, (OTHER_COLOUR, False))
+        fill = f"<a:solidFill>{_colour(colour)}</a:solidFill>"
+        edge = _OUTLINE if out else _GAP
+        points += f'<c:dPt><c:idx val="{index}"/><c:bubble3D val="0"/><c:spPr>{fill}{edge}</c:spPr></c:dPt>'
+        if value is None or value / total < LABELLED or name in folded:
+            labels += f'<c:dLbl><c:idx val="{index}"/><c:delete val="1"/></c:dLbl>'
+    shown = '<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="1"/><c:showSerName val="0"/>'
+    shown += '<c:showPercent val="1"/><c:showBubbleSize val="0"/>'
+    label = f'<c:dLbls>{labels}<c:dLblPos val="inEnd"/>{shown}<c:separator>\n</c:separator></c:dLbls>'
+    name = "" if one.label is None else f"<c:tx>{_strings(sheet, (one.label, one.label), [drawn.name])}</c:tx>"
+    values = _numbers(sheet, one.values, drawn.values)
+    categories = f"<c:cat>{along}</c:cat>" if along else ""
+    head = '<c:ser><c:idx val="0"/><c:order val="0"/>'
+    return f"{head}{name}{points}{label}{categories}<c:val>{values}</c:val></c:ser>"
+
+
+#: The surface gap between two slices, white as the page.
+_GAP = '<a:ln w="19050"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln>'
+
+
 def _plot(chart: DrawnChart, sheet: str) -> str:
     """What the ``c:plotArea`` of a chart holds: its kind's chart of its series, and its axes."""
     kind, options, series = chart.kind, chart.options, _series(chart, sheet)
+    if kind == "pie":  # (no axes; a donut is Excel's doughnut chart)
+        start = '<c:varyColors val="1"/>'
+        if options["hole"]:
+            return f'<c:doughnutChart>{start}{series}<c:firstSliceAng val="0"/><c:holeSize val="50"/></c:doughnutChart>'
+        return f'<c:pieChart>{start}{series}<c:firstSliceAng val="0"/></c:pieChart>'
     x_title, y_title, grid = chart.titles["x"], chart.titles["y"], bool(options["gridlines"])
     y_axis = _value_axis(500000002, 500000001, "l", y_title, grid=grid)
     if kind == "scatter":
@@ -318,7 +359,7 @@ def _plot(chart: DrawnChart, sheet: str) -> str:
 def chart_xml(model: WorkbookModel, spec: ChartSpec) -> bytes | None:
     """The ``chart1.xml`` of ``spec``, or ``None`` when the chart reads nothing (a named source that is gone)."""
     chart = drawn_chart(model, spec)
-    if chart is None:
+    if chart is None or chart.kind not in OWN_CHARTS:
         return None
     named_at_ends = chart.kind == "line" and chart.options["end_names"]
     legend = (
@@ -360,7 +401,12 @@ _DRAWN = {
     "lineChart": ("line", ({"catAx", "valAx"}, {"dateAx", "valAx"})),
     "areaChart": ("area", ({"catAx", "valAx"}, {"dateAx", "valAx"})),
     "scatterChart": ("scatter", ({"valAx"},)),
+    "pieChart": ("pie", (set(),)),
+    "doughnutChart": ("pie", (set(),)),
 }
+#: The kinds a chart part of xlsx (``c:chart``) holds; a histogram and a box are Excel's newer charts, a heatmap a
+#: picture (D1941).
+OWN_CHARTS = ("bar", "line", "area", "scatter", "pie")
 #: What makes a chart of a kind another one than the model draws: more than its own (Q6).
 _MORE = ("upDownBars", "dropLines", "hiLowLines", "serLines")
 
@@ -379,11 +425,13 @@ def _kind_of(chart: etree._Element) -> tuple[str, etree._Element] | None:  # noq
         return None
     drawn = [child for child in plot if isinstance(child.tag, str) and etree.QName(child).localname.endswith("Chart")]
     axes = [etree.QName(child).localname for child in plot if etree.QName(child).localname.endswith("Ax")]
-    if len(drawn) != 1 or etree.QName(drawn[0]).localname not in _DRAWN or len(axes) != 2:
+    if len(drawn) != 1 or etree.QName(drawn[0]).localname not in _DRAWN:
         return None
     element = drawn[0]
     kind, pairs = _DRAWN[etree.QName(element).localname]
-    if set(axes) not in pairs or any(element.find(f"c:{more}", NS) is not None for more in _MORE):
+    if len(axes) != (0 if kind == "pie" else 2) or set(axes) not in pairs:
+        return None
+    if any(element.find(f"c:{more}", NS) is not None for more in _MORE):
         return None
     grouping = _val(element, "grouping")
     smooth = any(found.get("val") not in ("0", "false") for found in element.iter(_q("c", "smooth")))
@@ -398,7 +446,7 @@ def _kind_of(chart: etree._Element) -> tuple[str, etree._Element] | None:  # noq
     return kind, element
 
 
-def _options_of(kind: str, element: etree._Element, series: Sequence[etree._Element]) -> dict[str, bool | None]:
+def _options_of(kind: str, element: etree._Element, series: Sequence[etree._Element]) -> dict[str, OptionValue]:
     """The options of a kind (beside the gridlines) as a file says them."""
     if kind == "line":
         markers = all(_val(one.find("c:marker", NS), "symbol") not in (None, "none") for one in series)
@@ -408,6 +456,8 @@ def _options_of(kind: str, element: etree._Element, series: Sequence[etree._Elem
         return {"stacked": _val(element, "grouping") == "stacked"}
     if kind == "scatter":
         return {"lines": not any(one.find("c:spPr/a:ln/a:noFill", NS) is not None for one in series)}
+    if kind == "pie":
+        return {"hole": etree.QName(element).localname == "doughnutChart"}
     return {}
 
 
@@ -470,6 +520,21 @@ def read_chart(content: bytes, sheet_ids: Mapping[str, SheetId]) -> ReadChart | 
     plot = chart.find("c:plotArea", NS)
     assert plot is not None  # (it has a kind)
     value_axes = plot.findall("c:valAx", NS)
+    if not value_axes:  # (a pie: no axes)
+        spec = spec_of(
+            first,
+            last,
+            rows=rows,
+            header_row=header_row,
+            title=_title_text(chart.find("c:title", NS)),
+            x_title="",
+            y_title="",
+            legend=chart.find("c:legend", NS) is not None,
+            gridlines=False,
+            kind=kind,
+            options=_options_of(kind, element, listed),
+        )
+        return None if spec is None else ReadChart(spec, 0, 0, "")
     value_axis = next((axis for axis in value_axes if _val(axis, "axPos") in ("l", "r")), value_axes[-1])
     category_axis = next(
         (
@@ -714,9 +779,15 @@ def file_charts(
     found: list[FileChart] = []
     held = 0
     counted: Counter[SheetId] = Counter()
+    from .xlsx_chartex import CX, MC, read_chartex  # noqa: PLC0415 (it builds on this module)
+
     for drawn in drawn_anchors(package, roots):
         frame = drawn.anchor.find("xdr:graphicFrame", NS)
+        if frame is None:  # (one of Excel's newer charts, beside what a program that cannot draw it shows, D1941)
+            frame = drawn.anchor.find("mc:AlternateContent/mc:Choice/xdr:graphicFrame", {**NS, "mc": MC})
         reference = None if frame is None else frame.find(".//c:chart", NS)
+        newer = None if frame is None or reference is not None else frame.find(f".//{{{CX}}}chart")
+        reference = reference if reference is not None else newer
         target = None if reference is None else drawn.targets.get(reference.get(_q("r", "id"), ""))
         if frame is None or target is None:
             continue
@@ -736,7 +807,8 @@ def file_charts(
             turn=turning_angle(frame.find("xdr:xfrm", NS)),
         )
         data = package.parts.get(target)
-        read = None if data is None else read_chart(data, sheet_ids)
+        reader = read_chart if newer is None else read_chartex
+        read = None if data is None else reader(data, sheet_ids)
         if (
             read is not None
             and drawn.size is not None

@@ -189,7 +189,7 @@ HISTOGRAM = ChartKind(
     ),
     axes=(AxisDef("x", N_("X axis"), "value"),),
     colours="categorical",
-    files={"xlsx": "native", "ods": "native"},
+    files={"xlsx": "native", "ods": "bins"},
     print_as="svg",
     module="basic",
     sample=columns_of(("1", "number", (2.0, 3.0, 3.5, 4.0, 4.2, 5.0, 5.5, 6.0, 7.5, 9.0))),

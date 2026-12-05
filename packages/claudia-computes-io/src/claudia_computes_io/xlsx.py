@@ -77,6 +77,7 @@ from .pivot_exchange import adopt_pivots, pivot_positions, sheet_cells
 from .slide_mark import MARK, SlideMark, properties_of
 from .xlsx_boxes import box_anchor, held_box
 from .xlsx_chart_patch import Drawings, patch_charts
+from .xlsx_chartex import chartex_xml
 from .xlsx_charts import FileChart, chart_xml, drawn_anchors, file_charts
 from .xlsx_layout import layout_losses
 from .xlsx_looks import XlsxLooks, read_looks
@@ -278,6 +279,10 @@ def _with_drawings(data: bytes, model: WorkbookModel, drawn: _Drawn) -> bytes:
         xml = chart_xml(model, chart.spec)
         if xml is not None:
             things.append((chart.placed, partial(drawings.add, xml=xml, placed=chart.placed)))
+            continue
+        newer = chartex_xml(model, chart.spec)  # (a histogram or a box chart: Excel's newer charts, D1941)
+        if newer is not None:
+            things.append((chart.placed, partial(drawings.add_chartex, xml=newer, placed=chart.placed)))
     things += [(picture.placed, partial(drawings.add_picture, picture=picture)) for picture in drawn.pictures]
     for box in drawn.boxes:
         body = box.obj.body

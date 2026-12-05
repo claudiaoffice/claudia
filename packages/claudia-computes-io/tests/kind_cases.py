@@ -1,4 +1,4 @@
-"""The line, area and scatter charts whose figure and files are recorded (E6.33 slice B, D1866, D1921), as the bar
+"""The charts of every kind but bar whose figure and files are recorded (E6.33 slice B, #607; D1866, D1921), as the bar
 charts of ``bar_cases`` are: each case in a flat form of its own, so that the cases stay as they are when the stored
 format of a chart changes. One sheet holds every table the cases read."""
 
@@ -46,6 +46,16 @@ TABLES: dict[str, tuple[tuple[int, int], list[list]]] = {
                            ["Feb", 180, 120, 60, 25], ["Mar", 240, 150, 90, 30]]),
     "Ten": ((40, 0), [["Month", *(f"S{n}" for n in range(1, 11))], ["Jan", *range(10, 110, 10)],
                       ["Feb", *range(15, 115, 10)]]),
+    # (#607: pie, histogram, box and heatmap)
+    "Share": ((50, 0), [["Product", "Sales", "Costs"], ["Tea", 500, 300], ["Coffee", 300, 200], ["Juice", 150, 90],
+                        ["Water", 50, 20]]),
+    "Shares": ((50, 4), [["Product", "Sales"], *([f"P{n}", 100 - n] for n in range(10))]),
+    "Negative": ((50, 7), [["Product", "Sales"], ["Tea", 500], ["Coffee", -300], ["Juice", 150]]),
+    "Visits": ((62, 0), [["Region", "Minutes", "Age"], ["East", 12, 34], ["East", 15, 41], ["East", 40, 29],
+                         ["West", 8, 52], ["West", 9, 47], ["West", 11, 38], ["North", 22, 61], ["North", 25, 33]]),
+    "Hours": ((62, 4), [["Day", "Morning", "Noon", "Evening"], ["Mon", 3, 8, 5], ["Tue", 4, None, 6],
+                        ["Wed", 2, 9, 7]]),
+    "Signed": ((62, 9), [["Day", "Morning", "Noon"], ["Mon", -4, 8], ["Tue", 0, 5]]),
 }  # fmt: skip
 DATED = {"Days", "Unsorted"}
 #: The styles the coloured cases give names (E6.33 slice C, D1878): two of one background, and one hard to see.
@@ -88,6 +98,29 @@ CASES: dict[str, dict[str, tuple[str, dict]]] = {
         "no_header_row": ("Measures", {"header_row": False, "first": 1}),
         "split_is_a_loss": ("Sales", {"channels": {"y": (3,), "split": (1,)}}),
     },
+    "pie": {
+        "one_column": ("Share", {"channels": {"value": (1,)}}),
+        "donut": ("Share", {"channels": {"value": (1,)}, "options": {"hole": True}}),
+        "a_negative_value_has_no_slice": ("Negative", {}),
+        "ten_rows_and_other": ("Shares", {}),
+    },
+    "histogram": {
+        "automatic_bins": ("Visits", {"channels": {"value": (1,)}}),
+        "a_width_of_10_in_percent": (
+            "Visits",
+            {"channels": {"value": (1,)}, "options": {"bin_width": 10, "show_as": "percent"}},
+        ),
+        "two_columns": ("Visits", {"channels": {"value": (1, 2)}}),
+    },
+    "box": {
+        "by_group": ("Visits", {"channels": {"value": (2,), "group": (0,)}}),
+        "two_columns_by_group": ("Visits", {"channels": {"value": (1, 2), "group": (0,)}}),
+        "without_a_group": ("Visits", {"channels": {"value": (1, 2)}}),
+    },
+    "heatmap": {
+        "a_table": ("Hours", {}),
+        "both_signs": ("Signed", {}),
+    },
 }
 
 #: The cases of the colours of series (E6.33 slice C, D1878, D1879, D1928), of every kind: Cost hard to see on white,
@@ -122,7 +155,8 @@ def a_spec(kind: str, name: str) -> ChartSpec:
     table, said = case_of(kind, name)
     f = {**DEFAULTS, **said}
     source = ChartSource(_cells((table, said)), series_in=f["series_in"], header_row=f["header_row"])
-    titles = {"x": f["x_title"], "y": f["y_title"]}
+    axes = {axis.id for axis in CATALOGUE[kind].axes}
+    titles = {axis: title for axis, title in (("x", f["x_title"]), ("y", f["y_title"])) if axis in axes}
     subplot = Subplot(source, kind, f.get("options", {}), titles, f.get("channels", {}))
     return ChartSpec("c1", (subplot,), f["title"], f["legend"])
 
@@ -137,8 +171,8 @@ def said_by(spec: ChartSpec) -> dict:
         "series_in": one.source.series_in,
         "header_row": one.source.header_row,
         "title": spec.title,
-        "x_title": one.axis_titles["x"] or "",
-        "y_title": one.axis_titles["y"] or "",
+        "x_title": one.axis_titles.get("x") or "",
+        "y_title": one.axis_titles.get("y") or "",
         "legend": spec.legend,
         "options": dict(one.options),
     }

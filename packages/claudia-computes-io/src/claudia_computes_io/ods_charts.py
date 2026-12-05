@@ -35,6 +35,7 @@ from claudia_computes.chart_colours import OUTLINE, SeriesLook
 from claudia_computes.chart_kinds import Bound, OptionValue
 from claudia_computes.chart_kinds.along import last_value, lone
 from claudia_computes.chart_kinds.binder import BoundSeries
+from claudia_computes.chart_kinds.pie import LABELLED, OTHER_COLOUR, slice_colours, slices
 from claudia_computes.model import MIN_OBJECT_SIZE
 from claudia_computes.refs import column_name
 from claudia_odf_io import CM_PER_PIXEL, NS, local_name, qname, transform_of, xml_safe
@@ -223,7 +224,10 @@ _OUTLINED = {"draw:stroke": "solid", "svg:stroke-color": OUTLINE, "svg:stroke-wi
 def _series_style(
     kind: str, look: SeriesLook, options: Mapping[str, OptionValue]
 ) -> tuple[tuple[str, dict[str, str]], ...]:
-    """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1928)."""
+    """What a series of a kind is drawn with: a fill, a stroke, dots; its mark and its outline (D1928). A pie's slices
+    are each a data point of their own (:func:`_slices`)."""
+    if kind == "pie":
+        return (("chart-properties", {"chart:data-label-number": "percentage", "chart:data-label-text": "true"}),)
     if kind == "bar":
         edge = _OUTLINED if look.outline else {"draw:stroke": "none"}
         return (("graphic-properties", {**edge, **_fill(look)}),)
@@ -246,9 +250,14 @@ def _series_style(
     return (("chart-properties", symbol), ("graphic-properties", {**lines, "draw:fill-color": look.colour}))
 
 
-def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, OptionValue], styles: list[str]) -> str:
+def _points(  # noqa: PLR0913 (a series, and the chart it is of)
+    kind: str, number: int, one: BoundSeries, options: Mapping[str, OptionValue], styles: list[str], bound: Bound
+) -> str:
     """The ``chart:data-point`` of a series of a line: a dot of a value that has no neighbour (Q16) and the name beside
-    its last value (D1925); every other value as the series is. Nothing for another kind."""
+    its last value (D1925); every other value as the series is. A pie's slices (:func:`_slices`); nothing for another
+    kind."""
+    if kind == "pie":
+        return _slices(number, bound, styles)
     if kind != "line":
         return ""
     alone = [False] * len(one.values) if options["markers"] else lone(one.values)
@@ -277,11 +286,33 @@ def _points(kind: str, number: int, one: BoundSeries, options: Mapping[str, Opti
     return out
 
 
+def _slices(number: int, bound: Bound, styles: list[str]) -> str:
+    """A data point for each row of a pie: its colour as claudia draws it, "Other"'s grey for a folded one (D1943),
+    and no label on a slice under 10 % (D1944)."""
+    one = bound.series[0]
+    pieces, _ = slices(bound)
+    colours, outlined = slice_colours(pieces)
+    by_name = {piece.name: (colour, out) for piece, colour, out in zip(pieces, colours, outlined, strict=True)}
+    folded = {name for piece in pieces for name in piece.folded}
+    total = sum(value for value in one.values if value is not None and value > 0) or 1.0
+    out = ""
+    for place, (name, value) in enumerate(zip(bound.categories, one.values, strict=False)):
+        colour, edge = (OTHER_COLOUR, False) if name in folded else by_name.get(name, (OTHER_COLOUR, False))
+        graphic = {"draw:fill": "solid", "draw:fill-color": colour, "draw:stroke": "solid"}
+        graphic |= {"svg:stroke-color": OUTLINE if edge else "#ffffff", "svg:stroke-width": "0.035cm"}
+        small = value is None or value / total < LABELLED or name in folded
+        labels = {"chart:data-label-number": "none", "chart:data-label-text": "false"} if small else {}
+        style = f"chp{number}x{place}"
+        styles.append(_style(style, "chart", ("chart-properties", labels), ("graphic-properties", graphic)))
+        out += f'<chart:data-point chart:style-name="{style}"/>'
+    return out
+
+
 def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: int) -> bytes | None:  # noqa: PLR0914 (what a chart part says)
     """The ``content.xml`` of the embedded chart for ``spec`` drawn at ``width`` by ``height`` pixels, or ``None`` when
     a file has no such chart."""
     chart = drawn_chart(model, spec)
-    if chart is None:
+    if chart is None or chart.kind not in OWN_CHARTS:
         return None
     sheet, plan, kind, options, bound = (
         model.sheets[chart.sheet].name,
@@ -290,7 +321,8 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
         chart.options,
         chart.bound,
     )
-    x_title, y_title = chart.titles["x"], chart.titles["y"]
+    x_title, y_title = chart.titles.get("x", ""), chart.titles.get("y", "")
+    drawn_class = ("ring" if options["hole"] else "circle") if kind == "pie" else kind
     whole = "" if chart.whole is None else f' table:cell-range-address="{address(sheet, chart.whole)}"'
     plot: dict[str, str] = {"chart:include-hidden-cells": "false"}
     if kind != "bar":
@@ -327,11 +359,12 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     for number, (one, drawn) in enumerate(zip(plan.series, bound.series, strict=False)):
         styles.append(_style(f"chs{number}", "chart", *_series_style(kind, bound.looks[number], options)))
         label = f' chart:label-cell-address="{address(sheet, (one.label, one.label))}"' if one.label else ""
-        points = _points(kind, number, drawn, options, styles)
+        points = _points(kind, number, drawn, options, styles, bound)
         series_xml += (
             f'<chart:series chart:style-name="chs{number}"'
             f' chart:values-cell-range-address="{address(sheet, one.values)}"'
-            f'{label} chart:class="chart:{kind}"' + (f">{domain}{points}</chart:series>" if domain or points else "/>")
+            f'{label} chart:class="chart:{drawn_class}"'
+            + (f">{domain}{points}</chart:series>" if domain or points else "/>")
         )
     categories = (
         f'<chart:categories table:cell-range-address="{address(sheet, plan.categories)}"/>'
@@ -340,7 +373,7 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     )
     rows = ' chart:series-source="rows"' if spec.subplot.source.series_in == "rows" else ""
     labels = _LABELS[(plan.first_row_is_header, plan.first_column_is_header)]
-    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if options["gridlines"] else ""
+    grid = '<chart:grid chart:class="major" chart:style-name="ch6"/>' if options.get("gridlines") else ""
     time, scale = "", ""
     if by_time:
         time = f' xmlns:chartooo="{CHARTOOO}" chartooo:axis-type="date"'
@@ -352,6 +385,8 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
     y_axis = (
         '<chart:axis chart:dimension="y" chart:name="primary-y" chart:style-name="ch5">'
         f"{_title(y_title) if y_title else ''}{grid}</chart:axis>"
+        if kind != "pie"
+        else ""
     )
     named_at_ends = kind == "line" and options["end_names"]
     legend = (
@@ -364,7 +399,7 @@ def chart_document(model: WorkbookModel, spec: ChartSpec, width: int, height: in
         f"<office:automatic-styles>{''.join(styles)}</office:automatic-styles>"
         "<office:body><office:chart>"
         f'<chart:chart svg:width="{text_of(width)}" svg:height="{text_of(height)}" xlink:href=".." xlink:type="simple" '
-        f'chart:class="chart:{kind}" chart:style-name="ch1">'
+        f'chart:class="chart:{drawn_class}" chart:style-name="ch1">'
         f"{_title(spec.title) if spec.title else ''}{legend}"
         f'<chart:plot-area chart:style-name="ch3"{whole} '
         f'chart:data-source-has-labels="{labels}"{rows}>{x_axis}{y_axis}{series_xml}'
@@ -434,13 +469,17 @@ _KINDS = {
     "chart:line": ("line", ("vertical", "stacked", "percentage", "three-dimensional", "deep", "interpolation")),
     "chart:area": ("area", ("vertical", "percentage", "three-dimensional", "deep")),
     "chart:scatter": ("scatter", ("vertical", "stacked", "percentage", "three-dimensional", "deep", "interpolation")),
+    "chart:circle": ("pie", ("three-dimensional", "deep")),
+    "chart:ring": ("pie", ("three-dimensional", "deep")),
 }
+#: The kinds an embedded chart of ods holds; a histogram is a bar chart of its bins, the others pictures (D1941).
+OWN_CHARTS = ("bar", "line", "area", "scatter", "pie")
 
 
 def _is_the_models(root: etree._Element, chart: etree._Element, plot: etree._Element, kind: str) -> bool:
     """Whether the styles of a chart leave it a chart of ``kind`` as the model draws it: a bar chart upright, side by
     side, a line or a scatter chart straight and not stacked, an area chart not to 100 percent, in two dimensions."""
-    _, not_ours = _KINDS[f"chart:{kind}"]
+    _, not_ours = _KINDS[chart.get(_q("chart:class"), "")]
     styles = (chart.get(_q("chart:style-name")), plot.get(_q("chart:style-name")))
     for name in styles:
         found = _properties(root, name)
@@ -467,7 +506,8 @@ def _named_areas(  # noqa: PLR0912 (each way the cells are not one range of one 
         categories = found[1]
     series: list[tuple[Area, Area | None]] = []
     for one in plot.iterfind("chart:series", NS):
-        if one.get(_q("chart:class")) not in (None, f"chart:{kind}"):
+        allowed = ("chart:circle", "chart:ring") if kind == "pie" else (f"chart:{kind}",)
+        if one.get(_q("chart:class")) not in (None, *allowed):
             return None
         values = _read_area(one.get(_q("chart:values-cell-range-address")), sheet_ids)
         if values is None:
@@ -501,7 +541,7 @@ def _labelled_at_an_end(root: etree._Element, one: etree._Element) -> bool:
     )
 
 
-def _options_of(root: etree._Element, plot: etree._Element, kind: str) -> dict[str, bool | None]:
+def _options_of(root: etree._Element, plot: etree._Element, kind: str) -> dict[str, OptionValue]:
     """The options of a kind (beside the gridlines) as the styles of a chart say them."""
     series = plot.findall("chart:series", NS)
     styled = [one.get(_q("chart:style-name")) for one in series]
@@ -545,6 +585,8 @@ def read_chart(content: bytes, sheet_ids: SheetIds) -> ReadChart | None:  # noqa
     x_axis = next((a for a in plot.iterfind("chart:axis", NS) if a.get(_q("chart:dimension")) == "x"), None)
     y_axis = next((a for a in plot.iterfind("chart:axis", NS) if a.get(_q("chart:dimension")) == "y"), None)
     options = _options_of(root, plot, kind)
+    if kind == "pie":
+        options = {"hole": chart.get(_q("chart:class")) == "chart:ring"}
     named_at_ends = kind == "line" and all(_labelled_at_an_end(root, one) for one in plot.iterfind("chart:series", NS))
     spec = spec_of(
         first,

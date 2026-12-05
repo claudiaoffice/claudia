@@ -156,11 +156,14 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
     legend: bool,
     gridlines: bool,
     kind: str = "bar",
-    options: Mapping[str, bool | None] | None = None,
+    options: Mapping[str, OptionValue] | None = None,
 ) -> ChartSpec | None:
     """The definition the model holds of a chart of ``kind`` over ``first``..``last`` with ``options`` beside the
     gridlines, or ``None`` when the titles are more than a title of the model may be (the model checks what a file says
     before it takes it)."""
+    entry = CATALOGUE[kind]
+    grid = {"gridlines": gridlines} if any(option.id == "gridlines" for option in entry.options) else {}
+    titles = {axis: title for axis, title in (("x", x_title), ("y", y_title)) if any(a.id == axis for a in entry.axes)}
     try:
         spec = ChartSpec(
             "c0",
@@ -168,8 +171,8 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
                 Subplot(
                     ChartSource(RangeRef(first, last), series_in="rows" if rows else "columns", header_row=header_row),
                     kind,
-                    {"gridlines": gridlines, **(options or {})},
-                    {"x": x_title, "y": y_title},
+                    {**grid, **(options or {})},
+                    titles,
                 ),
             ),
             title,
