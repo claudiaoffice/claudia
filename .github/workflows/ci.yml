@@ -266,7 +266,7 @@ jobs:
   document-processes-windows:
     name: Document processes on Windows
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
@@ -298,6 +298,13 @@ jobs:
               -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
           done
           exit $status
+      # Temporary (#746): the gate's Windows job hangs past its 30 minutes on this branch and does not say where.
+      - name: Every test of the server, named, to find a hang
+        if: always()
+        shell: bash
+        run: >
+          uv run python -m pytest -vv -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=180
+          -o faulthandler_exit_on_timeout=true packages/claudia-server
 
   # The macOS and Windows client is one TypeScript package around Neutralino (D660). Its unit tests, which test both
   # platforms' code wherever they run, its types, its builds and its generated menu (made from the Linux client's
