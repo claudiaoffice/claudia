@@ -158,7 +158,7 @@ _avoid_: encrypted, locked
 
 **Part**
 One of the sealed parts of a document (its content, its history, its chat), each with a key of its own; a viewer can read only the content.
-_avoid_: domain, section, layer
+_avoid_: domain, layer
 
 **Key slot**
 One user's way into a document: opened by her name and password, it holds the keys to the parts her role may read. The recovery key has one too.
@@ -397,6 +397,10 @@ _avoid_: block, line
 **Heading**
 A paragraph whose style gives it a level in the outline of the document; the title is the top level.
 _avoid_: title (except for the top level), caption, header
+
+**Section**
+A heading with everything after it up to the next heading of the same or a higher level, its lower headings included; it moves as a whole. The title starts no section.
+_avoid_: chapter (except as the reader's word for a top-level section), part, block
 
 **Run**
 A stretch of a paragraph written by one author, whatever its style.
