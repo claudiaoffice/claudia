@@ -190,11 +190,11 @@ def test_a_crash_answered_late_does_not_lose_the_pool_that_replaced_the_broken_o
         pool = WorkerPool(make_executor=make)
         late = asyncio.ensure_future(pool.submit(_add, 1, 1))
         early = asyncio.ensure_future(pool.submit(_add, 2, 2))
-        await asyncio.sleep(0)  # a yield: both submissions reach the first pool
+        await _until(lambda: made and len(made[0].futures) == 2)  # both submissions reach the first pool
         made[0].futures[1].set_exception(BrokenProcessPool())
         await asyncio.wait({early})
         fresh = asyncio.ensure_future(pool.submit(_add, 3, 3))  # the next submission starts a fresh pool
-        await asyncio.sleep(0)
+        await _until(lambda: len(made) == 2 and made[1].futures)
         made[0].futures[0].set_exception(BrokenProcessPool())  # the late answer of the broken pool
         await asyncio.wait({late})
         made[1].futures[0].set_result(6)
@@ -204,3 +204,10 @@ def test_a_crash_answered_late_does_not_lose_the_pool_that_replaced_the_broken_o
 
     made = asyncio.run(scenario())
     assert len(made) == 2 and all(executor.let_go for executor in made), "every pool of processes is let go"
+
+
+async def _until(condition) -> None:
+    """Wait for ``condition``: a submission reaches its pool from a thread (``WorkerPool.submit``)."""
+    async with asyncio.timeout(5):
+        while not condition():
+            await asyncio.sleep(0.001)

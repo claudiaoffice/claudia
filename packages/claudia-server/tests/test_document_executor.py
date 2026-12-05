@@ -143,13 +143,13 @@ async def test_a_running_view_whose_inputs_change_is_stopped_with_its_worker(tmp
         running = asyncio.create_task(
             jobs.view("formula", executor_jobs.wait_for, str(tmp_path / "never"), inputs=lambda: dict(cell))
         )
-        await until(lambda: jobs.running)
+        await until(lambda: jobs.running and jobs.worker_pids())
         worker = jobs.worker_pids()
         cell["A1"] = 2
         jobs.changed()
         with pytest.raises(Stale):
             await asyncio.wait_for(running, 5)
-        assert jobs.worker_pids() != worker
+        await until(lambda: jobs.worker_pids() != worker)
     finally:
         await jobs.stop()
 

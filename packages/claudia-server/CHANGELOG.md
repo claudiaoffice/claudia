@@ -60,6 +60,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   for a document stops an idle one that has not ended within `document_host.END_WAIT` (10 s); the fonts a document
   adds to the server are written in a thread. `Link(most_queued=...)`; `document_calls.answer_font_add()` is a
   coroutine.
+- `WorkerPool.submit()` hands a job to its pool in a thread: a pool starts its processes there, which held up the event
+  loop of a document process for 80-150 ms on its first heavy job (E3.15 S5).
 - A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898). The
   desktop apps' server and the Windows service template pass `--in-process-documents`.
 - `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document

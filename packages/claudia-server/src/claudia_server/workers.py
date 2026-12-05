@@ -87,10 +87,12 @@ class WorkerPool:
         if self.max_waiting is not None and self._waiting >= self.max_waiting:
             raise PoolBusy(f"the worker pool already has {self._waiting} submission(s) in flight")
         executor = self._ensure()
-        loop = asyncio.get_running_loop()
         self._waiting += 1
         try:
-            return await loop.run_in_executor(executor, _call, fn, args, kwargs)
+            # handed over in a thread: a pool starts its processes in ``submit``, which may take a while (E3.15 S5:
+            # in a document process a worker's start would hold up its loop and every person in the document)
+            future = await asyncio.to_thread(executor.submit, _call, fn, args, kwargs)
+            return await asyncio.wrap_future(future)
         except BrokenProcessPool:
             log.warning("a worker process died; the pool will be replaced on the next submission")
             self._discard(executor)
