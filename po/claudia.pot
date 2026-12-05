@@ -2413,6 +2413,10 @@ msgstr ""
 msgid "Everything that was imported"
 msgstr ""
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr ""

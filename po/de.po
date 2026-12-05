@@ -2413,6 +2413,10 @@ msgstr "Alles, was „{name}“ hat, sieht weiterhin genau so aus wie jetzt, bau
 msgid "Everything that was imported"
 msgstr "Alles, was importiert wurde"
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr "Excel zeichnet ein Histogramm und ein Boxdiagramm dieser Datei, wie sie sind; LibreOffice zeichnet sie als Linien."
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "Excel hat dafür keine Formel: Die Datei enthält den aktuellen Wert."

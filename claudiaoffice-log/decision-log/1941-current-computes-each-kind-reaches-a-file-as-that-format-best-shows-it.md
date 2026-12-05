@@ -34,3 +34,8 @@ A width that is what claudia works out for those values comes back automatic. No
 not at hand: that Excel's first bin starts where claudia's does (Excel starts at the smallest value; only the width
 and the closed side are written), that it draws several columns of one histogram, and that it opens the chartEx part
 without the style and colour parts Excel writes beside it.
+
+**The owner's choice after the build** (2026-12-05): LibreOffice 26.2 does not show the fallback; it reads Excel's
+histogram and box chart itself and draws a line through the raw values. Asked whether to write a bar chart of the bins
+and a picture into xlsx instead, the owner kept Excel's own charts: Excel draws them as they are, and the export says
+that LibreOffice draws them as lines (`newer`). The fallback stays for programs that know neither.

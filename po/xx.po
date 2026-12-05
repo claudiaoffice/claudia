@@ -2413,6 +2413,10 @@ msgstr "[Évérythîng thàt hàs “{name}” kééps lôôkîng éxàctly às 
 msgid "Everything that was imported"
 msgstr "[Évérythîng thàt wàs împôrtéd~~~~~~~~~~~]"
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr "[Éxcél dràws à hîstôgràm ànd à bôx chàrt ôf thîs fîlé às théy àré; LîbréÔffîcé dràws thém às lînés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "[Éxcél hàs nô fôrmûlà fôr thîs: thé fîlé hôlds thé cûrrént vàlûé.~~~~~~~~~~~~~~~~~~~~~~~~~~]"

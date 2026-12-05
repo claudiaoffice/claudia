@@ -208,7 +208,8 @@ def chart_losses(model: WorkbookModel, format_: str, pictures: Mapping[str, byte
     has no chart of is the picture the window drew of it, D1942, and ``unseen`` when no window drew one, which leaves
     it out; ``pictures`` are those drawn, by the object's id), ``bins`` (a histogram in ods holds its own numbers,
     D1941) and ``shown-as``
-    (Excel's histogram counts: one shown as percent or density is written as counts)."""
+    (Excel's histogram counts: one shown as percent or density is written as counts) and ``newer`` (Excel's own
+    histogram and box chart, which LibreOffice draws as lines)."""
     lost: list[str] = []
     shown = [obj.body.chart for obj in model.objects.values() if obj.body.chart is not None]
     objects = {obj.body.chart: obj.id for obj in model.objects.values() if obj.body.chart is not None}
@@ -228,6 +229,7 @@ def chart_losses(model: WorkbookModel, format_: str, pictures: Mapping[str, byte
                 lost.append("cells")
                 continue
             lost.extend(["bins"] if form == "bins" else [])
+            lost.extend(["newer"] if form == "native" else [])  # (LibreOffice draws them as lines: D1941)
             lost.extend(["shown-as"] if kind == "histogram" and spec.subplot.options["show_as"] != "count" else [])
             lost.extend(["source"] if spec.subplot.source.named else [])
             continue

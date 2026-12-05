@@ -243,10 +243,16 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       When I export the document as xlsx and as ods
       Then both files have a doughnut chart
 
-    Scenario: LibreOffice is shown the picture in place of Excel's histogram
+    Scenario: A program that cannot draw Excel's histogram is shown its picture
       Given a histogram of "Visits"
       When I export the document as xlsx
       Then the histogram's fallback in the file is the picture of the chart, not Excel's sentence
+
+    @unit:web/tests/export-losses.test.ts
+    Scenario: The export says that LibreOffice draws Excel's histogram and box chart as lines
+      Given a histogram of "Visits" and a box chart of "Visits"
+      When I export the document as xlsx
+      Then the export says under "Parts of charts" that LibreOffice draws a histogram and a box chart of this file as lines
 
     Scenario: The bins Excel draws are claudia's
       Given a histogram of "Visits" with automatic bins

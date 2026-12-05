@@ -82,7 +82,8 @@ def test_a_box_chart_is_a_picture_in_ods_and_excels_own_in_xlsx(book):
     ods, _ = export(book, "ods", {box: PICTURE})
     assert png() in ods.values()
     xlsx, losses = export(book, "xlsx", {box: PICTURE})
-    assert any(name.startswith("xl/charts/chartEx") for name in xlsx) and not losses
+    assert any(name.startswith("xl/charts/chartEx") for name in xlsx)
+    assert [loss["detail"] for loss in losses] == ["newer"]  # (LibreOffice draws it as lines: D1941)
 
 
 def test_libreoffice_is_shown_the_picture_in_place_of_excels_histogram(book):
