@@ -89,9 +89,9 @@ async def test_jobs_wait_their_turn_and_the_time_limit_counts_from_when_a_job_st
     gate = tmp_path / "gate"
     try:
         long = asyncio.create_task(jobs.snapshot("other", executor_jobs.wait_for, str(gate)))
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.3)  # work: the long job takes the worker first
         short = asyncio.create_task(jobs.snapshot("export", executor_jobs.add, 1, 1))
-        await asyncio.sleep(1.5)  # longer than the export's limit: it has waited, not run
+        await asyncio.sleep(1.5)  # must not happen: the export's limit passes while it waits, and it is not stopped
         gate.touch()
         assert await long == "done"
         assert await short == 2
@@ -107,7 +107,7 @@ async def test_a_view_lands_only_if_what_it_read_is_unchanged():
         assert await jobs.view("formula", executor_jobs.add, 1, 1, inputs=lambda: dict(cell)) == 2
 
         async def edit_soon():
-            await asyncio.sleep(0.01)
+            await asyncio.sleep(0.01)  # work: the edit comes while the view waits its turn
             cell["A1"] = 2
 
         edit = asyncio.create_task(edit_soon())
@@ -123,7 +123,7 @@ async def test_of_each_kind_of_view_only_the_newest_request_runs():
     jobs = executor(wait_seconds=0.2)
     try:
         older = asyncio.create_task(jobs.view("formula", executor_jobs.add, 1, 1, inputs=lambda: 1))
-        await asyncio.sleep(0.05)
+        await asyncio.sleep(0.05)  # work: the older request waits first
         newer = asyncio.create_task(jobs.view("formula", executor_jobs.add, 2, 2, inputs=lambda: 1))
         with pytest.raises(Stale):
             await older
