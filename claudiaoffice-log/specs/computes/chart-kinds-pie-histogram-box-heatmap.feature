@@ -1,10 +1,9 @@
-# Pie, histogram, box and heatmap charts in computes. Draft for the owner's review (D1940 to D1943, drafts).
+# Pie, histogram, box and heatmap charts in computes. Settled by the owner on 2026-12-05 (D1940 to D1944); not built yet.
 @draft
 Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
   As someone who wants to see parts of a whole, how values spread, or a table of numbers at a glance, I want a pie, a
   histogram, a box or a heatmap chart as easily as a bar chart, and I want each to reach Excel and LibreOffice as well as
-  those programs can show it. The decisions are D1940 to D1943; the open questions are in
-  `chart-kinds-pie-histogram-box-heatmap.review.md`. Channels and Split by as such are in `chart-channels.feature`; the
+  those programs can show it. The decisions are D1940 to D1944. Channels and Split by as such are in `chart-channels.feature`; the
   colours of series in `chart-series-colours.feature`.
 
   Background:
@@ -33,11 +32,11 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the options are <options>
 
       Examples:
-        | table    | kind        | options                               |
-        | "Share"  | "Pie"       | Hole (off)                            |
-        | "Visits" | "Histogram" | Gridlines (on), Bin width (automatic) |
-        | "Visits" | "Box"       | Gridlines (on)                        |
-        | "Hours"  | "Heatmap"   | Values in the cells (on)              |
+        | table    | kind        | options                                                |
+        | "Share"  | "Pie"       | Hole (off)                                             |
+        | "Visits" | "Histogram" | Gridlines (on), Bin width (automatic), Show as (Count) |
+        | "Visits" | "Box"       | Gridlines (on)                                         |
+        | "Hours"  | "Heatmap"   | Values in the cells (on)                               |
 
   # ================================================================ pie
 
@@ -69,6 +68,15 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
         | 0       |
         | nothing |
         | "n/a"   |
+
+    Scenario: Names and percentages on the large slices only
+      When I insert a pie chart of "Share" with Sales for Value
+      Then Tea, Coffee and Juice show their name and percent on the slice
+      And Water, 5 %, is named in the legend only
+
+    Scenario: Split by is not offered for a pie
+      When I open the chart panel on "Share" and choose "Pie"
+      Then the panel has no "Split by"
 
     Scenario: A hole makes a donut
       Given a pie chart of "Share"
@@ -109,6 +117,27 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the bins are 0 to 10, 10 to 20, 20 to 30, 30 to 40 and 40 to 50
       And they count 3, 3, 1, 0 and 1
 
+    Scenario Outline: Count, percent or density
+      Given a histogram of "Visits" with Minutes for Value and a bin width of 10
+      When I set "Show as" to <show> in its panel
+      Then the bar 0 to 10 is <height>
+      And the value axis says <axis>
+
+      Examples:
+        | show      | height | axis      |
+        | "Count"   | 3      | "Count"   |
+        | "Percent" | 37.5 % | "Percent" |
+        | "Density" | 0.0375 | "Density" |
+
+    Scenario: Two columns share the bins
+      When I insert a histogram of "Visits" with Minutes and Age for Value
+      Then each bin has two bars side by side, Minutes and Age, over the same edges
+
+    Scenario: Dates are counted in bins of time
+      Given B2:B9 hold dates over three months
+      When I insert a histogram of "Visits" with Minutes for Value
+      Then the bins are weeks, and the axis shows their first days
+
     Scenario: Values that are not numbers are left out, and said
       Given B5 holds "n/a"
       When I insert a histogram of "Visits" with Minutes for Value
@@ -125,6 +154,15 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       When I insert a box chart of "Visits" with Age for Value and Region for Group
       Then there are three boxes, East, West and North, in the order of the rows
       And each shows the median, the quartiles and the whiskers
+
+    Scenario: The whiskers and quartiles are Excel's
+      When I insert a box chart of "Visits" with Age for Value and Region for Group
+      Then the quartiles are those of Excel's inclusive method
+      And the whiskers reach the last values within 1.5 times the box's height
+
+    Scenario: Two columns give two boxes per group
+      When I insert a box chart of "Visits" with Minutes and Age for Value and Region for Group
+      Then each group has two boxes side by side, Minutes and Age
 
     Scenario: A value far out is a dot
       Given C9 holds 120
@@ -147,6 +185,12 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       And 9 is the darkest cell and 2 the lightest
       And a colour bar beside it goes from 2 to 9
       And each cell shows its value
+
+    Scenario: More than 100 cells show no values
+      Given "Hours" has 12 rows and 10 columns of values
+      When I insert a heatmap of "Hours"
+      Then the cells show no values
+      And "Values in the cells" is off in the panel
 
     Scenario: A missing value is no colour, not 0
       When I insert a heatmap of "Hours"
@@ -208,6 +252,22 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Then the export says under "Parts of charts (2)" that a heatmap and a box chart are pictures in the file, and come back as pictures
 
     @unit:packages/claudia-server/tests/test_server_chart_pictures.py
+    Scenario: A chart nobody looked at is drawn out of sight
+      Given a heatmap of "Hours" on Sheet2, which this window has not shown
+      When I export the document as ods
+      Then the file holds its picture
+      And Sheet2 was not shown
+
+    Scenario: A chart on a slide goes in as a picture too
+      Given a heatmap of "Hours" on a slide of the document
+      When I export the document as ods
+      Then the file holds its picture
+
+    Scenario: The ods histogram does not follow the sheet
+      Given a histogram of "Visits"
+      When I export the document as ods
+      Then the export says under "Parts of charts" that a histogram holds its own numbers in the file
+
     Scenario: An export with no window has no picture
       Given a heatmap of "Hours"
       When the document is exported as ods with no window open
