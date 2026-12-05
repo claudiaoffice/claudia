@@ -9,8 +9,8 @@ from typing import Literal
 from .binder import SPLIT, SPLIT_NAME, Bound, Problem
 from .columns import Columns, ColumnType
 
-#: What a file makes of a kind: a chart of that format, a bar chart of its counted bins (a histogram in ods, D1941), or a
-#: picture of it (D1942).
+#: What a file makes of a kind: a chart of that format, a bar chart of its counted bins (a histogram in ods, D1941),
+#: or a picture of it (D1942).
 FileForm = Literal["native", "bins", "picture"]
 #: How the values of a leading channel lie along its axis: one step for each row (a bar), by time when they are dates
 #: and else one step each (a line, an area), or by their values (a scatter chart).
