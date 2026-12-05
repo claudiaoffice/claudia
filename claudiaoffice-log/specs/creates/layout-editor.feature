@@ -1,7 +1,6 @@
 # A layout opens as a slide and is edited with the tools I know, and a new layout starts as a copy of the current one
 # (E10.27; the design is in notes/creates-layout-editor-architecture.md, the mocks A–G in
 # notes/mockups/creates-layouts-editor.svg, decisions D1542 to D1547)
-@draft
 Feature: I edit the layout of a slide in one place, and every slide that follows it changes with it
 
   # -- opening and leaving the editor --------------------------------------------------------------------------

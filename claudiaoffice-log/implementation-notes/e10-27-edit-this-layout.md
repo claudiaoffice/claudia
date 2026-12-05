@@ -105,8 +105,8 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
   Chromium, among them the must-not-break outline (Text, List, Picture), and 19 skip with the step that has no code
   yet (a slide number object, the export, a picture put into a box, the keyboard and screen reader walks, a colleague
   typing while the layout moves, the desktop clients, the @extended ones). The setup goes over the wire as Ann's
-  second connection, since only E10.5 lets a slide choose its layout in the page. They are committed together with
-  taking `@draft` off the feature, once the owner has approved the scenarios (`test_specs_are_bound`, D1451).
+  second connection, since only E10.5 lets a slide choose its layout in the page. The owner approved the scenarios;
+  `@draft` came off in the commit that binds them (`test_specs_are_bound`, D1451).
 * **The desktop clients**: the macOS and Windows client's menus are regenerated and its 628 tests pass; the Linux
   client's tests (run with the distribution's Python) found that Make Placeholder had no key, which every menu entry
   needs (D1614): it has Ctrl+Shift+Alt+6, provisional, in the definition and the workbook.
