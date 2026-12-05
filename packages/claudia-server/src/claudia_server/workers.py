@@ -26,6 +26,7 @@ never run inline instead.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from collections.abc import Callable
 from concurrent.futures import Executor, ProcessPoolExecutor
@@ -107,6 +108,24 @@ class WorkerPool:
         executor.shutdown(wait=False, cancel_futures=True)
         if self._executor is executor:
             self._executor = None
+
+    def kill(self) -> None:
+        """Stop the worker processes now, whatever they are doing (E3.15 S5, #709): a job past its time limit, or one
+        whose result nobody wants any more (a person's function cannot be interrupted from inside). What was running
+        or waiting fails with ``BrokenProcessPool``; the next :meth:`submit` starts new workers."""
+        executor = self._executor
+        if executor is None:
+            return
+        if isinstance(executor, ProcessPoolExecutor):
+            with contextlib.suppress(Exception):  # it may have broken already
+                executor.kill_workers()
+        self._discard(executor)
+
+    def pids(self) -> list[int]:
+        """The worker processes running now (none before the first :meth:`submit` and after :meth:`stop`)."""
+        executor = self._executor
+        processes = getattr(executor, "_processes", None) or {}
+        return sorted(pid for pid, process in processes.items() if process.is_alive())
 
     async def stop(self) -> None:
         """Let the worker processes go. Safe to call when nothing was ever submitted, and safe to call twice."""

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -185,6 +186,46 @@ class ProcessSettings:
             isinstance(memory, int) and not isinstance(memory, bool) and (memory == 0 or memory >= LEAST_MEMORY_MIB)
         ):
             raise ValueError(msg("the memory of a document process must be 0 (no limit) or at least 512 MiB"))
+        return self
+
+
+def default_heavy_jobs() -> int:
+    """How many heavy jobs may run at once on a server by default: one for each CPU, at least 2 (#709, round 1 Q3)."""
+    return max(2, os.cpu_count() or 2)
+
+
+DEFAULT_JOB_LIMITS: dict[str, float] = {"formula": 30.0, "import": 120.0, "export": 120.0}
+"""The longest one heavy job of each kind may run, in seconds (#709, round 1 Q7): past it its worker is stopped."""
+
+
+@dataclass
+class JobSettings:
+    """How the heavy jobs of a server's documents run (E3.15 S5, D1882, D1883; #739). Each document has a worker of its
+    own for them, which ends after ``idle_seconds`` without work; at most ``heavy_jobs`` run at once on the whole
+    server, and a job that finds none of them free is refused at once. A job of a kind in ``limits`` that runs longer
+    than its limit stops its worker and fails. A request for a view (a heavy formula) waits ``wait_seconds`` for further
+    changes first, and only the newest request of each kind runs."""
+
+    heavy_jobs: int = field(default_factory=default_heavy_jobs)
+    wait_seconds: float = 0.3
+    idle_seconds: float = 60.0
+    limits: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_JOB_LIMITS))
+
+    def limit(self, kind: str) -> float | None:
+        """The longest a job of ``kind`` may run, if it has a limit."""
+        return self.limits.get(kind)
+
+    def checked(self) -> JobSettings:
+        """These settings, or ``ValueError`` with a sentence for the first that is out of bounds."""
+        jobs = self.heavy_jobs
+        if not (isinstance(jobs, int) and not isinstance(jobs, bool) and jobs >= 1):
+            raise ValueError(msg("at least one heavy job must be able to run at once"))
+        if not (_number(self.wait_seconds) and self.wait_seconds >= 0):
+            raise ValueError(msg("the wait before a computation starts cannot be negative"))
+        if not (_number(self.idle_seconds) and self.idle_seconds > 0):
+            raise ValueError(msg("a document's worker must be kept for some time without work"))
+        if not all(_number(seconds) and seconds > 0 for seconds in self.limits.values()):
+            raise ValueError(msg("the time limit of a heavy job must be more than 0 seconds"))
         return self
 
 

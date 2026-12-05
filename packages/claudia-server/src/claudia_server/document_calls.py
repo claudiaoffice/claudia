@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import logging
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
@@ -139,6 +140,27 @@ def model_error(failed: CallFailed) -> ModelError:
         except ValueError:
             return ProviderError(FailureReason.OTHER, detail)
     return ModelError(sentence)
+
+
+class LinkedTokens:
+    """The tokens of heavy jobs in a document process (D1882, ``document_executor.Tokens``): the main process holds
+    the server's, and this asks it for one (one round trip) and gives it back. With the main process gone there is
+    none, at once."""
+
+    def __init__(self, link: Link):
+        self._link = link
+
+    async def take(self) -> bool:
+        """See ``Tokens.take``."""
+        try:
+            return bool(await self._link.call("token"))
+        except (LinkClosed, CallFailed):
+            return False
+
+    def give_back(self) -> None:
+        """See ``Tokens.give_back``."""
+        with contextlib.suppress(LinkClosed):
+            self._link.send("token_back")
 
 
 class LinkedServerFonts:

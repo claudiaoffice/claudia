@@ -30,13 +30,14 @@ from typing import TYPE_CHECKING, Any
 from . import document_calls
 from .app_host import Entered, Guards, Hello, Session
 from .auth import Account, AuthRefused, Credentials
+from .document_executor import HeldTokens, LocalTokens
 from .document_link import CallFailed, CallRefused, Frame, Link, LinkClosed, decode_text
 from .document_plan import DocumentPlan, Shared
 from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .protocol import RESTARTED_CLOSE
-from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS, ProcessSettings
+from .server_settings import DEFAULT_MOST_OPEN_DOCUMENTS, ProcessSettings, default_heavy_jobs
 from .suite import Module
 from .supervisor import Supervisor
 
@@ -157,6 +158,7 @@ class RunningDocument:
         self.ended: asyncio.Future[None] = asyncio.get_running_loop().create_future()
         self._admitted: dict[int, Callable[[], object]] = {}
         self._hashing = 0  # the hashing slots of the server this process holds now
+        self.tokens = HeldTokens(processes.tokens)  # the heavy jobs it runs now (D1882)
         self.link = Link(
             connection,
             trusted_peer=False,
@@ -242,6 +244,8 @@ class RunningDocument:
                 session.refuse(message.get("request"), str(message.get("code")), text, int(message["close"]))
         elif op == "hashed":
             self._release_hashing()
+        elif op == "token_back":
+            self.tokens.give_back()
         elif op == "letting_go":
             self._letting_go()
         elif op == "ending":
@@ -261,6 +265,8 @@ class RunningDocument:
                 return False
             self._hashing += 1
             return True
+        if name == "token":
+            return self.tokens.take()
         return await self._processes.answer(self, name, args)
 
     def _release_hashing(self) -> None:
@@ -276,6 +282,7 @@ class RunningDocument:
         self.died = not (self.let_go or self._processes.stopping)
         while self._hashing:
             self._release_hashing()
+        self.tokens.give_all()
         for session in list(self.sessions.values()):
             session.hang_up(RESTARTED_CLOSE if self.died else GONE_CLOSE)
         self.sessions.clear()
@@ -364,6 +371,7 @@ class DocumentProcesses:
         spare: bool | None = None,
         supervisor: Supervisor | None = None,
         watch: ProcessSettings | None = None,
+        tokens: LocalTokens | None = None,
     ):
         models = tuple(models)
         self.method = method or start_method()
@@ -377,6 +385,7 @@ class DocumentProcesses:
         self._room = asyncio.Lock()  # one start at a time past the check of the limit
         self.numbers = itertools.count(1)
         self.hashing = asyncio.Semaphore(2)  # the gateway's, once a person entered (``Guards.hashing``, SEC-03)
+        self.tokens = tokens or LocalTokens(default_heavy_jobs())  # how many heavy jobs run at once (D1882)
         self._running: dict[tuple[str, str], RunningDocument] = {}
         self._locks: dict[tuple[str, str], asyncio.Lock] = {}
         self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
