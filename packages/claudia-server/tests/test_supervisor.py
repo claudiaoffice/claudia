@@ -140,6 +140,7 @@ def test_a_window_on_a_document_whose_process_dies_is_told_to_connect_again_and_
             assert "kept" in str(request(again, "chat_log"))
 
 
+@pytest.mark.skipif(process_tools.WINDOWS, reason="copies the end of a socket pair by its file descriptor")
 def test_a_process_that_dies_while_its_pipe_stays_open_is_found_dead_by_the_watchdog(tmp_path, monkeypatch):
     """A link only says the other end is gone when every copy of that end is closed. On Windows one can outlive the
     process (#746: a document killed as it started was never found dead), so the watchdog also asks the process: one
@@ -315,6 +316,7 @@ def test_a_document_whose_loop_does_not_answer_is_logged_then_stopped_and_comes_
             process_tools.stop(process_of(client, "composes", "plan").process.pid)  # a loop that hangs
             assert closed_with(ws) == RESTARTED_CLOSE
         assert "has not answered for" in caplog.text
+        until(lambda: any("died" in record.getMessage() for record in caplog.records))  # once it is reaped
         (died,) = [record for record in caplog.records if "died" in record.getMessage()]
         assert "the watchdog" in died.getMessage()
         with client.websocket_connect("/api/composes/docs/plan/ws") as again:

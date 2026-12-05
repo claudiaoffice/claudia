@@ -342,7 +342,7 @@ def test_a_change_on_the_settings_pages_reaches_every_open_document_before_its_a
             assert shared and shared[-1].server_name == "this server"  # as the history line says it
             told.clear()
             assert client.get("/api/admin/settings", headers=headers).status_code == 200
-            assert told == []  # reading changes nothing, and sends nothing
+            assert [op for op, _ in told if op != "beat"] == []  # reading sends nothing (the watchdog beats on)
 
 
 def test_an_idle_document_that_does_not_end_to_make_room_is_stopped_after_a_while(tmp_path, monkeypatch):
