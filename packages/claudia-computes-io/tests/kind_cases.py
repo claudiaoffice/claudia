@@ -56,6 +56,8 @@ TABLES: dict[str, tuple[tuple[int, int], list[list]]] = {
     "Hours": ((62, 4), [["Day", "Morning", "Noon", "Evening"], ["Mon", 3, 8, 5], ["Tue", 4, None, 6],
                         ["Wed", 2, 9, 7]]),
     "Signed": ((62, 9), [["Day", "Morning", "Noon"], ["Mon", -4, 8], ["Tue", 0, 5]]),
+    "Spread": ((62, 13), [["Minutes", "Age"], [12, 34], [15, 41], [40, 29], [8, 52], [9, 47], [11, 38], [22, 61],
+                          [25, 33]]),
 }  # fmt: skip
 DATED = {"Days", "Unsorted"}
 #: The styles the coloured cases give names (E6.33 slice C, D1878): two of one background, and one hard to see.
@@ -99,23 +101,23 @@ CASES: dict[str, dict[str, tuple[str, dict]]] = {
         "split_is_a_loss": ("Sales", {"channels": {"y": (3,), "split": (1,)}}),
     },
     "pie": {
-        "one_column": ("Share", {"channels": {"value": (1,)}}),
-        "donut": ("Share", {"channels": {"value": (1,)}, "options": {"hole": True}}),
+        "one_column": ("Share", {"columns": 2}),
+        "donut": ("Share", {"columns": 2, "options": {"hole": True}}),
         "a_negative_value_has_no_slice": ("Negative", {}),
         "ten_rows_and_other": ("Shares", {}),
     },
     "histogram": {
-        "automatic_bins": ("Visits", {"channels": {"value": (1,)}}),
-        "a_width_of_10_in_percent": (
-            "Visits",
-            {"channels": {"value": (1,)}, "options": {"bin_width": 10, "show_as": "percent"}},
+        "automatic_bins": ("Spread", {"columns": 1}),
+        "a_width_of_5_in_percent": (
+            "Spread",
+            {"columns": 1, "options": {"bin_width": 5, "show_as": "percent"}},
         ),
-        "two_columns": ("Visits", {"channels": {"value": (1, 2)}}),
+        "two_columns": ("Spread", {}),
     },
     "box": {
         "by_group": ("Visits", {"channels": {"value": (2,), "group": (0,)}}),
         "two_columns_by_group": ("Visits", {"channels": {"value": (1, 2), "group": (0,)}}),
-        "without_a_group": ("Visits", {"channels": {"value": (1, 2)}}),
+        "without_a_group": ("Spread", {}),
     },
     "heatmap": {
         "a_table": ("Hours", {}),
