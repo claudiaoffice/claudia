@@ -8,6 +8,7 @@
     ./run-e2e.sh core --browser both    # in Chromium and in Firefox
     ./run-e2e.sh core --feature tables  # only the spec files with "tables" in their name
     ./run-e2e.sh regression --only composes --only lists    # only these scripts
+    ./run-e2e.sh regression --skip pytest                   # all but tests/e2e (CI's second part, PROC-83)
     ./run-e2e.sh --list                 # what there is, and how long each part usually takes
     ./run-e2e.sh setup --dry-run        # say what setup would do, change nothing
 
@@ -453,14 +454,14 @@ class Runner:
             self.say(f"   | {count:3}  {reason}")
 
     def regression(self) -> None:
-        only = set(self.args.only or [])
-        unknown = only - {script.name for script in SCRIPTS} - {"pytest"}
+        only, skip = set(self.args.only or []), set(self.args.skip or [])
+        unknown = (only | skip) - {script.name for script in SCRIPTS} - {"pytest"}
         if unknown:
             known = sorted(script.name for script in SCRIPTS)
             raise Failure(f"no such script: {', '.join(sorted(unknown))}. Known: pytest, {', '.join(known)}")
-        chosen = [script for script in SCRIPTS if not only or script.name in only]
+        chosen = [script for script in SCRIPTS if (not only or script.name in only) and script.name not in skip]
 
-        if not only or "pytest" in only:
+        if (not only or "pytest" in only) and "pytest" not in skip:
             self.head("tests/e2e, with the specs (real servers, one Chromium)")
             self._record("pytest-e2e", pytest_command("tests/e2e"))
 
@@ -650,6 +651,12 @@ def main() -> int:
     parser.add_argument("--feature", metavar="TEXT", help="specs only: run the spec files whose name contains TEXT")
     parser.add_argument(
         "--only", action="append", metavar="NAME", help="regression only: run only this script (repeatable)"
+    )
+    parser.add_argument(
+        "--skip",
+        action="append",
+        metavar="NAME",
+        help="regression only: leave this script out (repeatable); CI runs pytest and the rest apart (PROC-83)",
     )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")

@@ -151,10 +151,19 @@ jobs:
   # them as a computer does, through ./run-e2e.sh and its one list of scripts (D1452), so a script cannot run in one
   # place and not in the other (PROC-50).
   e2e:
-    name: End to end (Chromium)
+    name: End to end (Chromium, ${{ matrix.part }})
     runs-on: ubuntu-24.04
-    # 30 was 25 minutes of work on 2026-12-01; UX-104's scenarios for every kind took it past 30 (PROC-77)
+    # One job ran tests/e2e and the scripts of web/e2e one after the other, and reached its 45 minutes on a slow runner
+    # (PROC-77, PROC-83): two parts of the one list run side by side, each well within the limit.
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: specs
+            which: --only pytest
+          - part: scripts
+            which: --skip pytest
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:
@@ -181,12 +190,12 @@ jobs:
       # and hyphenation patterns, into .claudia/e2e/ as on a computer.
       - name: Get ready as on a computer
         run: ./run-e2e.sh setup
-      - name: Everything ./run-e2e.sh regression runs
-        run: ./run-e2e.sh regression --no-setup --shots "$SHOTS"
+      - name: Its part of what ./run-e2e.sh regression runs
+        run: ./run-e2e.sh regression --no-setup --shots "$SHOTS" ${{ matrix.which }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-screenshots-and-logs
+          name: e2e-screenshots-and-logs-${{ matrix.part }}
           path: |
             shots/
             .claudia/e2e/logs/
