@@ -5,6 +5,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1920, D1921): a section
+  moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
+  proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it.
+
 ### Changed
 - An object that floats stays where it is when words are typed at the place it hangs from (UX-108, D2018).
 - **Breaking** — the glossary's word is **proposal** (E1.18, D1439): `Suggestion` is `Proposal`, `ProposeSuggestion`,

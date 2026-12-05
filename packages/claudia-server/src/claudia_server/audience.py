@@ -66,6 +66,7 @@ EVENT_RULES: dict[str, Rule] = {
             "labels",
             "language",
             "lists",
+            "move",
             "names",
             "objects",
             "page",

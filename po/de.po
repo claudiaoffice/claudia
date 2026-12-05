@@ -7057,6 +7057,10 @@ msgstr "Die ersten Zeichen des Textes (eines, wenn keine Zahl angegeben ist)."
 msgid "The first letter of every word in a capital, the others small."
 msgstr "Der erste Buchstabe jedes Wortes groß, die anderen klein."
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The first paragraph to move comes after the last one"
+msgstr "Der erste zu verschiebende Absatz steht hinter dem letzten"
+
 #: web/app/components/SqlEditor.vue
 msgid "The first rows show here as you type."
 msgstr "Die ersten Zeilen erscheinen hier beim Tippen."
@@ -7472,6 +7476,10 @@ msgstr "Die Seiten konnten nicht an Ihren PDF-Betrachter übergeben werden: {rea
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The pages could not be opened to print: {reason}"
 msgstr "Die Seiten konnten zum Drucken nicht geöffnet werden: {reason}"
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The paragraphs would land where they are, or inside themselves"
+msgstr "Die Absätze kämen dorthin, wo sie schon stehen, oder in sich selbst"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of a year between two dates. Basis: 0 (default) US 30/360, 1 actual days over actual year, 2 actual/360, 3 actual/365, 4 European 30/360."
@@ -9481,6 +9489,10 @@ msgstr "Eine Zeile kann nicht vor sich selbst verschoben werden"
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "Eine Zeile ist {lo} bis {hi} hoch, nicht {size}"
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "a section can only be put before a heading of its own level or a higher one"
+msgstr "ein Abschnitt kann nur vor eine Überschrift seiner eigenen oder einer höheren Ebene gesetzt werden"
+
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr "Eine Auswahl umfasst höchstens {limit} Objekte"
@@ -10965,6 +10977,10 @@ msgstr "nur ein vorgegebenes Schema kann zurückgesetzt werden"
 msgid "only a collection added in the server settings can be changed here"
 msgstr "Hier lässt sich nur eine Sammlung ändern, die in den Servereinstellungen hinzugefügt wurde"
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "only a heading starts a section that can be moved"
+msgstr "nur eine Überschrift beginnt einen Abschnitt, der sich verschieben lässt"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an editor or an owner of a document may change its description and tags"
 msgstr "nur wer ein Dokument bearbeiten darf oder es besitzt, kann Beschreibung und Schlagwörter ändern"
@@ -12121,7 +12137,7 @@ msgstr "Dieses Dokument enthält nichts, was einen Namen haben kann"
 msgid "this document is not a presentation"
 msgstr "Dieses Dokument ist keine Präsentation"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
 msgid "this document is not a text"
 msgstr "Dieses Dokument ist kein Text"
 

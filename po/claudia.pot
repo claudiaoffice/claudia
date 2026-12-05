@@ -7057,6 +7057,10 @@ msgstr ""
 msgid "The first letter of every word in a capital, the others small."
 msgstr ""
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The first paragraph to move comes after the last one"
+msgstr ""
+
 #: web/app/components/SqlEditor.vue
 msgid "The first rows show here as you type."
 msgstr ""
@@ -7471,6 +7475,10 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The pages could not be opened to print: {reason}"
+msgstr ""
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The paragraphs would land where they are, or inside themselves"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -9481,6 +9489,10 @@ msgstr ""
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "a section can only be put before a heading of its own level or a higher one"
+msgstr ""
+
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr ""
@@ -10965,6 +10977,10 @@ msgstr ""
 msgid "only a collection added in the server settings can be changed here"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "only a heading starts a section that can be moved"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an editor or an owner of a document may change its description and tags"
 msgstr ""
@@ -12121,7 +12137,7 @@ msgstr ""
 msgid "this document is not a presentation"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
 msgid "this document is not a text"
 msgstr ""
 

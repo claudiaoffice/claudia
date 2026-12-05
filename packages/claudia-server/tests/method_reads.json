@@ -108,6 +108,8 @@
  "objects": "content",
  "outcome_table": "content",
  "outline": "content",
+ "sections": "content",
+ "move_section": "content",
  "page": "content",
  "palette": "content",
  "read_paragraphs": "content",

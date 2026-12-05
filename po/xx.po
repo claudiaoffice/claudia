@@ -7057,6 +7057,10 @@ msgstr "[Thé fîrst chàràctérs ôf thé téxt (ôné ûnléss à nûmbér î
 msgid "The first letter of every word in a capital, the others small."
 msgstr "[Thé fîrst léttér ôf évéry wôrd în à càpîtàl, thé ôthérs smàll.~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The first paragraph to move comes after the last one"
+msgstr "[Thé fîrst pàràgràph tô môvé cômés àftér thé làst ôné~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/SqlEditor.vue
 msgid "The first rows show here as you type."
 msgstr "[Thé fîrst rôws shôw héré às yôû typé.~~~~~~~~~~~~~~~]"
@@ -7472,6 +7476,10 @@ msgstr "[Thé pàgés côûld nôt bé hàndéd tô yôûr PDF vîéwér: {reaso
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The pages could not be opened to print: {reason}"
 msgstr "[Thé pàgés côûld nôt bé ôpénéd tô prînt: {reason}~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The paragraphs would land where they are, or inside themselves"
+msgstr "[Thé pàràgràphs wôûld lànd whéré théy àré, ôr însîdé thémsélvés~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of a year between two dates. Basis: 0 (default) US 30/360, 1 actual days over actual year, 2 actual/360, 3 actual/365, 4 European 30/360."
@@ -9481,6 +9489,10 @@ msgstr "[à rôw cànnôt bé môvéd în frônt ôf îtsélf~~~~~~~~~~~~~~~~]"
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "[à rôw îs {lo} tô {hi} hîgh, nôt {size}~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "a section can only be put before a heading of its own level or a higher one"
+msgstr "[à séctîôn càn ônly bé pût béfôré à héàdîng ôf îts ôwn lévél ôr à hîghér ôné~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
 msgstr "[à séléctîôn hôlds àt môst {limit} ôbjécts~~~~~~~~~~~~~~~~]"
@@ -10965,6 +10977,10 @@ msgstr "[ônly à bûîlt-în schémé càn bé rését~~~~~~~~~~~~~~]"
 msgid "only a collection added in the server settings can be changed here"
 msgstr "[ônly à côlléctîôn àddéd în thé sérvér séttîngs càn bé chàngéd héré~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "only a heading starts a section that can be moved"
+msgstr "[ônly à héàdîng stàrts à séctîôn thàt càn bé môvéd~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "only an editor or an owner of a document may change its description and tags"
 msgstr "[ônly àn édîtôr ôr àn ôwnér ôf à dôcûmént mày chàngé îts déscrîptîôn ànd tàgs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -12121,7 +12137,7 @@ msgstr "[thîs dôcûmént hàs nôthîng thàt càn bé nàméd~~~~~~~~~~~~~~~~
 msgid "this document is not a presentation"
 msgstr "[thîs dôcûmént îs nôt à préséntàtîôn~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
 msgid "this document is not a text"
 msgstr "[thîs dôcûmént îs nôt à téxt~~~~~~~~~~~]"
 

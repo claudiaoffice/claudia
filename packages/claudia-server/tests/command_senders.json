@@ -1,6 +1,7 @@
 {
  "composes.AcceptProposal": "person",
  "composes.JoinParagraphs": "person",
+ "composes.MoveParagraphs": "person",
  "composes.Propose": "person",
  "composes.ResolveProposal": "person",
  "composes.SetLanguage": "person",
