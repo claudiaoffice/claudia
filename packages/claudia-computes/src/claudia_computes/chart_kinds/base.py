@@ -108,6 +108,9 @@ class ChartKind:
     same_colour: str
     #: Whether a chart of the kind may be split (D1871); a pie and a heatmap are one picture each (D1944).
     splits: bool = True
+    #: The formats a window draws a picture of the kind for, sent with the export (D1942): where the file holds it as a
+    #: picture, and where it is one of Excel's newer charts, whose picture a program that cannot draw it shows (D1941).
+    pictures: tuple[str, ...] = ()
 
     def defaults(self) -> dict[str, OptionValue]:
         """Every option at its default (``None``: automatic)."""
@@ -147,6 +150,7 @@ class ChartKind:
                 for o in self.options
             ],
             "axes": [{"id": a.id, "name": translated(a.name)} for a in self.axes],
+            "pictures": list(self.pictures),
         }
 
 

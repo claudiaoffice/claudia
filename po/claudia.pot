@@ -314,6 +314,10 @@ msgid "A chart that is split, or whose columns do not lie together, is not in th
 msgstr ""
 
 #: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
 msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
 msgstr ""
 
@@ -10479,6 +10483,18 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
 msgstr ""
 
 #: web/app/lib/audit.ts

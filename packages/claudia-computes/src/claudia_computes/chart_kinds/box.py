@@ -85,5 +85,6 @@ BOX = ChartKind(
     module="basic",
     sample=columns_of(("1", "number", (2.0, 3.0, 3.5, 4.0, 4.2, 5.0, 5.5, 6.0, 7.5, 12.0))),
     draw=_draw,
+    pictures=("xlsx", "ods"),
     same_colour=N_("{series} has the same colour as {first}"),
 )

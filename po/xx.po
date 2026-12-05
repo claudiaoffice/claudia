@@ -314,6 +314,10 @@ msgid "A chart that is split, or whose columns do not lie together, is not in th
 msgstr "[À chàrt thàt îs splît, ôr whôsé côlûmns dô nôt lîé tôgéthér, îs nôt în thé fîlé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr côûld nôt bé dràwn fôr thé fîlé ànd îs nôt în ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
 msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
 msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr îs à pîctûré în thé fîlé, ànd cômés bàck às à pîctûré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -10480,6 +10484,18 @@ msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"pptx\" ôr \"ôdp\"~~~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"xlsx\" ôr \"ôds\"~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr "[éxpôrt_ôffîcé: môré chàrt pîctûrés thàn théré àré ôbjécts~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr "[éxpôrt_ôffîcé: thé pîctûré ôf à chàrt mûst bé à PNG~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
+msgstr "[éxpôrt_ôffîcé: {îd!r} îs nô chàrt~~~~~~~~~~~~~]"
 
 #: web/app/lib/audit.ts
 msgid "exported as {format}"

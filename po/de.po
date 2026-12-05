@@ -314,6 +314,10 @@ msgid "A chart that is split, or whose columns do not lie together, is not in th
 msgstr "Ein aufgeteiltes Diagramm, oder eines, dessen Spalten nicht beieinander liegen, ist nicht in der Datei."
 
 #: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, konnte für die Datei nicht gezeichnet werden und fehlt darin."
+
+#: web/app/lib/export-losses.ts
 msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
 msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, ist in der Datei ein Bild und kommt als Bild zurück."
 
@@ -10480,6 +10484,18 @@ msgstr "export_office: format muss „pptx“ oder „odp“ sein"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr "export_office: format muss „xlsx“ oder „ods“ sein"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr "export_office: mehr Bilder von Diagrammen, als es Objekte gibt"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr "export_office: Das Bild eines Diagramms muss ein PNG sein"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
+msgstr "export_office: {id!r} ist kein Diagramm"
 
 #: web/app/lib/audit.ts
 msgid "exported as {format}"

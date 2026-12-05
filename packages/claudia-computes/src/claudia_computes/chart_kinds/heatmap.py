@@ -79,6 +79,7 @@ HEATMAP = ChartKind(
         ("2", "number", (3.0, 5.0, 6.0)),
     ),
     draw=_draw,
+    pictures=("xlsx", "ods"),
     same_colour=N_("{series} has the same colour as {first}"),
     splits=False,
 )
