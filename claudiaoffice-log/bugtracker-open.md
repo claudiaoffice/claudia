@@ -145,8 +145,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
-| UX-124 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-04 |  |
-| UX-125 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
+| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-04 |  |
+| UX-127 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
 
 ## Security
 
@@ -1089,7 +1089,7 @@ is saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows)
 
 ## Found while binding the object invariants (2026-12-04; branch `invariants-test-lib`)
 
-### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
+### UX-126 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
 **Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see
 it" (text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What
 we grow, by crop, Above and below the object" and it has no accessible description. `objectName`
@@ -1099,13 +1099,13 @@ Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.
 objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89).
 **Acceptance:** the invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its
 name, and its description as its description (the kind and the wrap may follow the name, as the table does). The rows
-are `@pending:UX-124` until then.
+are `@pending:UX-126` until then.
 
-### UX-125 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · open
+### UX-127 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · open
 **Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
 the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
 `TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
 types writes nowhere.
 A shape does the same (seen in the shape row).
 **Acceptance:** Tab to the text box or the shape, one Enter, and what is typed goes into its words; the invariant's
-text box and shape rows of that scenario are `@pending:UX-125` until then.
+text box and shape rows of that scenario are `@pending:UX-127` until then.

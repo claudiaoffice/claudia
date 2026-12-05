@@ -90,8 +90,8 @@ Feature: Every object in a composes text behaves like an object
       | picture   |
       | container |
 
-    # UX-125: Enter on a text box or a shape reached with Tab only selects it.
-    @pending:UX-125
+    # UX-127: Enter on a text box or a shape reached with Tab only selects it.
+    @pending:UX-127
     Examples:
       | kind     |
       | text box |
@@ -197,8 +197,8 @@ Feature: Every object in a composes text behaves like an object
       | kind  |
       | table |
 
-    # UX-124: a screen reader hears the kind and the description as an object's name, not its own name.
-    @pending:UX-124
+    # UX-126: a screen reader hears the kind and the description as an object's name, not its own name.
+    @pending:UX-126
     Examples:
       | kind      |
       | text box  |

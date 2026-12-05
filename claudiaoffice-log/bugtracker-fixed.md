@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (301)
+### Fixed (302)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -155,6 +155,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-128 | P2 | UX / composes | A picture that takes room from the lines (above and below, around), dragged sideways, jumped: up by the room it took, or to the left edge, and the words went beside it | **fixed** 2026-12-05 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-05 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3633,3 +3634,21 @@ file holds a worker for minutes, and a few hold the whole pool (CODE-151: the ot
 goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
 twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
 **Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+## Found and fixed while binding the object invariants (2026-12-05; branch `invariants-test-lib`)
+
+### UX-128 · A picture the words go round jumps when it is dragged sideways · P2 · size 2 · fixed
+**Seen** in the composes invariant (picture rows: a colleague sees what I do, the round trip through odt and docx): a
+new picture hangs from the end of "Before" and wraps *above and below*; dragged 40 px to the right it also went 40 px up
+and the words of "Before" sat beside it. The record of 2026-12-05 (branch `image-behavior-in-composes`) showed the same
+with a picture anchored mid-text: *around*, dragged right or left, it jumped to the left edge; *above and below* hung
+from the end of a line with a large negative `dx`.
+**Cause:** a drop hangs the object from the character nearest its top-left corner (D1023) and keeps how far it is from
+that character's place. That place was read with the object's own room (D1068) still in the lines, which pushes the
+words down or aside; once the object hung there, its place was measured without its own room (`measureFloats`,
+`wrap-flow.ts`), so the offset no longer matched and the object jumped by the room it took.
+**Fix:** `placeAt` and `spotOf` (`TextEditor.vue`) read a dropped object's place as `measureFloats` will: without its own
+room and the room of the objects that hang after it (`withoutRoom`); the anchor mark while dragging reads it the same way.
+**Acceptance:** the owner (2026-12-05): a picture dragged sideways stays in its lane and moves to the side, above the
+words of "Before". The invariant "I can work in a new <kind> straight away" checks it (a drag to the side keeps the
+height, `Placed.work_with_mouse`), and the picture rows of the composes invariant pass.
