@@ -15,6 +15,8 @@ area      the area chart
 scatter   the scatter chart
 pie       the pie chart
 histogram the histogram
+box       the box chart
+heatmap   the heatmap
 """
 
 from __future__ import annotations
@@ -23,14 +25,16 @@ from .area import AREA
 from .bar import BAR
 from .base import SPLIT_CHANNEL, AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import SPLIT, Bound, Problem, bind
+from .box import BOX
 from .columns import Column, Columns, Pointer
+from .heatmap import HEATMAP
 from .histogram import HISTOGRAM
 from .line import LINE
 from .pie import PIE
 from .scatter import SCATTER
 
 #: Every chart kind, by its id, in the order the panel shows them.
-CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER, PIE, HISTOGRAM)}
+CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER, PIE, HISTOGRAM, BOX, HEATMAP)}
 
 __all__ = [
     "CATALOGUE",

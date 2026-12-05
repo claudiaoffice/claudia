@@ -1261,7 +1261,7 @@ msgstr "Fett Kursiv"
 msgid "Border"
 msgstr "Rahmen"
 
-#: web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
 msgstr "Box"
 
@@ -1741,7 +1741,7 @@ msgstr "Spalten"
 msgid "Common times"
 msgstr "Übliche Zeiten"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Compare categories"
 msgstr "Kategorien vergleichen"
 
@@ -2925,11 +2925,11 @@ msgstr "Grün"
 msgid "Grid"
 msgstr "Gitter"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "Gruppe"
 
@@ -3000,6 +3000,10 @@ msgstr "Überschriften"
 #: web/app/components/StyleSpec.vue
 msgid "Headings numbered in one list count together as one outline: 1, 1.1, 1.2, 2 …"
 msgstr "Überschriften, die in einer Liste nummeriert sind, zählen zusammen als eine Gliederung: 1, 1.1, 1.2, 2 …"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Heatmap"
+msgstr "Heatmap"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
@@ -5809,7 +5813,7 @@ msgstr "Rundet auf ein Vielfaches der Schrittweite auf (1, wenn nichts angegeben
 msgid "Rounds up to a multiple of the significance (1 unless given; its sign is ignored)."
 msgstr "Rundet auf ein Vielfaches der Schrittweite auf (1, wenn nicht angegeben; ihr Vorzeichen wird ignoriert)."
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Row"
 msgstr "Zeile"
 
@@ -6025,7 +6029,7 @@ msgstr "Suche läuft…"
 msgid "Security"
 msgstr "Sicherheit"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
 msgid "See a distribution"
 msgstr "Eine Verteilung sehen"
 
@@ -8985,7 +8989,7 @@ msgstr "Verwendet von: {uses}"
 msgid "Valid."
 msgstr "Gültig."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "Wert"
 
@@ -9004,6 +9008,10 @@ msgstr "Werte"
 #: web/app/components/RandomDialog.vue
 msgid "Values and weights, one pair a line"
 msgstr "Werte und Gewichte, ein Paar pro Zeile"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Values in the cells"
+msgstr "Werte in den Zellen"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Values on the exponential curve y = b * m^x that fits the known y and x values best, at the new x values."
@@ -9397,7 +9405,7 @@ msgstr "Schreiben Sie gemeinsam."
 msgid "X"
 msgstr "X"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "X-Achse"
 
@@ -9405,7 +9413,7 @@ msgstr "X-Achse"
 msgid "Y"
 msgstr "Y"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr "Y-Achse"
 
@@ -13693,7 +13701,7 @@ msgstr "{revision} gehört nicht zur aktuellen Linie des Dokuments; laden Sie es
 msgid "{row}, {column}"
 msgstr "{row}, {column}"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "{series} has the same colour as {first}"
 msgstr "{series} hat dieselbe Farbe wie {first}"
 

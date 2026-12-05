@@ -1261,7 +1261,7 @@ msgstr ""
 msgid "Border"
 msgstr ""
 
-#: web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
 msgstr ""
 
@@ -1741,7 +1741,7 @@ msgstr ""
 msgid "Common times"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Compare categories"
 msgstr ""
 
@@ -2925,11 +2925,11 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr ""
 
@@ -2999,6 +2999,10 @@ msgstr ""
 
 #: web/app/components/StyleSpec.vue
 msgid "Headings numbered in one list count together as one outline: 1, 1.1, 1.2, 2 …"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Heatmap"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
@@ -5809,7 +5813,7 @@ msgstr ""
 msgid "Rounds up to a multiple of the significance (1 unless given; its sign is ignored)."
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Row"
 msgstr ""
 
@@ -6025,7 +6029,7 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
 msgid "See a distribution"
 msgstr ""
 
@@ -8985,7 +8989,7 @@ msgstr ""
 msgid "Valid."
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr ""
 
@@ -9003,6 +9007,10 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "Values and weights, one pair a line"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Values in the cells"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -9397,7 +9405,7 @@ msgstr ""
 msgid "X"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr ""
 
@@ -9405,7 +9413,7 @@ msgstr ""
 msgid "Y"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr ""
 
@@ -13693,7 +13701,7 @@ msgstr ""
 msgid "{row}, {column}"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "{series} has the same colour as {first}"
 msgstr ""
 

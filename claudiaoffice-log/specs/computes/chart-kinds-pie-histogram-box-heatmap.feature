@@ -169,9 +169,9 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       When I insert a box chart of "Visits" with Age for Value and Region for Group
       Then the box North has a dot at 120 beyond its whisker
 
-    Scenario: Split by makes one chart per value, as for every kind
+    Scenario: Split by makes one box per value, as it makes a series in every kind
       When I insert a box chart of "Visits" with Age for Value and Split by Region
-      Then there are three charts side by side, East, West and North, each with one box
+      Then there are three boxes, East, West and North, each in a colour of its own
 
   # ================================================================ heatmap
 
