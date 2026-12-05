@@ -128,7 +128,9 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
     WebView2's remote debugging on and attaches Playwright to it over CDP. It records the menu the shell hands to
     `Neutralino.window.setMainMenu` (the web's words, Windows' keys), fires the native menu's `mainMenuItemClicked`
     for Edit This Layout…, Insert ▸ Text Box and Make Placeholder, and reads the band, the dialogs and the canvas in
-    the framed page. The macOS client was not run.
+    the framed page. Passed on both runners (run 47552213934). Windows Server 2025 does not hand the environment
+    variable to WebView2, so the step also sets the switch as WebView2's `AdditionalBrowserArguments` policy for
+    `neutralino-win_x64.exe` and removes it afterwards. The macOS client was not run.
 * **The desktop clients**: the macOS and Windows client's menus are regenerated and its 628 tests pass; the Linux
   client's tests (run with the distribution's Python) found that Make Placeholder had no key, which every menu entry
   needs (D1614): it has Ctrl+Shift+Alt+6, provisional, in the definition and the workbook.
