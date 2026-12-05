@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The offer (E10.5, D1533): `SlideModel.planned` (with `offered` in `layout_plans`) makes a move, resize, turn,
+  restyle or removal of a box on a slide that takes a placeholder a deviation: the slide follows a provisional layout
+  of its own; a later change on the only slide of a provisional layout nobody named goes into that layout.
+  `name_layout` names a layout and says what it is for (New layout from this slide).
 - A slide's boxes (E10.5): `add_slide_command` and `empty_boxes` in `layout_plans` add a slide on a layout, or the one
   of the slide before it (`SlideModel.layout_for_new_slide`), with an empty box in each placeholder, in one step;
   `start_from_template` gives the first slide the boxes of its layout.

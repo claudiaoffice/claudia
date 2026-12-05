@@ -1,6 +1,7 @@
 """What the layout editor of a presentation reads and does (E10.27, D1545-D1547): ``layouts`` and ``layout`` read them,
-``new_layout`` makes one as a copy, ``describe_layout`` says what one is for, ``add_placeholder``, ``mark_placeholder``
-and ``unmark_placeholder`` make and unmake placeholders, and ``set_slide_layout`` lets a slide follow a layout (E10.4).
+``new_layout`` makes one as a copy, ``name_layout`` names one (E10.5), ``describe_layout`` says what one is for,
+``add_placeholder``, ``mark_placeholder`` and ``unmark_placeholder`` make and unmake placeholders, and
+``set_slide_layout`` lets a slide follow a layout (E10.4).
 
 The objects on a layout are moved, sized, styled and taken away with the ordinary object methods, which take a layout
 id where they take a slide id (D1545). Who else edits a layout is ``presence`` with the layout's id as the holder of
@@ -14,6 +15,7 @@ from claudia_creates.layout_plans import (
     add_placeholder,
     copy_layout,
     mark_placeholder,
+    name_layout,
     set_layout_command,
     unmark_placeholder,
 )
@@ -34,9 +36,10 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
 
     @table.method("layouts")
     def _layouts(ctx: Context):
-        """The layouts in the order a person sees them, each as `{id, name, purpose, origin, hidden, slides}`: what it
-        is for (`""`: not said), where it comes from (`builtin`, `template` or `document`; a built-in one is not
-        changed), whether it is kept out of the choice of a slide's layout, and how many slides follow it."""
+        """The layouts in the order a person sees them, each as `{id, name, purpose, origin, hidden, slides, to_name}`:
+        what it is for (`""`: not said), where it comes from (`builtin`, `template` or `document`; a built-in one is
+        not changed), whether it is kept out of the choice of a slide's layout, how many slides follow it, and whether
+        it is a provisional layout nobody named yet (E10.5: a change on a slide made it, and the offer is open)."""
         deck: SlideModel = model_of(ctx)
         return [_summary(deck, layout.id) for layout in deck.layouts]
 
@@ -62,6 +65,15 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         _require(deck, copy_of)
         layout, command = copy_layout(deck, copy_of, name, purpose)
         return done(ctx, command, base, layout=layout)
+
+    @table.method("name_layout", "layout:str name:str purpose:text base:revision?", write=True)
+    def _name_layout(ctx: Context, *, layout, name, purpose, base):
+        """New layout from this slide (E10.5): give a layout, usually a provisional one a change on a slide made, a
+        name and say what it is for; it is then a layout of the document like any other. One step. `command_error`
+        for a name another layout has or an unknown layout."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, layout)
+        return done(ctx, name_layout(deck, layout, name, purpose), base)
 
     @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True)
     def _describe_layout(ctx: Context, *, layout, purpose, base):
@@ -118,6 +130,7 @@ def _summary(deck: SlideModel, layout_id: str) -> dict:
         "origin": layout.origin,
         "hidden": layout.hidden,
         "slides": len(deck.slides_following(layout.id)),
+        "to_name": layout.to_name,
     }
 
 

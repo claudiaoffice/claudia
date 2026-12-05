@@ -176,7 +176,9 @@ def _add_object_style_methods(table: MethodTable) -> None:
         elsewhere. An object has the two, and they mean different things (D181). `command_error` if there is no
         such object or no such style."""
         try:
-            return _changed(ctx, SetObjectStyle(id, style), base)
+            command = SetObjectStyle(id, style)
+            planned = getattr(ctx.document.model, "planned", None)  # creates: a box of a placeholder (E10.5)
+            return _changed(ctx, planned(command) if planned else command, base)
         except (KeyError, ValueError) as exc:
             raise RequestError("command_error", message_of(exc)) from None
 

@@ -10,6 +10,9 @@ While the major version is 0, a minor version may break the API; every break is 
 - `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
   `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+- `ObjectModel.planned(command)` (E10.5): what a change of one object a person asks for comes to in a model; by
+  default the change itself. The object methods of the server send their changes through it, so that creates can make
+  a change of a box that takes a placeholder a deviation of its layout (D1533).
 - `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
   and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
 

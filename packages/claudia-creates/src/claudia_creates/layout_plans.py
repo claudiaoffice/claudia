@@ -26,7 +26,7 @@ from claudia_core import (
 )
 
 from .commands import AddSlide, RemoveSlide
-from .layout_commands import DefineLayout, RemoveLayout, SetPlaceholder, SetSlideLayout
+from .layout_commands import DefineLayout, DescribeLayout, RemoveLayout, RenameLayout, SetPlaceholder, SetSlideLayout
 from .model import SlideModel, SlideObject, binding_of, is_empty, purpose_of
 
 #: The kinds of object a placeholder is (E10.27): a text box (also for a list, by the style of its words) or a picture.
@@ -84,6 +84,31 @@ def _follow(model: SlideModel, slide: str, layout: str, chosen: set[str]) -> lis
     taken = {placeholder for _, placeholder in rebind}
     boxes = [_box(model, obj, slide, chosen) for obj in placeholders if obj.id not in taken]
     return [*removed, SetSlideLayout(slide, layout, tuple(rebind)), *boxes]
+
+
+def offered(model: SlideModel, change: Command) -> Command:
+    """What ``change`` comes to when a person makes it (E10.5, D1533): to a box on a slide that takes a placeholder of
+    the slide's layout, a deviation (:func:`deviate_layout`), or, on a slide that is the only one to follow a
+    provisional layout nobody named yet, the change made on that layout (the offer is still open, Q35). Any other
+    change is itself."""
+    if not isinstance(change, _DEVIATIONS) or change.id not in model.objects:
+        return change
+    obj = model.objects[change.id]
+    slide = obj.holder
+    if slide not in model.slides or model.placeholder_of(obj) is None:
+        return change
+    layout = model.layouts[model.layout_of(slide)]
+    if layout.to_name and model.slides_following(layout.id) == [slide]:
+        return update_layout(model, slide, change)
+    return deviate_layout(model, slide, change)
+
+
+def name_layout(model: SlideModel, layout: str, name: str, purpose: str) -> Command:
+    """The command that gives a layout a name and says what it is for (New layout from this slide, E10.5): a
+    provisional layout becomes a layout of the document. ``Refusal`` for a name another layout has."""
+    if model.layouts[layout].name.casefold() != name.strip().casefold():
+        model.layouts.check_name(name)
+    return Batch((RenameLayout(layout, name.strip()), DescribeLayout(layout, purpose.strip())), "New layout")
 
 
 def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:

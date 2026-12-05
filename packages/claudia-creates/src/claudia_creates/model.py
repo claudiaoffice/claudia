@@ -394,6 +394,13 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             return remove_from_layout(self, object_id)
         return super().remove_command(object_id)
 
+    def planned(self, command: Command) -> Command:
+        """A change on a slide to a box that takes a placeholder belongs to the layout: the slide follows a provisional
+        layout of its own that has the change (D1533, E10.5). Every other change is itself."""
+        from .layout_plans import offered  # noqa: PLC0415 - the plans build on this model
+
+        return offered(self, command)
+
     def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
         """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
         until one is put in (D1543); no other image does."""

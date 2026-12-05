@@ -239,6 +239,7 @@
  "layouts": "content",
  "layout": "content",
  "new_layout": "content",
+ "name_layout": "content",
  "describe_layout": "content",
  "add_placeholder": "content",
  "mark_placeholder": "content",

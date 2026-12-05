@@ -1610,6 +1610,7 @@
    "picture_of": "(self, body: 'ObjectBody') -> 'str | None'",
    "place_regions": "(self, anchor: 'A') -> 'tuple[Any, ...]'",
    "placed_at": "(self, old: 'A', new: 'A') -> 'A'",
+   "planned": "(self, command: 'Command') -> 'Command'",
    "point_of": "(self, anchor: 'A') -> 'tuple[int, int]'",
    "put_entry_words": "(self, paragraph_id: 'str', words: 'Paragraph') -> 'None'",
    "put_object_fields": "(self, object_id: 'str', fields: 'tuple[Field, ...]') -> 'ObjectsChanged'",

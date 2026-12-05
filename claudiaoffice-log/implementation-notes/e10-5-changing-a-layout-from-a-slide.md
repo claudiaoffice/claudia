@@ -48,3 +48,27 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
 * Two fixtures (`test_layout_deviation.py`, `test_layouts.py`) bound empty headings and then moved their slide to a
   layout without a title, expecting a free box; with the owner's rule an empty one goes, so the headings now hold words
   (and the test of a deleted placeholder asks for empty ones by name).
+
+# Slice 2 — the offer in the model and the server (task #776)
+
+## What was built
+
+* **Core**: `ObjectModel.planned(command)`, what a change of one object a person asks for comes to; the change itself
+  by default. The server's `move_object`, `resize_object`, `rotate_object`, `remove_object` and `set_object_style` send
+  their command through it.
+* **Creates**: `SlideModel.planned` → `layout_plans.offered`: a change to a box on a slide that takes a placeholder of
+  the slide's layout is `deviate_layout` (D1533); on the only slide of a provisional layout nobody named yet it is made
+  on that layout (`update_layout`), so later edits go into the same provisional layout (Q35) instead of "Two lists 3".
+  `name_layout` names a layout and says what it is for (New layout from this slide).
+* **Server**: `name_layout` method; `layouts` says `to_name`. *Update layout · n slides instead* needs no method of its
+  own: it is `undo` and the same change on the layout's placeholder, which the object methods take by its id (D1533,
+  D1545). `docs/server.md` says so.
+
+## Assumptions
+
+1. Once a provisional layout is named, it is the document's: a change on its slide is offered again ("Wide list 2").
+2. The methods for several objects (`move_objects`, `remove_objects`) do not plan: a bound box among several is refused
+   as before ("change the layout instead"). Several boxes deviating in one step need the copies of the first deviation
+   for the second; left for when the page moves several boxes of placeholders.
+3. Until the strip (task #777), a person who moves a box of a placeholder in the page sees the slide on "Two lists 2"
+   in the chip and nothing that says why.

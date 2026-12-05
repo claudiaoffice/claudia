@@ -391,6 +391,12 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
   built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
   Who else edits a layout is `presence` with the layout as the region's `holder`.
+* **The offer (E10.5, D1533).** `set_slide_layout` and `add_slide` give the slide an empty box in each placeholder it
+  has nothing in; an empty box the new layout has no place for goes. `move_object`, `resize_object`, `rotate_object`,
+  `set_object_style` and `remove_object` on a slide's box that takes a placeholder put that slide on a provisional
+  copy of its layout ("Two lists 2", `to_name` true in `layouts`) with the change; a later change on the only slide
+  of such a layout goes into it. *Update layout* is `undo` and the same change on the placeholder of the layout;
+  *New layout from this slide* is `name_layout` (`layout`, `name`, `purpose`).
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

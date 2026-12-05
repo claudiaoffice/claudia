@@ -189,7 +189,7 @@ def add_object_methods(
         if isinstance(held, GroupAnchor):  # a member: its place in its group, which is refitted (D1746)
             anchor = placement.anchor(model, held, **where)
             return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
-        return done(ctx, MoveObject(id, placement.anchor(model, held, **where)), base)
+        return done(ctx, model.planned(MoveObject(id, placement.anchor(model, held, **where))), base)
 
     table.method("move_object", spec("id:str", placement.move, "base:revision?"), write=True)(
         _documented(move_object, say("move_object", "Move an object; its size stays."))
@@ -204,7 +204,7 @@ def add_object_methods(
         if model.is_group(id):  # a group: its members scale with it (D1746)
             x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
             return done(ctx, model.scale_command(id, x, y, w, h), base)
-        return done(ctx, ResizeObject(id, anchor, w, h), base)
+        return done(ctx, model.planned(ResizeObject(id, anchor, w, h)), base)
 
     table.method("resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?"), write=True)(
         _documented(
@@ -217,7 +217,8 @@ def add_object_methods(
     )
 
     def rotate_object(ctx: Context, *, id, rotation, base) -> dict:  # noqa: A002
-        return done(ctx, model_of(ctx).turn_command(id, rotation), base)
+        model = model_of(ctx)
+        return done(ctx, model.planned(model.turn_command(id, rotation)), base)
 
     table.method("rotate_object", "id:str rotation:int base:revision?", write=True)(
         _documented(
@@ -249,7 +250,8 @@ def add_object_methods(
     )
 
     def remove_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
-        return done(ctx, model_of(ctx).remove_command(id), base)
+        model = model_of(ctx)
+        return done(ctx, model.planned(model.remove_command(id)), base)
 
     table.method("remove_object", "id:str base:revision?", write=True)(
         _documented(

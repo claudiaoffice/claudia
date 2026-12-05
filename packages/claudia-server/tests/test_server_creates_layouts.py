@@ -263,3 +263,59 @@ def test_a_slide_added_after_one_on_a_layout_follows_it_with_its_boxes(deck):
     assert added in boxes(doc, title)
     call(doc, "undo")
     assert added not in doc.model.order
+
+
+# -- E10.5: the offer ------------------------------------------------------------------------------------------------
+def a_deck_with_a_title_on_two_slides(deck):
+    doc, layout = deck
+    title = call(
+        doc,
+        "add_placeholder",
+        {"layout": layout, "kind": "text", "purpose": "Title", "x": 100, "y": 40, "w": 800, "h": 100},
+    )["object"]
+    return doc, layout, title, boxes(doc, title)
+
+
+def test_moving_a_box_of_a_placeholder_on_the_wire_puts_its_slide_on_a_provisional_layout(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    call(doc, "move_object", {"id": held[first], "x": 300, "y": 60})
+    provisional = doc.model.layout_of(first)
+    listed = {entry["id"]: entry for entry in call(doc, "layouts")}
+    assert listed[provisional]["to_name"] is True and listed[provisional]["name"] == "Two lists 2"
+    assert listed[layout]["to_name"] is False and doc.model.layout_of(second) == layout
+    call(doc, "undo")
+    assert doc.model.layout_of(first) == layout and provisional not in doc.model.layouts
+
+
+def test_update_layout_instead_is_an_undo_and_the_same_change_on_the_placeholder(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    call(doc, "move_object", {"id": held[first], "x": 300, "y": 60})
+    call(doc, "undo")
+    call(doc, "move_object", {"id": title, "x": 300, "y": 60})
+    for slide in (first, second):
+        read = {o["id"]: o for o in call(doc, "slide", {"slide": slide})["objects"]}
+        assert (read[held[slide]]["anchor"]["x"], read[held[slide]]["anchor"]["y"]) == (300, 60)
+    assert [entry["name"] for entry in call(doc, "layouts")] == ["Basic", "Two lists"]
+
+
+def test_new_layout_from_this_slide_names_the_provisional_layout_and_says_what_it_is_for(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first = doc.model.order[0]
+    call(doc, "rotate_object", {"id": held[first], "rotation": 10})
+    provisional = doc.model.layout_of(first)
+    call(doc, "name_layout", {"layout": provisional, "name": "Turned title", "purpose": "A title at an angle"})
+    listed = {entry["id"]: entry for entry in call(doc, "layouts")}[provisional]
+    assert (listed["name"], listed["purpose"], listed["to_name"]) == ("Turned title", "A title at an angle", False)
+    with pytest.raises(RequestError):
+        call(doc, "name_layout", {"layout": provisional, "name": "two lists", "purpose": ""})
+
+
+def test_restyling_and_removing_a_box_of_a_placeholder_are_offered_on_the_wire(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    call(doc, "set_object_style", {"id": held[first], "style": "plain-box"})
+    call(doc, "remove_object", {"id": held[second]})
+    assert doc.model.layouts[doc.model.layout_of(first)].to_name
+    assert doc.model.layouts[doc.model.layout_of(second)].to_name
