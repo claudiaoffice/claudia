@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898, D1920–D1923)
+## What was decided (D1880–D1898, D1920–D1924)
 
 | | Decision |
 |---|---|
@@ -59,6 +59,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1921 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
 | D1922 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
 | D1923 | The main process never waits on a document process |
+| D1924 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744) |
 
 ## Measured on 2026-12-04
 
@@ -334,7 +335,7 @@ on editing and exporting. That an export answers `internal` when its own worker 
 (Round 1 Q10 asked for SIGKILL during an export; an export is too short to be killed reliably in a test, so the heavy
 job stands in for it.)
 
-**How the worker starts inside a document process (round 2 Q4, measured 2026-12-05 on Linux, the owner to decide).**
+**How the worker starts inside a document process (round 2 Q4, measured 2026-12-05 on Linux; the owner: "Keep a, b in S6", D1924, #744).**
 A `ProcessPoolExecutor` in a document process does not use the server's forkserver: it starts a forkserver of the
 document's own, a fresh Python, and forks the worker from that. Option (a) was to preload what the jobs need into that
 forkserver. Measured with a stand-in document process:
