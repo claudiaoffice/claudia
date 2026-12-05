@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (298)
+### Fixed (301)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -64,6 +64,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PERF-14 | P3 | Performance / tests | The performance guards measured wall time: a busy machine reads as super-linear cost | **fixed** 2026-11-25 (`test-quality`, D1661) | 2026-11-25 | 2026-11-25 |
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
 | PERF-16 | P2 | Performance | Exports to foreign office formats (docx, odt, pptx, odp, and the rest of xlsx and ods) are built on the event loop; only the import runs on the worker pool | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-30 | 2026-12-02 |
+| PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2022; widened: `read_original` unpacked every entry; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
+| PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2021; all six formats; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
+| PERF-21 | P2 | Performance / import | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs takes 62 s, 3 MiB more than 110 s, and holds a worker the whole time | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04) | 2026-12-04 | 2026-12-04 |
 | UX-01 | P2 | UX | Menus cannot be operated with the keyboard | fixed (read 2026-11-12, not screen-reader tested) |  |  |
 | UX-02 | P2 | UX | The grid has no accessible structure | fixed, merged at `cfa2d91` (`grid-a11y.cjs` passes; no screen reader run yet) |  |  |
 | UX-03 | P2 | UX | Dialogs do not manage focus | fixed (native `<dialog>`, read 2026-11-12) |  |  |
@@ -3603,3 +3606,30 @@ says so; charts do not turn (D1021). **Owner, 2026-11-30:** it comes in upright 
 keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods with a chart turned by 30° report `turn`
 on import and keep the turn in the kept file.
 **Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
+
+## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 8
+
+Batch 8 (PERF-17, PERF-18, PERF-21) reached `main` on 2026-12-04 (`3a6f5f22`) with CI green. The owner widened PERF-21 to
+odt and PERF-17 to the reading of every entry of the document file.
+
+### PERF-17 · An export reads the kept original on the event loop · P3 · size 3 · fixed
+**Read** (2026-12-02): `office_export.export_job` calls `ctx.original()` (the sealed store decrypts the file) on the
+event loop; only the file itself is made in the pool (D1822). The budget tests of E3.17 pass with it for a small
+original. **Acceptance:** a large kept original is read off the loop (a thread, once the sealed store is known to be
+safe there), and another document's ping stays within 50 ms while it is.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`, D2022; widened: `read_original` unpacked every entry; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+### PERF-18 · An import parses its file twice · P3 · size 3 · fixed
+**Read** (2026-12-02): E3.17's grilling (Q16) asked that an import read each file once; `OfficeFormat.read` is one call
+now, but each format's `_read` still calls its reader (`docx_to_text`, `xlsx_to_workbook` …) and then its
+`*_import_losses`, which opens and parses the file again. **Acceptance:** each format reads the model and what it does
+not show in one pass; the import tests show the same documents and the same losses.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`, D2021; all six formats; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+### PERF-21 · A docx import takes far longer than its length · P2 · size 2 · fixed
+**Measured** (2026-12-04, while measuring SEC-19's memory): a docx of short paragraphs took 62 s to import at 1 MiB and
+more than 110 s at 3 MiB, so the time grows much faster than the file. The import runs in the worker pool, so one such
+file holds a worker for minutes, and a few hold the whole pool (CODE-151: the others are then refused). Where the time
+goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
+twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
+**Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.

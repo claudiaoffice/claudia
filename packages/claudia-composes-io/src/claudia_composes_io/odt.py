@@ -41,6 +41,7 @@ from claudia_composes import (
     Proposal,
     Run,
     TextModel,
+    builtin_styles,
 )
 from claudia_core import SHAPE_LABEL_STYLE, PageSetup, Rasterise, TableDef, Toc, VisualObject, plain, primitive
 from claudia_odf_io import (
@@ -73,7 +74,7 @@ from ._fonts import take_fonts
 from ._odt_annotations import annotate, bookmarks_around
 from ._odt_boxes import BoxPlan, BoxStyles, BoxWriter, FileBox, file_boxes, graphic_style_names
 from ._odt_contents import TABLE_OF_CONTENT, contents_element, read_contents
-from ._odt_fonts import style_fonts
+from ._odt_fonts import own_fonts, style_fonts
 from ._odt_lists import (
     LIST,
     OUTLINE_STYLE,
@@ -99,15 +100,17 @@ from ._odt_references import bookmark_name, bookmarks_starting, mark_target, rea
 from ._odt_setup import (
     FOOTER_STYLE,
     FOOTER_STYLE_XML,
+    Setup,
     master_page_xml,
     page_layout_xml,
     patch_language,
     patch_page,
     read_setup,
 )
-from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml
+from ._odt_styles import BUILTIN_NAMES, StyleNames, style_xml, with_words_of
 from ._odt_tables import TableStyles, file_table, read_tables, styles_of, text_width_in
 from ._odt_tables import write_table as write_odt_table
+from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
@@ -299,6 +302,47 @@ def _style_of(paragraph: etree._Element, parents: dict[str, str | None], losses:
     return found
 
 
+def _own_style(
+    paragraph: etree._Element, parents: dict[str, str | None], common: frozenset[str]
+) -> tuple[str | None, str | None]:
+    """The file's own paragraph style ``paragraph`` has (CODE-138, D2024): the first common style of its chain that is
+    not one of the text app's, if the chain reaches none of those first, and the text's style it is to be based on
+    instead of Body text (a heading's: D2025). ``None`` for a heading of a level the text has no heading for, which
+    comes in as body text."""
+    name = paragraph.get(_STYLE_NAME)
+    heading = paragraph.tag == _H and _resolved(name, parents) in (None, DEFAULT_STYLE)
+    base = _heading_base(paragraph) if heading else None
+    if heading and base is None:
+        return None, None
+    seen: set[str] = set()
+    while name and name not in seen:
+        if name in _KNOWN:
+            return None, None
+        if name in common:
+            return name, base
+        seen.add(name)
+        name = parents.get(name)
+    return None, None
+
+
+def _heading_base(paragraph: etree._Element) -> str | None:
+    """The text's heading a heading's own style is based on (CODE-164, D2025): the one of its outline level, so that
+    it stays a heading of that level; ``None`` for a paragraph that is no heading, or of a level the text lacks."""
+    return _HEADING_OF_LEVEL.get(_level(paragraph)) if paragraph.tag == _H else None
+
+
+def _common_styles(parts: dict[str, bytes]) -> frozenset[str]:
+    """The names of the file's common paragraph styles: those a person picks, not the automatic ones of one place."""
+    root = _styles_root(parts)
+    if root is None:
+        return frozenset()
+    return frozenset(
+        name
+        for style in root.iterfind("office:styles/style:style", NS)
+        if style.get(_q("style", "family")) == "paragraph" and (name := style.get(_q("style", "name")))
+    )
+
+
 def _styles_root(parts: dict[str, bytes]) -> etree._Element | None:
     return parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
 
@@ -348,7 +392,7 @@ def _number_headings(model: TextModel, parts: dict[str, bytes], body: etree._Ele
             model.styles.set_numbering(style.id, list_id)
 
 
-def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan):  # noqa: ANN202
+def _lists_of(parts: dict[str, bytes], body: etree._Element, scan: _Scan) -> ListReading:
     """The lists of a file and the items among its paragraphs (:func:`claudia_composes_io._odt_lists.read_lists`)."""
     content = body.getroottree().getroot()
     styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else content
@@ -366,9 +410,39 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     description (D464). A regular table is an own table hanging from the paragraph it follows (E9.32, D1214). What the
     model does not show is in :func:`odt_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not
     an odt."""
+    return _text_of(_open(odt_bytes))
+
+
+def read_odt(odt_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
+    """The model of ``odt_bytes`` (:func:`odt_to_text`) and what it does not show (:func:`odt_import_losses`), from
+    one reading of the file (PERF-18)."""
+    opened = _open(odt_bytes)
+    return _text_of(opened), _losses_of(opened)
+
+
+@dataclass(frozen=True)
+class _Opened:
+    """An odt as both the model and its losses read it: its parts, its body, the paragraphs found in it, the parents
+    of its styles, its lists and its page."""
+
+    parts: dict[str, bytes]
+    body: etree._Element
+    scan: _Scan
+    parents: dict[str, str | None]
+    lists: ListReading
+    setup: Setup
+    common: frozenset[str]
+
+
+def _open(odt_bytes: bytes) -> _Opened:
     parts, body, scan, parents = _document(odt_bytes)
-    lists = _lists_of(parts, body, scan)
     setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    return _Opened(parts, body, scan, parents, _lists_of(parts, body, scan), setup, _common_styles(parts))
+
+
+def _text_of(opened: _Opened) -> TextModel:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    lists, setup = opened.lists, opened.setup
     paragraphs = []
     contents = iter(scan.contents)
     waiting = next(contents, None)
@@ -376,6 +450,8 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     marked: dict[str, str] = {}  # the paragraph each bookmark starts, by name
     named: dict[str, list[str]] = {}  # the bookmarks around the words of exactly one paragraph, by its id
     referring: list[tuple[int, list[ReadReference]]] = []
+    styles = builtin_styles()
+    own = OwnStyles(styles, parents, _KNOWN.get, decode_style_name)
     for number, odt_paragraph in enumerate(scan.paragraphs, start=1):
         while waiting is not None and waiting[0] < number:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=waiting[1]))
@@ -389,15 +465,17 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
         if found:
             referring.append((len(paragraphs), found))
         runs = (Run(len(text), None),) if text else ()
-        paragraphs.append(
-            Paragraph(f"b{number}", _style_of(odt_paragraph, parents, None), text, runs, lists.items.get(odt_paragraph))
-        )
+        own_name, base = _own_style(odt_paragraph, parents, opened.common)
+        kept = own_name is not None and own.fits(own_name, base)
+        style_id = own.of(own_name, base) if kept and own_name else _style_of(odt_paragraph, parents, None)
+        paragraphs.append(Paragraph(f"b{number}", style_id, text, runs, lists.items.get(odt_paragraph)))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
     for _, toc in [*([waiting] if waiting else []), *contents]:
         paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
     model = TextModel(
         paragraphs or None,
+        styles,
         page=setup.page,
         language=setup.language,
         lists=lists.book if paragraphs else None,
@@ -406,6 +484,7 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     _number_headings(model, parts, body)
     root = body.getroottree().getroot()
     take_fonts(model, style_fonts((root, _styles_root(parts)), _FONT_SOURCES))
+    take_fonts(model, own_fonts((root, _styles_root(parts)), own.file_names()))
     graphics = graphic_styles(root, parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
     floating: list[tuple[int, int, int, FilePicture | FileBox]] = [
         (each.paragraph, each.offset, 0, each) for each in file_pictures(scan.paragraphs, graphics, parts)
@@ -460,14 +539,24 @@ def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
     model cannot hold, ``"picture"`` for one it does not show as it is...) with how many there are, in the order they
     come. None of it is lost from the *file*: an edit that is exported with :func:`apply_edits_to_odt` keeps all of
     it."""
-    parts, body, scan, parents = _document(odt_bytes)
-    reading = _lists_of(parts, body, scan)
-    setup = read_setup(parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None)
+    return _losses_of(_open(odt_bytes))
+
+
+def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
+    parts, body, scan, parents = opened.parts, opened.body, opened.scan, opened.parents
+    reading, setup = opened.lists, opened.setup
     losses = LossLog()
     hidden: dict[str, int] = {}
     formatting = links = 0
+    own = OwnStyles(builtin_styles(), parents, _KNOWN.get, decode_style_name)  # as the reading makes them
     for paragraph in scan.paragraphs:
-        _style_of(paragraph, parents, losses)
+        own_name, base = _own_style(paragraph, parents, opened.common)
+        if own_name is None:  # the file's own styles come in (CODE-138)
+            _style_of(paragraph, parents, losses)
+        elif own.fits(own_name, base):
+            own.of(own_name, base)
+        else:
+            losses.add("style", decode_style_name(own_name))
         for kind in hidden_content(paragraph):
             hidden[kind] = hidden.get(kind, 0) + 1
         formatting += sum(1 for span in paragraph.iter(_q("text", "span")) if span.get(_STYLE_NAME))
@@ -913,8 +1002,11 @@ class _Patch:
         self.ids = _ids({r.get(_q("text", "id")) or "" for r in self.part.root.iter(_q("text", "changed-region"))})
         roots = [self.part.root, *([self.styles.root] if self.styles else [])]
         self.defined = set(_paragraph_styles(*roots))
-        own = {StyleNames(baseline.styles).of(style.id) for style in baseline.styles if style.kind == "paragraph"}
-        self.style_names = StyleNames(current.styles, self.defined - own)  # (a style the file has by our name is ours)
+        self.file_names_by_shown = {decode_style_name(name): name for name in sorted(_common_styles(self.parts))}
+        names = StyleNames(baseline.styles, file_names_by_shown=self.file_names_by_shown)
+        own = {names.of(style.id) for style in baseline.styles if style.kind == "paragraph"}
+        self.taken = self.defined - own  # (a style the file has by our name is ours)
+        self.style_names = StyleNames(current.styles, self.taken, self.file_names_by_shown)
         self.missing: dict[str, bytes] = {}  # styles the file lacks, that the edits need, by name
         self.regions: list[etree._Element] = []  # tracked changes to add
         self.appended: list[etree._Element] = []  # paragraphs that go at the end of the text
@@ -1321,7 +1413,8 @@ class _Patch:
             return False
         if self.styles is None:
             raise UnsupportedEdit("this file has no styles.xml to write the styles of the text in")
-        before_names = StyleNames(before.styles, self.defined)  # (named as now: a name the file has is taken)
+        # named as now, so that a style alike is written alike
+        before_names = StyleNames(before.styles, self.taken, self.file_names_by_shown)
         colours_before, colours_after = before.palette.colours(), after.palette.colours()
         elements = {
             e.get(_q("style", "name")): e
@@ -1339,7 +1432,7 @@ class _Patch:
                     continue
             name = self.style_names.of(style.id)
             if style.id in before.styles and name in elements:  # a style the text had, in another look
-                self.styles.replace(elements[name], now)
+                self.styles.replace(elements[name], with_words_of(elements[name], now))
                 changed = True
             elif name not in self.defined and name not in self.missing:
                 self.missing[name] = now

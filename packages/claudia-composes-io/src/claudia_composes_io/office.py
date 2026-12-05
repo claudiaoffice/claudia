@@ -16,17 +16,15 @@ from ._annotations import Annotations
 from .docx import (
     apply_edits_to_docx,
     docx_export_losses,
-    docx_import_losses,
-    docx_to_text,
     docx_unwritten_changes,
+    read_docx,
     text_to_docx,
 )
 from .odt import (
     apply_edits_to_odt,
     odt_export_losses,
-    odt_import_losses,
-    odt_to_text,
     odt_unwritten_changes,
+    read_odt,
     text_to_odt,
 )
 
@@ -54,7 +52,7 @@ class DocxFormat(FormatTemplate[TextModel]):
     content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
     def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-        return docx_to_text(data), docx_import_losses(data)
+        return read_docx(data)
 
     def _fresh(self, model: TextModel, job: ExportJob) -> bytes:
         options = _options(job)
@@ -105,7 +103,7 @@ class OdtFormat(OdfFonts, FormatTemplate[TextModel]):
     content_type = "application/vnd.oasis.opendocument.text"
 
     def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-        return odt_to_text(data), odt_import_losses(data)
+        return read_odt(data)
 
     def _fresh(self, model: TextModel, job: ExportJob) -> bytes:
         options = _options(job)

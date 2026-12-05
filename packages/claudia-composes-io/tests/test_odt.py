@@ -234,7 +234,7 @@ def test_an_empty_text_imports_as_an_empty_model():
         ('<text:h text:outline-level="2">x</text:h>', "heading-2"),
         ('<text:h text:style-name="Heading_20_4" text:outline-level="4">x</text:h>', "heading-4"),
         ('<text:h text:outline-level="5">x</text:h>', "heading-5"),
-        ('<text:p text:style-name="Fancy">x</text:p>', "body"),
+        ('<text:p text:style-name="Fancy">x</text:p>', "fancy"),  # a style of the file's own (CODE-138)
     ],
 )
 def test_styles_map_back_to_the_styles_of_the_text_app(markup, style):

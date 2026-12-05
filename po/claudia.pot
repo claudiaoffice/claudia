@@ -8166,11 +8166,11 @@ msgid "These {count} cells only"
 msgstr ""
 
 #: web/app/lib/export-losses.ts
-msgid "They are empty in the file. Export again once they are drawn."
+msgid "They are left out of the file."
 msgstr ""
 
 #: web/app/lib/export-losses.ts
-msgid "They are left out of the file."
+msgid "They are left out of the file. Export again once they are drawn."
 msgstr ""
 
 #: web/app/lib/export-losses.ts

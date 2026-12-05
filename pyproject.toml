@@ -152,7 +152,7 @@ function"). Remove with the entry above, when a TypeDoc release accepts minimatc
 "claudia-document-file" = 95
 "claudia-core" = 94
 "claudia-creates" = 95
-"claudia-creates-io" = 93
+"claudia-creates-io" = 94
 "claudia-file-writer" = 100
 "claudia-fonts" = 98
 "claudia-odf-io" = 97

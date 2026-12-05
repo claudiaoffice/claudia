@@ -154,6 +154,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   window with a code; `Connection.not_saved`, `HostedDocument.not_saved`; `journal_queue.NotSaved`.
 
 ### Fixed
+- An export to an office format reads the kept original in a thread, not on the event loop (PERF-17, D2022):
+  `office_export.export_job` gives the job and a `KeptToRead`, which `export_later` reads just before the file is made.
 - A journal write whose `fsync` failed left the record in the file: written and flushed, it came back after a restart
   although the change had been refused. The journal is now cut back first (both stores).
 

@@ -693,7 +693,11 @@ def _number(placed: Placed, numbers: _Numbers) -> None:
         _number(member, numbers)
 
 
-def _document(data: bytes) -> tuple[dict[str, bytes], etree._Element, etree._Element | None, list[_Slide]]:
+#: An odp as both the model and its losses read it: its parts, content, styles and slides (:func:`_document`).
+_Document = tuple[dict[str, bytes], etree._Element, etree._Element | None, list["_Slide"]]
+
+
+def _document(data: bytes) -> _Document:
     parts = _read(data)
     try:
         content = etree.fromstring(parts["content.xml"], etree.XMLParser(resolve_entities=False, no_network=True))
@@ -717,7 +721,18 @@ def odp_to_slides(odp_bytes: bytes) -> SlideModel:
     the order the file draws them, from bottom to top. Place and size are read through the slide's own size (not an
     assumed shape: a 4:3 deck comes in as 4:3). What the model does not hold is in :func:`odp_import_losses`. Raises
     :class:`~claudia_odf_io.OdfError` for a file that is not an odp."""
-    _, content, styles, slides = _document(odp_bytes)
+    return _slides_of(_document(odp_bytes))
+
+
+def read_odp(odp_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    """The model of ``odp_bytes`` (:func:`odp_to_slides`) and what it does not show (:func:`odp_import_losses`), from
+    one reading of the file (PERF-18)."""
+    document = _document(odp_bytes)
+    return _slides_of(document), _losses_of(document)
+
+
+def _slides_of(document: _Document) -> SlideModel:
+    _, content, styles, slides = document
     if not slides:
         empty = SlideModel.empty()
         empty.language = read_language(styles)
@@ -806,7 +821,11 @@ def odp_import_losses(odp_bytes: bytes) -> tuple[Loss, ...]:
     many there are, in the order they come; ``"turn"`` an object turned so far that it cannot lie on the slide, which is
     read upright (D1721). None of it is lost from the *file*: an edit exported with :func:`apply_edits_to_odp` keeps
     all of it."""
-    _, content, styles, slides = _document(odp_bytes)
+    return _losses_of(_document(odp_bytes))
+
+
+def _losses_of(document: _Document) -> tuple[Loss, ...]:
+    _, content, styles, slides = document
     fonts = DeckFonts(content, styles)
     losses = LossLog()
     looks = formatting = links = turns = 0
