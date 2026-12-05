@@ -1,5 +1,5 @@
 # What is always true of an object on a creates slide (the composes invariants, for creates)
-@draft @invariant
+@invariant
 Feature: Every object on a creates slide behaves like an object
   Whatever kind of object a person puts on a slide, a few things are always true. They are written once here and run
   for each kind; a new kind of object is added as a row of `Examples` and must pass all of them before it is called
@@ -19,6 +19,8 @@ Feature: Every object on a creates slide behaves like an object
     And the thumbnail of "Opening" shows it once, and the one of "Closing" does not
     And the <kind> is in the list of things I can refer to with "#" in the chat, once
 
+    # UX-132: the editor shows no thumbnails of its slides.
+    @pending:UX-132
     Examples:
       | kind      |
       | text box  |
@@ -130,6 +132,8 @@ Feature: Every object on a creates slide behaves like an object
     When I undo
     Then the <kind> is shown once as I left it
 
+    # UX-132: the editor shows no thumbnails of its slides.
+    @pending:UX-132
     Examples:
       | kind      |
       | text box  |

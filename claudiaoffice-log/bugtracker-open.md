@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (117)
+### Open (118)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -150,6 +150,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-127 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
 | UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
 | UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
+| UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **new, open** (seen in the creates invariant; size 3) | 2026-12-05 |  |
 
 ## Security
 
@@ -1138,3 +1139,13 @@ x^2", on screen (its accessible name) and in an odt or docx it is exported to (D
 description only when the object has none (`DescribeObject … default_alt`, `claudia_server/containers.py`), so the one
 written at the first drawing stays. **Acceptance:** a description the renderer wrote follows the formula; one a person
 wrote is kept.
+
+### UX-132 · The creates editor shows no thumbnails of its slides · P3 · size 3 · open
+**Seen** while binding the creates invariant: "the thumbnail of "Opening" shows it once" and "there is no <kind> … in
+its thumbnail" have nothing to read. The slides are tabs at the foot of the workspace (`SlideWorkspace.vue`), with
+their names only; small pictures of the slides are drawn only in the show's overview ("All slides", `PresentShow.vue`,
+with `SlideView.vue`). E16.6 (Corkboard in creates) will show a card per slide with its thumbnail, but as a view of its
+own, not beside the slide being edited. The owner (2026-12-05): logged as a gap, the rows pending on it.
+**Acceptance:** the editor shows a thumbnail of each slide (as the show's overview draws one); the two creates
+scenarios that read them ("A new <kind> is shown exactly once", "A removed <kind> is gone everywhere …") pass
+(`@pending:UX-132` until then).
