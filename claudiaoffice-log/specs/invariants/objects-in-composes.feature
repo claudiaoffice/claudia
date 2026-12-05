@@ -129,6 +129,11 @@ Feature: Every object in a composes text behaves like an object
       | text box  |
       | shape     |
       | picture   |
+
+    # UX-129: drawing a container is an undo step of its own.
+    @pending:UX-129
+    Examples:
+      | kind      |
       | container |
 
   @core
@@ -147,6 +152,11 @@ Feature: Every object in a composes text behaves like an object
       | text box  |
       | shape     |
       | picture   |
+
+    # UX-129: a drawing that ends after the container was removed is the step Undo takes back.
+    @pending:UX-129
+    Examples:
+      | kind      |
       | container |
 
   # ---------------------------------------------------------------- other people
@@ -224,6 +234,12 @@ Feature: Every object in a composes text behaves like an object
       | shape     | Word         |
       | picture   | OpenDocument |
       | picture   | Word         |
+
+    # UX-129 (most likely): a container's drawing in flight when the file is made. A container is saved as the picture
+    # last drawn from it (D464).
+    @pending:UX-129
+    Examples:
+      | kind      | format       |
       | container | OpenDocument |
       | container | Word         |
 

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (114)
+### Open (117)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,6 +55,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | CODE-161 | P2 | creates I/O | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | **new, open** (read; size 2) | 2026-12-04 |  |
+| UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-05 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -147,6 +148,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
 | UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-04 |  |
 | UX-127 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
+| UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
+| UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
 
 ## Security
 
@@ -1109,3 +1112,29 @@ types writes nowhere.
 A shape does the same (seen in the shape row).
 **Acceptance:** Tab to the text box or the shape, one Enter, and what is typed goes into its words; the invariant's
 text box and shape rows of that scenario are `@pending:UX-127` until then.
+
+### UX-129 · Drawing a container is an undo step of its own · P2 · size 2–3 · open
+**Seen** in the composes invariant (container rows, a server given Latin Modern): a container's formula changed and
+drawn makes two history entries, "Edited the container …" and "Render"; the drawing is a batch of its own
+(`ContainerRenderer`, `claudia_server/containers.py:126`). So:
+- "Undo takes a <kind> away, redo brings it back": one Undo after the container was made with its formula takes back
+  only its drawing; the container stays.
+- "A removed <kind> is gone everywhere, and undo brings it back as it was": a drawing that ends after the container was
+  removed is recorded after the removal ("Removed an object", "Render", "undo · Render"), and Undo takes back that
+  drawing (of an object that is gone) instead of bringing the container back.
+- "A <kind> survives saving as <format> …" (odt, docx) fails in the scenario too, though the same steps pass when they
+  wait between them; most likely the same drawing in flight at the export, not confirmed.
+**Acceptance:** a drawing belongs to the edit that asked for it (one entry, one Undo), and a drawing that ends after its
+container is gone records nothing; the container rows of the three scenarios above pass (`@pending:UX-129` until then).
+
+### UX-130 · The history names a container by an internal id · P3 · size 1 · open
+**Seen** in the composes invariant: changing a container's formula shows "Edited the container ra6ceeb3b" in the
+history, the id of the container's record, where the history names other objects by their name or kind (UX-60 is the
+same for a drag). **Acceptance:** the entry names the container as the `#` list does (its name), or "the container".
+
+### UX-131 · A container's description stays that of its first formula · P3 · size 1 · open
+**Seen** in the composes invariant: a container drawn as "x^2" and changed to "x^2 + 1" is still described as "latex:
+x^2", on screen (its accessible name) and in an odt or docx it is exported to (D464). The renderer writes a default
+description only when the object has none (`DescribeObject … default_alt`, `claudia_server/containers.py`), so the one
+written at the first drawing stays. **Acceptance:** a description the renderer wrote follows the formula; one a person
+wrote is kept.
