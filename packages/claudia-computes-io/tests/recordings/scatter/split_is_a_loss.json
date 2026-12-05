@@ -2,10 +2,6 @@
  "figure": {
   "data": [
    {
-    "line": {
-     "color": "#13917F",
-     "width": 1.5
-    },
     "marker": {
      "color": "#13917F",
      "size": 7
@@ -23,10 +19,6 @@
     ]
    },
    {
-    "line": {
-     "color": "#5B4BC4",
-     "width": 1.5
-    },
     "marker": {
      "color": "#5B4BC4",
      "size": 7

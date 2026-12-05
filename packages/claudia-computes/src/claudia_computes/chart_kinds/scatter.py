@@ -43,8 +43,9 @@ def _draw(bound: Bound, options: Mapping[str, bool], axis_titles: Mapping[str, s
             "y": [value for _, value, _ in points],
             "mode": "lines+markers" if options["lines"] else "markers",
             "marker": marker(look, 7),
-            "line": {"color": colour, "width": 1.5},
         }
+        if options["lines"]:  # (Plotly refuses a line where there is none to draw: "did not get coerced")
+            trace["line"] = {"color": colour, "width": 1.5}
         if bound.dated:
             trace |= {"text": [text for _, _, text in points], "hovertemplate": "%{text}: %{y}"}
         traces.append(trace)

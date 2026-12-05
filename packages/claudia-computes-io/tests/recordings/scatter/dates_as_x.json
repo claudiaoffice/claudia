@@ -3,10 +3,6 @@
   "data": [
    {
     "hovertemplate": "%{text}: %{y}",
-    "line": {
-     "color": "#13917F",
-     "width": 1.5
-    },
     "marker": {
      "color": "#13917F",
      "size": 7
