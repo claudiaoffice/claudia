@@ -122,8 +122,13 @@ decisions D1542–D1547; scenarios `specs/creates/layout-editor.feature` (draft,
     server and the built page, as `test_e2e.py` does (CI's linux-client job runs it under Xvfb): Format ▸ Layout shows
     the web's words and keys, Edit This Layout… on Basic gives the built-in dialog, New layout… makes and opens a
     layout, Insert ▸ Text Box and the native Make Placeholder make a placeholder, Done goes back. Make Placeholder is
-    left out of the native menu while it does not fit (D1645). The scenario carries `@unit:` that file. The macOS and
-    Windows client hosts the same page and builds its menus from the same definition (`check-menu`); it was not run.
+    left out of the native menu while it does not fit (D1645). The scenario carries `@unit:` that file.
+  * *The Windows client*, on GitHub's Windows runners (`windows.yml`, the test job of the installed app, on Windows
+    Server 2022 and 2025): `clients/neutralino/tools/windows-layout-editor-run.mjs` opens a window of Creates with
+    WebView2's remote debugging on and attaches Playwright to it over CDP. It records the menu the shell hands to
+    `Neutralino.window.setMainMenu` (the web's words, Windows' keys), fires the native menu's `mainMenuItemClicked`
+    for Edit This Layout…, Insert ▸ Text Box and Make Placeholder, and reads the band, the dialogs and the canvas in
+    the framed page. The macOS client was not run.
 * **The desktop clients**: the macOS and Windows client's menus are regenerated and its 628 tests pass; the Linux
   client's tests (run with the distribution's Python) found that Make Placeholder had no key, which every menu entry
   needs (D1614): it has Ctrl+Shift+Alt+6, provisional, in the definition and the workbook.
