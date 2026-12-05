@@ -1233,6 +1233,10 @@ msgstr "[Béhînd thé téxt~~~~~~]"
 msgid "Beta"
 msgstr "[Bétà~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr "[Bîn wîdth~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr "[Bînômîàl~~~]"
@@ -1380,6 +1384,10 @@ msgstr "[Célls ôn thé shéét ôn shôw~~~~~~~~~~]"
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
 msgstr "[Célls thàt àré wôrkéd ôût frôm ôthérs~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
+msgstr "[Célls wîthôût à nûmbér àré nôt côûntéd: {count}~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
 msgid "Cells {range}"
@@ -1877,7 +1885,7 @@ msgstr "[Côûld nôt réàch thîs sérvér.~~~~~~~~~~~]"
 msgid "Could not reach {address}."
 msgstr "[Côûld nôt réàch {address}.~~~~~~~~~~]"
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr "[Côûnt~~]"
 
@@ -2052,6 +2060,10 @@ msgstr "[Délétéd. Shôw thé làst mômént ît wàs théré.~~~~~~~~~~~~~~~~
 #: web/app/components/StylesDialog.vue
 msgid "Delete…"
 msgstr "[Délété…~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
+msgstr "[Dénsîty~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
@@ -2913,7 +2925,7 @@ msgstr "[Gréén~~]"
 msgid "Grid"
 msgstr "[Grîd~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "[Grîdlînés~~~~]"
 
@@ -3004,6 +3016,10 @@ msgstr "[Hîdé~~]"
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
 msgstr "[Hîdé pàsswôrd~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
+msgstr "[Hîstôgràm~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "History"
@@ -4949,6 +4965,10 @@ msgstr "[Péôplé în thîs dôcûmént~~~~~~~~~]"
 msgid "People using this server"
 msgstr "[Péôplé ûsîng thîs sérvér~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr "[Pércént~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr "[Pîck à dîstrîbûtîôn ànd pût RÀNDÔM întô thé céll~~~~~~~~~~~~~~~~~~~]"
@@ -6005,6 +6025,10 @@ msgstr "[Séàrchîng…~~~~]"
 msgid "Security"
 msgstr "[Sécûrîty~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
+msgstr "[Séé à dîstrîbûtîôn~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "See the pages and print them"
 msgstr "[Séé thé pàgés ànd prînt thém~~~~~~~~~~~]"
@@ -6261,7 +6285,7 @@ msgstr "[Shôw à slîdé fîrst.~~~~~~~~]"
 msgid "Show all levels"
 msgstr "[Shôw àll lévéls~~~~~~]"
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "[Shôw às~~~]"
 
@@ -8961,7 +8985,7 @@ msgstr "[Ûséd by: {uses}~~~~~~]"
 msgid "Valid."
 msgstr "[Vàlîd.~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "[Vàlûé~~]"
 
@@ -9373,7 +9397,7 @@ msgstr "[Wrîté tôgéthér.~~~~~~]"
 msgid "X"
 msgstr "[X]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "[X àxîs~~]"
 
@@ -13669,7 +13693,7 @@ msgstr "[{revision} îs nôt pàrt ôf thé dôcûmént's cûrrént lîné; rél
 msgid "{row}, {column}"
 msgstr "[{row}, {column}~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "{series} has the same colour as {first}"
 msgstr "[{series} hàs thé sàmé côlôûr às {first}~~~~~~~~~~~~~~~~]"
 

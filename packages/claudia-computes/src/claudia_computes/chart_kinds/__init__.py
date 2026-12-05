@@ -14,6 +14,7 @@ line      the line chart
 area      the area chart
 scatter   the scatter chart
 pie       the pie chart
+histogram the histogram
 """
 
 from __future__ import annotations
@@ -23,12 +24,13 @@ from .bar import BAR
 from .base import SPLIT_CHANNEL, AxisDef, ChannelDef, ChartKind, OptionDef, OptionValue, Traces
 from .binder import SPLIT, Bound, Problem, bind
 from .columns import Column, Columns, Pointer
+from .histogram import HISTOGRAM
 from .line import LINE
 from .pie import PIE
 from .scatter import SCATTER
 
 #: Every chart kind, by its id, in the order the panel shows them.
-CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER, PIE)}
+CATALOGUE: dict[str, ChartKind] = {kind.id: kind for kind in (BAR, LINE, AREA, SCATTER, PIE, HISTOGRAM)}
 
 __all__ = [
     "CATALOGUE",

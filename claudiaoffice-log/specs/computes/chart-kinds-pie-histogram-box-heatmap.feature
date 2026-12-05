@@ -52,7 +52,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
     Scenario: A second value column is refused in words
       Given the chart panel is open on "Share" with the kind "Pie"
       When I add Costs to Value
-      Then the panel says "A pie shows one column of values: choose Sales or Costs."
+      Then the panel says "A pie shows one column of values: choose Sales or Costs"
       And "Insert" is not available
 
     @unit:packages/claudia-computes/tests/test_chart_kinds_pie.py
@@ -60,7 +60,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Given F4 holds <what>
       When I insert a pie chart of "Share" with Sales for Value
       Then the pie has no slice Juice
-      And the panel says "1 row has no slice: its value is not a positive number."
+      And the panel says "Rows without a slice, since a slice needs a positive number: 1"
 
       Examples:
         | what    |
@@ -115,7 +115,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Given a histogram of "Visits" with Minutes for Value
       When I set "Bin width" to 10 in its panel
       Then the bins are 0 to 10, 10 to 20, 20 to 30, 30 to 40 and 40 to 50
-      And they count 3, 3, 1, 0 and 1
+      And they count 2, 3, 2, 0 and 1
 
     Scenario Outline: Count, percent or density
       Given a histogram of "Visits" with Minutes for Value and a bin width of 10
@@ -125,9 +125,9 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
 
       Examples:
         | show      | height | axis      |
-        | "Count"   | 3      | "Count"   |
-        | "Percent" | 37.5 % | "Percent" |
-        | "Density" | 0.0375 | "Density" |
+        | "Count"   | 2      | "Count"   |
+        | "Percent" | 25 %   | "Percent" |
+        | "Density" | 0.025  | "Density" |
 
     Scenario: Two columns share the bins
       When I insert a histogram of "Visits" with Minutes and Age for Value
@@ -142,7 +142,7 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       Given B5 holds "n/a"
       When I insert a histogram of "Visits" with Minutes for Value
       Then the bars count 7 values
-      And the panel says "1 cell is not a number and is not counted."
+      And the panel says "Cells without a number are not counted: 1"
 
   # ================================================================ box
 

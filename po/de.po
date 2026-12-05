@@ -1233,6 +1233,10 @@ msgstr "Hinter dem Text"
 msgid "Beta"
 msgstr "Beta"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr "Klassenbreite"
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr "Binomial"
@@ -1380,6 +1384,10 @@ msgstr "Zellen auf dem angezeigten Blatt"
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
 msgstr "Zellen, die aus anderen berechnet werden"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
+msgstr "Zellen ohne Zahl werden nicht gezählt: {count}"
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
 msgid "Cells {range}"
@@ -1877,7 +1885,7 @@ msgstr "Dieser Server ist nicht erreichbar."
 msgid "Could not reach {address}."
 msgstr "{address} ist nicht erreichbar."
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr "Anzahl"
 
@@ -2052,6 +2060,10 @@ msgstr "Gelöscht. Den letzten Moment zeigen, in dem es da war."
 #: web/app/components/StylesDialog.vue
 msgid "Delete…"
 msgstr "Löschen …"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
+msgstr "Dichte"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
@@ -2913,7 +2925,7 @@ msgstr "Grün"
 msgid "Grid"
 msgstr "Gitter"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
@@ -3004,6 +3016,10 @@ msgstr "Ausblenden"
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
 msgstr "Passwort verbergen"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
+msgstr "Histogramm"
 
 #: web/app/components/SidePanel.vue
 msgid "History"
@@ -4949,6 +4965,10 @@ msgstr "Personen in diesem Dokument"
 msgid "People using this server"
 msgstr "Menschen, die diesen Server nutzen"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr "Prozent"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr "Eine Verteilung wählen und RANDOM in die Zelle setzen"
@@ -6005,6 +6025,10 @@ msgstr "Suche läuft…"
 msgid "Security"
 msgstr "Sicherheit"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
+msgstr "Eine Verteilung sehen"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "See the pages and print them"
 msgstr "Die Seiten ansehen und drucken"
@@ -6261,7 +6285,7 @@ msgstr "Zeigen Sie zuerst eine Folie an."
 msgid "Show all levels"
 msgstr "Alle Ebenen zeigen"
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "Anzeigen als"
 
@@ -8961,7 +8985,7 @@ msgstr "Verwendet von: {uses}"
 msgid "Valid."
 msgstr "Gültig."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "Wert"
 
@@ -9373,7 +9397,7 @@ msgstr "Schreiben Sie gemeinsam."
 msgid "X"
 msgstr "X"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "X-Achse"
 
@@ -13669,7 +13693,7 @@ msgstr "{revision} gehört nicht zur aktuellen Linie des Dokuments; laden Sie es
 msgid "{row}, {column}"
 msgstr "{row}, {column}"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "{series} has the same colour as {first}"
 msgstr "{series} hat dieselbe Farbe wie {first}"
 

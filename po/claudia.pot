@@ -1233,6 +1233,10 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr ""
@@ -1379,6 +1383,10 @@ msgstr ""
 
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
@@ -1877,7 +1885,7 @@ msgstr ""
 msgid "Could not reach {address}."
 msgstr ""
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr ""
 
@@ -2051,6 +2059,10 @@ msgstr ""
 
 #: web/app/components/StylesDialog.vue
 msgid "Delete…"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2913,7 +2925,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr ""
 
@@ -3003,6 +3015,10 @@ msgstr ""
 
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
@@ -4949,6 +4965,10 @@ msgstr ""
 msgid "People using this server"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr ""
@@ -6005,6 +6025,10 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "See the pages and print them"
 msgstr ""
@@ -6261,7 +6285,7 @@ msgstr ""
 msgid "Show all levels"
 msgstr ""
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr ""
 
@@ -8961,7 +8985,7 @@ msgstr ""
 msgid "Valid."
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr ""
 
@@ -9373,7 +9397,7 @@ msgstr ""
 msgid "X"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr ""
 
@@ -13669,7 +13693,7 @@ msgstr ""
 msgid "{row}, {column}"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "{series} has the same colour as {first}"
 msgstr ""
 
