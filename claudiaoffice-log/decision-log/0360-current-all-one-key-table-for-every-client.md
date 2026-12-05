@@ -37,4 +37,4 @@ entries per app without a key and keys that worked in one client and not another
 listened for by nobody on Windows and kept by every browser). Supersedes the part of D122 that left each workspace its
 own hand-written chords; D122's per-OS sets are still the way to a Mac variant: Cmd+M (New Slide) is macOS's Minimize,
 and Cmd+Option+H (History and Chat) its Hide Others. The full table is in `notes/keyboard-shortcuts.md`. Proposed by
-Claude; the table is data in one place, so changing a key is one line and a regeneration.
+Claude; the table is data in one place, so changing a key is one line and a regeneration. Superseded in part, 2026-12-05, by D1119: Edit ▸ Pin to selection is Alt+P, the one plain Alt+letter key; the rest stands.

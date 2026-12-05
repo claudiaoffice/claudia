@@ -514,7 +514,7 @@ notes to another document. The owner answered on 2026-12-05. The name is **scrap
 renamed. The scrapbook is a movable floating panel like Search & replace, with the folder view only, and its items are
 text and images (D1117, which supersedes D1107). A viewer has no scrapbook (D1118). Open points, sources, sketches,
 @ai on an item, dropping onto the corkboard, the exchange formats and sending a note to another document are later
-stories. The owner agreed to the keys of D1115, but two of them are taken, so D1115 stays open.
+stories. Two of D1115's keys were taken; the scrapbook's keys are D1119 (Ctrl+Shift+Alt+6 from D1617, Ctrl+Alt+J, and Alt+P).
 
 
 ## Fonts in the document, 2026-11-30 (branch `fonts-in-document`)
