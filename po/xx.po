@@ -3513,6 +3513,10 @@ msgstr "[Képt pàrts, clîck tô însért:~~~~~~~~~~~]"
 msgid "Keys without an entry"
 msgstr "[Kéys wîthôût àn éntry~~~~~~~~]"
 
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
+msgstr "[Kînd ôf chàrt~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "Kind of the new document"
 msgstr "[Kînd ôf thé néw dôcûmént~~~~~~~~~~]"

@@ -3513,6 +3513,10 @@ msgstr "Behaltene Teile, zum Einfügen anklicken:"
 msgid "Keys without an entry"
 msgstr "Tasten ohne Menüeintrag"
 
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
+msgstr "Art des Diagramms"
+
 #: web/app/components/OpenDialog.vue
 msgid "Kind of the new document"
 msgstr "Art des neuen Dokuments"

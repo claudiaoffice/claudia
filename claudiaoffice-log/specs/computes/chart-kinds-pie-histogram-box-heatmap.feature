@@ -26,6 +26,10 @@ Feature: Pie, histogram, box and heatmap charts (E6.33, task #607)
       And "Histogram" and "Box" under "See a distribution"
       And "Heatmap" under "Compare categories", beside "Bar"
 
+    Scenario: Each kind is an icon, the chosen one named under them
+      When I open the chart panel on "Share" and choose "Pie"
+      Then under the icons the panel says "Pie · Show parts of a whole"
+
     @extended
     Scenario Outline: The options of each kind
       When I open the chart panel on <table> and choose <kind>

@@ -3513,6 +3513,10 @@ msgstr ""
 msgid "Keys without an entry"
 msgstr ""
 
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "Kind of the new document"
 msgstr ""
