@@ -6,6 +6,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- A heavy formula is computed whole off the document (E3.15 S5, D1884): `claudia_computes.heavy` (`heavy_job()`,
+  `heavy_inputs()`, `compute_heavy()`, `HeavyFormula`, `HeavyInputs`, `FrozenSheet`), `Calculator.heavy_job()`,
+  `Calculator.heavy_inputs()`, `Calculator.landed_answer()`, `Calculator.landed`, `Bound.inline()`,
+  `FunctionRegistry.of()`, `Compiler.compile_bound()`, `formula.compiler.evaluate_formula()`. A heavy call inside a larger
+  formula (`=HEAVY(A1:A5)+1`) is resolved too; the formula's inputs are frozen by value, and its answer lands only while
+  they are unchanged. A landed answer is kept and used again while the inputs are equal.
 - The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_figure` (D1863).
 
 ### Security
@@ -13,6 +19,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   comes from the server's own worker, so a person cannot send one through `apply`.
 
 ### Changed
+- `ApplyCalculated.value` may be a `Matrix` (a heavy formula that spills, D1884); the log writes it as
+  `{"t": "matrix", "v": [[...], ...]}` and still reads what it wrote before.
 - **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
   20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).
 - **Breaking** — `SheetObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's

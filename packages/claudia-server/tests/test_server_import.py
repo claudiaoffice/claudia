@@ -582,7 +582,7 @@ def test_a_file_that_needs_too_much_memory_is_refused_and_the_server_goes_on():
     """SEC-19: a small file may build a model of gigabytes. It is refused in words, nothing is made of it, and the
     same worker reads the next file."""
     methods = methods_for(WorkbookModel)
-    hub = Hub(MemoryProvider(WorkbookModel), methods=methods, max_workers=1, import_memory=MEMORY)
+    hub = Hub(MemoryProvider(WorkbookModel), methods=methods, import_memory=MEMORY)
     with TestClient(create_app(Suite([Module(hub, _directory())]))) as client:
         token = upload(client, hungry_workbook(), "hungry.xlsx").json()["upload"]
         with client.websocket_connect("/api/computes/docs/hungry/ws") as ws:

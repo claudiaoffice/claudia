@@ -196,11 +196,22 @@
  "DEFAULT_MAX_WAITING": {
   "value": "8"
  },
- "DEFAULT_TIMEOUT": {
-  "value": "30.0"
- },
  "DEFAULT_WORKERS": {
   "value": "4"
+ },
+ "DocumentExecutor": {
+  "class": [
+   "object"
+  ],
+  "init": "(tokens: 'Tokens', settings: 'JobSettings | None' = None, *, pool: 'Callable[[], WorkerPool]' = <function DocumentExecutor.<lambda>>)",
+  "methods": {
+   "changed": "(self) -> 'None'",
+   "snapshot": "(self, kind: 'str', fn: 'Callable[..., Any]', /, *args: 'Any', **kwargs: 'Any') -> 'Any'",
+   "stop": "(self) -> 'None'",
+   "view": "(self, kind: 'str', fn: 'Callable[..., Any]', /, *args: 'Any', inputs: 'Callable[[], object]', of: 'object' = None, **kwargs: 'Any') -> 'Any'",
+   "worker_pids": "(self) -> 'list[int]'"
+  },
+  "properties": []
  },
  "DocumentProvider": {
   "class": [
@@ -300,7 +311,7 @@
   "class": [
    "object"
   ],
-  "init": "(document: 'Document', workers: 'Submittable', *, timeout: 'float' = 30.0)",
+  "init": "(document: 'Document', executor: 'Viewing')",
   "methods": {
    "close": "(self) -> 'None'",
    "idle": "(self) -> 'None'"
@@ -334,7 +345,7 @@
   "class": [
    "object"
   ],
-  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, workers: 'WorkerPool | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>, server_fonts: 'Callable[[], ServerFonts | None]' = <function HostedDocument.<lambda>>, font_getter: 'Callable[[], FontGetter | None]' = <function HostedDocument.<lambda>>)",
+  "init": "(doc_id: 'str', document: 'Document', *, limits: 'Limits', methods: 'MethodTable', max_connections: 'int', edit_timeout: 'float', clock: 'Callable[[], float]', directory: 'UserDirectory | None' = None, renderings: 'RenderDesk | None' = None, original: 'Callable[[], bytes | None]' = <function HostedDocument.<lambda>>, uid: 'Callable[[], str | None]' = <function HostedDocument.<lambda>>, executor: 'DocumentExecutor | None' = None, font_catalogue: 'Callable[[], Any]' = <function HostedDocument.<lambda>>, kept_fonts: 'Callable[[], Mapping[str, bytes]]' = <class 'dict'>, keep_fonts: 'Callable[[list[bytes]], object]' = <function HostedDocument.<lambda>>, server_fonts: 'Callable[[], ServerFonts | None]' = <function HostedDocument.<lambda>>, font_getter: 'Callable[[], FontGetter | None]' = <function HostedDocument.<lambda>>)",
   "methods": {
    "ai_mode_of": "(self, user: 'str') -> 'str | None'",
    "answering": "(self) -> 'dict | None'",
@@ -365,14 +376,16 @@
   "class": [
    "object"
   ],
-  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, ai_factory: 'Callable[[], Ai] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, max_workers: 'int' = 4, renderings: 'RenderDesk | None' = None, max_waiting: 'int | None' = 8, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>, import_memory: 'int' = 2147483648)",
+  "init": "(provider: 'DocumentProvider', *, methods: 'MethodTable' = <claudia_server.protocol.MethodTable object>, limits: 'Limits | None' = None, allow_create: 'bool' = True, max_documents: 'int' = 1000, idle_unload: 'float' = 120.0, edit_timeout: 'float' = 300.0, max_connections: 'int' = 50, sweep_interval: 'float' = 1.0, ai_factory: 'Callable[[], Ai] | None' = None, directory: 'UserDirectory | None' = None, clock: 'Callable[[], float]' = <built-in function monotonic>, renderings: 'RenderDesk | None' = None, tokens: 'Tokens | None' = None, jobs: 'JobSettings | None' = None, font_catalogue: 'Callable[[], Any]' = <function Hub.<lambda>>, import_memory: 'int' = 2147483648)",
   "methods": {
    "check_id": "(doc_id: 'object') -> 'str'",
    "count_known": "(self) -> 'int'",
    "describe": "(self, doc_id: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "ensure_room": "(self) -> 'None'",
+   "executor_for": "(self, doc_id: 'str') -> 'DocumentExecutor'",
    "exists": "(self, doc_id: 'str') -> 'bool'",
    "find": "(self, uid: 'str') -> 'StoredInfo | None'",
+   "forget_executor": "(self, doc_id: 'str') -> 'None'",
    "housekeeping": "(self) -> 'None'",
    "is_loaded": "(self, doc_id: 'str') -> 'bool'",
    "keep_fonts": "(self, doc_id: 'str', files: 'list[bytes]') -> 'None'",
@@ -389,7 +402,8 @@
    "stop": "(self) -> 'None'",
    "sweep": "(self) -> 'None'",
    "tell_open_documents": "(self, kind: 'str', data: 'dict') -> 'None'",
-   "uid_of": "(self, doc_id: 'str') -> 'str | None'"
+   "uid_of": "(self, doc_id: 'str') -> 'str | None'",
+   "use_jobs": "(self, jobs: 'JobSettings') -> 'None'"
   },
   "properties": [
    "app",
@@ -444,6 +458,18 @@
   "init": "(max_text: 'int' = 32767, max_message_bytes: 'int' = 16777216, max_regions: 'int' = 16) -> None",
   "methods": {
    "to_dict": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "LocalTokens": {
+  "class": [
+   "object"
+  ],
+  "init": "(count: 'int')",
+  "methods": {
+   "give_back": "(self) -> 'None'",
+   "take": "(self) -> 'bool'",
+   "take_now": "(self) -> 'bool'"
   },
   "properties": []
  },
@@ -720,22 +746,20 @@
   },
   "properties": []
  },
+ "Stale": {
+  "class": [
+   "Exception"
+  ],
+  "init": "(...)",
+  "methods": {},
+  "properties": []
+ },
  "StoredInfo": {
   "class": [
    "object"
   ],
   "init": "(id: 'str', app: 'str', modified: 'str', description: 'str' = '', tags: 'tuple[str, ...]' = (), uid: 'str' = '') -> None",
   "methods": {},
-  "properties": []
- },
- "Submittable": {
-  "class": [
-   "Protocol"
-  ],
-  "init": "(*args, **kwargs)",
-  "methods": {
-   "submit": "(self, fn, /, *args, **kwargs)"
-  },
   "properties": []
  },
  "Suite": {
@@ -785,6 +809,17 @@
   },
   "properties": []
  },
+ "Tokens": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "give_back": "(self) -> 'None'",
+   "take": "(self) -> 'bool'"
+  },
+  "properties": []
+ },
  "Topic": {
   "class": [
    "object"
@@ -816,6 +851,17 @@
   },
   "properties": []
  },
+ "Viewing": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "changed": "(self) -> 'None'",
+   "view": "(self, kind: 'str', fn: 'Callable[..., Any]', /, *args: 'Any', inputs: 'Callable[[], object]', of: 'object' = None, **kwargs: 'Any') -> 'Any'"
+  },
+  "properties": []
+ },
  "WarmableDirectory": {
   "class": [
    "Protocol"
@@ -832,6 +878,8 @@
   ],
   "init": "(*, max_workers: 'int' = 4, max_waiting: 'int | None' = None, make_executor: 'Callable[[int], Executor]' = <function WorkerPool.<lambda>>)",
   "methods": {
+   "kill": "(self) -> 'None'",
+   "pids": "(self) -> 'list[int]'",
    "stop": "(self) -> 'None'",
    "submit": "(self, fn: 'Callable[P, R]', /, *args: 'P.args', **kwargs: 'P.kwargs') -> 'R'"
   },

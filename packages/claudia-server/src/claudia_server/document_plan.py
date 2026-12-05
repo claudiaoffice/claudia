@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .protocol import Limits
+from .server_settings import JobSettings
 
 if TYPE_CHECKING:
     from claudia_core import DocumentModel
@@ -94,6 +95,7 @@ class DocumentPlan:
     render: RenderPlan | None = None
     shared: Shared = field(default_factory=Shared)
     memory: int = 0
+    jobs: JobSettings = field(default_factory=JobSettings)  # how its heavy jobs run (D1882)
 
     def storage(self) -> tuple[DocumentProvider, UserDirectory]:
         """The store of the app's documents and their people, as the main process made it (``cli._storage``)."""

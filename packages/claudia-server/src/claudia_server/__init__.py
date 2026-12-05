@@ -27,9 +27,10 @@ if TYPE_CHECKING:
     from .composes import composes_methods
     from .computes import computes_methods, computes_methods_with
     from .creates import creates_methods, creates_methods_with
+    from .document_executor import DocumentExecutor, LocalTokens, Stale, Tokens
     from .filestore import FileDirectory, FileProvider
     from .folder_lock import FolderLock, FolderLocked
-    from .heavy_dispatch import DEFAULT_TIMEOUT, HeavyDispatcher, Submittable
+    from .heavy_dispatch import HeavyDispatcher, Viewing
     from .help import HelpContentError, HelpLibrary, Topic, default_library, parse_topic
     from .hub import Connection, DocumentProvider, HostedDocument, Hub, HubError, MemoryProvider, Room, StoredInfo
     from .idle import IdleWatch
@@ -106,9 +107,12 @@ _WHERE: dict[str, str] = {
     "FileProvider": "filestore",
     "FolderLock": "folder_lock",
     "FolderLocked": "folder_lock",
-    "DEFAULT_TIMEOUT": "heavy_dispatch",
+    "DocumentExecutor": "document_executor",
+    "LocalTokens": "document_executor",
+    "Stale": "document_executor",
+    "Tokens": "document_executor",
     "HeavyDispatcher": "heavy_dispatch",
-    "Submittable": "heavy_dispatch",
+    "Viewing": "heavy_dispatch",
     "HelpContentError": "help",
     "HelpLibrary": "help",
     "Topic": "help",
@@ -164,7 +168,6 @@ __all__ = [
     "AI_USER",
     "APP_MODELS",
     "DEFAULT_MAX_WAITING",
-    "DEFAULT_TIMEOUT",
     "DEFAULT_WORKERS",
     "ERROR_CODES",
     "EVENTS",
@@ -186,6 +189,7 @@ __all__ = [
     "Changed",
     "Connection",
     "Credentials",
+    "DocumentExecutor",
     "DocumentProvider",
     "Engine",
     "FileDirectory",
@@ -201,6 +205,7 @@ __all__ = [
     "HubError",
     "IdleWatch",
     "KdfPolicy",
+    "LocalTokens",
     "LoginThrottle",
     "Limits",
     "MemoryProvider",
@@ -220,16 +225,18 @@ __all__ = [
     "SealedDocuments",
     "SecuritySettings",
     "ServerSettings",
+    "Stale",
     "AiTurn",
     "ScryptDirectory",
     "StoredInfo",
     "Suite",
-    "Submittable",
     "Task",
     "TextEngine",
+    "Tokens",
     "Topic",
     "TypesetSettings",
     "UserDirectory",
+    "Viewing",
     "WarmableDirectory",
     "WorkerPool",
     "__version__",

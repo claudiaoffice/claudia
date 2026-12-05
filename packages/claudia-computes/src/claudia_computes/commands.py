@@ -58,6 +58,7 @@ from .refs import (
     column_name,
 )
 from .region import CellRegion
+from .spill import Matrix
 from .values import ErrorValue, Value
 
 register = WorkbookModel.registry.register
@@ -437,10 +438,11 @@ class SetCells(Command):
 @register
 @dataclass(frozen=True)
 class ApplyCalculated(Command):
-    """A worker's result for one heavy formula call (``UserFunction.heavy``), landing on the cell that deferred
-    it exactly like any other change -- recalculated readers, an event, a log entry -- except undo: this is the
-    server's own continuation of a formula the person already typed, not a new edit of theirs, so nobody undoes
-    it (PERF review 2026-11-08, D37, D1314).
+    """A worker's result for a formula whose heavy call (``UserFunction.heavy``) deferred, landing on the cell that
+    deferred it exactly like any other change -- recalculated readers, an event, a log entry -- except undo: this is
+    the server's own continuation of a formula the person already typed, not a new edit of theirs, so nobody undoes
+    it (PERF review 2026-11-08, D37, D1314). The result is the whole formula's (D1884): one value, or a ``Matrix`` that
+    fills the cells below and beside it.
 
     Applying is a no-op if the cell is not (or is no longer) waiting for this call -- edited away, its sheet
     removed, or already answered -- so a result computed from a stale snapshot can never land (``Calculator
@@ -453,7 +455,7 @@ class ApplyCalculated(Command):
     sheet: SheetId
     row: int
     col: int
-    value: Value
+    value: Value | Matrix
 
     @property
     def label(self) -> str:
@@ -461,26 +463,38 @@ class ApplyCalculated(Command):
 
     @property
     def summary(self) -> str:
-        return _one(self.row, self.col, content_of(self.value))
+        shown = self.value.value_at(0, 0) if isinstance(self.value, Matrix) else self.value
+        return _one(self.row, self.col, content_of(shown))
 
     def apply(self, ctx: Context[WorkbookModel]) -> Command:
         ctx.model.calc.resolve_heavy((self.sheet, self.row, self.col), self.value)
         return self  # nobody undoes this (undoable = False); the inverse is never asked for
 
     def to_data(self) -> dict:
-        return {"sheet": self.sheet, "row": self.row, "col": self.col, "value": content_of(self.value)}
+        if isinstance(self.value, Matrix):
+            content: dict | None = {"t": "matrix", "v": [[content_of(v) for v in row] for row in self.value.rows]}
+        else:
+            content = content_of(self.value)
+        return {"sheet": self.sheet, "row": self.row, "col": self.col, "value": content}
 
     @classmethod
     def from_data(cls, data, registry) -> ApplyCalculated:
         content = data["value"]
-        if content is not None and content["t"] == "error":
-            value: Value = ErrorValue(content["v"], content.get("d", ""))
+        if content is not None and content["t"] == "matrix":
+            value: Value | Matrix = Matrix(tuple(tuple(_calculated(c) for c in row) for row in content["v"]))
         else:
-            value = value_of(content)
+            value = _calculated(content)
         return cls(SheetId(data["sheet"]), data["row"], data["col"], value)
 
     def redacted(self) -> Command:
         return ApplyCalculated(self.sheet, self.row, self.col, None)
+
+
+def _calculated(content: dict | None) -> Value:
+    """The value a calculated content stands for: a constant's, or the error it says."""
+    if content is not None and content["t"] == "error":
+        return ErrorValue(content["v"], content.get("d", ""))
+    return value_of(content)
 
 
 # ------------------------------------------------------------------------------ structure

@@ -155,21 +155,21 @@ def export_later(
     except BaseException:
         slots.give_back(user)
         raise
-    return Later(_made(ctx.workers, fmt, job, kept), settle=lambda: slots.give_back(user))
+    return Later(_made(ctx.executor, fmt, job, kept), settle=lambda: slots.give_back(user))
 
 
-async def _made(workers, fmt: str, job: ExportJob, kept: KeptToRead | None) -> dict:  # noqa: ANN001 - WorkerPool
+async def _made(executor, fmt: str, job: ExportJob, kept: KeptToRead | None) -> dict:  # noqa: ANN001 - DocumentExecutor
     from .office_formats import export_file  # loaded when a file is made only (#705)
 
     if kept is not None:
         job = replace(job, kept=await kept.kept())
     try:
-        if workers is None:  # a document hosted without the server's pool (built by hand): a thread, not the loop
+        if executor is None:  # a document hosted without a hub (built by hand): a thread, not the loop
             exported = await asyncio.to_thread(export_file, fmt, job)
         else:
-            exported = await workers.submit(export_file, fmt, job)
+            exported = await executor.snapshot("export", export_file, fmt, job)
     except PoolBusy as exc:
         raise RequestError("busy", POOL_BUSY) from exc
-    except BrokenProcessPool as exc:
+    except (BrokenProcessPool, TimeoutError) as exc:  # its worker died, or was stopped past its time limit
         raise RequestError("internal", NOT_MADE) from exc
     return answer_of(fmt, exported)

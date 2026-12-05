@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING
 
 from .app_host import Entered, Guards, Session, enter_here, greeting
 from .auth import AuthRefused
-from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts
+from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts, LinkedTokens
 from .document_link import CallRefused, Frame, Link
 from .document_plan import NO_ROOM_CHECK, DocumentPlan, Shared, load_model_spec
 from .hub import Hub, HubError
@@ -184,7 +184,8 @@ class DocumentSide:
             edit_timeout=plan.edit_timeout,
             max_connections=plan.max_connections,
             sweep_interval=plan.sweep_interval,
-            max_workers=1,  # its own pool of one for its heavy jobs, until its helper (S5; Q4 of #707)
+            tokens=LinkedTokens(self.link),  # the server's, held by the main process (D1882)
+            jobs=plan.jobs,
             renderings=plan.renderings(self.shared),
             font_catalogue=lambda: self.shared.catalogue,
             directory=directory,

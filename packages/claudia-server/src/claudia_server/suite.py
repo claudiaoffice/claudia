@@ -121,7 +121,7 @@ class Suite:
     """The modules of one server, at least one, each app at most once.
 
     ``max_documents`` (default: the first hub's) bounds the documents of all modules together; the hubs are made to
-    share one :class:`Room` for it, and the first hub's worker pool."""
+    share one :class:`Room` for it, and the first hub's tokens of heavy jobs (D1882)."""
 
     def __init__(self, modules: Iterable[Module], *, max_documents: int | None = None):
         self._modules: dict[str, Module] = {}
@@ -132,10 +132,10 @@ class Suite:
         if not self._modules:
             raise ValueError("a server hosts at least one app")
         room = Room(max_documents if max_documents is not None else self.first.hub.max_documents)
-        pool = self.first.hub.workers
+        tokens = self.first.hub.tokens
         for module in self._modules.values():
             module.hub.share_room(room)
-            module.hub.workers = pool  # one pool per process (D134), whatever the number of apps (D430)
+            module.hub.tokens = tokens  # one bound on heavy jobs per server, whatever the number of apps (D430)
             if module.hub.directory is None:
                 module.hub.directory = module.directory  # owners add people to their documents through it
         self._room = room

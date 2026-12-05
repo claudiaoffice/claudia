@@ -380,22 +380,27 @@ def test_start_and_stop_run_the_housekeeping(make_hub, clock):
     assert asyncio.run(scenario()), "the housekeeping let go of the idle document"
 
 
-def test_the_worker_pool_is_reachable_and_stopped_with_the_hub(make_hub):
+def test_a_documents_worker_is_reachable_and_stopped_with_the_hub(make_hub):
     async def scenario():
-        hub = make_hub(max_workers=2)
-        assert await hub.workers.submit(pow, 2, 10) == 1024
-        await hub.stop()  # lets the pool's processes go; harmless to call again
+        hub = make_hub()
+        jobs = hub.executor_for("plan")
+        assert await jobs.snapshot("export", pow, 2, 10) == 1024
+        assert hub.executor_for("plan") is jobs and hub.executor_for("other") is not jobs
+        await hub.stop()  # ends every document's worker; harmless to call again
         await hub.stop()
 
     asyncio.run(scenario())
 
 
-def test_the_hub_bounds_its_worker_pool_queue(make_hub):
-    hub = make_hub(max_waiting=3)
-    assert hub.workers.max_waiting == 3
+def test_the_hub_bounds_the_heavy_jobs_of_its_documents_by_its_tokens(make_hub):
+    from claudia_server.document_executor import LocalTokens
+
+    tokens = LocalTokens(3)
+    hub = make_hub(tokens=tokens)
+    assert hub.executor_for("plan").tokens is tokens
 
 
-def test_a_workbook_document_gets_a_heavy_dispatcher_sharing_the_hubs_pool():
+def test_a_workbook_document_gets_a_heavy_dispatcher_on_its_own_executor():
     """Only a workbook has heavy formula calls to dispatch (D37, D1314); ``ListModel`` (every other test in this
     file) has no ``calc`` at all, so this one builds its own hub on ``WorkbookModel`` instead."""
     from claudia_computes import WorkbookModel
@@ -404,7 +409,7 @@ def test_a_workbook_document_gets_a_heavy_dispatcher_sharing_the_hubs_pool():
         hub = Hub(MemoryProvider(WorkbookModel))
         hosted = await hub.open("book", create=True)
         assert hosted.heavy_dispatch is not None
-        assert hosted.heavy_dispatch.workers is hub.workers
+        assert hosted.heavy_dispatch.executor is hosted.executor is hub.executor_for("book")
 
     asyncio.run(scenario())
 

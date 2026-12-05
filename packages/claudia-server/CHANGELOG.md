@@ -6,6 +6,20 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Every document runs its heavy jobs in a worker of its own (E3.15 S5, #709, D1882-D1884): `DocumentExecutor`
+  (`document_executor`), one per document (`Hub.executor_for()`, `HostedDocument.executor`, `Context.executor`), around
+  a `WorkerPool` of one worker. `snapshot(kind, fn, ...)` for a job whose result always lands (an export, an import),
+  `view(kind, fn, ..., inputs=, of=)` for one that lands only if what it read is unchanged (a heavy formula), with only
+  the newest request of a kind running after a short wait, and a running one stopped with its worker when what it read
+  changes (`changed()`, `Stale`). A job of a kind runs at most its time limit; a worker without work ends. Tokens bound
+  the heavy jobs of the whole server (`Tokens`, `LocalTokens`; `HeldTokens` in the main process for each document
+  process, `document_calls.LinkedTokens` in one): a job without one is refused at once (`PoolBusy`, `busy`).
+  `server_settings.JobSettings` (`heavy_jobs`: the CPUs, at least 2; `wait_seconds` 0.3; `idle_seconds` 60; `limits`:
+  formula 30 s, import and export 120 s), `JobSettings.checked()`, `default_heavy_jobs()`, `DocumentPlan.jobs`,
+  `Hub(tokens=, jobs=)`, `Hub.use_jobs()`, `Hub.forget_executor()`, `Hub.make_pool`, `WorkerPool.kill()`,
+  `WorkerPool.pids()`.
+- A heavy formula is computed whole in the document's worker (D1884): `=HEAVY(A1:A5)+1` and a formula with two heavy
+  calls land too (`claudia_computes.heavy`). `HeavyDispatcher(document, executor)`, `heavy_dispatch.Viewing`.
 - The supervisor of document processes (E3.15 S4, D1886, D1895-D1898): a document whose process dies closes its
   windows with `protocol.RESTARTED_CLOSE` (4512, the apps connect again) and comes back with the next hello; three deaths
   in five minutes hold it closed, kept on disk, and a hello is refused with `held` and `protocol.HELD_CLOSE` (4513)
@@ -103,6 +117,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   rule for what a file changed in place and a file written anew say they do not hold (CODE-107, CODE-109).
 
 ### Removed
+- **Breaking.** The worker pool every document of a server shared (E3.15 S5, #709, D1882): `Hub(max_workers=,
+  max_waiting=)`, `Hub.workers`, `HostedDocument(workers=)`, `HostedDocument.workers`, `Context.workers`;
+  `HeavyDispatcher(workers=, timeout=)`, `heavy_dispatch.DEFAULT_TIMEOUT` and `heavy_dispatch.Submittable`. Each document
+  has its own executor instead, and the server's tokens bound them all. `WorkerPool` and `PoolBusy` stay.
 - **Breaking.** `Gateway.prepare()`: hashing ahead of a request is the session's now (`app_host.LocalSession.handle`).
   `Gateway.module_for()` answers an `app_host.AppHost`.
 - **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads

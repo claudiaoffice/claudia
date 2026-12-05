@@ -362,7 +362,7 @@ class Context:
     # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
     # (D1057), or ``None`` for a server without its settings.
     server_fonts: Callable[[], Any] = field(default=lambda: None)
-    workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
+    executor: Any = None  # the document's heavy jobs, in a worker of its own (``document_executor``, D1882)
     exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
     # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
     # server without its settings.

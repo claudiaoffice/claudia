@@ -134,7 +134,7 @@ class DocumentExecutor:
         self.settings = settings or JobSettings()
         self._pool = pool()
         self._turns = asyncio.Semaphore(self._pool.max_workers)  # one job per worker at a time
-        self._waiting: dict[str, _View] = {}  # the newest request of each kind of view, while it waits
+        self._waiting: dict[tuple[str, object], _View] = {}  # the newest request of each kind of view, while it waits
         self._views: set[_View] = set()  # the views asked for and not answered yet
         self.running = 0  # jobs in the worker now
         self._jobs = 0  # jobs asked for and not done, waiting ones included
@@ -155,21 +155,23 @@ class DocumentExecutor:
         /,
         *args: Any,  # noqa: ANN401
         inputs: Callable[[], object],
+        of: object = None,
         **kwargs: Any,  # noqa: ANN401
     ) -> Any:  # noqa: ANN401
         """Run ``fn(*args, **kwargs)`` as a view of the document: its answer, if ``inputs()`` is still what it was when
-        it was asked for; :class:`Stale` otherwise, or if a newer request of ``kind`` replaced this one. The rest as
-        :meth:`snapshot`."""
+        it was asked for; :class:`Stale` otherwise, or if a newer request of ``kind`` for the same ``of`` (a formula's
+        cell, say) replaced this one. The rest as :meth:`snapshot`."""
         view = _View(kind, inputs, inputs())
-        older = self._waiting.get(kind)
+        slot = (kind, of)
+        older = self._waiting.get(slot)
         if older is not None:
             older.replaced = True
-        self._waiting[kind] = view
+        self._waiting[slot] = view
         self._views.add(view)
         try:
             await asyncio.sleep(self.settings.wait_seconds)  # further changes come in a burst: only the last runs
-            if self._waiting.get(kind) is view:
-                del self._waiting[kind]
+            if self._waiting.get(slot) is view:
+                del self._waiting[slot]
             if view.replaced or not view.unchanged():
                 raise Stale(f"a newer {kind} was asked for")
             result = await self._run(kind, view, fn, args, kwargs)
@@ -178,8 +180,8 @@ class DocumentExecutor:
             return result
         finally:
             self._views.discard(view)
-            if self._waiting.get(kind) is view:
-                del self._waiting[kind]
+            if self._waiting.get(slot) is view:
+                del self._waiting[slot]
 
     def changed(self) -> None:
         """Something in the document changed: a view that runs now and read something that changed is stopped, with

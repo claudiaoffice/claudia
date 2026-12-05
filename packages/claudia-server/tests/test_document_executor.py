@@ -175,8 +175,7 @@ async def test_a_worker_without_work_ends_after_a_while_and_the_next_job_starts_
         first = await jobs.snapshot("export", executor_jobs.pid)
         assert jobs.worker_pids() == [first]
         await until(lambda: not jobs.worker_pids(), 5)
-        with pytest.raises(ProcessLookupError):
-            os.kill(first, 0)
+        await until(lambda: not _alive(first), 10)
         assert await jobs.snapshot("export", executor_jobs.pid) != first
     finally:
         await jobs.stop()

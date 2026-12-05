@@ -133,8 +133,23 @@ Hub
 .. autoclass:: claudia_server.HubError
 .. autoclass:: claudia_server.Room
 
-Worker pool
------------
+Heavy jobs
+----------
+
+Every document runs its heavy jobs (an export, an import, a heavy formula) in a worker of its own, through its
+executor; tokens bound how many run at once on the whole server (E3.15 S5, D1882, D1883).
+
+.. autoclass:: claudia_server.DocumentExecutor
+   :members: snapshot, view, changed, worker_pids, stop
+.. autoclass:: claudia_server.Tokens
+   :members:
+.. autoclass:: claudia_server.LocalTokens
+   :members: take, take_now, give_back
+.. autoexception:: claudia_server.Stale
+.. autoclass:: claudia_server.server_settings.JobSettings
+   :members: limit, checked
+
+The worker pool each executor runs its jobs in:
 
 .. autoclass:: claudia_server.WorkerPool
 .. autodata:: claudia_server.DEFAULT_WORKERS
@@ -154,15 +169,15 @@ for the setup code and the start options ``--reset-administrators`` and ``--admi
    :members: AdminOptions, AdminStart, ResetNote, prepare_administrators, read_password_file, load_reset_note,
       dismiss_reset_note
 
-Heavy-call dispatch
---------------------
+Heavy formulas
+--------------
 
-Resolves a document's deferred heavy formula calls (``Calculator.pending_heavy``) on the worker pool above
-(decisions D37, D1314).
+Computes a document's deferred heavy formulas (``Calculator.pending_heavy``), whole, in the document's worker above
+(decisions D37, D1314, D1884).
 
 .. autoclass:: claudia_server.HeavyDispatcher
-.. autoclass:: claudia_server.Submittable
-.. autodata:: claudia_server.DEFAULT_TIMEOUT
+.. autoclass:: claudia_server.Viewing
+   :members:
 
 Protocol
 --------

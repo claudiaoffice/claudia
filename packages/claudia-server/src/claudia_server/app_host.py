@@ -31,6 +31,7 @@ from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
 from .protocol import Limits  # loaded with the hub anyway; here so that the reference can name it
 from .thing_names import naming_steps
+from .workers import PoolBusy
 
 if TYPE_CHECKING:
     from .admin_fonts import ServerFonts
@@ -314,8 +315,10 @@ async def _read_upload(hub: Hub, doc_id: str, upload: Upload, locale: str) -> tu
         raise HubError("bad_request", msg("{name} cannot become a document of {app}", name=upload.name, app=hub.app))
     if hub.exists(doc_id):
         raise HubError("bad_request", msg("{id} is here already: give the new document another name", id=doc_id))
+    executor = hub.executor_for(doc_id)  # the document's own worker, before the document exists (D1882)
     try:
-        imported = await hub.workers.submit(
+        imported = await executor.snapshot(
+            "import",
             within_memory,
             hub.import_memory,
             import_state,
@@ -324,11 +327,16 @@ async def _read_upload(hub: Hub, doc_id: str, upload: Upload, locale: str) -> tu
             locale,
             state_schema=hub.state_schema,
         )
+    except PoolBusy as exc:
+        hub.forget_executor(doc_id)
+        raise HubError("unavailable", msg("The server is busy, try again in a moment.")) from exc
     except TooMuchMemory as exc:
+        hub.forget_executor(doc_id)
         log.info("cannot import %s: %s", upload.name, exc)
         message = msg("{name} needs more memory to read than one file may take on this server", name=upload.name)
         raise HubError("bad_request", message) from exc
     except Exception as exc:  # noqa: BLE001 - whatever a reader raises, the file is not one it can read
+        hub.forget_executor(doc_id)
         log.info("cannot import %s: %s", upload.name, exc)
         raise HubError("bad_request", msg("{name} cannot be read", name=upload.name)) from exc
     return upload, imported
