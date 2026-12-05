@@ -1,6 +1,7 @@
 """A server whose open documents each run in a process of their own (E3.15 S3, #707, D1880, D1888): the command line's
 switch, and the server as a client sees it over real WebSockets, which must be what it was in one process."""
 
+import multiprocessing
 import os
 import time
 
@@ -286,6 +287,7 @@ def spawning_server(tmp_path, processes):
     return TestClient(create_app(Suite([host]), allowed_hosts={"testserver", "localhost"}))
 
 
+@pytest.mark.skipif("forkserver" not in multiprocessing.get_all_start_methods(), reason="Windows has no forkserver")
 def test_where_document_processes_are_forked_no_spare_is_kept():
     from claudia_server.document_host import DocumentProcesses
     from claudia_server.document_process import FORKSERVER, SPAWN

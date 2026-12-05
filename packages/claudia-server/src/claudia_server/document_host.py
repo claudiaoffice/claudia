@@ -507,6 +507,12 @@ class DocumentProcesses:
         while not self.stopping:
             now = self.clock()
             for running in list(self._running.values()):
+                if not running.link.closed and not running.process.is_alive():
+                    # Its link did not say so: a copy of its end of the pipe outlived it (seen on Windows, #746). It
+                    # has ended all the same, and closing the link makes it the death it is.
+                    log.warning("the process of %s/%s has ended without its link closing", running.app, running.doc_id)
+                    running.link.close()
+                    continue
                 running.watch(self.watch, now)
             await asyncio.sleep(BEAT)
 

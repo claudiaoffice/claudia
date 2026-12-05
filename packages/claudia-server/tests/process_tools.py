@@ -11,6 +11,11 @@ import sys
 WINDOWS = sys.platform == "win32"
 
 
+#: How the supervisor names the end of a process :func:`kill` ended (``RunningDocument.how``): Windows has no signals,
+#: and a process ended with ``TerminateProcess`` has the code it was given.
+KILLED = f"exit code {int(signal.SIGTERM)}" if WINDOWS else "signal SIGKILL"
+
+
 def kill(pid: int) -> None:
     """End ``pid`` at once, as SIGKILL does: nothing of it runs any more."""
     os.kill(pid, signal.SIGTERM if WINDOWS else signal.SIGKILL)

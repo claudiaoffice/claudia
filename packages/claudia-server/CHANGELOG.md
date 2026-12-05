@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Fixed
+- The watchdog also asks each document's process whether it still runs: one that ended without its link closing
+  (a copy of its end of the pipe outlived it, seen on Windows) was never found dead, and a hello waited forever
+  (E3.15, #746).
 - The server starts on Windows again: `document_process` imported `ForkServerContext`, which Windows does not have
   (E3.15, #746). `document_processes()` gives a `BaseContext`.
 - An import's memory cap (D2017) holds what reading the file takes, not loading the readers: `formats.import_within()`

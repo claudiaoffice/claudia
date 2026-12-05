@@ -140,6 +140,30 @@ def test_a_window_on_a_document_whose_process_dies_is_told_to_connect_again_and_
             assert "kept" in str(request(again, "chat_log"))
 
 
+def test_a_process_that_dies_while_its_pipe_stays_open_is_found_dead_by_the_watchdog(tmp_path, monkeypatch):
+    """A link only says the other end is gone when every copy of that end is closed. On Windows one can outlive the
+    process (#746: a document killed as it started was never found dead), so the watchdog also asks the process: one
+    that has ended is a death, whatever its pipe says. Here the main process keeps a copy of the document's end."""
+    from claudia_server import document_process
+
+    kept = []
+    real_pipe = document_process.BaseContext.Pipe
+
+    def pipe_keeping_a_copy(self, duplex=True):
+        ours, theirs = real_pipe(self, duplex)
+        kept.append(os.dup(theirs.fileno()))  # the document's end stays open in this process too
+        return ours, theirs
+
+    monkeypatch.setattr(document_process.BaseContext, "Pipe", pipe_keeping_a_copy)
+    with server(tmp_path) as client, client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        process_tools.kill(process_of(client, "composes", "plan").process.pid)
+        assert closed_with(ws) == RESTARTED_CLOSE
+    for copy in kept:
+        os.close(copy)
+
+
 def test_an_end_the_server_asked_for_is_no_death(tmp_path):
     with server(tmp_path) as client:
         with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
@@ -169,7 +193,7 @@ def test_after_three_deaths_in_five_minutes_the_document_is_held_closed_until_an
             assert closed_with(ws) == HELD_CLOSE
         admin_session(client, tmp_path)
         (held,) = client.get("/api/admin/documents/held").json()["held"]
-        assert (held["app"], held["id"], held["last_end"]) == ("composes", "plan", "signal SIGKILL")
+        assert (held["app"], held["id"], held["last_end"]) == ("composes", "plan", process_tools.KILLED)
         assert client.post("/api/admin/documents/held/composes/nothing/reopen").status_code == 404
         assert client.post("/api/admin/documents/held/composes/plan/reopen").status_code == 204
         with client.websocket_connect("/api/composes/docs/plan/ws") as ws:

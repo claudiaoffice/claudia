@@ -290,11 +290,11 @@ jobs:
         run: |
           status=0
           for name in link link_full process executor tokens job_settings calls side edges host crash heavy_jobs; do
-            uv run python -m pytest -v -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+            uv run python -m pytest -vv -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
               -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/test_document_${name}.py" || status=1
           done
           for file in test_supervisor test_server_heavy_dispatch; do
-            uv run python -m pytest -v -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+            uv run python -m pytest -vv -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
               -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
           done
           exit $status
