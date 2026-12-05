@@ -175,7 +175,6 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
     return Imported(reading.model.serialize(), losses, carried=reading.fonts)
 
 
-
 def import_within(
     memory: int, fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_schema: int | None = None
 ) -> Imported:
@@ -188,6 +187,7 @@ def import_within(
         from .office_formats import FORMATS  # noqa: F401, PLC0415 - loaded before the cap, see above
 
     return within_memory(memory, import_state, fmt, data, locale, state_schema=state_schema)
+
 
 # -- what a file says about itself ------------------------------------------------------------------------------------
 _DC = "{http://purl.org/dc/elements/1.1/}"
