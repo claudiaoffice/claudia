@@ -529,6 +529,11 @@ jobs:
           SHOTS: ${{ github.workspace }}\shots
         run: |
           . .\helpers.ps1
+          # A WebView2 browser process left from an earlier window would take the new window in, without the debugging
+          # port this step asks for: none may be running when the window opens.
+          Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Select-Object -First 3 ProcessId, CommandLine | Format-List | Out-String -Width 250 | Write-Host
+          Get-Process msedgewebview2, neutralino-win_x64 -ErrorAction SilentlyContinue | Stop-Process -Force
+          for ($i = 0; $i -lt 20 -and (Get-Process msedgewebview2 -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
           $started = Start-Process "$env:INSTALL_DIR\client\claudia-start.exe" -ArgumentList 'creates' -PassThru
           try {
             node clients/neutralino/tools/windows-layout-editor-run.mjs
