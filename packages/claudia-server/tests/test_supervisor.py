@@ -4,10 +4,10 @@ an administrator opens it again."""
 
 import json
 import os
-import signal
 import sys
 import time
 
+import process_tools
 import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
@@ -107,11 +107,11 @@ def closed_with(ws):
     return closed.value.code
 
 
-def kill_with_open_window(client, doc_id, how=signal.SIGKILL):
+def kill_with_open_window(client, doc_id, how=process_tools.kill):
     with client.websocket_connect(f"/api/composes/docs/{doc_id}/ws") as ws:
         ws.send_json(hello())
         assert ws.receive_json()["ok"]
-        os.kill(process_of(client, "composes", doc_id).process.pid, how)
+        how(process_of(client, "composes", doc_id).process.pid)
         return closed_with(ws)
 
 
@@ -132,7 +132,7 @@ def test_a_window_on_a_document_whose_process_dies_is_told_to_connect_again_and_
             ws.send_json(hello(create=True))
             assert ws.receive_json()["ok"]
             assert request(ws, "chat", {"text": "kept"})["ok"]
-            os.kill(process_of(client, "composes", "plan").process.pid, signal.SIGSEGV)
+            process_tools.crash(process_of(client, "composes", "plan").process.pid)
             assert closed_with(ws) == RESTARTED_CLOSE
         with client.websocket_connect("/api/composes/docs/plan/ws") as again:  # what the apps do on 4512
             again.send_json(hello())
@@ -217,7 +217,7 @@ def test_a_process_that_dies_while_a_person_comes_in_is_a_death_and_the_hello_is
 
     def start_and_die(self, plan):
         started(self, plan)
-        os.kill(self.process.pid, signal.SIGKILL)
+        process_tools.kill(self.process.pid)
 
     with server(tmp_path) as client:
         monkeypatch.setattr(RunningDocument, "start", start_and_die)
@@ -288,7 +288,7 @@ def test_a_document_whose_loop_does_not_answer_is_logged_then_stopped_and_comes_
             assert request(ws, "chat", {"text": "kept"})["ok"]
             time.sleep(3)  # must not happen: a document that answers is stopped
             assert request(ws, "ping", request_id=3)["ok"]
-            os.kill(process_of(client, "composes", "plan").process.pid, signal.SIGSTOP)  # a loop that hangs
+            process_tools.stop(process_of(client, "composes", "plan").process.pid)  # a loop that hangs
             assert closed_with(ws) == RESTARTED_CLOSE
         assert "has not answered for" in caplog.text
         (died,) = [record for record in caplog.records if "died" in record.getMessage()]
@@ -393,7 +393,7 @@ def test_a_process_letting_go_of_its_document_has_its_own_time_for_it(tmp_path, 
             ws.send_json(hello(create=True))
             assert ws.receive_json()["ok"]
         running = process_of(client, "composes", "plan")
-        os.kill(running.process.pid, signal.SIGSTOP)  # stuck while it packs
+        process_tools.stop(running.process.pid)  # stuck while it packs
         client.portal.call(lambda: running._message({"op": "letting_go"}))
         time.sleep(2.5)  # must not happen: the watchdog stops a process that is letting go
         assert not running.killed_for and process_of(client, "composes", "plan") is None

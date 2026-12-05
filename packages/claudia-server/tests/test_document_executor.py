@@ -8,6 +8,7 @@ import os
 from concurrent.futures.process import BrokenProcessPool
 
 import executor_jobs
+import process_tools
 import pytest
 
 from claudia_server.document_executor import DocumentExecutor, LocalTokens, Stale
@@ -175,7 +176,7 @@ async def test_a_worker_without_work_ends_after_a_while_and_the_next_job_starts_
         first = await jobs.snapshot("export", executor_jobs.pid)
         assert jobs.worker_pids() == [first]
         await until(lambda: not jobs.worker_pids(), 5)
-        await until(lambda: not _alive(first), 10)
+        await until(lambda: not process_tools.alive(first), 10)
         assert await jobs.snapshot("export", executor_jobs.pid) != first
     finally:
         await jobs.stop()
@@ -186,15 +187,7 @@ async def test_stopping_ends_the_worker():
     jobs = executor()
     pid = await jobs.snapshot("export", executor_jobs.pid)
     await jobs.stop()
-    await until(lambda: not _alive(pid), 5)
-
-
-def _alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    return True
+    await until(lambda: not process_tools.alive(pid), 5)
 
 
 def test_job_settings_are_checked():

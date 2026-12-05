@@ -2,9 +2,9 @@
 switch, and the server as a client sees it over real WebSockets, which must be what it was in one process."""
 
 import os
-import signal
 import time
 
+import process_tools
 import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
@@ -101,7 +101,7 @@ def test_a_document_whose_process_dies_takes_no_other_with_it(tmp_path):
             assert first.receive_json()["ok"] and second.receive_json()["ok"]
             assert request(first, "chat", {"text": "kept"})["ok"]
             dying = process_of(client, "composes", "one")
-            os.kill(dying.process.pid, signal.SIGKILL)
+            process_tools.kill(dying.process.pid)
             with pytest.raises(WebSocketDisconnect) as closed:
                 while True:
                     first.receive_json()
@@ -352,7 +352,7 @@ def test_an_idle_document_that_does_not_end_to_make_room_is_stopped_after_a_whil
     with server(tmp_path, "--plain-dir", str(tmp_path / "documents"), "--most-open-documents", "1") as client:
         enter_and_leave(client, "composes", "first")
         stuck = process_of(client, "composes", "first").process
-        os.kill(stuck.pid, signal.SIGSTOP)  # reads nothing, answers nothing
+        process_tools.stop(stuck.pid)  # reads nothing, answers nothing
         try:
             started = time.monotonic()
             enter_and_leave(client, "composes", "second")
@@ -360,4 +360,4 @@ def test_an_idle_document_that_does_not_end_to_make_room_is_stopped_after_a_whil
             assert process_of(client, "composes", "first") is None
         finally:
             if stuck.is_alive():
-                os.kill(stuck.pid, signal.SIGKILL)
+                process_tools.kill(stuck.pid)

@@ -8,12 +8,11 @@ client is a plain WebSocket client, as the apps are.
 
 import asyncio
 import json
-import os
-import signal
 import socket
 import threading
 import time
 
+import process_tools
 import pytest
 import uvicorn
 import websockets
@@ -116,7 +115,7 @@ def test_a_spreadsheet_killed_during_edits_takes_no_other_document_with_it_and_k
                 if "id" in frame and frame["ok"]:
                     acknowledged.add(frame["id"] - 1)
                 if len(acknowledged) == KILL_AFTER and not killed:
-                    os.kill(running.pid_of("computes", "budget"), signal.SIGSEGV)
+                    process_tools.crash(running.pid_of("computes", "budget"))
                     killed = True
                     asked = time.perf_counter()
                     assert (await answer_to(other, 1, "ping"))["ok"]
