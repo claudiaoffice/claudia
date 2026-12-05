@@ -72,3 +72,35 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
    for the second; left for when the page moves several boxes of placeholders.
 3. Until the strip (task #777), a person who moves a box of a placeholder in the page sees the slide on "Two lists 2"
    in the chip and nothing that says why.
+
+# Slice 3 — the strip on the slide (task #777)
+
+## What was built
+
+* **A provisional layout remembers its parent** (`Layout.parent` in core, `DefineLayout.parent`, set by
+  `deviate_layout`; not written when empty, so older states read as before). `update_layout_instead(model, slide)`
+  makes what was changed on the slide's provisional layout on the parent, placeholder by purpose (place, size, turn,
+  look; one the provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it),
+  puts the slide back on the parent and takes the provisional layout away: one step, one undo. Wire method
+  `update_layout_instead`; `layouts` says `parent`.
+* **Why not "undo, then the same change on the placeholder"** (D1533's wording): after Q35 a person may make several
+  changes before choosing; the page would have to keep the chain of them and replay it, and lose it on a reload. The
+  parent in the state makes the update one step the server works out, the same after a reload and for any client.
+* **Web**: `lib/layout-offer.ts` (`offerOf`, `offerSaid`, `updateSaid`); `SlideSession.offer`, `updateLayoutInstead`,
+  `nameLayout`, `takeOfferBack` (undoes the person's own steps until the slide follows its parent again, at most 20);
+  `LayoutOffer.vue` (mock A) under the slide while the slide shown follows a provisional layout nobody named, a region
+  with a label; `NewLayoutDialog` with `naming` is New layout from this slide.
+* **Specs**: steps for six more scenarios of `layouts.feature` (moving a placeholder offers, updating one slide needs
+  no preview, a new layout from a slide, Undo, a box of one's own, typing and bold).
+
+## Assumptions
+
+1. The strip shows as soon as the slide follows a provisional layout, also while the box is still selected (mock A
+   shows it so); "when the person leaves the box" (Q35) matters for the text of a layout object, which comes with
+   task #779.
+2. *Update layout · n slides* with more than one slide updates at once until the preview (task #778) is put before it.
+3. Undo on the strip undoes the person's own last steps; a step of theirs on another slide made after the change would
+   be undone first. The strip is on the slide, so that is unlikely; a server method that drops the provisional layout
+   would lose the words of a deleted box, which undo keeps.
+4. The strip's words say that the slide's layout changed, not what was changed ("the frame of “Right list”", mock A):
+   the page does not keep what the step was.

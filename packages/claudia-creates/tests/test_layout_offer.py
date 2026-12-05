@@ -7,7 +7,7 @@ from conftest import add, frame, move, reopen, resize, text_box
 
 from claudia_core import Refusal, RemoveObject, SetObjectStyle
 from claudia_creates import AddSlide, DefineLayout, SetSlideLayout
-from claudia_creates.layout_plans import name_layout
+from claudia_creates.layout_plans import name_layout, update_layout_instead
 
 
 @pytest.fixture
@@ -90,3 +90,55 @@ def test_a_name_another_layout_has_is_refused(deck):
     planned(deck, move("left-s2", 300, 250))
     with pytest.raises(Refusal):
         name_layout(deck.model, deck.model.layout_of("s2"), "two LISTS", "")
+
+
+# -- Update layout · n slides instead ------------------------------------------------------------------------------
+def test_a_provisional_layout_remembers_the_layout_it_came_from_through_snapshot_and_undo(deck):
+    planned(deck, move("left-s2", 300, 250))
+    provisional = deck.model.layout_of("s2")
+    assert deck.model.layouts[provisional].parent == "two-lists"
+    assert reopen(deck).model.layouts[provisional].parent == "two-lists"
+    deck.execute(SetSlideLayout("s2", "two-lists"), author="ana")  # leaves it, and the plain command keeps it
+    deck.undo("ana")
+    assert deck.model.layouts[provisional].parent == "two-lists"
+
+
+@pytest.mark.must_not_break("E10.5")
+def test_update_layout_instead_makes_the_changes_on_the_layout_for_every_slide_and_one_undo_takes_it_back(deck):
+    """The key risk of Update layout: the other slides do not get the change, the provisional layout stays, or the
+    step is more than one undo."""
+    planned(deck, move("left-s2", 300, 250))
+    planned(deck, resize("title-s2", 100, 40, 900, 100))
+    provisional = deck.model.layout_of("s2")
+    before = deck.model.serialize()
+    deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
+    assert provisional not in deck.model.layouts
+    assert [deck.model.layout_of(s) for s in ("s1", "s2", "s3")] == ["two-lists"] * 3
+    for slide in ("s1", "s2", "s3"):
+        assert frame(deck, f"left-{slide}") == (300, 250, 480, 400)
+        assert frame(deck, f"title-{slide}") == (100, 40, 900, 100)
+    assert reopen(deck).model.serialize() == deck.model.serialize()
+    deck.undo("ana")
+    assert deck.model.serialize() == before
+
+
+def test_update_layout_instead_after_deleting_a_box_frees_the_filled_ones_and_takes_the_empty_ones(deck):
+    planned(deck, deck.model.remove_command("left-s2"))
+    deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
+    assert "left" not in deck.model.objects
+    assert deck.model.get("left-s1").anchor.bound_to_placeholder == "", "the words of s1 stay, free"
+    assert "left-s3" not in deck.model.objects, "the empty box goes"
+    assert "left-s2" not in deck.model.objects and len(deck.model.objects_on("s2")) == 1  # only its title
+    assert deck.model.layout_of("s2") == "two-lists"
+
+
+def test_update_layout_instead_takes_a_new_look_and_a_turn_too(deck):
+    planned(deck, SetObjectStyle("left-s2", "plain-box"))
+    deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
+    assert deck.model.get("left").body.style == "plain-box"
+    assert deck.model.get("left-s3").body.style == "plain-box"
+
+
+def test_only_a_slide_on_a_provisional_layout_has_a_layout_to_update_instead(deck):
+    with pytest.raises(ValueError):
+        update_layout_instead(deck.model, "s1")

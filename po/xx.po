@@ -3681,6 +3681,10 @@ msgstr "[Làyîng ôût thé pàgés…~~~~~~~~]"
 msgid "Layout"
 msgstr "[Làyôût~~]"
 
+#: web/app/components/LayoutOffer.vue
+msgid "Layout changed"
+msgstr "[Làyôût chàngéd~~~~~~]"
+
 #: web/app/components/LayoutBand.vue
 msgid "Layout editor"
 msgstr "[Làyôût édîtôr~~~~~]"
@@ -3881,7 +3885,7 @@ msgstr "[Màdé frôm thé fîélds în thé pànél.~~~~~~~~~~~~~~]"
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "[Màdé frôm whàt yôû typéd. Yôûr ôwn pàttérn réplàcés ît.~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
 msgstr "[Màké~~]"
 
@@ -4284,6 +4288,10 @@ msgstr "[Néw grôûp ôf bôth~~~~~~~]"
 #: web/app/components/NewLayoutDialog.vue
 msgid "New layout"
 msgstr "[Néw làyôût~~~~]"
+
+#: web/app/components/LayoutOffer.vue web/app/components/NewLayoutDialog.vue
+msgid "New layout from this slide"
+msgstr "[Néw làyôût frôm thîs slîdé~~~~~~~~~~]"
 
 #: web/app/components/BuiltInLayoutDialog.vue
 msgid "New layout…"
@@ -4868,6 +4876,10 @@ msgstr "[Ônly thé ôwnér càn chàngé thîs: {owner}.~~~~~~~~~~~~~~~~]"
 #: web/app/components/StylesDialog.vue
 msgid "Only the {unnamed} waiting for a name"
 msgstr "[Ônly thé {unnamed} wàîtîng fôr à nàmé~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "Only this slide follows “{name}”."
+msgstr "[Ônly thîs slîdé fôllôws “{name}”.~~~~~~~~~~~~~]"
 
 #: web/app/components/AddFontDialog.vue
 msgid "Only to this document"
@@ -9021,6 +9033,22 @@ msgstr "[Thîs shéét~~~~]"
 msgid "This slide"
 msgstr "[Thîs slîdé~~~~]"
 
+#: web/app/lib/layout-offer.ts
+msgid "This slide and 1 other follow “{name}”."
+msgstr "[Thîs slîdé ànd 1 ôthér fôllôw “{name}”.~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "This slide and {n} others follow “{name}”."
+msgstr "[Thîs slîdé ànd {n} ôthérs fôllôw “{name}”.~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "This slide follows no layout to update."
+msgstr "[Thîs slîdé fôllôws nô làyôût tô ûpdàté.~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "This slide follows the new layout; the other slides keep theirs."
+msgstr "[Thîs slîdé fôllôws thé néw làyôût; thé ôthér slîdés kéép théîrs.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/StyleSpec.vue
 msgid "This style is called “{name}”. Give it a name that says what it is for?"
 msgstr "[Thîs stylé îs càlléd “{name}”. Gîvé ît à nàmé thàt sàys whàt ît îs fôr?~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9209,7 +9237,7 @@ msgstr "[Ûndér ît: {list}~~~~~~]"
 msgid "Underline"
 msgstr "[Ûndérlîné~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutOffer.vue web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr "[Ûndô~~]"
 
@@ -9232,6 +9260,14 @@ msgstr "[Ûnknôwn~~~]"
 #: web/app/components/ChartPanel.vue
 msgid "Update"
 msgstr "[Ûpdàté~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · 1 slide instead"
+msgstr "[Ûpdàté làyôût · 1 slîdé înstéàd~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · {n} slides instead"
+msgstr "[Ûpdàté làyôût · {n} slîdés înstéàd~~~~~~~~~~~~~~]"
 
 #: web/app/components/PresentShow.vue
 msgid "Update now"
@@ -9808,6 +9844,10 @@ msgstr "[Yôû càn rédàct ônly yôûr ôwn wôrk. Ûntîck whàt thésé st�
 #: web/app/lib/login-wait.ts
 msgid "You can try again now."
 msgstr "[Yôû càn try àgàîn nôw.~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "You changed this slide’s layout."
+msgstr "[Yôû chàngéd thîs slîdé’s làyôût.~~~~~~~~~~~~~]"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "You edit {doc}."
@@ -13125,7 +13165,7 @@ msgstr "[ûnknôwn pàràmétér {pàràmétér!r} fôr {name}~~~~~~~~~~~~~~~~~]
 msgid "unknown sheet {sheet!r}"
 msgstr "[ûnknôwn shéét {shéét!r}~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
 msgid "unknown slide {slide!r}"
 msgstr "[ûnknôwn slîdé {slîdé!r}~~~~~~~~~]"
 

@@ -67,7 +67,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'DefineLayout'",

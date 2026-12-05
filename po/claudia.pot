@@ -3681,6 +3681,10 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
+#: web/app/components/LayoutOffer.vue
+msgid "Layout changed"
+msgstr ""
+
 #: web/app/components/LayoutBand.vue
 msgid "Layout editor"
 msgstr ""
@@ -3881,7 +3885,7 @@ msgstr ""
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr ""
 
-#: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
 msgstr ""
 
@@ -4283,6 +4287,10 @@ msgstr ""
 
 #: web/app/components/NewLayoutDialog.vue
 msgid "New layout"
+msgstr ""
+
+#: web/app/components/LayoutOffer.vue web/app/components/NewLayoutDialog.vue
+msgid "New layout from this slide"
 msgstr ""
 
 #: web/app/components/BuiltInLayoutDialog.vue
@@ -4867,6 +4875,10 @@ msgstr ""
 
 #: web/app/components/StylesDialog.vue
 msgid "Only the {unnamed} waiting for a name"
+msgstr ""
+
+#: web/app/lib/layout-offer.ts
+msgid "Only this slide follows “{name}”."
 msgstr ""
 
 #: web/app/components/AddFontDialog.vue
@@ -9021,6 +9033,22 @@ msgstr ""
 msgid "This slide"
 msgstr ""
 
+#: web/app/lib/layout-offer.ts
+msgid "This slide and 1 other follow “{name}”."
+msgstr ""
+
+#: web/app/lib/layout-offer.ts
+msgid "This slide and {n} others follow “{name}”."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "This slide follows no layout to update."
+msgstr ""
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "This slide follows the new layout; the other slides keep theirs."
+msgstr ""
+
 #: web/app/components/StyleSpec.vue
 msgid "This style is called “{name}”. Give it a name that says what it is for?"
 msgstr ""
@@ -9209,7 +9237,7 @@ msgstr ""
 msgid "Underline"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutOffer.vue web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr ""
 
@@ -9231,6 +9259,14 @@ msgstr ""
 
 #: web/app/components/ChartPanel.vue
 msgid "Update"
+msgstr ""
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · 1 slide instead"
+msgstr ""
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · {n} slides instead"
 msgstr ""
 
 #: web/app/components/PresentShow.vue
@@ -9807,6 +9843,10 @@ msgstr ""
 
 #: web/app/lib/login-wait.ts
 msgid "You can try again now."
+msgstr ""
+
+#: web/app/lib/layout-offer.ts
+msgid "You changed this slide’s layout."
 msgstr ""
 
 #: web/app/components/MyRoleDialog.vue
@@ -13125,7 +13165,7 @@ msgstr ""
 msgid "unknown sheet {sheet!r}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
 msgid "unknown slide {slide!r}"
 msgstr ""
 

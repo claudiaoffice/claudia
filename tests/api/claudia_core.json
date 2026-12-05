@@ -1277,7 +1277,7 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'Layout'",
    "to_data": "(self) -> 'dict'"

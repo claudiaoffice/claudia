@@ -3681,6 +3681,10 @@ msgstr "Seiten werden umbrochen…"
 msgid "Layout"
 msgstr "Layout"
 
+#: web/app/components/LayoutOffer.vue
+msgid "Layout changed"
+msgstr "Layout geändert"
+
 #: web/app/components/LayoutBand.vue
 msgid "Layout editor"
 msgstr "Layout-Editor"
@@ -3881,7 +3885,7 @@ msgstr "Aus den Feldern der Leiste gebildet."
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "Aus Ihrer Eingabe erstellt. Ihr eigenes Muster ersetzt sie."
 
-#: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
 msgstr "Anlegen"
 
@@ -4284,6 +4288,10 @@ msgstr "Neue Gruppe aus beiden"
 #: web/app/components/NewLayoutDialog.vue
 msgid "New layout"
 msgstr "Neues Layout"
+
+#: web/app/components/LayoutOffer.vue web/app/components/NewLayoutDialog.vue
+msgid "New layout from this slide"
+msgstr "Neues Layout aus dieser Folie"
 
 #: web/app/components/BuiltInLayoutDialog.vue
 msgid "New layout…"
@@ -4868,6 +4876,10 @@ msgstr "Nur die Eigentümerin oder der Eigentümer kann das ändern: {owner}."
 #: web/app/components/StylesDialog.vue
 msgid "Only the {unnamed} waiting for a name"
 msgstr "Nur die {unnamed}, die auf einen Namen warten"
+
+#: web/app/lib/layout-offer.ts
+msgid "Only this slide follows “{name}”."
+msgstr "Nur diese Folie folgt „{name}“."
 
 #: web/app/components/AddFontDialog.vue
 msgid "Only to this document"
@@ -9021,6 +9033,22 @@ msgstr "Dieses Tabellenblatt"
 msgid "This slide"
 msgstr "Diese Folie"
 
+#: web/app/lib/layout-offer.ts
+msgid "This slide and 1 other follow “{name}”."
+msgstr "Diese und 1 weitere Folie folgen „{name}“."
+
+#: web/app/lib/layout-offer.ts
+msgid "This slide and {n} others follow “{name}”."
+msgstr "Diese und {n} weitere Folien folgen „{name}“."
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "This slide follows no layout to update."
+msgstr "Diese Folie folgt keinem Layout, das aktualisiert werden kann."
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "This slide follows the new layout; the other slides keep theirs."
+msgstr "Diese Folie folgt dem neuen Layout; die anderen Folien behalten ihres."
+
 #: web/app/components/StyleSpec.vue
 msgid "This style is called “{name}”. Give it a name that says what it is for?"
 msgstr "Dieses Format heißt „{name}“. Einen Namen vergeben, der sagt, wofür es gedacht ist?"
@@ -9209,7 +9237,7 @@ msgstr "Darunter: {list}"
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutOffer.vue web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -9232,6 +9260,14 @@ msgstr "Unbekannt"
 #: web/app/components/ChartPanel.vue
 msgid "Update"
 msgstr "Aktualisieren"
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · 1 slide instead"
+msgstr "Stattdessen Layout aktualisieren · 1 Folie"
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · {n} slides instead"
+msgstr "Stattdessen Layout aktualisieren · {n} Folien"
 
 #: web/app/components/PresentShow.vue
 msgid "Update now"
@@ -9808,6 +9844,10 @@ msgstr "Sie können nur Ihre eigene Arbeit schwärzen. Nehmen Sie heraus, was di
 #: web/app/lib/login-wait.ts
 msgid "You can try again now."
 msgstr "Sie können es jetzt erneut versuchen."
+
+#: web/app/lib/layout-offer.ts
+msgid "You changed this slide’s layout."
+msgstr "Sie haben das Layout dieser Folie geändert."
 
 #: web/app/components/MyRoleDialog.vue
 msgid "You edit {doc}."
@@ -13125,7 +13165,7 @@ msgstr "Unbekannter Parameter {parameter!r} für {name}"
 msgid "unknown sheet {sheet!r}"
 msgstr "Unbekanntes Blatt {sheet!r}"
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
 msgid "unknown slide {slide!r}"
 msgstr "Unbekannte Folie {slide!r}"
 

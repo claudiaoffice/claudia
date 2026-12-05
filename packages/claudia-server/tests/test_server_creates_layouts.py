@@ -319,3 +319,20 @@ def test_restyling_and_removing_a_box_of_a_placeholder_are_offered_on_the_wire(d
     call(doc, "remove_object", {"id": held[second]})
     assert doc.model.layouts[doc.model.layout_of(first)].to_name
     assert doc.model.layouts[doc.model.layout_of(second)].to_name
+
+
+def test_update_layout_instead_on_the_wire_reaches_every_slide_in_one_step(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    call(doc, "move_object", {"id": held[first], "x": 300, "y": 60})
+    provisional = doc.model.layout_of(first)
+    assert {entry["id"]: entry for entry in call(doc, "layouts")}[provisional]["parent"] == layout
+    call(doc, "update_layout_instead", {"slide": first})
+    for slide in (first, second):
+        read = {o["id"]: o for o in call(doc, "slide", {"slide": slide})["objects"]}
+        assert (read[held[slide]]["anchor"]["x"], read[held[slide]]["anchor"]["y"]) == (300, 60)
+    assert provisional not in doc.model.layouts
+    call(doc, "undo")
+    assert doc.model.layout_of(first) == provisional
+    with pytest.raises(RequestError):
+        call(doc, "update_layout_instead", {"slide": second})

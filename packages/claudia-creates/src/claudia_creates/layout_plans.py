@@ -64,11 +64,14 @@ def remove_slide_command(model: SlideModel, slide: str) -> Command:
     return _one((*objects, RemoveSlide(slide), *_forgotten(model, model.layout_of(slide), {slide})))
 
 
-def _follow(model: SlideModel, slide: str, layout: str, chosen: set[str]) -> list[Command]:
+def _follow(
+    model: SlideModel, slide: str, layout: str, chosen: set[str], gone: frozenset[str] = frozenset()
+) -> list[Command]:
     """The steps that let ``slide`` follow ``layout``: every bound object rebound by purpose, an empty one without a
     placeholder of its purpose taken away, and an empty box for each placeholder nothing is bound to. ``chosen`` holds
-    the ids of boxes other steps of the same command make, and gets the ones made here."""
-    placeholders = [obj for obj in model.painting_order(layout) if obj.anchor.purpose]
+    the ids of boxes other steps of the same command make, and gets the ones made here; ``gone`` the placeholders the
+    same command takes away, which get no box."""
+    placeholders = [obj for obj in model.painting_order(layout) if obj.anchor.purpose and obj.id not in gone]
     by_purpose = {obj.anchor.purpose: obj.id for obj in placeholders}
     removed: list[Command] = []
     rebind: list[tuple[str, str]] = []
@@ -123,7 +126,7 @@ def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:
 
     layout_id, name = _next_layout(model, parent)
     copies, adding = _copied(model, parent, layout_id, leaving_out=layout_object if removing else "")
-    steps: list[Command] = [DefineLayout(layout_id, name, to_name=True), *adding]
+    steps: list[Command] = [DefineLayout(layout_id, name, to_name=True, parent=parent), *adding]
     rebind = tuple(
         (obj.id, copies.get(obj.anchor.bound_to_placeholder, ""))
         for obj in model.objects_on(slide)
@@ -148,6 +151,52 @@ def update_layout(model: SlideModel, slide: str, change: Command) -> Command:
     if not isinstance(change, RemoveObject):
         return _retargeted(change, layout_object, parent)
     return remove_from_layout(model, layout_object)
+
+
+def update_layout_instead(model: SlideModel, slide: str) -> Command:
+    """Update layout · n slides instead (E10.5): the command that makes what was changed on ``slide``'s provisional
+    layout on the layout it was copied from, for every slide that follows that, and puts ``slide`` back on it; the
+    provisional layout goes. A placeholder is matched by its purpose: its place, size, turn and look are copied; one the
+    provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it (D1544). One
+    step, one undo. ``ValueError`` if the slide does not follow a provisional layout with a parent."""
+    provisional = model.layouts[model.layout_of(slide)]
+    if not provisional.to_name or provisional.parent not in model.layouts:
+        raise ValueError("this slide does not follow a provisional layout with a layout to update")
+    parent = provisional.parent
+    changed = {obj.anchor.purpose: obj for obj in model.objects_on(provisional.id) if obj.anchor.purpose}
+    steps: list[Command] = []
+    gone: set[str] = set()
+    for placeholder in model.objects_on(parent):
+        purpose = placeholder.anchor.purpose
+        if not purpose:
+            continue
+        if purpose not in changed:
+            gone.add(placeholder.id)
+            steps += _freeing(model, placeholder)
+            continue
+        steps += _made_like(placeholder, changed[purpose], parent)
+    steps += _follow(model, slide, parent, set(), frozenset(gone))
+    steps += [RemoveObject(object_id) for object_id in gone]
+    steps += _forgotten(model, provisional.id, {slide})
+    return Batch(tuple(steps), "Update layout")
+
+
+def _made_like(placeholder: SlideObject, like: SlideObject, layout: str) -> list[Command]:
+    """The steps that give ``placeholder`` (on ``layout``) the place, size, turn and look of ``like``."""
+    steps: list[Command] = []
+    if (placeholder.anchor.x, placeholder.anchor.y, placeholder.body.w, placeholder.body.h) != (
+        like.anchor.x,
+        like.anchor.y,
+        like.body.w,
+        like.body.h,
+    ):
+        anchor = replace(like.anchor, slide=layout).to_data()
+        steps.append(ResizeObject(placeholder.id, anchor, like.body.w, like.body.h))
+    if placeholder.body.rotation != like.body.rotation:
+        steps.append(RotateObject(placeholder.id, like.body.rotation))
+    if placeholder.body.style != like.body.style:
+        steps.append(SetObjectStyle(placeholder.id, like.body.style))
+    return steps
 
 
 def delete_layout(model: SlideModel, layout: str, move_to: str) -> Command:

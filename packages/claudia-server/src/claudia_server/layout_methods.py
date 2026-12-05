@@ -18,6 +18,7 @@ from claudia_creates.layout_plans import (
     name_layout,
     set_layout_command,
     unmark_placeholder,
+    update_layout_instead,
 )
 
 from .i18n import localized, msg
@@ -39,7 +40,8 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         """The layouts in the order a person sees them, each as `{id, name, purpose, origin, hidden, slides, to_name}`:
         what it is for (`""`: not said), where it comes from (`builtin`, `template` or `document`; a built-in one is
         not changed), whether it is kept out of the choice of a slide's layout, how many slides follow it, and whether
-        it is a provisional layout nobody named yet (E10.5: a change on a slide made it, and the offer is open)."""
+        it is a provisional layout nobody named yet (E10.5: a change on a slide made it, and the offer is open), and the
+        layout such a one was copied from (`parent`, `""` for none)."""
         deck: SlideModel = model_of(ctx)
         return [_summary(deck, layout.id) for layout in deck.layouts]
 
@@ -74,6 +76,20 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         deck: SlideModel = model_of(ctx)
         _require(deck, layout)
         return done(ctx, name_layout(deck, layout, name, purpose), base)
+
+    @table.method("update_layout_instead", "slide:str base:revision?", write=True)
+    def _update_layout_instead(ctx: Context, *, slide, base):
+        """Update layout · n slides instead (E10.5): what was changed on the provisional layout `slide` follows is made
+        on the layout it was copied from, for every slide that follows that; `slide` follows it again and the
+        provisional layout goes. One step. `command_error` if the slide follows no provisional layout."""
+        deck: SlideModel = model_of(ctx)
+        if slide not in deck.slides:
+            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
+        try:
+            command = update_layout_instead(deck, slide)
+        except ValueError:
+            raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
+        return done(ctx, command, base)
 
     @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True)
     def _describe_layout(ctx: Context, *, layout, purpose, base):
@@ -131,6 +147,7 @@ def _summary(deck: SlideModel, layout_id: str) -> dict:
         "hidden": layout.hidden,
         "slides": len(deck.slides_following(layout.id)),
         "to_name": layout.to_name,
+        "parent": layout.parent,
     }
 
 
