@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .chart_kinds import Pointer
+from .chart_kinds import CATALOGUE, OptionValue, Pointer
 from .charts import ChartSource, ChartSpec, Subplot
 from .names import id_of
 from .refs import RangeRef, SheetId
@@ -26,14 +26,15 @@ def a_chart(  # noqa: PLR0913 (a chart's definition, flat)
     legend: bool = True,
     gridlines: bool = True,
     channels: dict[str, tuple[Pointer | None, ...]] | None = None,
-    options: dict[str, bool | None] | None = None,
+    options: dict[str, OptionValue] | None = None,
 ) -> ChartSpec:
     """A chart of one subplot, without axis titles. ``source`` is a name that was given no id of its own; ``options``
-    are those of the kind beside the gridlines."""
+    are those of the kind beside the gridlines, which go only to a kind that has them."""
     read = ChartSource(range, id_of(source_scope, source) if source else "", series_in, header_row)
-    subplot = Subplot(
-        read, kind, {"gridlines": gridlines, **(options or {})}, {"x": x_title, "y": y_title}, channels or {}
-    )
+    entry = CATALOGUE[kind]
+    grid = {"gridlines": gridlines} if any(option.id == "gridlines" for option in entry.options) else {}
+    titles = {axis: title for axis, title in (("x", x_title), ("y", y_title)) if any(a.id == axis for a in entry.axes)}
+    subplot = Subplot(read, kind, {**grid, **(options or {})}, titles, channels or {})
     return ChartSpec(spec_id, (subplot,), title, legend)
 
 

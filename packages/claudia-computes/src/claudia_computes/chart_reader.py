@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Literal, cast
 
 from .chart_colours import NameCell
@@ -79,9 +79,12 @@ def read(window: Window) -> Columns:
         shown = _dates(window, line, first, values)
         kind = "date" if shown else _type(values)
         total = place >= len(lines) - window.totals
-        columns.append(
-            Column(pointers[place], line, headers[place], kind, values, shown, total, named(line), name_cell(line))
-        )
+        cells = None
+        if kind == "category" and window.name_at is not None:
+            at = window.name_at
+            cells = tuple(at(*((line, index) if window.rows else (index, line))) for index in range(first, last + 1))
+        column = Column(pointers[place], line, headers[place], kind, values, shown, total, named(line), name_cell(line))
+        columns.append(replace(column, cells=cells) if cells is not None else column)
     return Columns(
         tuple(columns), window.sheet.id, window.rows, first, last, header_line, leads, window.by, window.name
     )

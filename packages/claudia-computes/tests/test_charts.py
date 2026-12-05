@@ -52,7 +52,7 @@ def test_a_chart_definition_defaults_to_a_header_row_but_may_say_it_has_none():
 
 def test_a_chart_definition_needs_a_known_kind():
     with pytest.raises(ChartError, match="kind"):
-        Subplot.from_data(subplot_data(kind="pie"))  # not yet a kind this version offers
+        Subplot.from_data(subplot_data(kind="sunburst"))  # not yet a kind this version offers
 
 
 def test_a_chart_definitions_range_must_name_its_sheet():

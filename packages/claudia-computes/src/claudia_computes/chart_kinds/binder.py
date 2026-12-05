@@ -74,6 +74,10 @@ class Bound:
     places: tuple[float | None, ...] | None = None
     #: How each series is drawn, its colour, its mark and its outline (D1878, D1879, D1928).
     looks: tuple[SeriesLook, ...] = ()
+    #: The name cell of each category, ``None`` for one with none or a chart that is split (D1943).
+    category_cells: tuple[NameCell | None, ...] = ()
+    #: What runs the few words a kind draws that are in no cell through the catalogue of translations ("Other").
+    translate: Callable[[str], str] = field(default=str, compare=False)
 
     @property
     def blocked(self) -> bool:
@@ -94,11 +98,16 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
     along = _along(lead, leading)
     numbers = [leading[0].number_at(index) for index in range(len(columns))] if along != "steps" else []
     split = filled.get(SPLIT, ())
-    problems = [*_missing_columns(kind, columns, channels, filled), *_unfilled(kind, channels, filled)]
+    problems = [
+        *_missing_columns(kind, columns, channels, filled),
+        *_unfilled(kind, channels, filled),
+        *_too_many(kind, filled, translate),
+    ]
     if split and not problems and len(_values(kind, filled)) != 1:
         problems.append(_needs_one_value(kind))
     places: Sequence[float | None] = numbers
-    if any(problem.blocks for problem in problems):
+    blocked = any(problem.blocks for problem in problems)
+    if blocked:
         categories: Sequence[str] = ()
         series: Sequence[BoundSeries] = ()
         places = []
@@ -123,6 +132,8 @@ def bind(kind: ChartKind, columns: Columns, channels: Channels, translate: Calla
         dated=bool(leading) and leading[0].type == "date",
         places=None if along == "steps" else tuple(places),
         looks=coloured.looks,
+        category_cells=leading[0].cells or () if leading and not split and not blocked else (),
+        translate=translate,
     )
 
 
@@ -198,7 +209,8 @@ def _automatic(channel: ChannelDef, columns: Columns, filled: Mapping[str, tuple
     if not channel.many:
         return ()
     used = {column for each in filled.values() for column in each}
-    return tuple(c for c in columns.columns if c not in used and c.type in channel.accepts and not c.total)
+    found = tuple(c for c in columns.columns if c not in used and c.type in channel.accepts and not c.total)
+    return found[: channel.most] if channel.most else found
 
 
 def _values(kind: ChartKind, filled: Mapping[str, tuple[Column, ...]]) -> list[tuple[ChannelDef, Column]]:
@@ -232,6 +244,22 @@ def _unfilled(kind: ChartKind, channels: Channels, filled: Mapping[str, tuple[Co
             yield Problem(N_("“{channel}” needs a column of numbers"), {"channel": channel.name}, blocks=True)
         elif "category" not in channel.accepts:
             yield Problem(N_("“{channel}” needs a column of numbers or dates"), {"channel": channel.name}, blocks=True)
+
+
+def _too_many(
+    kind: ChartKind, filled: Mapping[str, tuple[Column, ...]], translate: Callable[[str], str]
+) -> Iterable[Problem]:
+    """A channel of at most so many columns that has more chosen (a pie's one column of values, D1940)."""
+    for channel in kind.channels:
+        chosen = filled.get(channel.id, ())
+        if channel.most and len(chosen) > channel.most:
+            names = [column.header or str(number) for number, column in enumerate(chosen, start=1)]
+            listed = translate(_EITHER).format(some=", ".join(names[:-1]), last=names[-1])
+            yield Problem(channel.too_many, {"columns": listed}, blocks=True)
+
+
+#: How the columns of a channel that takes fewer are offered to choose from.
+_EITHER = N_("{some} or {last}")
 
 
 # ------------------------------------------------------------------------------------------------ series

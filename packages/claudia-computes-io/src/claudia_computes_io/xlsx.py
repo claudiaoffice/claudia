@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import posixpath
 import zipfile
-from collections.abc import Callable, Hashable
+from collections.abc import Callable, Hashable, Mapping
 from dataclasses import dataclass
 from functools import partial
 from io import BytesIO
@@ -41,6 +41,7 @@ from claudia_odf_io import look_of, stamp_office_meta
 from claudia_opc_io import custom_properties, read_parts, set_custom_properties, write_parts
 
 from ._boxes import authorship_lost, box_names, box_styles, words_css, written_boxes
+from ._chart_pictures import drawn_as_pictures, fallback_of
 from ._charts import WrittenChart, written_charts
 from ._pictures import WrittenPicture, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
@@ -77,6 +78,7 @@ from .pivot_exchange import adopt_pivots, pivot_positions, sheet_cells
 from .slide_mark import MARK, SlideMark, properties_of
 from .xlsx_boxes import box_anchor, held_box
 from .xlsx_chart_patch import Drawings, patch_charts
+from .xlsx_chartex import chartex_xml
 from .xlsx_charts import FileChart, chart_xml, drawn_anchors, file_charts
 from .xlsx_layout import layout_losses
 from .xlsx_looks import XlsxLooks, read_looks
@@ -157,7 +159,9 @@ def _put(cell, content: Content, value: Value) -> Loss | None:  # noqa: ANN001 (
     return lost
 
 
-def xlsx_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tuple[Loss, ...]:
+def xlsx_export_losses(
+    model: WorkbookModel, *, rasterised: bool = False, chart_pictures: Mapping[str, bytes] | None = None
+) -> tuple[Loss, ...]:
     """What :func:`workbook_to_xlsx` cannot say in Excel for ``model``, each as a code with how many:
     ``"formula"`` (with the reason, ``random`` for a draw Excel has no single formula for: written as its value),
     ``"alternatives"`` (written as the first alternative with a note: only claudia reads the rest), ``"look"``
@@ -173,7 +177,7 @@ def xlsx_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tup
     dropped = sum(sheet_styling(sheet).dropped for sheet in model.sheets.values())
     if dropped:
         losses.add("look", "too-many-cells", dropped)
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "xlsx", chart_pictures):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):
@@ -211,6 +215,7 @@ def workbook_to_xlsx(
     info: DocumentInfo | None = None,
     rasterise: Rasterise | None = None,
     slide_size: SlideSize = ONE_TO_ONE,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> bytes:
     """A base xlsx of ``model``: one worksheet per sheet, each cell as its stored content (a formula as its text,
     with the leading ``=``; see ``_written`` for what is written differently), and the cells' looks: Body text as
@@ -236,6 +241,7 @@ def workbook_to_xlsx(
     placed = placed_objects(model, slide_size)
     charts = written_charts(model, placed)
     pictures = written_pictures(model, placed, rasterise=rasterise, svg_beside_png=True)
+    pictures += tuple(drawn_as_pictures(charts, "xlsx", chart_pictures))  # (a heatmap: the window's picture, D1942)
     boxes = written_boxes(placed)
     if not wb.sheetnames:
         wb.create_sheet(title="Sheet1")
@@ -243,7 +249,7 @@ def workbook_to_xlsx(
     out = BytesIO()
     wb.save(out)
     data = add_pivots(out.getvalue(), model, written_pivots_of(model).pivots)
-    drawn = _Drawn(charts, pictures, boxes, box_names(placed))
+    drawn = _Drawn(charts, pictures, boxes, box_names(placed), chart_pictures or {})
     data = _with_drawings(data, model, drawn) if charts or pictures or boxes else data
     marks = properties_of((tab.name for tab in tabs if tab.is_slide), slide_size, box_styles(placed))
     return stamp_office_meta(_with_properties(data, marks) if marks else data, info)
@@ -264,6 +270,8 @@ class _Drawn:
     pictures: tuple[WrittenPicture, ...]
     boxes: tuple[Placed, ...]
     names: dict[str, str]
+    #: The pictures the window drew of charts, by the object's id (D1942).
+    chart_pictures: Mapping[str, bytes]
 
 
 def _with_drawings(data: bytes, model: WorkbookModel, drawn: _Drawn) -> bytes:
@@ -278,6 +286,12 @@ def _with_drawings(data: bytes, model: WorkbookModel, drawn: _Drawn) -> bytes:
         xml = chart_xml(model, chart.spec)
         if xml is not None:
             things.append((chart.placed, partial(drawings.add, xml=xml, placed=chart.placed)))
+            continue
+        newer = chartex_xml(model, chart.spec)  # (a histogram or a box chart: Excel's newer charts, D1941)
+        if newer is not None:
+            fallback = fallback_of(chart, drawn.chart_pictures)
+            add = partial(drawings.add_chartex, xml=newer, placed=chart.placed, picture=fallback)
+            things.append((chart.placed, add))
     things += [(picture.placed, partial(drawings.add_picture, picture=picture)) for picture in drawn.pictures]
     for box in drawn.boxes:
         body = box.obj.body

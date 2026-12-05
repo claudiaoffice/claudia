@@ -329,6 +329,14 @@ msgstr "[À chàrt thàt fôllôws à nàmé îs wrîttén wîth thé célls ît
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr "[À chàrt thàt îs splît, ôr whôsé côlûmns dô nôt lîé tôgéthér, îs nôt în thé fîlé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr côûld nôt bé dràwn fôr thé fîlé ànd îs nôt în ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr îs à pîctûré în thé fîlé, ànd cômés bàck às à pîctûré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr "[À clôsîng bràckét hàs nô ôpénîng ôné.~~~~~~~~~~~~~~~]"
@@ -408,6 +416,10 @@ msgstr "[À héàdîng îs càlléd by îts wôrds.~~~~~~~~~~~~~]"
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
 msgstr "[À héàdîng stàrts à pàrt ôf thé téxt àt îts lévél: thé tîtlé àbôvé àll, thén lévél 1, lévél 2 ànd sô ôn~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
+msgstr "[À hîstôgràm hôlds îts ôwn nûmbérs în thé fîlé ànd dôés nôt fôllôw thé célls.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A hyphen the line is never broken at"
@@ -500,6 +512,10 @@ msgstr "[À pàlétté hôlds àt môst {limit} côlôûr rôlés~~~~~~~~~~~~~~~
 #: web/app/components/PrintPreview.vue
 msgid "A picture is printed without some of it: {reason}."
 msgstr "[À pîctûré îs prîntéd wîthôût sômé ôf ît: {reason}.~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
+msgstr "[À pîé shôws ôné côlûmn ôf vàlûés: chôôsé {columns}~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/layout-editor.ts
 msgid "A placeholder needs a purpose label."
@@ -1289,6 +1305,10 @@ msgstr "[Béhînd thé téxt~~~~~~]"
 msgid "Beta"
 msgstr "[Bétà~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr "[Bîn wîdth~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr "[Bînômîàl~~~]"
@@ -1313,7 +1333,7 @@ msgstr "[Bôld Îtàlîc~~~~]"
 msgid "Border"
 msgstr "[Bôrdér~~]"
 
-#: web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
 msgstr "[Bôx~]"
 
@@ -1393,7 +1413,7 @@ msgstr "[Càlcûlàtîôn stép~~~~~~]"
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr "[Càtégôry~~~]"
 
@@ -1440,6 +1460,10 @@ msgstr "[Célls ôn thé shéét ôn shôw~~~~~~~~~~]"
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
 msgstr "[Célls thàt àré wôrkéd ôût frôm ôthérs~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
+msgstr "[Célls wîthôût à nûmbér àré nôt côûntéd: {count}~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
 msgid "Cells {range}"
@@ -1829,7 +1853,7 @@ msgstr "[Côlûmns~~~]"
 msgid "Common times"
 msgstr "[Cômmôn tîmés~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Compare categories"
 msgstr "[Cômpàré càtégôrîés~~~~~~~]"
 
@@ -1973,7 +1997,7 @@ msgstr "[Côûld nôt réàch thîs sérvér.~~~~~~~~~~~]"
 msgid "Could not reach {address}."
 msgstr "[Côûld nôt réàch {address}.~~~~~~~~~~]"
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr "[Côûnt~~]"
 
@@ -2152,6 +2176,10 @@ msgstr "[Délétéd. Shôw thé làst mômént ît wàs théré.~~~~~~~~~~~~~~~~
 #: web/app/components/StylesDialog.vue
 msgid "Delete…"
 msgstr "[Délété…~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
+msgstr "[Dénsîty~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
@@ -2509,6 +2537,10 @@ msgstr "[Évérythîng thàt hàs “{name}” kééps lôôkîng éxàctly às 
 msgid "Everything that was imported"
 msgstr "[Évérythîng thàt wàs împôrtéd~~~~~~~~~~~]"
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr "[Éxcél dràws à hîstôgràm ànd à bôx chàrt ôf thîs fîlé às théy àré; LîbréÔffîcé dràws thém às lînés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "[Éxcél hàs nô fôrmûlà fôr thîs: thé fîlé hôlds thé cûrrént vàlûé.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -2520,6 +2552,10 @@ msgstr "[Éxcél wôrkbôôk (.xlsx)~~~~~~~~~]"
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
 msgstr "[Éxcél, ÔpénDôcûmént ôr Clàûdîà tàblés, ôr drôp ôné ànywhéré ôn thîs pàgé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
+msgstr "[Éxcél’s hîstôgràm côûnts: ôné shôwn às pércént ôr dénsîty îs wrîttén às côûnts.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RandomDialog.vue
 msgid "Exponential"
@@ -3049,11 +3085,11 @@ msgstr "[Gréén~~]"
 msgid "Grid"
 msgstr "[Grîd~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "[Grîdlînés~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "[Grôûp~~]"
 
@@ -3125,6 +3161,10 @@ msgstr "[Héàdîngs~~~]"
 msgid "Headings numbered in one list count together as one outline: 1, 1.1, 1.2, 2 …"
 msgstr "[Héàdîngs nûmbéréd în ôné lîst côûnt tôgéthér às ôné ôûtlîné: 1, 1.1, 1.2, 2 …~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Heatmap"
+msgstr "[Héàtmàp~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
 msgstr "[Hélp~~]"
@@ -3144,6 +3184,10 @@ msgstr "[Hîdé pàsswôrd~~~~~]"
 #: web/app/components/LayoutPanel.vue
 msgid "Hint text"
 msgstr "[Hînt téxt~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
+msgstr "[Hîstôgràm~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "History"
@@ -3168,6 +3212,10 @@ msgstr "[Hîstôry ôf thé ôrîgînàl~~~~~~~~~]"
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
 msgstr "[Hôlds~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
+msgstr "[Hôlé~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
 msgid "How Do I…?"
@@ -3612,6 +3660,10 @@ msgstr "[Képt pàrts, clîck tô însért:~~~~~~~~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "Keys without an entry"
 msgstr "[Kéys wîthôût àn éntry~~~~~~~~]"
+
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
+msgstr "[Kînd ôf chàrt~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Kind of the new document"
@@ -4977,6 +5029,10 @@ msgstr "[Ôrdér thé rôws ôf thé tàblé by thé côlûmn thé càrét îs �
 msgid "Orientation"
 msgstr "[Ôrîéntàtîôn~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr "[Ôthér~~]"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr "[Ôthér àrgûménts àré hàndéd tô GTK.~~~~~~~~~~~~~~]"
@@ -5141,6 +5197,10 @@ msgstr "[Péôplé în thîs dôcûmént~~~~~~~~~]"
 msgid "People using this server"
 msgstr "[Péôplé ûsîng thîs sérvér~~~~~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr "[Pércént~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr "[Pîck à dîstrîbûtîôn ànd pût RÀNDÔM întô thé céll~~~~~~~~~~~~~~~~~~~]"
@@ -5204,6 +5264,10 @@ msgstr "[Pîctûrés màrkéd às décôràtîôn~~~~~~~~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "[Pîctûrés wîthôût théîr îmàgé~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
+msgstr "[Pîé~]"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -6009,7 +6073,7 @@ msgstr "[Rôûnds ûp tô à mûltîplé ôf thé sîgnîfîcàncé (1 ûnléss 
 msgid "Rounds up to a multiple of the significance (1 unless given; its sign is ignored)."
 msgstr "[Rôûnds ûp tô à mûltîplé ôf thé sîgnîfîcàncé (1 ûnléss gîvén; îts sîgn îs îgnôréd).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Row"
 msgstr "[Rôw~]"
 
@@ -6064,6 +6128,10 @@ msgstr "[Rôws ôr côlûmns béyônd thé fôrmàt’s lîmîts~~~~~~~~~~~~~~~~
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Rows without a number have no point: {count}"
 msgstr "[Rôws wîthôût à nûmbér hàvé nô pôînt: {count}~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
+msgstr "[Rôws wîthôût à slîcé, sîncé à slîcé nééds à pôsîtîvé nûmbér: {count}~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
@@ -6244,6 +6312,10 @@ msgstr "[Séàrchîng…~~~~]"
 #: web/app/components/AdminSecurity.vue web/app/components/AdminShell.vue
 msgid "Security"
 msgstr "[Sécûrîty~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
+msgstr "[Séé à dîstrîbûtîôn~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "See the pages and print them"
@@ -6505,7 +6577,7 @@ msgstr "[Shôw à slîdé fîrst.~~~~~~~~]"
 msgid "Show all levels"
 msgstr "[Shôw àll lévéls~~~~~~]"
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "[Shôw às~~~]"
 
@@ -6544,6 +6616,10 @@ msgstr "[Shôw ôr hîdé thé nôtés ûndér thé slîdé~~~~~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
 msgstr "[Shôw ôr hîdé thé pànél wîth thé fîélds ôf thé pîvôt tàblé~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
+msgstr "[Shôw pàrts ôf à whôlé~~~~~~~~]"
 
 #: web/app/components/PasswordInput.vue
 msgid "Show password"
@@ -9273,7 +9349,7 @@ msgstr "[Ûséd by: {uses}~~~~~~]"
 msgid "Valid."
 msgstr "[Vàlîd.~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "[Vàlûé~~]"
 
@@ -9292,6 +9368,10 @@ msgstr "[Vàlûés~~]"
 #: web/app/components/RandomDialog.vue
 msgid "Values and weights, one pair a line"
 msgstr "[Vàlûés ànd wéîghts, ôné pàîr à lîné~~~~~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Values in the cells"
+msgstr "[Vàlûés în thé célls~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Values on the exponential curve y = b * m^x that fits the known y and x values best, at the new x values."
@@ -9713,7 +9793,7 @@ msgstr "[Wrîtés à Clàûdîà éxpôrt ôf thîs préséntàtîôn wîthôût
 msgid "X"
 msgstr "[X]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "[X àxîs~~]"
 
@@ -9721,7 +9801,7 @@ msgstr "[X àxîs~~]"
 msgid "Y"
 msgstr "[Y]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr "[Y àxîs~~]"
 
@@ -10824,6 +10904,18 @@ msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"pptx\" ôr \"ôdp\"~~~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr "[éxpôrt_ôffîcé: fôrmàt mûst bé \"xlsx\" ôr \"ôds\"~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr "[éxpôrt_ôffîcé: môré chàrt pîctûrés thàn théré àré ôbjécts~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr "[éxpôrt_ôffîcé: thé pîctûré ôf à chàrt mûst bé à PNG~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
+msgstr "[éxpôrt_ôffîcé: {îd!r} îs nô chàrt~~~~~~~~~~~~~]"
 
 #: web/app/lib/audit.ts
 msgid "exported as {format}"
@@ -14233,6 +14325,10 @@ msgstr "[{revision} îs nôt pàrt ôf thé dôcûmént's cûrrént lîné; rél
 msgid "{row}, {column}"
 msgstr "[{row}, {column}~~~~~~]"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr "[{series} hàs thé sàmé côlôûr às {first}~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr "[{series} hàs thé sàmé côlôûr às {first} ànd îs dàshéd~~~~~~~~~~~~~~~~~~~~~]"
@@ -14260,6 +14356,10 @@ msgstr "[{sheets} ànd {slides}~~~~~~~~]"
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
 msgstr "[{shown}; nôt képt: {why}~~~~~~~~~~]"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
+msgstr "[{some} ôr {last}~~~~~~]"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{source} could not be reached from this server. Nothing changed. Try again later."

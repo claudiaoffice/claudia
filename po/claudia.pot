@@ -329,6 +329,14 @@ msgstr ""
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr ""
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr ""
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr ""
@@ -407,6 +415,10 @@ msgstr ""
 
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -499,6 +511,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "A picture is printed without some of it: {reason}."
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
 msgstr ""
 
 #: web/app/lib/layout-editor.ts
@@ -1289,6 +1305,10 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr ""
@@ -1313,7 +1333,7 @@ msgstr ""
 msgid "Border"
 msgstr ""
 
-#: web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
 msgstr ""
 
@@ -1393,7 +1413,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr ""
 
@@ -1439,6 +1459,10 @@ msgstr ""
 
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
@@ -1829,7 +1853,7 @@ msgstr ""
 msgid "Common times"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Compare categories"
 msgstr ""
 
@@ -1973,7 +1997,7 @@ msgstr ""
 msgid "Could not reach {address}."
 msgstr ""
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr ""
 
@@ -2151,6 +2175,10 @@ msgstr ""
 
 #: web/app/components/StylesDialog.vue
 msgid "Delete…"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -2509,6 +2537,10 @@ msgstr ""
 msgid "Everything that was imported"
 msgstr ""
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr ""
@@ -2519,6 +2551,10 @@ msgstr ""
 
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
+msgstr ""
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
 msgstr ""
 
 #: web/app/components/RandomDialog.vue
@@ -3049,11 +3085,11 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr ""
 
@@ -3125,6 +3161,10 @@ msgstr ""
 msgid "Headings numbered in one list count together as one outline: 1, 1.1, 1.2, 2 …"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Heatmap"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
 msgstr ""
@@ -3143,6 +3183,10 @@ msgstr ""
 
 #: web/app/components/LayoutPanel.vue
 msgid "Hint text"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
@@ -3167,6 +3211,10 @@ msgstr ""
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
@@ -3611,6 +3659,10 @@ msgstr ""
 
 #: web/app/lib/menus/assemble.ts
 msgid "Keys without an entry"
+msgstr ""
+
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue
@@ -4977,6 +5029,10 @@ msgstr ""
 msgid "Orientation"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr ""
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr ""
@@ -5141,6 +5197,10 @@ msgstr ""
 msgid "People using this server"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr ""
@@ -5203,6 +5263,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
 msgstr ""
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
@@ -6009,7 +6073,7 @@ msgstr ""
 msgid "Rounds up to a multiple of the significance (1 unless given; its sign is ignored)."
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Row"
 msgstr ""
 
@@ -6063,6 +6127,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Rows without a number have no point: {count}"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
 msgstr ""
 
 #: web/app/components/TableOptionsDialog.vue
@@ -6243,6 +6311,10 @@ msgstr ""
 
 #: web/app/components/AdminSecurity.vue web/app/components/AdminShell.vue
 msgid "Security"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -6505,7 +6577,7 @@ msgstr ""
 msgid "Show all levels"
 msgstr ""
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr ""
 
@@ -6543,6 +6615,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
 msgstr ""
 
 #: web/app/components/PasswordInput.vue
@@ -9273,7 +9349,7 @@ msgstr ""
 msgid "Valid."
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr ""
 
@@ -9291,6 +9367,10 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "Values and weights, one pair a line"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Values in the cells"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -9713,7 +9793,7 @@ msgstr ""
 msgid "X"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr ""
 
@@ -9721,7 +9801,7 @@ msgstr ""
 msgid "Y"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr ""
 
@@ -10823,6 +10903,18 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
 msgstr ""
 
 #: web/app/lib/audit.ts
@@ -14233,6 +14325,10 @@ msgstr ""
 msgid "{row}, {column}"
 msgstr ""
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr ""
@@ -14259,6 +14355,10 @@ msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
+msgstr ""
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
 msgstr ""
 
 #: web/app/lib/fonts-in-document.ts
