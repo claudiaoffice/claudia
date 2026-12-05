@@ -25,6 +25,7 @@ subtaskIds:
   - "[[e16.10-menus-keys-i18n-and-exchange|E16.10 Workflow menus, keys, texts and exchange formats]]"
   - "[[e16.11-send-a-private-note-to-another|E16.11 Send a private note to another document]]"
   - "[[e16.12-scrapbook-sources-and-sketches|E16.12 Scrapbook sources and sketches]]"
+  - "[[e16.13-ask-the-ai-about-a-private|E16.13 Ask the AI about a private note]]"
 dependencies: []
 createdAt: 2026-11-18T12:00:00.000Z
 updatedAt: 2026-12-05T19:02:43.000Z
@@ -47,3 +48,4 @@ Project: [[claudia-office|claudia-office]]
 - [ ] [[e16.10-menus-keys-i18n-and-exchange|E16.10 Workflow menus, keys, texts and exchange formats]]
 - [ ] [[e16.11-send-a-private-note-to-another|E16.11 Send a private note to another document]]
 - [ ] [[e16.12-scrapbook-sources-and-sketches|E16.12 Scrapbook sources and sketches]]
+- [ ] [[e16.13-ask-the-ai-about-a-private|E16.13 Ask the AI about a private note]]
