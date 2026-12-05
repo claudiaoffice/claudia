@@ -1489,7 +1489,7 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', text: 'str', made: 'str', image: 'str | None' = None, folder: 'str | None' = None, pins: 'tuple[Pin, ...]' = ()) -> None",
+  "init": "(id: 'str', text: 'str', made: 'str', image: 'str | None' = None, folder: 'str | None' = None, pins: 'tuple[Pin, ...]' = (), shared: 'str | None' = None) -> None",
   "methods": {},
   "properties": [
    "kind"
@@ -2369,6 +2369,7 @@
    "in_folder": "(self, folder_id: 'str') -> 'tuple[Note, ...]'",
    "jot": "(self, note_id: 'str', text: 'str', *, made: 'str') -> 'Scrapbook'",
    "make_folder": "(self, folder_id: 'str', name: 'str') -> 'Scrapbook'",
+   "mark_shared": "(self, note_id: 'str', *, at: 'str') -> 'Scrapbook'",
    "pin": "(self, note_id: 'str', pin: 'Pin') -> 'Scrapbook'",
    "pinned_to": "(self, element: 'str') -> 'tuple[Note, ...]'",
    "remove": "(self, note_id: 'str') -> 'Scrapbook'",

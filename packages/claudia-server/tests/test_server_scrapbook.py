@@ -223,3 +223,22 @@ def test_exporting_the_document_never_takes_anybodys_private_notes_along(tmp_pat
     for answer in files:
         with zipfile.ZipFile(io.BytesIO(base64.b64decode(answer["result"]["data"]))) as archive:
             assert all(SECRET.encode() not in archive.read(name) for name in archive.namelist())
+
+
+def test_marking_a_note_as_shared_is_seen_by_its_author_alone(tmp_path):
+    """D1113, D1923: the window puts the copy into the text as an ordinary edit; the mark on the original is private."""
+    with server(tmp_path) as client:
+        ann, ben = with_ben(client)
+        note = ann.request("scrapbook_jot", {"text": SECRET})["result"]["notes"][0]
+        assert note["shared"] is None
+        pushed = len(ben.pushed)
+        (marked,) = ann.request("scrapbook_mark_shared", {"note": note["id"]})["result"]["notes"]
+        assert marked["shared"] and marked["text"] == SECRET
+        assert ben.pushed[pushed:] == []
+        assert ann.request("scrapbook_mark_shared", {"note": "gone"})["error"]["code"] == "command_error"
+        ann.close()
+        ben.close()
+    with server(tmp_path) as client:  # restarted: the mark is kept with the note
+        ann = Peer(client, user=ANN, password=ANN_PW)
+        assert ann.request("scrapbook")["result"]["notes"][0]["shared"] == marked["shared"]
+        ann.close()

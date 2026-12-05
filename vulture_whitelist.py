@@ -302,3 +302,4 @@ used.scrapbook_file  # table.method("scrapbook_file") in add_scrapbook_methods (
 used.scrapbook_pin  # table.method("scrapbook_pin") in add_scrapbook_methods (E16.8, D1921)
 used.scrapbook_unpin  # table.method("scrapbook_unpin") in add_scrapbook_methods (E16.8, D1921)
 used.scrapbook_export  # table.method("scrapbook_export") in add_scrapbook_methods (E16.8, D1922)
+used.scrapbook_mark_shared  # table.method("scrapbook_mark_shared") in add_scrapbook_methods (E16.8, D1923)

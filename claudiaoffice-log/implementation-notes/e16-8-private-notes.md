@@ -56,7 +56,20 @@ The steps (`tests/e2e/specs/test_private_notes_dialogs.py`) jot a note and read 
 person's page opens with her name and password, because the scrapbook has no panel yet (E16.7). Three scenarios are
 checked by unit tests: the recovery, the password change, and that exporting the document leaves private notes out.
 
+## Slice 4: sharing a note as a copy (task #763)
+
+The owner chose where a shared note goes: into the text at the cursor, as an ordinary edit (D1923). The kernel keeps
+the time of the last share with the note (`Note.shared`, `Scrapbook.mark_shared`; a record kept without it reads as
+never shared), and `scrapbook_mark_shared` sets it. The copy itself is made by the window with the requests it
+already has for pasting text and inserting a picture, so it is in the history, redactable and attributed with no new
+code on the server; the button that starts it belongs to the scrapbook panel (E16.7), which is not built yet. There
+are no browser scenarios for this slice until the panel exists.
+
 ## Threat note (coding standards §7)
+
+**Slice 4.** The mark is a field of the note inside her private notes, so it is as private as the note. The copy
+goes through the ordinary edit requests, which carry only the text and the picture; nothing names the note, and the
+server does not link the edit to the mark.
 
 **Slice 2.** The key to a person's private notes is now in the server's memory: in the pending place for at most
 `key_ttl` seconds after her login, then in each of her open windows. It is never written, logged or kept per

@@ -40,6 +40,7 @@ def _note_view(note: Note) -> dict:
         "image": note.image,
         "folder": note.folder,
         "pins": [{"element": pin.element, "quote": pin.quote} for pin in note.pins],
+        "shared": note.shared,
     }
 
 
@@ -92,9 +93,10 @@ def add_scrapbook_methods(table: MethodTable) -> None:
 def _add_reading(table: MethodTable) -> None:
     @table.method("scrapbook", late=True)
     def scrapbook(ctx: Context) -> Later:
-        """Your scrapbook: `{notes: [{id, kind, text, made, image, folder, pins: [{element, quote}]}], folders: [{id,
-        name}]}`. A note in no folder (`folder` null) is in the Inbox; `image` is the id of its picture, for
-        `scrapbook_image`. Only owners and editors have one (`forbidden` for a viewer)."""
+        """Your scrapbook: `{notes: [{id, kind, text, made, image, folder, pins: [{element, quote}], shared}], folders:
+        [{id, name}]}`. A note in no folder (`folder` null) is in the Inbox; `image` is the id of its picture, for
+        `scrapbook_image`; `shared` is when you last shared a copy of it, or null. Only owners and editors have one
+        (`forbidden` for a viewer)."""
         return _read(ctx)
 
     @table.method("scrapbook_image", "image:str", late=True)
@@ -144,6 +146,14 @@ def _add_note_changes(table: MethodTable) -> None:
     def scrapbook_remove(ctx: Context, *, note: str) -> Later:
         """Remove one of your notes; answers your scrapbook."""
         return _changed(ctx, lambda book: book.remove(note))
+
+    @table.method("scrapbook_mark_shared", "note:str", late=True)
+    def scrapbook_mark_shared(ctx: Context, *, note: str) -> Later:
+        """Mark one of your notes as shared now, after your window put a copy of it into the document's text as an
+        ordinary edit (D1113, D1923). Only you see the mark; the copy carries nothing that points back to the note.
+        Answers your scrapbook."""
+        at = utc_now()
+        return _changed(ctx, lambda book: book.mark_shared(note, at=at))
 
 
 def _add_folder_changes(table: MethodTable) -> None:

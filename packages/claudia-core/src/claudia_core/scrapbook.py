@@ -67,7 +67,8 @@ class Folder:
 @dataclass(frozen=True)
 class Note:
     """One note: its text, the id of its image if it has one (the sha256 of the bytes), its folder (``None``: the
-    Inbox), its pins, and when it was made."""
+    Inbox), its pins, when it was made, and when its person last shared a copy of it into the document (D1113, D1923:
+    ``None`` if never; only she sees it)."""
 
     id: str
     text: str
@@ -75,6 +76,7 @@ class Note:
     image: str | None = None
     folder: str | None = None
     pins: tuple[Pin, ...] = ()
+    shared: str | None = None
 
     @property
     def kind(self) -> Literal["text", "image"]:
@@ -193,6 +195,11 @@ class Scrapbook:
         note = self._note(note_id)
         return self._with(replace(note, pins=tuple(kept for kept in note.pins if kept != pin)))
 
+    def mark_shared(self, note_id: str, *, at: str) -> Scrapbook:
+        """The note marked as shared at ``at``: a copy of it went into the document (D1113). The note itself does not
+        change, and nothing in the copy points back to it."""
+        return self._with(replace(self._note(note_id), shared=at))
+
     # --- the kept form ----------------------------------------------------------------------------------------------
 
     def to_payloads(self) -> list[bytes]:
@@ -276,6 +283,7 @@ def _note_data(note: Note) -> dict[str, Any]:
         "image": note.image,
         "folder": note.folder,
         "pins": [{"element": pin.element, "quote": pin.quote} for pin in note.pins],
+        "shared": note.shared,
     }
 
 
@@ -324,7 +332,10 @@ def _with_note(book: Scrapbook, data: Mapping[str, Any]) -> Scrapbook:
     pins = tuple(_pin_of(pin) for pin in data["pins"])
     if len(pins) > MAX_PINS:
         raise ValueError("a note has too many pins")
+    shared = data.get("shared")  # a record written before D1923 has none
     note = Note(_text(data["id"]), _checked_text(_text(data["text"])), _text(data["made"]), image, folder, pins)
+    if shared is not None:
+        note = replace(note, shared=_text(shared))
     return book._added(note)
 
 

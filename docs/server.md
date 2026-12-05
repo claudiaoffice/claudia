@@ -194,12 +194,12 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   and the containers' `add_container`. Only the words that say where differ: a cell (`sheet`, `row`, `col`),
   a point on a slide (`slide`, `x`, `y`), a character of a text (`paragraph`, `offset`, and for a move `dx`, `dy`). A text also answers `shapes` and `add_object` (a text box or a shape, `add_object` with `kind`, `w`, `h`, optional `shape` and `text`; D1065) and `set_wrap` (`id`, `wrap` one of `over`, `around`, `above-below`, `behind`, optional `gap` in pixels; D1061). `add_object` and `move_object` in a text may carry `wrap` and `gap`. **Breaking, 0.x:** `shapes` of a text answers `{library, document}`, not a list.
 * **Scrapbook (E16.8, D1921).** Owners and editors read and change their own scrapbook, kept in their private notes:
-  `scrapbook` (`{notes, folders}`; a note is `{id, kind, text, made, image, folder, pins}`, `folder` null for the Inbox,
-  `image` the id of its picture), `scrapbook_image` (`image`: one picture as base64), and the changes `scrapbook_jot`
+  `scrapbook` (`{notes, folders}`; a note is `{id, kind, text, made, image, folder, pins, shared}`, `folder` null for the Inbox,
+  `image` the id of its picture, `shared` when its person last shared a copy of it or null), `scrapbook_image` (`image`: one picture as base64), and the changes `scrapbook_jot`
   (`text`), `scrapbook_add_image` (`image` as base64, optional `text`), `scrapbook_edit` (`note`, `text`),
   `scrapbook_remove` (`note`), `scrapbook_make_folder` (`name`), `scrapbook_rename_folder` (`folder`, `name`),
   `scrapbook_remove_folder` (`folder`), `scrapbook_file` (`note`, `folder` or null) and `scrapbook_pin` /
-  `scrapbook_unpin` (`note`, `element`, optional `quote`), each answering the whole scrapbook as it now is. `scrapbook_export` gives your notes as one HTML page to keep (`{filename, content_type, data}`, D1922); it is not an export of the document and is not recorded. Every answer
+  `scrapbook_unpin` (`note`, `element`, optional `quote`), each answering the whole scrapbook as it now is. `scrapbook_export` gives your notes as one HTML page to keep (`{filename, content_type, data}`, D1922); it is not an export of the document and is not recorded. `scrapbook_mark_shared` (`note`) marks a note as shared now, after the window put a copy of it into the text as an ordinary edit (D1113, D1923); only its person sees the mark. Every answer
   goes to the window that asked; nothing is broadcast or written to the history. A viewer is `forbidden`; a server
   whose store keeps no document files answers `unavailable`.
 * **Help (E13).** `help_search` (an optional `query`, blank for everything) and `help_topic` (an id from a search result)

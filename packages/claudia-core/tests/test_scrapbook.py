@@ -165,6 +165,36 @@ def test_the_notes_pinned_to_an_element_are_found() -> None:
     assert [note.id for note in book.pinned_to("p-1")] == ["n1", "n2"]
 
 
+# --- sharing a copy (D1113, D1923) --------------------------------------------------------------------------------
+
+
+def test_a_shared_note_is_marked_with_when_and_otherwise_stays_as_it_was() -> None:
+    book = jotted("Is 11 % weather-corrected?").pin("n1", Pin("p-1"))
+    shared = book.mark_shared("n1", at=LATER)
+    (note,) = shared.notes
+    assert note.shared == LATER
+    assert (note.text, note.made, note.pins, note.folder) == ("Is 11 % weather-corrected?", NOW, (Pin("p-1"),), None)
+    assert book.notes[0].shared is None
+
+
+def test_sharing_again_moves_the_mark_to_the_latest_time() -> None:
+    later_still = "2026-12-05T12:00:00.000Z"
+    assert jotted("a").mark_shared("n1", at=LATER).mark_shared("n1", at=later_still).notes[0].shared == later_still
+
+
+def test_a_note_that_is_not_there_cannot_be_marked_as_shared() -> None:
+    with pytest.raises(ScrapbookRefusal):
+        jotted("a").mark_shared("n9", at=LATER)
+
+
+def test_a_scrapbook_kept_before_the_mark_existed_reads_as_never_shared() -> None:
+    record, *pictures = jotted("a").to_payloads()
+    data = json.loads(record)
+    del data["notes"][0]["shared"]
+    book = Scrapbook.from_payloads([json.dumps(data).encode(), *pictures])
+    assert book.notes[0].shared is None
+
+
 # --- how it is kept -----------------------------------------------------------------------------------------------
 
 
@@ -178,6 +208,7 @@ def full_scrapbook() -> Scrapbook:
         .file("n1", "f1")
         .pin("n1", Pin("p-4-1", "fell by 11 %"))
         .pin("n2", Pin("s-4"))
+        .mark_shared("n2", at=LATER)
     )
 
 

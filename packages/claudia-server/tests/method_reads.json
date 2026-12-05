@@ -241,5 +241,6 @@
  "scrapbook_remove_folder": "content",
  "scrapbook_rename_folder": "content",
  "scrapbook_unpin": "content",
- "scrapbook_export": "content"
+ "scrapbook_export": "content",
+ "scrapbook_mark_shared": "content"
 }
