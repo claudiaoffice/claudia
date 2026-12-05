@@ -1,7 +1,6 @@
 # The outline panel of composes: the sections of a text, folded and moved (E9.12; mock-up
-# notes/mockups/composes-outline-panel.svg, agreed by the owner 2026-12-05). Draft for the owner's review; the questions
-# are in outline.review.md.
-@draft
+# notes/mockups/composes-outline-panel.svg, agreed by the owner 2026-12-05). Reviewed by the owner 2026-12-05, every
+# proposed default accepted; decisions D1920–D1924.
 Feature: I see the sections of my text in the outline and move them there
   View ▸ Outline opens a floating panel that lists the text's headings, by their levels. Dragging a heading there moves
   its whole section: the heading, its paragraphs and its lower headings. The text changes on the drop, for everybody,
@@ -60,7 +59,7 @@ Feature: I see the sections of my text in the outline and move them there
     Given Ben, an editor, has "study" open and is typing at the start of "Discussion"
     And the outline panel is open
     When I drag "Methods" in the outline above "Discussion"
-    Then I am told that Ben is writing right there
+    Then I am told "Ben is writing right here. Drop elsewhere, or wait a moment."
     And the text and the outline keep their order
 
   @extended
@@ -111,7 +110,7 @@ Feature: I see the sections of my text in the outline and move them there
     And I reload the page and open the outline again
     Then the outline panel stands at the lower left
 
-  @extended @needs-decision
+  @extended
   Scenario: Promoting a heading from the outline
     Given the outline panel is open and "Sites" is chosen in it
     When I press Alt+Shift+Left
