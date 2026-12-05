@@ -397,7 +397,9 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   copy of its layout ("Two lists 2", `to_name` true in `layouts`) with the change; a later change on the only slide
   of such a layout goes into it; `layouts` says `to_name` and the `parent` it was copied from. *Update layout · n
   slides instead* is `update_layout_instead` (`slide`): what was changed on the provisional layout is made on its
-  parent for every slide, in one step; *New layout from this slide* is `name_layout` (`layout`, `name`, `purpose`).
+  parent for every slide, in one step, and `update_layout_preview` (`slide`) says first, changing nothing, what it
+  would do to each slide (`changed` boxes as they would be, `freed`, `removed`); *New layout from this slide* is
+  `name_layout` (`layout`, `name`, `purpose`).
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

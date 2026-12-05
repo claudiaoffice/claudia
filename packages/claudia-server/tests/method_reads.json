@@ -241,6 +241,7 @@
  "new_layout": "content",
  "name_layout": "content",
  "update_layout_instead": "content",
+ "update_layout_preview": "content",
  "describe_layout": "content",
  "add_placeholder": "content",
  "mark_placeholder": "content",

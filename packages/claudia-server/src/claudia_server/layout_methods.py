@@ -68,29 +68,6 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         layout, command = copy_layout(deck, copy_of, name, purpose)
         return done(ctx, command, base, layout=layout)
 
-    @table.method("name_layout", "layout:str name:str purpose:text base:revision?", write=True)
-    def _name_layout(ctx: Context, *, layout, name, purpose, base):
-        """New layout from this slide (E10.5): give a layout, usually a provisional one a change on a slide made, a
-        name and say what it is for; it is then a layout of the document like any other. One step. `command_error`
-        for a name another layout has or an unknown layout."""
-        deck: SlideModel = model_of(ctx)
-        _require(deck, layout)
-        return done(ctx, name_layout(deck, layout, name, purpose), base)
-
-    @table.method("update_layout_instead", "slide:str base:revision?", write=True)
-    def _update_layout_instead(ctx: Context, *, slide, base):
-        """Update layout · n slides instead (E10.5): what was changed on the provisional layout `slide` follows is made
-        on the layout it was copied from, for every slide that follows that; `slide` follows it again and the
-        provisional layout goes. One step. `command_error` if the slide follows no provisional layout."""
-        deck: SlideModel = model_of(ctx)
-        if slide not in deck.slides:
-            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
-        try:
-            command = update_layout_instead(deck, slide)
-        except ValueError:
-            raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
-        return done(ctx, command, base)
-
     @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True)
     def _describe_layout(ctx: Context, *, layout, purpose, base):
         """Say what a layout is for ("Compare two things"); `""` says nothing. `command_error` for a built-in layout."""
@@ -129,11 +106,84 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
 
     @table.method("set_slide_layout", "slide:str layout:str base:revision?", write=True)
     def _set_slide_layout(ctx: Context, *, slide, layout, base):
-        """Let a slide follow a layout (E10.4): what is bound to a placeholder follows the placeholder with the same
-        purpose, or stays as a free box where it is. One step. `command_error` for an unknown slide or layout."""
+        """Let a slide follow a layout (E10.4, E10.5): what is bound to a placeholder follows the placeholder with the
+        same purpose; where there is none, a filled box stays free where it is and an empty one goes; the slide gets an
+        empty box in each placeholder it has nothing in. One step. `command_error` for an unknown slide or layout."""
         deck: SlideModel = model_of(ctx)
         _require(deck, layout)
         return done(ctx, set_layout_command(deck, slide, layout), base)
+
+    _add_offer_methods(table, model_of=model_of)
+
+
+def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor
+    """The methods of the offer on a slide (E10.5, D1533): ``name_layout`` (New layout from this slide),
+    ``update_layout_instead`` (Update layout · n slides instead) and ``update_layout_preview``, what that would do."""
+
+    @table.method("name_layout", "layout:str name:str purpose:text base:revision?", write=True)
+    def _name_layout(ctx: Context, *, layout, name, purpose, base):
+        """New layout from this slide (E10.5): give a layout, usually a provisional one a change on a slide made, a
+        name and say what it is for; it is then a layout of the document like any other. One step. `command_error`
+        for a name another layout has or an unknown layout."""
+        deck: SlideModel = model_of(ctx)
+        _require(deck, layout)
+        return done(ctx, name_layout(deck, layout, name, purpose), base)
+
+    @table.method("update_layout_instead", "slide:str base:revision?", write=True)
+    def _update_layout_instead(ctx: Context, *, slide, base):
+        """Update layout · n slides instead (E10.5): what was changed on the provisional layout `slide` follows is made
+        on the layout it was copied from, for every slide that follows that; `slide` follows it again and the
+        provisional layout goes. One step. `command_error` if the slide follows no provisional layout."""
+        deck: SlideModel = model_of(ctx)
+        if slide not in deck.slides:
+            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
+        try:
+            command = update_layout_instead(deck, slide)
+        except ValueError:
+            raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
+        return done(ctx, command, base)
+
+    @table.method("update_layout_preview", "slide:str")
+    def _update_layout_preview(ctx: Context, *, slide):
+        """What *Update layout · n slides instead* would do (E10.5), worked out on a scratch copy and changing nothing:
+        `{layout, slides}`, `layout` the name of the layout that would be updated, and for each slide it reaches, in
+        the order of the slides, `{slide, here, changed, freed, removed}`: `here` for the slide the change was made on,
+        `changed` the boxes that get another place, size, turn or look (`{id, x, y, w, h, rotation, style}`, as they
+        would be), `freed` those that would stay as free boxes, `removed` those that would go. `command_error` if the
+        slide follows no provisional layout."""
+        deck: SlideModel = model_of(ctx)
+        if slide not in deck.slides:
+            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
+        try:
+            command = update_layout_instead(deck, slide)
+        except ValueError:
+            raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
+        parent = deck.layouts[deck.layout_of(slide)].parent
+        reached = set(deck.slides_following(parent)) | {slide}
+        scratch = ctx.document.scratch()
+        scratch.execute(command, author=ctx.user)
+        after: SlideModel = scratch.model  # type: ignore[assignment]  # a copy of this presentation
+        return {
+            "layout": deck.layouts[parent].name,
+            "slides": [_reached(deck, after, one, one == slide) for one in deck.order if one in reached],
+        }
+
+
+def _reached(before: SlideModel, after: SlideModel, slide: str, here: bool) -> dict:
+    """What an update does to the boxes of one slide, read from the state before it and after it."""
+    changed, freed, removed = [], [], []
+    for obj in before.objects_on(slide):
+        if obj.id not in after.objects:
+            removed.append(obj.id)
+            continue
+        new = after.objects[obj.id]
+        if obj.anchor.bound_to_placeholder and not new.anchor.bound_to_placeholder:
+            freed.append(obj.id)
+        place = (new.anchor.x, new.anchor.y, new.body.w, new.body.h, new.body.rotation, new.body.style)
+        if place != (obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h, obj.body.rotation, obj.body.style):
+            x, y, w, h, rotation, style = place
+            changed.append({"id": obj.id, "x": x, "y": y, "w": w, "h": h, "rotation": rotation, "style": style})
+    return {"slide": slide, "here": here, "changed": changed, "freed": freed, "removed": removed}
 
 
 def _summary(deck: SlideModel, layout_id: str) -> dict:

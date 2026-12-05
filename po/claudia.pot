@@ -93,6 +93,10 @@ msgstr ""
 msgid "1 Jan to 30 Jul 2012, 30/360"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "1 box moves or changes"
+msgstr ""
+
 #: web/app/lib/noun-phrases.ts
 msgid "1 cell"
 msgstr ""
@@ -111,6 +115,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "1 document open now asks for {families}: it will show a stand-in instead."
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "1 empty box is removed"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
@@ -185,8 +193,20 @@ msgstr ""
 msgid "1 slide"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "1 slide changes"
+msgstr ""
+
 #: web/app/lib/layout-editor.ts
 msgid "1 slide follows it"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide is the one you changed"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide keeps its text as a free box"
 msgstr ""
 
 #: web/app/lib/print/setup.ts
@@ -857,7 +877,7 @@ msgstr ""
 msgid "Administrators were reset from the server's console on {date} (previously {names}). If they should no longer know the access secret, rotate it below."
 msgstr ""
 
-#: web/app/components/NumberingDialog.vue
+#: web/app/components/NumberingDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "After"
 msgstr ""
 
@@ -1277,7 +1297,7 @@ msgstr ""
 msgid "Basic"
 msgstr ""
 
-#: web/app/components/NumberingDialog.vue
+#: web/app/components/NumberingDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Before"
 msgstr ""
 
@@ -1389,7 +1409,7 @@ msgstr ""
 msgid "Calculation step"
 msgstr ""
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr ""
 
@@ -6545,6 +6565,14 @@ msgstr ""
 msgid "Show as SQL…"
 msgstr ""
 
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show as list"
+msgstr ""
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show as thumbnails"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "Show change over time"
 msgstr ""
@@ -6615,6 +6643,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the reference as: text"
+msgstr ""
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show the slides"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -8241,6 +8273,14 @@ msgstr ""
 msgid "The slides"
 msgstr ""
 
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "The slides after"
+msgstr ""
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "The slides before"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The slope of the straight line that fits the known y and x values best."
 msgstr ""
@@ -9269,12 +9309,20 @@ msgstr ""
 msgid "Update layout · {n} slides instead"
 msgstr ""
 
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Update layout “{name}” for {n} slides"
+msgstr ""
+
 #: web/app/components/PresentShow.vue
 msgid "Update now"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
 msgid "Update or cancel this change first."
+msgstr ""
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Update {n} slides"
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
@@ -11161,6 +11209,10 @@ msgstr ""
 msgid "its text is left out: no font to draw it with"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "its text stays as a free box"
+msgstr ""
+
 #: web/app/components/Workspace.vue
 msgid "jump to the edge of a block of data"
 msgstr ""
@@ -11601,7 +11653,7 @@ msgstr ""
 msgid "notes are at most {limit} characters"
 msgstr ""
 
-#: web/app/lib/template-change.ts
+#: web/app/lib/layout-preview.ts web/app/lib/template-change.ts
 msgid "nothing changes"
 msgstr ""
 
@@ -12671,6 +12723,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "the slide it was on is gone"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "the slide you changed"
 msgstr ""
 
 #: web/app/lib/print/source.ts
@@ -14009,6 +14065,10 @@ msgstr ""
 msgid "{n} MB"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} boxes move or change"
+msgstr ""
+
 #: web/app/components/FollowPill.vue
 msgid "{n} calculation"
 msgstr ""
@@ -14043,6 +14103,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "{n} documents open now ask for {families}: they will show a stand-in instead."
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} empty boxes are removed"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
@@ -14177,16 +14241,28 @@ msgstr ""
 msgid "{n} slide takes its layout’s frames"
 msgstr ""
 
-#: web/app/lib/layout-editor.ts
+#: web/app/components/UpdateLayoutDialog.vue web/app/lib/layout-editor.ts
 msgid "{n} slides"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides are the ones you changed"
 msgstr ""
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides are unchanged"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides change"
+msgstr ""
+
 #: web/app/lib/layout-editor.ts
 msgid "{n} slides follow it"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides keep their text as free boxes"
 msgstr ""
 
 #: web/app/lib/template-change.ts
@@ -14211,6 +14287,10 @@ msgstr ""
 
 #: web/app/components/FontsDialog.vue
 msgid "{n} styles."
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} texts stay as free boxes"
 msgstr ""
 
 #: web/app/components/SidePanel.vue

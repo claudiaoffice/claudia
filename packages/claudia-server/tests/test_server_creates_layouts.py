@@ -336,3 +336,33 @@ def test_update_layout_instead_on_the_wire_reaches_every_slide_in_one_step(deck)
     assert doc.model.layout_of(first) == provisional
     with pytest.raises(RequestError):
         call(doc, "update_layout_instead", {"slide": second})
+
+
+def test_the_preview_of_an_update_says_what_changes_on_each_slide_and_changes_nothing(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    call(doc, "move_object", {"id": held[first], "x": 300, "y": 60})
+    before = doc.model.serialize()
+    preview = call(doc, "update_layout_preview", {"slide": first})
+    assert doc.model.serialize() == before, "a preview changes nothing"
+    assert preview["layout"] == "Two lists"
+    by_slide = {entry["slide"]: entry for entry in preview["slides"]}
+    assert list(by_slide) == [first, second], "in the order of the slides"
+    assert by_slide[first]["here"] is True
+    assert by_slide[second]["changed"] == [
+        {"id": held[second], "x": 300, "y": 60, "w": 800, "h": 100, "rotation": 0, "style": "plain-box"}
+    ]
+    assert by_slide[second]["freed"] == [] and by_slide[second]["removed"] == []
+
+
+def test_the_preview_of_removing_a_placeholder_says_which_boxes_stay_free_and_which_go(deck):
+    doc, layout, title, held = a_deck_with_a_title_on_two_slides(deck)
+    first, second = doc.model.order
+    third = call(doc, "add_slide")["slide"]  # on "Two lists", with an empty title box
+    call(doc, "set_text", {"id": held[second], "text": "Results"})
+    call(doc, "remove_object", {"id": held[first]})
+    by_slide = {entry["slide"]: entry for entry in call(doc, "update_layout_preview", {"slide": first})["slides"]}
+    assert by_slide[second]["freed"] == [held[second]]
+    assert len(by_slide[third]["removed"]) == 1 and by_slide[third]["freed"] == []
+    with pytest.raises(RequestError):
+        call(doc, "update_layout_preview", {"slide": second})

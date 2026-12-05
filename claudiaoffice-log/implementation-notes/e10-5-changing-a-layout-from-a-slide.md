@@ -104,3 +104,25 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
    would lose the words of a deleted box, which undo keeps.
 4. The strip's words say that the slide's layout changed, not what was changed ("the frame of “Right list”", mock A):
    the page does not keep what the step was.
+
+# Slice 4 — the preview before an update reaches more than one slide (task #778)
+
+## What was built
+
+* **Server**: `update_layout_preview(slide)`, a read: `update_layout_instead` run on `Document.scratch()`, and for
+  each slide it reaches (in slide order) the boxes that would change (as they would be), be freed or go, read by
+  comparing the two states. Nothing is changed; the matching stays in one place (`update_layout_instead`).
+* **Web**: `lib/layout-preview.ts` (`afterObjects`, `outlined`, `previewSaid`, `slideSaid`, vitest);
+  `SlideSession.updateLayoutPreview`; `UpdateLayoutDialog.vue` (mocks E and F): Before | After, the thumbnails drawn
+  by `SlideView` from what the page holds and the server's differences, the changed frames outlined, the counts in
+  sentences, *Show as list* that says it for each slide in words, *Update n slides* and Cancel. The strip opens it when
+  more than one slide follows the layout; with one it updates at once.
+* **Specs**: three more scenarios bound (updating changes every slide, deleting a placeholder with the preview, the
+  offer and the preview without a mouse).
+
+## Assumptions
+
+1. The preview of a deleted placeholder is the same dialog as that of a move (mock F's title "Remove … from layout"
+   and its badges on each thumbnail are not drawn; the counts and the list say the same in words).
+2. The dialog's title says "Update layout “Two lists” for n slides", n counting the slide the change was made on.
+3. E10.28 keeps the previews of Delete layout and Change template; this one serves only the strip.
