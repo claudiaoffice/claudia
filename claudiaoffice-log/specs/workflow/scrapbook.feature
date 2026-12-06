@@ -18,7 +18,7 @@ Feature: I keep notes and pictures beside a document, in a panel only I see
   @core
   Scenario Outline: The scrapbook opens in every app
     Given a new <app> document in which I am Ann, an owner
-    When I press Ctrl+Shift+Alt+6
+    When I press Alt+S
     Then the scrapbook panel lies over History & Chat, as wide as it
 
     Examples:
@@ -31,9 +31,9 @@ Feature: I keep notes and pictures beside a document, in a panel only I see
   Scenario: The same key, the close button and Esc close the panel
     Given a new composes document in which I am Ann, an owner
     And the scrapbook panel is open
-    When I press Ctrl+Shift+Alt+6
+    When I press Alt+S
     Then the scrapbook panel is closed and History & Chat shows as before
-    When I press Ctrl+Shift+Alt+6 again and then Esc
+    When I press Alt+S again and then Esc
     Then the scrapbook panel is closed
 
   @extended @app:composes
@@ -41,7 +41,7 @@ Feature: I keep notes and pictures beside a document, in a panel only I see
     Given a new composes document in which I am Ann, an owner, and Vera is a viewer
     When Vera opens the document and opens the View menu
     Then there is no Scrapbook entry in it
-    And Ctrl+Shift+Alt+6 does nothing for Vera
+    And Alt+S does nothing for Vera
 
   @extended @app:composes
   Scenario: The panel I move stays where I put it

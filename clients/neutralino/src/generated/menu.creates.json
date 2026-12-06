@@ -80,7 +80,7 @@
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>Home"
+                  "<Primary><Shift>Up"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
@@ -94,7 +94,7 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>End"
+                  "<Primary><Shift>Down"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
@@ -125,7 +125,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>2"
+              "<Primary>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: two or more objects",
@@ -139,7 +139,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>3"
+              "<Primary><Shift>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: an object group",
@@ -1259,12 +1259,12 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>j"
+                  "<Alt>n"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner",
                 "id": "format.all-numbering",
-                "key_macos": null,
+                "key_macos": "<Primary><Alt><Shift>j",
                 "key_owner": "page",
                 "kind": "page",
                 "label": "All Numbering\u2026",
@@ -1292,7 +1292,7 @@
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>Home"
+                  "<Primary><Shift>Up"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
@@ -1306,7 +1306,7 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>End"
+                  "<Primary><Shift>Down"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
@@ -1337,7 +1337,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>2"
+              "<Primary>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: two or more objects",
@@ -1351,7 +1351,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>3"
+              "<Primary><Shift>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: an object group",
@@ -1481,12 +1481,12 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>u"
+              "<Alt>w"
             ],
             "checkable": true,
             "fits": "role: editor or owner",
             "id": "view.authors",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>w",
             "key_owner": "page",
             "kind": "page",
             "label": "Who Wrote What",
@@ -1509,12 +1509,12 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>6"
+              "<Alt>s"
             ],
             "checkable": true,
             "fits": "role: editor or owner",
             "id": "view.scrapbook",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>s",
             "key_owner": "page",
             "kind": "page",
             "label": "Scrapbook",
@@ -1601,12 +1601,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "role: anyone \u00b7 ai: the ai can really answer",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
@@ -1751,12 +1751,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "ai: the ai can really answer \u00b7 preview: also in the print preview",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
