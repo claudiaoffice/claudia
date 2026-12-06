@@ -2333,6 +2333,10 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Dismiss here"
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Distribution"
 msgstr ""
@@ -2559,6 +2563,10 @@ msgstr ""
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Enter saves · Esc cancels"
+msgstr ""
+
+#: web/app/components/GlossPopover.vue
+msgid "Enter takes · Esc closes · Alt+F7 next"
 msgstr ""
 
 #: web/app/components/SearchPanel.vue
@@ -3145,6 +3153,10 @@ msgstr ""
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr ""
 
+#: web/app/components/GlossPopover.vue
+msgid "Gloss"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr ""
@@ -3177,6 +3189,10 @@ msgstr ""
 msgid "Go to the chart where your cursor is to change this chart only"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the next word your glasses left a gloss at, and open it"
+msgstr ""
+
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the object where your cursor is to change this object only"
 msgstr ""
@@ -3195,6 +3211,10 @@ msgstr ""
 
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the text box where your cursor is to change this text box only"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the word before with a gloss of your glasses, and open it"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
@@ -4073,6 +4093,10 @@ msgstr ""
 msgid "Looking at the fonts…"
 msgstr ""
 
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Looking for alternatives…"
+msgstr ""
+
 #: web/app/components/DeleteStyleDialog.vue
 msgid "Looking up what deleting it does…"
 msgstr ""
@@ -4573,6 +4597,10 @@ msgstr ""
 msgid "Next ({others})"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Next Gloss"
+msgstr ""
+
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr ""
@@ -4587,6 +4615,10 @@ msgstr ""
 
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
+msgstr ""
+
+#: web/app/components/GlossPopover.vue
+msgid "No alternatives found."
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
@@ -5713,6 +5745,10 @@ msgstr ""
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Previous Gloss"
+msgstr ""
+
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr ""
@@ -5831,6 +5867,10 @@ msgstr ""
 
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -7219,6 +7259,14 @@ msgstr ""
 
 #: web/app/lib/slide-search-host.ts
 msgid "Speaker notes of slide {n}"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/GlossPopover.vue
+msgid "Spelling"
+msgstr ""
+
+#: web/app/components/GlossMargin.vue
+msgid "Spelling gloss: {note}"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/table-menu.ts
@@ -10293,6 +10341,10 @@ msgstr ""
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Writing"
+msgstr ""
+
 #: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
 msgid "Writing tools"
 msgstr ""
@@ -10423,6 +10475,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/office_export.py
 msgid "Your export is still being made."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Your glasses have left no glosses here."
 msgstr ""
 
 #: web/app/lib/protocol.ts
@@ -11585,6 +11641,10 @@ msgstr ""
 msgid "give the table's rows and cols, or the words as cells"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr ""
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr ""
@@ -12031,6 +12091,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -13475,6 +13539,10 @@ msgstr ""
 
 #: web/app/lib/cell-styles.ts
 msgid "these cells’ own style"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/uploads.py
@@ -15451,6 +15519,10 @@ msgstr ""
 
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
 msgstr ""
 
 #: web/app/components/BackChip.vue

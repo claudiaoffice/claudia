@@ -56,9 +56,9 @@ def test_one_command_scores_every_detector_on_every_file(folder, tmp_path):
     assert status == 0
     table = "\n".join(said)
     assert "e17-2-examples" in said[1] and "more" in said[1]
-    for name in ("claudia 1", "stated 1", "dictionary 1", "letters 1"):
+    for name in ("claudia 2", "stated 1", "dictionary 1", "letters 1"):
         assert name in table
-    assert next(line for line in said if line.startswith("claudia 1")).split()[2:4] == ["7/7", "100.0%"]
+    assert next(line for line in said if line.startswith("claudia 2")).split()[2:4] == ["7/7", "100.0%"]
     assert "    'car': en, not de  (meine car)" in said
 
 

@@ -212,7 +212,8 @@ def test_the_checkable_actions_are_the_toggles_the_lists_the_languages_and_show_
     shared |= {f"format.show-as-{show}" for show, _label in manifest.REFERENCE_SHOWS}  # a reference's way (D1655)
     shared |= {"view.scrapbook"}  # ticked while a person's scrapbook is shown, in every app (E16.7, D2101)
     own = {
-        "composes": {"view.page", "view.outline"},  # ticked while the Document Outline is shown (E9.12)
+        # ticked while the Document Outline is shown (E9.12), while she wears spelling glasses (E17.6)
+        "composes": {"view.page", "view.outline", "view.writing.spelling"},
         "computes": {"tools.follow"},  # on while a computation is followed (E6.23)
         "creates": {"view.grid", "view.speaker-notes"},
     }
@@ -455,3 +456,22 @@ def test_the_gmenu_xml_shows_every_key_whoever_listens_for_it(app: manifest.Mani
     assert shown["file.print"] is not None
     for action in menu_actions(app):
         assert shown[action.id] == action.keys.default, action.id
+
+
+def test_composes_view_writing_has_spelling_and_the_keys_from_gloss_to_gloss(composes: manifest.Manifest) -> None:
+    """glasses.feature, "The desktop clients have the same entries and keys" (E17.6, D1851): the GTK menu shows View ▸
+    Writing with Spelling (F7, ticked while she wears them), Next gloss (Alt+F7) and Previous gloss (Alt+Shift+F7); the
+    page in the window handles each as the browser does."""
+    root = ET.fromstring(menu_xml(composes))
+    writing = next(
+        sub
+        for sub in root.iter("submenu")
+        if any(a.get("name") == "label" and a.text == "Writing" for a in sub.findall("attribute"))
+    )
+    items = [{a.get("name"): a.text for a in item.findall("attribute")} for item in writing.iter("item")]
+    assert [(i["label"], i["action"], i.get("accel")) for i in items] == [
+        ("Spelling", "win.view.writing.spelling", "F7"),
+        ("Next Gloss", "win.view.writing.next-gloss", "<Alt>F7"),
+        ("Previous Gloss", "win.view.writing.previous-gloss", "<Alt><Shift>F7"),
+    ]
+    assert composes.action("view.writing.spelling").checkable
