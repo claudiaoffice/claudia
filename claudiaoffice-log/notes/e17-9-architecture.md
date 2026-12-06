@@ -21,6 +21,21 @@ for About and the licence test are the next slices. Where the build differs from
   take to load, and how much memory they hold, is measured in the build slice with the real data.
 * `LanguageService` has no `listing()` and no `GET /api/languages` yet; the About slice adds them.
 
+**Built in the slice "packages build from pinned sources" (2026-12-06):** `claudia_language/build.py`,
+`languages.lock.json` and `data/<tag>/`.
+
+* **Sources:** igerman98 20161207 as Debian builds it (`hunspell-de-de_20161207-16`, unmodified, GPL-2+): upstream
+  ships only sources that need ispell tools to build. SCOWL 2026.02.25 `en_GB-ise` (traditional British `-ise`) and
+  `en_US`. wordfreq 3.2's `large_de` and `large_en` lists, with the licence section of its README as notice, which
+  credits SUBTLEX as Marc Brysbaert's permission asks.
+* **Measured** with the real data on this laptop: the build takes 4 s; German is 12 MB, English 5 MB. A server reads
+  both in about 2.5 s and holds about 300 MB at peak; the frequency lists are most of it (634,502 German words, about
+  100 MB in a dict). Checking 150 German words takes 23 ms; alternatives for one word about 0.7 s. If the memory
+  matters, the frequency list can keep only what the rare-word gloss needs, or move to a sorted file read by bisection.
+* **Not yet:** the thesaurus (next slice), the Wiktionary-derived word lists (with E17.5, whose prose glasses use them;
+  hand-written conjunctions and fillers until then), and the Docker image and installers building the packages (they
+  wait for the owner's answer on which installer carries which package).
+
 ## Where the code lives
 
 | Module | Holds | Depends on |

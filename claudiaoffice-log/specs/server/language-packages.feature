@@ -37,9 +37,9 @@ Feature: A server has German and English language packages, built from open sour
 
   @extended
   Scenario: Claudia's additions file adds words the base dictionary lacks
-    Given the German additions file has the word "Klimaticket"
+    Given the German additions file has the word "Chatbot", which igerman98 lacks
     When the German package is built
-    Then the German dictionary takes "Klimaticket" as right
+    Then the German dictionary takes "Chatbot" and "Chatbots" as right
 
   @extended
   Scenario: The forbidden list takes a word out of the dictionary

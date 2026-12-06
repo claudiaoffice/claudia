@@ -95,8 +95,8 @@ module = ["fontTools.*"]
 ignore_missing_imports = true  # fontTools ships no type information
 
 [[tool.mypy.overrides]]
-module = ["spylls.*"]
-ignore_missing_imports = true  # spylls ships no type information (claudia-language reads Hunspell with it)
+module = ["spylls.*", "msgpack.*"]
+ignore_missing_imports = true  # neither ships type information (claudia-language: Hunspell, and wordfreq's lists)
 
 [[tool.mypy.overrides]]
 # Each has `type: ignore[attr-defined]` on the attributes of one platform's stdlib that the other does not have

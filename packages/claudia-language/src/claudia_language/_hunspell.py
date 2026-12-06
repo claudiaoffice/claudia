@@ -48,7 +48,12 @@ class HunspellDictionary:
         return word not in self._forbidden and bool(self._spylls.lookup(word))
 
     def alternatives(self, word: str, limit: int = 5) -> list[str]:
-        offered = (w for w in self._spylls.suggest(word) if w not in self._forbidden)
+        # neither the word she wrote nor a part of a compound ("Adress-", "-dress") is a word she meant
+        offered = (
+            w
+            for w in self._spylls.suggest(word)
+            if w != word and w not in self._forbidden and not w.startswith("-") and not w.endswith("-")
+        )
         return list(islice(offered, max(limit, 0)))
 
     def stems(self, word: str) -> list[str]:

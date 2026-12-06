@@ -3,6 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- `python -m claudia_language build OUT [--sources DIR] [--offline]` (`claudia_language.build`): builds the German and
+  English packages from `languages.lock.json` (igerman98 as built by Debian, SCOWL 2026.02.25 en_GB-ise and en_US,
+  wordfreq 3.2's lists), each source fetched over https and checked by its SHA-256, with Claudia's own data from
+  `data/<tag>/` and a notice for every source. A language whose sources are not the pinned ones is not built.
+- `claudia_language.testing.write_sources` and `source_lock`: small sources in the real formats, for offline tests.
+
+### Changed
+- `Dictionary.alternatives` no longer offers the word itself or a part of a compound (`Adress-`).
+
 ## [0.1.0] - 2026-12-06
 
 The language packages the writing tools read (E17.9, D1846, D1852).

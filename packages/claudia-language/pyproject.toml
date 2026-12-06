@@ -5,7 +5,9 @@ description = "claudia-language: the language packages the writing tools read (E
 requires-python = ">=3.14"
 # `spylls` (MPL-2.0): reads Hunspell dictionaries in pure Python (D1846). `regex` (Apache-2.0 AND CNRI-Python): the
 # Unicode word rules (UAX #29) for the splitter; already used by claudia-search.
-dependencies = ["claudia-core", "spylls>=0.1.7", "regex>=2025.9.1"]
+# `msgpack` (Apache-2.0): reads the word frequencies of wordfreq when a package is built. `claudia-file-writer`: the
+# pinned download every lock of Claudia uses.
+dependencies = ["claudia-core", "claudia-file-writer", "spylls>=0.1.7", "regex>=2025.9.1", "msgpack>=1.1"]
 
 [build-system]
 requires = ["hatchling"]
@@ -16,3 +18,7 @@ path = "src/claudia_language/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/claudia_language"]
+
+[tool.uv.sources]
+claudia-core = { workspace = true }
+claudia-file-writer = { workspace = true }

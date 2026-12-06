@@ -7,11 +7,18 @@ Claudia's own.
 
 from __future__ import annotations
 
+import gzip
+import hashlib
+import io
 import json
+import tarfile
+import zipfile
 from pathlib import Path
 from typing import Any
 
-__all__ = ["write_package", "write_packages"]
+import msgpack
+
+__all__ = ["source_files", "source_lock", "write_package", "write_packages", "write_sources"]
 
 _AFF = (
     "SET UTF-8\nTRY esianrtolcdugmphbyfvkwzESIANRTOLCDUGMPHBYFVKWZ\n\n"
@@ -119,3 +126,138 @@ def write_packages(root: str | Path) -> Path:
     for tag in _PACKAGES:
         write_package(root, tag)
     return Path(root)
+
+
+# ---------------------------------------------------------------------------------------------------- sources
+def _ar(members: dict[str, bytes]) -> bytes:
+    out = bytearray(b"!<arch>\n")
+    for name, body in members.items():
+        header = f"{name + '/':<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(body):<10}`\n".encode("ascii")
+        out += header + body + (b"\n" if len(body) % 2 else b"")
+    return bytes(out)
+
+
+def _tar_xz(members: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:xz") as tar:
+        for name, body in members.items():
+            info = tarfile.TarInfo(name.rstrip("/"))
+            if name.endswith("/"):
+                info.type = tarfile.DIRTYPE
+                tar.addfile(info)
+                continue
+            info.size = len(body)
+            tar.addfile(info, io.BytesIO(body))
+    return buffer.getvalue()
+
+
+def _zip(members: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, body in members.items():
+            archive.writestr(name, body)
+    return buffer.getvalue()
+
+
+def _dic(words: list[str]) -> bytes:
+    return (f"{len(words)}\n" + "\n".join(words) + "\n").encode("utf-8")
+
+
+def _wordfreq(buckets: dict[int, list[str]]) -> bytes:
+    packed: list = [{"format": "cB", "version": 1}] + [buckets.get(i, []) for i in range(max(buckets) + 1)]
+    return gzip.compress(msgpack.packb(packed), mtime=0)
+
+
+_README = (
+    "# wordfreq\n\n## License\n\nThe data is CC BY-SA 4.0; credits to SUBTLEX and OpenSubtitles.\n\n## Citations\n\nx\n"
+)
+
+
+def source_files() -> dict[str, bytes]:
+    """Small sources in the formats the real ones have: igerman98 as a Debian package, SCOWL as zips, wordfreq's
+    msgpack lists and README. By file name, as the build keeps them."""
+    deb_data = {
+        "./usr/share/": b"",
+        "./usr/share/hunspell/de_DE.aff": _AFF.encode(),
+        "./usr/share/hunspell/de_DE.dic": _dic(_WORDS["de-DE"]),
+        "./usr/share/doc/hunspell-de-de/copyright": b"igerman98: GPL-2+\n",
+    }
+    return {
+        "hunspell-de-de.deb": _ar({"debian-binary": b"2.0\n", "control.tar.xz": b"", "data.tar.xz": _tar_xz(deb_data)}),
+        "hunspell-en_GB-ise.zip": _zip(
+            {"en_GB-ise.aff": _AFF.encode(), "en_GB-ise.dic": _dic(_WORDS["en-GB"]), "README_en_GB-ise.txt": b"SCOWL"}
+        ),
+        "hunspell-en_US.zip": _zip(
+            {"en_US.aff": _AFF.encode(), "en_US.dic": _dic(_WORDS["en-US"]), "README_en_US.txt": b"SCOWL"}
+        ),
+        "wordfreq-README.md": _README.encode(),
+        "wordfreq-large_de.msgpack.gz": _wordfreq({173: ["die"], 359: ["haus"], 592: ["hausflur"]}),
+        "wordfreq-large_en.msgpack.gz": _wordfreq({127: ["the"], 360: ["house"]}),
+    }
+
+
+def source_lock(files: dict[str, bytes]) -> str:
+    """A lock, in the format of ``languages.lock.json``, that pins ``files`` (as :func:`source_files` names them)."""
+
+    def pin(source_id: str, name: str, archive: str | None, credit: dict | None) -> dict:
+        body = files[name]
+        entry: dict[str, Any] = {
+            "id": source_id,
+            "name": name,
+            "url": f"https://example.test/{name}",
+            "archive": archive,
+        }
+        entry |= {"sha256": hashlib.sha256(body).hexdigest(), "size": len(body)}
+        return entry | ({"credit": credit} if credit else {})
+
+    def credit(source: str, licence: str, **where: str) -> dict:
+        return {"source": source, "home": "https://example.test/", "licence": licence, "commercial_use": True} | where
+
+    wordfreq = credit("wordfreq", "CC-BY-SA-4.0", **{"from": "wordfreq-readme", "section": "## License"})
+    sources = [
+        pin("igerman98", "hunspell-de-de.deb", "deb", credit("igerman98", "GPL-2.0-or-later", member=_COPYRIGHT)),
+        pin(
+            "scowl-en-gb",
+            "hunspell-en_GB-ise.zip",
+            "zip",
+            credit("SCOWL (en_GB-ise)", "MIT", member="README_en_GB-ise.txt"),
+        ),
+        pin("scowl-en-us", "hunspell-en_US.zip", "zip", credit("SCOWL (en_US)", "MIT", member="README_en_US.txt")),
+        pin("wordfreq-readme", "wordfreq-README.md", None, None),
+        pin("wordfreq-de", "wordfreq-large_de.msgpack.gz", None, wordfreq),
+        pin("wordfreq-en", "wordfreq-large_en.msgpack.gz", None, wordfreq),
+    ]
+    hunspell = "./usr/share/hunspell/de_DE"
+    packages = {
+        "de": {
+            "name": "German",
+            "version": "test",
+            "dictionaries": {"de-DE": {"source": "igerman98", "aff": f"{hunspell}.aff", "dic": f"{hunspell}.dic"}},
+            "hyphenation": {"de-DE": "de"},
+            "frequencies": "wordfreq-de",
+        },
+        "en": {
+            "name": "English",
+            "version": "test",
+            "dictionaries": {
+                "en-GB": {"source": "scowl-en-gb", "aff": "en_GB-ise.aff", "dic": "en_GB-ise.dic"},
+                "en-US": {"source": "scowl-en-us", "aff": "en_US.aff", "dic": "en_US.dic"},
+            },
+            "hyphenation": {"en-GB": "en-GB", "en-US": "en-US"},
+            "frequencies": "wordfreq-en",
+        },
+    }
+    return json.dumps({"format": 1, "sources": sources, "packages": packages}, indent=1)
+
+
+_COPYRIGHT = "./usr/share/doc/hunspell-de-de/copyright"
+
+
+def write_sources(folder: str | Path) -> str:
+    """Write :func:`source_files` into ``folder`` and return the lock that pins them."""
+    files = source_files()
+    root = Path(folder)
+    root.mkdir(parents=True, exist_ok=True)
+    for name, body in files.items():
+        (root / name).write_bytes(body)
+    return source_lock(files)
