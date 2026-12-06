@@ -2,7 +2,7 @@
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
 **Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744 built); S7–S8 to come.** Decisions
-D1880–D1898, D1960–D1966.
+D1880–D1898, D1960–D1969.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
 on any system, the Windows service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows.
@@ -68,6 +68,9 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1963 | The main process never waits on a document process |
 | D1964 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744); stands for Windows only since D1966 |
 | D1966 | The main process starts every document's worker from the server's forkserver, and owns it (#744, #815) |
+| D1967 | Large what-if outcomes are computed in the document's worker, from their component alone, and land as a view (#616, #857) |
+| D1968 | A container's render runs in the document's worker as a view, with a token, and is never dropped for want of one (#614, #857) |
+| D1969 | Packing a sealed document runs in a thread of its process, and its writes wait in a queue meanwhile (#615, #857) |
 | D1965 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
