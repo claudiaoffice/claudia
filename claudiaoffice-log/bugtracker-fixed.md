@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (320)
+### Fixed (321)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -163,6 +163,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-128 | P2 | UX / composes | A picture that takes room from the lines (above and below, around), dragged sideways, jumped: up by the room it took, or to the left edge, and the words went beside it | **fixed** 2026-12-05 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-05 |
 | UX-134 | P3 | UX / computes | Insert had no Text Box and no Shape: on a slide tab they could be placed only with the tool bar's buttons, though composes and creates have both in Insert and the menu workbook lists them for computes | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | UX-135 | P2 | UX / computes, a11y | Name & Describe… on a slide tab ignored the selected text box, shape or picture and opened for the cells of the sheet ("Cells need a name before they can be described"), so an object on a slide could not be named or described from the menu | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-137 | P3 | UX / creates, keyboard | Escape left the layout editor only when the keyboard was on the slide: with the keyboard on the page around it, Escape did nothing and the editor stayed open | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3831,3 +3832,16 @@ reports nothing of the specs it did not reach.
 together every one of them once. `--shard` already reached the specs (the runner puts it in the environment of every
 pytest it starts); its help now says so. `tests/test_ci_workflow.py` checks that every shard has a job.
 **Acceptance:** both Firefox jobs end well within their 60 minutes and together run the specs one job ran before.
+
+### UX-137 · Escape left the layout editor only when the keyboard was on the slide · P3 · size 1 · fixed
+**Seen** on CI of branch `invariants-test-lib` (2026-12-06, runs 47636345027 and 47645225402): "Done and Escape return to
+the slide I came from" (`specs/creates/layout-editor.feature`, the Escape row) failed in both: after Escape the editor's
+band stayed. It passed alone and on `main`, where the files run before it in another order.
+**Cause:** the layout editor heard Escape only on the stage around the slide (`@keydown.capture` on `.stage`,
+`SlideWorkspace.vue`); with the keyboard anywhere else on the page (nothing focused, as after a click beside the slide),
+Escape reached nobody. Which it was depended on what the person, or the test before, had done last.
+**Fix:** while a layout is edited, Escape is heard on the whole page (a listener on the window, in the capture phase as
+before, so that a selection is still there to be let go of first). It still does nothing while something is selected,
+while a field is written in, or in a dialog or a menu, which have Escape of their own.
+**Acceptance:** with nothing focused, Escape leaves the layout editor for the slide it came from; the step "I press
+Escape" now presses it so, and the Escape row passes (it failed every time before the fix).
