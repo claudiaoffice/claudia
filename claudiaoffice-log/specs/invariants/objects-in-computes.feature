@@ -1,5 +1,5 @@
 # What is always true of an object in a computes workbook (the composes invariants, for computes)
-@draft @invariant
+@invariant
 Feature: Every object in a computes workbook behaves like an object
   Whatever kind of object a person puts into a workbook, a few things are always true. They are written once here and run
   for each kind; a new kind of object is added as a row of `Examples` and must pass all of them before it is called
