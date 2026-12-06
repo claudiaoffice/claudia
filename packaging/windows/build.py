@@ -6,6 +6,7 @@ what is plain file work and is tested on any system (``tests/test_windows_packag
 
     python packaging/windows/build.py version v0.4.0 --build 17
     python packaging/windows/build.py launcher --out build\\claudia-start.exe
+    python -m claudia_language build build\\languages --sources build\\language-sources
     python packaging/windows/build.py stage --node C:\\node --winsw WinSW-x64.exe --out build\\stage \\
         --launcher build\\claudia-start.exe
     python packaging/windows/build.py installer --stage build\\stage --version 0.4.0 --out dist
@@ -34,6 +35,8 @@ APPS = ("composes", "computes", "creates")
 SUITE_ICON = "suite-icon.png"
 NEUTRALINO_BINARY = "neutralino-win_x64.exe"
 LAUNCHER_PROGRAM = "claudia-start.exe"
+#: The language packages the installer brings (D1855), built before the stage into build/languages.
+LANGUAGES = ("de", "en")
 VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+.]?([0-9A-Za-z.+-]+))?$")
 
 
@@ -136,19 +139,29 @@ def copy_tree(source: Path, target: Path) -> None:
     shutil.copytree(source, target, dirs_exist_ok=True)
 
 
+def built_languages(root: Path) -> Path:
+    """The folder the language packages were built into (``build/languages``), with every package of ``LANGUAGES``."""
+    languages = root / "build" / "languages"
+    for tag in LANGUAGES:
+        require(languages / tag / "package.json", "uv run python -m claudia_language build build/languages")
+    return languages
+
+
 def stage(root: Path, out: Path, node: Path, winsw: Path, launcher: Path, webview2: Path | None = None) -> Path:
     """The files of an install, laid out as ``claudia.iss`` installs them. ``root`` is the repository, ``node`` the
     folder of a Node.js (``node.exe`` and its ``LICENSE``), ``winsw`` WinSW's executable, ``launcher`` the program
     the shortcuts start (``build.py launcher``).
 
     What has to be built before: the web frontend (``npm run build`` in web/), the client (``npm run build:windows`` in
-    clients/neutralino, and ``npx @neutralinojs/neu update`` in each of its apps) and the server (``pyinstaller``).
+    clients/neutralino, and ``npx @neutralinojs/neu update`` in each of its apps), the server (``pyinstaller``) and the
+    German and English language packages (``python -m claudia_language build build/languages``, D1855).
     """
     client = root / "clients" / "neutralino"
     web = require(root / "web" / ".output" / "public", "npm ci && npm run build, in web/")
     server = require(root / "dist" / "claudia-server", "pyinstaller packaging/windows/claudia-server.spec")
     require(server / "claudia-server.exe", "pyinstaller packaging/windows/claudia-server.spec (on Windows)")
     require(client / "dist" / "launch.js", "npm ci && npm run build:windows, in clients/neutralino/")
+    languages = built_languages(root)
     require(node / "node.exe", "a Node.js for Windows: pass its folder with --node")
     require(winsw, "pass WinSW's executable with --winsw (build.py fetch-winsw gets the pinned one)")
     require(launcher, "build.py launcher, then pass its output with --launcher")
@@ -159,6 +172,8 @@ def stage(root: Path, out: Path, node: Path, winsw: Path, launcher: Path, webvie
 
     copy_tree(web, out / "web")
     copy_tree(server, out / "server")
+    for tag in LANGUAGES:  # the packages only: not the downloaded sources beside them (build/languages/.sources)
+        copy_tree(languages / tag, out / "languages" / tag)
 
     (out / "node").mkdir()
     shutil.copy2(node / "node.exe", out / "node" / "node.exe")
@@ -186,9 +201,8 @@ def stage(root: Path, out: Path, node: Path, winsw: Path, launcher: Path, webvie
         for name in ("shell", "ext", "js", "bin"):
             copy_tree(source / name, app_target / name)
     # Where the installer put what the client needs besides itself (src/packaged.ts), relative to the client's folder.
-    (target / "packaged.json").write_text(
-        json.dumps({"web": "../web", "server": "../server/claudia-server.exe"}, indent=2) + "\n", encoding="utf-8"
-    )
+    marker = {"web": "../web", "server": "../server/claudia-server.exe", "languages": "../languages"}
+    (target / "packaged.json").write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
 
     (out / "icons").mkdir()
     for app in APPS:

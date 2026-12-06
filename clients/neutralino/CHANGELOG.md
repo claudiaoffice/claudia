@@ -5,6 +5,11 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Added (E17.9, D1855): the language packages of the Windows installer
+- The installer brings the German and English language packages in `{app}\languages`; `packaged.json` says where
+  (`"languages"`), and the launcher hands the folder to the server it starts as `CLAUDIA_LANGUAGES_DIR`, unless the
+  person set her own. The Windows service is started with `--languages` on that folder.
+
 ### Added (E10.4, D1539): the template entries of creates
 - The generated menu of Claudia Creates has Format ▸ Template ▸ Change Theme…, Change Template… and Save as Template…,
   from the same menu definition as the web app and the Linux client.

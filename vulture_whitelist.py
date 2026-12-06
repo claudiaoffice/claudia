@@ -20,6 +20,7 @@ used.live  # FastAPI WebSocket route in create_app
 used.app_protocol  # FastAPI route /api/{app}/protocol (D431)
 used.app_documents  # FastAPI route /api/{app}/docs (D431)
 used.set_security  # FastAPI route PUT /api/admin/settings/security (admin_api, D1267)
+used.set_writing  # FastAPI route PUT /api/admin/settings/writing (admin_api, E17.2, D1856)
 used.fonts_page  # FastAPI route GET /api/admin/fonts (admin_fonts, D1041)
 used.templates_page  # FastAPI route GET /api/admin/templates (admin_templates, D1537)
 used._save_as_template  # protocol method save_as_template of presentations (template_methods, D1537)
@@ -267,6 +268,7 @@ used._objects_without_names  # registered as an upcaster by a decorator (claudia
 used._names_not_yet_shared  # registered as an upcaster by a decorator (computes AddSheet, AddChart 1 -> 2, D550)
 used._names_not_yet_shared_with_ranges  # upcaster by a decorator (core AddObject 4, RenameThing 1, D552)
 used._quick  # autouse fixture of packages/claudia-server/tests/test_server_rendering_jobs.py
+used._no_installed_languages  # autouse fixture of packages/claudia-server/tests/test_server_languages.py (D1855)
 used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val`` (claudia_composes_io._docx_lists)
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
 used.right_indent  # python-docx: the same, for the right side

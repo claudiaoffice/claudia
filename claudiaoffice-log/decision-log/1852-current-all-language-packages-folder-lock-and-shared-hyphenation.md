@@ -27,3 +27,7 @@ a question about it is answered "no language package", not an error; hiding the 
 E17.3's. The `en-GB` dictionary is SCOWL's Oxford spelling (`en_GB-ize`: organize, colour, analyse), the owner's choice
 of 2026-12-06. Which installers carry which packages is asked apart (Taiga, E17.9). Architecture:
 `notes/e17-9-architecture.md`.
+
+**Superseded in part, 2026-12-06, by D1855:** the server checks its packages at start and reads their dictionaries,
+thesauri and frequencies the first time each is asked; its folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (set
+by the installers, which bring the German and English packages), else `STATE_DIR/languages`.

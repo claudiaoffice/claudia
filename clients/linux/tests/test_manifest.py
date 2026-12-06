@@ -210,6 +210,7 @@ def test_the_checkable_actions_are_the_toggles_the_lists_the_languages_and_show_
     shared = {"view.authors", "view.panel", "view.dark", "format.bulleted-list", "format.numbered-list"}
     shared |= {"format.number-headings"} | language_ids
     shared |= {f"format.show-as-{show}" for show, _label in manifest.REFERENCE_SHOWS}  # a reference's way (D1655)
+    shared |= {"view.scrapbook"}  # ticked while a person's scrapbook is shown, in every app (E16.7, D2101)
     own = {
         "composes": {"view.page", "view.outline"},  # ticked while the Document Outline is shown (E9.12)
         "computes": {"tools.follow"},  # on while a computation is followed (E6.23)

@@ -1,4 +1,4 @@
-"""What code may ask a language package (D1846): the five interfaces, and what they answer with.
+"""What code may ask a language package (D1846): its interfaces, and what they answer with.
 
 Nothing outside ``claudia_language`` knows how a package stores its data or which library reads it. A dictionary is
 asked whether a word is right, for alternatives and for the words it is formed from; a thesaurus for the senses of a
@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-__all__ = ["Dictionary", "Frequencies", "Notice", "Segment", "Sense", "Splitter", "Thesaurus", "WordLists"]
+__all__ = ["Dictionary", "Frequencies", "Letters", "Notice", "Segment", "Sense", "Splitter", "Thesaurus", "WordLists"]
 
 
 @dataclass(frozen=True)
@@ -88,6 +88,15 @@ class Frequencies(Protocol):
     def zipf(self, word: str) -> float | None:
         """The word's frequency on the Zipf scale (about 7 for the commonest words, 1 for very rare ones), or
         ``None`` for a word the list does not have."""
+        ...
+
+
+class Letters(Protocol):
+    """How a language's words are spelt, as letter patterns (D1856): what tells the language detector which language
+    a word it finds in no dictionary leans to."""
+
+    def score(self, word: str) -> float:
+        """The mean log probability of the word's letter triples in this language (higher: more like its words)."""
         ...
 
 
