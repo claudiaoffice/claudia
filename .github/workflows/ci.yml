@@ -298,13 +298,26 @@ jobs:
               -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
           done
           exit $status
-      # Temporary (#746): the gate's Windows job hangs past its 30 minutes on this branch and does not say where.
-      - name: Every test of the server, named, to find a hang
+      # Temporary (#746): the gate's Windows job runs past its 30 minutes on this branch, and a job that runs out of
+      # time keeps no log. Each file runs on its own, at most five minutes, and says how long it took; the step ends
+      # before the job does, so its log is kept.
+      - name: Every file of the server's tests, timed, to find what is slow
         if: always()
+        timeout-minutes: 90
         shell: bash
-        run: >
-          uv run python -m pytest -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=180
-          -o faulthandler_exit_on_timeout=true --durations=60 --durations-min=3 packages/claudia-server
+        run: |
+          slow=()
+          for file in packages/claudia-server/tests/test_*.py; do
+            start=$SECONDS
+            timeout -k 10 300 uv run python -m pytest -q -rfE --tb=line -p no:cacheprovider -o faulthandler_timeout=120 \
+              "$file" > out.txt 2>&1
+            code=$?
+            took=$((SECONDS - start))
+            echo "TIMED ${took}s exit=${code} ${file} :: $(tail -1 out.txt)"
+            if [ $code -ne 0 ]; then tail -40 out.txt; fi
+            if [ $took -ge 60 ]; then slow+=("${took}s ${file}"); fi
+          done
+          echo "SLOW FILES:"; printf '%s\n' "${slow[@]}"
 
   # The macOS and Windows client is one TypeScript package around Neutralino (D660). Its unit tests, which test both
   # platforms' code wherever they run, its types, its builds and its generated menu (made from the Linux client's
