@@ -59,3 +59,10 @@ def test_the_description_names_the_versions_the_server_supports():
     described = core_methods.describe()
     assert described["supported"] == [PROTOCOL_VERSION]
     assert "unsupported_protocol" in described["errors"]
+
+
+def test_a_refused_version_is_refused_before_the_password_and_does_not_count_as_a_wrong_try(client):
+    assert answer(client) == "ok"  # the document is there, with Ann's password
+    for _ in range(6):  # more than the free tries of the login throttle (D1266)
+        assert answer(client, protocol=PROTOCOL_VERSION + 1, password="wrong") == (4426, "unsupported_protocol")
+    assert answer(client, create=False) == "ok"

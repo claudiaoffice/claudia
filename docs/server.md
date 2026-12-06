@@ -68,7 +68,7 @@ to keep it on. It is echoed back, normalized, in the welcome and on every connec
 says its own messages in it (D322): the `message` of an error, of a refused `hello` and of a `HubError` comes in the
 language of the connection when there is a catalog for it (German now), else in English. `code` and `detail` never
 change with the language, so a client branches on those. What the document packages raise is English for now (E5.17).
-`PROTOCOL_VERSION` is **2** as of this field (was 1).
+`PROTOCOL_VERSION` became **2** with this field (was 1); it is **3** since `apply` went (D2016).
 
 `"protocol"` is optional too: the version of the protocol the client speaks (D1961). A server refuses a version it does
 not support (the description lists them as `supported`) with the error `unsupported_protocol` and close code 4426,
