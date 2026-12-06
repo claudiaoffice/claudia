@@ -345,6 +345,10 @@ msgstr "[À chàrt thîs fôrmàt hàs nô chàrt fôr îs à pîctûré în th�
 msgid "A closing bracket has no opening one."
 msgstr "[À clôsîng bràckét hàs nô ôpénîng ôné.~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-composes/src/claudia_composes/commands.py
+msgid "A colleague moved a section into these paragraphs or some of them away"
+msgstr "[À côlléàgûé môvéd à séctîôn întô thésé pàràgràphs ôr sômé ôf thém àwày~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PaletteDialog.vue
 msgid "A colour here means something. Change it and everything that means the same thing changes with it."
 msgstr "[À côlôûr héré méàns sôméthîng. Chàngé ît ànd évérythîng thàt méàns thé sàmé thîng chàngés wîth ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -4481,14 +4485,6 @@ msgstr "[Nô nôtés fôr thîs slîdé.~~~~~~~~~~]"
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr "[Nô pôrt frôm {first} tô {last} îs fréé fôr yôûr Clàûdîà sérvér ôn thîs cômpûtér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes after it."
-msgstr "[Nô séctîôn ôf îts lévél cômés àftér ît.~~~~~~~~~~~~~~~~]"
-
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes before it."
-msgstr "[Nô séctîôn ôf îts lévél cômés béfôré ît.~~~~~~~~~~~~~~~~]"
-
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
 msgstr "[Nô shéll àccéss, nô nétwôrk, nô fîlés ôûtsîdé thé jôb — àlwàys ôn, whîchévér înstàllàtîôn yôû pôînt tô.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -8284,6 +8280,14 @@ msgstr "[Thé sécànt ôf àn ànglé în ràdîàns (1 / CÔS).~~~~~~~~~~~~~~~
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The second, 0 to 59, of a time."
 msgstr "[Thé sécônd, 0 tô 59, ôf à tîmé.~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far down as it can go."
+msgstr "[Thé séctîôn îs às fàr dôwn às ît càn gô.~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far up as it can go."
+msgstr "[Thé séctîôn îs às fàr ûp às ît càn gô.~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue
 msgid "The selected objects are already at the back"

@@ -55,7 +55,7 @@ Taiga task #770. The owner approved `outline.feature` with every default (D1982,
   (`writerAt`, from presence). The session now routes the `move` event to `applyEvent` (S1 had taught `applyEvent` only).
 - `OutlinePanel.vue`: floating over the left of the text, moved by its header (`useDraggable`; Alt+arrows only on the
   header, since Alt+Shift+↑/↓ on a row move the section), its place kept per server and document in this browser
-  (`claudia.outline.place.<host>.<doc>`). Rows are a `tree` of `treeitem`s with a roving tab stop; the section of the
+  (`claudia.outline.place.<host>.<user>.<doc>` since the code review). Rows are a `tree` of `treeitem`s with a roving tab stop; the section of the
   caret has a bar (not colour alone); colleagues' initials show on the section they write in.
 - View ▸ **Document Outline** (Ctrl+Shift+Alt+O) in the menu definition, generated into the web menus and the key table.
   Not "Outline": the catalogue has one translation per English text and "Outline" is a shape's (German "Kontur");
@@ -152,3 +152,37 @@ scenario "Choosing a heading in the outline shows it in the text and keeps the o
 failed; it then still failed because `placeSelection` put the page's caret into the words while the row had the
 keyboard, and Chromium hands the keyboard to the words with the selection. `placeSelection` now leaves the page's
 caret alone while a control outside the words has the keyboard; `focus` places it when the words get it back.
+
+# The code review after the merge
+
+Branch `e9-12-review-fixes`. The review had two halves, one against the coding standards and one against the story,
+`outline.feature` and D1980–D1984. Fixed here:
+
+- **An undo could carry a colleague's section along.** Ann moved Introduction after Methods, and Ben then dropped
+  Results between Introduction and its paragraph. Ann's undo moved Results back with Introduction: the inverse named
+  only its first and last paragraph, and another person's move between them was not followed. The undo now carries
+  the paragraphs it puts back (`MoveParagraphs.paragraphs`) and follows splits and joins of them. When the paragraphs
+  from first to last are not those, the undo is refused. The same holds when a colleague took part of the section
+  away. Red first: two tests in `test_text_sections.py`, one of them marked `must_not_break("E9.12")`. D1980 says so.
+  Why it escaped: spec gap, since no case had two people moving sections.
+- **Initials showed a resting caret.** The panel showed an initial for any colleague with a caret in a section, but
+  D1983 says writing. `TextSession.sectionWriters()` now counts held zones only, as `writerAt` does, and both read
+  them from one place. Red first in `text-session-sections.test.ts`. Why it escaped: test gap, since the panel's
+  initials had no test.
+- **The panel's place was kept per browser.** It is now kept per person too (the key holds the user). It stays in
+  this browser, as every view setting is; D1983 says so.
+- **A misleading reason for a disabled Move Up or Down.** A disabled Move Section Up or Down said "No section of its
+  level comes before/after it". The real reason is that the section is as far up or down as it can go.
+- **Smaller fixes:**
+  - the unused `filterField` is gone;
+  - the four section actions are named once (`SECTION_ACTIONS`);
+  - the D1611 comment is back above View ▸ Page;
+  - the spec lost a dated history comment, which is in Taiga #771.
+
+Not changed:
+- The mock-up's "Levels 1–3" control is not built, and it is left to the owner.
+- The copied test helpers (`_quoted`, `_equal`, the text of the tests) were left, because merging them touches the
+  other specs.
+- `Section.paragraphs` keeps its name, as a public name.
+- `by: 1 | -1` stays as it is.
+- The click fix's commit message is pushed and stays as it is; its escape reason is in this note.
