@@ -32,6 +32,24 @@ def _count_line(line: str) -> bool:
     return line.strip().isdigit()
 
 
+def dictionary_words(stem: Path) -> list[str]:
+    """The words of ``<stem>.dic`` as they are listed, without their flags: what the letter patterns are counted
+    from (D1856). Read in the encoding its ``.aff`` names; comment lines (a tab first) are skipped."""
+    _, context = readers.read_aff(FileReader(f"{stem}.aff"))
+    lines = Path(f"{stem}.dic").read_text(encoding=context.encoding, errors="replace").splitlines()
+    if lines and _count_line(lines[0]):
+        lines = lines[1:]
+    return [_word(line) for line in lines if line.strip() and not line.startswith(("\t", "#"))]
+
+
+def _word(line: str) -> str:
+    """The word of a ``.dic`` line: up to its flags (``/``) or its morphology (a tab or a space)."""
+    for end, char in enumerate(line):
+        if char in "/\t " and end > 0 and line[end - 1] != "\\":
+            return line[:end]
+    return line
+
+
 class HunspellDictionary:
     """The spelling of one variant of a language, from ``<stem>.aff`` and ``<stem>.dic``."""
 

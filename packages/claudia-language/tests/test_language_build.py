@@ -71,6 +71,18 @@ def test_one_command_builds_german_and_english_from_their_pinned_sources(tmp_pat
     assert not (tmp_path / "out" / ".partial").exists()
 
 
+def test_the_letter_patterns_the_detector_scores_with_are_built_into_every_package(tmp_path, sources):
+    """D1856: counted from the words of the package's dictionaries, Claudia's additions with them."""
+    folder, lock = sources
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
+    for tag in ("de", "en"):
+        package = read_package(tmp_path / "out" / tag)
+        assert package.scripts == ("Latn",)
+        assert package.letters is not None
+        lines = (tmp_path / "out" / tag / "letters.tsv").read_text(encoding="utf-8").splitlines()
+        assert lines[0].startswith("# letter triple") and lines[1].startswith("*\t")
+
+
 def test_the_notices_carry_the_sources_own_words(tmp_path, sources):
     folder, lock = sources
     build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)

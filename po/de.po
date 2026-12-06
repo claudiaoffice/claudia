@@ -401,6 +401,10 @@ msgstr "Eine Kopie steht jetzt im Dokument."
 msgid "A decoration has no description."
 msgstr "Eine reine Dekoration hat keine Beschreibung."
 
+#: web/app/components/AdminWriting.vue
+msgid "A detector of your own is a Python file in the detectors folder of the server’s state folder; the server reads it when it starts."
+msgstr "Ein eigener Erkenner ist eine Python-Datei im Ordner „detectors“ des Zustandsordners des Servers; der Server liest sie beim Start."
+
 #: web/app/lib/open.ts
 msgid "A document has at most {count} tags."
 msgstr "Ein Dokument hat höchstens {count} Schlagwörter."
@@ -2049,7 +2053,7 @@ msgstr "Verbindung nicht möglich."
 msgid "Could not draw it: {message}"
 msgstr "Konnte nicht gezeichnet werden: {message}"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr "Der Server ist nicht erreichbar."
 
@@ -2304,6 +2308,10 @@ msgstr "Details von {id} …"
 #: web/app/components/AdminTypesetting.vue
 msgid "Detected on this machine"
 msgstr "Auf diesem Rechner erkannt"
+
+#: web/app/components/AdminWriting.vue
+msgid "Detector files left out"
+msgstr "Nicht verwendete Erkenner-Dateien"
 
 #: web/app/components/AdminAi.vue
 msgid "Device"
@@ -3461,6 +3469,10 @@ msgstr "Wie der Text um das ausgewählte Objekt fließt"
 msgid "How the values of a pivot table field are put together"
 msgstr "Wie die Werte eines PivotTable-Felds zusammengefasst werden"
 
+#: web/app/components/AdminWriting.vue
+msgid "How the writing tools read the documents on this server."
+msgstr "Wie die Schreibwerkzeuge die Dokumente auf diesem Server lesen."
+
 #: web/app/components/StyleBar.vue
 msgid "How this style looks: font, size, colour, CSS (right-click in the text does the same)"
 msgstr "So sieht dieses Format aus: Schrift, Größe, Farbe, CSS (ein Rechtsklick im Text bewirkt dasselbe)"
@@ -3697,6 +3709,10 @@ msgstr "Sie zeigt {code}: {detail}"
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr "Er beendet sich zehn Minuten, nachdem sein letztes Fenster geschlossen wurde, von selbst. Oder beenden Sie seinen Python-Prozess (Systemüberwachung). Starten Sie dann erneut."
 
+#: web/app/components/AdminWriting.vue
+msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
+msgstr "Er sagt den Schreibwerkzeugen, in welcher Sprache jedes Wort ist, damit ein englisches Wort in einem deutschen Text nicht als Fehler markiert wird. „Anwenden“ gilt ab dem nächsten Text, den der Server liest."
+
 #: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr "Kursiv"
@@ -3840,6 +3856,10 @@ msgstr "Querformat"
 #: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr "Sprache"
+
+#: web/app/components/AdminWriting.vue
+msgid "Language detector"
+msgstr "Spracherkenner"
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
 msgid "Larger"
@@ -9473,6 +9493,10 @@ msgstr "Dieser Server hat keinen Ordner, in den Schriften kommen könnten."
 msgid "This server has no language data for the writing tools."
 msgstr "Dieser Server hat keine Sprachdaten für die Schreibwerkzeuge."
 
+#: web/app/components/AdminWriting.vue
+msgid "This server has no language detectors."
+msgstr "Dieser Server hat keine Spracherkenner."
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr "Dieser Server hat noch keinen Namen. Der Verlauf eines Dokuments nennt ihn „this server“, bis ein Administrator ihm einen Namen gibt."
@@ -10268,6 +10292,10 @@ msgstr "Schreiben Sie gemeinsam."
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr "Schreibt einen Claudia-Export dieser Präsentation ohne ihre Folien: ihre Layouts und ihr Design, die Formate und die Palette."
+
+#: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
+msgid "Writing tools"
+msgstr "Schreibwerkzeuge"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X"
@@ -13653,6 +13681,10 @@ msgstr "Dieser Server unterstützt das Verlassen eines Dokuments nicht"
 msgid "this server has no folder to add fonts to"
 msgstr "Dieser Server hat keinen Ordner, in den sich Schriften hinzufügen lassen"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "this server has no language detector named “{name}”"
+msgstr "dieser Server hat keinen Spracherkenner namens „{name}“"
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
 msgstr "Dieser Server hält {limit} Dokumente, mehr sind nicht erlaubt"
@@ -13808,6 +13840,10 @@ msgstr "Wert"
 #: web/app/lib/admin-fonts.ts
 msgid "variable · {n}"
 msgstr "variabel · {n}"
+
+#: web/app/components/AdminWriting.vue
+msgid "version {version}"
+msgstr "Version {version}"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"

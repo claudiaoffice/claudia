@@ -20,6 +20,7 @@ used.live  # FastAPI WebSocket route in create_app
 used.app_protocol  # FastAPI route /api/{app}/protocol (D431)
 used.app_documents  # FastAPI route /api/{app}/docs (D431)
 used.set_security  # FastAPI route PUT /api/admin/settings/security (admin_api, D1267)
+used.set_writing  # FastAPI route PUT /api/admin/settings/writing (admin_api, E17.2, D1856)
 used.fonts_page  # FastAPI route GET /api/admin/fonts (admin_fonts, D1041)
 used.templates_page  # FastAPI route GET /api/admin/templates (admin_templates, D1537)
 used._save_as_template  # protocol method save_as_template of presentations (template_methods, D1537)
