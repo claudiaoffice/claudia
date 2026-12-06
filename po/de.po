@@ -6677,6 +6677,10 @@ msgstr "Text vor Ebene {level}"
 msgid "Text box"
 msgstr "Textfeld"
 
+#: web/app/components/Workspace.vue
+msgid "Text boxes and shapes go on a slide: show a slide tab first."
+msgstr "Textfelder und Formen gehören auf eine Folie: Zeigen Sie zuerst eine Folie an."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Text in a base (2 to 36) as a number."
 msgstr "Ein Text in einer Basis (2 bis 36) als Zahl."
@@ -8453,7 +8457,7 @@ msgstr "Auf diesem Server ist kein {tool} eingerichtet."
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr "Dieser Server verwaltet keine versiegelten Dokumente, daher gibt es hier nichts einzustellen."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
 msgstr "Dieser Server bietet diese Form nicht an."
 

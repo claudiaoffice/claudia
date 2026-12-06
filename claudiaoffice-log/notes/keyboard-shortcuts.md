@@ -103,6 +103,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Image… | Ctrl+Alt+I |  |
+| Insert | Text Box | Ctrl+Alt+B |  |
+| Insert | Shape ▸ Circle | Ctrl+Shift+Alt+C |  |
+| Insert | Shape ▸ Rectangle | Ctrl+Shift+Alt+R |  |
+| Insert | Shape ▸ Triangle | Ctrl+Shift+Alt+1 |  |
 | Insert | Container ▸ LaTeX | Ctrl+Shift+Alt+F |  |
 | Insert | Container ▸ Mermaid | Ctrl+Shift+Alt+G |  |
 | Insert | Container ▸ Typst | Ctrl+Shift+Alt+Y |  |

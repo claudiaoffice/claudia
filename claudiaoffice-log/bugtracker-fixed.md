@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (302)
+### Fixed (304)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -156,6 +156,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-128 | P2 | UX / composes | A picture that takes room from the lines (above and below, around), dragged sideways, jumped: up by the room it took, or to the left edge, and the words went beside it | **fixed** 2026-12-05 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-05 |
+| UX-134 | P3 | UX / computes | Insert had no Text Box and no Shape: on a slide tab they could be placed only with the tool bar's buttons, though composes and creates have both in Insert and the menu workbook lists them for computes | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-135 | P2 | UX / computes, a11y | Name & Describe… on a slide tab ignored the selected text box, shape or picture and opened for the cells of the sheet ("Cells need a name before they can be described"), so an object on a slide could not be named or described from the menu | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3652,3 +3654,23 @@ room and the room of the objects that hang after it (`withoutRoom`); the anchor 
 **Acceptance:** the owner (2026-12-05): a picture dragged sideways stays in its lane and moves to the side, above the
 words of "Before". The invariant "I can work in a new <kind> straight away" checks it (a drag to the side keeps the
 height, `Placed.work_with_mouse`), and the picture rows of the composes invariant pass.
+
+### UX-134 · Insert in computes had no Text Box and no Shape · P3 · size 1 · fixed
+**Seen** binding the computes invariant (2026-12-06): "I insert a text box on "Board"" found no Insert ▸ Text Box and no
+Insert ▸ Shape in computes; a slide tab's tool bar has Text, Circle, Rectangle and Triangle, but the menu (and its keys)
+did not, while composes and creates have them and the owner's menu workbook lists them for computes (group 1, after
+Image…; they were on `NOT_BUILT_YET` in `tests/test_menu_workbook.py`).
+**Fix:** computes' Insert has Text Box and Shape ▸ Circle, Rectangle, Triangle (`manifest.py`, regenerated), with the
+keys of the other apps. They place on the slide shown as its tool bar does (`Workspace.vue`); on a sheet they say why
+not: "Text boxes and shapes go on a slide: show a slide tab first."
+**Acceptance:** on a slide tab of a workbook, Insert ▸ Text Box and Insert ▸ Shape ▸ Rectangle put one on the slide; the
+text box and shape rows of the computes invariant insert them through the menu.
+
+### UX-135 · Name & Describe… on a computes slide opened for the cells · P2 · size 1 · fixed
+**Seen** binding the computes invariant (2026-12-06): with a shape selected on the slide tab "Board", Name & Describe…
+showed an empty name and "Cells need a name before they can be described"; the `#` list named the shape "Shape 1".
+**Cause:** `openDescribe` (`Workspace.vue`) asked only the grid for its selected object and otherwise took the cells
+selected on the sheet, though on a slide tab no grid is shown; `thingInFocus`, used by references, already asked the slide.
+**Fix:** on a slide tab Name & Describe… opens for the slide's selected object, or for the slide when nothing is selected.
+**Acceptance:** on a computes slide, Name & Describe… shows the selected object's name ("Shape 1") and saves a new one;
+the computes invariant's rows that read an object's name pass.

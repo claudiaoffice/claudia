@@ -6677,6 +6677,10 @@ msgstr "[Téxt béfôré lévél {level}~~~~~~~~~~]"
 msgid "Text box"
 msgstr "[Téxt bôx~~~]"
 
+#: web/app/components/Workspace.vue
+msgid "Text boxes and shapes go on a slide: show a slide tab first."
+msgstr "[Téxt bôxés ànd shàpés gô ôn à slîdé: shôw à slîdé tàb fîrst.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Text in a base (2 to 36) as a number."
 msgstr "[Téxt în à bàsé (2 tô 36) às à nûmbér.~~~~~~~~~~~~~~~]"
@@ -8453,7 +8457,7 @@ msgstr "[Thîs sérvér hàs nô {tool} sét ûp.~~~~~~~~~~~~~]"
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr "[Thîs sérvér kééps nô séàléd dôcûménts, sô théré îs nôthîng tô sét héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
 msgstr "[Thîs sérvér ôfférs nô sûch shàpé.~~~~~~~~~~~~~]"
 
