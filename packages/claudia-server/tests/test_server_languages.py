@@ -194,3 +194,102 @@ def test_detecting_changes_nothing_in_the_document(tmp_path):
     detection = service.read_words("meine neue Adress ist the house", Stated("de"))
     assert [w.language for w in detection.words] == ["de", "de", "de", "de", "en", "en"]
     assert (doc.revision, len(doc.log.path(doc.revision)), text_to_docx(doc.model)) == before
+
+
+# ------------------------------------------------------------------- Server settings ▸ Writing tools (E17.2, D1856)
+_CODE, _PASSWORD = "K7QM-4TXR-92HB", "correct horse battery"
+
+
+def _admin_app(tmp_path, detectors_folder=None):
+    from claudia_server.admin import AdminDirectory
+    from claudia_server.admin_api import AdminContext, AiRuntime
+    from claudia_server.admin_sessions import AdminSessions
+    from claudia_server.setup_code import SetupCode
+
+    settings = ServerSettings(max_documents=5)
+    detectors, left_out = load_detectors(detectors_folder)
+    service = LanguageService.from_folder(
+        write_packages(tmp_path / "languages"),
+        detectors=detectors,
+        left_out=left_out,
+        settings=lambda: settings.writing,
+    )
+    admin = AdminContext(
+        admins=AdminDirectory(cost=2**4),
+        sessions=AdminSessions(),
+        settings=settings,
+        state_dir=tmp_path,
+        ai_runtime=AiRuntime(models=(ListModel,), enabled=True),
+        exposed=True,
+        setup_code=SetupCode.of(_CODE),
+        languages=service,
+    )
+    app = create_app(Hub(MemoryProvider(ListModel)), ScryptDirectory(), admin=admin, languages=service)
+    return app, admin, service
+
+
+def _signed_in(client):
+    answer = client.post("/api/admin/setup", json={"name": "tobi", "password": _PASSWORD, "code": _CODE})
+    return {"Authorization": f"Bearer {answer.json()['token']}"}
+
+
+def test_the_settings_page_lists_the_detectors_and_the_one_in_use(tmp_path):
+    (tmp_path / "detectors").mkdir()
+    (tmp_path / "detectors" / "sticky.py").write_text(_STICKY, encoding="utf-8")
+    (tmp_path / "detectors" / "broken.py").write_text("raise RuntimeError('half written')\n", "utf-8")
+    app, _, _ = _admin_app(tmp_path, tmp_path / "detectors")
+    with TestClient(app) as client:
+        body = client.get("/api/admin/settings", headers=_signed_in(client)).json()
+    assert body["writing"] == {"detector": "claudia"}
+    assert body["detectors"] == {
+        "available": [
+            {"name": "claudia", "version": "1"},
+            {"name": "stated", "version": "1"},
+            {"name": "dictionary", "version": "1"},
+            {"name": "letters", "version": "1"},
+            {"name": "claudia-sticky", "version": "1"},
+        ],
+        "in_use": "claudia",
+        "left_out": [{"file": "broken.py", "why": "RuntimeError: half written"}],
+    }
+
+
+def test_an_administrator_switches_the_detector_and_the_next_text_is_read_by_it(tmp_path):
+    (tmp_path / "detectors").mkdir()
+    (tmp_path / "detectors" / "sticky.py").write_text(_STICKY, encoding="utf-8")
+    app, admin, service = _admin_app(tmp_path, tmp_path / "detectors")
+    with TestClient(app) as client:
+        answer = client.put(
+            "/api/admin/settings/writing", headers=_signed_in(client), json={"detector": "claudia-sticky"}
+        )
+    assert answer.status_code == 200
+    assert answer.json()["detectors"]["in_use"] == "claudia-sticky"
+    assert answer.json()["changed"]["writing"]["by"] == "tobi"
+    assert service.read_words("meine neue car ist", Stated("de")).detector == "claudia-sticky 1"  # no restart
+    from claudia_server.server_settings import load_settings
+
+    assert load_settings(tmp_path, default_max_documents=1).writing.detector == "claudia-sticky"
+
+
+@pytest.mark.parametrize("bad", ["gone", "", None, 3])
+def test_a_detector_the_server_does_not_have_is_refused_and_nothing_changes(tmp_path, bad):
+    app, admin, _ = _admin_app(tmp_path)
+    with TestClient(app) as client:
+        answer = client.put("/api/admin/settings/writing", headers=_signed_in(client), json={"detector": bad})
+    assert answer.status_code == 400
+    assert "no language detector named" in answer.json()["detail"]
+    assert admin.settings.writing.detector == "claudia"
+
+
+def test_the_writing_setting_needs_an_administrator(tmp_path):
+    app, _, _ = _admin_app(tmp_path)
+    with TestClient(app) as client:
+        assert client.put("/api/admin/settings/writing", json={"detector": "stated"}).status_code in (401, 403)
+
+
+def test_a_server_without_languages_lists_no_detectors(tmp_path):
+    from claudia_server.admin_api import AdminContext, _detectors
+
+    context = AdminContext.__new__(AdminContext)
+    object.__setattr__(context, "languages", None)
+    assert _detectors(context) == {"available": [], "in_use": None, "left_out": []}

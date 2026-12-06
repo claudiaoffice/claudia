@@ -401,6 +401,10 @@ msgstr ""
 msgid "A decoration has no description."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "A detector of your own is a Python file in the detectors folder of the server’s state folder; the server reads it when it starts."
+msgstr ""
+
 #: web/app/lib/open.ts
 msgid "A document has at most {count} tags."
 msgstr ""
@@ -2049,7 +2053,7 @@ msgstr ""
 msgid "Could not draw it: {message}"
 msgstr ""
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr ""
 
@@ -2303,6 +2307,10 @@ msgstr ""
 
 #: web/app/components/AdminTypesetting.vue
 msgid "Detected on this machine"
+msgstr ""
+
+#: web/app/components/AdminWriting.vue
+msgid "Detector files left out"
 msgstr ""
 
 #: web/app/components/AdminAi.vue
@@ -3461,6 +3469,10 @@ msgstr ""
 msgid "How the values of a pivot table field are put together"
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "How the writing tools read the documents on this server."
+msgstr ""
+
 #: web/app/components/StyleBar.vue
 msgid "How this style looks: font, size, colour, CSS (right-click in the text does the same)"
 msgstr ""
@@ -3697,6 +3709,10 @@ msgstr ""
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
+msgstr ""
+
 #: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr ""
@@ -3839,6 +3855,10 @@ msgstr ""
 
 #: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
+msgstr ""
+
+#: web/app/components/AdminWriting.vue
+msgid "Language detector"
 msgstr ""
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
@@ -9473,6 +9493,10 @@ msgstr ""
 msgid "This server has no language data for the writing tools."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "This server has no language detectors."
+msgstr ""
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr ""
@@ -10267,6 +10291,10 @@ msgstr ""
 
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
+msgstr ""
+
+#: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
+msgid "Writing tools"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
@@ -13653,6 +13681,10 @@ msgstr ""
 msgid "this server has no folder to add fonts to"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "this server has no language detector named “{name}”"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
 msgstr ""
@@ -13807,6 +13839,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "variable · {n}"
+msgstr ""
+
+#: web/app/components/AdminWriting.vue
+msgid "version {version}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/what_if.py

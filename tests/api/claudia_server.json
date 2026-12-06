@@ -31,7 +31,7 @@
   "class": [
    "object"
   ],
-  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None) -> None",
+  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None, languages: claudia_server.languages.LanguageService | None = None) -> None",
   "methods": {},
   "properties": []
  },

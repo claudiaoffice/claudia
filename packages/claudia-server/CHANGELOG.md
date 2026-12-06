@@ -11,6 +11,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.
   The detectors are Claudia's own and those of the `.py` files in `STATE_DIR/detectors`, loaded at start; the banner
   names them, the one in use, and every file left out with why.
+- Server settings ▸ Writing tools (E17.2, D1856): `GET /api/admin/settings` says `detectors` (every detector with its
+  version, the one in use, the files left out) and `PUT /api/admin/settings/writing` (`{"detector": name}`) switches
+  it; a name the server does not have is refused (400). `AdminContext.languages`.
 - The language packages' folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (which the Docker image, the Debian
   package and the Windows installer set to the German and English packages they bring), else `STATE_DIR/languages`
   (D1855). A folder named in the variable that does not exist stops the start, as one given with `--languages` does.

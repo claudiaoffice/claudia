@@ -401,6 +401,10 @@ msgstr "[À côpy îs în thé dôcûmént.~~~~~~~~~~]"
 msgid "A decoration has no description."
 msgstr "[À décôràtîôn hàs nô déscrîptîôn.~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminWriting.vue
+msgid "A detector of your own is a Python file in the detectors folder of the server’s state folder; the server reads it when it starts."
+msgstr "[À détéctôr ôf yôûr ôwn îs à Pythôn fîlé în thé détéctôrs fôldér ôf thé sérvér’s stàté fôldér; thé sérvér réàds ît whén ît stàrts.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/open.ts
 msgid "A document has at most {count} tags."
 msgstr "[À dôcûmént hàs àt môst {count} tàgs.~~~~~~~~~~~~~~]"
@@ -2049,7 +2053,7 @@ msgstr "[Côûld nôt cônnéct.~~~~~~~]"
 msgid "Could not draw it: {message}"
 msgstr "[Côûld nôt dràw ît: {message}~~~~~~~~~~~]"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr "[Côûld nôt réàch thé sérvér.~~~~~~~~~~~]"
 
@@ -2304,6 +2308,10 @@ msgstr "[Détàîls ôf {id}…~~~~~~]"
 #: web/app/components/AdminTypesetting.vue
 msgid "Detected on this machine"
 msgstr "[Détéctéd ôn thîs màchîné~~~~~~~~~~]"
+
+#: web/app/components/AdminWriting.vue
+msgid "Detector files left out"
+msgstr "[Détéctôr fîlés léft ôût~~~~~~~~~]"
 
 #: web/app/components/AdminAi.vue
 msgid "Device"
@@ -3461,6 +3469,10 @@ msgstr "[Hôw thé téxt flôws rôûnd thé ôbjéct yôû hàvé séléctéd~~
 msgid "How the values of a pivot table field are put together"
 msgstr "[Hôw thé vàlûés ôf à pîvôt tàblé fîéld àré pût tôgéthér~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminWriting.vue
+msgid "How the writing tools read the documents on this server."
+msgstr "[Hôw thé wrîtîng tôôls réàd thé dôcûménts ôn thîs sérvér.~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/StyleBar.vue
 msgid "How this style looks: font, size, colour, CSS (right-click in the text does the same)"
 msgstr "[Hôw thîs stylé lôôks: fônt, sîzé, côlôûr, CSS (rîght-clîck în thé téxt dôés thé sàmé)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3697,6 +3709,10 @@ msgstr "[Ît shôws {code}: {detail}~~~~~~~~~~]"
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr "[Ît stôps by îtsélf tén mînûtés àftér îts làst wîndôw hàs clôséd. Ôr énd îts pythôn prôcéss (Systém Mônîtôr). Thén stàrt àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminWriting.vue
+msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
+msgstr "[Ît télls thé wrîtîng tôôls whîch làngûàgé éàch wôrd îs în, sô thàt àn Énglîsh wôrd în à Gérmàn téxt îs nôt màrkéd às à mîstàké. Àpply tàkés éfféct fôr thé néxt téxt thé sérvér réàds.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr "[Îtàlîc~~]"
@@ -3840,6 +3856,10 @@ msgstr "[Làndscàpé~~~~]"
 #: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr "[Làngûàgé~~~]"
+
+#: web/app/components/AdminWriting.vue
+msgid "Language detector"
+msgstr "[Làngûàgé détéctôr~~~~~~~]"
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
 msgid "Larger"
@@ -9473,6 +9493,10 @@ msgstr "[Thîs sérvér hàs nô fôldér tô àdd fônts tô.~~~~~~~~~~~~~~~~~]
 msgid "This server has no language data for the writing tools."
 msgstr "[Thîs sérvér hàs nô làngûàgé dàtà fôr thé wrîtîng tôôls.~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminWriting.vue
+msgid "This server has no language detectors."
+msgstr "[Thîs sérvér hàs nô làngûàgé détéctôrs.~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr "[Thîs sérvér hàs nô nàmé yét. À dôcûmént’s hîstôry càlls ît “thîs sérvér” ûntîl àn àdmînîstràtôr nàmés ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -10268,6 +10292,10 @@ msgstr "[Wrîté tôgéthér.~~~~~~]"
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr "[Wrîtés à Clàûdîà éxpôrt ôf thîs préséntàtîôn wîthôût îts slîdés: îts làyôûts ànd îts thémé, thé stylés ànd thé pàlétté.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
+msgid "Writing tools"
+msgstr "[Wrîtîng tôôls~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X"
@@ -13653,6 +13681,10 @@ msgstr "[thîs sérvér dôés nôt sûppôrt léàvîng à dôcûmént~~~~~~~~~
 msgid "this server has no folder to add fonts to"
 msgstr "[thîs sérvér hàs nô fôldér tô àdd fônts tô~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "this server has no language detector named “{name}”"
+msgstr "[thîs sérvér hàs nô làngûàgé détéctôr nàméd “{name}”~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
 msgstr "[thîs sérvér hôlds {limit} dôcûménts, thé môst ît mày hôld~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -13808,6 +13840,10 @@ msgstr "[vàlûé~~]"
 #: web/app/lib/admin-fonts.ts
 msgid "variable · {n}"
 msgstr "[vàrîàblé · {n}~~~~~~]"
+
+#: web/app/components/AdminWriting.vue
+msgid "version {version}"
+msgstr "[vérsîôn {version}~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"

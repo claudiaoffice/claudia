@@ -853,6 +853,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
+        languages=languages,
     )
     app = create_app(
         suite,

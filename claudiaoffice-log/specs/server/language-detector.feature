@@ -118,6 +118,7 @@ Feature: The server knows which language each word of a text is in
     Then its start-up banner names that file and why it was left out
     And the server starts with its other detectors
 
+  @core @unit:packages/claudia-server/tests/test_server_languages.py::test_an_administrator_switches_the_detector_and_the_next_text_is_read_by_it @unit:packages/claudia-server/tests/test_server_languages.py::test_the_settings_page_lists_the_detectors_and_the_one_in_use @unit:web/tests/admin-api.test.ts
   Scenario: The administrator switches the detector on the Server settings page
     Given a server with the detectors "claudia" and "everything-german", using "claudia"
     And an administrator signed in on the Server settings page

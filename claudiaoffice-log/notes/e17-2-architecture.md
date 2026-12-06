@@ -27,6 +27,13 @@ start, and the banner line "language detectors: claudia (in use), …" with ever
 settings are read through a getter, as the font settings are, so the admin page's change (slice 5) applies to the
 next text read.
 
+**Built in slice 5 (2026-12-06):** `PUT /api/admin/settings/writing` and the settings view's `detectors`
+(`admin_api.py`), `AdminWriting.vue` as Server settings ▸ Writing tools (a radio group of the detectors with their
+versions, the files left out, who changed it), its German words. Checked in the browser on a server with the real
+packages, three detector variants and a broken file: the list, Apply, "Last changed by", and the choice kept in the
+settings file and after a reload. The route is `/api/admin/settings/writing`, not `/api/admin/writing` as planned, next
+to the other settings.
+
 ## Where the code lives
 
 | Where | What | Uses |
