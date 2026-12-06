@@ -16,7 +16,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   and `Context.window`. Which glasses an owner or editor wears and what she dismissed are kept in her private notes
   (D1857): `glasses` answers them with `"kept": "document"`; a viewer or a store without private notes answers
   `"kept": "browser"`, and the window keeps them. A dismissal whose words changed has lapsed; taking glasses off drops
-  their dismissals.
+  their dismissals. A word the detector was not sure of that another installed language has is not glossed (the
+  spelling glasses' version 2).
 - The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
   and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
   name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.

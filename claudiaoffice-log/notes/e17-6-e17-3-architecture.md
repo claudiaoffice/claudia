@@ -41,6 +41,28 @@ still stands, and where it is kept (`document` or `browser`); `glasses_wear` and
 the way: `Scrapbook._kept` (removing a note or a folder) built a new scrapbook from notes and folders alone, which
 would have dropped her glasses; it keeps them now.
 
+**Built in slices 3 and 4 (2026-12-06):** `web/app/lib/glasses.ts` (what is drawn, from gloss to gloss, the store of a
+window), the `glosses` state and calls of `text-session.ts`, glosses as a cut of `TextEditor.vue`'s segments with a
+wavy underline in `--gloss-spelling` (light and dark), `GlossMargin.vue`, `GlossPopover.vue`, Alt+F7 and the context
+menu in `TextWorkspace.vue`, `spellcheck="false"` in the text, table cells and text boxes; View ▸ Writing in the menu
+definition and the workbook (rows 116–118), German. The menus came with the editor: F7 and Alt+F7 reach the page
+through the definition, so the editor could not be tried without them. Found and changed on the way:
+
+* **A word the detector was not sure of** (confidence below 0.9) that another installed dictionary has is not glossed
+  (`SpellingGlasses`, version 2). A new document is stated in the language of the browser that made it; a German
+  sentence in a text stated as English got "dann" (0.47 English) glossed. Correct words of another language are never
+  marked, whatever the detector leaned to.
+* **This browser keeps a copy** of what she wears also when her private notes keep it: a window that reconnects without
+  logging in again (the server restarted) has no key to her private notes and took her glasses off. The private notes
+  stay what counts when the server can read them (D1857).
+* **The context menu takes the glossed word under the pointer**, not only the one at the caret: a browser does not
+  always move the caret on a right press.
+* Checked in the browser (Chromium, the real packages): F7 on and off; "Adress" glossed, "dann" and "bye und take
+  care" not; Alt+F7 to the gloss with the focus on "Adresse"; Enter takes it as an ordinary step, Ctrl+Z brings the
+  gloss back; the right press lists "Adresse" and "Dismiss here" first; Dismiss here by keyboard; F7 off and on brings
+  the dismissed gloss back; her glasses on again after she opens the document again. Not checked yet: the hover
+  popover with a real pointer, Firefox, the Linux client, a screen reader.
+
 ## Where the code lives
 
 | Where | What |

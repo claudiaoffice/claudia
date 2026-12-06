@@ -1358,6 +1358,35 @@ def composes() -> Manifest:
                 checkable=True,
                 fits=ANYONE,
             ),
+            # Her own glasses (E17.6, D1851, D1857): only the pairs that are built; readability, prose and the
+            # thesaurus come with their stories. Everybody may wear glasses, viewers too (D1840).
+            Submenu(
+                "Writing",
+                (
+                    _page(
+                        "view.writing.spelling",
+                        "Spelling",
+                        "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you",
+                        key="F7",
+                        checkable=True,
+                        fits=ANYONE,
+                    ),
+                    _page(
+                        "view.writing.next-gloss",
+                        "Next Gloss",
+                        "Go to the next word your glasses left a gloss at, and open it",
+                        key="<Alt>F7",
+                        fits=ANYONE,
+                    ),
+                    _page(
+                        "view.writing.previous-gloss",
+                        "Previous Gloss",
+                        "Go to the word before with a gloss of your glasses, and open it",
+                        key="<Alt><Shift>F7",
+                        fits=ANYONE,
+                    ),
+                ),
+            ),
         ),
     )
     tools = Menu(

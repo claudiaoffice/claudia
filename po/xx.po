@@ -2333,6 +2333,10 @@ msgstr "[Dîscrété (vàlûés ànd wéîghts)~~~~~~~~~~~~]"
 msgid "Dismiss"
 msgstr "[Dîsmîss~~~]"
 
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Dismiss here"
+msgstr "[Dîsmîss héré~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Distribution"
 msgstr "[Dîstrîbûtîôn~~~~~]"
@@ -2560,6 +2564,10 @@ msgstr "[Éntér à nûmbér ôf sécônds frôm {min} tô {max}.~~~~~~~~~~~~~~~
 #: web/app/components/AiConsentDialog.vue
 msgid "Enter saves · Esc cancels"
 msgstr "[Éntér sàvés · Ésc càncéls~~~~~~~~~~]"
+
+#: web/app/components/GlossPopover.vue
+msgid "Enter takes · Esc closes · Alt+F7 next"
+msgstr "[Éntér tàkés · Ésc clôsés · Àlt+F7 néxt~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SearchPanel.vue
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
@@ -3145,6 +3153,10 @@ msgstr "[Gîvé thé témplàté à nàmé.~~~~~~~~~~]"
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr "[Gîvé thé thîng yôû hàvé séléctéd à nàmé, ànd sày whàt ît shôws tô sôméôné whô cànnôt séé ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/GlossPopover.vue
+msgid "Gloss"
+msgstr "[Glôss~~]"
+
 #: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr "[Gô~]"
@@ -3177,6 +3189,10 @@ msgstr "[Gô tô thé céll whéré yôûr cûrsôr îs tô chàngé thîs céll
 msgid "Go to the chart where your cursor is to change this chart only"
 msgstr "[Gô tô thé chàrt whéré yôûr cûrsôr îs tô chàngé thîs chàrt ônly~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the next word your glasses left a gloss at, and open it"
+msgstr "[Gô tô thé néxt wôrd yôûr glàssés léft à glôss àt, ànd ôpén ît~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the object where your cursor is to change this object only"
 msgstr "[Gô tô thé ôbjéct whéré yôûr cûrsôr îs tô chàngé thîs ôbjéct ônly~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3196,6 +3212,10 @@ msgstr "[Gô tô thé shàpé whéré yôûr cûrsôr îs tô chàngé thîs sh�
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the text box where your cursor is to change this text box only"
 msgstr "[Gô tô thé téxt bôx whéré yôûr cûrsôr îs tô chàngé thîs téxt bôx ônly~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the word before with a gloss of your glasses, and open it"
+msgstr "[Gô tô thé wôrd béfôré wîth à glôss ôf yôûr glàssés, ànd ôpén ît~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "Go to this"
@@ -4073,6 +4093,10 @@ msgstr "[Lôôk în~~~]"
 msgid "Looking at the fonts…"
 msgstr "[Lôôkîng àt thé fônts…~~~~~~~~]"
 
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Looking for alternatives…"
+msgstr "[Lôôkîng fôr àltérnàtîvés…~~~~~~~~~~]"
+
 #: web/app/components/DeleteStyleDialog.vue
 msgid "Looking up what deleting it does…"
 msgstr "[Lôôkîng ûp whàt délétîng ît dôés…~~~~~~~~~~~~~]"
@@ -4573,6 +4597,10 @@ msgstr "[Néw shéét~~~~]"
 msgid "Next ({others})"
 msgstr "[Néxt ({others})~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Next Gloss"
+msgstr "[Néxt Glôss~~~~]"
+
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr "[Néxt Pàrt ôf thé Wîndôw~~~~~~~~~]"
@@ -4588,6 +4616,10 @@ msgstr "[Néxt slîdé~~~~]"
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
 msgstr "[Nô àctîôn hàs thésé wôrds.~~~~~~~~~~]"
+
+#: web/app/components/GlossPopover.vue
+msgid "No alternatives found."
+msgstr "[Nô àltérnàtîvés fôûnd.~~~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue
 msgid "No column"
@@ -5713,6 +5745,10 @@ msgstr "[Prévîéw ôf thé chàrt~~~~~~~~]"
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr "[Prévîéw ôf thé rédàctîôn: thé màrkéd plàcés às théy wôûld bé. Nôthîng hàs chàngéd yét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Previous Gloss"
+msgstr "[Prévîôûs Glôss~~~~~~]"
+
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr "[Prévîôûs Pàrt ôf thé Wîndôw~~~~~~~~~~~]"
@@ -5832,6 +5868,10 @@ msgstr "[Pût în {cell}~~~~~]"
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
 msgstr "[Pût ît în~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you"
+msgstr "[Pût spéllîng glàssés ôn ôr tàké thém ôff: mîsspélléd wôrds gét à wàvy ûndérlîné, ônly fôr yôû~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the chart back on a sheet, beside the cells it reads"
@@ -7220,6 +7260,14 @@ msgstr "[Spéàkér nôtés~~~~~]"
 #: web/app/lib/slide-search-host.ts
 msgid "Speaker notes of slide {n}"
 msgstr "[Spéàkér nôtés ôf slîdé {n}~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/GlossPopover.vue
+msgid "Spelling"
+msgstr "[Spéllîng~~~]"
+
+#: web/app/components/GlossMargin.vue
+msgid "Spelling gloss: {note}"
+msgstr "[Spéllîng glôss: {note}~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/table-menu.ts
 msgid "Split Cell"
@@ -10293,6 +10341,10 @@ msgstr "[Wrîté tôgéthér.~~~~~~]"
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr "[Wrîtés à Clàûdîà éxpôrt ôf thîs préséntàtîôn wîthôût îts slîdés: îts làyôûts ànd îts thémé, thé stylés ànd thé pàlétté.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Writing"
+msgstr "[Wrîtîng~~~]"
+
 #: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
 msgid "Writing tools"
 msgstr "[Wrîtîng tôôls~~~~~]"
@@ -10424,6 +10476,10 @@ msgstr "[Yôûr dôcûménts àré în ûsé by ànôthér Clàûdîà sérvér 
 #: packages/claudia-server/src/claudia_server/office_export.py
 msgid "Your export is still being made."
 msgstr "[Yôûr éxpôrt îs stîll béîng màdé.~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Your glasses have left no glosses here."
+msgstr "[Yôûr glàssés hàvé léft nô glôssés héré.~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/protocol.ts
 msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."

@@ -463,3 +463,17 @@ def test_dismissing_without_glasses_on_keeps_nothing(languages):
         assert notes.books == {}
 
     asyncio.run(scenario())
+
+
+def test_a_word_the_detector_was_unsure_of_that_another_language_has_is_not_glossed(tmp_path):
+    """E17.3: correct words of another language are never marked, also when the detector leaned the wrong way."""
+    from claudia_core.paragraphs import Paragraph
+    from claudia_language import WordLanguage
+    from claudia_language._detection import Detection
+
+    packages = read_languages(write_packages(tmp_path))
+    paragraph = Paragraph("b1", "body", "Haus Adress")
+    unsure = Detection((WordLanguage(0, 4, "en", 0.5), WordLanguage(5, 11, "en", 0.5)), "test 1")
+    sure = Detection((WordLanguage(0, 4, "en", 0.95), WordLanguage(5, 11, "en", 0.95)), "test 1")
+    assert [g.words for g in SpellingGlasses().read(paragraph, unsure, packages, "en")] == ["Adress"]
+    assert [g.words for g in SpellingGlasses().read(paragraph, sure, packages, "en")] == ["Haus", "Adress"]

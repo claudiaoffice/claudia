@@ -119,6 +119,11 @@ class Glasses(Protocol):
         ...
 
 
+def _right_elsewhere(languages: Languages, language: str, word: str) -> bool:
+    """Whether another installed language's dictionary takes ``word`` as right."""
+    return any(d.is_right(word) for p in languages.packages if p.tag != language for d in p.dictionaries.values())
+
+
 def _dictionary(languages: Languages, language: str, stated: str | None):
     """The dictionary a word of ``language`` is checked with: the stated region's, when the text is stated in that
     language (``en-US``), else the language's first (``en`` is ``en-GB``, D1852)."""
@@ -129,12 +134,19 @@ def _dictionary(languages: Languages, language: str, stated: str | None):
     return languages.dictionary_for(language)
 
 
+#: Below this confidence the detector is not sure of a word's language: a word another installed language has is then
+#: taken as right, not glossed (E17.3: correct words of another language are never marked).
+SURE = 0.9
+
+
 class SpellingGlasses:
     """Spelling glasses (E17.3): a word that has a language and is not right in it gets a gloss. A word with no
-    language (none stated or detected, or one no installed package writes) is left alone."""
+    language (none stated or detected, or one no installed package writes) is left alone, and so is a word the
+    detector was not sure of (:data:`SURE`) that another installed language has: "dann" in a German sentence of a text
+    stated as English is German, whatever the detector leaned to."""
 
     name = "spelling"
-    version = "1"
+    version = "2"
 
     def read(self, paragraph: Paragraph, words: Detection, languages: Languages, stated: str | None) -> list[Gloss]:
         found = []
@@ -144,6 +156,8 @@ class SpellingGlasses:
             dictionary = _dictionary(languages, word.language, stated)
             text = paragraph.text[word.start : word.end]
             if dictionary is None or dictionary.is_right(text):
+                continue
+            if word.confidence < SURE and _right_elsewhere(languages, word.language, text):
                 continue
             note = msg("“{word}” is not a {language} word", word=text, language=word.language)
             found.append(
