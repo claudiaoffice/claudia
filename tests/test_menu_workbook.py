@@ -35,8 +35,6 @@ MAC_LEAVES_FILE = {"file.quit"}
 #: Entries the workbook has and the app cannot do yet: they come with their feature (the Diagnosis sheet, "Not built
 #: yet" and "Not in this app yet"). Only ever shrinks: the test below fails when one of them is in the definition.
 NOT_BUILT_YET = {
-    *(("computes", f"Insert ▸ Shape ▸ {shape}") for shape in ("Circle", "Rectangle", "Triangle")),
-    ("computes", "Insert ▸ Text box"),
     ("composes", "Insert ▸ New page"),
     ("composes", "Insert ▸ Citation…"),
     *((app, f"View ▸ {view}") for app in APPS for view in ("Quiet mode (switch)", "Corkboard")),

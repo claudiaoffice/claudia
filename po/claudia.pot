@@ -7637,6 +7637,10 @@ msgstr ""
 msgid "Text box"
 msgstr ""
 
+#: web/app/components/Workspace.vue
+msgid "Text boxes and shapes go on a slide: show a slide tab first."
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Text in a base (2 to 36) as a number."
 msgstr ""
@@ -9569,7 +9573,7 @@ msgstr ""
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr ""
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
 msgstr ""
 
@@ -14695,6 +14699,10 @@ msgstr ""
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} is here, and kept inside the document for Download."
+msgstr ""
+
+#: web/app/components/OpenDialog.vue
+msgid "{name} is here. One thing it holds is not shown, and stays in the kept file."
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

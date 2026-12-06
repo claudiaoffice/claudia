@@ -2,7 +2,9 @@
 Feature: Every object in a composes text behaves like an object
   Whatever kind of object a person puts into a text, a few things are always true. They are written once here and run
   for each kind; a new kind of object (text box, picture, shape, diagram, table of contents, ...) is added as a row of
-  `Examples` and must pass all of them before it is called done. The pilot has the table only.
+  `Examples` and must pass all of them before it is called done. The pilot has the table, the text box, the shape (a
+  rectangle), the picture and the LaTeX container; what "working in" each means is in the step code (a table: words in
+  its boxes; a text box and a shape: words in it; a picture: moving it and making it larger; a container: its source).
 
   Background:
     Given a new composes document "report" in which I am Ann, an owner
@@ -19,8 +21,12 @@ Feature: Every object in a composes text behaves like an object
     And the paragraphs "Before" and "After" are as they were
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   @core @firefox
   Scenario Outline: A <kind> is still there once after the page is reloaded
@@ -29,8 +35,12 @@ Feature: Every object in a composes text behaves like an object
     Then the <kind> is shown once, between "Before" and "After"
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   @core
   Scenario Outline: A <kind> is still there once after the connection drops and comes back
@@ -40,8 +50,12 @@ Feature: Every object in a composes text behaves like an object
     And I can still work in the <kind>
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   @extended
   Scenario Outline: A <kind> is shown once in every view
@@ -54,8 +68,12 @@ Feature: Every object in a composes text behaves like an object
     Then the <kind> is shown once
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   # ---------------------------------------------------------------- I can work in it
 
@@ -67,8 +85,12 @@ Feature: Every object in a composes text behaves like an object
     And what I did is shown in the <kind> and nowhere else on the page
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | picture   |
+      | container |
+      | text box  |
+      | shape     |
 
   @core
   Scenario Outline: Typing before and after a <kind> does not move or copy it
@@ -78,8 +100,12 @@ Feature: Every object in a composes text behaves like an object
     Then the <kind> is shown once, between "Before and more" and "First After"
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   # ---------------------------------------------------------------- history
 
@@ -93,8 +119,12 @@ Feature: Every object in a composes text behaves like an object
     And the history shows one entry for adding it
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   @core
   Scenario Outline: A removed <kind> is gone everywhere, and undo brings it back as it was
@@ -107,8 +137,12 @@ Feature: Every object in a composes text behaves like an object
     Then the <kind> is shown once as I left it
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   # ---------------------------------------------------------------- other people
 
@@ -121,8 +155,12 @@ Feature: Every object in a composes text behaves like an object
     Then Ben sees the <kind> once
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   @extended @two-users
   Scenario Outline: A reader can see a <kind> but not change it
@@ -133,8 +171,12 @@ Feature: Every object in a composes text behaves like an object
     And the entries for changing a <kind> are not offered to Cleo or are shown as unavailable
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   # ---------------------------------------------------------------- names and description
 
@@ -147,8 +189,12 @@ Feature: Every object in a composes text behaves like an object
     Then a screen reader reads the <kind> by its name and its description
 
     Examples:
-      | kind  |
-      | table |
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | picture   |
+      | container |
 
   # ---------------------------------------------------------------- files
 
@@ -159,9 +205,64 @@ Feature: Every object in a composes text behaves like an object
     Then the new document has the <kind> once, between "Before" and "After", with what I put in it
 
     Examples:
-      | kind  | format       |
-      | table | OpenDocument |
-      | table | Word         |
+      | kind      | format       |
+      | table     | OpenDocument |
+      | table     | Word         |
+      | text box  | OpenDocument |
+      | text box  | Word         |
+      | shape     | OpenDocument |
+      | shape     | Word         |
+      | picture   | OpenDocument |
+      | picture   | Word         |
+      | container | OpenDocument |
+      | container | Word         |
+
+  # A file brought in and kept (D460) is written again with what was added, so that what claudia's model does not hold
+  # is not lost on export (the owner, 2026-12-04).
+  @extended
+  Scenario Outline: A <kind> added to an opened <format> file is in that file when it is downloaded again
+    Given I have opened a <format> file with the paragraphs "Before" and "After" and something claudia does not show, and kept the file
+    And my caret is at the end of "Before"
+    When I insert a <kind> and download the document as <format>
+    Then the file has the <kind> once, between "Before" and "After"
+    And what the file had that claudia does not show is still in it
+    And the Export dialog does not say that the <kind> is not in the file
+
+    Examples:
+      | kind      | format       |
+      | table     | OpenDocument |
+      | table     | Word         |
+      | text box  | OpenDocument |
+      | text box  | Word         |
+      | shape     | OpenDocument |
+      | shape     | Word         |
+      | picture   | OpenDocument |
+      | picture   | Word         |
+      | container | OpenDocument |
+      | container | Word         |
+
+  # ---------------------------------------------------------------- copy and paste
+
+  # D1229: the object clipboard of composes holds pictures only, and the menu says so (UX-48).
+  @core
+  Scenario Outline: Copy and paste gives a second <kind>, shown once, with a name of its own
+    Given I have inserted a <kind> and worked in it
+    When I copy the <kind> and paste it
+    Then the <kind> and its copy are each shown once
+    And the copy shows what I put in the <kind>
+    And the copy has a name of its own
+
+    Examples:
+      | kind    |
+      | picture |
+
+    @pending:UX-48
+    Examples:
+      | kind      |
+      | table     |
+      | text box  |
+      | shape     |
+      | container |
 
   # ---------------------------------------------------------------- the end of the text (UX-104)
   # UX-104 (2026-12-01, size 2): a container at the very end of the text left nowhere to write after it; D1331 had

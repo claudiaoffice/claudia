@@ -1275,6 +1275,67 @@
             "start": false
           },
           {
+            "accelerators": [
+              "<Primary><Alt>b"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.text-box",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Text Box",
+            "role": null,
+            "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>c"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "insert.shape.circle",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Circle",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>r"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "insert.shape.rectangle",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Rectangle",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>1"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "insert.shape.triangle",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Triangle",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Shape"
+          },
+          {
             "items": [
               {
                 "accelerators": [
