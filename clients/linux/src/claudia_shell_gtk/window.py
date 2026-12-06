@@ -23,7 +23,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any, Protocol
 
-from claudia_menus.manifest import Action, Kind, Manifest, about_links, for_start, on_start, visible_only
+from claudia_menus.manifest import Action, Kind, Manifest, for_start, on_start, visible_only
 
 from ._gi import Adw, Gdk, Gio, GLib, Gtk
 from ._version import __version__
@@ -215,7 +215,6 @@ class ClaudiaWindow(Adw.ApplicationWindow):
         self._manifest = manifest
         self._page_factory = page_factory
         self._page: Page | None = None
-        self.about_dialog: Adw.Dialog | None = None
         self.last_toast = ""
         self.book = book or ServerBook(identity.name, local_origin=None, local_label=_("Private on this computer"))
         self._trust = trust or TrustStore()
@@ -413,8 +412,6 @@ class ClaudiaWindow(Adw.ApplicationWindow):
             self._page.run_editing_command(spec.editing)
         elif spec.id == "file.quit":
             self.close()
-        elif spec.id == "help.about":
-            self._show_about()
         else:  # a new shell action without a handler is a mistake in the shell, not in the person's request
             log.error("nothing carries out the action %s", spec.id)
 
@@ -544,51 +541,3 @@ class ClaudiaWindow(Adw.ApplicationWindow):
 
     def send_file_done(self, request: str, chunks: int) -> bool:
         return self._bridge.send_file_done(request, chunks)
-
-    def _show_about(self) -> None:
-        """D28's shared About dialog, built by hand rather than from ``Adw.AboutDialog``: that widget's own "Website"
-        / "Troubleshooting" / "Legal" row is a set of full-width, Adwaita-sized pill buttons — correct content,
-        wrong size next to the web app's own, far smaller buttons (the owner's 2026-11-06 report). Content-sized
-        buttons in a plain `Adw.Dialog`, styled by the `.about-link` rule in `data/style.css`, give the same
-        content without inheriting a size we do not otherwise use anywhere in this shell."""
-        dialog = Adw.Dialog(content_width=300)
-        view = Adw.ToolbarView()
-        header = Adw.HeaderBar(show_title=False)
-        view.add_top_bar(header)
-
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER)
-        body.set_margin_start(24)
-        body.set_margin_end(24)
-        body.set_margin_bottom(24)
-
-        icon = Gtk.Image.new_from_icon_name(self._identity.application_id)
-        icon.set_pixel_size(64)
-        icon.set_margin_bottom(12)
-        body.append(icon)
-
-        title = Gtk.Label(label=self._identity.title)
-        title.add_css_class("title-3")
-        body.append(title)
-
-        version = Gtk.Label(label=f"v{__version__}")
-        version.add_css_class("dim-label")
-        version.add_css_class("caption")
-        version.set_margin_bottom(16)
-        body.append(version)
-
-        links = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER)
-        for label, url in about_links(_):
-            button = Gtk.Button(label=label)
-            button.add_css_class("about-link")
-            button.connect("clicked", lambda _b, u=url: self._open_link(u))
-            links.append(button)
-        body.append(links)
-
-        view.set_content(body)
-        dialog.set_child(view)
-        self.about_dialog = dialog
-        dialog.present(self)
-
-    @staticmethod
-    def _open_link(url: str) -> None:
-        Gio.AppInfo.launch_default_for_uri_async(url, None, None, None)

@@ -6,13 +6,53 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_figure` (D1863).
+- Pie, histogram, box and heatmap charts in the catalogue (E6.33 #607, D1940 to D1944): `chart_kinds.PIE`,
+  `HISTOGRAM`, `BOX`, `HEATMAP`. An option may be a number (`type="number"`, `None` worked out by the kind) or one of its
+  `choices` (`OptionValue`); a channel may take at most so many columns (`ChannelDef.most`, `too_many`); a kind may not
+  be split (`ChartKind.splits`) and says which formats want its picture (`pictures`); a column of categories carries the
+  name cell of each row (`Column.cells`, `Bound.category_cells`) for the colours of slices and groups.
+  `chart_kinds.histogram.bins` works the bins out once for every format.
+- Series colours from name cells (E6.33 slice C, D1878, D1879, D1928): a series takes the background of the header
+  cell that names it when that cell's style is its own (not built in, shared by no other series name); the others get
+  the eight colours, the first no name cell takes. `chart_colours.colouring` works the looks out (`SeriesLook`: colour,
+  mark, outline), `Bound.looks` carries them, `Column.name_cell` and `BoundSeries.name_cell` say where they come from,
+  `ChartKind.same_colour` is what the panel says of a repeated colour. A repeated colour is hatched (bar, area), dashed
+  (line) or drawn in another shape (scatter); one hard to see on white has a dark outline. `chart_colours.series_fill`
+  and `SeriesFill` are gone. `WorkbookModel.style_named_at`: the style a cell's text names (D1927).
+- `chart_steps.to_sheet`, "Move to Sheet": a chart on a slide goes beside the cells it reads, where it can be seen, in one
+  step; a slide left empty goes with it (UX-119, D1867 to D1869). `limits.SHOWN_ROWS` and `SHOWN_COLS` are how much of a
+  sheet the web client shows.
+- The catalogue of chart kinds (`claudia_computes.chart_kinds`, D1860) and `WorkbookModel.draft_drawing` (D1863).
+- Channels of charts (E6.33 slice A, D1870 to D1877): one reader (`chart_reader`, `WorkbookModel.chart_columns`) makes typed
+  columns of a source, one binder (`chart_kinds.bind`) fills the channels, splits and says what is missing;
+  `WorkbookModel.chart_drawing` gives a figure with what was read for it, for a `charts.Reader` (her dates and language).
+  `Subplot.channels`; `chart_steps.changed`; `numformats.symbols_of`; `CellStyles.styles_in`.
+- `NamedRange.columns`, ids that stay with the columns of a range (D1873), and `names.id_of`.
+- `RestoreCharts`, the undo of what a structural edit did to charts (D1874); `WorkbookModel.restructure` answers with a
+  `Restructured`.
+- Line, area and scatter charts in the catalogue (E6.33 slice B, D1920 to D1925): `chart_kinds.LINE`, `AREA`, `SCATTER`
+  and what they share (`chart_kinds.along`). A leading channel lies `along` steps, time or values (`ChannelDef.along`;
+  `Bound.places`), may take over another kind's channel (`ChannelDef.same_as`), and an option may be automatic
+  (`OptionDef.automatic`, `ChartKind.effective`, `Drawing.options`); a kind may say something of how it drew
+  (`Traces.problems`).
+
+### Changed
+- Chart format 3 (D1875), without an upgrade: a source names a name by its id (`named`) or is `gone`, an axis title may be
+  `None` (automatic), and channels may be chosen. Automatic values leave out columns of texts and of dates, a bar chart shows
+  dates as the sheet does, and a chart of a pivot table reads its last header row without its totals. A chart follows
+  inserted and deleted rows and columns. Gone: `read_series`, `ChartSource.name` and `scope`, `WorkbookModel.draft_figure`
+  and `chart_cells`.
+
+### Fixed
+- An axis title that came from a header follows it (UX-118). Purposes of columns go with their columns when others are
+  inserted or deleted. Removing a sheet that charts read names the charts (UX-120).
 
 ### Security
 - `ApplyCalculated` is a change only the server makes (`sender = "server"`, SEC-25, D2007): a heavy formula's result
   comes from the server's own worker, so a person cannot send one through `apply`.
 
 ### Changed
+- Undoing a step that would put a chart back on a slide that is gone says so in words (D1869).
 - **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
   20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).
 - **Breaking** — `SheetObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's

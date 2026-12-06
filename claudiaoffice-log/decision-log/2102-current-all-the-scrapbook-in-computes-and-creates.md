@@ -27,4 +27,4 @@ superseded-by: []
 
 **Notes.** The owner accepted the six proposed answers of the review of
 `specs/workflow/scrapbook-in-sheets-and-slides.feature` on 2026-12-06. With D1108 (a place is an element and, if any, a
-quote) and D1923 (sharing is a copy, as an ordinary edit).
+quote) and D2124 (sharing is a copy, as an ordinary edit).

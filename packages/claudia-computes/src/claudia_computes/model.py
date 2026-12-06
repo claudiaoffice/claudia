@@ -24,6 +24,7 @@ from typing import ClassVar, Literal, Self, TypeIs, cast
 from claudia_core import (
     N_,
     OBJECT_KINDS,
+    SLOTS,
     Command,
     CommandRegistry,
     DocumentModel,
@@ -37,24 +38,28 @@ from claudia_core import (
     Region,
     Requirements,
     StyleBook,
+    StyleDef,
     VisualObject,
     builtin_palette,
+    fits,
     new_registry,
 )
 from claudia_core.slides import Slide, SlideAnchor, Slides, check_on_slide, room_on_slide, turned_on_slide
 
+from . import chart_reader
 from .calc import Calculator
 from .cellstyles import CellStyles, Piece
-from .chart_kinds import CATALOGUE, SeriesData
-from .chart_kinds.data import SourceCells
+from .chart_colours import NameCell, shown_colour
+from .chart_kinds import Columns, Problem
 from .charts import FORMAT as CHART_FORMAT
-from .charts import ChartSource, ChartSpec, Subplot, figure_of, in_bounds
+from .charts import ChartSource, ChartSpec, Drawing, Reader, drawing_of, in_bounds, moved, moved_in
 from .formula.rewrite import adjusted, renamed_name, reprinted, without_sheet
 from .functions.registry import FunctionRegistry
 from .limits import MAX_COLS, MAX_ROWS  # noqa: F401  (the names have lived here: other packages import them from here)
 from .names import NamedRange, NameKey, Names, Rect, key_of, name_problem
-from .numformats import NumberFormatBook
+from .numformats import ENGLISH, NumberFormatBook, Symbols, kind_of, render
 from .outcomes import InputCell, OutcomeTable, Summary
+from .pivot_render import PivotResult, PivotRole
 from .pivots import PivotEntry, Pivots
 from .printing import DEFAULT_SHEET_PRINT, SheetPrintSetup, sheet_print_to_data
 from .refs import CellRef, Position, RangeRef, SheetId, StructuralEdit, column_name, parse_range_ref
@@ -429,6 +434,20 @@ class Sheet:
         return view
 
 
+@dataclass(frozen=True)
+class Restructured:
+    """What a structural edit changed beside moving it, for the undo: the cells that were deleted, for every sheet the
+    formulas whose text had to change, the sizes of the deleted lines, the pieces of style ranges that lay on them, and
+    the names and the charts that changed, all as they were."""
+
+    destroyed: Cells
+    formulas: dict[SheetId, Cells]
+    sizes: tuple[tuple[int, float], ...]
+    styles: list[tuple[str, str, Piece]]
+    names: NameRestores
+    charts: list[ChartSpec]
+
+
 class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     """The state of a computes document: its sheets and slides in one tab order, charts, objects, style book and
     palette."""
@@ -594,7 +613,8 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
     def blank_chart(cls, definition: dict) -> dict:
         """A chart's definition without its titles: what it reads and how stay, so the chart still draws (D720)."""
         spec = ChartSpec.from_data(definition)
-        subplots = tuple(replace(one, axis_titles={}) for one in spec.subplots)
+        # (none rather than automatic titles, which would bring headers back)
+        subplots = tuple(replace(one, axis_titles=dict.fromkeys(one.axis_titles, "")) for one in spec.subplots)
         return replace(spec, title="", subplots=subplots).to_data()
 
     def blank(self, parts: frozenset[str] | None) -> None:
@@ -665,10 +685,16 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         return CellAnchor.from_data(data)
 
     def may_change_holder(self, obj: VisualObject[CellAnchor | SlideAnchor], new: CellAnchor | SlideAnchor) -> bool:
-        """A chart moves from a sheet to a slide ("Move to Slide", E6.31 A4), and back when that is undone; nothing
-        else changes its holder, and nothing moves from one sheet to another or from one slide to another, so a slide
-        loses an object only when it is taken away (and goes with its last one)."""
+        """A chart moves from a sheet to a slide and from a slide to a sheet, by a chart step ("Move to Slide", "Move to
+        Sheet", D1868); nothing else changes its holder, and nothing moves from one sheet to another or from one slide
+        to another, so a slide loses an object only by a step that takes the empty slide along."""
         return obj.body.chart is not None and type(obj.anchor) is not type(new)
+
+    def rehang_object(self, obj: VisualObject[CellAnchor | SlideAnchor], at: int | None = None) -> int:
+        """As the core does; the undo of "Move to Sheet" says it in words when the slide has gone since (D1869)."""
+        if isinstance(obj.anchor, SlideAnchor) and obj.holder not in self.slides:
+            raise Refusal("the slide it was on is gone")
+        return super().rehang_object(obj, at)
 
     def check_anchor(self, anchor: CellAnchor | SlideAnchor, body: ObjectBody) -> None:
         """An object on a sheet hangs at a cell of it, and its size is not bounded (a sheet has no edge to fall off);
@@ -705,11 +731,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
 
     def _check_chart_source(self, source: ChartSource) -> None:
         if source.range is None:
-            if source.scope is not None and source.scope not in self.sheets:
-                raise ValueError(f"this document does not know the sheet {source.scope!r}")
-            if self.names.get(key_of(source.scope, source.name)) is None:
-                raise Refusal("this document has no name “{source}” to draw a chart from", source=source.name)
-            return
+            return  # (a name may be gone, and come back: the chart says so)
         if source.range.sheet not in self.sheets:
             raise ValueError(f"this document does not know the sheet {source.range.sheet!r}")
         if not in_bounds(source.range):
@@ -885,58 +907,117 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
             return self.slides.rename(thing_id, name)
         return super().set_thing_name(thing_id, name)
 
-    def chart_figure(self, chart_id: str) -> dict:
+    def chart_figure(self, chart_id: str, reader: Reader = Reader()) -> dict:  # noqa: B008 (frozen)
         """The Plotly figure (``{"data": [...], "layout": {...}}``) a chart draws right now, read live off its
-        sheet (E6.6); ``ValueError`` if ``chart_id`` names no chart this workbook knows. How the cells are read is the
-        kind's (``chart_kinds.data.read_series`` for a bar chart)."""
-        return self._figure(_chart_spec(self.charts[chart_id]))
+        sheet (E6.6), for ``reader``."""
+        return self.chart_drawing(chart_id, reader).figure
 
-    def draft_figure(self, definition: dict) -> dict:
-        """The figure of a chart definition without an id and format that is not in the document (D1863): the same one
-        :meth:`chart_figure` gives of it once it is inserted. Refuses what :meth:`chart_from_data` refuses."""
-        return self._figure(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}))
+    def chart_drawing(self, chart_id: str, reader: Reader = Reader()) -> Drawing:  # noqa: B008 (frozen)
+        """A chart drawn right now, with what there is to say of it; ``KeyError`` if ``chart_id`` names no chart this
+        workbook knows. How the cells are read is the reader's (:mod:`~claudia_computes.chart_reader`)."""
+        return self._drawing(_chart_spec(self.charts[chart_id]), reader)
 
-    def _figure(self, spec: ChartSpec) -> dict:
-        return figure_of(spec, [self._chart_data(subplot) for subplot in spec.subplots])
+    def draft_drawing(self, definition: dict, reader: Reader = Reader()) -> Drawing:  # noqa: B008 (frozen)
+        """A chart definition without an id and format that is not in the document, drawn (D1863): the same
+        :meth:`chart_drawing` gives of it once it is inserted. Refuses what :meth:`chart_from_data` refuses."""
+        return self._drawing(self.chart_from_data({**definition, "id": "draft", "format": CHART_FORMAT}), reader)
 
-    def _chart_data(self, subplot: Subplot) -> SeriesData | None:
-        """What a subplot's kind reads of its source, ``None`` when its named source has no cells right now (an empty
-        chart, not an error)."""
-        window = self._chart_window(subplot.source)
-        if window is None:
+    def _drawing(self, spec: ChartSpec, reader: Reader) -> Drawing:
+        return drawing_of(spec, [self.chart_columns(one.source, reader.symbols) for one in spec.subplots], reader)
+
+    def chart_columns(self, source: ChartSource, symbols: Symbols = ENGLISH) -> Columns | Problem:
+        """The columns of a source, or why it has none right now (an empty chart that says so, not an error)."""
+        window = self._chart_window(source)
+        if isinstance(window, Problem):
+            return window
+        cells = window.row0, window.col0, window.row1, window.col1
+        dates = self._dates_in(window.sheet, cells, symbols)
+        return chart_reader.read(replace(window, date_at=dates, name_at=self._name_cell_in(window.sheet)))
+
+    def style_named_at(self, sheet_id: str, row: int, col: int) -> StyleDef | None:
+        """The style a cell's text is the name of, which its menu offers to apply (D1927): names compared as style names
+        are (case and extra spaces do not count), not a built-in or a hidden style, nor one no slot of a cell takes (a
+        shape's outline style; a box style fits a cell's box, D305, D316), nor one the cell's box has already. ``None``
+        for any other cell. :meth:`slots_taking` says where it goes."""
+        content = self.sheet(cast(SheetId, sheet_id)).view((row, col))
+        text = content.get("v") if content is not None and content.get("t") == "text" else None
+        if not isinstance(text, str) or not text.strip():
             return None
-        sheet, first, last, header_row = window
-
-        def value_at(row: int, col: int) -> object:
-            content = sheet.view((row, col))
-            return None if content is None else content["v"]
-
-        cells = SourceCells(value_at, first, last, header_row)
-        return CATALOGUE[subplot.kind].read(cells, subplot.source.series_in)
-
-    def chart_cells(self, chart_id: str) -> tuple[RangeRef, bool] | None:
-        """The cells a chart reads right now, as a range that names its sheet, and whether its first row is a header
-        row; ``None`` when a named source has no cells at the moment. A named source answers with the range it is
-        today, so a file that cannot follow a name (D462) can hold the chart as it looks now."""
-        window = self._chart_window(_chart_spec(self.charts[chart_id]).subplot.source)
-        if window is None:
+        wanted = " ".join(text.split()).casefold()
+        found = next((style for style in self.styles if style.name.casefold() == wanted), None)
+        if found is None or found.origin == "builtin" or found.hidden or not self.slots_taking(found):
             return None
-        sheet, first, last, header_row = window
-        return RangeRef(CellRef(first.row, first.col, sheet.id), CellRef(last.row, last.col, sheet.id)), header_row
+        has = self.sheet(cast(SheetId, sheet_id)).cell_styles.style_at(row, col, "box")[0]
+        return None if has == found.id else found
 
-    def _chart_window(self, source: ChartSource) -> tuple[Sheet, CellRef, CellRef, bool] | None:
-        """The cells a chart reads right now: ``(sheet, first, last, header_row)``, or ``None`` when its named
-        source has no cells (the name is gone, or a ``SQL()`` result is not a table at the moment). A named source
-        is a table, so it always has its header row; a range has it when the definition says so."""
+    @staticmethod
+    def slots_taking(style: StyleDef) -> tuple[str, ...]:
+        """The slots of a cell a style can be put into: both for a paragraph style, the box for a box style (D316)."""
+        return tuple(slot.name for slot in SLOTS.slots_of("cell") if fits(style.kind, slot))
+
+    def _name_cell_in(self, sheet: Sheet) -> Callable[[int, int], NameCell | None]:
+        """What says what a cell of ``sheet`` is as the name cell of a series (D1878, D1879): the style of its box
+        unless that is a built-in one, and the background it shows at full strength, palette colours resolved."""
+        palette = self.palette.colours()
+
+        def name_at(row: int, col: int) -> NameCell | None:
+            style_id = sheet.cell_styles.style_at(row, col, "box")[0]
+            if style_id not in self.styles or self.styles.get(style_id).origin == "builtin":
+                return None
+            css = self.styles.computed(style_id)
+            return NameCell(style_id, shown_colour(css.get("background-color"), palette, css.get("color")))
+
+        return name_at
+
+    def _chart_window(self, source: ChartSource) -> chart_reader.Window | Problem:
+        """The cells a source is right now; the header row of a name is the name's."""
+        rows = source.series_in == "rows"
+        if source.gone:
+            return Problem(N_("The cells of this chart were deleted"), blocks=True)
         if source.range is not None:
-            sheet_id = cast(SheetId, source.range.sheet)  # a chart's range always names its sheet (charts.py)
-            return self.sheet(sheet_id), source.range.first, source.range.last, source.header_row
-        named = self.names.get(key_of(source.scope, source.name))
-        region = None if named is None else self.region_of(named)
-        if named is None or region is None:
-            return None
+            sheet = self.sheet(cast(SheetId, source.range.sheet))  # a chart's range always names its sheet (charts.py)
+            first, last = source.range.first, source.range.last
+            return chart_reader.Window(sheet, first.row, first.col, last.row, last.col, source.header_row, rows)
+        named = self.name_with_id(source.named)
+        if named is None:
+            return Problem(N_("The table or query result of this chart is gone"), blocks=True)
+        region = self.region_of(named)
+        if region is None:
+            return Problem(N_("“{table}” has no result"), {"table": named.name}, blocks=True)
         sheet_id, row0, col0, row1, col1 = region
-        return self.sheets[sheet_id], CellRef(row0, col0), CellRef(row1, col1), named.header or named.anchor is not None
+        cells = (self.sheets[sheet_id], row0, col0, row1, col1)
+        if named.anchor is not None:
+            window = chart_reader.Window(*cells, True, rows, "position" if rows else "name", name=named.name)
+            pivot = self.pivots.result(named.name) if named.scope is None else None
+            return window if pivot is None else _of_pivot(window, pivot)
+        if rows or not named.header:
+            return chart_reader.Window(*cells, named.header, rows)
+        return chart_reader.Window(*cells, True, rows, "id", named.columns)
+
+    def _code_of_style(self, style: str) -> str | None:
+        """The code of the number format a cell whose words have this style has, ``None`` for none."""
+        format_id = self.styles.number_format(style)
+        return (
+            None
+            if format_id is None or format_id not in self.number_formats
+            else self.number_formats.get(format_id).code
+        )
+
+    def _dates_in(
+        self, sheet: Sheet, cells: tuple[int, int, int, int], symbols: Symbols
+    ) -> Callable[[int, int, float], str | None] | None:
+        """What says how a number of these cells reads as a date (``Window.date_at`` of the reader): the number format
+        of many cells, asking only for the style ranges that meet them."""
+        styles, style_at = sheet.cell_styles.styles_in(cells, "words")
+        codes = {style: code for style in styles if (code := self._code_of_style(style)) and kind_of(code) == "date"}
+        if not codes:
+            return None
+
+        def date_at(row: int, col: int, value: float) -> str | None:
+            code = codes.get(style_at(row, col))
+            return None if code is None else render(value, code, symbols)
+
+        return date_at
 
     def calculate_loaded(self) -> None:
         """Fill the values from the contents: constants as they are, formulas calculated. For a model whose contents
@@ -1196,7 +1277,7 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         last = new.last
         if last.row >= MAX_ROWS or last.col >= MAX_COLS:
             last = CellRef(min(last.row, MAX_ROWS - 1), min(last.col, MAX_COLS - 1), last.sheet)
-        return named.with_range(RangeRef(new.first, last))
+        return named.moved(RangeRef(new.first, last), edit)
 
     # -- reading ---------------------------------------------------------------
     def sheet(self, sheet_id: SheetId) -> Sheet:
@@ -1274,18 +1355,14 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         self._ids = None
         self.open_holder(str(sheet.id))
 
-    def restructure(
-        self, edit: StructuralEdit
-    ) -> tuple[Cells, dict[SheetId, Cells], tuple[tuple[int, float], ...], list[tuple[str, str, Piece]], NameRestores]:
+    def restructure(self, edit: StructuralEdit) -> Restructured:
         """Insert or delete rows or columns: cells move, formulas follow them and keep pointing at what they pointed
         at, and the edited axis' sizes (``Sheet.row_heights`` or ``col_widths``) and the sheet's style ranges move
         with their lines.
 
-        Names move too, and one whose cells are all gone goes. Returns the cells that were deleted, for every sheet
-        the formulas whose text had to change (as they were), the sizes of the lines that were deleted (on ``edit``'s
-        own axis only), the pieces of style ranges that lay on deleted lines, and the names that changed (as they
-        were) — all five are what an undo needs to put back exactly (deleting what a formula pointed at, a line's
-        size or its style cannot be undone by a reference)."""
+        Names move too, and one whose cells are all gone goes; so do the cells and the channels of the charts (D1874).
+        Returns what an undo needs to put back exactly (deleting what a formula pointed at, a line's size or its style
+        cannot be undone by a reference)."""
         sheet = self.sheet(edit.sheet)
         limit = MAX_ROWS if edit.axis == "row" else MAX_COLS
         if edit.at >= limit or (not edit.insert and edit.at + edit.count > limit):
@@ -1333,8 +1410,24 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         sheet.bump_all()
         restores = self._redefine(edit, plan)
         renames = self._adjust_names(edit, remap)
+        charts = self._adjust_charts(edit, renames)
         calc.everything = True
-        return destroyed, restores, destroyed_sizes, cut_styles, renames
+        return Restructured(destroyed, restores, destroyed_sizes, cut_styles, renames, charts)
+
+    def _adjust_charts(self, edit: StructuralEdit, names: NameRestores) -> list[ChartSpec]:
+        """Move what the charts read with a structural edit (``names`` are those that moved, as they were). Returns the
+        charts that changed, as they were."""
+        changed = []
+        for before in [_chart_spec(chart) for chart in self.charts.values()]:
+            after = moved(before, edit)
+            for _, named in names:
+                if named is not None and named.range is not None:
+                    now = self.name_with_id(named.id)
+                    after = moved_in(after, named.id, edit, named.range, None if now is None else now.range)
+            if after != before:
+                self.charts.put(after)
+                changed.append(before)
+        return changed
 
     def _plan_restructure(self, edit: StructuralEdit, remap) -> list:
         """The formulas a structural edit touches: (old key, new key, formula after the edit, compiled before)."""
@@ -1398,6 +1491,18 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         names = self.put_names(gone)
         calc.everything = True
         return restores, names
+
+
+def _of_pivot(window: chart_reader.Window, pivot: PivotResult) -> chart_reader.Window:
+    """The cells of a pivot table a chart reads: its last header row is the one that names its columns, and its totals
+    are not data (its total column can be chosen)."""
+    row0, row1, col1 = window.row0 + max(pivot.header_rows - 1, 0), window.row1, window.col1
+    body = pivot.roles[pivot.header_rows] if pivot.height > pivot.header_rows else ()
+    rows_total = int(pivot.total_row and row1 - row0 > 1)
+    columns_total = sum(role is PivotRole.TOTAL for role in body[1:]) if body[:1] == (PivotRole.LABEL,) else 0
+    if window.rows:  # (here the total columns are lines of the values, and the total row a column)
+        return replace(window, row0=row0, col1=col1 - columns_total, totals=rows_total)
+    return replace(window, row0=row0, row1=row1 - rows_total, totals=columns_total)
 
 
 def _chart_spec(definition: object) -> ChartSpec:

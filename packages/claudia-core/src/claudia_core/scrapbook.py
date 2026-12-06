@@ -1,4 +1,4 @@
-"""A person's scrapbook (E16.7, E16.8, D1920): her notes beside a document, kept in her private notes (D1110, D1265).
+"""A person's scrapbook (E16.7, E16.8, D2121): her notes beside a document, kept in her private notes (D1110, D1265).
 
 A **note** is a text, or an image with an optional text. It sits in at most one of her own **folders**; a note in none
 is in the Inbox. A **pin** links a note to a spot in the document: an element id and, optionally, the words it was
@@ -67,7 +67,7 @@ class Folder:
 @dataclass(frozen=True)
 class Note:
     """One note: its text, the id of its image if it has one (the sha256 of the bytes), its folder (``None``: the
-    Inbox), its pins, when it was made, and when its person last shared a copy of it into the document (D1113, D1923:
+    Inbox), its pins, when it was made, and when its person last shared a copy of it into the document (D1113, D2124:
     ``None`` if never; only she sees it)."""
 
     id: str
@@ -332,7 +332,7 @@ def _with_note(book: Scrapbook, data: Mapping[str, Any]) -> Scrapbook:
     pins = tuple(_pin_of(pin) for pin in data["pins"])
     if len(pins) > MAX_PINS:
         raise ValueError("a note has too many pins")
-    shared = data.get("shared")  # a record written before D1923 has none
+    shared = data.get("shared")  # a record written before D2124 has none
     note = Note(_text(data["id"]), _checked_text(_text(data["text"])), _text(data["made"]), image, folder, pins)
     if shared is not None:
         note = replace(note, shared=_text(shared))

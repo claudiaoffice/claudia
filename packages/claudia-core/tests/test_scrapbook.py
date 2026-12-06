@@ -1,4 +1,4 @@
-"""A person's scrapbook (E16.8, D1920): notes, folders and pins, and how they are kept as the blocks of her private
+"""A person's scrapbook (E16.8, D2121): notes, folders and pins, and how they are kept as the blocks of her private
 notes."""
 
 from __future__ import annotations
@@ -165,7 +165,7 @@ def test_the_notes_pinned_to_an_element_are_found() -> None:
     assert [note.id for note in book.pinned_to("p-1")] == ["n1", "n2"]
 
 
-# --- sharing a copy (D1113, D1923) --------------------------------------------------------------------------------
+# --- sharing a copy (D1113, D2124) --------------------------------------------------------------------------------
 
 
 def test_a_shared_note_is_marked_with_when_and_otherwise_stays_as_it_was() -> None:

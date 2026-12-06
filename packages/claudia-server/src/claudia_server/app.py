@@ -93,6 +93,7 @@ from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
 from .i18n import localized, message_of, msg, translate
 from .idle import IdleMiddleware, IdleWatch
+from .languages import LanguageService, languages_router
 from .login_throttle import LoginThrottle
 from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
@@ -100,6 +101,8 @@ from .owner_proof import owner_router
 from .protocol import DEFAULT_LOCALE, RequestError, normalize_locale, parse_request
 from .security_headers import SecurityHeaders, WebScriptHashes
 from .suite import Module, Suite
+from .template_library import TemplateLibrary
+from .template_routes import template_router
 from .thing_names import naming_steps
 from .throttle import Throttle
 from .uploads import Upload, UploadDesk, UploadRefused, file_name, read_body
@@ -756,7 +759,9 @@ def create_app(
     list_documents: bool = True,
     admin: AdminContext | None = None,
     fonts: FontService | None = None,
+    templates: TemplateLibrary | None = None,
     hyphenation: HyphenationService | None = None,
+    languages: LanguageService | None = None,
     idle: IdleWatch | None = None,
     api_docs: bool = False,
     owner_key: bytes | None = None,
@@ -870,8 +875,20 @@ def create_app(
         )
     if fonts is not None:
         app.include_router(font_router(fonts, DEFAULT_SUBSTITUTIONS, _people_of(gateway, admin)))
+    if templates is not None:
+        app.include_router(
+            template_router(
+                templates,
+                suite,
+                gateway.uploads,
+                lambda request: _may_list(gateway, request),
+                gateway.client_address.of,
+            )
+        )
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
+    if languages is not None:
+        app.include_router(languages_router(languages))
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)

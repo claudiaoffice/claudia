@@ -1174,6 +1174,26 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self._stored_keys = None
         return second
 
+    def move(self, first: str, last: str, before: str | None) -> str | None:
+        """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end when it is ``None``
+        (E9.12). They keep their ids, so what hangs from them, names, objects, proposals and zones, goes along.
+
+        Returns the paragraph that followed ``last`` before the move (``None``: the end), where an undo puts them
+        back. Refuses a range that runs backwards and a place inside the range or where it stands already."""
+        start, end = self.index_of(first), self.index_of(last)
+        if start > end:
+            raise Refusal("The first paragraph to move comes after the last one")
+        target = len(self.paragraphs) if before is None else self.index_of(before)
+        if start <= target <= end + 1:
+            raise Refusal("The paragraphs would land where they are, or inside themselves")
+        follower = self.paragraphs[end + 1].id if end + 1 < len(self.paragraphs) else None
+        moved = self.paragraphs[start : end + 1]
+        del self.paragraphs[start : end + 1]
+        at = len(self.paragraphs) if before is None else self.index_of(before)
+        self.paragraphs[at:at] = moved
+        self._structure += 1
+        return follower
+
     def carry_objects(self, source: str, target: str, *, shift: int) -> None:
         """Move every object of the paragraph ``source`` to ``target``, ``shift`` characters further along.
 

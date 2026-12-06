@@ -6,7 +6,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- A person's scrapbook (E16.8, D1921): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
+- A person's scrapbook (E16.8, D2122): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
   `scrapbook_add_image`, `scrapbook_edit`, `scrapbook_remove`, `scrapbook_make_folder`, `scrapbook_rename_folder`,
   `scrapbook_remove_folder`, `scrapbook_file`, `scrapbook_pin` and `scrapbook_unpin` (owners and editors, never the ai;
   answered late, D1823), registered in every app by `scrapbook_methods.add_scrapbook_methods`. The key to a person's
@@ -14,10 +14,59 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   and held by that window alone (`Connection.private`, `Context.private`); a viewer's is never kept.
   `SealedDocuments.scrapbook` and `change_scrapbook` read and change it; `private_notes.PrivateNotesStore` is what a
   store offers for it, and the memory and plain stores answer `unavailable`. A what-if preview never reaches it.
-- `scrapbook_export` (E16.8, D1922): a person's own private notes as one HTML page, in her window's language
+- `scrapbook_export` (E16.8, D2123): a person's own private notes as one HTML page, in her window's language
   (`scrapbook_page.notes_page`, `notes_filename`); not recorded as an export of the document.
-- `scrapbook_mark_shared` (E16.8, D1113, D1923): marks a note as shared now; each note in a scrapbook answer has
+- `scrapbook_mark_shared` (E16.8, D1113, D2124): marks a note as shared now; each note in a scrapbook answer has
   `shared`, the time or null. Only its person sees it.
+- `put_picture(id, data, alt, source_name, source_path?, decorative?)` (E10.27): a picture from disk into the picture
+  box of a slide; the box keeps its placeholder's frame and the picture fills it, cut to fill.
+- `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
+  and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
+  presentation is not removed.
+- The offer of a presentation (E10.5, D1533): `move_object`, `resize_object`, `rotate_object`, `set_object_style` and
+  `remove_object` on a box that takes a placeholder put its slide on a provisional layout of its own; with `slide`
+  they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,
+  `update_layout_preview` (`changed` with `text` for new words, `freed`, `removed`, `taken_off`) and `name_layout` answer the offer; `layouts`
+  says `to_name` and `parent`.
+- `GET /api/languages` and `create_app(languages=…)`: the languages of the writing tools and the sources of their
+  data with their licences, for Help ▸ About ▸ Data and licences (E17.9, D1854; `languages_router`,
+  `LanguageService.listing`).
+- `--languages DIR` (default `STATE_DIR/languages`): the language packages of the writing tools (E17.9, D1846,
+  D1852; `claudia_server.languages`, read with claudia-language), read at start and named in the banner; a package
+  that cannot be read is left out with the reason, and a dictionary whose hyphenation language has no patterns here is
+  named.
+- computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
+  no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
+  describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).
+- computes: `apply_named_style(sheet, row, col)`, "Apply style “Revenue”" of a cell's menu (E6.33 slice C, D1927): the
+  style the cell's text names, into both slots of that one cell, in one step. A chart's figure and the panel's
+  `problems` carry the colours of series from the cells that name them (D1878, D1879, D1926, D1928).
+- computes' line, area and scatter charts (E6.33 slice B, D1920 to D1925): `chart_kinds` lists them, a channel says
+  which channel of another kind it takes over (`same_as`) and an option may be automatic (`default` `null`);
+  `preview_figure`'s `reading` says what each option is for the chart (`options`).
+- computes' charts (E6.33 slice A, D1873 to D1876): `preview_figure` answers `reading` too, what the draft read and what
+  there is to say of it; `update_chart(id, definition, was?, name?)` changes and renames a chart in one step and answers
+  `conflict` when it is no longer `was`; `insert_chart` and `update_chart` refuse a chart with nothing to draw. A chart
+  definition is of format 3 (`charts`), and `chart_figure` has dates and words in the language of the connection.
+- computes' `move_to_sheet(object)`: a chart of a slide beside the cells it reads, in one step; answers the sheet
+  (UX-119, D1867, D1869).
+- The layout editor's methods of a presentation (E10.27, D1545–D1547; `claudia_server.layout_methods`): `layouts`,
+  `layout`, `new_layout` (a copy of a layout), `describe_layout`, `add_placeholder` (text or picture; a text one's
+  words, its hint, are "Click to add text" in the person's language, D1542),
+  `mark_placeholder`, `unmark_placeholder` and `set_slide_layout`. The object methods take a layout id where they take a
+  slide id, and taking an object of a layout away frees the slides' boxes. The `slide` read says the `layout` a slide
+  follows and what lies `under` it.
+- `template_change_preview(template)`, a read method of a presentation (E10.4, D1540): what Change template would do,
+  counted and not done. `describe` and the admin check name only the layouts a person can choose, the hidden ones
+  (Basic in a template of its own layouts) are left out (CODE-90).
+- Templates (E10.4, E10.22, D1537–D1539). `claudia_server.template_library`: `template_file`, `read_template_file`,
+  `TemplateLibrary` (the built-in Basic template and the files under `STATE_DIR/templates`), `describe`.
+  `GET /api/templates?locale=` lists them and `POST /api/templates/{id}/upload?locale=` makes the new presentation a
+  template starts, as an upload for `hello` with `create` (D1538). Server settings ▸ Templates: `GET`, `POST
+  /check`, `POST` and `DELETE /api/admin/templates…` (`AdminContext.templates`, `create_app(templates=)`), the whole
+  page as the answer, administrators only. Methods of a presentation: `template`, `save_as_template` (an export in
+  the audit record), `change_theme` and `change_template` (`Context.template_library`). The `template` event is
+  content in the audience table. The server starts with `STATE_DIR/templates`.
 - `Hub(import_memory=...)` (SEC-19, D2017): reading one file may take 2 GiB of memory in a worker, and is refused in words
   past that (Linux). On macOS and Windows a file may unpack to 64 MiB a part and 256 MiB in all.
 - Server settings ▸ Fonts for fonts got from font sources (E3.13 slice d, D1803–D1805): `ServerSettings.fonts`

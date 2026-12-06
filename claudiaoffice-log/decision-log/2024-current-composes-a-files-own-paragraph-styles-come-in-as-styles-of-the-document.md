@@ -28,7 +28,7 @@ person changes it), so another program still sees the file's look.
 
 **What it replaces.** Every such paragraph used to become Body text with a `style` loss, so a "Footer" in Segoe UI lost
 its font, Fonts… never listed it, and a person could not tell those paragraphs apart. An odt heading (`text:h`) whose
-style is not one of the text's stays a heading of its outline level.
+style is not one of the text's stays a heading of its outline level, and keeps its style (D2025).
 
 **Its name in a new file.** A new docx keeps the name: python-docx's template has a "Footer" of its own, which the
 text's "Footer" takes over. Only a template style that gives a paragraph its place in the document (an outline level,

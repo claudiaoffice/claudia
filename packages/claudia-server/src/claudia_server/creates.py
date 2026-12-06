@@ -1,7 +1,7 @@
 """The methods of the presentation app: what a slide view needs to show a slide and to take what people do on it.
 
 ``creates_methods`` is ``core_methods`` plus ``slides``, ``slide``, ``shapes``, ``styles``, ``add_slide``,
-``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
+``remove_slide``, ``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
 ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.creates_search`, E10.19),
 ``add_object``, ``add_image``, ``move_object``, ``resize_object``, ``set_text``, ``write_words``, ``set_snap`` and
 ``remove_object``. Positions and sizes are whole units of the slide space (1600 by 900). A shape is chosen by its
@@ -28,7 +28,6 @@ from claudia_core import (
     paragraph_for,
 )
 from claudia_creates import (
-    AddSlide,
     PrintSetup,
     PrintSetupError,
     SetPrintSetup,
@@ -38,11 +37,13 @@ from claudia_creates import (
     SlideAnchor,
     SlideModel,
 )
+from claudia_creates.layout_plans import add_slide_command, remove_slide_command
 
 from .containers import add_container_methods
 from .creates_search import add_search_methods
 from .document_fonts import add_fonts_in_document_methods
 from .i18n import message_of, msg
+from .layout_methods import add_layout_methods
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
@@ -52,6 +53,7 @@ from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND, add_shape_methods
 from .structure_methods import add_structure_methods
 from .styles import add_style_methods
+from .template_methods import add_template_methods
 from .thing_names import add_name_methods, default_name
 from .what_if import add_what_if_methods
 from .wire import current_revision, done, fresh_id
@@ -78,6 +80,15 @@ def _on_slide(_deck: SlideModel, held: SlideAnchor | GroupAnchor | None, *, x: i
     return SlideAnchor(slide if held is None else held.slide, x, y).to_data()
 
 
+#: What ``slide`` means where a change of an object takes it (E10.5).
+SEEN_ON = (
+    "`slide` names the slide a person changes an object of its layout on (a logo, a footer): then only that slide "
+    "changes, following a layout of its own with the change, named after its layout and to be named yet "
+    "(`update_layout_instead` makes the change on the layout for every slide instead). Without it an object of a "
+    "layout is changed on the layout."
+)
+
+
 ON_SLIDE = Placement(
     new="slide:str x:int y:int",
     move="x:int y:int",
@@ -85,13 +96,15 @@ ON_SLIDE = Placement(
     anchor=_on_slide,
     says={
         "add_image": "`x` and `y` are its top left corner.",
-        "move_object": "`x` and `y` are its top left corner now.",
+        "move_object": "`x` and `y` are its top left corner now. " + SEEN_ON,
         "resize_object": "The top left corner (`x`, `y`) comes with the size, since resizing from the left or top "
-        "moves the corner.",
+        "moves the corner. " + SEEN_ON,
+        "remove_object": SEEN_ON,
         "rotate_object": "A slide keeps the turned outline of what is on it on the slide, so a turn that would push a "
         "corner off also moves the object just far enough in, in the same step of the history; one that cannot fit at "
-        "all is refused.",
+        "all is refused. " + SEEN_ON,
     },
+    seen_on="slide:str?",
 )
 
 
@@ -165,6 +178,8 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
     table = core_methods.extended()
     _add_shared_methods(table)
     add_shape_methods(table, model_of=_deck, library=library, placement=ON_SLIDE)
+    add_template_methods(table, model_of=_deck)
+    add_layout_methods(table, model_of=_deck)
 
     @table.method("slides")
     def _slides(ctx):
@@ -185,8 +200,10 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
 
     @table.method("slide", "slide:str")
     def _slide(ctx, slide):
-        """One slide as `{revision, slide, objects, notes, seconds}`: its objects, the one in front last, its speaker
-        notes in Markdown (`""` if none, D342) and its planned time in seconds (`null` if none, D343). An object is
+        """One slide as `{revision, slide, layout, objects, under, notes, seconds}`: the layout it follows, its objects,
+        the one in front last, what its layout shows beneath them (`under`: the layout's objects but its placeholders,
+        back to front, D1546), its speaker notes in Markdown (`""` if none, D342) and its planned time in seconds
+        (`null` if none, D343). An object is
         `{id, kind, w, h, style, text, shape, image, imported, rotation, snap, anchor}` — the same shape in all
         three apps except for `anchor`, which here is `{kind: "slide", holder: <slide>, x, y}` (E10.16).
         `imported`'s `source_path` is the picture's full path if it was saved on import (`null` if not), the same
@@ -200,7 +217,9 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         return {
             "revision": current_revision(ctx),
             "slide": slide,
+            "layout": deck.layout_of(slide),
             "objects": objects,
+            "under": [obj.to_data() for obj in deck.layout_objects_of(slide)],
             "notes": deck.notes_of(slide),
             "seconds": deck.time_of(slide),
         }
@@ -220,9 +239,23 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
 
     @table.method("add_slide", "base:revision?", write=True)
     def _add_slide(ctx, base):
-        """Add an empty slide at the end. Returns its id and the revision."""
-        slide = fresh_id("s", _deck(ctx).order)
-        return done(ctx, AddSlide(slide, name=default_name(ctx, "slide")), base, slide=slide)
+        """Add a slide at the end, on the layout of the slide before it, with an empty box in each placeholder of that
+        layout (E10.5). One step. Returns its id and the revision."""
+        deck = _deck(ctx)
+        slide = fresh_id("s", deck.order)
+        return done(ctx, add_slide_command(deck, slide, name=default_name(ctx, "slide")), base, slide=slide)
+
+    @table.method("remove_slide", "slide:str base:revision?", write=True)
+    def _remove_slide(ctx, *, slide, base):
+        """Take a slide away with everything on it, its notes and its planned time (Edit ▸ Delete Slide), and the
+        layout nobody named that it was the last slide to follow (E10.5, D1536). One step; undo brings it all back.
+        `command_error` for an unknown slide, and for the only one: a presentation keeps at least one slide."""
+        deck = _deck(ctx)
+        if slide not in deck.slides:
+            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
+        if len(deck.order) == 1:
+            raise RequestError("command_error", msg("A presentation keeps at least one slide."))
+        return done(ctx, remove_slide_command(deck, slide), base)
 
     @table.method("insert_agenda", "slide:str base:revision?", write=True)
     def _insert_agenda(ctx, *, slide, base):

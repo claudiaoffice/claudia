@@ -45,8 +45,11 @@ WORDS = {
         "add_container": "slide:str x:int y:int w:int h:int type:str source:text params:dict? alt:text? fit:bool? "
         "base:revision?",
         "add_object": ADD_OBJECT.format(where="slide:str x:int y:int"),
-        "move_object": "id:str x:int y:int base:revision?",
-        "resize_object": "id:str x:int y:int w:int h:int base:revision?",
+        # `slide`: the slide an object of a layout is changed on, which is then offered (E10.5)
+        "move_object": "id:str x:int y:int base:revision? slide:str?",
+        "resize_object": "id:str x:int y:int w:int h:int base:revision? slide:str?",
+        "rotate_object": "id:str rotation:int base:revision? slide:str?",
+        "remove_object": "id:str base:revision? slide:str?",
     },
     "composes": {
         "add_image": f"paragraph:str offset:int wrap:str? gap:int? {PICTURE}",

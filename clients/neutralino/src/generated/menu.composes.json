@@ -387,6 +387,58 @@
             "role": null,
             "start": false
           }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-up",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Up",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-section-down",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Section Down",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.promote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Promote",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "format.demote-heading",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Demote",
+            "role": null,
+            "start": false
+          }
         ]
       ]
     },
@@ -959,6 +1011,36 @@
         [
           {
             "accelerators": [
+              "<Primary><Alt>j"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.jot",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Jot to Scrapbook\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>p"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.pin",
+            "key_macos": "<Primary><Control>p",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Pin to Selection",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
               "<Primary><Alt>Page_Down"
             ],
             "checkable": false,
@@ -1399,6 +1481,20 @@
           },
           {
             "accelerators": [
+              "<Primary><Alt><Shift>6"
+            ],
+            "checkable": true,
+            "fits": "role: editor or owner",
+            "id": "view.scrapbook",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Scrapbook",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
               "<Primary><Alt>z"
             ],
             "checkable": false,
@@ -1450,6 +1546,20 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Page View",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt>o"
+            ],
+            "checkable": true,
+            "fits": "role: anyone",
+            "id": "view.outline",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Document Outline",
             "role": null,
             "start": false
           }
@@ -1613,7 +1723,7 @@
             "id": "help.about",
             "key_macos": null,
             "key_owner": "shell",
-            "kind": "shell",
+            "kind": "page",
             "label": "About",
             "role": null,
             "start": true

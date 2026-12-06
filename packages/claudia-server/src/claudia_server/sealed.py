@@ -269,7 +269,7 @@ class SealedDocuments:
         self._options = options
         self._lock = threading.RLock()  # logins run in threads
         self._pending: dict[str, tuple[dict[Part, bytes], float]] = {}
-        # The keys to people's private notes, from a login to the window it opens (D1921), by document and name.
+        # The keys to people's private notes, from a login to the window it opens (D2122), by document and name.
         self._private: dict[tuple[str, str], tuple[PrivateNotesKey, float]] = {}
         self._scrapbook_locks: dict[str, threading.Lock] = {}  # one person's changes one after the other
         self._open: dict[str, _Held] = {}
@@ -317,7 +317,7 @@ class SealedDocuments:
 
     def _admitted(self, doc_id: str, unlocked: Unlocked) -> None:
         """Keep what a login unlocked for the window it opens: the document's keys if she holds them all, and the key
-        to her private notes unless she is a viewer, who has no scrapbook (D1118, D1921)."""
+        to her private notes unless she is a viewer, who has no scrapbook (D1118, D2122)."""
         if set(unlocked.keys) == set(Part):
             self._keep_pending(doc_id, unlocked.keys)
         if unlocked.private is not None and unlocked.role is not Role.VIEWER:
@@ -326,7 +326,7 @@ class SealedDocuments:
 
     def take_private(self, doc_id: str, name: str) -> PrivateNotesKey | None:
         """The key to ``name``'s private notes that her login just unlocked, given once to the window it opens; ``None``
-        if there is none, it was taken, or it waited too long (D1921)."""
+        if there is none, it was taken, or it waited too long (D2122)."""
         with self._lock:
             now = self._clock()
             for stale in [k for k, (_, expires) in self._private.items() if expires <= now]:
@@ -335,14 +335,14 @@ class SealedDocuments:
             return entry[0] if entry else None
 
     def scrapbook(self, doc_id: str, private: PrivateNotesKey) -> Scrapbook:
-        """The scrapbook kept in these private notes (D1920). Slow: it reads the document file."""
+        """The scrapbook kept in these private notes (D2121). Slow: it reads the document file."""
         return Scrapbook.from_payloads(read_private(self._file(doc_id), private))
 
     def change_scrapbook(
         self, doc_id: str, private: PrivateNotesKey, change: Callable[[Scrapbook], Scrapbook]
     ) -> Scrapbook:
         """Apply ``change`` to the scrapbook in these private notes and keep what it returns; one person's changes
-        are made one after the other, so that none is lost (D1921). Slow: it rewrites the document file."""
+        are made one after the other, so that none is lost (D2122). Slow: it rewrites the document file."""
         with self._lock:
             lock = self._scrapbook_locks.setdefault(private.id, threading.Lock())
         with lock:
@@ -883,7 +883,7 @@ class SealedDocuments:
         try:
             person = recover_access(path, key, clean, new_password)
             unlocked = unlock_with_recovery(path, key) if person is not None else None
-            # her own new slot, for the key to her new, empty private notes (D1921): the recovery slot has none
+            # her own new slot, for the key to her new, empty private notes (D2122): the recovery slot has none
             own = unlock(path, person.name, new_password) if unlocked is not None and person is not None else None
         except WeakPassword as problem:
             raise ValueError(explain(problem)) from problem

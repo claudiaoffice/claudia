@@ -4,7 +4,7 @@ Feature: The dialogs tell a person what happens to her private notes
   A person's private notes are her scrapbook (D1110). They open with her own password only: not with the recovery key,
   and not for an owner (D1111). Leaving the document or being removed deletes them (D1112). The dialogs where this
   happens say so in words, before anything is lost, and nobody learns whether another person has any notes. The
-  answers of the review are D1922.
+  answers of the review are D2123.
 
   @core
   Scenario: Leaving the document says that my private notes will be deleted

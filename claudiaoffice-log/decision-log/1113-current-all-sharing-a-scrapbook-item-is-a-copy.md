@@ -15,4 +15,4 @@ superseded-by: []
 
 **Notes.** A copy, not a link, because a person may afterwards change the note into something she would rather keep to herself again.
 
-Where the copy goes and how the "shared on …" mark is kept: D1923.
+Where the copy goes and how the "shared on …" mark is kept: D2124.

@@ -741,10 +741,10 @@ export function scrapbookFirstVersionScreens(lib, f, d, bar, w) {
     ]),
     withNotes(w, at('V2 · A picture note, shared', v2), [
       'A picture note: dropped on the panel, pasted into the jot field, or ⋯ ▸ Add picture… (D2101). It is in Media, and in the Inbox until it is filed.',
-      '"shared on …": Share into document put a copy into the text as her own edit (D1923); only she sees the mark.',
+      '"shared on …": Share into document put a copy into the text as her own edit (D2124); only she sees the mark.',
     ]),
     withNotes(w, withMenu, [
-      'The ⋯ menu: New folder…, Add picture…, Export my private notes… (D1922, D2101).',
+      'The ⋯ menu: New folder…, Add picture…, Export my private notes… (D2123, D2101).',
     ]),
     withNotes(w, at('V4 · Search', v4), [
       'Search finds the notes with all the words, in any order, across her folders; the list replaces the folders while there are words in the field.',

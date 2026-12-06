@@ -1,0 +1,229 @@
+{
+ "figure": {
+  "data": [
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#13917F",
+     "width": 2
+    },
+    "mode": "lines",
+    "name": "Revenue",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     300.0,
+     180.0,
+     240.0
+    ]
+   },
+   {
+    "connectgaps": false,
+    "hoverinfo": "skip",
+    "line": {
+     "color": "#1F1A33",
+     "width": 4
+    },
+    "mode": "lines",
+    "name": "Cost",
+    "showlegend": false,
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     200.0,
+     120.0,
+     150.0
+    ]
+   },
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#FFF59D",
+     "width": 2
+    },
+    "mode": "lines",
+    "name": "Cost",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     200.0,
+     120.0,
+     150.0
+    ]
+   },
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#2E7D32",
+     "width": 2
+    },
+    "mode": "lines",
+    "name": "Profit",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     100.0,
+     60.0,
+     90.0
+    ]
+   },
+   {
+    "connectgaps": false,
+    "line": {
+     "color": "#2E7D32",
+     "dash": "dash",
+     "width": 2
+    },
+    "mode": "lines",
+    "name": "Tax",
+    "type": "scatter",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "y": [
+     40.0,
+     25.0,
+     30.0
+    ]
+   }
+  ],
+  "layout": {
+   "annotations": [
+    {
+     "hovertext": "Revenue",
+     "showarrow": false,
+     "text": "Revenue",
+     "x": "Mar",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 240.0,
+     "yref": "y"
+    },
+    {
+     "hovertext": "Cost",
+     "showarrow": false,
+     "text": "Cost",
+     "x": "Mar",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 150.0,
+     "yref": "y"
+    },
+    {
+     "hovertext": "Profit",
+     "showarrow": false,
+     "text": "Profit",
+     "x": "Mar",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 90.0,
+     "yref": "y"
+    },
+    {
+     "hovertext": "Tax",
+     "showarrow": false,
+     "text": "Tax",
+     "x": "Mar",
+     "xanchor": "left",
+     "xref": "x",
+     "xshift": 6,
+     "y": 30.0,
+     "yref": "y"
+    }
+   ],
+   "margin": {
+    "r": 65
+   },
+   "showlegend": false,
+   "title": {
+    "text": ""
+   },
+   "xaxis": {
+    "categoryarray": [
+     "Jan",
+     "Feb",
+     "Mar"
+    ],
+    "categoryorder": "array",
+    "showgrid": false,
+    "title": {
+     "text": ""
+    },
+    "type": "category"
+   },
+   "yaxis": {
+    "showgrid": true,
+    "title": {
+     "text": ""
+    }
+   }
+  }
+ },
+ "ods": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:anim=\"urn:oasis:names:tc:opendocument:xmlns:animation:1.0\" xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" office:version=\"1.3\"><office:automatic-styles><style:style style:name=\"ch1\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"solid\" draw:fill-color=\"#ffffff\"/></style:style><style:style style:name=\"ch2\" style:family=\"chart\"><style:chart-properties chart:auto-position=\"true\"/></style:style><style:style style:name=\"ch3\" style:family=\"chart\"><style:chart-properties chart:include-hidden-cells=\"false\" chart:treat-empty-cells=\"leave-gap\"/></style:style><style:style style:name=\"ch4\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\"/></style:style><style:style style:name=\"ch5\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\" chart:gap-width=\"20\" chart:overlap=\"-10\"/></style:style><style:style style:name=\"ch6\" style:family=\"chart\"><style:graphic-properties svg:stroke-color=\"#d9d9d9\"/></style:style><style:style style:name=\"ch7\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"/></style:style><style:style style:name=\"chs0\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"none\"/><style:graphic-properties draw:stroke=\"solid\" svg:stroke-color=\"#13917F\" svg:stroke-width=\"0.079cm\" draw:fill-color=\"#13917F\"/></style:style><style:style style:name=\"chp0x2\" style:family=\"chart\"><style:chart-properties chart:data-label-series=\"true\" chart:label-position=\"right\"/></style:style><style:style style:name=\"chs1\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"none\"/><style:graphic-properties draw:stroke=\"solid\" svg:stroke-color=\"#FFF59D\" svg:stroke-width=\"0.079cm\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" loext:glow-radius=\"0.035cm\" loext:glow-color=\"#1F1A33\" draw:fill-color=\"#FFF59D\"/></style:style><style:style style:name=\"chp1x2\" style:family=\"chart\"><style:chart-properties chart:data-label-series=\"true\" chart:label-position=\"right\"/></style:style><style:style style:name=\"chs2\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"none\"/><style:graphic-properties draw:stroke=\"solid\" svg:stroke-color=\"#2E7D32\" svg:stroke-width=\"0.079cm\" draw:fill-color=\"#2E7D32\"/></style:style><style:style style:name=\"chp2x2\" style:family=\"chart\"><style:chart-properties chart:data-label-series=\"true\" chart:label-position=\"right\"/></style:style><style:style style:name=\"chs3\" style:family=\"chart\"><style:chart-properties chart:symbol-type=\"none\"/><style:graphic-properties draw:stroke=\"dash\" svg:stroke-color=\"#2E7D32\" svg:stroke-width=\"0.079cm\" draw:stroke-dash=\"d1\" draw:fill-color=\"#2E7D32\"/></style:style><style:style style:name=\"chp3x2\" style:family=\"chart\"><style:chart-properties chart:data-label-series=\"true\" chart:label-position=\"right\"/></style:style></office:automatic-styles><office:body><office:chart><chart:chart svg:width=\"12.7000cm\" svg:height=\"7.9375cm\" xlink:href=\"..\" xlink:type=\"simple\" chart:class=\"chart:line\" chart:style-name=\"ch1\"><chart:plot-area chart:style-name=\"ch3\" table:cell-range-address=\"Data.M1:Data.Q4\" chart:data-source-has-labels=\"both\"><chart:axis chart:dimension=\"x\" chart:name=\"primary-x\" chart:style-name=\"ch4\"><chart:categories table:cell-range-address=\"Data.M2:Data.M4\"/></chart:axis><chart:axis chart:dimension=\"y\" chart:name=\"primary-y\" chart:style-name=\"ch5\"><chart:grid chart:class=\"major\" chart:style-name=\"ch6\"/></chart:axis><chart:series chart:style-name=\"chs0\" chart:values-cell-range-address=\"Data.N2:Data.N4\" chart:label-cell-address=\"Data.N1:Data.N1\" chart:class=\"chart:line\"><chart:data-point chart:repeated=\"2\"/><chart:data-point chart:style-name=\"chp0x2\"/></chart:series><chart:series chart:style-name=\"chs1\" chart:values-cell-range-address=\"Data.O2:Data.O4\" chart:label-cell-address=\"Data.O1:Data.O1\" chart:class=\"chart:line\"><chart:data-point chart:repeated=\"2\"/><chart:data-point chart:style-name=\"chp1x2\"/></chart:series><chart:series chart:style-name=\"chs2\" chart:values-cell-range-address=\"Data.P2:Data.P4\" chart:label-cell-address=\"Data.P1:Data.P1\" chart:class=\"chart:line\"><chart:data-point chart:repeated=\"2\"/><chart:data-point chart:style-name=\"chp2x2\"/></chart:series><chart:series chart:style-name=\"chs3\" chart:values-cell-range-address=\"Data.Q2:Data.Q4\" chart:label-cell-address=\"Data.Q1:Data.Q1\" chart:class=\"chart:line\"><chart:data-point chart:repeated=\"2\"/><chart:data-point chart:style-name=\"chp3x2\"/></chart:series><chart:wall chart:style-name=\"ch7\"/></chart:plot-area><table:table table:name=\"local-table\"><table:table-header-columns><table:table-column/></table:table-header-columns><table:table-columns><table:table-column/><table:table-column/><table:table-column/><table:table-column/></table:table-columns><table:table-header-rows><table:table-row><table:table-cell><text:p/></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Revenue</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Cost</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Profit</text:p></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Tax</text:p></table:table-cell></table:table-row></table:table-header-rows><table:table-rows><table:table-row><table:table-cell office:value-type=\"string\"><text:p>Jan</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"300\"><text:p>300</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"200\"><text:p>200</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"100\"><text:p>100</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"40\"><text:p>40</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>Feb</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"180\"><text:p>180</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"120\"><text:p>120</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"60\"><text:p>60</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"25\"><text:p>25</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>Mar</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"240\"><text:p>240</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"150\"><text:p>150</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"90\"><text:p>90</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"30\"><text:p>30</text:p></table:table-cell></table:table-row></table:table-rows></table:table></chart:chart></office:chart></office:body></office:document-content>",
+ "ods_back": [
+  {
+   "cells": [
+    0,
+    12,
+    3,
+    16
+   ],
+   "header_row": true,
+   "kind": "line",
+   "legend": true,
+   "options": {
+    "end_names": null,
+    "gridlines": true,
+    "markers": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ],
+ "xlsx": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:roundedCorners val=\"0\"/><c:chart><c:autoTitleDeleted val=\"1\"/><c:plotArea><c:layout/><c:lineChart><c:grouping val=\"standard\"/><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:tx><c:strRef><c:f>Data!$N$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Revenue</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"28575\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"13917F\"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val=\"none\"/></c:marker><c:dLbls><c:dLbl><c:idx val=\"2\"/><c:dLblPos val=\"r\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"1\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbl><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls><c:cat><c:strRef><c:f>Data!$M$2:$M$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>Jan</c:v></c:pt><c:pt idx=\"1\"><c:v>Feb</c:v></c:pt><c:pt idx=\"2\"><c:v>Mar</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$N$2:$N$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>300</c:v></c:pt><c:pt idx=\"1\"><c:v>180</c:v></c:pt><c:pt idx=\"2\"><c:v>240</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val=\"0\"/></c:ser><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:tx><c:strRef><c:f>Data!$O$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Cost</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"28575\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"FFF59D\"/></a:solidFill><a:round/></a:ln><a:effectLst><a:glow rad=\"12700\"><a:srgbClr val=\"1F1A33\"/></a:glow></a:effectLst></c:spPr><c:marker><c:symbol val=\"none\"/></c:marker><c:dLbls><c:dLbl><c:idx val=\"2\"/><c:dLblPos val=\"r\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"1\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbl><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls><c:cat><c:strRef><c:f>Data!$M$2:$M$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>Jan</c:v></c:pt><c:pt idx=\"1\"><c:v>Feb</c:v></c:pt><c:pt idx=\"2\"><c:v>Mar</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$O$2:$O$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>200</c:v></c:pt><c:pt idx=\"1\"><c:v>120</c:v></c:pt><c:pt idx=\"2\"><c:v>150</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val=\"0\"/></c:ser><c:ser><c:idx val=\"2\"/><c:order val=\"2\"/><c:tx><c:strRef><c:f>Data!$P$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Profit</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"28575\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val=\"none\"/></c:marker><c:dLbls><c:dLbl><c:idx val=\"2\"/><c:dLblPos val=\"r\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"1\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbl><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls><c:cat><c:strRef><c:f>Data!$M$2:$M$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>Jan</c:v></c:pt><c:pt idx=\"1\"><c:v>Feb</c:v></c:pt><c:pt idx=\"2\"><c:v>Mar</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$P$2:$P$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>100</c:v></c:pt><c:pt idx=\"1\"><c:v>60</c:v></c:pt><c:pt idx=\"2\"><c:v>90</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val=\"0\"/></c:ser><c:ser><c:idx val=\"3\"/><c:order val=\"3\"/><c:tx><c:strRef><c:f>Data!$Q$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Tax</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w=\"28575\" cap=\"rnd\"><a:solidFill><a:srgbClr val=\"2E7D32\"/></a:solidFill><a:prstDash val=\"dash\"/><a:round/></a:ln></c:spPr><c:marker><c:symbol val=\"none\"/></c:marker><c:dLbls><c:dLbl><c:idx val=\"2\"/><c:dLblPos val=\"r\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"1\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbl><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls><c:cat><c:strRef><c:f>Data!$M$2:$M$4</c:f><c:strCache><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>Jan</c:v></c:pt><c:pt idx=\"1\"><c:v>Feb</c:v></c:pt><c:pt idx=\"2\"><c:v>Mar</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$Q$2:$Q$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"3\"/><c:pt idx=\"0\"><c:v>40</c:v></c:pt><c:pt idx=\"1\"><c:v>25</c:v></c:pt><c:pt idx=\"2\"><c:v>30</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val=\"0\"/></c:ser><c:marker val=\"1\"/><c:axId val=\"500000001\"/><c:axId val=\"500000002\"/></c:lineChart><c:catAx><c:axId val=\"500000001\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"500000002\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx><c:valAx><c:axId val=\"500000002\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:majorGridlines><c:spPr><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"D9D9D9\"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"500000001\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/></c:valAx></c:plotArea><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart></c:chartSpace>",
+ "xlsx_back": [
+  {
+   "cells": [
+    0,
+    12,
+    3,
+    16
+   ],
+   "header_row": true,
+   "kind": "line",
+   "legend": true,
+   "options": {
+    "end_names": null,
+    "gridlines": true,
+    "markers": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ]
+}

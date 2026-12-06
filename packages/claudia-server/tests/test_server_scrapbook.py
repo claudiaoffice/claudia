@@ -1,4 +1,4 @@
-"""A person's scrapbook through the server (E16.8, D1921): kept in her private notes, read and changed by her windows
+"""A person's scrapbook through the server (E16.8, D2122): kept in her private notes, read and changed by her windows
 alone, refused to viewers and to stores without document files."""
 
 import base64
@@ -229,7 +229,7 @@ def test_exporting_the_document_never_takes_anybodys_private_notes_along(tmp_pat
 
 
 def test_marking_a_note_as_shared_is_seen_by_its_author_alone(tmp_path):
-    """D1113, D1923: the window puts the copy into the text as an ordinary edit; the mark on the original is private."""
+    """D1113, D2124: the window puts the copy into the text as an ordinary edit; the mark on the original is private."""
     with server(tmp_path) as client:
         ann, ben = with_ben(client)
         note = ann.request("scrapbook_jot", {"text": SECRET})["result"]["notes"][0]

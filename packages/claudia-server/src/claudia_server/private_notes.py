@@ -1,4 +1,4 @@
-"""What a store that keeps people's private notes offers the server (E16.8, D1921).
+"""What a store that keeps people's private notes offers the server (E16.8, D2122).
 
 Only the sealed store (``sealed.py``) keeps document files, and so private notes; the memory and plain stores of
 tests and demos do not, and the scrapbook is ``unavailable`` there.

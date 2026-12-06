@@ -9,7 +9,9 @@ from names_helpers import S2, SALES, at, code, define, fill, region_of, shown
 
 from claudia_computes import (
     AddSheet,
+    DeleteCols,
     DeleteRows,
+    InsertCols,
     InsertRows,
     NamedRange,
     RemoveName,
@@ -300,6 +302,46 @@ def test_a_table_has_a_purpose_and_columns_may_have_their_own(doc):
     named = doc.model.names.get((None, "sales"))
     assert named.purpose_of(0) == "input"
     assert named.purpose_of(3) == "calc"
+
+
+def columns(doc, text: str) -> list[tuple[str, str]]:
+    named = doc.model.names.get((None, text.casefold()))
+    return [(each, named.purpose_of(offset)) for offset, each in enumerate(named.columns)]
+
+
+def test_the_ids_and_purposes_of_columns_go_with_their_columns(doc):
+    """Purposes were kept by offset, so that after an inserted column they were another column's."""
+    fill(doc, SALES)
+    define(doc, "Sales", "A1:D4", header=True, column_purposes=((2, "calc"), (3, "result")))
+    before = columns(doc, "Sales")
+    assert before == [("#1", "data"), ("#2", "data"), ("#3", "calc"), ("#4", "result")]
+    doc.execute(Structure(InsertCols(SheetId(S1), 1, 2)), author="ana")
+    assert columns(doc, "Sales") == [before[0], ("#5", "data"), ("#6", "data"), *before[1:]]
+    doc.execute(Structure(DeleteCols(SheetId(S1), 0, 2)), author="ana")
+    assert columns(doc, "Sales") == [("#6", "data"), *before[1:]]
+    doc.execute(Structure(InsertRows(SheetId(S1), 2)), author="ana")  # rows move no column
+    assert columns(doc, "Sales") == [("#6", "data"), *before[1:]]
+    assert reopen(doc).model.serialize() == doc.model.serialize()
+    assert WorkbookModel.restore(doc.model.serialize()).serialize() == doc.model.serialize()
+    for _ in range(3):
+        doc.undo("ana")
+    assert columns(doc, "Sales") == before
+
+
+def test_a_table_given_other_cells_keeps_the_ids_of_the_columns_that_stay(doc):
+    fill(doc, SALES)
+    define(doc, "Sales", "A1:D4", header=True, grows=True)
+    fill(doc, {"A5": "West"})  # (it grows)
+    define(doc, "Sales", "B1:E9", header=True)
+    assert [each for each, _ in columns(doc, "Sales")] == ["#2", "#3", "#4", "#5"]
+    define(doc, "Sales", "F1:G9", header=True)
+    define(doc, "Sales", "A1:D4", header=True)
+    assert [each for each, _ in columns(doc, "Sales")] == ["#8", "#9", "#10", "#11"]  # no id is used twice
+
+
+def test_a_name_has_an_id_for_each_of_its_columns():
+    with pytest.raises(ValueError, match="each of its columns"):
+        NamedRange("T", None, parse_range_ref("A1:B2").resolved(SheetId(S1)), columns=("#1",))
 
 
 def test_an_unknown_purpose_is_refused():

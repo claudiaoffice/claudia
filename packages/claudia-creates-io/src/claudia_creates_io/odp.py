@@ -103,6 +103,7 @@ from ._odp_fonts import DeckFonts
 from ._odp_looks import StyleIndex, read_look
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
 from ._unwritten import ODP_WRITTEN, authored_objects, notes_losses, slides_unwritten_changes
+from .picture_boxes import clip_of
 from .pptx import UnsupportedEdit
 
 _DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -933,6 +934,11 @@ class _Looks:
         )
         return self._style(("graphic", said), "clg", "graphic", [properties])
 
+    def clipped(self, clip: str) -> str:
+        """A graphic style that cuts a picture to ``clip`` (``fo:clip``), with no fill and no line of its own."""
+        properties = _el("style", "graphic-properties", {"fo:clip": clip, "draw:stroke": "none", "draw:fill": "none"})
+        return self._style(("clip", clip), "clp", "graphic", [properties])
+
     def text(self, *, bold: bool, italic: bool) -> str:
         """A text style that makes words bold, italic or both."""
         props: dict[str, str] = {}
@@ -1048,9 +1054,11 @@ class _Writer:
 
     def objects(self, holder: str) -> list[etree._Element]:
         """The elements of what lies on ``holder``, back to front as a page lists them: a group as a ``draw:g`` holding
-        its members, which lie where they are drawn (an odp group has no frame or turn of its own, D1755)."""
+        its members, which lie where they are drawn (an odp group has no frame or turn of its own, D1755). What is
+        only a place to fill is left out (E10.4)."""
         drawn = iter(self.model.drawn_on(holder))
-        return [e for obj in self.model.painting_order(holder) if (e := self._tree(obj, drawn)) is not None]
+        elements = [(obj, self._tree(obj, drawn)) for obj in self.model.painting_order(holder)]
+        return [e for obj, e in elements if e is not None and not self.model.is_place_only(obj)]
 
     def _tree(self, obj: VisualObject, drawn: Iterator[VisualObject]) -> etree._Element | None:
         """The element of ``obj``; ``drawn`` gives each object that is no group where it is drawn, in this order."""
@@ -1076,7 +1084,14 @@ class _Writer:
         words_css = look(self.model, body.paragraph.style) if body.paragraph is not None else {}
         words = self.looks.paragraph(words_css, over, self.pt_per_unit, _own_font(self.model, words_css))
         if body.kind in ("image", "container"):
-            return self._picture(body, placing)
+            frame = self._picture(body, placing)
+            original = self.model.objects.get(body.id, obj)  # ``obj`` is where it is drawn, its anchor made anew
+            if frame is not None and self.model.fills_its_frame(original):  # a picture box's picture, cut (E10.27)
+                asset = self.model.images[str(body.ref)]
+                if asset.format != "svg":
+                    clip = clip_of(asset.width, asset.height, body.w, body.h)
+                    frame.set(_q("draw", "style-name"), self.looks.clipped(clip))
+            return frame
         if body.kind == "text":
             frame = _drawn(None, {"draw:style-name": self.looks.graphic({}, over, self.pt_per_unit), **placing})
             put_words(frame, self.words(obj, text, words))
@@ -1227,7 +1242,8 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
         if background:
             page.set(_q("draw", "style-name"), writer.looks.page(background))
         page.set(_q("draw", "master-page-name"), "Default")
-        page.extend(writer.objects(slide_id))
+        for holder in (model.layout_of(slide_id), slide_id):  # what the layout shows lies beneath (E10.4)
+            page.extend(writer.objects(holder))
         if model.notes_of(slide_id):
             page.append(writer.notes(model.notes_of(slide_id)))
     automatic.extend(writer.looks.elements)

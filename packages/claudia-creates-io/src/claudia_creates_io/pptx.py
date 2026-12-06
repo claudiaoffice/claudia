@@ -42,6 +42,7 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import PP_ALIGN
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.opc.package import Part
+from pptx.text.text import _Run
 from pptx.util import Emu, Pt
 
 from claudia_core import GROUP, Rasterise, blank_png, frame_changed, nudge_into, picture_body
@@ -105,6 +106,7 @@ from ._pptx_placeholders import for_words, inherited_list_styles
 from ._pptx_words import write_words
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
 from ._unwritten import PPTX_WRITTEN, authored_objects, notes_losses, slides_unwritten_changes
+from .picture_boxes import cut_to_fill
 from .pptx_pictures import alt_text_of, held_picture
 from .pptx_setup import part_names, read_print_setup, speak, spoken, write_print_setup
 
@@ -173,7 +175,7 @@ def _style_text(text_frame, css: dict[str, str], pt_per_unit: float, over: str |
     for paragraph in text_frame.paragraphs:
         if align is not None:
             paragraph.alignment = align
-        for run in paragraph.runs:
+        for run in _words_runs(paragraph):
             if size is not None:
                 run.font.size = size
             if color is not None:
@@ -184,6 +186,13 @@ def _style_text(text_frame, css: dict[str, str], pt_per_unit: float, over: str |
                 run.font.italic = True
             if font is not None:
                 run.font.name = font
+
+
+def _words_runs(paragraph) -> list[_Run]:  # noqa: ANN001 - python-pptx's _Paragraph
+    """The runs of ``paragraph`` that hold words: its runs and its fields (a slide number, a date: CODE-163), which
+    python-pptx's ``runs`` leaves out though they take a look as a run does."""
+    words = (f"{{{ANS}}}r", f"{{{ANS}}}fld")
+    return [_Run(child, paragraph) for child in paragraph._p if child.tag in words]  # noqa: SLF001
 
 
 def _style_shape(shape, css: dict[str, str], pt_per_unit: float, over: str | None = None) -> None:
@@ -432,7 +441,7 @@ def slides_to_pptx(model: SlideModel, *, rasterise: Rasterise | None = None, inf
             slide.background.fill.fore_color.rgb = RGBColor(*background)
         if model.notes_of(slide_id):
             _write_notes(slide, model.notes_of(slide_id))
-        for obj in model.painting_order(slide_id):  # a slide's shape tree lists its shapes back to front
+        for obj in model.objects_drawn_on(slide_id):  # a slide's shape tree lists its shapes back to front
             writer.write(slide.shapes, slide.part, obj, (0, 0))
     write_print_setup(prs, model.print_setup)  # a new presentation always has the part that says it
     speak(_runs_of_words(prs.slides), model.language)
@@ -477,6 +486,9 @@ class _ShapeWriter:
             if asset is None:
                 return
             shape = _add_picture((shapes, part), asset, box, body, self.rasterise)
+            if model.fills_its_frame(obj) and asset.format != "svg":  # a picture box's picture (E10.27)
+                left, top, right, bottom = cut_to_fill(asset.width, asset.height, body.w, body.h)
+                shape.crop_left, shape.crop_top, shape.crop_right, shape.crop_bottom = left, top, right, bottom
         else:
             definition = model.shapes.get(body.shape) if body.shape else None
             auto_shape = _AUTOSHAPE.get(definition.id if definition else "", MSO_SHAPE.RECTANGLE)
@@ -887,8 +899,9 @@ def _patch_content(shape, before: VisualObject, after: VisualObject, pt_per_unit
     """Make ``shape`` say what ``after`` says: what it says to someone who cannot see it, its name and -- for an object
     with words -- the words and their look, resolved against the document's own palette and style book as
     :func:`slides_to_pptx` does it (*computed* CSS still holds palette roles such as ``@accent/14``, which no file
-    format can hold: a patched file came out with its colours missing, bugtracker UX-15). Words whose look did not
-    change keep the runs the file gave them (CODE-134, D2023). Where it lies is :meth:`_SlidePatch.place`'s."""
+    format can hold: a patched file came out with its colours missing, bugtracker UX-15). The words keep the runs and
+    fields the file gave them (CODE-134, CODE-163, D2023); a look the person gave the box is written over all of them.
+    Where it lies is :meth:`_SlidePatch.place`'s."""
     baseline, current = edit
     body = after.body
     if (before.body.description, before.body.decorative) != (body.description, body.decorative):
@@ -900,8 +913,10 @@ def _patch_content(shape, before: VisualObject, after: VisualObject, pt_per_unit
     page = page_colour(current)
     words_css = _words_look(current, body)
     same_look = (_words_look(baseline, before.body), page_colour(baseline)) == (words_css, page)
-    if not (same_look and write_words(shape.text_frame, words_of(baseline, before.body), words_of(current, body))):
+    kept = write_words(shape.text_frame, words_of(baseline, before.body), words_of(current, body))
+    if not kept:
         shape.text_frame.text = words_of(current, body)
+    if not (same_look and kept):
         _style_text(shape.text_frame, words_css, pt_per_unit, page)
     if body.kind == "shape":
         _style_shape(shape, look(current, body.style), pt_per_unit, page)

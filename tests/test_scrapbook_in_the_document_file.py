@@ -1,4 +1,4 @@
-"""A scrapbook kept in a person's private notes of a real document file (E16.8, D1920, D1265): what she writes comes
+"""A scrapbook kept in a person's private notes of a real document file (E16.8, D2121, D1265): what she writes comes
 back as it was, and the file opens it to her key only."""
 
 from __future__ import annotations

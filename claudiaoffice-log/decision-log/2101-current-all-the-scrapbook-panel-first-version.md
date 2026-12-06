@@ -17,7 +17,7 @@ superseded-by: []
    There is no confirmation dialog.
 2. **A picture becomes a note** three ways: dropped on the panel, pasted into the jot field (Ctrl+V), or with
    ⋯ ▸ Add picture….
-3. **The panel's ⋯ menu** holds New folder…, Add picture… and Export my private notes… (D1922).
+3. **The panel's ⋯ menu** holds New folder…, Add picture… and Export my private notes… (D2123).
 4. **A note moves into a folder** by dragging its row onto the folder, or with Move to… in its card.
 5. **Media** lists every picture note, wherever it is filed; the **Inbox** lists every note that is in no folder of
    the person's. A picture note can show in both.
@@ -29,10 +29,10 @@ superseded-by: []
 9. **A moved panel** opens again where it was last put, in that window, until the window closes; a new window opens it
    over History & Chat (D1120).
 10. **The card** of a note shows its whole text, its picture, when it was made, its places with Go, "shared on …" if
-    it was shared (D1923), and the buttons ＋ Place, Share into document, Move to… and Remove.
+    it was shared (D2124), and the buttons ＋ Place, Share into document, Move to… and Remove.
 11. **No "Here" filter** (only the notes pinned where the cursor is) in this version (D1117).
 
 **Notes.** The owner accepted the eleven proposed answers of the review of `specs/workflow/scrapbook.feature` on
 2026-12-06. **Later, not in this version:** a trash for notes, so that a removed note can be recovered after the
 10 seconds of Undo (the owner, 2026-12-06). Until then a removed note is gone from the private notes; the person's own
-export (D1922) is the only copy.
+export (D2123) is the only copy.

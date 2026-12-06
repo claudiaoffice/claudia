@@ -158,7 +158,7 @@ _avoid_: encrypted, locked
 
 **Part**
 One of the sealed parts of a document (its content, its history, its chat), each with a key of its own; a viewer can read only the content.
-_avoid_: domain, section, layer
+_avoid_: domain, layer
 
 **Key slot**
 One user's way into a document: opened by her name and password, it holds the keys to the parts her role may read. The recovery key has one too.
@@ -369,9 +369,17 @@ _avoid_: master, POTX, design
 A named arrangement of placeholders and other objects that a slide follows.
 _avoid_: slide master, slide type
 
+**Layout object**
+An object on a layout that is not a placeholder, such as a logo or a footer line; every slide that follows the layout shows it, and a slide cannot change it without changing the layout.
+_avoid_: master object, background element
+
 **Placeholder**
 An object on a layout, labelled by its purpose, that an object on a slide can take.
 _avoid_: slot, frame
+
+**Provisional layout**
+A layout that a slide follows at once when a change to what the slide takes from its layout is made on that slide; it is named after the layout it came from, with a number, until a person names it. When no slide follows it any more and nobody named it, it goes away.
+_avoid_: temporary layout, draft layout, copy of a layout
 
 **Number format**
 How the value of a cell reads (a percentage, an amount in euros, a date, a number of decimals), chosen for the cell itself, apart from its style, and never changing the value.
@@ -405,6 +413,10 @@ _avoid_: block, line
 **Heading**
 A paragraph whose style gives it a level in the outline of the document; the title is the top level.
 _avoid_: title (except for the top level), caption, header
+
+**Section**
+A heading with everything after it up to the next heading of the same or a higher level, its lower headings included; it moves as a whole. The title starts no section.
+_avoid_: chapter (except as the reader's word for a top-level section), part, block
 
 **Run**
 A stretch of a paragraph written by one author, whatever its style.

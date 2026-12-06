@@ -74,6 +74,7 @@ from claudia_odf_io import (
 from claudia_opc_io import parse_xml, read_parts, write_parts
 
 from ._boxes import authorship_lost, box_names, box_styles, written_boxes
+from ._chart_pictures import drawn_as_pictures
 from ._charts import written_charts
 from ._pictures import MEDIA_TYPES, picture_losses, written_pictures
 from ._placed import ONE_TO_ONE, Placed, SlideSize, file_tabs, placed_objects
@@ -947,6 +948,7 @@ def workbook_to_ods(
     info: DocumentInfo | None = None,
     rasterise: Rasterise | None = None,
     slide_size: SlideSize = ONE_TO_ONE,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> bytes:
     """``model`` as ods bytes: a table per sheet, and in it a row per row that holds something (empty stretches are
     written once, with a count). A formula is written as OpenFormula with the value it shows, a constant as its value.
@@ -961,7 +963,7 @@ def workbook_to_ods(
     spreadsheet = etree.SubElement(etree.SubElement(root, _q("office", "body")), _q("office", "spreadsheet"))
     writer = OdsLookWriter(model)
     placed = placed_objects(model, slide_size)
-    shapes, parts = _drawings(model, placed, rasterise, writer)
+    shapes, parts = _drawings(model, placed, rasterise, writer, chart_pictures)
     tabs = file_tabs(model)
     for tab in tabs:
         sheet = tab.sheet(model)
@@ -998,7 +1000,11 @@ def workbook_to_ods(
 
 
 def _drawings(
-    model: WorkbookModel, placed: tuple[Placed, ...], rasterise: Rasterise | None, styles: OdsLookWriter
+    model: WorkbookModel,
+    placed: tuple[Placed, ...],
+    rasterise: Rasterise | None,
+    styles: OdsLookWriter,
+    chart_pictures: Mapping[str, bytes] | None = None,
 ) -> tuple[dict[SheetId, etree._Element], Parts]:
     """The ``table:shapes`` of each tab that has drawings, in the order they are stacked, and the parts they need; the
     styles of boxes go to ``styles``. A chart that reads nothing is left out (``chart``, ``empty``)."""
@@ -1011,7 +1017,9 @@ def _drawings(
             frames.append((chart.placed, made.frame))
             parts.update(made.parts)
             number += 1
-    for count, picture in enumerate(written_pictures(model, placed, rasterise=rasterise, svg_beside_png=False), 1):
+    drawn = written_pictures(model, placed, rasterise=rasterise, svg_beside_png=False)
+    drawn += tuple(drawn_as_pictures(written_charts(model, placed), "ods", chart_pictures))  # (D1942)
+    for count, picture in enumerate(drawn, 1):
         frames.append((picture.placed, picture_frame(picture, count)))
         parts[part_name(picture)] = (picture.data, MEDIA_TYPES[picture.format])
     names = box_names(placed)
@@ -1022,7 +1030,9 @@ def _drawings(
     return shapes, parts
 
 
-def ods_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tuple[Loss, ...]:
+def ods_export_losses(
+    model: WorkbookModel, *, rasterised: bool = False, chart_pictures: Mapping[str, bytes] | None = None
+) -> tuple[Loss, ...]:
     """What :func:`workbook_to_ods` cannot put into the file for ``model``, each as a code with how many:
     ``"formula"`` (with the reason: the cell is written as its value), ``"chart"`` (with ``tab``: a file has no chart
     tab, it is a sheet with the chart; ``source``: a chart that follows a name has the cells the name is now; ``empty``:
@@ -1034,7 +1044,7 @@ def ods_export_losses(model: WorkbookModel, *, rasterised: bool = False) -> tupl
     wrote the words of a box on a slide) and ``"look"`` (``too-many-cells``: cells of style ranges too large
     to write one by one). A slide written as a table of its own is not reported (``_placed``, D1477)."""
     losses = LossLog()
-    for detail in chart_losses(model):
+    for detail in chart_losses(model, "ods", chart_pictures):
         losses.add("chart", detail)
     placed = placed_objects(model)
     for loss in picture_losses(model, placed, rasterised=rasterised):
@@ -1211,7 +1221,7 @@ class _Patch:
     def _patch_drawings(self) -> None:
         """The charts (added, removed, moved, drawn again; and what a file cannot keep of the ones there are, D462) and
         the pictures (added, removed, moved, turned, described, CODE-66)."""
-        for detail in chart_losses(self.current):
+        for detail in chart_losses(self.current, "ods"):
             self._lose("chart", detail)
         tables = {SheetId(table.id): table.element for table in self.tables}
         shapes = SheetShapes(self.part, tables, self.new_tables)

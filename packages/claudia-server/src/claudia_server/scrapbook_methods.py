@@ -1,4 +1,4 @@
-"""The scrapbook methods (E16.8, D1921): a person reads and changes her own scrapbook, kept in her private notes.
+"""The scrapbook methods (E16.8, D2122): a person reads and changes her own scrapbook, kept in her private notes.
 
 Every method works with the key the asking window holds (``Context.private``) and nobody else's; its answer goes to
 that window alone, and nothing is broadcast or written to the history. The file work runs off the event loop (a late
@@ -106,7 +106,7 @@ def _add_reading(table: MethodTable) -> None:
 
     @table.method("scrapbook_export", late=True)
     def scrapbook_export(ctx: Context) -> Later:
-        """Your private notes as one HTML page to keep (D1922): `{filename, content_type, data}`, `data` base64. It is
+        """Your private notes as one HTML page to keep (D2123): `{filename, content_type, data}`, `data` base64. It is
         not an export of the document, and it is not recorded (D1271): the record would tell the others that you have
         notes."""
         return _export(ctx)
@@ -150,7 +150,7 @@ def _add_note_changes(table: MethodTable) -> None:
     @table.method("scrapbook_mark_shared", "note:str", late=True)
     def scrapbook_mark_shared(ctx: Context, *, note: str) -> Later:
         """Mark one of your notes as shared now, after your window put a copy of it into the document's text as an
-        ordinary edit (D1113, D1923). Only you see the mark; the copy carries nothing that points back to the note.
+        ordinary edit (D1113, D2124). Only you see the mark; the copy carries nothing that points back to the note.
         Answers your scrapbook."""
         at = utc_now()
         return _changed(ctx, lambda book: book.mark_shared(note, at=at))

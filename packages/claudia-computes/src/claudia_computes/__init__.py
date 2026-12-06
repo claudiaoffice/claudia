@@ -3,12 +3,14 @@
 refs      CellRef / RangeRef / structural edits (from the demo)
 model     WorkbookModel, CellAnchor, SheetObject, Tab: sheets and slides in one order of tabs, typed cells
 commands  AddSheet, AddSlide, SetCells, Structure, ResizeLines, SetCellStyle, their inverses (rest: core)
-chart_steps  NewChart, as_new_slide, on_slide, on_sheet, to_new_slide, removal: what a step with a chart takes along
+chart_steps  NewChart, as_new_slide, on_slide, on_sheet, to_new_slide, to_sheet, removal: what a chart step takes along
+chart_places  where a chart goes on a sheet when it comes off a slide (D1867, D1869)
 heavy     ApplyCalculated, in commands: a worker's result for a deferred heavy call (E4.4, D37, D1314)
 cellstyles CellStyles: a sheet's style ranges, in layers, for the box and the words of its cells (E6.13, D307)
 name_commands  DefineName, RemoveName, RenameName, RestoreNames: named ranges and tables (E6.5)
 names     NamedRange, Names: what a name is, where it is looked up, and which cells ``Sales[Amount]`` means
 chart_kinds  CATALOGUE: every chart kind a person can choose, one module each (E6.33, D1860)
+chart_reader  typed columns of what a chart reads; chart_commands  RestoreCharts (E6.33)
 charts    ChartSpec: what a chart draws, computes' own ``ChartDefinition`` (E6.6)
 region    CellRegion: moves with structural edits (core's ``ObjectSet``, re-exported, does not)
 styles    BUILTIN_STYLES: the styles a workbook starts with, as core StyleDef entries in the document's own book
@@ -53,9 +55,10 @@ from claudia_core import (  # noqa: F401
     paragraph_for,
 )
 
-from . import commands, name_commands, pivot_commands  # noqa: F401  (registers the commands)
+from . import chart_commands, commands, name_commands, pivot_commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .cellstyles import CELL_SLOTS, DEFAULT_CELL_STYLE, LAYERS, MAX_STYLE_RANGES, CellStyles, layer_of
+from .chart_commands import RestoreCharts
 from .charts import CHART_KINDS, ChartError, ChartSource, ChartSpec, Subplot
 from .commands import (
     AddSheet,
@@ -205,6 +208,7 @@ __all__ = [
     "RandomChanged",
     "RemoveName",
     "RenameName",
+    "RestoreCharts",
     "RestoreNames",
     "RemoveObject",
     "RemoveSheet",

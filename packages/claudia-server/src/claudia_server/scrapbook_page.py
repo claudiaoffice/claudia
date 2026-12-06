@@ -1,4 +1,4 @@
-"""A person's private notes as one HTML page (E16.8, D1922): what she takes with her before she leaves a document.
+"""A person's private notes as one HTML page (E16.8, D2123): what she takes with her before she leaves a document.
 
 The page opens in any browser and prints: the notes by folder (the Inbox first), each with its text, its picture
 shown inside the page, the time it was made and the words it was pinned to. Nothing else of the document is in it,

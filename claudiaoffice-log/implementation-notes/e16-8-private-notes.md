@@ -1,11 +1,11 @@
 # Implementation note: private notes (E16.8)
 
 Written 2026-12-05, branch `e16-8-private-notes` (from `claude/binder-stories-clarify-2f99da` at `81abe3c1`, which
-holds D1117–D1119). Decisions D1920–D1939 are this branch's; D1920 is used.
+holds D1117–D1119). Decisions D2121–D1939 are this branch's; D2121 is used.
 
 ## Slice 1: what a scrapbook holds, in the kernel (task #760)
 
-`claudia_core.scrapbook` (D1920) is the scrapbook as a value: `Scrapbook` holds `Note`s, the person's own `Folder`s and
+`claudia_core.scrapbook` (D2121) is the scrapbook as a value: `Scrapbook` holds `Note`s, the person's own `Folder`s and
 the bytes of the images her notes show, by the sha256 of the bytes (as in the asset store). A `Note` has a text, an
 optional image, at most one folder (`None`: the Inbox) and its `Pin`s (element id, optional quote, D1108). The Inbox
 and Media are views (`inbox`, `media`), as are `in_folder`, `pinned_to` and `search`. Every change (`jot`,
@@ -26,7 +26,7 @@ fresh login, and shows that another person's key does not open it.
 
 ## Slice 2: the server path (task #761)
 
-D1921. Until now the server dropped the key to a person's private notes at every login (`SealedDocuments.verify`
+D2122. Until now the server dropped the key to a person's private notes at every login (`SealedDocuments.verify`
 kept only the document's keys). Now each login path (`verify`, the first owner's `_start`, `recover`) goes through
 `_admitted`, which keeps the document's keys as before and, unless she is a viewer, the key to her private notes
 under her name for `key_ttl` seconds. `HostedDocument.connect` gives it to the new window (`take_private`, once); the
@@ -45,7 +45,7 @@ reaches private notes.
 
 ## Slice 3: what the dialogs say (task #762)
 
-The scenarios `specs/document-file/private-notes-dialogs.feature` were reviewed and approved by the owner (D1922; a
+The scenarios `specs/document-file/private-notes-dialogs.feature` were reviewed and approved by the owner (D2123; a
 viewer's leave dialog says nothing about private notes). `scrapbook_export` (`scrapbook_page.py`) makes the page of a
 person's own notes in her window's language: an image is shown inline as a `data:` URL of the type `decode_image`
 finds; all text is escaped. It is not recorded in the audit chain. The web app's leave dialog
@@ -58,7 +58,7 @@ checked by unit tests: the recovery, the password change, and that exporting the
 
 ## Slice 4: sharing a note as a copy (task #763)
 
-The owner chose where a shared note goes: into the text at the cursor, as an ordinary edit (D1923). The kernel keeps
+The owner chose where a shared note goes: into the text at the cursor, as an ordinary edit (D2124). The kernel keeps
 the time of the last share with the note (`Note.shared`, `Scrapbook.mark_shared`; a record kept without it reads as
 never shared), and `scrapbook_mark_shared` sets it. The copy itself is made by the window with the requests it
 already has for pasting text and inserting a picture, so it is in the history, redactable and attributed with no new
@@ -68,7 +68,7 @@ are no browser scenarios for this slice until the panel exists.
 ## Slice 5: the AI and private notes (task #764)
 
 D1114 has two halves. The first is in place since slice 2 and now has a test of its own: the ai never holds a key to
-anyone's private notes (its connection takes none, D1921), and every scrapbook method refuses it three times over (its
+anyone's private notes (its connection takes none, D2122), and every scrapbook method refuses it three times over (its
 requests carry no store, no key, and an ai account). A test lets an engine, asked by Ann in a sealed document, try
 to read, export and write her scrapbook: each is refused, her note stays as it was, and its text is in no chat
 message. That holds for "acting for" a person too (D261): her role is lent to the ai, never her key. The second half,
@@ -95,11 +95,11 @@ methods answer only the window that asked, so no event carries a note to anyone 
 **Slice 1.** Nothing in the container changes: the scrapbook is a payload of the existing private domain, sealed with the
 person's own key (D1265). What a reader of the file learns is unchanged from D1283: the size of each person's chain,
 which now grows with her notes and images. The record is parsed as untrusted input: its JSON is checked field by
-field, images are matched against their sha256, and the limits of D1920 hold on reading as on writing.
+field, images are matched against their sha256, and the limits of D2121 hold on reading as on writing.
 
 ## Assumptions
 
-- The words "note" and "pin" (glossary, D1920) were confirmed by the owner; they replace "item" and "place",
+- The words "note" and "pin" (glossary, D2121) were confirmed by the owner; they replace "item" and "place",
   which the glossary already uses for other things.
 - In German the scrapbook is the **Sammelmappe** (owner, 2026-12-05); a note is a *Notiz*, a pin a *Pin*, a folder a
   *Ordner*.

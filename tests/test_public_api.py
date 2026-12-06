@@ -39,6 +39,7 @@ CHANGELOGS = {
     "claudia_test_documents": ROOT / "packages" / "claudia-test-documents" / "CHANGELOG.md",
     "claudia_search": ROOT / "packages" / "claudia-search" / "CHANGELOG.md",
     "claudia_file_writer": ROOT / "packages" / "claudia-file-writer" / "CHANGELOG.md",
+    "claudia_language": ROOT / "packages" / "claudia-language" / "CHANGELOG.md",
 }
 
 
