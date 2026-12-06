@@ -19,6 +19,7 @@ Where things are kept: one folder per checkout, ``.claudia/`` (or ``--dir DIR``)
     .claudia/state                the server's own state: certificate, administrators, settings
     .claudia/fonts                the fonts the server hands to its clients for print and PDF (fetched once)
     .claudia/hyphenation          the hyphenation patterns it hands out, the same way (fetched once)
+    .claudia/state/templates      the creates templates; the checkout's own (scripts/make_*_template.py) on each start
 
 The installed desktop apps keep theirs elsewhere, in the system's place for user data, so a development checkout
 never touches them. Folders of the earlier layouts (``.claudia/<app>/``, ``docs-<app>``, ``demo-docs*``) are not used
@@ -51,6 +52,8 @@ DATA = ROOT / ".claudia"
 LEGACY = ("docs-computes", "docs-composes", "docs-creates", "demo-docs", "demo-docs-composes", "demo-docs-creates")
 BUILT = WEB / ".output" / "public"
 APPS = ("computes", "composes", "creates")
+#: The scripts that make the checkout's own creates templates; each has ``INFO`` and ``template_bytes()``.
+TEMPLATE_MAKERS = (ROOT / "scripts" / "make_proposal_template.py",)
 WAIT_SECONDS = 30.0
 #: Where ``--ai`` without a folder looks for a model: one folder per model, converted for OpenVINO (ignored by git).
 MODELS_DIR = ROOT / "ai-models"
@@ -243,6 +246,30 @@ def ensure_hyphenation(root: str | Path, fetch=None) -> bool:
     return True
 
 
+def ensure_templates(state: str | Path, makers: Sequence[Path] = TEMPLATE_MAKERS) -> list[str]:
+    """Put the checkout's own creates templates into the server's library, ``STATE/templates``, as their scripts make
+    them now: a file that is missing or differs is written, so a changed script shows on the next start and a removed
+    template comes back. The ids written."""
+    from claudia_server.template_library import SUFFIX, slug
+
+    folder = Path(state) / "templates"
+    written = []
+    for path in makers:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        assert spec is not None and spec.loader is not None, path
+        maker = importlib.util.module_from_spec(spec)
+        sys.modules[path.stem] = maker  # (its dataclasses look their module up)
+        spec.loader.exec_module(maker)
+        template_id, data = slug(maker.INFO.name), maker.template_bytes()
+        target = folder / f"{template_id}{SUFFIX}"
+        if target.is_file() and target.read_bytes() == data:
+            continue
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target.write_bytes(data)
+        written.append(template_id)
+    return written
+
+
 def server_url(args: argparse.Namespace) -> str:
     """The address of the server."""
     return f"{'https' if args.tls else 'http'}://{args.host}:{args.port}/"
@@ -327,6 +354,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         install_openvino()
     ensure_fonts(args.root)
     ensure_hyphenation(args.root)
+    ensure_templates(args.state)
     Path(args.documents).mkdir(parents=True, exist_ok=True)  # (the state folder: the server makes it private)
     process = subprocess.Popen(server_command(args))
     try:
