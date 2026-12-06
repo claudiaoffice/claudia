@@ -101,10 +101,21 @@ def _literals(pattern: str, *roots: Path) -> set[str]:
     return found
 
 
-# "bar" is a chart kind that happens to sit under a "type" key; the others under it are all events.
-# "bar" is a chart kind; the others are Anthropic's streaming frames, which the fake Anthropic in
+# "bar", "scatter", "pie", "box" and "heatmap" are Plotly's types of traces and "category" one of its types of axes,
+# which happen to sit under a "type" key; the others are Anthropic's streaming frames, which the fake Anthropic in
 # claudia_ai.testing writes and which never reach a document's audience.
-NOT_AN_EVENT = {"bar", "content_block_delta", "text_delta", "message_stop", "error"}
+NOT_AN_EVENT = {
+    "bar",
+    "scatter",
+    "pie",
+    "box",
+    "heatmap",
+    "category",
+    "content_block_delta",
+    "text_delta",
+    "message_stop",
+    "error",
+}
 
 
 def test_every_kind_of_event_the_packages_can_send_is_classified():

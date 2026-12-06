@@ -121,6 +121,7 @@ def test_every_app_has_a_command_that_starts_that_app(app: str) -> None:
 
 
 @pytest.mark.parametrize("app", APP_NAMES)
+@pytest.mark.must_not_break("E5.5")
 def test_the_icon_is_the_one_of_the_web_app(app: str) -> None:
     """One icon per app everywhere (design system, section 4): the shapes of the desktop icon are those of
     ``web/app/components/AppIcon.vue``, so the launcher and the web app never drift apart."""

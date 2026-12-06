@@ -1048,9 +1048,11 @@ class _Writer:
 
     def objects(self, holder: str) -> list[etree._Element]:
         """The elements of what lies on ``holder``, back to front as a page lists them: a group as a ``draw:g`` holding
-        its members, which lie where they are drawn (an odp group has no frame or turn of its own, D1755)."""
+        its members, which lie where they are drawn (an odp group has no frame or turn of its own, D1755). What is
+        only a place to fill is left out (E10.4)."""
         drawn = iter(self.model.drawn_on(holder))
-        return [e for obj in self.model.painting_order(holder) if (e := self._tree(obj, drawn)) is not None]
+        elements = [(obj, self._tree(obj, drawn)) for obj in self.model.painting_order(holder)]
+        return [e for obj, e in elements if e is not None and not self.model.is_place_only(obj)]
 
     def _tree(self, obj: VisualObject, drawn: Iterator[VisualObject]) -> etree._Element | None:
         """The element of ``obj``; ``drawn`` gives each object that is no group where it is drawn, in this order."""
@@ -1227,7 +1229,8 @@ def slides_to_odp(model: SlideModel, *, info: DocumentInfo | None = None, raster
         if background:
             page.set(_q("draw", "style-name"), writer.looks.page(background))
         page.set(_q("draw", "master-page-name"), "Default")
-        page.extend(writer.objects(slide_id))
+        for holder in (model.layout_of(slide_id), slide_id):  # what the layout shows lies beneath (E10.4)
+            page.extend(writer.objects(holder))
         if model.notes_of(slide_id):
             page.append(writer.notes(model.notes_of(slide_id)))
     automatic.extend(writer.looks.elements)

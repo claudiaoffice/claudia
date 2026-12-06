@@ -89,8 +89,9 @@ Taiga task #771; the owner asked for the context menu with it (2026-12-05). Deci
   without keys (D1614). The window's handlers act on the heading the caret is in (and say "Put the cursor into a
   heading first." elsewhere); a row of the Document Outline opens the same menu for its own heading, by a right press,
   Shift+F10 or the menu key. Alt+Shift+←/→ on a row promote and demote.
-- The workbook: four rows in "Context menus" (#60–#63, after Reference in chat), their Decision cell left to the owner;
-  the sheet's conditional format (to row 57) and the Decision column's list (to row 44) moved with the rows.
+- The workbook: four rows in "Context menus" after Reference in chat (#65–#68: the merge with main, which numbered
+  its rows anew, moved them from #60–#63), their Decision cell left to the owner; the sheet's conditional format and
+  the Decision column's list moved with the rows. View ▸ Document outline is row #110 of "Menus" (#104 before the merge).
 - The panel refits into the window when it opens: a place kept in a larger window could leave it half outside.
 
 ## Tried in the browser

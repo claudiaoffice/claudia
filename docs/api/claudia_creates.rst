@@ -65,6 +65,12 @@ its proportions, exactly as it does for a shape with an ``aspect``.
 
    The id of the slide a new presentation has: ``s1``.
 
+.. py:data:: claudia_creates.BASIC_LAYOUT
+   :type: str
+
+   The id of the layout every presentation has (E10.4, D1530): ``basic``, with no placeholder and nothing on it. It can
+   be hidden, never removed.
+
 ``SlideObject`` is ``VisualObject[SlideAnchor]``: a shared :class:`~claudia_core.ObjectBody` and a
 :class:`~claudia_core.SlideAnchor` (E10.16, D177). The anchor, the frame (:data:`~claudia_core.SLIDE_WIDTH` by
 :data:`~claudia_core.SLIDE_HEIGHT`) and the slide records are claudia-core's, shared with computes (D1470); they are
@@ -91,6 +97,54 @@ planned for each slide.
 .. autodata:: claudia_creates.MAX_SLIDE_SECONDS
 .. autoclass:: claudia_creates.SlideNotesChanged
 .. autoclass:: claudia_creates.SlideTimeChanged
+
+Layouts and templates
+---------------------
+
+.. automodule:: claudia_creates.layout_commands
+   :no-members:
+
+A slide follows a layout (E10.4, D1530); a layout holds ordinary objects, and an object on a slide that is bound to one
+of its placeholders keeps a copy of its frame (D1531). The plans in ``claudia_creates.layout_plans`` return the
+commands, with final values, for what people do with layouts.
+
+.. autoclass:: claudia_creates.DefineLayout
+.. autoclass:: claudia_creates.RemoveLayout
+.. autoclass:: claudia_creates.RenameLayout
+.. autoclass:: claudia_creates.HideLayout
+.. autoclass:: claudia_creates.MoveLayout
+.. autoclass:: claudia_creates.SetSlideLayout
+.. autoclass:: claudia_creates.SetPlaceholder
+.. autoclass:: claudia_creates.DescribeLayout
+.. autoclass:: claudia_creates.model.SlideLayoutWas
+.. autoclass:: claudia_creates.LayoutsChanged
+.. autoclass:: claudia_creates.SlideLayoutChanged
+
+Editing a layout (E10.27) changes every slide that follows it at once: a placeholder added or made gives each of them
+an empty box, one taken away or made free frees their boxes (D1544), all in one step.
+
+.. autofunction:: claudia_creates.layout_plans.add_placeholder
+.. autofunction:: claudia_creates.layout_plans.mark_placeholder
+.. autofunction:: claudia_creates.layout_plans.unmark_placeholder
+.. autofunction:: claudia_creates.layout_plans.remove_from_layout
+.. autofunction:: claudia_creates.layout_plans.copy_layout
+
+A template is a presentation without slides, with a note of what it is (E10.4, E10.22, D1537, D1539).
+
+.. autoclass:: claudia_creates.TemplateInfo
+   :members:
+.. autoclass:: claudia_creates.Template
+.. autoclass:: claudia_creates.SetTemplate
+.. autoclass:: claudia_creates.TemplateChanged
+.. autoexception:: claudia_creates.TemplateRefused
+.. autofunction:: claudia_creates.template.template_state
+.. autofunction:: claudia_creates.template.check_template
+.. autofunction:: claudia_creates.template.basic_template
+.. autofunction:: claudia_creates.template.start_from_template
+.. autofunction:: claudia_creates.template.plan_change_theme
+.. autofunction:: claudia_creates.template.plan_change_template
+.. autoclass:: claudia_creates.ChangePreview
+.. autofunction:: claudia_creates.template.preview_change
 
 Printing
 --------

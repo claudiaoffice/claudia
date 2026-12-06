@@ -289,7 +289,7 @@ class MoveObject(Command):
             before = model.reframe((Refit(self.id, self.anchor, old.body.w, old.body.h), *self.refit))
             _emit_frames(ctx, model, before)
             return MoveObject(self.id, before[0].anchor, refit=before[1:])
-        new = replace(old, anchor=_anchor_of(ctx, self.anchor))
+        new = replace(old, anchor=model.placed_at(old.anchor, _anchor_of(ctx, self.anchor)))
         if new.holder == old.holder:
             model.replace_object(new)
             ctx.emit(model.objects_changed(new.holder, changed=(new,)))
@@ -360,7 +360,9 @@ class ResizeObject(Command):
             _emit_frames(ctx, model, before)
             _id, anchor, w, h = before[0]
             return ResizeObject(self.id, anchor, w, h, before[1:])
-        new = replace(old, anchor=_anchor_of(ctx, self.anchor)).with_body(w=self.w, h=self.h)
+        new = replace(old, anchor=model.placed_at(old.anchor, _anchor_of(ctx, self.anchor))).with_body(
+            w=self.w, h=self.h
+        )
         model.replace_object(new)
         ctx.emit(model.objects_changed(new.holder, changed=(new,)))
         return ResizeObject(self.id, old.anchor.to_data(), old.body.w, old.body.h)
@@ -648,7 +650,7 @@ class RotateObject(Command):
             return RotateObject(self.id, old.body.rotation, before[0][1], before[1:])
         new = old.with_body(rotation=self.rotation)
         if self.anchor is not None:
-            new = replace(new, anchor=_anchor_of(ctx, self.anchor))
+            new = replace(new, anchor=model.placed_at(old.anchor, _anchor_of(ctx, self.anchor)))
         model.replace_object(new)
         ctx.emit(model.objects_changed(new.holder, changed=(new,)))
         return RotateObject(self.id, old.body.rotation, None if self.anchor is None else old.anchor.to_data())

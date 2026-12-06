@@ -19,6 +19,7 @@
  "computes.RenameName": "person",
  "computes.Resample": "person",
  "computes.ResizeLines": "person",
+ "computes.RestoreCharts": "person",
  "computes.RestoreNames": "person",
  "computes.SetCellStyle": "person",
  "computes.SetCells": "person",
@@ -95,8 +96,17 @@
  "core.UpdateAsset": "person",
  "core.WithFontPins": "server",
  "creates.AddSlide": "person",
+ "creates.DefineLayout": "person",
+ "creates.DescribeLayout": "person",
+ "creates.HideLayout": "person",
+ "creates.MoveLayout": "person",
+ "creates.RemoveLayout": "person",
  "creates.RemoveSlide": "person",
+ "creates.RenameLayout": "person",
+ "creates.SetPlaceholder": "person",
  "creates.SetPrintSetup": "person",
+ "creates.SetSlideLayout": "person",
  "creates.SetSlideNotes": "person",
- "creates.SetSlideTime": "person"
+ "creates.SetSlideTime": "person",
+ "creates.SetTemplate": "person"
 }

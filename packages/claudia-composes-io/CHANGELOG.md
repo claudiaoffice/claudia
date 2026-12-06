@@ -18,6 +18,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   custom one, or one of the program's like "Footer") comes in as a style of the document with its font, instead of
   being Body text with a `style` loss. A new docx writes it under its own name unless that name is one of the
   template's headings or lists.
+- **Breaking** for what an import reads as (CODE-164, D2025): an odt heading in a paragraph style of the file's own
+  keeps it, based on the text's heading of its outline level, instead of becoming that heading with its style dropped.
+  A file style that body text and a heading share comes in once; a paragraph that needs it based otherwise keeps its
+  kind, with a `style` loss.
+- A kept odt names each of its own styles as the file does, also when that name does not come back from the name it
+  shows (`P_Custom`): a new paragraph in it no longer gets a second style, and a change to it is written into it
+  (CODE-165).
 - A turned frame of a kept odt turns about the centre it has in the file (D1724); a kept docx drawing without a
   transform gets one to be turned, and a turned drawing's `wp:effectExtent` is the box Word wraps round (D1725).
 - **Breaking** — open proposals, not suggestions (E1.18, D1439): the export option `track_suggestions` is

@@ -701,7 +701,7 @@ def test_define_chart_assigns_the_id_the_client_may_not(book):
 def test_a_malformed_chart_definition_is_a_command_error(book):
     call(book, "add_sheet", {"name": "S"})
     with pytest.raises(RequestError) as caught:
-        call(book, "define_chart", {"definition": chart_definition("pie", range=cell_range())})
+        call(book, "define_chart", {"definition": chart_definition("sunburst", range=cell_range())})
     assert caught.value.code == "command_error"
 
 
@@ -753,11 +753,25 @@ def test_update_chart_refuses_an_unknown_id(book):
 
 
 def test_chart_kinds_describes_the_catalogue_in_the_language_of_the_connection(book):
-    (bar,) = call(book, "chart_kinds")
+    kinds = {kind["id"]: kind for kind in call(book, "chart_kinds")}
+    bar, line, area, scatter = (kinds[name] for name in ("bar", "line", "area", "scatter"))
     assert (bar["id"], bar["purpose"], bar["name"]) == ("bar", "Compare categories", "Bar")
-    assert [c["id"] for c in bar["channels"]] == ["category", "value"]
-    assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True}]
+    assert [c["id"] for c in bar["channels"]] == ["category", "value", "split"]
+    assert bar["options"] == [{"id": "gridlines", "name": "Gridlines", "default": True, "type": "yes", "choices": []}]
     assert bar["sample"]["data"]
+    assert [(k["id"], k["purpose"]) for k in (line, area, scatter)] == [
+        ("line", "Show change over time"),
+        ("area", "Show change over time"),
+        ("scatter", "Show how two measures relate"),
+    ]
+    assert line["options"][2] == {
+        "id": "end_names",
+        "name": "Names at the ends of lines",
+        "default": None,
+        "type": "yes",
+        "choices": [],
+    }
+    assert [(c["id"], c["same_as"]) for c in scatter["channels"]] == [("x", ""), ("y", "value"), ("split", "")]
 
 
 def test_a_preview_is_the_figure_of_the_inserted_chart_and_changes_nothing(book):

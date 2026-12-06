@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import socket
@@ -130,3 +131,28 @@ def test_a_skip_is_counted_whatever_place_pytest_names(run_e2e):
         r"SKIPPED [4] C:\a\tests\test_some_skipped.py:5: not automated yet: Given a table",
     ]
     assert run_e2e.skip_reasons(lines) == [(4, "not automated yet: Given a table"), (3, "no TeX")]
+
+
+def _shards():
+    """``tests/e2e/conftest.py``, which is a conftest and no package."""
+    spec = importlib.util.spec_from_file_location("e2e_shards", Path(__file__).parent / "e2e" / "conftest.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_shards_hold_every_file_once_and_about_as_many_tests_each():
+    """PROC-83: the specs run in shards of whole files side by side; each test runs in exactly one."""
+    shards = _shards()
+    sizes = {"a.py": 40, "b.py": 30, "c.py": 20, "d.py": 10, "e.py": 10}
+    found = shards.shards_of(sizes, 2)
+    assert set().union(*found) == set(sizes) and not found[0] & found[1]
+    assert sorted(sum(sizes[name] for name in shard) for shard in found) == [50, 60]
+    assert shards.shards_of(sizes, 2) == found  # (the same every time, on every machine)
+
+
+@pytest.mark.parametrize("text", ["0/2", "3/2", "a/b", "1"])
+def test_a_shard_that_is_none_is_refused(text):
+    with pytest.raises(ValueError):
+        _shards().shard_spec(text)
