@@ -367,7 +367,9 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         lies in its group (D1746) and has neither."""
         if not isinstance(old, SlideAnchor) or not isinstance(new, SlideAnchor) or new.slide != old.slide:
             return new
-        return replace(new, purpose=old.purpose, bound_to_placeholder=old.bound_to_placeholder)
+        return replace(
+            new, purpose=old.purpose, bound_to_placeholder=old.bound_to_placeholder, copied_from=old.copied_from
+        )
 
     def room_for_new_object(self, anchor: SlideAnchor | None) -> int | None:
         """The core's rule for every slide (D1470)."""
@@ -393,6 +395,14 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
 
             return remove_from_layout(self, object_id)
         return super().remove_command(object_id)
+
+    def planned(self, command: Command, slide: str = "") -> Command:
+        """A change on a slide to a box that takes a placeholder, or to an object of the slide's layout seen on
+        ``slide``, belongs to the layout: the slide follows a provisional layout of its own that has the change (D1533,
+        E10.5). Every other change is itself."""
+        from .layout_plans import offered  # noqa: PLC0415 - the plans build on this model
+
+        return offered(self, command, slide)
 
     def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
         """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
@@ -578,7 +588,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         self.check_thing_name(slide, name)
         self.slides.add(Slide(slide, name, description))
         place = len(self.order) if at is None else at
-        self.slide_layouts[slide] = self._layout_for_new_slide(layout, place)
+        self.slide_layouts[slide] = self.layout_for_new_slide(layout, place)
         self.order.insert(place, slide)
         self.open_holder(slide)
         self._slide_order += 1
@@ -587,7 +597,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if seconds is not None:
             self.times[slide] = seconds
 
-    def _layout_for_new_slide(self, layout: str, place: int) -> str:
+    def layout_for_new_slide(self, layout: str, place: int) -> str:
         """The layout a slide added at ``place`` follows: the one asked for, else the one of the slide before it."""
         if layout:
             self.layouts.require(layout)

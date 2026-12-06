@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
+  and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
+  presentation is not removed.
+- The offer of a presentation (E10.5, D1533): `move_object`, `resize_object`, `rotate_object`, `set_object_style` and
+  `remove_object` on a box that takes a placeholder put its slide on a provisional layout of its own; with `slide`
+  they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,
+  `update_layout_preview` (`changed` with `text` for new words, `freed`, `removed`, `taken_off`) and `name_layout` answer the offer; `layouts`
+  says `to_name` and `parent`.
 - computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
   no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
   describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).

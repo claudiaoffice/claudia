@@ -97,6 +97,10 @@ msgstr "[1 Jàn 2025 tô 13 Nôv 2026~~~~~~~~~~]"
 msgid "1 Jan to 30 Jul 2012, 30/360"
 msgstr "[1 Jàn tô 30 Jûl 2012, 30/360~~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "1 box moves or changes"
+msgstr "[1 bôx môvés ôr chàngés~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "1 cell"
 msgstr "[1 céll~~]"
@@ -116,6 +120,10 @@ msgstr "[1 dôcûmént ôpén nôw àsks fôr {families}: ît wîll shôw à st�
 #: web/app/lib/admin-fonts.ts
 msgid "1 document open now asks for {families}: it will show a stand-in instead."
 msgstr "[1 dôcûmént ôpén nôw àsks fôr {families}: ît wîll shôw à stànd-în înstéàd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 empty box is removed"
+msgstr "[1 émpty bôx îs rémôvéd~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
 msgid "1 family"
@@ -161,6 +169,10 @@ msgstr "[1 làyôût~~~]"
 msgid "1 object"
 msgstr "[1 ôbjéct~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "1 object of the layout is no longer drawn"
+msgstr "[1 ôbjéct ôf thé làyôût îs nô lôngér dràwn~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/template-change.ts
 msgid "1 of yours has no match and stays"
 msgstr "[1 ôf yôûrs hàs nô màtch ànd stàys~~~~~~~~~~~~~]"
@@ -185,13 +197,29 @@ msgstr "[1 pàràgràph~~~~]"
 msgid "1 sheet"
 msgstr "[1 shéét~~~]"
 
-#: web/app/lib/print/sheet.ts
+#: web/app/lib/layout-editor.ts web/app/lib/print/sheet.ts
 msgid "1 slide"
 msgstr "[1 slîdé~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide changes"
+msgstr "[1 slîdé chàngés~~~~~~]"
 
 #: web/app/lib/layout-editor.ts
 msgid "1 slide follows it"
 msgstr "[1 slîdé fôllôws ît~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide is the one you changed"
+msgstr "[1 slîdé îs thé ôné yôû chàngéd~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide keeps its text as a free box"
+msgstr "[1 slîdé kééps îts téxt às à fréé bôx~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide loses an object of its layout"
+msgstr "[1 slîdé lôsés àn ôbjéct ôf îts làyôût~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/print/setup.ts
 msgid "1 slide on {pages}"
@@ -528,6 +556,10 @@ msgstr "[À pîé shôws ôné côlûmn ôf vàlûés: chôôsé {columns}~~~~~~
 #: web/app/lib/layout-editor.ts
 msgid "A placeholder needs a purpose label."
 msgstr "[À plàcéhôldér nééds à pûrpôsé làbél.~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/creates.py
+msgid "A presentation keeps at least one slide."
+msgstr "[À préséntàtîôn kééps àt léàst ôné slîdé.~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
@@ -881,7 +913,7 @@ msgstr "[Àdmînîstràtôrs~~~~~~]"
 msgid "Administrators were reset from the server's console on {date} (previously {names}). If they should no longer know the access secret, rotate it below."
 msgstr "[Àdmînîstràtôrs wéré rését frôm thé sérvér's cônsôlé ôn {date} (prévîôûsly {names}). Îf théy shôûld nô lôngér knôw thé àccéss sécrét, rôtàté ît bélôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/NumberingDialog.vue
+#: web/app/components/NumberingDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "After"
 msgstr "[Àftér~~]"
 
@@ -1301,7 +1333,7 @@ msgstr "[Bàséd ôn ît: {count} stylés ({names})~~~~~~~~~~~~~~~]"
 msgid "Basic"
 msgstr "[Bàsîc~~]"
 
-#: web/app/components/NumberingDialog.vue
+#: web/app/components/NumberingDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Before"
 msgstr "[Béfôré~~]"
 
@@ -1417,7 +1449,7 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
@@ -1625,6 +1657,10 @@ msgstr "[Chéckîng thé fîlé…~~~~~~~]"
 msgid "Checkpoint saved."
 msgstr "[Chéckpôînt sàvéd.~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose Layout…"
+msgstr "[Chôôsé Làyôût…~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "Choose Table, Text or Slides first."
 msgstr "[Chôôsé Tàblé, Téxt ôr Slîdés fîrst.~~~~~~~~~~~~~~]"
@@ -1664,6 +1700,10 @@ msgstr "[Chôôsé mémbérs…~~~~~~]"
 #: web/app/components/HandOverDialog.vue
 msgid "Choose somebody…"
 msgstr "[Chôôsé sômébôdy…~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Choose the layout this slide follows: its boxes go to the places with the same purpose on the new layout"
+msgstr "[Chôôsé thé làyôût thîs slîdé fôllôws: îts bôxés gô tô thé plàcés wîth thé sàmé pûrpôsé ôn thé néw làyôût~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Circle"
@@ -1764,6 +1804,10 @@ msgstr "[Clôsé Réplàcé~~~~~]"
 #: web/app/components/ObjectsList.vue
 msgid "Close the group"
 msgstr "[Clôsé thé grôûp~~~~~~]"
+
+#: web/app/components/SlideWorkspace.vue
+msgid "Close the layout first."
+msgstr "[Clôsé thé làyôût fîrst.~~~~~~~~~]"
 
 #: web/app/components/PivotPanel.vue
 msgid "Close the pivot table panel"
@@ -2138,6 +2182,10 @@ msgid "Delete Row"
 msgstr "[Délété Rôw~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Delete Slide"
+msgstr "[Délété Slîdé~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Delete Table"
 msgstr "[Délété Tàblé~~~~~]"
 
@@ -2409,7 +2457,7 @@ msgstr "[Édît~~]"
 msgid "Edit Text"
 msgstr "[Édît Téxt~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue
 msgid "Edit This Layout…"
 msgstr "[Édît Thîs Làyôût…~~~~~~~]"
 
@@ -3761,15 +3809,27 @@ msgstr "[Làst érrôr: nôné~~~~~~]"
 msgid "Laying out the pages…"
 msgstr "[Làyîng ôût thé pàgés…~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/PrintPreview.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutPicker.vue web/app/components/PrintPreview.vue
 msgid "Layout"
 msgstr "[Làyôût~~]"
+
+#: web/app/components/LayoutOffer.vue
+msgid "Layout changed"
+msgstr "[Làyôût chàngéd~~~~~~]"
 
 #: web/app/components/LayoutBand.vue
 msgid "Layout editor"
 msgstr "[Làyôût édîtôr~~~~~]"
 
-#: web/app/components/AdminTemplates.vue web/app/lib/template-change.ts
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide"
+msgstr "[Làyôût ôf thîs slîdé~~~~~~~~]"
+
+#: web/app/components/LayoutPicker.vue
+msgid "Layout of this slide: {name}"
+msgstr "[Làyôût ôf thîs slîdé: {name}~~~~~~~~~~~]"
+
+#: web/app/components/AdminTemplates.vue web/app/components/LayoutPicker.vue web/app/lib/template-change.ts
 msgid "Layouts"
 msgstr "[Làyôûts~~~]"
 
@@ -3957,7 +4017,7 @@ msgstr "[Màdé frôm thé fîélds în thé pànél.~~~~~~~~~~~~~~]"
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "[Màdé frôm whàt yôû typéd. Yôûr ôwn pàttérn réplàcés ît.~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/OpenDialog.vue
 msgid "Make"
 msgstr "[Màké~~]"
 
@@ -4368,6 +4428,10 @@ msgstr "[Néw grôûp ôf bôth~~~~~~~]"
 #: web/app/components/NewLayoutDialog.vue
 msgid "New layout"
 msgstr "[Néw làyôût~~~~]"
+
+#: web/app/components/LayoutOffer.vue web/app/components/NewLayoutDialog.vue
+msgid "New layout from this slide"
+msgstr "[Néw làyôût frôm thîs slîdé~~~~~~~~~~]"
 
 #: web/app/components/BuiltInLayoutDialog.vue
 msgid "New layout…"
@@ -4956,6 +5020,10 @@ msgstr "[Ônly thé ôwnér càn chàngé thîs: {owner}.~~~~~~~~~~~~~~~~]"
 #: web/app/components/StylesDialog.vue
 msgid "Only the {unnamed} waiting for a name"
 msgstr "[Ônly thé {unnamed} wàîtîng fôr à nàmé~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "Only this slide follows “{name}”."
+msgstr "[Ônly thîs slîdé fôllôws “{name}”.~~~~~~~~~~~~~]"
 
 #: web/app/components/AddFontDialog.vue
 msgid "Only to this document"
@@ -6657,6 +6725,14 @@ msgstr "[Shôw às~~~]"
 msgid "Show as SQL…"
 msgstr "[Shôw às SQL…~~~~~]"
 
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show as list"
+msgstr "[Shôw às lîst~~~~~]"
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show as thumbnails"
+msgstr "[Shôw às thûmbnàîls~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "Show change over time"
 msgstr "[Shôw chàngé ôvér tîmé~~~~~~~~]"
@@ -6736,6 +6812,10 @@ msgstr "[Shôw thé référéncé às: pàgé~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the reference as: text"
 msgstr "[Shôw thé référéncé às: téxt~~~~~~~~~~~]"
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Show the slides"
+msgstr "[Shôw thé slîdés~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the text as pages instead of a flowing text"
@@ -7208,6 +7288,10 @@ msgstr "[Tàké thé référéncé ôût ôf thé téxt~~~~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "[Tàké thé séléctéd célls' ôwn stylé ôff, bàck tô thé tàblé's~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the slide you are on away with everything on it; Undo brings it back"
+msgstr "[Tàké thé slîdé yôû àré ôn àwày wîth évérythîng ôn ît; Ûndô brîngs ît bàck~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Take {id} off Mine"
@@ -8381,6 +8465,14 @@ msgstr "[Thé skéwnéss ôf à whôlé pôpûlàtîôn.~~~~~~~~~~~~~~]"
 msgid "The slides"
 msgstr "[Thé slîdés~~~~]"
 
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "The slides after"
+msgstr "[Thé slîdés àftér~~~~~~]"
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "The slides before"
+msgstr "[Thé slîdés béfôré~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The slope of the straight line that fits the known y and x values best."
 msgstr "[Thé slôpé ôf thé stràîght lîné thàt fîts thé knôwn y ànd x vàlûés bést.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9037,6 +9129,10 @@ msgstr "[Thîs nûmbér mûst bé gréàtér thàn zérô.~~~~~~~~~~~~~~~]"
 msgid "This object"
 msgstr "[Thîs ôbjéct~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "This object is not on that slide's layout."
+msgstr "[Thîs ôbjéct îs nôt ôn thàt slîdé's làyôût.~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
 msgstr "[Thîs ôbjéct ônly~~~~~~]"
@@ -9180,6 +9276,22 @@ msgstr "[Thîs shéét~~~~]"
 #: web/app/components/PresentShow.vue web/app/lib/print/source.ts web/app/lib/sheet-search-host.ts web/app/lib/slide-search-host.ts
 msgid "This slide"
 msgstr "[Thîs slîdé~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "This slide and 1 other follow “{name}”."
+msgstr "[Thîs slîdé ànd 1 ôthér fôllôw “{name}”.~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "This slide and {n} others follow “{name}”."
+msgstr "[Thîs slîdé ànd {n} ôthérs fôllôw “{name}”.~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/layout_methods.py
+msgid "This slide follows no layout to update."
+msgstr "[Thîs slîdé fôllôws nô làyôût tô ûpdàté.~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/NewLayoutDialog.vue
+msgid "This slide follows the new layout; the other slides keep theirs."
+msgstr "[Thîs slîdé fôllôws thé néw làyôût; thé ôthér slîdés kéép théîrs.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/StyleSpec.vue
 msgid "This style is called “{name}”. Give it a name that says what it is for?"
@@ -9373,7 +9485,7 @@ msgstr "[Ûndér ît: {list}~~~~~~]"
 msgid "Underline"
 msgstr "[Ûndérlîné~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/LayoutOffer.vue web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr "[Ûndô~~]"
 
@@ -9405,6 +9517,18 @@ msgstr "[Ûnknôwn~~~]"
 msgid "Update"
 msgstr "[Ûpdàté~~]"
 
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · 1 slide instead"
+msgstr "[Ûpdàté làyôût · 1 slîdé înstéàd~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "Update layout · {n} slides instead"
+msgstr "[Ûpdàté làyôût · {n} slîdés înstéàd~~~~~~~~~~~~~~]"
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Update layout “{name}” for {n} slides"
+msgstr "[Ûpdàté làyôût “{name}” fôr {n} slîdés~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "Update now"
 msgstr "[Ûpdàté nôw~~~~]"
@@ -9412,6 +9536,10 @@ msgstr "[Ûpdàté nôw~~~~]"
 #: web/app/components/ChartPanel.vue
 msgid "Update or cancel this change first."
 msgstr "[Ûpdàté ôr càncél thîs chàngé fîrst.~~~~~~~~~~~~~~]"
+
+#: web/app/components/UpdateLayoutDialog.vue
+msgid "Update {n} slides"
+msgstr "[Ûpdàté {n} slîdés~~~~~~~]"
 
 #: web/app/components/ChartPanel.vue
 msgid "Updating…"
@@ -9988,6 +10116,10 @@ msgstr "[Yôû càn rédàct ônly yôûr ôwn wôrk. Ûntîck whàt thésé st�
 #: web/app/lib/login-wait.ts
 msgid "You can try again now."
 msgstr "[Yôû càn try àgàîn nôw.~~~~~~~~~]"
+
+#: web/app/lib/layout-offer.ts
+msgid "You changed this slide’s layout."
+msgstr "[Yôû chàngéd thîs slîdé’s làyôût.~~~~~~~~~~~~~]"
 
 #: web/app/components/MyRoleDialog.vue
 msgid "You edit {doc}."
@@ -11317,6 +11449,10 @@ msgstr "[îts tàblé îs mîssîng~~~~~~~~]"
 msgid "its text is left out: no font to draw it with"
 msgstr "[îts téxt îs léft ôût: nô fônt tô dràw ît wîth~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "its text stays as a free box"
+msgstr "[îts téxt stàys às à fréé bôx~~~~~~~~~~~]"
+
 #: web/app/components/Workspace.vue
 msgid "jump to the edge of a block of data"
 msgstr "[jûmp tô thé édgé ôf à blôck ôf dàtà~~~~~~~~~~~~~~]"
@@ -11613,6 +11749,10 @@ msgstr "[nô ôwnérshîp trànsfér îs wàîtîng fôr yôû wîth thàt pàss
 msgid "no paragraph {id!r}"
 msgstr "[nô pàràgràph {îd!r}~~~~~~~~]"
 
+#: web/app/lib/layout-editor.ts
+msgid "no slide"
+msgstr "[nô slîdé~~~]"
+
 #: web/app/lib/cell-styles.ts
 msgid "no style of their own"
 msgstr "[nô stylé ôf théîr ôwn~~~~~~~~]"
@@ -11753,7 +11893,7 @@ msgstr "[nôtés~~]"
 msgid "notes are at most {limit} characters"
 msgstr "[nôtés àré àt môst {limit} chàràctérs~~~~~~~~~~~~~~]"
 
-#: web/app/lib/template-change.ts
+#: web/app/lib/layout-preview.ts web/app/lib/template-change.ts
 msgid "nothing changes"
 msgstr "[nôthîng chàngés~~~~~~]"
 
@@ -12829,6 +12969,10 @@ msgstr "[thé sîzé mûst bé àt léàst {least} by {least} ûnîts~~~~~~~~~~~
 msgid "the slide it was on is gone"
 msgstr "[thé slîdé ît wàs ôn îs gôné~~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "the slide you changed"
+msgstr "[thé slîdé yôû chàngéd~~~~~~~~]"
+
 #: web/app/lib/print/source.ts
 msgid "the slides"
 msgstr "[thé slîdés~~~~]"
@@ -13321,7 +13465,7 @@ msgstr "[ûnknôwn pàràmétér {pàràmétér!r} fôr {name}~~~~~~~~~~~~~~~~~]
 msgid "unknown sheet {sheet!r}"
 msgstr "[ûnknôwn shéét {shéét!r}~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py
+#: packages/claudia-server/src/claudia_server/computes.py packages/claudia-server/src/claudia_server/computes_search.py packages/claudia-server/src/claudia_server/creates.py packages/claudia-server/src/claudia_server/layout_methods.py
 msgid "unknown slide {slide!r}"
 msgstr "[ûnknôwn slîdé {slîdé!r}~~~~~~~~~]"
 
@@ -14185,6 +14329,10 @@ msgstr "[{n} GB~~]"
 msgid "{n} MB"
 msgstr "[{n} MB~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} boxes move or change"
+msgstr "[{n} bôxés môvé ôr chàngé~~~~~~~~~~]"
+
 #: web/app/components/FollowPill.vue
 msgid "{n} calculation"
 msgstr "[{n} càlcûlàtîôn~~~~~~]"
@@ -14220,6 +14368,10 @@ msgstr "[{n} dôcûménts ôpén nôw àsk fôr {families}: théy wîll shôw à
 #: web/app/lib/admin-fonts.ts
 msgid "{n} documents open now ask for {families}: they will show a stand-in instead."
 msgstr "[{n} dôcûménts ôpén nôw àsk fôr {families}: théy wîll shôw à stànd-în înstéàd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} empty boxes are removed"
+msgstr "[{n} émpty bôxés àré rémôvéd~~~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue web/app/lib/admin-fonts.ts
 msgid "{n} families"
@@ -14293,6 +14445,10 @@ msgstr "[{n} mîn àgô~~~~]"
 msgid "{n} newer changes by others"
 msgstr "[{n} néwér chàngés by ôthérs~~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} objects of the layout are no longer drawn"
+msgstr "[{n} ôbjécts ôf thé làyôût àré nô lôngér dràwn~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/template-change.ts
 msgid "{n} of yours have no match and stay"
 msgstr "[{n} ôf yôûrs hàvé nô màtch ànd stày~~~~~~~~~~~~~~]"
@@ -14353,13 +14509,33 @@ msgstr "[{n} slîdé îs ûnchàngéd~~~~~~~~~]"
 msgid "{n} slide takes its layout’s frames"
 msgstr "[{n} slîdé tàkés îts làyôût’s fràmés~~~~~~~~~~~~~~]"
 
+#: web/app/components/UpdateLayoutDialog.vue web/app/lib/layout-editor.ts
+msgid "{n} slides"
+msgstr "[{n} slîdés~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides are the ones you changed"
+msgstr "[{n} slîdés àré thé ônés yôû chàngéd~~~~~~~~~~~~~~]"
+
 #: web/app/lib/template-change.ts
 msgid "{n} slides are unchanged"
 msgstr "[{n} slîdés àré ûnchàngéd~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides change"
+msgstr "[{n} slîdés chàngé~~~~~~~]"
+
 #: web/app/lib/layout-editor.ts
 msgid "{n} slides follow it"
 msgstr "[{n} slîdés fôllôw ît~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides keep their text as free boxes"
+msgstr "[{n} slîdés kéép théîr téxt às fréé bôxés~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides lose an object of their layout"
+msgstr "[{n} slîdés lôsé àn ôbjéct ôf théîr làyôût~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides take their layout’s frames"
@@ -14384,6 +14560,10 @@ msgstr "[{n} stylés réplàcéd~~~~~~~~]"
 #: web/app/components/FontsDialog.vue
 msgid "{n} styles."
 msgstr "[{n} stylés.~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} texts stay as free boxes"
+msgstr "[{n} téxts stày às fréé bôxés~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "{n} things to point at. Use the arrow keys, then Enter."

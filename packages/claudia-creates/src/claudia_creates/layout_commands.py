@@ -19,8 +19,8 @@ register = SlideModel.registry.register
 @dataclass(frozen=True)
 class DefineLayout(Command):
     """Keep a new layout, at the end of the list or at a place, with nothing on it. ``to_name`` marks a provisional one
-    that nobody has named yet; the rest is what removing a layout keeps, so that undoing it brings the layout back as
-    it was."""
+    that nobody has named yet, ``parent`` the layout it was copied from (E10.5); the rest is what removing a layout
+    keeps, so that undoing it brings the layout back as it was."""
 
     kind: ClassVar[str] = "creates.DefineLayout"
     id: str
@@ -30,6 +30,7 @@ class DefineLayout(Command):
     purpose: str = ""
     origin: str = "document"
     hidden: bool = False
+    parent: str = ""
 
     @property
     def label(self) -> str:
@@ -40,7 +41,7 @@ class DefineLayout(Command):
         return f"made the layout {self.name}"
 
     def apply(self, ctx: Context[SlideModel]) -> Command:
-        layout = Layout(self.id, self.name, self.origin, self.purpose, self.hidden, self.to_name)
+        layout = Layout(self.id, self.name, self.origin, self.purpose, self.hidden, self.to_name, self.parent)
         ctx.model.define_layout(layout, self.at)
         ctx.emit(LayoutsChanged())
         return RemoveLayout(self.id)
@@ -51,6 +52,7 @@ class DefineLayout(Command):
             "purpose": (self.purpose, ""),
             "origin": (self.origin, "document"),
             "hidden": (self.hidden, False),
+            "parent": (self.parent, ""),
         }
         data: dict = {"id": self.id, "name": self.name, "at": self.at}
         data |= {key: value for key, (value, default) in optional.items() if value != default}
@@ -66,6 +68,7 @@ class DefineLayout(Command):
             data.get("purpose", ""),
             data.get("origin", "document"),
             data.get("hidden", False),
+            data.get("parent", ""),
         )
 
 
@@ -88,7 +91,9 @@ class RemoveLayout(Command):
     def apply(self, ctx: Context[SlideModel]) -> Command:
         layout, place = ctx.model.remove_layout(self.id)
         ctx.emit(LayoutsChanged())
-        return DefineLayout(layout.id, layout.name, place, layout.to_name, layout.purpose, layout.origin, layout.hidden)
+        return DefineLayout(
+            layout.id, layout.name, place, layout.to_name, layout.purpose, layout.origin, layout.hidden, layout.parent
+        )
 
     def to_data(self) -> dict:
         return {"id": self.id}

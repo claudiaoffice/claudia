@@ -28,6 +28,7 @@ from claudia_core import (
     MoveObject,
     ObjectBody,
     ObjectModel,
+    RemoveObject,
     ResizeObject,
     VisualObject,
     decode_image,
@@ -55,13 +56,16 @@ class Placement:
     size leaves the anchor as it is). ``anchor(model, held, **words)`` makes the anchor's plain data from them;
     ``held`` is the object's anchor today, ``None`` for a new object, so an app can keep what the words leave out (the
     sheet, the slide, the offset from a character). It raises :class:`~claudia_server.protocol.RequestError` for a
-    place that is not there. ``says`` adds to a method's help, per method, what that app's words mean."""
+    place that is not there. ``says`` adds to a method's help, per method, what that app's words mean. ``seen_on`` are
+    the words with which a change of an object names where the person sees it, when that is not where it is (a
+    presentation: the slide a logo of its layout is changed on, E10.5; ``""``: none)."""
 
     new: str
     move: str
     frame: str
     anchor: Callable[..., dict]
     says: Mapping[str, str] = field(default_factory=dict)
+    seen_on: str = ""
 
     def help(self, method: str, text: str) -> str:
         """``text`` with this app's own words about ``method`` after it."""
@@ -183,19 +187,19 @@ def add_object_methods(
         )
     )
 
-    def move_object(ctx: Context, *, id, base, **where) -> dict:  # noqa: A002
+    def move_object(ctx: Context, *, id, base, slide="", **where) -> dict:  # noqa: A002
         model = model_of(ctx)
         held = model.get_object(id).anchor
         if isinstance(held, GroupAnchor):  # a member: its place in its group, which is refitted (D1746)
             anchor = placement.anchor(model, held, **where)
             return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
-        return done(ctx, MoveObject(id, placement.anchor(model, held, **where)), base)
+        return done(ctx, planned(model, MoveObject(id, placement.anchor(model, held, **where)), slide), base)
 
-    table.method("move_object", spec("id:str", placement.move, "base:revision?"), write=True)(
+    table.method("move_object", spec("id:str", placement.move, "base:revision?", placement.seen_on), write=True)(
         _documented(move_object, say("move_object", "Move an object; its size stays."))
     )
 
-    def resize_object(ctx: Context, *, id, w, h, base, **frame) -> dict:  # noqa: A002
+    def resize_object(ctx: Context, *, id, w, h, base, slide="", **frame) -> dict:  # noqa: A002
         model = model_of(ctx)
         held = model.get_object(id).anchor
         anchor = placement.anchor(model, held, **frame) if placement.frame else held.to_data()
@@ -204,9 +208,11 @@ def add_object_methods(
         if model.is_group(id):  # a group: its members scale with it (D1746)
             x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
             return done(ctx, model.scale_command(id, x, y, w, h), base)
-        return done(ctx, ResizeObject(id, anchor, w, h), base)
+        return done(ctx, planned(model, ResizeObject(id, anchor, w, h), slide), base)
 
-    table.method("resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?"), write=True)(
+    table.method(
+        "resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?", placement.seen_on), write=True
+    )(
         _documented(
             resize_object,
             say(
@@ -216,10 +222,11 @@ def add_object_methods(
         )
     )
 
-    def rotate_object(ctx: Context, *, id, rotation, base) -> dict:  # noqa: A002
-        return done(ctx, model_of(ctx).turn_command(id, rotation), base)
+    def rotate_object(ctx: Context, *, id, rotation, base, slide="") -> dict:  # noqa: A002
+        model = model_of(ctx)
+        return done(ctx, planned(model, model.turn_command(id, rotation), slide), base)
 
-    table.method("rotate_object", "id:str rotation:int base:revision?", write=True)(
+    table.method("rotate_object", spec("id:str rotation:int base:revision?", placement.seen_on), write=True)(
         _documented(
             rotate_object,
             say(
@@ -248,10 +255,11 @@ def add_object_methods(
         )
     )
 
-    def remove_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
-        return done(ctx, model_of(ctx).remove_command(id), base)
+    def remove_object(ctx: Context, *, id, base, slide="") -> dict:  # noqa: A002
+        model = model_of(ctx)
+        return done(ctx, _removal(model, id, slide), base)
 
-    table.method("remove_object", "id:str base:revision?", write=True)(
+    table.method("remove_object", spec("id:str base:revision?", placement.seen_on), write=True)(
         _documented(
             remove_object,
             say(
@@ -263,6 +271,25 @@ def add_object_methods(
     _add_several_methods(table, model_of=model_of, placement=placement)
     _add_group_methods(table, model_of=model_of, placement=placement)
     _add_paste_method(table, model_of=model_of, placement=placement)
+
+
+def planned(model: ObjectModel, command: Command, slide: str) -> Command:
+    """``command`` as the model plans it when a person makes it, seen on ``slide`` (``""``: where it is), E10.5;
+    ``command_error`` in words for a slide it cannot be seen on."""
+    try:
+        return model.planned(command, slide)
+    except ValueError:
+        raise RequestError("command_error", msg("This object is not on that slide's layout.")) from None
+
+
+def _removal(model: ObjectModel, object_id: str, slide: str) -> Command:
+    """What taking an object away comes to: an object of a layout taken off the one ``slide`` it is seen on is offered,
+    when the plan makes something else of it (E10.5); anything else is the model's removal."""
+    if slide:
+        plain = RemoveObject(object_id)
+        if (offer := planned(model, plain, slide)) is not plain:
+            return offer
+    return planned(model, model.remove_command(object_id), "")
 
 
 def _unchanged(ctx: Context) -> dict:

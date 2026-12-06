@@ -13,6 +13,8 @@ from claudia_core import (
     AddObject,
     Batch,
     Command,
+    DeleteText,
+    InsertText,
     MoveObject,
     ObjectBody,
     Refusal,
@@ -21,45 +23,122 @@ from claudia_core import (
     RotateObject,
     SetObjectStyle,
     SlideAnchor,
+    VisualObject,
     paragraph_for,
+    word_changes,
 )
 
-from .commands import RemoveSlide
-from .layout_commands import DefineLayout, RemoveLayout, SetPlaceholder, SetSlideLayout
+from .commands import AddSlide, RemoveSlide
+from .layout_commands import DefineLayout, DescribeLayout, RemoveLayout, RenameLayout, SetPlaceholder, SetSlideLayout
 from .model import SlideModel, SlideObject, binding_of, is_empty, purpose_of
 
 #: The kinds of object a placeholder is (E10.27): a text box (also for a list, by the style of its words) or a picture.
 PLACEHOLDER_KINDS = ("text", "image")
 
 #: The changes to an object that belong to the layout when the object does (E10.5): its place and size, its look, its
-#: turn, and taking it away. What is written in it is not among them.
+#: turn, and taking it away. What is written in a box is not among them; what is written in an object of the layout seen
+#: on a slide (a footer) is (see :func:`_written`).
 _DEVIATIONS = (MoveObject, ResizeObject, RotateObject, SetObjectStyle, RemoveObject)
 
 
+def _written(change: Command) -> str:
+    """The object whose words ``change`` writes, when it does nothing else (``write_words``: a delete and an insert in
+    one paragraph, whose id is the object's); ``""`` otherwise."""
+    steps = change.commands if isinstance(change, Batch) else (change,)
+    if not steps or not all(isinstance(step, InsertText | DeleteText) for step in steps):
+        return ""
+    paragraphs = {step.paragraph for step in steps}  # type: ignore[attr-defined]  # each is a text command
+    return paragraphs.pop() if len(paragraphs) == 1 else ""
+
+
+def _changed_id(change: Command) -> str:
+    """The object a change of one object is about: what it moves, turns, restyles or takes away, or whose words it
+    writes; ``""`` for any other change."""
+    return change.id if isinstance(change, _DEVIATIONS) else _written(change)
+
+
 def set_layout_command(model: SlideModel, slide: str, layout: str) -> Command:
-    """The command that lets a slide follow ``layout``: what is bound to a placeholder follows the placeholder with
-    the same purpose on the new layout, and where there is none it becomes a free box where it stands (E10.4). A
-    provisional layout that nobody follows then and nobody named goes with the step (D1536)."""
+    """The command that lets a slide follow ``layout`` (E10.4, E10.5): what is bound to a placeholder follows the
+    placeholder with the same purpose on the new layout; where there is none, a filled box becomes a free box where it
+    stands and an empty one goes; every placeholder the slide then has nothing in gets an empty box. A provisional
+    layout that nobody follows then and nobody named goes with the step (D1536)."""
     left = model.layout_of(slide)
-    return _one((_follow(model, slide, layout), *_forgotten(model, left, {slide})))
+    return _one((*_follow(model, slide, layout, set()), *_forgotten(model, left, {slide})))
+
+
+def add_slide_command(
+    model: SlideModel, slide: str, at: int | None = None, name: str = "", layout: str = ""
+) -> Command:
+    """The command that adds the empty slide ``slide`` at ``at`` (at the end if ``None``), on ``layout`` or else on the
+    layout of the slide before it, with an empty box in each placeholder of that layout (E10.5): one step, one undo."""
+    follows = model.layout_for_new_slide(layout, len(model.order) if at is None else at)
+    added = AddSlide(slide, at, name=name, layout=follows)
+    boxes = [AddObject(box.body, box.anchor.to_data()) for box in empty_boxes(model, slide, follows)]
+    return Batch((added, *boxes), added.label) if boxes else added
 
 
 def remove_slide_command(model: SlideModel, slide: str) -> Command:
-    """The command that takes a slide away with its objects, and the provisional layout it was the last to follow if
-    nobody named that (D1536)."""
-    objects = tuple(RemoveObject(obj.id) for obj in model.objects_on(slide))
+    """The command that takes a slide away with its objects (a group with its members), and the provisional layout it
+    was the last to follow if nobody named that (D1536)."""
+    objects = tuple(model.remove_command(obj.id) for obj in model.objects_on(slide))
     return _one((*objects, RemoveSlide(slide), *_forgotten(model, model.layout_of(slide), {slide})))
 
 
-def _follow(model: SlideModel, slide: str, layout: str) -> SetSlideLayout:
-    """The step that lets ``slide`` follow ``layout``, with every bound object rebound by purpose."""
-    by_purpose = {obj.anchor.purpose: obj.id for obj in model.objects_on(layout) if obj.anchor.purpose}
-    rebind = tuple(
-        (obj.id, by_purpose.get(model.objects[obj.anchor.bound_to_placeholder].anchor.purpose, ""))
-        for obj in model.objects_on(slide)
-        if obj.anchor.bound_to_placeholder in model.objects
-    )
-    return SetSlideLayout(slide, layout, rebind)
+def _follow(
+    model: SlideModel, slide: str, layout: str, chosen: set[str], gone: frozenset[str] = frozenset()
+) -> list[Command]:
+    """The steps that let ``slide`` follow ``layout``: every bound object rebound by purpose, an empty one without a
+    placeholder of its purpose taken away, and an empty box for each placeholder nothing is bound to. ``chosen`` holds
+    the ids of boxes other steps of the same command make, and gets the ones made here; ``gone`` the placeholders the
+    same command takes away, which get no box."""
+    placeholders = [obj for obj in model.painting_order(layout) if obj.anchor.purpose and obj.id not in gone]
+    by_purpose = {obj.anchor.purpose: obj.id for obj in placeholders}
+    removed: list[Command] = []
+    rebind: list[tuple[str, str]] = []
+    for obj in model.objects_on(slide):
+        old = model.objects.get(obj.anchor.bound_to_placeholder) if obj.anchor.bound_to_placeholder else None
+        if old is None:
+            continue
+        new = by_purpose.get(old.anchor.purpose, "")
+        if not new and is_empty(obj):
+            removed.append(RemoveObject(obj.id))
+        else:
+            rebind.append((obj.id, new))
+    taken = {placeholder for _, placeholder in rebind}
+    boxes = [_box(model, obj, slide, chosen) for obj in placeholders if obj.id not in taken]
+    return [*removed, SetSlideLayout(slide, layout, tuple(rebind)), *boxes]
+
+
+def offered(model: SlideModel, change: Command, slide: str = "") -> Command:
+    """What ``change`` comes to when a person makes it (E10.5, D1533): to a box on a slide that takes a placeholder of
+    the slide's layout, or to an object of a layout seen on ``slide`` (a logo, a footer), a deviation
+    (:func:`deviate_layout`), or, on a slide that is the only one to follow a provisional layout nobody named yet, the
+    change made on that layout (the offer is still open, Q35). Any other change is itself, and so is a change to an
+    object of a layout named on no slide: the layout being edited. ``ValueError`` for an object of a layout changed on a
+    slide that does not follow it."""
+    changed = _changed_id(change)
+    if changed not in model.objects:
+        return change
+    obj = model.objects[changed]
+    if obj.holder in model.layouts and slide and slide != obj.holder:
+        if slide not in model.slides or model.layout_of(slide) != obj.holder:
+            raise ValueError(f"the slide {slide!r} does not follow the layout of {obj.id!r}")
+    elif obj.holder in model.slides and model.placeholder_of(obj) is not None and isinstance(change, _DEVIATIONS):
+        slide = obj.holder
+    else:
+        return change
+    layout = model.layouts[model.layout_of(slide)]
+    if layout.to_name and model.slides_following(layout.id) == [slide]:
+        return update_layout(model, slide, change)
+    return deviate_layout(model, slide, change)
+
+
+def name_layout(model: SlideModel, layout: str, name: str, purpose: str) -> Command:
+    """The command that gives a layout a name and says what it is for (New layout from this slide, E10.5): a
+    provisional layout becomes a layout of the document. ``Refusal`` for a name another layout has."""
+    if model.layouts[layout].name.casefold() != name.strip().casefold():
+        model.layouts.check_name(name)
+    return Batch((RenameLayout(layout, name.strip()), DescribeLayout(layout, purpose.strip())), "New layout")
 
 
 def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:
@@ -74,7 +153,7 @@ def deviate_layout(model: SlideModel, slide: str, change: Command) -> Command:
 
     layout_id, name = _next_layout(model, parent)
     copies, adding = _copied(model, parent, layout_id, leaving_out=layout_object if removing else "")
-    steps: list[Command] = [DefineLayout(layout_id, name, to_name=True), *adding]
+    steps: list[Command] = [DefineLayout(layout_id, name, to_name=True, parent=parent), *adding]
     rebind = tuple(
         (obj.id, copies.get(obj.anchor.bound_to_placeholder, ""))
         for obj in model.objects_on(slide)
@@ -101,13 +180,82 @@ def update_layout(model: SlideModel, slide: str, change: Command) -> Command:
     return remove_from_layout(model, layout_object)
 
 
+def update_layout_instead(model: SlideModel, slide: str) -> Command:
+    """Update layout · n slides instead (E10.5): the command that makes what was changed on ``slide``'s provisional
+    layout on the layout it was copied from, for every slide that follows that, and puts ``slide`` back on it, with any
+    other slide that follows the provisional layout (one a colleague added after it); the provisional layout goes. A
+    placeholder is matched by its purpose: its place, size, turn and look are copied; one the
+    provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it (D1544). Any other
+    object of the layout (a logo, a footer) is matched by what its copy was copied from, and taken away too when the
+    provisional layout no longer has a copy of it. One step, one undo. ``ValueError`` if the slide does not follow a
+    provisional layout with a parent."""
+    provisional = model.layouts[model.layout_of(slide)]
+    if not provisional.to_name or provisional.parent not in model.layouts:
+        raise ValueError("this slide does not follow a provisional layout with a layout to update")
+    parent = provisional.parent
+    changed = {obj.anchor.purpose: obj for obj in model.objects_on(provisional.id) if obj.anchor.purpose}
+    copies = {obj.anchor.copied_from: obj for obj in model.objects_on(provisional.id) if obj.anchor.copied_from}
+    steps: list[Command] = []
+    gone: set[str] = set()
+    taken_off: list[str] = []
+    for original in model.objects_on(parent):
+        purpose = original.anchor.purpose
+        if not purpose:  # a logo, a footer: matched by what it was copied from
+            if original.id in copies:
+                steps += _made_like(original, copies[original.id], parent)
+                steps += _worded_like(original, copies[original.id])
+            else:
+                taken_off.append(original.id)
+            continue
+        if purpose not in changed:
+            gone.add(original.id)
+            steps += _freeing(model, original)
+            continue
+        steps += _made_like(original, changed[purpose], parent)
+    followers = model.slides_following(provisional.id)  # a slide added after the changed one follows it too
+    chosen: set[str] = set()
+    for follower in followers:
+        steps += _follow(model, follower, parent, chosen, frozenset(gone))
+    steps += [RemoveObject(object_id) for object_id in (*gone, *taken_off)]
+    steps += _forgotten(model, provisional.id, set(followers))
+    return Batch(tuple(steps), "Update layout")
+
+
+def _worded_like(original: SlideObject, like: SlideObject) -> list[Command]:
+    """The steps that give ``original`` the words of ``like``, changing only what differs (a footer, E10.5)."""
+    if original.body.paragraph is None or like.body.paragraph is None:
+        return []
+    return list(word_changes(original.body.paragraph.id, original.body.paragraph.text, like.body.paragraph.text))
+
+
+def _made_like(placeholder: SlideObject, like: SlideObject, layout: str) -> list[Command]:
+    """The steps that give ``placeholder`` (on ``layout``) the place, size, turn and look of ``like``."""
+    steps: list[Command] = []
+    if (placeholder.anchor.x, placeholder.anchor.y, placeholder.body.w, placeholder.body.h) != (
+        like.anchor.x,
+        like.anchor.y,
+        like.body.w,
+        like.body.h,
+    ):
+        anchor = replace(like.anchor, slide=layout).to_data()
+        steps.append(ResizeObject(placeholder.id, anchor, like.body.w, like.body.h))
+    if placeholder.body.rotation != like.body.rotation:
+        steps.append(RotateObject(placeholder.id, like.body.rotation))
+    if placeholder.body.style != like.body.style:
+        steps.append(SetObjectStyle(placeholder.id, like.body.style))
+    return steps
+
+
 def delete_layout(model: SlideModel, layout: str, move_to: str) -> Command:
     """The command that takes a layout away: the slides that follow it follow ``move_to`` instead (their objects go to
     the placeholders with the same purpose, or stay as free boxes), and what is on the layout goes with it (E10.4)."""
     if move_to == layout:
         raise ValueError("the slides cannot move to the layout that is taken away")
     model.layouts.require(move_to)
-    steps: list[Command] = [_follow(model, slide, move_to) for slide in model.slides_following(layout)]
+    chosen: set[str] = set()
+    steps: list[Command] = [
+        step for slide in model.slides_following(layout) for step in _follow(model, slide, move_to, chosen)
+    ]
     steps += [RemoveObject(obj.id) for obj in model.objects_on(layout)]
     steps.append(RemoveLayout(layout))
     return Batch(tuple(steps))
@@ -192,14 +340,30 @@ def _freeing(model: SlideModel, placeholder: SlideObject) -> list[Command]:
 
 def _boxes_for(model: SlideModel, placeholder: SlideObject) -> list[Command]:
     """An empty box bound to ``placeholder`` for every slide that follows its layout, in its place."""
-    steps: list[Command] = []
     chosen: set[str] = {placeholder.id}
-    for slide in model.slides_following(placeholder.holder):
-        box_id = free_id(model, placeholder.id, chosen)
-        chosen.add(box_id)
-        anchor = SlideAnchor(slide, placeholder.anchor.x, placeholder.anchor.y, bound_to_placeholder=placeholder.id)
-        steps.append(AddObject(_emptied(placeholder.body, box_id), anchor.to_data()))
-    return steps
+    return [_box(model, placeholder, slide, chosen) for slide in model.slides_following(placeholder.holder)]
+
+
+def _box(model: SlideModel, placeholder: SlideObject, slide: str, chosen: set[str]) -> Command:
+    """The step that puts an empty box bound to ``placeholder`` on ``slide`` (see :func:`_empty_box`)."""
+    box = _empty_box(model, placeholder, slide, chosen)
+    return AddObject(box.body, box.anchor.to_data())
+
+
+def empty_boxes(model: SlideModel, slide: str, layout: str) -> list[SlideObject]:
+    """An empty box for every placeholder of ``layout``, for ``slide``, in its place, back to front as the layout has
+    them (E10.5): what a new slide on the layout holds."""
+    chosen: set[str] = set()
+    return [_empty_box(model, obj, slide, chosen) for obj in model.painting_order(layout) if obj.anchor.purpose]
+
+
+def _empty_box(model: SlideModel, placeholder: SlideObject, slide: str, chosen: set[str]) -> SlideObject:
+    """An empty box bound to ``placeholder`` on ``slide``, in its place, with an id that is not in ``chosen``, which
+    gets it."""
+    box_id = free_id(model, placeholder.id, chosen)
+    chosen.add(box_id)
+    anchor = SlideAnchor(slide, placeholder.anchor.x, placeholder.anchor.y, bound_to_placeholder=placeholder.id)
+    return VisualObject(_emptied(placeholder.body, box_id), anchor)
 
 
 def _emptied(body: ObjectBody, object_id: str) -> ObjectBody:
@@ -230,7 +394,7 @@ def _copied(
         body = obj.body
         if body.paragraph is not None:
             body = replace(body, paragraph=replace(body.paragraph, id=copies[obj.id]))
-        anchor = replace(obj.anchor, slide=layout_id)
+        anchor = replace(obj.anchor, slide=layout_id, copied_from=obj.id)
         steps.append(AddObject(replace(body, id=copies[obj.id], name=""), anchor.to_data()))
     return copies, steps
 
@@ -261,10 +425,10 @@ def _belonging(model: SlideModel, slide: str, change: Command) -> _Belonging:
     own object that is bound to the layout (not an object of the layout seen on the slide), and the object of the
     layout it belongs to. ``ValueError`` if the change is not one that belongs to a layout, or the object is not the
     layout's."""
-    if not isinstance(change, _DEVIATIONS):
+    if not _changed_id(change):
         raise ValueError("this change does not belong to a layout")
     parent = model.layout_of(slide)
-    target = model.get_object(change.id)
+    target = model.get_object(_changed_id(change))
     on_slide = target.holder == slide and target.anchor.bound_to_placeholder in model.stack_of(parent)
     if not on_slide and target.holder != parent:
         raise ValueError("this object does not belong to the layout of its slide")
@@ -273,6 +437,9 @@ def _belonging(model: SlideModel, slide: str, change: Command) -> _Belonging:
 
 def _retargeted(change: Command, object_id: str, layout_id: str) -> Command:
     """``change`` as made to the object ``object_id`` of the layout ``layout_id``."""
+    if not isinstance(change, _DEVIATIONS):  # its words (see _written)
+        steps = change.commands if isinstance(change, Batch) else (change,)
+        return Batch(tuple(replace(step, paragraph=object_id) for step in steps), "Edit text")  # type: ignore[type-var]
     if isinstance(change, MoveObject | ResizeObject):
         return replace(change, id=object_id, anchor={**change.anchor, "holder": layout_id})
     if isinstance(change, RotateObject) and change.anchor is not None:

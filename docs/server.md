@@ -391,6 +391,21 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
   built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
   Who else edits a layout is `presence` with the layout as the region's `holder`.
+* **Deleting a slide.** `remove_slide` (`slide`) takes a slide away with everything on it, its notes and planned time,
+  and the provisional layout nobody named that it was the last to follow (D1536), in one step; the only slide of a
+  presentation stays (`command_error`).
+* **The offer (E10.5, D1533).** `set_slide_layout` and `add_slide` give the slide an empty box in each placeholder it
+  has nothing in; an empty box the new layout has no place for goes. `move_object`, `resize_object`, `rotate_object`,
+  `set_object_style` and `remove_object` on a slide's box that takes a placeholder put that slide on a provisional
+  copy of its layout ("Two lists 2", `to_name` true in `layouts`) with the change; a later change on the only slide
+  of such a layout goes into it; `layouts` says `to_name` and the `parent` it was copied from. *Update layout · n
+  slides instead* is `update_layout_instead` (`slide`): what was changed on the provisional layout is made on its
+  parent for every slide, in one step, and `update_layout_preview` (`slide`) says first, changing nothing, what it
+  would do to each slide (`changed` boxes as they would be, `freed`, `removed`, and `taken_off`, the objects of the
+  layout no longer drawn on it); *New layout from this slide* is `name_layout` (`layout`, `name`, `purpose`). An
+  object of a layout drawn on a slide (a logo, a footer) is changed there the same way when those methods, or
+  `write_words` for its words, name the `slide` it is changed on; without `slide` it is changed on the layout, as the layout editor does. A copy on a
+  provisional layout says in its anchor what it was `copied_from`, which is how *Update layout* finds the original.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an
