@@ -1,10 +1,9 @@
 # The scrapbook: a person's private notes in a floating panel (E16.7)
-@draft
 Feature: I keep notes and pictures beside a document, in a panel only I see
   The scrapbook is a person's private notes in a document (D1110, D1920): text notes and pictures, in folders, pinned
   to places in the text. View ▸ Scrapbook opens it as a floating panel over History & Chat, where Search & replace
-  opens too (D1117, D1120). Owners and editors have one; a viewer has none (D1118). The questions this draft raises
-  are in scrapbook.review.md, each with a proposed answer.
+  opens too (D1117, D1120). Owners and editors have one; a viewer has none (D1118). The answers of the review are
+  D2101.
 
   # --- opening and closing -----------------------------------------------------------------------------------------
 
