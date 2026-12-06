@@ -1,4 +1,4 @@
-"""The shapes of the wire: what a method answers and what an event carries, declared once, on the server (D1960).
+"""The shapes of the wire: what a method answers and what an event carries, declared once, on the server (D2161).
 
 A shape is a ``TypedDict`` marked :func:`closed`: every field the server sends is declared, so a client typed from it
 misses none. A method declares its answer as the return annotation of its handler, an event its data next to its text
@@ -64,7 +64,7 @@ def schema_of(shape: Any) -> dict:
 def misfit(shape: Any, value: Any) -> str | None:
     """Why ``value`` (plain JSON data) does not fit ``shape`` (a field missing, one too many, one of another type), or
     ``None`` if it fits. Nothing is converted: ``"1"`` is not an int. The server's tests ask this of every answer and
-    event that declares its shape (D1960)."""
+    event that declares its shape (D2161)."""
     try:
         _adapter(shape).validate_python(value, strict=True)
     except ValidationError as exc:

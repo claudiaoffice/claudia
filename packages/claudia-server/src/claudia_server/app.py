@@ -16,8 +16,8 @@ the URL, so they do not end up in logs):
     {"id": 1, "method": "hello",
      "params": {"user": "ann", "password": "...", "create": false, "locale": "de", "protocol": 3}}
 
-``protocol`` is optional too: the version of the protocol the client speaks. One the server does not support is refused
-with the close code 4426 before the password is looked at; a hello without it is taken for a current client (D1961).
+``protocol`` is required: the version of the protocol the client speaks. A hello without it, or with one the server does
+not support, is refused with the close code 4426 before the password is looked at (D2162, D2163).
 ``locale`` is optional and always the client's own setting (E5.7, D31): there is no account profile to keep it on
 (a document's users are scoped to that document, D35), so the client sends whatever it is showing itself with —
 usually the OS or browser locale, or whatever the person picked in their own client. Anything that is not a short
@@ -613,10 +613,19 @@ def _set_up(document, author: str, locale: str) -> None:
 
 
 def _protocol_refusal(version: object) -> tuple[str, Message, int] | None:
-    """Why a hello's ``protocol`` keeps the client out (D1961), as ``(error code, message, close code)``; ``None`` lets
-    it in. A hello without one is a current client's: those that do not send it yet keep working."""
+    """Why a hello's ``protocol`` keeps the client out (D2162), as ``(error code, message, close code)``; ``None`` lets
+    it in. There is no backward compatibility yet: a hello that names no version is refused like an old one
+    (D2163)."""
     if version is None:
-        return None
+        supported = ", ".join(map(str, SUPPORTED_PROTOCOLS))
+        return (
+            "unsupported_protocol",
+            msg(
+                "This server speaks version {supported} of the protocol, and the hello names none.",
+                supported=supported,
+            ),
+            4426,
+        )
     if type(version) is not int:
         return "bad_request", msg("protocol must be a whole number"), 4400
     if version not in SUPPORTED_PROTOCOLS:

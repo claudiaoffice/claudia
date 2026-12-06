@@ -102,7 +102,7 @@ if TYPE_CHECKING:
 PROTOCOL_VERSION = 3  # 3: apply is gone (D2016)
 SUPPORTED_PROTOCOLS = (
     PROTOCOL_VERSION,
-)  # the versions a client may speak; widened by the change that needs it (D1961)
+)  # the versions a client may speak; widened by the change that needs it (D2162)
 INT_MAX = 2**31 - 1
 MAX_LOG = 5000
 
@@ -141,7 +141,7 @@ ERROR_CODES = {
     "workers are busy, or the person's last export of the document is still being made; nothing was done. Try again "
     "in a moment",
     "unsupported_protocol": "the hello named a version of the protocol this server does not speak (its `protocol`; "
-    "the description lists the ones it does as `supported`). The socket is closed with 4426 (D1961)",
+    "the description lists the ones it does as `supported`). The socket is closed with 4426 (D2162)",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
 }
@@ -184,7 +184,7 @@ EVENTS = {
     "(getting|waiting|done|failed), done, total, code?}; every window of the document hears it",
 }
 
-# What an event carries, for the events that declare it (D1960): its shape in ``wire_shapes``, next to its text above.
+# What an event carries, for the events that declare it (D2161): its shape in ``wire_shapes``, next to its text above.
 # The description gives it as ``event_data``; an event not named here carries what its text says.
 EVENT_DATA: dict[str, Any] = {"command": CommandEvent, "history": HistoryEvent, "chat": ChatEvent}
 
@@ -425,7 +425,7 @@ class Method:
     ``Later``, whose work the connection awaits off the request, answering when it is
     done; other requests are answered meanwhile."""
     answers: Any = None
-    """The shape its handler's return annotation declares it answers (D1960, ``wire_shapes.is_shape``), or
+    """The shape its handler's return annotation declares it answers (D2161, ``wire_shapes.is_shape``), or
     ``None`` where it declares none."""
 
 
@@ -482,7 +482,7 @@ def leaving_of(result: dict, method: str) -> tuple[str, tuple[str, ...]]:
 
 
 def _declared_answer(fn: Callable[..., Any]) -> Any:
-    """The shape a handler's return annotation declares (D1960), or ``None`` for one that declares none (no annotation,
+    """The shape a handler's return annotation declares (D2161), or ``None`` for one that declares none (no annotation,
     a loose ``dict``, ``Any``, a ``Later``)."""
     if "return" not in getattr(fn, "__annotations__", {}):
         return None
@@ -556,7 +556,7 @@ class MethodTable:
         return copy
 
     def answers_of(self, name: str) -> Any:
-        """The shape method ``name`` declares it answers (D1960), or ``None``: it declares none, or there is no such
+        """The shape method ``name`` declares it answers (D2161), or ``None``: it declares none, or there is no such
         method."""
         entry = self._methods.get(name)
         return None if entry is None else entry.answers
@@ -1154,7 +1154,7 @@ def _chat_log(ctx, limit) -> list[ChatMessage]:
     The newest `limit` (1 to 5000), each as in the `chat` event."""
     if not 1 <= limit <= MAX_LOG:
         raise RequestError("bad_request", msg("chat_log: limit must be from 1 to {limit}", limit=MAX_LOG))
-    # (the kernel's `to_data` is a plain dict; the server's tests hold it to the shape, D1960)
+    # (the kernel's `to_data` is a plain dict; the server's tests hold it to the shape, D2161)
     return typing.cast(list[ChatMessage], [record.to_data() for record in ctx.reader.chat(ctx.document.chat)[-limit:]])
 
 

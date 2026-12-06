@@ -1,5 +1,5 @@
 ---
-id: D1960
+id: D2161
 title: "What a method answers and what an event carries are declared on the server, described, tested and typed from it"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1960 · What a method answers and what an event carries are declared on the server, described, tested and typed from it
+# D2161 · What a method answers and what an event carries are declared on the server, described, tested and typed from it
 
 **Agreed by the owner on 2026-12-06 (Taiga E3.2, #800).**
 

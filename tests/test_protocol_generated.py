@@ -59,7 +59,7 @@ def test_a_parameter_with_a_default_other_than_null_may_be_left_out_but_not_sent
 
 
 def test_the_web_client_has_the_declared_answers_and_event_data_as_typescript_types():
-    """D1960: what a method answers and what an event carries, where the server declares it, is typed in the client."""
+    """D2161: what a method answers and what an event carries, where the server declares it, is typed in the client."""
     text = generate_protocol.TYPES.read_text(encoding="utf-8")
     assert "export interface ComputesResults {" in text
     assert "  ping: { revision: string | null; branch: string }\n" in text

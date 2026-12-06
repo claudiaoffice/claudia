@@ -6,7 +6,7 @@ from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
 from claudia_server.auth import Account
 from claudia_server.cli import UsageError, load_model, make_plan
-from claudia_server.protocol import Context, Limits
+from claudia_server.protocol import PROTOCOL_VERSION, Context, Limits
 
 
 def plan(*args, tmp_path):
@@ -83,9 +83,8 @@ def test_the_server_really_seals_what_a_folder_receives(tmp_path):
     result = plan("--no-tls", "--dir", str(folder), tmp_path=tmp_path)
     client = TestClient(result.app)
     with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
-        ws.send_text(
-            '{"id":1,"method":"hello","params":{"user":"Annabelle","password":"Correct-Horse-9","create":true}}'
-        )
+        hello = {"user": "Annabelle", "password": "Correct-Horse-9", "create": True, "protocol": PROTOCOL_VERSION}
+        ws.send_json({"id": 1, "method": "hello", "params": hello})
         assert ws.receive_json()["ok"]
     files = sorted(p.name for p in (folder / "composes" / "docs").iterdir())
     assert files == ["plan.claudia", "plan.claudia.journal"]

@@ -9045,10 +9045,6 @@ msgstr ""
 msgid "This page cannot sign in to {server}: open its settings from its own address."
 msgstr ""
 
-#: web/app/lib/base-session.ts
-msgid "This page does not match its server. Reload it to keep working."
-msgstr ""
-
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
 msgstr ""
@@ -9175,6 +9171,10 @@ msgstr ""
 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, and the hello names none."
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/app.py

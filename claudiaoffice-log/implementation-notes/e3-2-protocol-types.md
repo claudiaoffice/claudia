@@ -1,7 +1,8 @@
 # E3.2: the web client's protocol types come from the server's own description
 
-Branch `e3-2-protocol-types`. Decisions D1960 (answers and events are declared on the server and typed from it) and
-D1961 (the welcome and the hello carry the protocol version).
+Branch `e3-2-protocol-types`. Decisions D2161 (answers and events are declared on the server and typed from it),
+D2162 (the welcome and the hello carry the protocol version) and D2163 (a hello must name its version: no backward
+compatibility yet). The first two were numbered D1960 and D1961 at first, a range E3.15 had already reserved.
 
 ## What was wrong
 
@@ -23,13 +24,16 @@ of its server could not be told apart from a current one.
   (`EventArgs`), so the data is known by the name, and the link passes on only the events the description has.
   `tests/nuxt/protocol-types.test.ts` holds this to the type check with `@ts-expect-error` cases. A ratchet
   (`tests/wire-data-ratchet.test.ts`) holds the uses of `WireData`.
-* The hello carries `protocol`. The server refuses a version it does not support with `unsupported_protocol` and the
-  close code 4426, before the throttle and the password. A hello without a version is let in. The welcome carries
-  `protocol`, and a page that does not match it warns once.
+* The hello must carry `protocol` (D2163). The server refuses a hello without it, or with a version it does not
+  support, with `unsupported_protocol` and the close code 4426, before the throttle and the password. Every client of
+  the server protocol sends it: the web page, the installers' smoke check (`packaging/smoke_server.py`, held to the
+  server's version by `tests/test_smoke_server.py`) and the end-to-end tests' clients (`tests/e2e/live.py`). The GTK
+  and Neutralino apps host the web page and do not speak the server protocol themselves.
 
 ### After the review (2026-12-06)
 
-* The mismatch warning was shown again after every reconnect. It is now shown once per session.
+* The page warned when the welcome named another version, and let a hello without a version in. With no backward
+  compatibility (D2163) neither can happen any more, so the warning and the exception went.
 * A refused hello showed the server's sentence ("This server speaks version 3 …"), which does not say what to do. The
   page now says "This page is too old or too new for the server. Reload it.", and 4426 is a final close.
 * `CheckpointInfo` and `BranchInfo` were hand-written next to the generated answers, and `CheckpointInfo` lacked
@@ -40,14 +44,14 @@ of its server could not be told apart from a current one.
 
 ## Assumptions
 
-* A protocol-2 server (before `apply` went, D2016) is not a server this page must work with: the page warns that it
-  does not match. The session's `sheets` case went, because no app describes a `sheets` event.
+* Nothing outside this repository speaks the protocol yet, so nothing has to stay compatible (the owner, D2163). A
+  page kept open across an update of its server is refused at its next connect and told to reload. The session's
+  `sheets` case went, because no app describes a `sheets` event.
 * `Welcome` and `RestoreProposal` stay hand-written: the welcome is not a method's answer, and the server does not
   declare it yet.
 
 ## Bugs found
 
-* Size 1: the mismatch warning repeated on every reconnect (found in review, before merge).
 * Size 1: the refusal of a version did not tell the person to reload (found in review, before merge).
 * Size 1: `CheckpointInfo` lacked `entry` (the drift E3.2 is about; nothing read it yet).
 

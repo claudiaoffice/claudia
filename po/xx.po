@@ -9045,10 +9045,6 @@ msgstr "[Thîs ôbjéct ônly~~~~~~]"
 msgid "This page cannot sign in to {server}: open its settings from its own address."
 msgstr "[Thîs pàgé cànnôt sîgn în tô {server}: ôpén îts séttîngs frôm îts ôwn àddréss.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/base-session.ts
-msgid "This page does not match its server. Reload it to keep working."
-msgstr "[Thîs pàgé dôés nôt màtch îts sérvér. Rélôàd ît tô kéép wôrkîng.~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
 msgstr "[Thîs pàgé îs nôt àllôwéd tô ûsé thàt sérvér.~~~~~~~~~~~~~~~~~~]"
@@ -9176,6 +9172,10 @@ msgstr "[Thîs sérvér kééps nô séàléd dôcûménts, sô théré îs nôt
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
 msgstr "[Thîs sérvér ôfférs nô sûch shàpé.~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, and the hello names none."
+msgstr "[Thîs sérvér spéàks vérsîôn {supported} ôf thé prôtôcôl, ànd thé héllô nàmés nôné.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "This server speaks version {supported} of the protocol, not {version}."

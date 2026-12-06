@@ -1,5 +1,5 @@
 ---
-id: D1961
+id: D2162
 title: "The welcome and the hello carry the protocol version; the server refuses one it does not support"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1961 · The welcome and the hello carry the protocol version; the server refuses one it does not support
+# D2162 · The welcome and the hello carry the protocol version; the server refuses one it does not support
 
 **Agreed by the owner on 2026-12-06 (Taiga E3.2, #801).**
 
@@ -28,3 +28,7 @@ superseded-by: []
 
 **Notes.** Before this the version was in the welcome and the description but nobody read it. A page cached across a
 server update is the usual mismatch; a refusal is kept for a version the server knows it cannot serve.
+
+Superseded in part, 2026-12-06, by D2163: a hello without `protocol` is refused, not taken for a current client, and
+the page no longer checks the welcome's version. What stands: the hello carries the version, the server refuses one it
+does not support with 4426 before the password, and the description names the supported versions as `supported`.

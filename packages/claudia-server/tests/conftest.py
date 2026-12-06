@@ -32,7 +32,7 @@ def _test_client_calls_the_server_by_a_name_it_answers_to(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _what_the_server_sends_fits_what_it_declares(monkeypatch):
-    """D1960: an answer of a method that declares what it answers, and an event that declares what it carries, is
+    """D2161: an answer of a method that declares what it answers, and an event that declares what it carries, is
     checked against its declaration in every server test, so a declaration (and the client types made from it) cannot
     lie. A frame is checked as it is turned into text, after it was shaped for the person's role (D1261). A misfit fails
     the test that caused it, after it ran, since the server answers an exception inside a request as `internal`."""

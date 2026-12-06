@@ -1,4 +1,4 @@
-"""What a method answers and what an event carries are declared on the server and described with its protocol (D1960,
+"""What a method answers and what an event carries are declared on the server and described with its protocol (D2161,
 E3.2), so that clients can be typed from the one source, as they are for the parameters."""
 
 from typing import TypedDict

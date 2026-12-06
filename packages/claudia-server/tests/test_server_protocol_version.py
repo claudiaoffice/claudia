@@ -1,6 +1,6 @@
-"""The protocol version at the door (D1961, E3.2): a hello may say which version the client speaks, and a server refuses
-one it does not support, with its own close code, before it looks at the password. A hello that says none is taken
-for a current client, so clients that do not send one yet keep working."""
+"""The protocol version at the door (D2162, D2163, E3.2): a hello says which version the client speaks, and a server
+refuses one it does not support, with its own close code, before it looks at the password. There is no backward
+compatibility yet: a hello that names no version is refused like an old one."""
 
 import json
 
@@ -16,7 +16,7 @@ PASSWORD = "correct horse battery"
 
 
 def hello(**extra):
-    params = {"user": "ann", "password": PASSWORD, "create": True, **extra}
+    params = {"user": "ann", "password": PASSWORD, "create": True, "protocol": PROTOCOL_VERSION, **extra}
     return json.dumps({"id": 1, "method": "hello", "params": params})
 
 
@@ -39,11 +39,11 @@ def client():
 
 
 def test_a_client_that_speaks_the_servers_version_comes_in(client):
-    assert answer(client, protocol=PROTOCOL_VERSION) == "ok"
-
-
-def test_a_client_that_names_no_version_comes_in_as_a_current_one(client):
     assert answer(client) == "ok"
+
+
+def test_a_client_that_names_no_version_is_refused_like_an_old_one(client):
+    assert answer(client, protocol=None) == (4426, "unsupported_protocol")
 
 
 def test_a_version_the_server_does_not_support_is_refused_with_its_own_close_code(client):
