@@ -29,6 +29,10 @@ msgstr "(+{size})"
 msgid "(All)"
 msgstr "(Alle)"
 
+#: web/app/components/OutlinePanel.vue
+msgid "(a heading without words)"
+msgstr "(eine Überschrift ohne Worte)"
+
 #: web/app/components/AdminTypesetting.vue
 msgid "(auto-detect on PATH)"
 msgstr "(automatisch im PATH suchen)"
@@ -329,6 +333,14 @@ msgstr "Ein Diagramm, das einem Namen folgt, wird mit den Zellen geschrieben, di
 msgid "A chart that is split, or whose columns do not lie together, is not in the file."
 msgstr "Ein aufgeteiltes Diagramm, oder eines, dessen Spalten nicht beieinander liegen, ist nicht in der Datei."
 
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for could not be drawn for the file and is not in it."
+msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, konnte für die Datei nicht gezeichnet werden und fehlt darin."
+
+#: web/app/lib/export-losses.ts
+msgid "A chart this format has no chart for is a picture in the file, and comes back as a picture."
+msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, ist in der Datei ein Bild und kommt als Bild zurück."
+
 #: web/app/lib/search.ts
 msgid "A closing bracket has no opening one."
 msgstr "Eine schließende Klammer hat keine öffnende."
@@ -408,6 +420,10 @@ msgstr "Eine Überschrift heißt wie ihr Text."
 #: web/app/components/StyleSpec.vue
 msgid "A heading starts a part of the text at its level: the title above all, then level 1, level 2 and so on"
 msgstr "Eine Überschrift beginnt einen Teil des Textes auf ihrer Ebene: der Titel über allem, dann Ebene 1, Ebene 2 und so weiter"
+
+#: web/app/lib/export-losses.ts
+msgid "A histogram holds its own numbers in the file and does not follow the cells."
+msgstr "Ein Histogramm hat in der Datei eigene Zahlen und folgt den Zellen nicht."
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "A hyphen the line is never broken at"
@@ -500,6 +516,10 @@ msgstr "Eine Palette hat höchstens {limit} Farbrollen"
 #: web/app/components/PrintPreview.vue
 msgid "A picture is printed without some of it: {reason}."
 msgstr "Ein Bild wird ohne einen Teil davon gedruckt: {reason}."
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "A pie shows one column of values: choose {columns}"
+msgstr "Ein Kreisdiagramm zeigt eine Spalte mit Werten: Wählen Sie {columns}"
 
 #: web/app/lib/layout-editor.ts
 msgid "A placeholder needs a purpose label."
@@ -1289,6 +1309,10 @@ msgstr "Hinter dem Text"
 msgid "Beta"
 msgstr "Beta"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Bin width"
+msgstr "Klassenbreite"
+
 #: web/app/components/RandomDialog.vue
 msgid "Binomial"
 msgstr "Binomial"
@@ -1313,7 +1337,7 @@ msgstr "Fett Kursiv"
 msgid "Border"
 msgstr "Rahmen"
 
-#: web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py web/app/components/StyleSpec.vue web/app/lib/object-style-host.ts
 msgid "Box"
 msgstr "Box"
 
@@ -1393,7 +1417,7 @@ msgstr "Rechenschritt"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Category"
 msgstr "Kategorie"
 
@@ -1440,6 +1464,10 @@ msgstr "Zellen auf dem angezeigten Blatt"
 #: web/app/lib/names.ts
 msgid "Cells that are worked out from others"
 msgstr "Zellen, die aus anderen berechnet werden"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Cells without a number are not counted: {count}"
+msgstr "Zellen ohne Zahl werden nicht gezählt: {count}"
 
 #: web/app/components/ChartPanel.vue web/app/lib/cell-style-host.ts
 msgid "Cells {range}"
@@ -1709,7 +1737,7 @@ msgstr "Klicken, um Text hinzuzufügen"
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "Klicken Sie {what} im Dokument an, um sie auszuwählen · {n} ausgewählt"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "Schließen"
 
@@ -1829,7 +1857,7 @@ msgstr "Spalten"
 msgid "Common times"
 msgstr "Übliche Zeiten"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Compare categories"
 msgstr "Kategorien vergleichen"
 
@@ -1973,7 +2001,7 @@ msgstr "Dieser Server ist nicht erreichbar."
 msgid "Could not reach {address}."
 msgstr "{address} ist nicht erreichbar."
 
-#: web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/TableOptionsDialog.vue web/app/lib/pivots.ts
 msgid "Count"
 msgstr "Anzahl"
 
@@ -2154,6 +2182,14 @@ msgid "Delete…"
 msgstr "Löschen …"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Demote"
+msgstr "Herabstufen"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Density"
+msgstr "Dichte"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Descending"
 msgstr "Absteigend"
 
@@ -2237,6 +2273,10 @@ msgstr "Den zuletzt rückgängig gemachten Schritt wiederherstellen"
 msgid "Document"
 msgstr "Dokument"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/OutlinePanel.vue
+msgid "Document Outline"
+msgstr "Gliederung"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py web/app/components/AdminAi.vue
 msgid "Document content is sent to Anthropic when someone asks @ai."
 msgstr "Der Inhalt von Dokumenten wird an Anthropic gesendet, wenn jemand @ai fragt."
@@ -2308,6 +2348,10 @@ msgstr "Heruntergeladen."
 #: web/app/components/SlideWorkspace.vue
 msgid "Drag"
 msgstr "Ziehen"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one, Alt+Shift+←→ changes its level"
+msgstr "Eine Überschrift ziehen verschiebt ihren Abschnitt · Alt+Umschalt+↑↓ verschiebt den gewählten, Alt+Umschalt+←→ ändert seine Ebene"
 
 #: web/app/components/PivotPanel.vue
 msgid "Drag fields between the boxes, or use a chip’s ▾ menu."
@@ -2509,6 +2553,10 @@ msgstr "Alles, was „{name}“ hat, sieht weiterhin genau so aus wie jetzt, bau
 msgid "Everything that was imported"
 msgstr "Alles, was importiert wurde"
 
+#: web/app/lib/export-losses.ts
+msgid "Excel draws a histogram and a box chart of this file as they are; LibreOffice draws them as lines."
+msgstr "Excel zeichnet ein Histogramm und ein Boxdiagramm dieser Datei, wie sie sind; LibreOffice zeichnet sie als Linien."
+
 #: web/app/components/RandomDialog.vue
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "Excel hat dafür keine Formel: Die Datei enthält den aktuellen Wert."
@@ -2520,6 +2568,10 @@ msgstr "Excel-Arbeitsmappe (.xlsx)"
 #: web/app/components/OpenDialog.vue
 msgid "Excel, OpenDocument or Claudia tables, or drop one anywhere on this page."
 msgstr "Excel-, OpenDocument- oder Claudia-Tabellen, oder eine Datei irgendwo auf diese Seite ziehen."
+
+#: web/app/lib/export-losses.ts
+msgid "Excel’s histogram counts: one shown as percent or density is written as counts."
+msgstr "Das Histogramm von Excel zählt: Eines, das Prozent oder Dichte zeigt, wird als Anzahl geschrieben."
 
 #: web/app/components/RandomDialog.vue
 msgid "Exponential"
@@ -2612,6 +2664,10 @@ msgstr "Aus dem übernommen, was die Schriften über sich sagen; ändern Sie es,
 #: web/app/lib/pivots.ts
 msgid "Fills {range}. Its cells can’t be typed over."
 msgstr "Füllt {range}. Ihre Zellen lassen sich nicht überschreiben."
+
+#: web/app/components/OutlinePanel.vue
+msgid "Filter headings"
+msgstr "Überschriften filtern"
 
 #: web/app/lib/pivots.ts
 msgid "Filters"
@@ -2716,6 +2772,14 @@ msgstr "Fließtext"
 #: web/app/components/StyleBar.vue
 msgid "Flow: the text runs to the width of the window"
 msgstr "Fließtext: Der Text läuft bis zur Fensterbreite"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold"
+msgstr "Zuklappen"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold all"
+msgstr "Alle zuklappen"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
 msgid "Follow Computation"
@@ -2941,6 +3005,14 @@ msgstr "{n} Dingen ohne Namen einen Namen geben"
 msgid "Give the cell the style its text names"
 msgstr "Der Zelle den Stil geben, den ihr Text nennt"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level down; the headings under it keep theirs"
+msgstr "Der Überschrift die Überschriften-Formatvorlage eine Ebene tiefer geben; die Überschriften darunter behalten ihre"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level up; the headings under it keep theirs"
+msgstr "Der Überschrift die Überschriften-Formatvorlage eine Ebene höher geben; die Überschriften darunter behalten ihre"
+
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
 msgstr "Geben Sie die Grenze als Zahl von Megabyte an, etwa 2048."
@@ -3049,11 +3121,11 @@ msgstr "Grün"
 msgid "Grid"
 msgstr "Gitter"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Gridlines"
 msgstr "Gitternetzlinien"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/FollowPill.vue web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts
 msgid "Group"
 msgstr "Gruppe"
 
@@ -3117,13 +3189,21 @@ msgstr "Kopfzeilen, Einfärbung, Aussehen, Breite und die Spalten dieser Tabelle
 msgid "Heading"
 msgstr "Überschrift"
 
-#: web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
+#: web/app/components/TextWorkspace.vue
+msgid "Heading menu"
+msgstr "Überschriftenmenü"
+
+#: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
 msgid "Headings"
 msgstr "Überschriften"
 
 #: web/app/components/StyleSpec.vue
 msgid "Headings numbered in one list count together as one outline: 1, 1.1, 1.2, 2 …"
 msgstr "Überschriften, die in einer Liste nummeriert sind, zählen zusammen als eine Gliederung: 1, 1.1, 1.2, 2 …"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Heatmap"
+msgstr "Heatmap"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
@@ -3144,6 +3224,10 @@ msgstr "Passwort verbergen"
 #: web/app/components/LayoutPanel.vue
 msgid "Hint text"
 msgstr "Hinweistext"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Histogram"
+msgstr "Histogramm"
 
 #: web/app/components/SidePanel.vue
 msgid "History"
@@ -3168,6 +3252,10 @@ msgstr "Verlauf des Originals"
 #: web/app/components/TableOptionsDialog.vue
 msgid "Holds"
 msgstr "Enthält"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Hole"
+msgstr "Loch"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/HelpPanel.vue
 msgid "How Do I…?"
@@ -3612,6 +3700,10 @@ msgstr "Behaltene Teile, zum Einfügen anklicken:"
 #: web/app/lib/menus/assemble.ts
 msgid "Keys without an entry"
 msgstr "Tasten ohne Menüeintrag"
+
+#: web/app/components/ChartPanel.vue
+msgid "Kind of chart"
+msgstr "Art des Diagramms"
 
 #: web/app/components/OpenDialog.vue
 msgid "Kind of the new document"
@@ -4077,6 +4169,14 @@ msgstr "Mehr als {n} Stellen weichen von jetzt ab"
 msgid "More time"
 msgstr "Mehr Zeit"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Down"
+msgstr "Abschnitt nach unten"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Up"
+msgstr "Abschnitt nach oben"
+
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
 msgstr "Namen verschieben"
@@ -4349,6 +4449,10 @@ msgstr "Keine Überschrift"
 msgid "No heading (no parent)"
 msgstr "Keine Überschrift (ohne übergeordneten Stil)"
 
+#: web/app/components/OutlinePanel.vue
+msgid "No heading holds these words."
+msgstr "Keine Überschrift enthält diese Wörter."
+
 #: web/app/components/TextEditor.vue
 msgid "No headings yet: the table lists them as they are written."
 msgstr "Noch keine Überschriften: Das Verzeichnis führt sie auf, sobald sie geschrieben sind."
@@ -4376,6 +4480,14 @@ msgstr "Keine Notizen zu dieser Folie."
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr "Kein Port von {first} bis {last} ist für Ihren Claudia-Server auf diesem Computer frei."
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes after it."
+msgstr "Nach ihm kommt kein Abschnitt seiner Ebene mehr."
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes before it."
+msgstr "Vor ihm steht kein Abschnitt seiner Ebene."
 
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
@@ -4977,6 +5089,10 @@ msgstr "Die Zeilen der Tabelle nach der Spalte ordnen, in der die Schreibmarke s
 msgid "Orientation"
 msgstr "Seitenausrichtung"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Other"
+msgstr "Andere"
+
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "Other arguments are handed to GTK."
 msgstr "Weitere Argumente werden an GTK weitergereicht."
@@ -5141,6 +5257,10 @@ msgstr "Personen in diesem Dokument"
 msgid "People using this server"
 msgstr "Menschen, die diesen Server nutzen"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "Percent"
+msgstr "Prozent"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pick a distribution and put RANDOM into the cell"
 msgstr "Eine Verteilung wählen und RANDOM in die Zelle setzen"
@@ -5204,6 +5324,10 @@ msgstr "Als Dekoration markierte Bilder"
 #: web/app/lib/export-losses.ts
 msgid "Pictures without their image"
 msgstr "Bilder ohne ihre Bilddatei"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Pie"
+msgstr "Kreis"
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -5381,6 +5505,10 @@ msgstr "Drucken…"
 msgid "Private on this computer"
 msgstr "Privat auf diesem Computer"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Promote"
+msgstr "Höherstufen"
+
 #: web/app/components/ProposalPopover.vue
 msgid "Proposal"
 msgstr "Vorschlag"
@@ -5477,6 +5605,10 @@ msgstr "Setzen Sie den Cursor zuerst in eine PivotTable."
 msgid "Put the cursor into a box of the table first."
 msgstr "Setzen Sie den Cursor zuerst in ein Feld der Tabelle."
 
+#: web/app/components/TextWorkspace.vue
+msgid "Put the cursor into a heading first."
+msgstr "Setzen Sie zuerst den Cursor in eine Überschrift."
+
 #: web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a list first."
 msgstr "Setzen Sie den Cursor zuerst in eine Liste."
@@ -5496,6 +5628,14 @@ msgstr "Das ausgewählte Objekt vor alle anderen legen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
 msgstr "Das Ergebnis einer Abfrage in die ausgewählte Zelle setzen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section after the section below it"
+msgstr "Diesen Abschnitt hinter den Abschnitt darunter setzen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section before the section above it"
+msgstr "Diesen Abschnitt vor den Abschnitt darüber setzen"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Puts ranges one below the other; the narrower ones are filled up with #N/A."
@@ -6009,7 +6149,7 @@ msgstr "Rundet auf ein Vielfaches der Schrittweite auf (1, wenn nichts angegeben
 msgid "Rounds up to a multiple of the significance (1 unless given; its sign is ignored)."
 msgstr "Rundet auf ein Vielfaches der Schrittweite auf (1, wenn nicht angegeben; ihr Vorzeichen wird ignoriert)."
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
 msgid "Row"
 msgstr "Zeile"
 
@@ -6064,6 +6204,10 @@ msgstr "Zeilen oder Spalten jenseits der Grenzen des Formats"
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "Rows without a number have no point: {count}"
 msgstr "Zeilen ohne Zahl haben keinen Punkt: {count}"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Rows without a slice, since a slice needs a positive number: {count}"
+msgstr "Zeilen ohne Stück, da ein Stück eine positive Zahl braucht: {count}"
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "Rules"
@@ -6244,6 +6388,10 @@ msgstr "Suche läuft…"
 #: web/app/components/AdminSecurity.vue web/app/components/AdminShell.vue
 msgid "Security"
 msgstr "Sicherheit"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
+msgid "See a distribution"
+msgstr "Eine Verteilung sehen"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "See the pages and print them"
@@ -6505,7 +6653,7 @@ msgstr "Zeigen Sie zuerst eine Folie an."
 msgid "Show all levels"
 msgstr "Alle Ebenen zeigen"
 
-#: web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "Anzeigen als"
 
@@ -6545,6 +6693,10 @@ msgstr "Die Notizen unter der Folie ein- oder ausblenden"
 msgid "Show or hide the panel with the fields of the pivot table"
 msgstr "Die Leiste mit den Feldern der PivotTable ein- oder ausblenden"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "Show parts of a whole"
+msgstr "Teile eines Ganzen zeigen"
+
 #: web/app/components/PasswordInput.vue
 msgid "Show password"
 msgstr "Passwort anzeigen"
@@ -6556,6 +6708,10 @@ msgstr "Das Dokument so zeigen, wie es bei dieser Nachricht war"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the grid that objects snap to"
 msgstr "Das Raster zeigen, an dem Objekte einrasten"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Show the headings of the text in a panel, to go to a section or drag it elsewhere"
+msgstr "Die Überschriften des Textes in einem Bereich zeigen, um zu einem Abschnitt zu springen oder ihn woandershin zu ziehen"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the presentation full screen, beginning with the first slide"
@@ -6692,6 +6848,10 @@ msgstr "Was dieses Programm vom Original nicht zeigt, ist darum nicht darin."
 #: web/app/lib/export-losses.ts
 msgid "Some programs cannot show them."
 msgstr "Manche Programme können sie nicht anzeigen."
+
+#: web/app/lib/text-session.ts
+msgid "Somebody is writing right here. Drop elsewhere, or wait a moment."
+msgstr "Hier schreibt gerade jemand. Woanders ablegen oder kurz warten."
 
 #: web/app/components/AdminApp.vue
 msgid "Someone has named this server's first administrator in the meantime. Sign in, or ask them to add you."
@@ -7529,6 +7689,10 @@ msgstr "Die ersten Zeichen des Textes (eines, wenn keine Zahl angegeben ist)."
 msgid "The first letter of every word in a capital, the others small."
 msgstr "Der erste Buchstabe jedes Wortes groß, die anderen klein."
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The first paragraph to move comes after the last one"
+msgstr "Der erste zu verschiebende Absatz steht hinter dem letzten"
+
 #: web/app/components/SqlEditor.vue
 msgid "The first rows show here as you type."
 msgstr "Die ersten Zeilen erscheinen hier beim Tippen."
@@ -7948,6 +8112,10 @@ msgstr "Die Seiten konnten nicht an Ihren PDF-Betrachter übergeben werden: {rea
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The pages could not be opened to print: {reason}"
 msgstr "Die Seiten konnten zum Drucken nicht geöffnet werden: {reason}"
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The paragraphs would land where they are, or inside themselves"
+msgstr "Die Absätze kämen dorthin, wo sie schon stehen, oder in sich selbst"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of a year between two dates. Basis: 0 (default) US 30/360, 1 actual days over actual year, 2 actual/360, 3 actual/365, 4 European 30/360."
@@ -8585,6 +8753,10 @@ msgstr "Es gibt schon eine Tabelle namens „{name}“"
 msgid "There is already a text box called “{name}”"
 msgstr "Es gibt schon ein Textfeld namens „{name}“"
 
+#: web/app/components/TextWorkspace.vue
+msgid "There is no heading style a level deeper."
+msgstr "Es gibt keine Überschriften-Formatvorlage eine Ebene tiefer."
+
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "There is no history to replay yet."
 msgstr "Es gibt noch keinen Verlauf zum Abspielen."
@@ -8813,6 +8985,10 @@ msgstr "Dieses Format hat keinen Platz dafür."
 msgid "This format has no place to keep it."
 msgstr "Dieses Format hat keinen Platz, um es zu behalten."
 
+#: web/app/components/TextWorkspace.vue
+msgid "This heading is at the top level already."
+msgstr "Diese Überschrift ist schon auf der obersten Ebene."
+
 #: web/app/components/OpenDialog.vue
 msgid "This is a table. Open it with Claudia Computes."
 msgstr "Das ist eine Tabelle. Öffnen Sie sie mit Claudia Computes."
@@ -9013,6 +9189,10 @@ msgstr "Dieser Tab ist nicht bei den Einstellungen von {server} angemeldet."
 msgid "This text box only"
 msgstr "Nur dieses Textfeld"
 
+#: web/app/components/OutlinePanel.vue
+msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
+msgstr "Dieser Text hat noch keine Überschriften. Geben Sie einem Absatz eine Überschriften-Formatvorlage, um ihn hier zu sehen."
+
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
 msgstr "Dieser Wert ist nicht (mehr) in der PivotTable."
@@ -9197,6 +9377,14 @@ msgstr "Rückgängig"
 msgid "Undo {label}"
 msgstr "Rückgängig: {label}"
 
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold"
+msgstr "Aufklappen"
+
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold all"
+msgstr "Alle aufklappen"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Ungroup"
 msgstr "Gruppierung aufheben"
@@ -9273,7 +9461,7 @@ msgstr "Verwendet von: {uses}"
 msgid "Valid."
 msgstr "Gültig."
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
 msgid "Value"
 msgstr "Wert"
 
@@ -9292,6 +9480,10 @@ msgstr "Werte"
 #: web/app/components/RandomDialog.vue
 msgid "Values and weights, one pair a line"
 msgstr "Werte und Gewichte, ein Paar pro Zeile"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py
+msgid "Values in the cells"
+msgstr "Werte in den Zellen"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Values on the exponential curve y = b * m^x that fits the known y and x values best, at the new x values."
@@ -9713,7 +9905,7 @@ msgstr "Schreibt einen Claudia-Export dieser Präsentation ohne ihre Folien: ihr
 msgid "X"
 msgstr "X"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X axis"
 msgstr "X-Achse"
 
@@ -9721,7 +9913,7 @@ msgstr "X-Achse"
 msgid "Y"
 msgstr "Y"
 
-#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py packages/claudia-computes/src/claudia_computes/chart_kinds/bar.py packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/line.py packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "Y axis"
 msgstr "Y-Achse"
 
@@ -9764,6 +9956,10 @@ msgstr "Sie werden Eigentümer des neuen Dokuments. Die in seinem Verlauf genann
 #: web/app/components/PaletteDialog.vue
 msgid "You can change it anyway — this is a warning, not a refusal."
 msgstr "Sie können es trotzdem ändern – das ist eine Warnung, keine Ablehnung."
+
+#: web/app/components/OutlinePanel.vue
+msgid "You can look at the outline, not move sections."
+msgstr "Sie können die Gliederung ansehen, aber keine Abschnitte verschieben."
 
 #: web/app/components/BuiltInLayoutDialog.vue
 msgid "You can make a layout of your own from it and edit that. The slide stays on “{name}” until you choose the new layout for it."
@@ -10096,6 +10292,10 @@ msgstr "Eine Zeile kann nicht vor sich selbst verschoben werden"
 #: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "a row is {lo} to {hi} high, not {size}"
 msgstr "Eine Zeile ist {lo} bis {hi} hoch, nicht {size}"
+
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "a section can only be put before a heading of its own level or a higher one"
+msgstr "ein Abschnitt kann nur vor eine Überschrift seiner eigenen oder einer höheren Ebene gesetzt werden"
 
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
 msgid "a selection holds at most {limit} objects"
@@ -10824,6 +11024,18 @@ msgstr "export_office: format muss „pptx“ oder „odp“ sein"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "export_office: format must be \"xlsx\" or \"ods\""
 msgstr "export_office: format muss „xlsx“ oder „ods“ sein"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: more chart pictures than there are objects"
+msgstr "export_office: mehr Bilder von Diagrammen, als es Objekte gibt"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: the picture of a chart must be a PNG"
+msgstr "export_office: Das Bild eines Diagramms muss ein PNG sein"
+
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "export_office: {id!r} is no chart"
+msgstr "export_office: {id!r} ist kein Diagramm"
 
 #: web/app/lib/audit.ts
 msgid "exported as {format}"
@@ -11612,6 +11824,10 @@ msgstr "nur ein vorgegebenes Schema kann zurückgesetzt werden"
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "only a collection added in the server settings can be changed here"
 msgstr "Hier lässt sich nur eine Sammlung ändern, die in den Servereinstellungen hinzugefügt wurde"
+
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "only a heading starts a section that can be moved"
+msgstr "nur eine Überschrift beginnt einen Abschnitt, der sich verschieben lässt"
 
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "only a placeholder on a layout has a purpose"
@@ -12825,7 +13041,7 @@ msgstr "Dieses Dokument enthält nichts, was einen Namen haben kann"
 msgid "this document is not a presentation"
 msgstr "Dieses Dokument ist keine Präsentation"
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
 msgid "this document is not a text"
 msgstr "Dieses Dokument ist kein Text"
 
@@ -13429,6 +13645,10 @@ msgstr "{count} Felder"
 msgid "{count} headings of levels {range}"
 msgstr "{count} Überschriften der Ebenen {range}"
 
+#: web/app/components/OutlinePanel.vue
+msgid "{count} inside"
+msgstr "{count} darin"
+
 #: web/app/lib/pivots.ts
 msgid "{count} kept"
 msgstr "{count} behalten"
@@ -13652,6 +13872,14 @@ msgstr "{group} aus {a} und {b} gebildet"
 #: web/app/components/SlideCanvas.vue
 msgid "{group} made from {count} objects"
 msgstr "{group} aus {count} Objekten gebildet"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}"
+msgstr "{heading}, Ebene {level}"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}, {count} headings inside"
+msgstr "{heading}, Ebene {level}, {count} Überschriften darin"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "{host} can be reached from other computers. To show that you run it, give the setup code from the server's log, then a name and a password for yourself. You will use them to sign in here from now on."
@@ -13892,6 +14120,14 @@ msgstr "{name} ist größer als {mb} MB."
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "{name} gehört nicht zu den Methoden, die dieses Konto aufrufen darf"
+
+#: web/app/components/OutlinePanel.vue
+msgid "{name} is writing here"
+msgstr "{name} schreibt hier"
+
+#: web/app/lib/text-session.ts
+msgid "{name} is writing right here. Drop elsewhere, or wait a moment."
+msgstr "{name} schreibt gerade genau hier. Woanders ablegen oder kurz warten."
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "{name} needs more memory to read than one file may take on this server"
@@ -14233,6 +14469,10 @@ msgstr "{revision} gehört nicht zur aktuellen Linie des Dokuments; laden Sie es
 msgid "{row}, {column}"
 msgstr "{row}, {column}"
 
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/box.py packages/claudia-computes/src/claudia_computes/chart_kinds/heatmap.py packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py packages/claudia-computes/src/claudia_computes/chart_kinds/pie.py
+msgid "{series} has the same colour as {first}"
+msgstr "{series} hat dieselbe Farbe wie {first}"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "{series} has the same colour as {first} and is dashed"
 msgstr "{series} hat dieselbe Farbe wie {first} und ist gestrichelt"
@@ -14260,6 +14500,10 @@ msgstr "{sheets} und {slides}"
 #: web/app/lib/fonts-in-document.ts
 msgid "{shown}; not kept: {why}"
 msgstr "{shown}; nicht mitgeführt: {why}"
+
+#: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
+msgid "{some} or {last}"
+msgstr "{some} oder {last}"
 
 #: web/app/lib/fonts-in-document.ts
 msgid "{source} could not be reached from this server. Nothing changed. Try again later."

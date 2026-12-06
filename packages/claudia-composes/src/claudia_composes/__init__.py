@@ -39,6 +39,7 @@ from .commands import (
     DeleteText,
     InsertText,
     JoinParagraphs,
+    MoveParagraphs,
     Propose,
     ResolveProposal,
     SetLanguage,
@@ -47,7 +48,7 @@ from .commands import (
     SetStyle,
     SplitParagraph,
 )
-from .events import FieldsPut, ItemChanged, ParagraphGenerated
+from .events import FieldsPut, ItemChanged, ParagraphGenerated, ParagraphsMoved
 from .language import LanguageError, normalize_language
 from .model import (
     BUILTIN_STYLES,
@@ -89,8 +90,10 @@ __all__ = [
     "InsertText",
     "ItemChanged",
     "ParagraphGenerated",
+    "ParagraphsMoved",
     "FieldsPut",
     "JoinParagraphs",
+    "MoveParagraphs",
     "LanguageError",
     "LabelsChanged",
     "DEFAULT_WRAP_GAP",

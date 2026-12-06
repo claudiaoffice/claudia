@@ -131,6 +131,7 @@ Text structure
 
 .. autoclass:: claudia_core.ParagraphHost
 .. autoclass:: claudia_core.Placed
+.. autoclass:: claudia_core.Section
 .. autoclass:: claudia_core.TextStructure
 .. autoclass:: claudia_core.LabelsChanged
 .. autoclass:: claudia_core.Emitter

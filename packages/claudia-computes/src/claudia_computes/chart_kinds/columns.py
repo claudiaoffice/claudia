@@ -47,6 +47,9 @@ class Column:
     #: The cell that names it as far as its colour goes (D1878, D1879), ``None`` without a header or when the header's
     #: style is a built-in one.
     name_cell: NameCell | None = None
+    #: The name cell of each of its cells, for a column of categories, whose rows name a pie's slices and a box's groups
+    #: (D1943); ``None`` for another column, or when no cell colours anything.
+    cells: tuple[NameCell | None, ...] | None = None
 
     def text_at(self, index: int) -> str | None:
         """What a category or the name of a series reads in row ``index``; ``None`` for an empty cell."""

@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from claudia_computes import CellRef, ChartError, ChartSource, ChartSpec, RangeRef, SheetId, Subplot, WorkbookModel
-from claudia_computes.chart_kinds import CATALOGUE, SPLIT, Bound
+from claudia_computes.chart_kinds import CATALOGUE, SPLIT, Bound, OptionValue
 from claudia_computes.limits import MAX_COLS, MAX_ROWS
 
 
@@ -75,7 +75,7 @@ class DrawnChart(NamedTuple):
     titles: dict[str, str]
     whole: Area | None
     kind: str = "bar"
-    options: Mapping[str, bool] = {}
+    options: Mapping[str, OptionValue] = {}
     bound: Bound = Bound()
     date_code: str | None = None
 
@@ -156,11 +156,14 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
     legend: bool,
     gridlines: bool,
     kind: str = "bar",
-    options: Mapping[str, bool | None] | None = None,
+    options: Mapping[str, OptionValue] | None = None,
 ) -> ChartSpec | None:
     """The definition the model holds of a chart of ``kind`` over ``first``..``last`` with ``options`` beside the
     gridlines, or ``None`` when the titles are more than a title of the model may be (the model checks what a file says
     before it takes it)."""
+    entry = CATALOGUE[kind]
+    grid = {"gridlines": gridlines} if any(option.id == "gridlines" for option in entry.options) else {}
+    titles = {axis: title for axis, title in (("x", x_title), ("y", y_title)) if any(a.id == axis for a in entry.axes)}
     try:
         spec = ChartSpec(
             "c0",
@@ -168,8 +171,8 @@ def spec_of(  # noqa: PLR0913 (a chart's definition: its cells, its direction an
                 Subplot(
                     ChartSource(RangeRef(first, last), series_in="rows" if rows else "columns", header_row=header_row),
                     kind,
-                    {"gridlines": gridlines, **(options or {})},
-                    {"x": x_title, "y": y_title},
+                    {**grid, **(options or {})},
+                    titles,
                 ),
             ),
             title,
@@ -197,18 +200,38 @@ def with_id(spec: ChartSpec, spec_id: str) -> ChartSpec:
     return replace(spec, id=spec_id)
 
 
-def chart_losses(model: WorkbookModel) -> list[str]:
-    """What a file cannot keep of the charts of ``model``, one detail for each: ``source`` (a chart that follows a name
-    has the cells the name is now), ``rotation`` (a chart in a file stands upright), ``titles`` (axis titles no longer
-    follow the headers), ``empty`` (a chart that reads nothing is not written) and ``cells`` (nor is one that is split
-    or whose cells do not lie together)."""
+def chart_losses(model: WorkbookModel, format_: str, pictures: Mapping[str, bytes] | None = None) -> list[str]:
+    """What a file of ``format_`` (``xlsx``, ``ods``) cannot keep of the charts of ``model``, one detail for each:
+    ``source`` (a chart that follows a name has the cells the name is now), ``rotation`` (a chart in a file stands
+    upright), ``titles`` (axis titles no longer follow the headers), ``empty`` (a chart that reads nothing is not
+    written), ``cells`` (nor is one that is split or whose cells do not lie together), ``picture`` (a kind the format
+    has no chart of is the picture the window drew of it, D1942, and ``unseen`` when no window drew one, which leaves
+    it out; ``pictures`` are those drawn, by the object's id), ``bins`` (a histogram in ods holds its own numbers,
+    D1941) and ``shown-as``
+    (Excel's histogram counts: one shown as percent or density is written as counts) and ``newer`` (Excel's own
+    histogram and box chart, which LibreOffice draws as lines)."""
     lost: list[str] = []
     shown = [obj.body.chart for obj in model.objects.values() if obj.body.chart is not None]
+    objects = {obj.body.chart: obj.id for obj in model.objects.values() if obj.body.chart is not None}
     lost.extend("rotation" for obj in model.objects.values() if obj.body.chart is not None and obj.body.rotation)
     for spec_id in shown:
         spec = model.charts.get(spec_id)
         if not isinstance(spec, ChartSpec) or model.chart_drawing(spec_id).bound.categories == ():
             lost.append("empty")
+            continue
+        kind = spec.subplot.kind
+        form = CATALOGUE[kind].files[format_]
+        if form == "picture":
+            lost.append("picture" if objects[spec_id] in (pictures or {}) else "unseen")
+            continue
+        if form == "bins" or (format_ == "xlsx" and kind in NEWER_CHARTS):  # (no cells of a range: D1941)
+            if SPLIT in spec.subplot.channels:
+                lost.append("cells")
+                continue
+            lost.extend(["bins"] if form == "bins" else [])
+            lost.extend(["newer"] if form == "native" else [])  # (LibreOffice draws them as lines: D1941)
+            lost.extend(["shown-as"] if kind == "histogram" and spec.subplot.options["show_as"] != "count" else [])
+            lost.extend(["source"] if spec.subplot.source.named else [])
             continue
         drawn = drawn_chart(model, spec)
         if drawn is None:
@@ -218,6 +241,10 @@ def chart_losses(model: WorkbookModel) -> list[str]:
         automatic = [axis for axis, typed in spec.subplot.axis_titles.items() if typed is None and drawn.titles[axis]]
         lost.extend(["titles"] if automatic else [])
     return lost
+
+
+#: The kinds that are Excel's newer charts in xlsx, which name their cells column by column (D1941).
+NEWER_CHARTS = ("histogram", "box")
 
 
 def number_text(value: float) -> str:
