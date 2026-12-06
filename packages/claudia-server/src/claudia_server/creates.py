@@ -79,6 +79,15 @@ def _on_slide(_deck: SlideModel, held: SlideAnchor | GroupAnchor | None, *, x: i
     return SlideAnchor(slide if held is None else held.slide, x, y).to_data()
 
 
+#: What ``slide`` means where a change of an object takes it (E10.5).
+SEEN_ON = (
+    "`slide` names the slide a person changes an object of its layout on (a logo, a footer): then only that slide "
+    "changes, following a layout of its own with the change, named after its layout and to be named yet "
+    "(`update_layout_instead` makes the change on the layout for every slide instead). Without it an object of a "
+    "layout is changed on the layout."
+)
+
+
 ON_SLIDE = Placement(
     new="slide:str x:int y:int",
     move="x:int y:int",
@@ -86,13 +95,15 @@ ON_SLIDE = Placement(
     anchor=_on_slide,
     says={
         "add_image": "`x` and `y` are its top left corner.",
-        "move_object": "`x` and `y` are its top left corner now.",
+        "move_object": "`x` and `y` are its top left corner now. " + SEEN_ON,
         "resize_object": "The top left corner (`x`, `y`) comes with the size, since resizing from the left or top "
-        "moves the corner.",
+        "moves the corner. " + SEEN_ON,
+        "remove_object": SEEN_ON,
         "rotate_object": "A slide keeps the turned outline of what is on it on the slide, so a turn that would push a "
         "corner off also moves the object just far enough in, in the same step of the history; one that cannot fit at "
-        "all is refused.",
+        "all is refused. " + SEEN_ON,
     },
+    seen_on="slide:str?",
 )
 
 

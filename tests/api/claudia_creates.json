@@ -591,7 +591,7 @@
   "class": [
    "object"
   ],
-  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '') -> None",
+  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '', copied_from: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'SlideAnchor'",
    "to_data": "(self) -> 'dict'"
@@ -649,7 +649,7 @@
    "objects_drawn_on": "(self, slide: 'str') -> 'list[SlideObject]'",
    "placed_at": "(self, old: 'SlideAnchor', new: 'SlideAnchor') -> 'SlideAnchor'",
    "placeholder_of": "(self, obj: 'SlideObject') -> 'SlideObject | None'",
-   "planned": "(self, command: 'Command') -> 'Command'",
+   "planned": "(self, command: 'Command', slide: 'str' = '') -> 'Command'",
    "point_of": "(self, anchor: 'SlideAnchor') -> 'tuple[int, int]'",
    "put_fields": "(self, paragraph_id: 'str', fields: 'tuple[Field, ...]') -> 'tuple[object, ...]'",
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'",

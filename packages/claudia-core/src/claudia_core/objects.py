@@ -1259,10 +1259,10 @@ class ObjectModel[A: Anchor]:
             frames[member] = scaled(self.frame_in_holder(member), sx, sy)
         return self._resize_command(group_id, self._refit(frames))
 
-    def planned(self, command: Command) -> Command:
+    def planned(self, command: Command, slide: str = "") -> Command:  # noqa: ARG002 - an app with layouts uses it
         """What a change of one object that a person asks for comes to in this model: here, the change itself. An app
         whose objects can belong to something besides their holder says otherwise (creates: a box that takes a
-        placeholder, E10.5)."""
+        placeholder, or an object of a layout changed on ``slide``, the slide it is seen on, E10.5)."""
         return command
 
     def remove_command(self, object_id: str) -> Command:

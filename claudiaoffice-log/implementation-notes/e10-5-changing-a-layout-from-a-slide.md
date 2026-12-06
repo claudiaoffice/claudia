@@ -126,3 +126,33 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
    and its badges on each thumbnail are not drawn; the counts and the list say the same in words).
 2. The dialog's title says "Update layout “Two lists” for n slides", n counting the slide the change was made on.
 3. E10.28 keeps the previews of Delete layout and Change template; this one serves only the strip.
+
+# Slice 5 — a logo of the layout, changed on a slide (task #779, first part)
+
+## What was built
+
+* **Core**: `SlideAnchor.copied_from`, the object of the layout a copy on a provisional layout was copied from (kept by
+  a move and a resize); `ObjectModel.planned(command, slide="")`, `slide` the slide a change is seen on.
+* **Creates**: `offered` takes a change of an object of a layout seen on `slide` (a logo, a footer) the same way as one
+  of a placeholder's box: a deviation, or on the only slide of a provisional layout the change on that layout; a slide
+  that does not follow the object's layout is refused. `deviate_layout`'s copies say `copied_from`;
+  `update_layout_instead` matches the objects that are not placeholders by it, makes the original like its copy, and
+  takes away an original the provisional layout has no copy of.
+* **Server**: `move_object`, `resize_object`, `rotate_object`, `remove_object` (creates' `Placement.seen_on`) and
+  `set_object_style` take `slide`; without it an object of a layout is changed on the layout, as the layout editor
+  does. `update_layout_preview` says `taken_off` too, and `changed` holds the layout objects drawn on a slide.
+* **Web**: the canvas draws what lies under a slide as objects of it, back first (no frozen layer any more), so a logo
+  is selected, moved, resized, turned and deleted there; `SlideSession.fromLayout(id)` and the five changes send
+  `slide`, and after a change the copy on the slide's own layout is selected. A logo is never selected with other
+  objects (Shift+click selects it alone). The preview says "1 slide loses an object of its layout".
+* **Specs**: the `@core` logo scenario and deleting the logo are bound.
+
+## Assumptions
+
+1. The words of a layout object (the footer) are not written on a slide yet: a double click does nothing there. The
+   footer scenario (offered when the person leaves the box) is the rest of task #779.
+2. The Style menu's look (`apply_style`) of a logo or a placeholder's box is not offered yet; it changes the layout
+   for every slide (a logo) or is refused (a bound box), as before. Arranging a logo (to front, to back) on a slide
+   still arranges it on its layout.
+3. `set_object_style` takes `slide` in every app's table, since the style methods are one table; only a presentation
+   uses it.

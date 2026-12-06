@@ -366,3 +366,58 @@ def test_the_preview_of_removing_a_placeholder_says_which_boxes_stay_free_and_wh
     assert len(by_slide[third]["removed"]) == 1 and by_slide[third]["freed"] == []
     with pytest.raises(RequestError):
         call(doc, "update_layout_preview", {"slide": second})
+
+
+# -- E10.5: the other objects of a layout, changed on a slide --------------------------------------------------------
+def a_deck_with_a_logo(deck):
+    doc, layout = deck
+    third = call(doc, "add_slide")["slide"]  # follows "Two lists" like the slide before it
+    logo = call(doc, "add_object", {"slide": layout, "kind": "text", "x": 1400, "y": 40, "w": 160, "h": 80})["object"]
+    call(doc, "set_text", {"id": logo, "text": "ACME"})
+    return doc, layout, logo, [*doc.model.order[:2], third]
+
+
+def test_moving_the_logo_on_a_slide_is_offered_and_without_a_slide_it_changes_the_layout(deck):
+    doc, layout, logo, (first, second, third) = a_deck_with_a_logo(deck)
+    call(doc, "move_object", {"id": logo, "x": 1300, "y": 60, "slide": second})
+    provisional = doc.model.layout_of(second)
+    assert doc.model.layouts[provisional].to_name and doc.model.layout_of(first) == layout
+    assert (doc.model.get(logo).anchor.x, doc.model.get(logo).anchor.y) == (1400, 40)
+    call(doc, "undo")
+    call(doc, "move_object", {"id": logo, "x": 1300, "y": 60})  # the layout editor: no slide
+    assert doc.model.layout_of(second) == layout and doc.model.get(logo).anchor.x == 1300
+
+
+def test_turning_restyling_resizing_and_removing_the_logo_on_a_slide_are_offered_too(deck):
+    doc, layout, logo, (first, second, third) = a_deck_with_a_logo(deck)
+    call(doc, "rotate_object", {"id": logo, "rotation": 10, "slide": first})
+    call(doc, "set_object_style", {"id": logo, "style": "plain-box", "slide": second})
+    call(doc, "remove_object", {"id": logo, "slide": third})
+    assert all(doc.model.layouts[doc.model.layout_of(s)].to_name for s in (first, second, third))
+    assert doc.model.get(logo).body.rotation == 0 and logo in doc.model.objects
+    call(doc, "undo")
+    call(doc, "resize_object", {"id": logo, "x": 1400, "y": 40, "w": 120, "h": 60, "slide": third})
+    assert doc.model.layouts[doc.model.layout_of(third)].to_name and doc.model.get(logo).body.w == 160
+
+
+def test_a_logo_changed_on_a_slide_of_another_layout_is_refused_in_words(deck):
+    doc, layout, logo, _ = a_deck_with_a_logo(deck)
+    other = call(doc, "add_slide")["slide"]
+    call(doc, "set_slide_layout", {"slide": other, "layout": "basic"})
+    with pytest.raises(RequestError):
+        call(doc, "remove_object", {"id": logo, "slide": other})
+
+
+def test_the_preview_of_a_logo_update_says_where_it_goes_and_that_a_deleted_one_goes(deck):
+    doc, layout, logo, (first, second, third) = a_deck_with_a_logo(deck)
+    call(doc, "move_object", {"id": logo, "x": 1300, "y": 60, "slide": second})
+    by_slide = {entry["slide"]: entry for entry in call(doc, "update_layout_preview", {"slide": second})["slides"]}
+    assert by_slide[first]["changed"] == [
+        {"id": logo, "x": 1300, "y": 60, "w": 160, "h": 80, "rotation": 0, "style": doc.model.get(logo).body.style}
+    ]
+    assert by_slide[second]["here"] is True and by_slide[third]["taken_off"] == []
+    call(doc, "update_layout_instead", {"slide": second})
+    assert doc.model.get(logo).anchor.x == 1300
+    call(doc, "remove_object", {"id": logo, "slide": second})
+    by_slide = {entry["slide"]: entry for entry in call(doc, "update_layout_preview", {"slide": second})["slides"]}
+    assert by_slide[first]["taken_off"] == [logo] and by_slide[first]["removed"] == []

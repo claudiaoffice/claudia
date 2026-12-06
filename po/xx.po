@@ -165,6 +165,10 @@ msgstr "[1 làyôût~~~]"
 msgid "1 object"
 msgstr "[1 ôbjéct~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "1 object of the layout is no longer drawn"
+msgstr "[1 ôbjéct ôf thé làyôût îs nô lôngér dràwn~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/template-change.ts
 msgid "1 of yours has no match and stays"
 msgstr "[1 ôf yôûrs hàs nô màtch ànd stàys~~~~~~~~~~~~~]"
@@ -208,6 +212,10 @@ msgstr "[1 slîdé îs thé ôné yôû chàngéd~~~~~~~~~~~~]"
 #: web/app/lib/layout-preview.ts
 msgid "1 slide keeps its text as a free box"
 msgstr "[1 slîdé kééps îts téxt às à fréé bôx~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide loses an object of its layout"
+msgstr "[1 slîdé lôsés àn ôbjéct ôf îts làyôût~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/print/setup.ts
 msgid "1 slide on {pages}"
@@ -8929,6 +8937,10 @@ msgstr "[Thîs nûmbér mûst bé gréàtér thàn zérô.~~~~~~~~~~~~~~~]"
 msgid "This object"
 msgstr "[Thîs ôbjéct~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "This object is not on that slide's layout."
+msgstr "[Thîs ôbjéct îs nôt ôn thàt slîdé's làyôût.~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
 msgstr "[Thîs ôbjéct ônly~~~~~~]"
@@ -14181,6 +14193,10 @@ msgstr "[{n} mîn àgô~~~~]"
 msgid "{n} newer changes by others"
 msgstr "[{n} néwér chàngés by ôthérs~~~~~~~~~~~]"
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} objects of the layout are no longer drawn"
+msgstr "[{n} ôbjécts ôf thé làyôût àré nô lôngér dràwn~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/template-change.ts
 msgid "{n} of yours have no match and stay"
 msgstr "[{n} ôf yôûrs hàvé nô màtch ànd stày~~~~~~~~~~~~~~]"
@@ -14264,6 +14280,10 @@ msgstr "[{n} slîdés fôllôw ît~~~~~~~~]"
 #: web/app/lib/layout-preview.ts
 msgid "{n} slides keep their text as free boxes"
 msgstr "[{n} slîdés kéép théîr téxt às fréé bôxés~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides lose an object of their layout"
+msgstr "[{n} slîdés lôsé àn ôbjéct ôf théîr làyôût~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides take their layout’s frames"

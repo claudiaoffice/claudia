@@ -398,8 +398,11 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   of such a layout goes into it; `layouts` says `to_name` and the `parent` it was copied from. *Update layout · n
   slides instead* is `update_layout_instead` (`slide`): what was changed on the provisional layout is made on its
   parent for every slide, in one step, and `update_layout_preview` (`slide`) says first, changing nothing, what it
-  would do to each slide (`changed` boxes as they would be, `freed`, `removed`); *New layout from this slide* is
-  `name_layout` (`layout`, `name`, `purpose`).
+  would do to each slide (`changed` boxes as they would be, `freed`, `removed`, and `taken_off`, the objects of the
+  layout no longer drawn on it); *New layout from this slide* is `name_layout` (`layout`, `name`, `purpose`). An
+  object of a layout drawn on a slide (a logo, a footer) is changed there the same way when those methods name the
+  `slide` it is changed on; without `slide` it is changed on the layout, as the layout editor does. A copy on a
+  provisional layout says in its anchor what it was `copied_from`, which is how *Update layout* finds the original.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

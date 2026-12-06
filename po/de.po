@@ -165,6 +165,10 @@ msgstr "1 Layout"
 msgid "1 object"
 msgstr "1 Objekt"
 
+#: web/app/lib/layout-preview.ts
+msgid "1 object of the layout is no longer drawn"
+msgstr "1 Objekt des Layouts wird nicht mehr gezeigt"
+
 #: web/app/lib/template-change.ts
 msgid "1 of yours has no match and stays"
 msgstr "1 eigenes hat keine Entsprechung und bleibt"
@@ -208,6 +212,10 @@ msgstr "1 Folie ist die, die Sie geändert haben"
 #: web/app/lib/layout-preview.ts
 msgid "1 slide keeps its text as a free box"
 msgstr "1 Folie behält ihren Text als freies Feld"
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide loses an object of its layout"
+msgstr "1 Folie verliert ein Objekt ihres Layouts"
 
 #: web/app/lib/print/setup.ts
 msgid "1 slide on {pages}"
@@ -8929,6 +8937,10 @@ msgstr "Diese Zahl muss größer als null sein."
 msgid "This object"
 msgstr "Dieses Objekt"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "This object is not on that slide's layout."
+msgstr "Dieses Objekt gehört nicht zum Layout dieser Folie."
+
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
 msgstr "Nur dieses Objekt"
@@ -14181,6 +14193,10 @@ msgstr "vor {n} Min."
 msgid "{n} newer changes by others"
 msgstr "{n} neuere Änderungen anderer"
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} objects of the layout are no longer drawn"
+msgstr "{n} Objekte des Layouts werden nicht mehr gezeigt"
+
 #: web/app/lib/template-change.ts
 msgid "{n} of yours have no match and stay"
 msgstr "{n} eigene haben keine Entsprechung und bleiben"
@@ -14264,6 +14280,10 @@ msgstr "{n} Folien folgen ihm"
 #: web/app/lib/layout-preview.ts
 msgid "{n} slides keep their text as free boxes"
 msgstr "{n} Folien behalten ihren Text als freie Felder"
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides lose an object of their layout"
+msgstr "{n} Folien verlieren ein Objekt ihres Layouts"
 
 #: web/app/lib/template-change.ts
 msgid "{n} slides take their layout’s frames"

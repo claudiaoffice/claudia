@@ -10,7 +10,7 @@ the region (D1547)."""
 from __future__ import annotations
 
 from claudia_core import ObjectBody, paragraph_for
-from claudia_creates import DescribeLayout, SlideAnchor, SlideModel, VisualObject
+from claudia_creates import DescribeLayout, SlideAnchor, SlideModel, SlideObject, VisualObject
 from claudia_creates.layout_plans import (
     add_placeholder,
     copy_layout,
@@ -147,10 +147,11 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
     def _update_layout_preview(ctx: Context, *, slide):
         """What *Update layout · n slides instead* would do (E10.5), worked out on a scratch copy and changing nothing:
         `{layout, slides}`, `layout` the name of the layout that would be updated, and for each slide it reaches, in
-        the order of the slides, `{slide, here, changed, freed, removed}`: `here` for the slide the change was made on,
-        `changed` the boxes that get another place, size, turn or look (`{id, x, y, w, h, rotation, style}`, as they
-        would be), `freed` those that would stay as free boxes, `removed` those that would go. `command_error` if the
-        slide follows no provisional layout."""
+        the order of the slides, `{slide, here, changed, freed, removed, taken_off}`: `here` for the slide the change
+        was made on, `changed` the boxes and the objects its layout draws on it (a logo) that get another place, size,
+        turn or look (`{id, x, y, w, h, rotation, style}`, as they would be), `freed` the boxes that would stay as free
+        boxes, `removed` those that would go, `taken_off` the objects of the layout that would no longer be drawn on
+        it. `command_error` if the slide follows no provisional layout."""
         deck: SlideModel = model_of(ctx)
         if slide not in deck.slides:
             raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
@@ -170,20 +171,40 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
 
 
 def _reached(before: SlideModel, after: SlideModel, slide: str, here: bool) -> dict:
-    """What an update does to the boxes of one slide, read from the state before it and after it."""
-    changed, freed, removed = [], [], []
+    """What an update does to one slide, read from the state before it and after it: its own boxes that change, stay
+    free or go, and the objects its layout draws on it (a logo, a footer) that change or are taken off. Such an object
+    of the slide's own provisional layout is the same as the original it was copied from."""
+    changed, freed, removed, taken_off = [], [], [], []
     for obj in before.objects_on(slide):
         if obj.id not in after.objects:
             removed.append(obj.id)
             continue
-        new = after.objects[obj.id]
-        if obj.anchor.bound_to_placeholder and not new.anchor.bound_to_placeholder:
+        if obj.anchor.bound_to_placeholder and not after.objects[obj.id].anchor.bound_to_placeholder:
             freed.append(obj.id)
-        place = (new.anchor.x, new.anchor.y, new.body.w, new.body.h, new.body.rotation, new.body.style)
-        if place != (obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h, obj.body.rotation, obj.body.style):
-            x, y, w, h, rotation, style = place
-            changed.append({"id": obj.id, "x": x, "y": y, "w": w, "h": h, "rotation": rotation, "style": style})
-    return {"slide": slide, "here": here, "changed": changed, "freed": freed, "removed": removed}
+        changed += _change(obj, after.objects[obj.id])
+    for obj in before.layout_objects_of(slide):
+        new = after.objects.get(obj.id) or after.objects.get(obj.anchor.copied_from)
+        if new is None:
+            taken_off.append(obj.id)
+            continue
+        changed += _change(obj, new)
+    return {
+        "slide": slide,
+        "here": here,
+        "changed": changed,
+        "freed": freed,
+        "removed": removed,
+        "taken_off": taken_off,
+    }
+
+
+def _change(old: SlideObject, new: SlideObject) -> list[dict]:
+    """The frame, turn and look ``old`` takes from ``new``, by ``old``'s id, if any of them changes."""
+    place = (new.anchor.x, new.anchor.y, new.body.w, new.body.h, new.body.rotation, new.body.style)
+    if place == (old.anchor.x, old.anchor.y, old.body.w, old.body.h, old.body.rotation, old.body.style):
+        return []
+    x, y, w, h, rotation, style = place
+    return [{"id": old.id, "x": x, "y": y, "w": w, "h": h, "rotation": rotation, "style": style}]
 
 
 def _summary(deck: SlideModel, layout_id: str) -> dict:

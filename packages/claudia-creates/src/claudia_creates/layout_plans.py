@@ -89,16 +89,22 @@ def _follow(
     return [*removed, SetSlideLayout(slide, layout, tuple(rebind)), *boxes]
 
 
-def offered(model: SlideModel, change: Command) -> Command:
+def offered(model: SlideModel, change: Command, slide: str = "") -> Command:
     """What ``change`` comes to when a person makes it (E10.5, D1533): to a box on a slide that takes a placeholder of
-    the slide's layout, a deviation (:func:`deviate_layout`), or, on a slide that is the only one to follow a
-    provisional layout nobody named yet, the change made on that layout (the offer is still open, Q35). Any other
-    change is itself."""
+    the slide's layout, or to an object of a layout seen on ``slide`` (a logo, a footer), a deviation
+    (:func:`deviate_layout`), or, on a slide that is the only one to follow a provisional layout nobody named yet, the
+    change made on that layout (the offer is still open, Q35). Any other change is itself, and so is a change to an
+    object of a layout named on no slide: the layout being edited. ``ValueError`` for an object of a layout changed on a
+    slide that does not follow it."""
     if not isinstance(change, _DEVIATIONS) or change.id not in model.objects:
         return change
     obj = model.objects[change.id]
-    slide = obj.holder
-    if slide not in model.slides or model.placeholder_of(obj) is None:
+    if obj.holder in model.layouts and slide and slide != obj.holder:
+        if slide not in model.slides or model.layout_of(slide) != obj.holder:
+            raise ValueError(f"the slide {slide!r} does not follow the layout of {obj.id!r}")
+    elif obj.holder in model.slides and model.placeholder_of(obj) is not None:
+        slide = obj.holder
+    else:
         return change
     layout = model.layouts[model.layout_of(slide)]
     if layout.to_name and model.slides_following(layout.id) == [slide]:
@@ -157,26 +163,34 @@ def update_layout_instead(model: SlideModel, slide: str) -> Command:
     """Update layout · n slides instead (E10.5): the command that makes what was changed on ``slide``'s provisional
     layout on the layout it was copied from, for every slide that follows that, and puts ``slide`` back on it; the
     provisional layout goes. A placeholder is matched by its purpose: its place, size, turn and look are copied; one the
-    provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it (D1544). One
+    provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it (D1544). Any other
+    object of the layout (a logo, a footer) is matched by what its copy was copied from, and taken away too when the
+    provisional layout no longer has a copy of it. One
     step, one undo. ``ValueError`` if the slide does not follow a provisional layout with a parent."""
     provisional = model.layouts[model.layout_of(slide)]
     if not provisional.to_name or provisional.parent not in model.layouts:
         raise ValueError("this slide does not follow a provisional layout with a layout to update")
     parent = provisional.parent
     changed = {obj.anchor.purpose: obj for obj in model.objects_on(provisional.id) if obj.anchor.purpose}
+    copies = {obj.anchor.copied_from: obj for obj in model.objects_on(provisional.id) if obj.anchor.copied_from}
     steps: list[Command] = []
     gone: set[str] = set()
-    for placeholder in model.objects_on(parent):
-        purpose = placeholder.anchor.purpose
-        if not purpose:
+    taken_off: list[str] = []
+    for original in model.objects_on(parent):
+        purpose = original.anchor.purpose
+        if not purpose:  # a logo, a footer: matched by what it was copied from
+            if original.id in copies:
+                steps += _made_like(original, copies[original.id], parent)
+            else:
+                taken_off.append(original.id)
             continue
         if purpose not in changed:
-            gone.add(placeholder.id)
-            steps += _freeing(model, placeholder)
+            gone.add(original.id)
+            steps += _freeing(model, original)
             continue
-        steps += _made_like(placeholder, changed[purpose], parent)
+        steps += _made_like(original, changed[purpose], parent)
     steps += _follow(model, slide, parent, set(), frozenset(gone))
-    steps += [RemoveObject(object_id) for object_id in gone]
+    steps += [RemoveObject(object_id) for object_id in (*gone, *taken_off)]
     steps += _forgotten(model, provisional.id, {slide})
     return Batch(tuple(steps), "Update layout")
 
@@ -347,7 +361,7 @@ def _copied(
         body = obj.body
         if body.paragraph is not None:
             body = replace(body, paragraph=replace(body.paragraph, id=copies[obj.id]))
-        anchor = replace(obj.anchor, slide=layout_id)
+        anchor = replace(obj.anchor, slide=layout_id, copied_from=obj.id)
         steps.append(AddObject(replace(body, id=copies[obj.id], name=""), anchor.to_data()))
     return copies, steps
 

@@ -165,6 +165,10 @@ msgstr ""
 msgid "1 object"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "1 object of the layout is no longer drawn"
+msgstr ""
+
 #: web/app/lib/template-change.ts
 msgid "1 of yours has no match and stays"
 msgstr ""
@@ -207,6 +211,10 @@ msgstr ""
 
 #: web/app/lib/layout-preview.ts
 msgid "1 slide keeps its text as a free box"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "1 slide loses an object of its layout"
 msgstr ""
 
 #: web/app/lib/print/setup.ts
@@ -8929,6 +8937,10 @@ msgstr ""
 msgid "This object"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "This object is not on that slide's layout."
+msgstr ""
+
 #: web/app/lib/noun-phrases.ts
 msgid "This object only"
 msgstr ""
@@ -14181,6 +14193,10 @@ msgstr ""
 msgid "{n} newer changes by others"
 msgstr ""
 
+#: web/app/lib/layout-preview.ts
+msgid "{n} objects of the layout are no longer drawn"
+msgstr ""
+
 #: web/app/lib/template-change.ts
 msgid "{n} of yours have no match and stay"
 msgstr ""
@@ -14263,6 +14279,10 @@ msgstr ""
 
 #: web/app/lib/layout-preview.ts
 msgid "{n} slides keep their text as free boxes"
+msgstr ""
+
+#: web/app/lib/layout-preview.ts
+msgid "{n} slides lose an object of their layout"
 msgstr ""
 
 #: web/app/lib/template-change.ts

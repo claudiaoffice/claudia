@@ -12,9 +12,12 @@ While the major version is 0, a minor version may break the API; every break is 
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).
 - `Layout.parent` (E10.5): the layout a provisional one was copied from, so that its changes can be made there
   instead; `""` for none, not written when empty.
-- `ObjectModel.planned(command)` (E10.5): what a change of one object a person asks for comes to in a model; by
-  default the change itself. The object methods of the server send their changes through it, so that creates can make
-  a change of a box that takes a placeholder a deviation of its layout (D1533).
+- `ObjectModel.planned(command, slide="")` (E10.5): what a change of one object a person asks for comes to in a model,
+  `slide` the slide it is seen on when that is not where it lies; by default the change itself. The object methods of
+  the server send their changes through it, so that creates can make a change of a box that takes a placeholder, or of
+  an object of a layout seen on a slide, a deviation of its layout (D1533).
+- `SlideAnchor.copied_from` (E10.5): on a layout copied from another, the object of the other one this one copies;
+  `""` for none, not written when empty, and kept by a move or a resize.
 - `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
   and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
 
