@@ -5,10 +5,13 @@ broken one left out with the reason, their data read when first asked."""
 from __future__ import annotations
 
 import pytest
+from claudia_composes_io import text_to_docx
 from starlette.testclient import TestClient
 
+from claudia_composes import InsertText, TextModel
+from claudia_core import Document, MemoryStore
 from claudia_core.testing import ListModel
-from claudia_language import PackageError
+from claudia_language import PackageError, Stated, load_detectors
 from claudia_language.testing import write_package, write_packages
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
@@ -16,6 +19,7 @@ from claudia_server.cli import UsageError, make_plan
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.hyphenation import HyphenationService, Language, PatternFile
 from claudia_server.languages import LanguageService
+from claudia_server.server_settings import ServerSettings, WritingSettings
 
 
 @pytest.fixture(autouse=True)
@@ -127,3 +131,66 @@ def test_a_server_without_packages_lists_none(tmp_path):
         create_app(Hub(MemoryProvider(ListModel)), ScryptDirectory(), languages=LanguageService.from_folder(tmp_path))
     )
     assert client.get("/api/languages").json() == {"format": 1, "languages": []}
+
+
+# ------------------------------------------------------------------------------- the language detector (E17.2, D1856)
+_STICKY = """
+from claudia_language import ClaudiaDetector, Weights
+
+class Sticky(ClaudiaDetector):
+    name, version, weights = "claudia-sticky", "1", Weights(switch=-100.0, switch_at_break=-100.0)
+"""
+
+
+def test_the_server_names_its_detectors_at_start_and_which_it_uses(tmp_path):
+    write_packages(tmp_path / "s" / "languages")
+    (tmp_path / "s" / "detectors").mkdir(parents=True)
+    (tmp_path / "s" / "detectors" / "sticky.py").write_text(_STICKY, encoding="utf-8")
+    (tmp_path / "s" / "detectors" / "broken.py").write_text("raise RuntimeError('half written')\n", "utf-8")
+    lines = _plan(tmp_path).banner
+    assert "language detectors: claudia (in use), stated, dictionary, letters, claudia-sticky" in lines
+    assert "  not used, detector file broken.py: RuntimeError: half written" in lines
+
+
+def _service(tmp_path, writing):
+    detectors, left_out = load_detectors(tmp_path / "detectors")
+    return LanguageService.from_folder(
+        write_packages(tmp_path / "languages"), detectors=detectors, left_out=left_out, settings=lambda: writing
+    )
+
+
+def test_the_server_reads_words_with_the_detector_the_settings_name_and_a_change_applies_at_once(tmp_path):
+    (tmp_path / "detectors").mkdir()
+    (tmp_path / "detectors" / "sticky.py").write_text(_STICKY, encoding="utf-8")
+    writing = WritingSettings()
+    service = _service(tmp_path, writing)
+    text = "meine neue car ist"
+    detection = service.read_words(text, Stated("de"))
+    assert (detection.detector, detection.words[2].language) == ("claudia 1", "en")
+    writing.detector = "claudia-sticky"  # as Server settings ▸ Writing tools changes it: no restart
+    detection = service.read_words(text, Stated("de"))
+    assert (detection.detector, detection.words[2].language) == ("claudia-sticky 1", "de")
+
+
+def test_a_detector_the_server_does_not_have_means_claudia_and_the_banner_says_so(tmp_path):
+    service = _service(tmp_path, WritingSettings(detector="gone"))
+    assert service.read_words("meine neue", Stated("de")).detector == "claudia 1"
+    assert "  the server settings name the detector 'gone', which this server does not have" in service.banner()
+
+
+def test_the_writing_settings_are_kept_with_the_others():
+    settings = ServerSettings(max_documents=5, writing=WritingSettings(detector="claudia-sticky"))
+    assert ServerSettings.load(settings.dump()).writing.detector == "claudia-sticky"
+    assert settings.to_public_dict()["writing"] == {"detector": "claudia-sticky"}
+    assert ServerSettings.load({"max_documents": 5}).writing.detector == "claudia"
+
+
+def test_detecting_changes_nothing_in_the_document(tmp_path):
+    """D1843: what the detector finds is the glasses' alone; never in the document, its history or an export."""
+    doc = Document(TextModel(), store=MemoryStore())
+    doc.execute(InsertText("b1", 0, "meine neue Adress ist the house"), author="ann")
+    before = (doc.revision, len(doc.log.path(doc.revision)), text_to_docx(doc.model))
+    service = _service(tmp_path, WritingSettings())
+    detection = service.read_words("meine neue Adress ist the house", Stated("de"))
+    assert [w.language for w in detection.words] == ["de", "de", "de", "de", "en", "en"]
+    assert (doc.revision, len(doc.log.path(doc.revision)), text_to_docx(doc.model)) == before

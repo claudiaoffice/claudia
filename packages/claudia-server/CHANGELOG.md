@@ -6,6 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
+  and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
+  name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.
+  The detectors are Claudia's own and those of the `.py` files in `STATE_DIR/detectors`, loaded at start; the banner
+  names them, the one in use, and every file left out with why.
 - The language packages' folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (which the Docker image, the Debian
   package and the Windows installer set to the German and English packages they bring), else `STATE_DIR/languages`
   (D1855). A folder named in the variable that does not exist stops the start, as one given with `--languages` does.

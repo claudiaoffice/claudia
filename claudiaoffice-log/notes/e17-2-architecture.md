@@ -21,6 +21,12 @@ build differs from the plan below:
   The bench, 175 words: `claudia` 100%, `dictionary` 98.0%, `stated` 78.6%, `letters` 75.0%; `claudia` without letter
   patterns 97.5%.
 
+**Built in slice 4 (2026-12-06):** `LanguageService.read_words(text, stated)`, `WritingSettings.detector` in the server
+settings (`writing` in the settings file and the public settings), the detectors of `STATE_DIR/detectors` loaded at
+start, and the banner line "language detectors: claudia (in use), …" with every file left out. As planned; the
+settings are read through a getter, as the font settings are, so the admin page's change (slice 5) applies to the
+next text read.
+
 ## Where the code lives
 
 | Where | What | Uses |

@@ -97,6 +97,7 @@ Feature: The server knows which language each word of a text is in
     When it reads the same mixed-language sentence twice
     Then both answers are the same, word for word
 
+  @core @unit:packages/claudia-server/tests/test_server_languages.py::test_detecting_changes_nothing_in_the_document
   Scenario: Detecting changes nothing in the document
     Given a German text in composes, with its history
     When the server reads its words with the detector
@@ -104,11 +105,13 @@ Feature: The server knows which language each word of a text is in
 
   # --- other detectors and the switch -------------------------------------------------------------------------------
 
+  @core @unit:packages/claudia-server/tests/test_server_languages.py::test_the_server_names_its_detectors_at_start_and_which_it_uses @unit:packages/claudia-language/tests/test_language_detector.py::test_a_detector_is_a_class_in_a_python_file_of_a_folder
   Scenario: Another detector is a Python file in the server's detectors folder
     Given a file in STATE_DIR/detectors that defines a detector named "everything-german"
     When the server starts
     Then its start-up banner names the detectors "claudia" and "everything-german"
 
+  @extended @unit:packages/claudia-server/tests/test_server_languages.py::test_the_server_names_its_detectors_at_start_and_which_it_uses @unit:packages/claudia-language/tests/test_language_detector.py::test_a_detector_file_that_cannot_be_loaded_is_left_out_and_named
   Scenario: A detector file that cannot be loaded is left out and named
     Given a file in STATE_DIR/detectors that raises an error when it is loaded
     When the server starts

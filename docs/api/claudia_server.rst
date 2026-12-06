@@ -173,10 +173,13 @@ Hyphenation patterns for the clients' layout, the same way (D913): ``GET /api/hy
 The language packages of the writing tools (E17.9, D1852, D1855): from ``--languages DIR``, else
 ``$CLAUDIA_LANGUAGES_DIR`` (set by the installers, which bring German and English), else ``STATE_DIR/languages``;
 checked at start and named in the banner, their data read when first asked, and listed with the sources of their data at ``GET /api/languages`` for Help ▸ About ▸ Data and licences. Built with
-``python -m claudia_language build DIR`` (:mod:`claudia_language`).
+``python -m claudia_language build DIR`` (:mod:`claudia_language`). Which language each word of a text is in is
+:meth:`~claudia_server.languages.LanguageService.read_words` (E17.2, D1856): the detector Server settings ▸ Writing
+tools names, among Claudia's own and those of ``STATE_DIR/detectors``.
 
 .. autoclass:: claudia_server.languages.LanguageService
    :members:
+.. autodata:: claudia_server.languages.DEFAULT_DETECTOR
 .. autofunction:: claudia_server.languages.languages_router
 .. autodata:: claudia_server.languages.LANGUAGES_FORMAT
 
@@ -243,6 +246,8 @@ The server's fonts and a document's kept fonts, for one open document (E3.13, D1
 .. autoclass:: claudia_server.TypesetSettings
 .. autoclass:: claudia_server.server_settings.RenderSettings
 .. autoclass:: claudia_server.server_settings.ClaudeSettings
+.. autoclass:: claudia_server.server_settings.WritingSettings
+   :members:
 .. autoclass:: claudia_server.server_settings.FontSettings
 .. autofunction:: claudia_server.server_settings.checked_got_fonts_limit
 .. autodata:: claudia_server.server_settings.GOT_FONTS_LIMIT
