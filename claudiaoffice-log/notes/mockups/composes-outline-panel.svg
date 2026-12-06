@@ -202,7 +202,7 @@
 <text x="960" y="910" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">↑/↓ walk the headings, ←/→ fold.</text>
 <text x="960" y="926" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">Alt+Shift+arrows as in Word's outline;</text>
 <text x="960" y="942" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">they act only while the panel has</text>
-<text x="960" y="958" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">focus. View ▸ Outline: Ctrl+Shift+Alt+O</text>
+<text x="960" y="958" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">focus. View ▸ Document Outline: Ctrl+Alt+O</text>
 <text x="960" y="974" font-family="Inter, Helvetica, Arial, sans-serif" font-size="11.5" fill="#6B6580" font-weight="400" text-anchor="start" xml:space="preserve">(free in the key table).</text>
 <text x="40" y="1050" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#5B4BC4" font-weight="600" text-anchor="start" xml:space="preserve">E  ·  What the corkboard (E16.4) reuses</text>
 <rect x="40" y="1064" width="440" height="50" rx="8" fill="#FFFFFF" stroke="#13917F" stroke-width="1.2"/>

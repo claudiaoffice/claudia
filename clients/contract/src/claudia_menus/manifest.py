@@ -1323,7 +1323,7 @@ def composes() -> Manifest:
                 "view.outline",
                 "Document Outline",
                 "Show the headings of the text in a panel, to go to a section or drag it elsewhere",
-                key="<Primary><Alt><Shift>o",
+                key="<Primary><Alt>o",
                 checkable=True,
                 fits=ANYONE,
             ),
