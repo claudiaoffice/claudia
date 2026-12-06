@@ -157,6 +157,7 @@ def test_the_layout_editor_in_the_linux_client_has_the_same_menus_keys_and_words
     )
     expected = {f"win.{a.id}": (translate(a.label), a.keys.default) for a in layout.items}
     assert [a.keys.default for a in layout.items] == [
+        "<Primary><Alt><Shift>7",  # Choose Layout… (E10.5)
         "<Primary><Alt><Shift>o",
         "<Primary><Alt><Shift>5",
         "<Primary><Alt><Shift>6",

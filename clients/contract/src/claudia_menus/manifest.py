@@ -1637,6 +1637,7 @@ def creates() -> Manifest:
                 "edit.delete-slide",
                 "Delete Slide",
                 "Take the slide you are on away with everything on it; Undo brings it back",
+                key="<Primary><Alt><Shift>8",
                 fits=f"{EDITORS} · document: has more than one slide",
             ),
             _page(

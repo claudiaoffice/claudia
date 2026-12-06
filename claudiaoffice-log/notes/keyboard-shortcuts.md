@@ -174,7 +174,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
-| Edit | Delete Slide | — |  |
+| Edit | Delete Slide | Ctrl+Shift+Alt+8 |  |
 | Edit | Select All Objects | Ctrl+A |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |

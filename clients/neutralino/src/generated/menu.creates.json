@@ -825,7 +825,9 @@
             "start": false
           },
           {
-            "accelerators": [],
+            "accelerators": [
+              "<Primary><Alt><Shift>8"
+            ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 document: has more than one slide",
             "id": "edit.delete-slide",
