@@ -7,7 +7,7 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
-- `Section` and `TextStructure.sections()` (E9.12, D1920): every heading of the main text with its level, the id of
+- `Section` and `TextStructure.sections()` (E9.12, D1980): every heading of the main text with its level, the id of
   its section's last paragraph and how many paragraphs the section holds, a section before the sections inside it; the
   title starts none. What the outline panel lists and the corkboard (E16.4) will.
 

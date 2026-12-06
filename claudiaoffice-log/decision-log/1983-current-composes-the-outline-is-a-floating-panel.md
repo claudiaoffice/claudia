@@ -1,5 +1,5 @@
 ---
-id: D1923
+id: D1983
 title: "The outline is a floating panel on the left; sections are dragged there, not in the text"
 status: current
 applies-to: composes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1923 · The outline is a floating panel on the left; sections are dragged there, not in the text
+# D1983 · The outline is a floating panel on the left; sections are dragged there, not in the text
 
 **View ▸ Document Outline (Ctrl+Shift+Alt+O) opens a non-modal panel that floats over the left of the text and is moved by its title bar, as Search & replace is (D282). It lists the headings of the main text by level, the title not among them; marks the section the caret is in; folds lower headings in the panel only (the text never folds) and says how many a folded heading hides; filters the headings; shows a colleague's initial on the section they are writing in. A click on a heading shows it in the text with the caret at its start, and the row keeps the keyboard, so that its keys work at once; Enter or a double click goes into the text, to write. Sections are dragged in the panel; the text stays as it is during the drag and changes on the drop, for everybody. Where the panel was left is remembered per person and per document.** In the panel, Alt+Shift+↑/↓ move the chosen section, as in Word's outline.
 

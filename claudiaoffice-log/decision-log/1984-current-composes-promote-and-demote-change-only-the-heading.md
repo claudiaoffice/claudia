@@ -1,5 +1,5 @@
 ---
-id: D1924
+id: D1984
 title: "Promoting and demoting in the outline change only the heading's own style"
 status: current
 applies-to: composes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1924 · Promoting and demoting in the outline change only the heading's own style
+# D1984 · Promoting and demoting in the outline change only the heading's own style
 
 **In the outline panel, Alt+Shift+← promotes the chosen heading one level (Heading 2 becomes Heading 1) and Alt+Shift+→ demotes it one level, by giving it the built-in heading style of the new level; a heading in a person's own style gets that built-in style too. Only the heading changes: its lower headings keep their styles, so after a promotion they may sit inside it. Level 1 cannot be promoted, and a heading cannot be demoted below the deepest built-in heading style (Heading 6 today).** The same entries, Move Section Up and Down, Promote and Demote, are in the Heading menu, in the text and on a row of the Document Outline; they are context-only and so have no key (D1614), and only the panel listens for Alt+Shift+arrows. One step, the same command as choosing the style by hand (`composes.SetStyle`).
 

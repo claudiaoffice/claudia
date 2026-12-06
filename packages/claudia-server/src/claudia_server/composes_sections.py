@@ -5,7 +5,7 @@
   paragraphs the section holds, in reading order; the title starts none. The clients show the words from the
   paragraphs they hold, so typing in a heading needs no new answer.
 * ``move_section(heading, before?)``: the section ``heading`` starts goes right before the heading ``before``, or to
-  the end of the text without one. One step (``MoveParagraphs``). Only where it keeps its level (D1922): before a
+  the end of the text without one. One step (``MoveParagraphs``). Only where it keeps its level (D1982): before a
   heading of the same or a higher level, so it never lands inside a section of a lower level nor takes in headings of
   another one; the text before the first heading stays first.
 

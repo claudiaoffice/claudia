@@ -1042,7 +1042,7 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
 
 
 def _section_entries() -> tuple[tuple[Action, ...], ...]:
-    """A heading's section in composes (E9.12, D1920, D1924): move it past the section before or after it, and promote
+    """A heading's section in composes (E9.12, D1980, D1984): move it past the section before or after it, and promote
     or demote the heading one level. Context-only, so without a key (D1614); in the Document Outline the chosen heading
     does the same with Alt+Shift+arrows, which only the panel listens for."""
     move = (

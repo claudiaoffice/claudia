@@ -6,7 +6,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1920, D1921): a section
+- `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1980, D1981): a section
   moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
   proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it.
 

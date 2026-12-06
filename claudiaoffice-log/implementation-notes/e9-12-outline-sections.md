@@ -1,6 +1,6 @@
 # E9.12 Outline view, slice S1: sections and moving them
 
-Branch `claude/e9-12-composes-build-12a9ac`, decisions D1920–D1923 (block D1920–D1939). Taiga: story #161, task #769.
+Branch `claude/e9-12-composes-build-12a9ac`, decisions D1980–D1983 (block D1980–D1999). Taiga: story #161, task #769.
 Design talk with the owner on 2026-12-05; mock-up `notes/mockups/composes-outline-panel.svg`; spec draft
 `specs/composes/outline.feature` with its questions in `outline.review.md` (waiting for the owner's review, so no
 browser step code yet). The side-by-side versions of a paragraph were split off into story #768.
@@ -12,11 +12,11 @@ browser step code yet). The side-by-side versions of a paragraph were split off 
   (level 0) ends every open section and starts none.
 - `claudia_composes`: `TextModel.move(first, last, before)` (returns the paragraph that followed, where an undo puts the
   section back), the command `MoveParagraphs` and its event `ParagraphsMoved` (`{"type": "move", first, last,
-  before}`). Regions: only the drop point (D1921). `shifted_by`: a split of the section's last paragraph extends it, a
+  before}`). Regions: only the drop point (D1981). `shifted_by`: a split of the section's last paragraph extends it, a
   join of its last paragraph shortens it, a join of its first paragraph or of its drop point refuses the undo.
   `redacted()` is the command itself: it holds ids only.
 - `claudia_server.composes_sections`: the wire methods `sections` and `move_section(heading, before?)`; the second
-  refuses a place where the section would not keep its level (D1922). Not on the AI's allow-list.
+  refuses a place where the section would not keep its level (D1982). Not on the AI's allow-list.
 - `web/app/lib/paragraphs.ts`: the `move` event in `applyEvent` (refused when it does not fit, so the session reloads),
   `followSpan` and `eventInUnits` (nothing to follow, nothing to convert).
 - Glossary: **Section**; "section" is no longer an avoid-word of **Part**.
@@ -32,7 +32,7 @@ browser step code yet). The side-by-side versions of a paragraph were split off 
 ## Assumptions
 
 - The text before the first heading stays first, and a section lands only before a heading of its level or higher
-  (review questions 1 and 2, taken with their defaults; D1922 says so).
+  (review questions 1 and 2, taken with their defaults; D1982 says so).
 - The AI does not move sections in this round.
 
 ## Not done in this slice
@@ -42,14 +42,14 @@ changes only the order of paragraphs, which every exporter already writes.
 
 # Slice S2: the outline panel
 
-Taiga task #770. The owner approved `outline.feature` with every default (D1922, D1924); the file is bound by
+Taiga task #770. The owner approved `outline.feature` with every default (D1982, D1984); the file is bound by
 `tests/e2e/specs/test_outline.py`, whose steps come with S4, so its scenarios are skipped until then.
 
 ## What changed
 
 - `web/app/lib/sections.ts`: the sections from the paragraphs the page holds (the same rule as the server's), the
   panel's rows (folding, the filter, how deep a row is, how many headings it holds), where a dragged section may land
-  (`dropTargets`, D1922) and where Alt+Shift+↑/↓ moves it (`stepTarget`), and the section a paragraph is in. Plain data,
+  (`dropTargets`, D1982) and where Alt+Shift+↑/↓ moves it (`stepTarget`), and the section a paragraph is in. Plain data,
   no Vue, so the corkboard (E16.4) can use it.
 - `TextSession.sections()` and `moveSection(heading, before)`; a move refused at a colleague's place says who
   (`writerAt`, from presence). The session now routes the `move` event to `applyEvent` (S1 had taught `applyEvent` only).
@@ -59,7 +59,7 @@ Taiga task #770. The owner approved `outline.feature` with every default (D1922,
   caret has a bar (not colour alone); colleagues' initials show on the section they write in.
 - View ▸ **Document Outline** (Ctrl+Shift+Alt+O) in the menu definition, generated into the web menus and the key table.
   Not "Outline": the catalogue has one translation per English text and "Outline" is a shape's (German "Kontur");
-  D1923 and the spec say so.
+  D1983 and the spec say so.
 - German for every new string.
 
 ## Tried in the browser (built-in pane, local server on 8799, data in the scratchpad)
@@ -78,7 +78,7 @@ same place after a reload; no errors in the console. Not tried: two people at on
 
 # Slice S3: promote, demote and the Heading menu
 
-Taiga task #771; the owner asked for the context menu with it (2026-12-05). Decision D1924.
+Taiga task #771; the owner asked for the context menu with it (2026-12-05). Decision D1984.
 
 ## What changed
 
@@ -130,7 +130,7 @@ the menu step, since fixed.
 
 Reported 2026-12-05 after trying the panel. A heading promoted or demoted where its nesting stayed the same (Interviews,
 the only heading inside Sites, from Heading 2 to Heading 3) changed in the text but not in the panel: rows were
-indented by how deep they are nested, not by their level. Moving the section then followed the level (D1922) while
+indented by how deep they are nested, not by their level. Moving the section then followed the level (D1982) while
 the panel showed the nesting. Size 2.
 
 Why it escaped: test passed but wrong. `sections.test.ts` asserted the nesting indent on purpose ("a lower level
@@ -141,12 +141,12 @@ browser (36 px at level 3, 20 px at level 2); the 15 scenarios still pass in Chr
 
 # Bug found by the owner: Alt+Shift+arrows did nothing after a click on a row
 
-Reported 2026-12-05. A click on a row went to the heading (D1923 as first written), which put the keyboard into the
+Reported 2026-12-05. A click on a row went to the heading (D1983 as first written), which put the keyboard into the
 text, where nobody listens for Alt+Shift+arrows; after a drag or with the keyboard they worked. Size 2. Why it escaped:
 spec gap — no scenario changed a level after choosing a row with the pointer.
 
 The owner chose: a click shows the heading (caret at its start, scrolled into view) and the row keeps the keyboard;
-Enter or a double click goes into the text (D1923 updated). `TextEditor.showAt` does the first half of `goTo`. The
+Enter or a double click goes into the text (D1983 updated). `TextEditor.showAt` does the first half of `goTo`. The
 scenario "Choosing a heading in the outline shows it in the text and keeps the outline at hand" was changed first and
 failed; it then still failed because `placeSelection` put the page's caret into the words while the row had the
 keyboard, and Chromium hands the keyboard to the words with the selection. `placeSelection` now leaves the page's

@@ -1,6 +1,6 @@
 # The outline panel of composes: the sections of a text, folded and moved (E9.12; mock-up
 # notes/mockups/composes-outline-panel.svg, agreed by the owner 2026-12-05). Reviewed by the owner 2026-12-05, every
-# proposed default accepted; decisions D1920–D1924.
+# proposed default accepted; decisions D1980–D1984.
 Feature: I see the sections of my text in the outline and move them there
   View ▸ Document Outline opens a floating panel that lists the text's headings, by their levels. Dragging a heading there moves
   its whole section: the heading, its paragraphs and its lower headings. The text changes on the drop, for everybody,

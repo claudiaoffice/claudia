@@ -1,5 +1,5 @@
 ---
-id: D1920
+id: D1980
 title: "A section moves by one command that keeps its paragraphs, shared by the outline and the corkboard"
 status: current
 applies-to: composes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1920 · A section moves by one command that keeps its paragraphs, shared by the outline and the corkboard
+# D1980 · A section moves by one command that keeps its paragraphs, shared by the outline and the corkboard
 
 **Moving a section is one command, `composes.MoveParagraphs(first, last, before)`: the paragraphs from `first` to `last` go right before `before`, or to the end of the text without one. Its inverse is a move back; it is one step and one undo.** The paragraphs keep their ids, so their names, the objects hanging from them, proposals, references and colleagues' zones go along without being followed. It is D1105's `move_section`: the outline panel (E9.12) and the corkboard (E16.4) move sections with it, and the server's `move_section` finds the section of a heading (`TextStructure.sections()`) and makes the command. A **section** is a heading with everything after it up to the next heading of the same or a higher level (glossary); the title starts none.
 

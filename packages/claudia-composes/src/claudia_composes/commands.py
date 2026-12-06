@@ -239,10 +239,10 @@ class SetStyle(TextCommand):
 @dataclass(frozen=True)
 class MoveParagraphs(TextCommand):
     """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end of the text when it is
-    ``None``: a section moved in the outline or on the corkboard (E9.12, D1105's ``move_section``; D1920).
+    ``None``: a section moved in the outline or on the corkboard (E9.12, D1105's ``move_section``; D1980).
 
     No character changes, so the zones of colleagues inside the paragraphs do not stop it and go along with them; only
-    the drop point is claimed, so nobody lands a section in the middle of a colleague's sentence (D1921)."""
+    the drop point is claimed, so nobody lands a section in the middle of a colleague's sentence (D1981)."""
 
     kind: ClassVar[str] = "composes.MoveParagraphs"
     first: str

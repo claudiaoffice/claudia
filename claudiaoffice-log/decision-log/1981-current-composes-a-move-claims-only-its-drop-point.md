@@ -1,5 +1,5 @@
 ---
-id: D1921
+id: D1981
 title: "A moved section claims only its drop point: zones inside it go along"
 status: current
 applies-to: composes
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1921 · A moved section claims only its drop point: zones inside it go along
+# D1981 · A moved section claims only its drop point: zones inside it go along
 
 **A move changes no character, so a colleague's zone (D11) inside the moved section does not refuse it: the zone, the caret and what the colleague types next travel with the paragraph. Only the drop point is claimed: the first character of the heading the section lands before, or the last character of the text when it goes to the end.** Somebody writing exactly there refuses the move with `locked`, and the panel says that person is writing right there.
 
