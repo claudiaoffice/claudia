@@ -57,7 +57,8 @@ Taiga task #770. The owner approved `outline.feature` with every default (D1982,
   header, since Alt+Shift+↑/↓ on a row move the section), its place kept per server and document in this browser
   (`claudia.outline.place.<host>.<user>.<doc>` since the code review). Rows are a `tree` of `treeitem`s with a roving tab stop; the section of the
   caret has a bar (not colour alone); colleagues' initials show on the section they write in.
-- View ▸ **Document Outline** (Ctrl+Shift+Alt+O) in the menu definition, generated into the web menus and the key table.
+- View ▸ **Document Outline** (Ctrl+Alt+O since 2026-12-06, Ctrl+Shift+Alt+O before) in the menu definition,
+  generated into the web menus and the key table.
   Not "Outline": the catalogue has one translation per English text and "Outline" is a shape's (German "Kontur");
   D1983 and the spec say so.
 - German for every new string.
@@ -180,7 +181,7 @@ Branch `e9-12-review-fixes`. The review had two halves, one against the coding s
   - the spec lost a dated history comment, which is in Taiga #771.
 
 Not changed:
-- The mock-up's "Levels 1–3" control is not built, and it is left to the owner.
+- The mock-up's "Levels 1–3" control is not built: the owner dropped it (2026-12-06), and it is gone from the mock-up.
 - The copied test helpers (`_quoted`, `_equal`, the text of the tests) were left, because merging them touches the
   other specs.
 - `Section.paragraphs` keeps its name, as a public name.
