@@ -192,6 +192,24 @@
    "summary"
   ]
  },
+ "MoveParagraphs": {
+  "class": [
+   "TextCommand"
+  ],
+  "init": "(first: 'str', last: 'str', before: 'str | None') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'MoveParagraphs'",
+   "redacted": "(self) -> 'Command'",
+   "regions": "(self, model) -> 'tuple[Region, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "ObjectBody": {
   "class": [
    "object"
@@ -289,6 +307,16 @@
    "object"
   ],
   "init": "(paragraph: 'str', generated: 'Generated | None') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "ParagraphsMoved": {
+  "class": [
+   "object"
+  ],
+  "init": "(first: 'str', last: 'str', before: 'str | None') -> None",
   "methods": {
    "to_data": "(self) -> 'dict'"
   },
@@ -603,6 +631,7 @@
    "layer_of": "(self, holder: 'str') -> 'str'",
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
    "may_change_holder": "(self, obj: 'TextObject', new: 'ParagraphAnchor') -> 'bool'",
+   "move": "(self, first: 'str', last: 'str', before: 'str | None') -> 'str | None'",
    "move_objects": "(self, command: 'TextCommand') -> 'list[dict]'",
    "move_proposals": "(self, command: 'TextCommand') -> 'list[dict]'",
    "name_is_fixed": "(self, thing_id: 'str') -> 'bool'",

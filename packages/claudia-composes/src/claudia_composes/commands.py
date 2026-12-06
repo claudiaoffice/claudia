@@ -29,6 +29,7 @@ from claudia_core import (
 from .events import (
     PageSetupChanged,
     ParagraphsJoined,
+    ParagraphsMoved,
     ParagraphSplit,
     ProposalsChanged,
     StyleChanged,
@@ -232,6 +233,66 @@ class SetStyle(TextCommand):
         if isinstance(other, JoinParagraphs) and other.paragraph == self.paragraph:
             return None  # the paragraph is part of another one now; its style is that one's
         return self
+
+
+@register
+@dataclass(frozen=True)
+class MoveParagraphs(TextCommand):
+    """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end of the text when it is
+    ``None``: a section moved in the outline or on the corkboard (E9.12, D1105's ``move_section``; D1980).
+
+    No character changes, so the zones of colleagues inside the paragraphs do not stop it and go along with them; only
+    the drop point is claimed, so nobody lands a section in the middle of a colleague's sentence (D1981)."""
+
+    kind: ClassVar[str] = "composes.MoveParagraphs"
+    first: str
+    last: str
+    before: str | None
+
+    @property
+    def label(self) -> str:
+        return "Move section"
+
+    @property
+    def summary(self) -> str:
+        return "moved a section"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        follower = ctx.model.move(self.first, self.last, self.before)
+        ctx.emit(ParagraphsMoved(self.first, self.last, self.before))
+        return MoveParagraphs(self.first, self.last, follower)
+
+    def to_data(self) -> dict:
+        return {"first": self.first, "last": self.last, "before": self.before}
+
+    @classmethod
+    def from_data(cls, data, registry) -> MoveParagraphs:
+        return cls(data["first"], data["last"], data["before"])
+
+    def regions(self, model) -> tuple[Region, ...]:
+        if self.before is not None:
+            return (TextRange(self.before, 0, 1),)
+        end = model.paragraphs[-1]
+        return (TextRange(end.id, max(0, len(end.text) - 1), max(1, len(end.text))),)
+
+    def shifted_by(self, other: Command) -> Command | None:
+        if isinstance(other, JoinParagraphs):
+            return self._after_join(other)
+        if isinstance(other, SplitParagraph) and other.paragraph == self.last:
+            return replace(self, last=other.new_id)  # what was split off the end still belongs to the section
+        return self
+
+    def _after_join(self, join: JoinParagraphs) -> MoveParagraphs | None:
+        """This move after a colleague joined a paragraph into the one before it: refused when its first paragraph
+        or its drop point went into another one, or the section is gone; its end moves back when its last one did."""
+        if join.paragraph in (self.first, self.before):
+            return None
+        if join.paragraph == self.last:
+            return replace(self, last=join.into)
+        return self
+
+    def redacted(self) -> Command:
+        return self  # ids only, no words: what comes after depends on where the paragraphs stand
 
 
 # ------------------------------------------------------------------------------ the page (D904)

@@ -29,6 +29,10 @@ msgstr ""
 msgid "(All)"
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "(a heading without words)"
+msgstr ""
+
 #: web/app/components/AdminTypesetting.vue
 msgid "(auto-detect on PATH)"
 msgstr ""
@@ -1733,7 +1737,7 @@ msgstr ""
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr ""
 
@@ -2177,6 +2181,10 @@ msgstr ""
 msgid "Delete…"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Demote"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
 msgid "Density"
 msgstr ""
@@ -2265,6 +2273,10 @@ msgstr ""
 msgid "Document"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/OutlinePanel.vue
+msgid "Document Outline"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/admin_api.py web/app/components/AdminAi.vue
 msgid "Document content is sent to Anthropic when someone asks @ai."
 msgstr ""
@@ -2335,6 +2347,10 @@ msgstr ""
 
 #: web/app/components/SlideWorkspace.vue
 msgid "Drag"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "Drag a heading to move its section · Alt+Shift+↑↓ moves the chosen one, Alt+Shift+←→ changes its level"
 msgstr ""
 
 #: web/app/components/PivotPanel.vue
@@ -2649,6 +2665,10 @@ msgstr ""
 msgid "Fills {range}. Its cells can’t be typed over."
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "Filter headings"
+msgstr ""
+
 #: web/app/lib/pivots.ts
 msgid "Filters"
 msgstr ""
@@ -2751,6 +2771,14 @@ msgstr ""
 
 #: web/app/components/StyleBar.vue
 msgid "Flow: the text runs to the width of the window"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "Fold all"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
@@ -2977,6 +3005,14 @@ msgstr ""
 msgid "Give the cell the style its text names"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level down; the headings under it keep theirs"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Give the heading the heading style one level up; the headings under it keep theirs"
+msgstr ""
+
 #: web/app/components/AdminFonts.vue
 msgid "Give the limit as a number of megabytes, such as 2048."
 msgstr ""
@@ -3153,7 +3189,11 @@ msgstr ""
 msgid "Heading"
 msgstr ""
 
-#: web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
+#: web/app/components/TextWorkspace.vue
+msgid "Heading menu"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue web/app/components/ReferencePicker.vue web/app/components/SearchPanel.vue
 msgid "Headings"
 msgstr ""
 
@@ -4129,6 +4169,14 @@ msgstr ""
 msgid "More time"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Down"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Section Up"
+msgstr ""
+
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
 msgstr ""
@@ -4401,6 +4449,10 @@ msgstr ""
 msgid "No heading (no parent)"
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "No heading holds these words."
+msgstr ""
+
 #: web/app/components/TextEditor.vue
 msgid "No headings yet: the table lists them as they are written."
 msgstr ""
@@ -4427,6 +4479,14 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes after it."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "No section of its level comes before it."
 msgstr ""
 
 #: web/app/components/AdminTypesetting.vue
@@ -5445,6 +5505,10 @@ msgstr ""
 msgid "Private on this computer"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Promote"
+msgstr ""
+
 #: web/app/components/ProposalPopover.vue
 msgid "Proposal"
 msgstr ""
@@ -5541,6 +5605,10 @@ msgstr ""
 msgid "Put the cursor into a box of the table first."
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "Put the cursor into a heading first."
+msgstr ""
+
 #: web/app/lib/fits/conditions.ts
 msgid "Put the cursor into a list first."
 msgstr ""
@@ -5559,6 +5627,14 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section after the section below it"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put this section before the section above it"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -6634,6 +6710,10 @@ msgid "Show the grid that objects snap to"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Show the headings of the text in a panel, to go to a section or drag it elsewhere"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Show the presentation full screen, beginning with the first slide"
 msgstr ""
 
@@ -6767,6 +6847,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Some programs cannot show them."
+msgstr ""
+
+#: web/app/lib/text-session.ts
+msgid "Somebody is writing right here. Drop elsewhere, or wait a moment."
 msgstr ""
 
 #: web/app/components/AdminApp.vue
@@ -7605,6 +7689,10 @@ msgstr ""
 msgid "The first letter of every word in a capital, the others small."
 msgstr ""
 
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The first paragraph to move comes after the last one"
+msgstr ""
+
 #: web/app/components/SqlEditor.vue
 msgid "The first rows show here as you type."
 msgstr ""
@@ -8023,6 +8111,10 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The pages could not be opened to print: {reason}"
+msgstr ""
+
+#: packages/claudia-composes/src/claudia_composes/model.py
+msgid "The paragraphs would land where they are, or inside themselves"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -8661,6 +8753,10 @@ msgstr ""
 msgid "There is already a text box called “{name}”"
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "There is no heading style a level deeper."
+msgstr ""
+
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "There is no history to replay yet."
 msgstr ""
@@ -8889,6 +8985,10 @@ msgstr ""
 msgid "This format has no place to keep it."
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "This heading is at the top level already."
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "This is a table. Open it with Claudia Computes."
 msgstr ""
@@ -9089,6 +9189,10 @@ msgstr ""
 msgid "This text box only"
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
+msgstr ""
+
 #: web/app/components/PivotValueDialog.vue
 msgid "This value is not in the pivot table (any more)."
 msgstr ""
@@ -9271,6 +9375,14 @@ msgstr ""
 
 #: web/app/components/FormulaBar.vue web/app/components/InsertBar.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo {label}"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "Unfold all"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -9845,6 +9957,10 @@ msgstr ""
 msgid "You can change it anyway — this is a warning, not a refusal."
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "You can look at the outline, not move sections."
+msgstr ""
+
 #: web/app/components/BuiltInLayoutDialog.vue
 msgid "You can make a layout of your own from it and edit that. The slide stays on “{name}” until you choose the new layout for it."
 msgstr ""
@@ -10175,6 +10291,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/commands.py
 msgid "a row is {lo} to {hi} high, not {size}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "a section can only be put before a heading of its own level or a higher one"
 msgstr ""
 
 #: packages/claudia-core/src/claudia_core/object_parts.py packages/claudia-core/src/claudia_core/objects.py
@@ -11705,6 +11825,10 @@ msgstr ""
 msgid "only a collection added in the server settings can be changed here"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/composes_sections.py
+msgid "only a heading starts a section that can be moved"
+msgstr ""
+
 #: packages/claudia-creates/src/claudia_creates/model.py
 msgid "only a placeholder on a layout has a purpose"
 msgstr ""
@@ -12917,7 +13041,7 @@ msgstr ""
 msgid "this document is not a presentation"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_words.py
+#: packages/claudia-server/src/claudia_server/composes.py packages/claudia-server/src/claudia_server/composes_contents.py packages/claudia-server/src/claudia_server/composes_search.py packages/claudia-server/src/claudia_server/composes_sections.py packages/claudia-server/src/claudia_server/composes_words.py
 msgid "this document is not a text"
 msgstr ""
 
@@ -13521,6 +13645,10 @@ msgstr ""
 msgid "{count} headings of levels {range}"
 msgstr ""
 
+#: web/app/components/OutlinePanel.vue
+msgid "{count} inside"
+msgstr ""
+
 #: web/app/lib/pivots.ts
 msgid "{count} kept"
 msgstr ""
@@ -13743,6 +13871,14 @@ msgstr ""
 
 #: web/app/components/SlideCanvas.vue
 msgid "{group} made from {count} objects"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "{heading}, level {level}, {count} headings inside"
 msgstr ""
 
 #: web/app/components/FirstAdminSetup.vue
@@ -13983,6 +14119,14 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
+msgstr ""
+
+#: web/app/components/OutlinePanel.vue
+msgid "{name} is writing here"
+msgstr ""
+
+#: web/app/lib/text-session.ts
+msgid "{name} is writing right here. Drop elsewhere, or wait a moment."
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/app.py

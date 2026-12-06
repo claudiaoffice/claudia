@@ -62,6 +62,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
 | View | Page View | Ctrl+Alt+P |  |
+| View | Document Outline | Ctrl+Shift+Alt+O |  |
 | Tools | Ask ai… | Ctrl+F1 |  |
 | Tools | Search and Replace… | Ctrl+F |  |
 | Preferences | Shortcuts | Ctrl+? |  |

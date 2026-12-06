@@ -143,6 +143,8 @@ used._proposals  # composes_methods.method("proposals")
 used._replace_text  # composes_methods.method("replace_text")
 used._add_paragraph_after  # composes_methods.method("add_paragraph_after")
 used._set_wrap  # composes_methods.method("set_wrap") (D1061)
+used._sections  # composes_methods.method("sections") (E9.12, composes_sections.py)
+used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
 used._set_page  # composes_methods.method("set_page")
 used._language  # table.method("language") in printing.add_language_methods
