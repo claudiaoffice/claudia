@@ -62,7 +62,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
 | View | Page View | Ctrl+Alt+P |  |
-| View | Document Outline | Ctrl+Shift+Alt+O |  |
+| View | Document Outline | Ctrl+Alt+O |  |
 | Tools | Ask ai… | Ctrl+F1 |  |
 | Tools | Search and Replace… | Ctrl+F |  |
 | Preferences | Shortcuts | Ctrl+? |  |
@@ -175,6 +175,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
+| Edit | Delete Slide | Ctrl+Shift+Alt+8 |  |
 | Edit | Select All Objects | Ctrl+A |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
@@ -210,6 +211,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Template ▸ Change Theme… | Ctrl+Shift+Alt+U |  |
 | Format | Template ▸ Change Template… | Ctrl+Shift+Alt+V |  |
 | Format | Template ▸ Save as Template… | Ctrl+Shift+F12 |  |
+| Format | Layout ▸ Choose Layout… | Ctrl+Shift+Alt+7 |  |
 | Format | Layout ▸ Edit This Layout… | Ctrl+Shift+Alt+O |  |
 | Format | Layout ▸ New Layout… | Ctrl+Shift+Alt+5 |  |
 | Format | Layout ▸ Make Placeholder | Ctrl+Shift+Alt+6 |  |

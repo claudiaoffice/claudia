@@ -31,6 +31,9 @@ LABEL = "%{label}<br>%{percent}"
 
 @dataclass(frozen=True)
 class Slice:
+    """One slice of a pie: the category it stands for, its positive value and the cell its name is read from, which
+    gives the slice its colour."""
+
     name: str
     value: float
     cell: NameCell | None

@@ -1,5 +1,6 @@
-// The layout editor in the installed Windows client (E10.27, layout-editor.feature, "The same editor in the desktop
-// clients"): a real window of Claudia Creates, started by its launcher, driven through its native menu.
+// The layout editor and the offer in the installed Windows client (E10.27, layout-editor.feature, "The same editor in
+// the desktop clients"; E10.5, layouts.feature, "The same offer in the desktop clients"): a real window of Claudia
+// Creates, started by its launcher, driven through its native menu.
 //
 // The windows.yml test job starts the window with WebView2's remote debugging on
 // (WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222) and runs this script. It attaches Playwright over
@@ -128,6 +129,32 @@ try {
   // -- Done goes back to the slide
   await frame.click('[data-testid=layout-done]')
   await until(async () => (await frame.locator('[data-testid=layout-band]').count()) === 0, 15, 'the editor to close')
+
+  // -- the offer (E10.5, layouts.feature, "The same offer in the desktop clients"): Choose Layout… from the native
+  // menu, a second slide on the new layout, a box moved with the keyboard, and the strip with the browser's words
+  const choosing = (await drawn())['format.choose-layout']
+  if (choosing?.[0] !== 'Choose Layout…' || !/Alt\+7$|Shift\+7$/.test(choosing?.[1] ?? '')) throw new Error(`Choose Layout… shows ${JSON.stringify(choosing)}`)
+  await choose('format.choose-layout')
+  await frame.click('[role=listbox] [data-layout]:has-text("Windows layout")', { timeout: 15000 })
+  await frame.waitForSelector('[data-testid=layout-picker]:has-text("Windows layout")', { timeout: 15000 })
+  await choose('edit.new-slide')
+  await until(async () => (await frame.locator('[aria-label=slides] [role=tab]').count()) === 2, 15, 'the second slide')
+  const deleting = await until(async () => (await drawn())['edit.delete-slide'], 15, 'Delete Slide in the native menu')
+  if (deleting[0] !== 'Delete Slide' || !/Alt\+8$|Shift\+8$/.test(deleting[1] ?? '')) throw new Error(`Delete Slide shows ${JSON.stringify(deleting)}`)
+  await frame.focus('.area')
+  await shell.keyboard.press('Tab')
+  await frame.waitForSelector('.objects .obj.selected', { timeout: 15000 })
+  await shell.keyboard.press('ArrowRight')
+  await frame.waitForSelector('[data-testid=layout-offer]', { timeout: 15000 })
+  const offered = await frame.locator('[data-testid=layout-offer] button').allInnerTexts()
+  const want = ['Update layout · 2 slides instead', 'New layout from this slide', 'Undo']
+  if (JSON.stringify(offered.map((w) => w.trim())) !== JSON.stringify(want)) throw new Error(`the strip offers ${JSON.stringify(offered)}`)
+  log('the strip offers', JSON.stringify(offered))
+  await frame.click('[data-testid=offer-undo]')
+  await until(async () => (await frame.locator('[data-testid=layout-offer]').count()) === 0, 15, 'the offer to go')
+  await choose('edit.delete-slide')
+  await until(async () => (await frame.locator('[aria-label=slides] [role=tab]').count()) === 1, 15, 'the slide to be deleted')
+  log('the offer, Choose Layout… and Delete Slide work in the Windows client')
   mkdirSync(SHOTS, { recursive: true })
   await shell.screenshot({ path: join(SHOTS, 'windows-layout-editor.png') })
   log('the layout editor works in the Windows client')

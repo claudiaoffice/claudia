@@ -67,7 +67,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'DefineLayout'",
@@ -591,7 +591,7 @@
   "class": [
    "object"
   ],
-  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '') -> None",
+  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '', copied_from: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'SlideAnchor'",
    "to_data": "(self) -> 'dict'"
@@ -627,6 +627,7 @@
    "describe_layout": "(self, layout: 'str', purpose: 'str') -> 'Layout'",
    "empty": "() -> 'Self'",
    "fields_of": "(self, paragraph_id: 'str') -> 'tuple[Field, ...]'",
+   "fills_its_frame": "(self, obj: 'SlideObject') -> 'bool'",
    "generated_of": "(self, paragraph_id: 'str') -> 'Generated | None'",
    "get": "(self, object_id: 'str') -> 'SlideObject'",
    "holders": "(self) -> 'list[str]'",
@@ -637,6 +638,7 @@
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
    "kept_in": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'SlideAnchor'",
    "labels": "(self) -> 'dict[str, Label]'",
+   "layout_for_new_slide": "(self, layout: 'str', place: 'int') -> 'str'",
    "layout_holders": "(self) -> 'list[str]'",
    "layout_objects_of": "(self, slide: 'str') -> 'list[SlideObject]'",
    "layout_of": "(self, slide: 'str') -> 'str'",
@@ -648,6 +650,7 @@
    "objects_drawn_on": "(self, slide: 'str') -> 'list[SlideObject]'",
    "placed_at": "(self, old: 'SlideAnchor', new: 'SlideAnchor') -> 'SlideAnchor'",
    "placeholder_of": "(self, obj: 'SlideObject') -> 'SlideObject | None'",
+   "planned": "(self, command: 'Command', slide: 'str' = '') -> 'Command'",
    "point_of": "(self, anchor: 'SlideAnchor') -> 'tuple[int, int]'",
    "put_fields": "(self, paragraph_id: 'str', fields: 'tuple[Field, ...]') -> 'tuple[object, ...]'",
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'",

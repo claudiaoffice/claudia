@@ -6,6 +6,16 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `put_picture(id, data, alt, source_name, source_path?, decorative?)` (E10.27): a picture from disk into the picture
+  box of a slide; the box keeps its placeholder's frame and the picture fills it, cut to fill.
+- `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
+  and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
+  presentation is not removed.
+- The offer of a presentation (E10.5, D1533): `move_object`, `resize_object`, `rotate_object`, `set_object_style` and
+  `remove_object` on a box that takes a placeholder put its slide on a provisional layout of its own; with `slide`
+  they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,
+  `update_layout_preview` (`changed` with `text` for new words, `freed`, `removed`, `taken_off`) and `name_layout` answer the offer; `layouts`
+  says `to_name` and `parent`.
 - `GET /api/languages` and `create_app(languages=…)`: the languages of the writing tools and the sources of their
   data with their licences, for Help ▸ About ▸ Data and licences (E17.9, D1854; `languages_router`,
   `LanguageService.listing`).

@@ -779,7 +779,7 @@ def file_charts(
     found: list[FileChart] = []
     held = 0
     counted: Counter[SheetId] = Counter()
-    from .xlsx_chartex import CX, MC, read_chartex  # noqa: PLC0415 (it builds on this module)
+    from .xlsx_chartex import CX, MC, read_chartex  # (it builds on this module)
 
     for drawn in drawn_anchors(package, roots):
         frame = drawn.anchor.find("xdr:graphicFrame", NS)

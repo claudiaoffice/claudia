@@ -106,6 +106,7 @@ from ._pptx_placeholders import for_words, inherited_list_styles
 from ._pptx_words import write_words
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
 from ._unwritten import PPTX_WRITTEN, authored_objects, notes_losses, slides_unwritten_changes
+from .picture_boxes import cut_to_fill
 from .pptx_pictures import alt_text_of, held_picture
 from .pptx_setup import part_names, read_print_setup, speak, spoken, write_print_setup
 
@@ -485,6 +486,9 @@ class _ShapeWriter:
             if asset is None:
                 return
             shape = _add_picture((shapes, part), asset, box, body, self.rasterise)
+            if model.fills_its_frame(obj) and asset.format != "svg":  # a picture box's picture (E10.27)
+                left, top, right, bottom = cut_to_fill(asset.width, asset.height, body.w, body.h)
+                shape.crop_left, shape.crop_top, shape.crop_right, shape.crop_bottom = left, top, right, bottom
         else:
             definition = model.shapes.get(body.shape) if body.shape else None
             auto_shape = _AUTOSHAPE.get(definition.id if definition else "", MSO_SHAPE.RECTANGLE)

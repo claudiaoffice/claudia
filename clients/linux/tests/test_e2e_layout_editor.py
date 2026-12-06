@@ -157,6 +157,7 @@ def test_the_layout_editor_in_the_linux_client_has_the_same_menus_keys_and_words
     )
     expected = {f"win.{a.id}": (translate(a.label), a.keys.default) for a in layout.items}
     assert [a.keys.default for a in layout.items] == [
+        "<Primary><Alt><Shift>7",  # Choose Layout… (E10.5)
         "<Primary><Alt><Shift>o",
         "<Primary><Alt><Shift>5",
         "<Primary><Alt><Shift>6",
@@ -195,7 +196,7 @@ def test_the_layout_editor_in_the_linux_client_has_the_same_menus_keys_and_words
     # Done goes back to the slide; the slide still follows Basic, so nothing is drawn under it
     _click(view, "[data-testid=layout-done]")
     pump(lambda: _text(view, "[data-testid=layout-band]") == "", timeout=15, what="the editor to close")
-    assert evaluate(view, "document.querySelectorAll('[data-testid=under]').length") == "0"
+    assert evaluate(view, "document.querySelectorAll('.objects .obj').length") == "0"
 
     shot = os.environ.get("CLAUDIA_E2E_SCREENSHOT")
     if shot:

@@ -1507,7 +1507,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>o"
+              "<Primary><Alt>o"
             ],
             "checkable": true,
             "fits": "role: anyone",

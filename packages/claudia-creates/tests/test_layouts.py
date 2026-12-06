@@ -165,6 +165,7 @@ def test_an_object_is_free_where_it_stands_while_its_placeholder_is_gone_and_is_
 
 def test_changing_the_layout_of_a_slide_moves_its_objects_to_the_placeholder_with_the_same_purpose(doc):
     two_lists_with_a_heading(doc)
+    doc.execute(InsertText("h1", 0, "Results"), author="ana")  # an empty one would go where there is no title
     doc.execute(DefineLayout("title-only", "Title only"), author="ana")
     doc.execute(add(text_box("t", slide="title-only", purpose="Title", x=300, y=200, w=500, h=60)), author="ana")
     doc.execute(add(text_box("free", slide="s1", x=10, y=10, w=50, h=50)), author="ana")

@@ -15,20 +15,20 @@ Feature: A server has German and English language packages, built from open sour
 
   # --- building the packages ----------------------------------------------------------------------------------------
 
-  @core @must-not-break:E17.9 @unit:packages/claudia-language/tests/test_build.py::test_one_command_builds_german_and_english_from_their_pinned_sources
+  @core @must-not-break:E17.9 @unit:packages/claudia-language/tests/test_language_build.py::test_one_command_builds_german_and_english_from_their_pinned_sources
   Scenario: One command builds the German and the English package from their pinned sources
     Given the pinned sources of German and English are in a folder on this computer
     When I run the command that builds the language packages
     Then there is a package for "de" and a package for "en"
     And each holds a spelling dictionary, a thesaurus, word frequencies, word lists and a notice for every source
 
-  @core @unit:packages/claudia-language/tests/test_build.py::test_the_german_thesaurus_is_openthesaurus_converted_when_the_package_is_built @unit:packages/claudia-language/tests/test_build.py::test_a_conversion_wn_cannot_load_is_not_built
+  @core @unit:packages/claudia-language/tests/test_language_build.py::test_the_german_thesaurus_is_openthesaurus_converted_when_the_package_is_built @unit:packages/claudia-language/tests/test_language_build.py::test_a_conversion_wn_cannot_load_is_not_built
   Scenario: The German thesaurus is OpenThesaurus, converted when the package is built
     Given the German package was built
     Then its thesaurus loads without error as a WordNet thesaurus
     And it gives "Auto" in a sense with "Wagen"
 
-  @extended @unit:packages/claudia-language/tests/test_build.py::test_a_source_pinned_when_built_is_fetched_afresh_and_its_pin_written_into_the_package
+  @extended @unit:packages/claudia-language/tests/test_language_build.py::test_a_source_pinned_when_built_is_fetched_afresh_and_its_pin_written_into_the_package
   Scenario: OpenThesaurus is taken as it is on the day the package is built, and the package says which file it was
     # OpenThesaurus' export changes every night, so it is pinned when the package is built, not in the lock (D1853)
     Given OpenThesaurus has a new export since the last build
@@ -36,20 +36,20 @@ Feature: A server has German and English language packages, built from open sour
     Then the German thesaurus is made from the new export
     And the German package names the new export's SHA-256 and says it was pinned when built
 
-  @extended @unit:packages/claudia-language/tests/test_build.py::test_a_source_that_differs_from_its_pin_is_not_built_into_a_package
+  @extended @unit:packages/claudia-language/tests/test_language_build.py::test_a_source_that_differs_from_its_pin_is_not_built_into_a_package
   Scenario: A source whose file differs from the one pinned is not built into a package
     Given the pinned sources are in a folder, and the English word frequencies differ from the pinned file
     When I run the command that builds the language packages
     Then the command fails and names the English word frequencies
     And no English package is written
 
-  @extended @unit:packages/claudia-language/tests/test_build.py::test_claudias_additions_are_built_into_the_package
+  @extended @unit:packages/claudia-language/tests/test_language_build.py::test_claudias_additions_are_built_into_the_package
   Scenario: Claudia's additions file adds words the base dictionary lacks
     Given the German additions file has the word "Chatbot", which igerman98 lacks
     When the German package is built
     Then the German dictionary takes "Chatbot" and "Chatbots" as right
 
-  @extended @unit:packages/claudia-language/tests/test_build.py::test_the_forbidden_list_takes_a_word_out_of_the_built_dictionary
+  @extended @unit:packages/claudia-language/tests/test_language_build.py::test_the_forbidden_list_takes_a_word_out_of_the_built_dictionary
   Scenario: The forbidden list takes a word out of the dictionary
     Given the base English dictionary has the word "alright" and the English forbidden list names it
     When the English package is built
@@ -57,14 +57,14 @@ Feature: A server has German and English language packages, built from open sour
 
   # --- a server with packages ---------------------------------------------------------------------------------------
 
-  @core @unit:packages/claudia-language/tests/test_package.py::test_a_server_with_both_packages_answers_spelling_questions
+  @core @unit:packages/claudia-language/tests/test_language_package.py::test_a_server_with_both_packages_answers_spelling_questions
   Scenario: A server with both packages answers spelling questions without the internet
     Given a server with the German and the English package and no network
     Then the German dictionary takes "Adresse" as right and not "Adress"
     And it offers "Adresse" for "Adress"
     And the English dictionary takes "address" as right and not "adress"
 
-  @core @unit:packages/claudia-language/tests/test_package.py::test_thesaurus_and_frequencies_answer_offline
+  @core @unit:packages/claudia-language/tests/test_language_package.py::test_thesaurus_and_frequencies_answer_offline
   Scenario: A server with both packages answers thesaurus and frequency questions without the internet
     Given a server with the German and the English package and no network
     Then the English thesaurus gives "car" in a sense with "automobile"
@@ -76,7 +76,7 @@ Feature: A server has German and English language packages, built from open sour
     When it starts
     Then its start-up banner names German and English as languages for the writing tools
 
-  @core @unit:packages/claudia-language/tests/test_package.py::test_taking_a_package_away_leaves_out_its_language_and_nothing_else
+  @core @unit:packages/claudia-language/tests/test_language_package.py::test_taking_a_package_away_leaves_out_its_language_and_nothing_else
   Scenario: Taking a package away leaves out its language and nothing else
     Given a server with the German and the English package
     When the English package is removed and the server starts again
@@ -91,7 +91,7 @@ Feature: A server has German and English language packages, built from open sour
     Then its start-up banner says the English package could not be read, and why
     And the server has German as its only language for the writing tools
 
-  @extended @unit:packages/claudia-language/tests/test_package.py::test_a_third_language_is_a_folder_not_code
+  @extended @unit:packages/claudia-language/tests/test_language_package.py::test_a_third_language_is_a_folder_not_code
   Scenario: A third language is a folder, not code
     Given a server with the German and the English package
     When the administrator adds a package for "nl" built the same way
@@ -99,14 +99,14 @@ Feature: A server has German and English language packages, built from open sour
     Then the server has German, English and Dutch as languages for the writing tools
     And no file of Claudia's code was changed
 
-  @extended @unit:packages/claudia-language/tests/test_package.py::test_the_dictionary_knows_a_regional_english_and_plain_en_is_british
+  @extended @unit:packages/claudia-language/tests/test_language_package.py::test_the_dictionary_knows_a_regional_english_and_plain_en_is_british
   Scenario: The dictionary knows a regional English
     Given a server with the English package
     Then the "en-GB" dictionary takes "colour" as right
     And the "en-US" dictionary takes "color" as right
     And a text whose language is "en" is checked with the "en-GB" dictionary
 
-  @extended @unit:packages/claudia-language/tests/test_package.py::test_words_are_split_by_the_unicode_word_rules
+  @extended @unit:packages/claudia-language/tests/test_language_package.py::test_words_are_split_by_the_unicode_word_rules
   Scenario: Words are split by the Unicode word rules of their language
     Given a server with the German package
     When the German splitter reads "Die Straßenbahn fährt 1.000 m, schick's per E-Mail."
@@ -140,7 +140,7 @@ Feature: A server has German and English language packages, built from open sour
     When I choose Hilfe > Info and open "Daten und Lizenzen"
     Then the headings and the words around the sources are in German
 
-  @core @unit:tests/test_language_sources.py @unit:packages/claudia-language/tests/test_build.py::test_data_that_forbids_commercial_use_is_refused
+  @core @unit:tests/test_language_sources.py @unit:packages/claudia-language/tests/test_language_build.py::test_data_that_forbids_commercial_use_is_refused
   Scenario: No language data that forbids commercial use is shipped
     Given the list of sources of every language package
     Then none of them has a licence that forbids commercial use

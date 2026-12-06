@@ -195,3 +195,21 @@ what diverges or was not checked is listed after them.
 
 E2E and the desktop clients by hand follow with the last slice. The
 "n others here" count was tested in the session, not with two browsers.
+
+# After acceptance — putting a picture into a picture box (the owner, 2026-12-06)
+
+The owner found that a picture placeholder could not be used: nothing put a picture into a slide's picture box.
+
+* **Model**: `ObjectModel.fills_its_frame` (core, default no) lets a picture's frame differ from its proportions;
+  creates says yes for a picture in a box bound to a placeholder. `layout_plans.put_picture` puts a picture into the
+  box in one step (the empty box out and back with the picture: same id, same place in the stack, the placeholder's
+  frame), with the picture's asset when the document lacks it.
+* **Server**: `put_picture(id, data, alt, source_name, source_path?, decorative?)`.
+* **Drawing, cut to fill and never stretched** (the scenario "A picture placeholder fills its frame and keeps the
+  picture's proportions", now bound): the canvas and the show with `object-fit: cover`; print draws the picture as
+  large as it must be, centred, cut at the box (the layout library's `covering`, with each picture's size); a pptx
+  crops it, an odp clips it (`fo:clip`, the picture at 96 dpi). An SVG picture in a picture box is still drawn into
+  the frame as it is.
+* **Page**: a double click on a picture box, or Enter on a selected one, opens Insert ▸ Image for that box; the
+  same dialog, its picture then goes into the box (`SlideSession.fillPictureBox`). It also replaces the picture of a
+  box that has one.

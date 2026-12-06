@@ -1277,7 +1277,7 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'Layout'",
    "to_data": "(self) -> 'dict'"
@@ -1567,6 +1567,7 @@
    "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "drop_command": "(self, dragged: 'str', target: 'str', group_id: 'str', name: 'str' = '') -> 'tuple[Command, str | None]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
+   "fills_its_frame": "(self, obj: 'VisualObject[A]') -> 'bool'",
    "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[MemberPlace, ...]'",
    "frame_in_holder": "(self, object_id: 'str') -> 'Frame'",
    "get_object": "(self, object_id: 'str') -> 'VisualObject[A]'",
@@ -1610,6 +1611,7 @@
    "picture_of": "(self, body: 'ObjectBody') -> 'str | None'",
    "place_regions": "(self, anchor: 'A') -> 'tuple[Any, ...]'",
    "placed_at": "(self, old: 'A', new: 'A') -> 'A'",
+   "planned": "(self, command: 'Command', slide: 'str' = '') -> 'Command'",
    "point_of": "(self, anchor: 'A') -> 'tuple[int, int]'",
    "put_entry_words": "(self, paragraph_id: 'str', words: 'Paragraph') -> 'None'",
    "put_object_fields": "(self, object_id: 'str', fields: 'tuple[Field, ...]') -> 'ObjectsChanged'",
@@ -2763,7 +2765,7 @@
   "class": [
    "object"
   ],
-  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '') -> None",
+  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '', copied_from: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'SlideAnchor'",
    "to_data": "(self) -> 'dict'"
