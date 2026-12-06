@@ -176,19 +176,51 @@ jobs:
   e2e:
     name: End to end (Chromium, ${{ matrix.part }})
     runs-on: ubuntu-24.04
-    # One job ran tests/e2e and the scripts of web/e2e one after the other, and reached its 45 minutes on a slow runner
-    # (PROC-77, PROC-83): parts of the one list run side by side, each well within the limit; the specs alone took 43
-    # minutes, so they run in two shards of whole files (tests/e2e/conftest.py).
-    timeout-minutes: 45
+    # One job ran tests/e2e and the scripts of web/e2e one after the other and reached its 45 minutes (PROC-77, PROC-83);
+    # then two shards of whole files did, at 45 and 31 minutes, with nothing in the log of where the time went (PROC-85).
+    # tests/e2e now runs in blocks of about ten minutes, grouped by risk (tests/e2e/blocks.py), one job each beside the
+    # scripts: high-risk blocks first in this list. Setup takes about two minutes; a block that runs past 20 minutes is
+    # stopped by its step, so its logs and timings are still uploaded and the other blocks are not held up.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - part: specs 1 of 2
-            which: --only pytest --shard 1/2
-          - part: specs 2 of 2
-            which: --only pytest --shard 2/2
+          - part: "high: objects-composes"
+            block: objects-composes
+            which: --only pytest --block objects-composes
+          - part: "high: objects-computes-creates"
+            block: objects-computes-creates
+            which: --only pytest --block objects-computes-creates
+          - part: "high: objects-all-apps"
+            block: objects-all-apps
+            which: --only pytest --block objects-all-apps
+          - part: "high: objects-names"
+            block: objects-names
+            which: --only pytest --block objects-names
+          - part: "high: tables-sheets"
+            block: tables-sheets
+            which: --only pytest --block tables-sheets
+          - part: "medium: charts-editing"
+            block: charts-editing
+            which: --only pytest --block charts-editing
+          - part: "medium: charts-kinds"
+            block: charts-kinds
+            which: --only pytest --block charts-kinds
+          - part: "medium: fonts-print-files"
+            block: fonts-print-files
+            which: --only pytest --block fonts-print-files
+          - part: "medium: layouts"
+            block: layouts
+            which: --only pytest --block layouts
+          - part: "medium: text-tools"
+            block: text-tools
+            which: --only pytest --block text-tools
+          - part: "low: people-places-servers"
+            block: people-places-servers
+            which: --only pytest --block people-places-servers
           - part: scripts
+            block: scripts
             which: --skip pytest
     env:
       SHOTS: ${{ github.workspace }}/shots
@@ -216,30 +248,60 @@ jobs:
       # and hyphenation patterns, into .claudia/e2e/ as on a computer.
       - name: Get ready as on a computer
         run: ./run-e2e.sh setup
+      # A line per test as it ends (time of day, minutes since the start, seconds, outcome), folded per file; the
+      # times of the files on the job's summary page (tests/e2e/conftest.py, PROC-85).
       - name: Its part of what ./run-e2e.sh regression runs
+        timeout-minutes: 20
         run: ./run-e2e.sh regression --no-setup --shots "$SHOTS" ${{ matrix.which }}
+      # The logs and timings-*.jsonl of every job, green, red or stopped: what to move blocks by (PROC-85)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: e2e-logs-chromium-${{ matrix.block }}
+          path: .claudia/e2e/logs/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-screenshots-and-logs-${{ strategy.job-index }}
-          path: |
-            shots/
-            .claudia/e2e/logs/
+          name: e2e-screenshots-chromium-${{ matrix.block }}
+          path: shots/
           if-no-files-found: ignore
 
   # Firefox is the main browser people test the web app in (PROC-59): every `@core` scenario runs there, and the
   # `@extended` ones tagged `@firefox` (D2020).
   e2e-firefox:
-    name: End to end (Firefox, ${{ matrix.shard }} of 2)
+    name: "End to end (Firefox, ${{ matrix.risk }}: ${{ matrix.block }})"
     runs-on: ubuntu-24.04
-    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020). With
-    # the object invariants of all three apps the specs passed 60 minutes on 2026-12-06 and were cancelled (PROC-84), so
-    # they run in two shards of whole files side by side, as the Chromium specs do (tests/e2e/conftest.py).
-    timeout-minutes: 60
+    # 16 minutes for 166 scenarios on 2026-12-03; with the object invariants of all three apps one job passed 60 minutes
+    # (PROC-84), and of two shards one still did (PROC-85). The same blocks as Chromium's (tests/e2e/blocks.py), each
+    # its own job; Firefox runs fewer of each block's tests, but each more slowly.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include:
+          - risk: high
+            block: objects-composes
+          - risk: high
+            block: objects-computes-creates
+          - risk: high
+            block: objects-all-apps
+          - risk: high
+            block: objects-names
+          - risk: high
+            block: tables-sheets
+          - risk: medium
+            block: charts-editing
+          - risk: medium
+            block: charts-kinds
+          - risk: medium
+            block: fonts-print-files
+          - risk: medium
+            block: layouts
+          - risk: medium
+            block: text-tools
+          - risk: low
+            block: people-places-servers
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:
@@ -264,14 +326,19 @@ jobs:
       - name: Get ready as on a computer, with Firefox
         run: ./run-e2e.sh setup --browser firefox
       - name: The specs in Firefox
-        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS" --shard ${{ matrix.shard }}/2
+        timeout-minutes: 20
+        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS" --block ${{ matrix.block }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: e2e-logs-firefox-${{ matrix.block }}
+          path: .claudia/e2e/logs/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-firefox-screenshots-and-logs-${{ matrix.shard }}
-          path: |
-            shots/
-            .claudia/e2e/logs/
+          name: e2e-screenshots-firefox-${{ matrix.block }}
+          path: shots/
           if-no-files-found: ignore
 
   # What the OpenDocument code writes is also opened in LibreOffice, the reference implementation (D409): the library's

@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (329)
+### Fixed (330)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -321,6 +321,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
 | PROC-84 | P2 | Process / CI | The Firefox end-to-end job ran past its 60-minute limit and was cancelled once the object invariants of all three apps joined the specs | **fixed** 2026-12-06 on `invariants-test-lib` (two shards side by side, as for Chromium; size 1), waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| PROC-85 | P2 | Process / CI | The end-to-end jobs still ran past their limits in two shards each (Chromium 45+ and 31 minutes, Firefox 60+ and 28), and a cancelled job left no word of where the time went | **fixed** 2026-12-06 on `proc-85-e2e-blocks` (blocks of about ten minutes grouped by risk, one job each and browser; a line and a timing per test in the log; size 2), waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | DOC-01 | P2 | Docs | Decision numbers D70–D82 and D97–D99 are used twice for different decisions | fixed |  |  |
 | DOC-02 | P3 | Docs | `start-client.sh` was renamed; the Linux README and the other launchers still named it | **fixed** 2026-11-13 |  | 2026-11-13 |
 | DOC-03 | P3 | Docs | Current decisions that later ones contradict (D2, D44, D84, D115, D242); a stale row in `ranges.md`; stale lines in two notes | **fixed** 2026-11-17 (log audit: D44, D84, D115 superseded; D2, D242 noted) |  | 2026-11-17 |
@@ -3975,3 +3976,26 @@ The same in composes (odt, docx). **Fix:** raised to the smallest height, the fr
 (`RenderDesk.render_into`); "1 things it holds are not shown" says "One thing …" for one. **Tests:**
 `test_server_containers.py`; the container rows of "… survives saving …" in computes (ods, xlsx) and composes (odt,
 docx), `@pending` no more.
+
+## PROC-85, the end-to-end tests in blocks of about ten minutes (branch `proc-85-e2e-blocks`): fixed 2026-12-06
+
+### PROC-85 · The end-to-end jobs ran past their limits in two shards, and said nothing of where the time went · P2 · size 2 · fixed
+**Measured** on CI of `main` and of four branches (2026-12-06, runs 47684405632 to 47695715320): the Chromium specs'
+shard 1 was cancelled at 45 minutes while shard 2 took 31; Firefox's shard 1 was cancelled at 60 while shard 2 took 28.
+A cancelled job showed nothing per test: pytest wrote only to a log file, uploaded only on `failure()`, which a
+cancelled job is not.
+**Cause:** the shards (PROC-83, PROC-84) dealt files by their number of tests, counted before `-m` and the Firefox
+filter took out what the run does not run, and with the skips, which cost nothing (a third of them). The newest files
+(the object invariants) take several times longer per test than the rest: from the screenshots of the Firefox run of
+2026-12-06, `test_objects_in_composes.py` alone took 6 minutes there.
+**Fix:** `tests/e2e/blocks.py` names eleven blocks of about ten minutes, grouped by risk (high: the object invariants,
+names, tables; medium: charts, fonts, print and files, layouts, text tools; low: people, places, consent, the servers),
+and each runs as its own job in Chromium and in Firefox (`./run-e2e.sh ... --block NAME`); a test file in no block is
+refused. Every pytest run of `./run-e2e.sh` shows a line per test as it ends (time of day, minutes since the start,
+seconds, outcome), folded per file on GitHub, the time of every file on the job's summary page, and writes
+`timings-*.jsonl` as it goes. The test step stops at 20 minutes, before its job (30), and the logs are uploaded always.
+`--shard` now counts after the filters. **Tests:** `tests/test_run_e2e.py` (every file in exactly one block, a block
+keeps its files and refuses a file in none, the clock), `tests/test_ci_workflow.py` (both jobs run every block, a
+stopped job still uploads its logs).
+**Acceptance:** every end-to-end job ends within its limit; a job that does not still leaves its log and timings,
+which say which test it was in. The block minutes are estimates until the first run's timings replace them.

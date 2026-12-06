@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import re
 import socket
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -156,3 +159,74 @@ def test_the_shards_hold_every_file_once_and_about_as_many_tests_each():
 def test_a_shard_that_is_none_is_refused(text):
     with pytest.raises(ValueError):
         _shards().shard_spec(text)
+
+
+def test_every_end_to_end_test_file_is_in_exactly_one_block(run_e2e):
+    """PROC-85: CI runs tests/e2e block by block; a file in no block would run nowhere, one in two would run twice."""
+    here = Path(__file__).parent / "e2e"
+    files = sorted(path.relative_to(here).as_posix() for path in here.rglob("test_*.py"))
+    named = [file for block in run_e2e.blocks().BLOCKS for file in block.files]
+    assert sorted(set(named)) == sorted(named), "a file is in two blocks"
+    assert sorted(named) == files, (
+        f"in no block: {sorted(set(files) - set(named))}; no such file: {sorted(set(named) - set(files))}"
+    )
+    assert {block.risk for block in run_e2e.blocks().BLOCKS} <= set(run_e2e.blocks().RISKS)
+
+
+def test_a_block_keeps_its_files_and_refuses_a_file_in_none(run_e2e, tmp_path):
+    """The block is kept after ``-m`` and the Firefox filter; a test file no block names stops the run at once."""
+    folder = tmp_path / "e2e"
+    folder.mkdir()
+    here = Path(__file__).parent / "e2e"
+    for name in ("conftest.py", "blocks.py"):
+        (folder / name).write_text((here / name).read_text(encoding="utf-8"), encoding="utf-8")
+    first = run_e2e.blocks().BLOCKS[0]
+    (folder / first.files[0]).parent.mkdir(parents=True, exist_ok=True)
+    (folder / first.files[0]).write_text("def test_in_the_block():\n    pass\n", encoding="utf-8")
+    other = run_e2e.blocks().BLOCKS[1].files[0]
+    (folder / other).parent.mkdir(parents=True, exist_ok=True)
+    (folder / other).write_text("def test_elsewhere():\n    pass\n", encoding="utf-8")
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", str(folder)]
+    env = {**os.environ, "CLAUDIA_E2E_BLOCK": first.name, "CLAUDIA_E2E_CLOCK": "1"}
+    ran = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "1 passed, 1 deselected" in ran.stdout and "test_in_the_block" in ran.stdout, ran.stdout
+    (folder / "test_homeless.py").write_text("def test_nowhere():\n    pass\n", encoding="utf-8")
+    ran = subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
+    assert ran.returncode != 0 and "test_homeless.py" in ran.stdout + ran.stderr, ran.stdout + ran.stderr
+
+
+def test_the_clock_names_each_test_with_its_time_and_keeps_the_timings(tmp_path):
+    """PROC-85: a line per test as it ends, and a JSON line per test in the timings file, written as it goes."""
+    folder = tmp_path / "e2e"
+    folder.mkdir()
+    here = Path(__file__).parent / "e2e"
+    for name in ("conftest.py", "blocks.py"):
+        (folder / name).write_text((here / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (folder / "test_some.py").write_text(
+        "import pytest\n\ndef test_runs():\n    pass\n\ndef test_skips():\n    pytest.skip('later')\n",
+        encoding="utf-8",
+    )
+    timings = tmp_path / "timings.jsonl"
+    env = {**os.environ, "CLAUDIA_E2E_CLOCK": "1", "CLAUDIA_E2E_TIMINGS": str(timings)}
+    env.pop("GITHUB_ACTIONS", None)
+    env.pop("GITHUB_STEP_SUMMARY", None)
+    ran = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", str(folder)],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert re.search(r"^  \d\d:\d\d:\d\d \+ *0:\d\d +\d+\.\d s  passed   test_runs$", ran.stdout, re.MULTILINE), (
+        ran.stdout
+    )
+    assert "test_skips" not in ran.stdout.split("short test summary")[0].split("clock")[0], "a skip has no line"
+    assert re.search(r"^■ .*e2e/test_some\.py: 1 passed, 1 skipped$", ran.stdout, re.MULTILINE), ran.stdout
+    entries = [json.loads(line) for line in timings.read_text(encoding="utf-8").splitlines()]
+    assert [(entry["test"].rsplit("::", 1)[1], entry["outcome"]) for entry in entries] == [
+        ("test_runs", "passed"),
+        ("test_skips", "skipped"),
+    ]
