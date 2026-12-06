@@ -170,8 +170,9 @@ Hyphenation patterns for the clients' layout, the same way (D913): ``GET /api/hy
 .. autofunction:: claudia_server.hyphenation.fetch
 .. autodata:: claudia_server.hyphenation.HYPHENATION_FORMAT
 
-The language packages of the writing tools (E17.9, D1852): read from ``--languages DIR`` at start, named in the banner,
-and listed with the sources of their data at ``GET /api/languages`` for Help ▸ About ▸ Data and licences. Built with
+The language packages of the writing tools (E17.9, D1852, D1855): from ``--languages DIR``, else
+``$CLAUDIA_LANGUAGES_DIR`` (set by the installers, which bring German and English), else ``STATE_DIR/languages``;
+checked at start and named in the banner, their data read when first asked, and listed with the sources of their data at ``GET /api/languages`` for Help ▸ About ▸ Data and licences. Built with
 ``python -m claudia_language build DIR`` (:mod:`claudia_language`).
 
 .. autoclass:: claudia_server.languages.LanguageService

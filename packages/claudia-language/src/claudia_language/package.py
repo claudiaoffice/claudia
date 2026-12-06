@@ -14,19 +14,25 @@ A package is a folder named by its language tag::
       notices/<source>.json  one per source: source, url, licence, commercial_use, text
 
 A package that cannot be read is left out with the reason, and the others are used: a server never fails to start
-because of its language data. Every part is read when the package is read, so a damaged file is found at start,
-not when somebody first writes in that language.
+because of its language data. By default every part is read when the package is read, so a damaged file is found
+there and then (the build reads a package back this way). A server reads them ``on_first_use`` (D1855): at start it
+checks only the description, the notices and that the dictionary files are there, and reads the dictionary, the
+thesaurus and the frequencies the first time each is asked, so a server a desktop app starts does not wait seconds
+for them, nor hold them when nobody writes. A damaged file is then found on that first question, which raises
+:class:`PackageError` naming it.
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from claudia_core.language import LanguageError, normalize_language
 
 from ._hunspell import HunspellDictionary
+from ._later import DictionaryOnFirstUse, FrequenciesOnFirstUse, OnFirstUse, ThesaurusOnFirstUse
 from ._plain import FolderWordLists, NoFrequencies, NoThesaurus, UnicodeSplitter, ZipfFrequencies, _entries
 from ._wordnet import WordNetThesaurus
 from .parts import Dictionary, Frequencies, Notice, Splitter, Thesaurus, WordLists
@@ -133,8 +139,18 @@ def _optional_lines(path: Path) -> list[str]:
     return _part(f"dictionary/{path.name}", _entries, path) if path.is_file() else []
 
 
-def read_package(folder: str | Path) -> LanguagePackage:
-    """The package in ``folder``; :class:`PackageError` if it cannot be used."""
+def _read_part[P](on_first_use: bool, later: Callable[[OnFirstUse], P], what: str, read: object, *args: object) -> P:
+    """The part read now, or ``later`` around one read on the first question."""
+
+    def now() -> P:
+        return _part(what, read, *args)
+
+    return later(OnFirstUse(now)) if on_first_use else now()
+
+
+def read_package(folder: str | Path, *, on_first_use: bool = False) -> LanguagePackage:
+    """The package in ``folder``; :class:`PackageError` if it cannot be used. With ``on_first_use`` its dictionary,
+    thesaurus and frequencies are read the first time they are asked (D1855)."""
     root = Path(folder)
     meta = _json(root / "package.json")
     if meta.get("format") != PACKAGE_FORMAT:
@@ -161,8 +177,14 @@ def read_package(folder: str | Path) -> LanguagePackage:
         for suffix in (".aff", ".dic"):
             if not (words / f"{variant}{suffix}").is_file():
                 raise PackageError(f"dictionary/{variant}{suffix} is missing")
-        dictionaries[variant] = _part(
-            f"dictionary/{variant}", HunspellDictionary, words / variant, additions, forbidden
+        dictionaries[variant] = _read_part(
+            on_first_use,
+            DictionaryOnFirstUse,
+            f"dictionary/{variant}",
+            HunspellDictionary,
+            words / variant,
+            additions,
+            forbidden,
         )
     hyphenation_tags = {
         _tag(str(k), "package.json, hyphenation"): _tag(str(v), "package.json, hyphenation")
@@ -174,19 +196,23 @@ def read_package(folder: str | Path) -> LanguagePackage:
         root / "thesaurus.xml",
     )
     frequencies_path = root / "frequencies.tsv"
+    thesaurus: Thesaurus = NoThesaurus()
+    if thesaurus_path.is_file():
+        thesaurus = _read_part(on_first_use, ThesaurusOnFirstUse, thesaurus_path.name, WordNetThesaurus, thesaurus_path)
+    frequencies: Frequencies = NoFrequencies()
+    if frequencies_path.is_file():
+        frequencies = _read_part(
+            on_first_use, FrequenciesOnFirstUse, "frequencies.tsv", ZipfFrequencies, frequencies_path
+        )
     return LanguagePackage(
         tag=tag,
         name=_text(meta, "name", "package.json"),
         version=_text(meta, "version", "package.json"),
         dictionaries=dictionaries,
         hyphenation=hyphenation_tags,
-        thesaurus=_part(thesaurus_path.name, WordNetThesaurus, thesaurus_path)
-        if thesaurus_path.is_file()
-        else NoThesaurus(),
+        thesaurus=thesaurus,
         splitter=UnicodeSplitter(),
-        frequencies=_part("frequencies.tsv", ZipfFrequencies, frequencies_path)
-        if frequencies_path.is_file()
-        else NoFrequencies(),
+        frequencies=frequencies,
         word_lists=_part("lists/", FolderWordLists, root / "lists"),
         notices=notices,
         folder=root,
@@ -231,8 +257,9 @@ class Languages:
         return tuple(package.tag for package in self.packages)
 
 
-def read_languages(folder: str | Path) -> Languages:
-    """Every package in the subfolders of ``folder``; a folder that does not exist has none."""
+def read_languages(folder: str | Path, *, on_first_use: bool = False) -> Languages:
+    """Every package in the subfolders of ``folder``; a folder that does not exist has none. ``on_first_use`` as for
+    :func:`read_package`."""
     root = Path(folder)
     if not root.is_dir():
         return Languages()
@@ -240,7 +267,7 @@ def read_languages(folder: str | Path) -> Languages:
     left_out: list[tuple[str, str]] = []
     for sub in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
         try:
-            packages.append(read_package(sub))
+            packages.append(read_package(sub, on_first_use=on_first_use))
         except PackageError as error:
             left_out.append((sub.name, str(error)))
     return Languages(tuple(packages), tuple(left_out))

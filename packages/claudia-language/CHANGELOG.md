@@ -6,6 +6,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `read_package(folder, on_first_use=True)` and `read_languages(folder, on_first_use=True)` (D1855): the package is
+  checked now (its description, notices and that its dictionary files are there) and its dictionaries, thesaurus and
+  frequencies are read the first time each is asked, once, also from two threads at once. A file that turns out
+  damaged raises `PackageError`, naming it, on that question and every one after it. Without the option every part is
+  read at once, as before.
 - `python -m claudia_language build OUT [--sources DIR] [--offline]` (`claudia_language.build`): builds the German and
   English packages from `languages.lock.json` (igerman98 as built by Debian, SCOWL 2026.02.25 en_GB-ize and en_US,
   wordfreq 3.2's lists), each source fetched over https and checked by its SHA-256, with Claudia's own data from

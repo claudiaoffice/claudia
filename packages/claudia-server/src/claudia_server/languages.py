@@ -1,9 +1,12 @@
 """The language packages of a server, for the writing tools (E17.9, D1846, D1852).
 
-The server is given a folder with ``--languages DIR`` (by default ``STATE_DIR/languages``), one subfolder per
-language (``de``, ``en``), and reads every package in it at start (:func:`claudia_language.read_languages`). A package
-that cannot be read is left out and named in the start-up banner with the reason; the other languages are used and
-the server starts. A change to the folder needs a restart for now.
+The server is given a folder with ``--languages DIR`` (by default ``$CLAUDIA_LANGUAGES_DIR``, where an installer put
+the German and English packages it brings, else ``STATE_DIR/languages``; D1855), one subfolder per language (``de``,
+``en``). At start it checks every package in it (:func:`claudia_language.read_languages`): its description, its
+notices and that its dictionary files are there. A package that fails is left out and named in the start-up banner
+with the reason; the other languages are used and the server starts. The dictionary, the thesaurus and the
+frequencies are read the first time they are asked, so a start does not wait for them (D1855); a file found damaged
+then raises ``PackageError`` on that question. A change to the folder needs a restart for now.
 
 A package does not carry hyphenation patterns: it names the hyphenation language of each of its dictionaries, and the
 patterns are those the server already hands to its clients (``hyphenation.py``, D913), so the layout and the
@@ -37,8 +40,9 @@ class LanguageService:
 
     @classmethod
     def from_folder(cls, folder: str | Path, hyphenation: HyphenationService | None = None) -> LanguageService:
-        """Every package in ``folder``; a folder that does not exist gives a server without languages."""
-        return cls(read_languages(folder), Path(folder), hyphenation)
+        """Every package in ``folder``, its data read when first asked; a folder that does not exist gives a server
+        without languages."""
+        return cls(read_languages(folder, on_first_use=True), Path(folder), hyphenation)
 
     def listing(self) -> dict:
         """The body of ``GET /api/languages``: each language the server has, and where its data comes from, as Help ▸

@@ -1,5 +1,6 @@
-"""The server's language packages (E17.9, D1852, ``specs/server/language-packages.feature``): read from
-``--languages`` or ``STATE_DIR/languages`` at start, named in the banner, a broken one left out with the reason."""
+"""The server's language packages (E17.9, D1852, D1855, ``specs/server/language-packages.feature``): from
+``--languages``, ``$CLAUDIA_LANGUAGES_DIR`` or ``STATE_DIR/languages``, checked at start and named in the banner, a
+broken one left out with the reason, their data read when first asked."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from claudia_core.testing import ListModel
+from claudia_language import PackageError
 from claudia_language.testing import write_package, write_packages
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
@@ -14,6 +16,12 @@ from claudia_server.cli import UsageError, make_plan
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.hyphenation import HyphenationService, Language, PatternFile
 from claudia_server.languages import LanguageService
+
+
+@pytest.fixture(autouse=True)
+def _no_installed_languages(monkeypatch):
+    """The packages of an installation on this machine are not those of the test."""
+    monkeypatch.delenv("CLAUDIA_LANGUAGES_DIR", raising=False)
 
 
 def _plan(tmp_path, *more):
@@ -37,6 +45,24 @@ def test_a_folder_given_on_the_command_line_is_read_instead(tmp_path):
     assert lines[0].startswith("languages for the writing tools: en (English), from ")
 
 
+def test_an_installation_names_its_packages_in_the_environment(tmp_path, monkeypatch):
+    """An installer brings the German and English packages and says where with ``CLAUDIA_LANGUAGES_DIR`` (D1855)."""
+    write_packages(tmp_path / "installed")
+    write_package(tmp_path / "s" / "languages", "de")
+    monkeypatch.setenv("CLAUDIA_LANGUAGES_DIR", str(tmp_path / "installed"))
+    lines = _language_lines(_plan(tmp_path))
+    assert lines[0] == f"languages for the writing tools: de (German), en (English), from {tmp_path / 'installed'}"
+    write_package(tmp_path / "given", "en")
+    lines = _language_lines(_plan(tmp_path, "--languages", str(tmp_path / "given")))
+    assert lines[0].startswith("languages for the writing tools: en (English), from ")  # the command line wins
+
+
+def test_a_folder_in_the_environment_must_exist(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDIA_LANGUAGES_DIR", str(tmp_path / "missing"))
+    with pytest.raises(UsageError, match="CLAUDIA_LANGUAGES_DIR"):
+        _plan(tmp_path)
+
+
 def test_a_server_without_packages_says_so_and_starts(tmp_path):
     [line, *_] = _language_lines(_plan(tmp_path))
     assert line.startswith("no language packages in ")
@@ -50,10 +76,21 @@ def test_a_folder_on_the_command_line_must_exist(tmp_path):
 
 def test_a_broken_package_is_left_out_and_named(tmp_path):
     write_packages(tmp_path / "s" / "languages")
-    (tmp_path / "s" / "languages" / "en" / "dictionary" / "en-GB.aff").write_bytes(b"SFX S Y 9\nSFX S\n")
+    (tmp_path / "s" / "languages" / "en" / "dictionary" / "en-GB.dic").unlink()
     lines = _language_lines(_plan(tmp_path))
     assert lines[0].startswith("languages for the writing tools: de (German), from ")
-    assert any(line.startswith("  not used, language package en: dictionary/en-GB could not be read") for line in lines)
+    assert "  not used, language package en: dictionary/en-GB.dic is missing" in lines
+
+
+def test_the_server_reads_a_dictionary_when_first_asked_and_names_a_damaged_one_then(tmp_path):
+    """The start does not wait for the data (D1855); what is damaged in a file is found on the first question."""
+    write_packages(tmp_path)
+    (tmp_path / "en" / "dictionary" / "en-GB.aff").write_bytes(b"SFX S Y 9\nSFX S\n")
+    service = LanguageService.from_folder(tmp_path)
+    assert service.languages.tags == ("de", "en")
+    assert service.languages.dictionary_for("de").is_right("Adresse")
+    with pytest.raises(PackageError, match="dictionary/en-GB could not be read"):
+        service.languages.dictionary_for("en-GB").is_right("colour")
 
 
 def test_a_dictionary_without_hyphenation_patterns_is_named(tmp_path):

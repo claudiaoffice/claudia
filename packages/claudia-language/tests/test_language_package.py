@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import threading
 
 import pytest
 
@@ -12,9 +13,11 @@ from claudia_language import PackageError, read_languages, read_package
 from claudia_language.testing import write_package, write_packages
 
 
-@pytest.fixture
-def languages(tmp_path):
-    return read_languages(write_packages(tmp_path))
+@pytest.fixture(params=[False, True], ids=["read-at-once", "read-on-first-use"])
+def languages(tmp_path, request):
+    """Both packages, read at once (as the build reads a package back) and on first use (as a server reads them,
+    D1855): every question is answered the same either way."""
+    return read_languages(write_packages(tmp_path), on_first_use=request.param)
 
 
 def test_a_server_with_both_packages_answers_spelling_questions(languages):
@@ -224,3 +227,68 @@ def test_a_third_language_is_a_folder_not_code(tmp_path):
     assert languages.tags == ("de", "en", "nl")
     assert languages.dictionary_for("nl").is_right("adres")
     assert not languages.dictionary_for("nl").is_right("Adresse")
+
+
+def test_a_server_reads_a_packages_data_the_first_time_it_is_asked(tmp_path, monkeypatch):
+    """A server checks a package at start and reads its dictionary, thesaurus and frequencies on the first question
+    (D1855), so a desktop app's server does not wait for them."""
+    read = []
+    from claudia_language import _hunspell
+
+    real = _hunspell.HunspellDictionary.__init__
+
+    def counting(self, *args, **kwargs):
+        read.append(args[0].name)
+        real(self, *args, **kwargs)
+
+    monkeypatch.setattr(_hunspell.HunspellDictionary, "__init__", counting)
+    package = read_package(write_package(tmp_path, "de"), on_first_use=True)
+    assert read == []
+    assert package.dictionary().is_right("Adresse")
+    assert package.dictionary().is_right("Haus")
+    assert read == ["de-DE"]  # once, not on every question
+
+
+def test_a_damaged_file_read_on_first_use_is_named_on_every_question(tmp_path):
+    write_packages(tmp_path)
+    (tmp_path / "en" / "dictionary" / "en-GB.aff").write_bytes(b"SFX S Y 9\nSFX S\n")
+    (tmp_path / "en" / "thesaurus.xml").write_text("<Lexi", encoding="utf-8")
+    (tmp_path / "en" / "frequencies.tsv").write_text("the\tmany\n", encoding="utf-8")
+    languages = read_languages(tmp_path, on_first_use=True)
+    assert languages.tags == ("de", "en")  # the files are there; what is in them is read later
+    english = languages.package_for("en")
+    for _ in range(2):
+        with pytest.raises(PackageError, match="dictionary/en-GB could not be read"):
+            english.dictionary("en-GB").is_right("colour")
+    with pytest.raises(PackageError, match="thesaurus.xml could not be read"):
+        english.thesaurus.senses("car")
+    with pytest.raises(PackageError, match="frequencies.tsv could not be read"):
+        english.frequencies.zipf("the")
+    assert english.dictionary("en-US").is_right("color")  # the other dictionary is fine
+    assert languages.dictionary_for("de").is_right("Adresse")
+
+
+def test_a_part_asked_from_two_threads_at_once_is_read_once(tmp_path, monkeypatch):
+    from claudia_language import _wordnet
+
+    started, go, read = threading.Event(), threading.Event(), []
+    real = _wordnet.WordNetThesaurus.__init__
+
+    def slow(self, *args, **kwargs):
+        read.append(1)
+        started.set()
+        go.wait(5)
+        real(self, *args, **kwargs)
+
+    monkeypatch.setattr(_wordnet.WordNetThesaurus, "__init__", slow)
+    thesaurus = read_package(write_package(tmp_path, "en"), on_first_use=True).thesaurus
+    answers = []
+    threads = [threading.Thread(target=lambda: answers.append(thesaurus.senses("car"))) for _ in range(2)]
+    threads[0].start()
+    started.wait(5)
+    threads[1].start()
+    go.set()
+    for thread in threads:
+        thread.join(5)
+    assert read == [1]
+    assert answers[0] == answers[1] != []
