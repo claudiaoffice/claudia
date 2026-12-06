@@ -1,0 +1,160 @@
+# E17.9 German and English language packages: architecture (plan of 2026-12-06)
+
+A plan for review, nothing built yet. Story E17.9, decision D1846, specs `specs/server/language-packages.feature` (with
+its review file, whose question numbers "Q…" this note uses). It follows the hyphenation patterns (D913,
+`claudia_server/hyphenation.py`): a lock pins every source by URL and SHA-256, one command fetches it, the server reads a
+folder at start and leaves out, and names, whatever is missing or damaged.
+
+## Where the code lives
+
+| Module | Holds | Depends on |
+|---|---|---|
+| `packages/claudia-language` (new shared package) | The interfaces (`Dictionary`, `Thesaurus`, `Splitter`, `Frequencies`, `WordLists`), `LanguagePackage` and `Notice`, the reader of a package folder, the default implementations | spylls, wn, regex; nothing of Claudia but `claudia_core.language` (tags) |
+| `claudia_language.build` | Reading `languages.lock.json`, fetching and checking the sources, merging the dictionary, converting OpenThesaurus to WN-LMF, writing the package folder and its notices | `claudia_file_writer` (`fetch_pinned`, as hyphenation uses) |
+| `claudia_server/languages.py` | `LanguageService`: the installed packages, the start-up banner line, `GET /api/languages` (tags, names, notices for About) | `claudia-language`, `hyphenation.py` (Q2) |
+| `web/app/components/AboutDialog.vue` | The "Data and licences" section, from `GET /api/languages` | — |
+
+`claudia-language` is a shared package and not part of the server, so that the glasses (E17.3 and later), the detector
+(E17.2) and the test bench can use packages without a running server, and so that the apps never import the server
+(coding standards §3). Glasses run on the server; the apps never load a package.
+
+## Types
+
+```mermaid
+classDiagram
+    direction LR
+
+    class LanguagePackage {
+        +tag: str
+        +name: str
+        +version: str
+        +variants: tuple~str~
+        +dictionary(variant) Dictionary
+        +thesaurus() Thesaurus
+        +splitter() Splitter
+        +frequencies() Frequencies
+        +word_lists() WordLists
+        +hyphenation_tag: str
+        +notices: tuple~Notice~
+        +from_folder(path)$ LanguagePackage
+    }
+
+    class Dictionary {
+        <<interface>>
+        +is_right(word) bool
+        +alternatives(word, limit) list~str~
+        +forms(word) list~str~
+    }
+    class Thesaurus {
+        <<interface>>
+        +senses(word) list~Sense~
+    }
+    class Sense {
+        +id: str
+        +gloss: str | None
+        +words: tuple~str~
+    }
+    class Splitter {
+        <<interface>>
+        +version: str
+        +split(text) list~Segment~
+    }
+    class Segment {
+        +start: int
+        +end: int
+        +kind: word | number | other
+    }
+    class Frequencies {
+        <<interface>>
+        +zipf(word) float | None
+    }
+    class WordLists {
+        <<interface>>
+        +names() tuple~str~
+        +words(name) frozenset~str~
+    }
+    class Notice {
+        +source: str
+        +url: str
+        +licence: str
+        +commercial_use: bool
+        +text: str
+    }
+
+    class HunspellDictionary
+    class WordNetThesaurus
+    class UnicodeSplitter
+    class WordfreqFrequencies
+    class FolderWordLists
+
+    Dictionary <|.. HunspellDictionary : spylls
+    Thesaurus <|.. WordNetThesaurus : wn, WN-LMF
+    Splitter <|.. UnicodeSplitter : UAX 29 via regex
+    Frequencies <|.. WordfreqFrequencies : wordfreq list file
+    WordLists <|.. FolderWordLists
+
+    LanguagePackage --> Dictionary
+    LanguagePackage --> Thesaurus
+    LanguagePackage --> Splitter
+    LanguagePackage --> Frequencies
+    LanguagePackage --> WordLists
+    LanguagePackage --> "1..*" Notice
+    Thesaurus ..> Sense
+    Splitter ..> Segment
+
+    class LanguageService {
+        +packages: dict~str, LanguagePackage~
+        +left_out: dict~str, str~
+        +package_for(tag) LanguagePackage | None
+        +listing() dict
+        +summary() str
+        +from_folder(path, hyphenation)$ LanguageService
+    }
+    LanguageService --> "0..*" LanguagePackage
+```
+
+* **The interfaces are `typing.Protocol`s**, so a later reader (a native Hunspell, a dictionary splitter for a language
+  without spaces) replaces a class without touching a caller. The default classes are private to `claudia-language`;
+  `LanguagePackage.from_folder` picks them from the package's `package.json`.
+* **Positions** in `Segment` are code points of the Python string (the one unit the word-boundaries research asked to
+  agree on). The client gets positions from the server and never splits words itself.
+* **`Dictionary.alternatives` is slow by nature** (spylls' suggestions); the glasses call it only when she opens a gloss
+  (ticket 13). `is_right` is a lookup and must be fast enough for a whole paragraph on every pause: a target for the
+  build task to measure, with a native reader behind the same interface as the fallback.
+* **`LanguageService.package_for("en-GB")`** finds the `en` package and its `en-GB` dictionary; an unknown tag gives
+  `None`, which every caller turns into "no language package for …" (Q6).
+
+## A package folder
+
+```
+languages/
+  de/
+    package.json          tag, name, version, variants, hyphenation tag, the class of each part, lock hash it was built from
+    dictionary/de-DE.dic  merged: igerman98 + additions − forbidden (written by the build)
+    dictionary/de-DE.aff
+    thesaurus.xml         WN-LMF (OpenThesaurus, converted)
+    frequencies.tsv       word → Zipf frequency (from wordfreq)
+    lists/*.txt           one word or phrase per line, with a header naming its source
+    notices/*.json        one per source: name, URL, licence, commercial use allowed, the licence text
+```
+
+`package.json` has a `format` number, like the hyphenation lock, and a package of a format the server does not know is
+left out and named. The additions and forbidden files and the hand-written lists are in the repo
+(`packages/claudia-language/data/<tag>/`) under Claudia's licence; everything else comes from the lock.
+
+## The build
+
+`python -m claudia_language build OUT [--sources DIR]` reads `languages.lock.json`, fetches each source (or takes it
+from `--sources`, as the tests and an offline build do), checks size and SHA-256, and writes `OUT/<tag>/`. A source that
+does not match its pin fails the build for its language only. OpenThesaurus' text export is converted to WN-LMF by
+`claudia_language.build.openthesaurus` (one synset per line of synonyms; levels and categories kept as notes); the build
+then loads the result with `wn` once, so a package the server cannot read is never written.
+
+`tests/test_language_sources.py` reads the lock and every built notice and fails on a source whose licence forbids
+commercial use or that is one of the named lists (DeReWo, SUBTLEX-DE, Leipzig Wortschatz).
+
+## Not in this story
+
+The glasses and their contract (E17.6), the detector (E17.2), the update pipeline from corpus counts (E17.12), packages
+installed by an administrator through a page (later; a folder now), and which installer carries which package (asked in
+Taiga).
