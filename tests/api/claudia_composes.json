@@ -268,16 +268,18 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = ()) -> None",
+  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = (), language: 'str | None' = None) -> None",
   "methods": {
    "check": "(self) -> 'None'",
    "cut": "(self, start: 'int', end: 'int') -> 'tuple[Paragraph, str, list[Run], tuple[Field, ...]]'",
    "from_data": "(data: 'dict') -> 'Paragraph'",
+   "language_at": "(self, offset: 'int') -> 'str | None'",
    "to_data": "(self) -> 'dict'",
    "typed": "(self, offset: 'int', text: 'str', runs: 'Iterable[Run]', fields: 'tuple[Field, ...]' = ()) -> 'Paragraph'",
    "with_fields": "(self, fields: 'tuple[Field, ...]') -> 'Paragraph'",
    "with_generated": "(self, generated: 'Generated | None') -> 'Paragraph'",
    "with_item": "(self, item: 'ListItem | None') -> 'Paragraph'",
+   "with_language": "(self, language: 'str | None') -> 'Paragraph'",
    "with_style": "(self, style: 'str') -> 'Paragraph'",
    "with_text": "(self, text: 'str', runs: 'Iterable[Run]') -> 'Paragraph'",
    "written_by": "(self, author: 'str | None', via: 'str | None' = None) -> 'Paragraph'"
@@ -424,8 +426,10 @@
   "class": [
    "object"
   ],
-  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None) -> None",
-  "methods": {},
+  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None) -> None",
+  "methods": {
+   "same_kind": "(self, other: 'Run') -> 'bool'"
+  },
   "properties": []
  },
  "SetLanguage": {
@@ -469,6 +473,22 @@
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'SetPageSetup'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "SetParagraphLanguage": {
+  "class": [
+   "Command"
+  ],
+  "init": "(paragraphs: 'tuple[str, ...]', language: 'str | None', each: 'tuple[str | None, ...]' = ()) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetParagraphLanguage'",
+   "regions": "(self, model) -> 'tuple[Region, ...]'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -544,6 +564,25 @@
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "SetWordsLanguage": {
+  "class": [
+   "TextCommand"
+  ],
+  "init": "(paragraph: 'str', start: 'int', languages: 'tuple[tuple[int, str | None], ...]') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetWordsLanguage'",
+   "of": "(paragraph: 'str', start: 'int', end: 'int', language: 'str | None') -> 'SetWordsLanguage'",
+   "regions": "(self, model) -> 'tuple[Region, ...]'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "end",
    "label",
    "summary"
   ]
@@ -628,6 +667,7 @@
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
    "join": "(self, paragraph_id: 'str', into: 'str', at: 'int') -> 'Paragraph'",
    "labels": "(self) -> 'dict[str, Label]'",
+   "language_for_typing": "(self, paragraph_id: 'str', offset: 'int') -> 'str | None'",
    "layer_of": "(self, holder: 'str') -> 'str'",
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
    "may_change_holder": "(self, obj: 'TextObject', new: 'ParagraphAnchor') -> 'bool'",
@@ -656,8 +696,10 @@
    "room_for_new_object": "(self, anchor: 'ParagraphAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",
    "set_item": "(self, paragraph_id: 'str', item: 'ListItem | None') -> 'None'",
+   "set_paragraph_language": "(self, paragraph_id: 'str', language: 'str | None') -> 'LanguagesChanged'",
    "set_thing_description": "(self, thing_id: 'str', description: 'str') -> 'str'",
    "set_thing_name": "(self, thing_id: 'str', name: 'str') -> 'str'",
+   "set_words_language": "(self, paragraph_id: 'str', start: 'int', languages: 'tuple[tuple[int, str | None], ...]') -> 'LanguagesChanged'",
    "settle": "(self, ctx: 'Context') -> 'None'",
    "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'",
    "split": "(self, paragraph_id: 'str', offset: 'int', new_id: 'str', style: 'str', name: 'str' = '') -> 'None'",

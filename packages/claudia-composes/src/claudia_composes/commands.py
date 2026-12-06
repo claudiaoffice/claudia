@@ -25,8 +25,11 @@ from claudia_core import (
     SetLanguage,
     SetListItem,
 )
+from claudia_core.language import normalize_language
+from claudia_core.paragraphs import languages_of
 
 from .events import (
+    LanguagesChanged,
     PageSetupChanged,
     ParagraphsJoined,
     ParagraphsMoved,
@@ -157,11 +160,23 @@ class JoinParagraphs(TextCommand):
         kept = not ctx.model.objects_on(self.paragraph)
         gone = ctx.model.join(self.paragraph, self.into, self.at)
         ctx.emit(ParagraphsJoined(self.paragraph, self.into, self.at))
+        joined = ctx.model.paragraph(self.into)
+        if any(r.language is None for r in gone.runs) and any(
+            r.language is not None for r in joined.runs
+        ):  # its words may have been stated in their language (``TextModel._as_stated``): a replica learns how
+            ctx.emit(LanguagesChanged(self.into, joined.language, joined.runs))
         _moved(ctx, self)
         split = SplitParagraph(self.into, self.at, self.paragraph, gone.style, keep=kept)
-        if gone.item == ctx.model.paragraph(self.into).item:
-            return split  # a split gives the new paragraph that item anyway
-        return Batch((split, SetListItem(self.paragraph, gone.item)))  # the paragraph that went away was another kind
+        undo: list[Command] = [split]
+        if gone.item != joined.item:  # a split gives the new paragraph that item anyway
+            undo.append(SetListItem(self.paragraph, gone.item))
+        if gone.language != joined.language:  # a split gives the new paragraph the joined one's language (E17.7)
+            undo.append(SetParagraphLanguage((self.paragraph,), gone.language))
+        if gone.text and languages_of(gone.runs, 0, len(gone.text)) != languages_of(
+            joined.runs, self.at, self.at + len(gone.text)
+        ):  # its words were stated in the language they had (``TextModel._as_stated``)
+            undo.append(SetWordsLanguage(self.paragraph, 0, languages_of(gone.runs, 0, len(gone.text))))
+        return undo[0] if len(undo) == 1 else Batch(tuple(undo))
 
     def to_data(self) -> dict:
         return {"paragraph": self.paragraph, "into": self.into, "at": self.at}
@@ -233,6 +248,125 @@ class SetStyle(TextCommand):
         if isinstance(other, JoinParagraphs) and other.paragraph == self.paragraph:
             return None  # the paragraph is part of another one now; its style is that one's
         return self
+
+
+def _tag(language: str | None) -> str | None:
+    return None if language is None else normalize_language(language)
+
+
+@register
+@dataclass(frozen=True)
+class SetParagraphLanguage(Command):
+    """State the language of the paragraphs ``paragraphs`` (E17.7, D1843): a BCP 47 tag, ``"zxx"`` for no language
+    (never checked), or ``None`` for the document's. One step; undone, each paragraph gets back what it had."""
+
+    kind: ClassVar[str] = "composes.SetParagraphLanguage"
+    paragraphs: tuple[str, ...]
+    language: str | None
+    #: On an undo: what each paragraph had, in the order of ``paragraphs`` (``language`` is then not used).
+    each: tuple[str | None, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "paragraphs", tuple(self.paragraphs))
+        object.__setattr__(self, "language", _tag(self.language))
+        object.__setattr__(self, "each", tuple(_tag(t) for t in self.each))
+        if self.each and len(self.each) != len(self.paragraphs):
+            raise ValueError("one language for each paragraph")
+
+    @property
+    def label(self) -> str:
+        return "Set paragraph language"
+
+    @property
+    def summary(self) -> str:
+        return f"stated the language of {len(self.paragraphs)} paragraph{'' if len(self.paragraphs) == 1 else 's'}"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        wanted = self.each or (self.language,) * len(self.paragraphs)
+        before = tuple(ctx.model.paragraph(p).language for p in self.paragraphs)
+        for paragraph, language in zip(self.paragraphs, wanted, strict=True):
+            ctx.emit(ctx.model.set_paragraph_language(paragraph, language))
+        return SetParagraphLanguage(self.paragraphs, None, before)
+
+    def to_data(self) -> dict:
+        data: dict = {"paragraphs": list(self.paragraphs), "language": self.language}
+        if self.each:
+            data["each"] = list(self.each)
+        return data
+
+    @classmethod
+    def from_data(cls, data, registry) -> SetParagraphLanguage:
+        return cls(tuple(data["paragraphs"]), data.get("language"), tuple(data.get("each", ())))
+
+    def regions(self, model) -> tuple[Region, ...]:
+        if not isinstance(model, TextModel):
+            return ()
+        here = {p.id: p for p in model.paragraphs}
+        # a paragraph not there yet is made by the step before in the same batch (the undo of a join)
+        return tuple(TextRange(p, 0, max(1, len(here[p].text))) for p in self.paragraphs if p in here)
+
+
+@register
+@dataclass(frozen=True)
+class SetWordsLanguage(TextCommand):
+    """State the language of words of a paragraph (E17.7, D1843): from ``start`` on, one ``(length, language)`` after
+    the other, on their runs; who wrote them stays as it was. A person states one language over a stretch
+    (:meth:`of`); the undo puts back what each part had."""
+
+    kind: ClassVar[str] = "composes.SetWordsLanguage"
+    paragraph: str
+    start: int
+    languages: tuple[tuple[int, str | None], ...]
+
+    def __post_init__(self) -> None:
+        parts = tuple((int(n), _tag(t)) for n, t in self.languages)
+        if any(n <= 0 for n, _ in parts) or self.start < 0:
+            raise ValueError("the words whose language is stated are a stretch of a paragraph")
+        object.__setattr__(self, "languages", parts)
+
+    @classmethod
+    def of(cls, paragraph: str, start: int, end: int, language: str | None) -> SetWordsLanguage:
+        """State the words ``start <= i < end`` of ``paragraph`` as ``language``."""
+        return cls(paragraph, start, ((end - start, language),))
+
+    @property
+    def end(self) -> int:
+        """Where the words whose language is stated end."""
+        return self.start + sum(n for n, _ in self.languages)
+
+    @property
+    def label(self) -> str:
+        return "Set language of words"
+
+    @property
+    def summary(self) -> str:
+        return f"stated the language of {self.end - self.start} character{'' if self.end - self.start == 1 else 's'}"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        before = languages_of(ctx.model.paragraph(self.paragraph).runs, self.start, self.end)
+        ctx.emit(ctx.model.set_words_language(self.paragraph, self.start, self.languages))
+        return SetWordsLanguage(self.paragraph, self.start, before)
+
+    def to_data(self) -> dict:
+        return {"paragraph": self.paragraph, "start": self.start, "languages": [list(p) for p in self.languages]}
+
+    @classmethod
+    def from_data(cls, data, registry) -> SetWordsLanguage:
+        return cls(data["paragraph"], data["start"], tuple((n, t) for n, t in data["languages"]))
+
+    def regions(self, model) -> tuple[Region, ...]:
+        return (TextRange(self.paragraph, self.start, self.end),)
+
+    def shifted_by(self, other: Command) -> Command | None:
+        if not isinstance(other, TextCommand):
+            return self
+        span = (self.paragraph, self.start, self.end)
+        if other.breaks(span):
+            return None
+        paragraph, start, end = other.follow(span)
+        if end - start != self.end - self.start:
+            return None  # words were typed into them or taken out meanwhile: what to state is no longer clear
+        return replace(self, paragraph=paragraph, start=start)
 
 
 @register

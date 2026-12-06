@@ -118,10 +118,16 @@ class InsertText(TextCommand):
 
     def apply(self, ctx: Context) -> Command:
         host = _host(ctx)
-        runs = list(self.by) or ([Run(len(self.text), ctx.author)] if self.text else [])
+        runs = list(self.by) or ([Run(len(self.text), ctx.author, language=self._typed_in(host))] if self.text else [])
         _emit(ctx, host.insert_text(self.paragraph, self.offset, self.text, runs, self.fields))
         _emit(ctx, host.text_moved(self))
         return DeleteText(self.paragraph, self.offset, len(self.text), self.keep)
+
+    def _typed_in(self, host: TypingHost) -> str | None:
+        """The language stated for the words she types: that of the words she types into (E17.7). A host that states
+        no languages has no ``language_for_typing``."""
+        found = getattr(host, "language_for_typing", None)
+        return found(self.paragraph, self.offset) if found else None
 
     def to_data(self) -> dict:
         data: dict = {"paragraph": self.paragraph, "offset": self.offset, "text": self.text}

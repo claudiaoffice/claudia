@@ -11437,6 +11437,10 @@ msgstr "[é.g. Stûdîô sérvér~~~~~~~]"
 msgid "each change is [row, column, text or null]"
 msgstr "[éàch chàngé îs [rôw, côlûmn, téxt ôr nûll]~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "each range is a paragraph with a start before its end"
+msgstr "[éàch ràngé îs à pàràgràph wîth à stàrt béfôré îts énd~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/ShareDialog.vue web/app/lib/people.ts
 msgid "edit"
 msgstr "[édît~~]"
@@ -12028,6 +12032,14 @@ msgstr "[môvé {name}~~~~]"
 #: web/app/components/NameDefinePopover.vue
 msgid "name"
 msgstr "[nàmé~~]"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one paragraph"
+msgstr "[nàmé àt léàst ôné pàràgràph~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one word"
+msgstr "[nàmé àt léàst ôné wôrd~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "name one to {limit} objects"

@@ -62,9 +62,10 @@ from claudia_core import (
     parse_entry_id,
     slice_runs,
 )
+from claudia_core.paragraphs import with_language
 
 from .anchors import ParagraphAnchor
-from .events import FieldsPut, ItemChanged, ParagraphGenerated, ProposalsChanged, TextChanged
+from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ProposalsChanged, TextChanged
 from .page import PageSetup
 from .region import TextRange
 from .spans import TextCommand
@@ -443,7 +444,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
     # 15: the text holds tables, shown by objects of the kind table (D1201); an object body has one ``ref`` (see core)
     # 16: paragraphs may have descriptions, by their id (D1317, D1318)
     # 17: the text's objects are stored front first, in its one stack (D1740, D1754)
-    state_schema: ClassVar[int] = 17
+    # 18: a paragraph and a run may state their language (E17.7, D1843)
+    state_schema: ClassVar[int] = 18
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -1135,6 +1137,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             tuple(slice_runs(paragraph.runs, offset, len(paragraph.text))),
             paragraph.item,
             fields=paragraph.fields[at:],
+            language=paragraph.language,  # a new paragraph starts in the language of the one it came from (E17.7)
         )
         self._put(
             replace(
@@ -1165,7 +1168,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             raise Refusal("text cannot be joined into a table of contents")
         if len(first.text) != at:
             raise ValueError("the paragraph before it is not as long as the command says")
-        joined = first.with_text(first.text + second.text, insert_runs(first.runs, at, second.runs))
+        joined = first.with_text(first.text + second.text, insert_runs(first.runs, at, self._as_stated(second, first)))
         self._put(replace(joined, fields=first.fields + second.fields))
         self.carry_objects(paragraph_id, into, shift=at)
         self.paragraphs.remove(second)
@@ -1173,6 +1176,39 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self._structure += 1
         self._stored_keys = None
         return second
+
+    def _as_stated(self, second: Paragraph, first: Paragraph) -> list[Run]:
+        """``second``'s runs as they read in ``first``: words not stated themselves get the language ``second`` had,
+        where it is not ``first``'s, so that joining changes no word's language (E17.7)."""
+        theirs, ours = second.language or self.language, first.language or self.language
+        if theirs is None or theirs == ours:
+            return list(second.runs)
+        return [run if run.language is not None else replace(run, language=theirs) for run in second.runs]
+
+    # ---------------------------------------------------------------------------------- stated languages (E17.7)
+    def set_paragraph_language(self, paragraph_id: str, language: str | None) -> LanguagesChanged:
+        """State the paragraph's language (``None``: the document's); the event that tells the clients."""
+        changed = self.paragraph(paragraph_id).with_language(language)
+        self._put(changed)
+        return LanguagesChanged(paragraph_id, changed.language, changed.runs)
+
+    def set_words_language(
+        self, paragraph_id: str, start: int, languages: tuple[tuple[int, str | None], ...]
+    ) -> LanguagesChanged:
+        """State the words from ``start`` on, one ``(length, language)`` after the other; the event."""
+        paragraph = self.paragraph(paragraph_id)
+        if not 0 <= start <= start + sum(n for n, _ in languages) <= len(paragraph.text):
+            raise IndexError("the words are outside the paragraph")
+        changed = paragraph.with_text(paragraph.text, with_language(paragraph.runs, start, languages))
+        self._put(changed)
+        return LanguagesChanged(paragraph_id, changed.language, changed.runs)
+
+    def language_for_typing(self, paragraph_id: str, offset: int) -> str | None:
+        """The language stated for words a person types at ``offset`` of a paragraph of the text: that of the words
+        she types into (E17.7). Nothing for an object's words or a table's box, which state no language yet."""
+        if paragraph_id in self.objects or self.is_entry(paragraph_id):
+            return None
+        return self.paragraph(paragraph_id).language_at(offset)
 
     def move(self, first: str, last: str, before: str | None) -> str | None:
         """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end when it is ``None``

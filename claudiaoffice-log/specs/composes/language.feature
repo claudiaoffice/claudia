@@ -5,7 +5,6 @@
 # "No language" means never checked; it is not "no language stated". The language the detector finds is used by the
 # glasses only and is never stored; a stated language is the writer's own, an ordinary step in the history.
 # Words in the glossary: Language, Gloss, Alternative.
-@draft
 Feature: A writer says which language a paragraph or a few words are in
 
   As a writer quoting another language, I want to say which language a paragraph or a few words are in, or that they

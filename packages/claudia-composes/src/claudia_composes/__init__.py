@@ -45,7 +45,9 @@ from .commands import (
     SetLanguage,
     SetObjectWrap,
     SetPageSetup,
+    SetParagraphLanguage,
     SetStyle,
+    SetWordsLanguage,
     SplitParagraph,
 )
 from .events import FieldsPut, ItemChanged, ParagraphGenerated, ParagraphsMoved
@@ -120,10 +122,12 @@ __all__ = [
     "SetLanguage",
     "SetObjectWrap",
     "SetPageSetup",
+    "SetParagraphLanguage",
     "SetParagraphStyle",
     "SetSnap",
     "SetStyle",
     "SetText",
+    "SetWordsLanguage",
     "SplitParagraph",
     "Proposal",
     "TextCommand",

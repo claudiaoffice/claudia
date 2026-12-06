@@ -11437,6 +11437,10 @@ msgstr "z. B. Studio-Server"
 msgid "each change is [row, column, text or null]"
 msgstr "Jede Änderung ist [Zeile, Spalte, Text oder null]"
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "each range is a paragraph with a start before its end"
+msgstr "jeder Bereich ist ein Absatz mit einem Anfang vor seinem Ende"
+
 #: web/app/components/ShareDialog.vue web/app/lib/people.ts
 msgid "edit"
 msgstr "bearbeiten"
@@ -12028,6 +12032,14 @@ msgstr "{name} verschieben"
 #: web/app/components/NameDefinePopover.vue
 msgid "name"
 msgstr "Name"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one paragraph"
+msgstr "nennen Sie mindestens einen Absatz"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one word"
+msgstr "nennen Sie mindestens ein Wort"
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "name one to {limit} objects"
