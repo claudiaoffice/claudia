@@ -1,0 +1,239 @@
+<svg viewBox="0 0 1700 1080" xmlns="http://www.w3.org/2000/svg" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+<rect x="0" y="0" width="1700" height="1080" rx="0" fill="#f3f1ea"/>
+<text x="40" y="44" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">claudia creates — lining things up across slides (proposal; no code)</text>
+<text x="40" y="66" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#6e6880" text-anchor="start">For review before any code. Content is invented. See the slide before while you work, find what is almost in the same place on every slide, and pull it into line.</text>
+<rect x="40" y="96" width="1000" height="640" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="126" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">A · The previous slide as a ghost</text>
+<text x="62" y="144" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">View ▸ Ghost of Previous Slide (Ctrl+Shift+Alt+H). Slide 4 shows through as apricot outlines; guides snap</text>
+<text x="62" y="161" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">to it as to anything on this slide. A view setting of this person only, like Show Grid (D214).</text>
+<rect x="62" y="168" width="956" height="548" rx="8" fill="#efecf4" stroke="#d8d2e6" stroke-width="1"/>
+<rect x="62" y="168" width="956" height="34" rx="0" fill="#ffffff"/>
+<line x1="62" y1="202" x2="1018" y2="202" stroke="#e2ddea" stroke-width="1"/>
+<text x="98" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">File</text>
+<text x="157.2" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Edit</text>
+<text x="216.39999999999998" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Insert</text>
+<text x="290.2" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Format</text>
+<text x="364.0" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">View</text>
+<text x="423.2" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Tools</text>
+<text x="489.7" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Config</text>
+<text x="563.5" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Help</text>
+<text x="988" y="190" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="end">creates</text>
+<circle cx="1000" cy="185" r="5" fill="#f2a057"/>
+<rect x="62" y="202" width="956" height="40" rx="0" fill="#ffffff"/>
+<line x1="62" y1="242" x2="1018" y2="242" stroke="#e2ddea" stroke-width="1"/>
+<rect x="74" y="208" width="50" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="99.0" y="226.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Text</text>
+<rect x="130" y="208" width="58" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="159.0" y="226.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Shape</text>
+<rect x="194" y="208" width="66" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="227.0" y="226.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Picture</text>
+<line x1="270" y1="212" x2="270" y2="234" stroke="#e2ddea" stroke-width="1"/>
+<rect x="280" y="208" width="48" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="304.0" y="226.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Undo</text>
+<rect x="334" y="208" width="48" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="358.0" y="226.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Redo</text>
+<text x="396" y="227" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#6e6880" text-anchor="start">Style</text>
+<rect x="432" y="208" width="96" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="442" y="227" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="start">Title</text>
+<path d="M514 220 l4 4 l4 -4" fill="none" stroke="#1f1a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="828" y="242" width="190" height="440" rx="0" fill="#f6f3fb"/>
+<line x1="828" y1="242" x2="828" y2="682" stroke="#e2ddea" stroke-width="1"/>
+<rect x="838" y="254" width="92" height="24" rx="5" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="884" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#1f1a33" text-anchor="middle">History &amp; Chat</text>
+<text x="958" y="270" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="middle">Help</text>
+<circle cx="844" cy="298" r="4" fill="#d6477a"/>
+<text x="854" y="302" font-family="'JetBrains Mono', monospace" font-size="10.3" font-weight="400" fill="#1f1a33" text-anchor="start">anna · Move</text>
+<text x="854" y="316" font-family="'JetBrains Mono', monospace" font-size="10.3" font-weight="400" fill="#6e6880" text-anchor="start">Title · Slide 5</text>
+<circle cx="844" cy="338" r="4" fill="#13917f"/>
+<text x="854" y="342" font-family="'JetBrains Mono', monospace" font-size="10.3" font-weight="400" fill="#1f1a33" text-anchor="start">tobi · Insert picture</text>
+<text x="854" y="356" font-family="'JetBrains Mono', monospace" font-size="10.3" font-weight="400" fill="#6e6880" text-anchor="start">Picture 2</text>
+<rect x="62" y="682" width="766" height="34" rx="0" fill="#ffffff"/>
+<line x1="62" y1="682" x2="828" y2="682" stroke="#e2ddea" stroke-width="1"/>
+<text x="101" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 1</text>
+<text x="167" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 2</text>
+<text x="233" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 3</text>
+<text x="299" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 4</text>
+<rect x="334" y="689" width="62" height="21" rx="5" fill="#fdeedd" stroke="#f2a057" stroke-width="1"/>
+<text x="365" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="middle">Slide 5</text>
+<text x="431" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 6</text>
+<text x="497" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Slide 7</text>
+<text x="546" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#6e6880" text-anchor="start">+</text>
+<text x="814" y="704" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="end">5  /  7</text>
+<rect x="125" y="290" width="640" height="360" rx="0" fill="#ffffff" stroke="#d6d0e2" stroke-width="1"/>
+<rect x="125" y="290" width="10" height="360" rx="0" fill="#f2a057"/>
+<rect x="155" y="312" width="300" height="40" rx="3" fill="none" stroke="#f2a057" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="463" y="330" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#b86a1f" text-anchor="start">Title · Slide 4</text>
+<rect x="185" y="400" width="320" height="170" rx="3" fill="none" stroke="#f2a057" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="525" y="400" width="200" height="120" rx="3" fill="none" stroke="#f2a057" stroke-width="1.3" stroke-dasharray="5 4"/>
+<rect x="155" y="616" width="40" height="22" rx="3" fill="none" stroke="#f2a057" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="171" y="342" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1f1a33" text-anchor="start">What it cost</text>
+<rect x="167" y="310" width="290" height="44" rx="0" fill="none" stroke="#5b4bc4" stroke-width="1.5"/>
+<rect x="163.5" y="306.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="163.5" y="328.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="163.5" y="350.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="308.5" y="306.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="308.5" y="350.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="453.5" y="306.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="453.5" y="328.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<rect x="453.5" y="350.5" width="7" height="7" rx="1.5" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.2"/>
+<path d="M275 326 l0 13 l3 -3 l3 5 l2 -1 l-3 -5 l4 -1 z" fill="#1f1a33" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="155" y1="296" x2="155" y2="590" stroke="#5b4bc4" stroke-width="1.1"/>
+<text x="159" y="586" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10" font-weight="400" fill="#5b4bc4" text-anchor="start">left of Title on Slide 4  ·  12 to go</text>
+<path d="M165 360 h-8 m3 -3 l-3 3 l3 3" fill="none" stroke="#5b4bc4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="207" y="414" width="330" height="160" rx="4" fill="#ffffff" stroke="#cfc8de" stroke-width="1"/>
+<text x="225" y="444" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Pumps and fitting  ·  48 000</text>
+<text x="225" y="468" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Insulation  ·  21 000</text>
+<text x="225" y="492" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Planning  ·  6 500</text>
+<text x="225" y="516" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="400" fill="#1f1a33" text-anchor="start">Total  ·  75 500</text>
+<rect x="553" y="422" width="180" height="116" rx="3" fill="#e7e1f4"/>
+<text x="643" y="484" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="middle">Picture 2</text>
+<text x="175" y="632" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">5</text>
+<rect x="589" y="258" width="176" height="24" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<circle cx="603" cy="270" r="5" fill="#f2a057"/>
+<text x="615" y="274.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#1f1a33" text-anchor="start">Ghost: previous slide</text>
+<path d="M747 268 l3.5 3.5 l3.5 -3.5" fill="none" stroke="#1f1a33" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="289" y="260" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">previous · next · both · off — remembered per person</text>
+<rect x="1060" y="96" width="600" height="640" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1082" y="126" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">B · Line Up Across Slides…</text>
+<text x="1082" y="144" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Format ▸ Arrange (M, then Q). Starts from one object and finds its kind on every slide: the slot where</text>
+<text x="1082" y="161" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">there is one, else the same name, else the same kind near the same place.</text>
+<rect x="1084" y="175" width="556" height="548" rx="12" fill="#1f1a33" opacity="0.08"/>
+<rect x="1082" y="170" width="556" height="548" rx="12" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1102" y="202" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1a33" text-anchor="start">Titles on 7 slides</text>
+<path d="M1608 190 l10 10 m0 -10 l-10 10" fill="none" stroke="#6e6880" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1102" y="220" width="320" height="180" rx="0" fill="#ffffff" stroke="#d6d0e2" stroke-width="1"/>
+<rect x="1102" y="220" width="5" height="180" rx="0" fill="#f2a057"/>
+<rect x="1118.680240448687" y="230.41266413692287" width="156.78320334358745" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1118.274861354012" y="230.26606038271836" width="157.08750579667912" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1122.0897752154385" y="233.20180940598323" width="177.0839431377991" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1118.6096408784515" y="232.14672003269925" width="150.21754538927976" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1118.363322646427" y="230.42473316972612" width="146.7920237918404" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1122.1373781571403" y="233.31568019511369" width="179.3658790686278" height="22" rx="2" fill="none" stroke="#5b4bc4" stroke-width="1" opacity="0.7"/>
+<rect x="1136" y="235" width="150" height="22" rx="2" fill="none" stroke="#f2a057" stroke-width="1.6"/>
+<rect x="1120" y="272" width="180" height="100" rx="2" fill="#e7e1f4" opacity="0.5"/>
+<rect x="1312" y="272" width="92" height="70" rx="2" fill="#e7e1f4" opacity="0.5"/>
+<text x="1292" y="250" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10" font-weight="400" fill="#b86a1f" text-anchor="start">Slide 6</text>
+<text x="1102" y="416" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">All seven on top of each other.</text>
+<text x="1442" y="234" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#1f1a33" text-anchor="start">Left edge</text>
+<line x1="1442" y1="256" x2="1612" y2="256" stroke="#cfc8de" stroke-width="1"/>
+<line x1="1442.0" y1="253" x2="1442.0" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1442.0" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">80</text>
+<line x1="1470.3333333333333" y1="253" x2="1470.3333333333333" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1470.3333333333333" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">90</text>
+<line x1="1498.6666666666667" y1="253" x2="1498.6666666666667" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1498.6666666666667" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">100</text>
+<line x1="1527.0" y1="253" x2="1527.0" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1527.0" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">110</text>
+<line x1="1555.3333333333333" y1="253" x2="1555.3333333333333" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1555.3333333333333" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">120</text>
+<line x1="1583.6666666666667" y1="253" x2="1583.6666666666667" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1583.6666666666667" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">130</text>
+<line x1="1612.0" y1="253" x2="1612.0" y2="259" stroke="#cfc8de" stroke-width="1"/>
+<text x="1612.0" y="272" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">140</text>
+<circle cx="1487.3333333333333" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1493.0" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1501.5" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1490.1666666666667" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1495.8333333333333" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1589.3333333333333" cy="256" r="5" fill="#f2a057" stroke="#ffffff" stroke-width="1"/>
+<text x="1589.3333333333333" y="244" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9" font-weight="400" fill="#f2a057" text-anchor="middle">Slide 6</text>
+<circle cx="1498.6666666666667" cy="256" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<text x="1442" y="304" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#1f1a33" text-anchor="start">Top</text>
+<line x1="1442" y1="326" x2="1612" y2="326" stroke="#cfc8de" stroke-width="1"/>
+<line x1="1442.0" y1="323" x2="1442.0" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1442.0" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">30</text>
+<line x1="1470.3333333333333" y1="323" x2="1470.3333333333333" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1470.3333333333333" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">40</text>
+<line x1="1498.6666666666667" y1="323" x2="1498.6666666666667" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1498.6666666666667" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">50</text>
+<line x1="1527.0" y1="323" x2="1527.0" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1527.0" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">60</text>
+<line x1="1555.3333333333333" y1="323" x2="1555.3333333333333" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1555.3333333333333" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">70</text>
+<line x1="1583.6666666666667" y1="323" x2="1583.6666666666667" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1583.6666666666667" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">80</text>
+<line x1="1612.0" y1="323" x2="1612.0" y2="329" stroke="#cfc8de" stroke-width="1"/>
+<text x="1612.0" y="342" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="9.5" font-weight="400" fill="#6e6880" text-anchor="middle">90</text>
+<circle cx="1504.3333333333333" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1498.6666666666667" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1512.8333333333333" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1501.5" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1498.6666666666667" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1507.1666666666667" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1501.5" cy="326" r="5" fill="#5b4bc4" stroke="#ffffff" stroke-width="1"/>
+<text x="1442" y="384" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500" fill="#1f1a33" text-anchor="start">Width</text>
+<text x="1442" y="402" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="400" fill="#6e6880" text-anchor="start">differs with the words; not lined up</text>
+<rect x="1102" y="440" width="516" height="54" rx="8" fill="#f6f3fb" stroke="#e2ddea" stroke-width="1"/>
+<text x="1116" y="462" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Six titles sit within 6 units of each other.</text>
+<text x="1116" y="480" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#b86a1f" text-anchor="start">Slide 6&#x27;s title is 34 units further right.</text>
+<text x="1102" y="520" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Line them up with</text>
+<circle cx="1239" cy="516" r="7" fill="#ffffff" stroke="#5b4bc4" stroke-width="1.4"/>
+<circle cx="1239" cy="516" r="3.6" fill="#5b4bc4"/>
+<text x="1252" y="520" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">the place most of them share (left 99, top 51)</text>
+<circle cx="1239" cy="540" r="7" fill="#ffffff" stroke="#b9b2c9" stroke-width="1.4"/>
+<text x="1252" y="544" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">this one, on Slide 5</text>
+<circle cx="1239" cy="564" r="7" fill="#ffffff" stroke="#b9b2c9" stroke-width="1.4"/>
+<text x="1252" y="568" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">the layout&#x27;s title slot (template Workshop)</text>
+<text x="1102" y="604" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Which</text>
+<rect x="1232" y="593" width="14" height="14" rx="3" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1.3"/>
+<path d="M1235.2 600.4 l2.8 2.8 l5 -5.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1252" y="604" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">all 7, Slide 6 too</text>
+<text x="1102" y="630" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">Afterwards</text>
+<rect x="1232" y="619" width="14" height="14" rx="3" fill="#ffffff" stroke="#b9b2c9" stroke-width="1.3"/>
+<text x="1252" y="630" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">keep them in line (makes a link, mock-up 2)</text>
+<rect x="1368" y="672" width="90" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="1413.0" y="690.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Cancel</text>
+<rect x="1468" y="672" width="150" height="28" rx="6" fill="#5b4bc4"/>
+<text x="1543.0" y="690.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Line up 7 titles</text>
+<text x="1102" y="691" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11" font-weight="400" fill="#6e6880" text-anchor="start">Hover a choice: the slide shows the result.</text>
+<rect x="40" y="752" width="620" height="310" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="62" y="782" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">C · Opening a pptx or odp</text>
+<text x="62" y="800" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">Groups come in as groups. Links have no counterpart in either format, so the import</text>
+<text x="62" y="817" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.3" font-weight="400" fill="#6e6880" text-anchor="start">offers the ones it can see — after the templates step of D375, which goes first.</text>
+<rect x="62" y="828" width="576" height="214" rx="10" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="80" y="856" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1a33" text-anchor="start">These look like one thing on many slides</text>
+<rect x="80" y="879" width="14" height="14" rx="3" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1.3"/>
+<path d="M83.2 886.4 l2.8 2.8 l5 -5.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="104" y="890" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Text box “12”, “13”, … bottom right</text>
+<text x="104" y="906" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="start">slides 2–19 · a slide number at the same place</text>
+<text x="620" y="890" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="end">same place, same size</text>
+<rect x="80" y="923" width="14" height="14" rx="3" fill="#5b4bc4" stroke="#5b4bc4" stroke-width="1.3"/>
+<path d="M83.2 930.4 l2.8 2.8 l5 -5.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="104" y="934" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Picture “logo.png” top right</text>
+<text x="104" y="950" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="start">slides 1–19 · the same picture at the same place</text>
+<text x="620" y="934" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="end">same place, same size</text>
+<rect x="80" y="967" width="14" height="14" rx="3" fill="#ffffff" stroke="#b9b2c9" stroke-width="1.3"/>
+<text x="104" y="978" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="400" fill="#1f1a33" text-anchor="start">Text box “Draft – internal”</text>
+<text x="104" y="994" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="start">slides 3, 4, 9 · the same words at the same place</text>
+<text x="620" y="978" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="end">same place, same size</text>
+<rect x="368" y="1004" width="100" height="28" rx="6" fill="#ffffff" stroke="#d8d2e6" stroke-width="1"/>
+<text x="418.0" y="1022.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="400" fill="#1f1a33" text-anchor="middle">Not now</text>
+<rect x="478" y="1004" width="142" height="28" rx="6" fill="#5b4bc4"/>
+<text x="549.0" y="1022.5" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff" text-anchor="middle">Link the 2 ticked</text>
+<text x="80" y="1023" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.8" font-weight="400" fill="#6e6880" text-anchor="start">Export writes every member as itself.</text>
+<rect x="680" y="752" width="980" height="310" rx="14" fill="#fbfaf8" stroke="#d8d2e6" stroke-width="1"/>
+<text x="702" y="782" font-family="Fraunces, Georgia, serif" font-size="16.5" font-weight="600" fill="#1f1a33" text-anchor="start">Questions for the owner (proposed answers first)</text>
+<rect x="702" y="797" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="811.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q1</text>
+<text x="748" y="812" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">What a link shares: place (all of it, or one edge or centre), size, turn, style, words — or only place and size</text>
+<text x="748" y="828" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">to start with?</text>
+<rect x="702" y="837" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="851.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q2</text>
+<text x="748" y="852" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">A linked move reaches an object somebody else holds (D82): refuse the whole move and name who holds it</text>
+<text x="748" y="868" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">(proposal) — or move the others and leave that one out of line?</text>
+<rect x="702" y="877" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="891.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q3</text>
+<text x="748" y="892" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Several objects selected at once hold them all (D82 grows from one object to a set). Today a slide has</text>
+<text x="748" y="908" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">one selected object only; multi-selection comes first.</text>
+<rect x="702" y="917" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="931.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q4</text>
+<text x="748" y="932" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Keys: “Ctrl+Alt+M, then a letter” for the arrange family, since no single chord is left (Ctrl+Alt+arrows</text>
+<text x="748" y="948" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">switch GNOME workspaces) — or another scheme? Group and Ungroup keep PowerPoint&#x27;s Ctrl+G, Ctrl+Shift+G.</text>
+<rect x="702" y="957" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="971.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q5</text>
+<text x="748" y="972" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">The anchor is the object picked last (Efficient Elements, PowerPoint add-ins) — or the first picked</text>
+<text x="748" y="988" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#6e6880" text-anchor="start">(Keynote, Figma&#x27;s “align to key object”)?</text>
+<rect x="702" y="997" width="27.76" height="20" rx="10.0" fill="#e7e1f4"/>
+<text x="710" y="1011.0" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="10.5" font-weight="500" fill="#1f1a33" text-anchor="start">Q6</text>
+<text x="748" y="1012" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="400" fill="#1f1a33" text-anchor="start">Ghost of previous slide and the gap numbers are views of one person, kept in the client (like the grid).</text>
+</svg>
