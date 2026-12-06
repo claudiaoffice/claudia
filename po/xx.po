@@ -2821,7 +2821,7 @@ msgstr "[Gîvé thé slîdé yôû àré ôn ànôthér nàmé; à référéncé
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr "[Gîvé thé thîng yôû hàvé séléctéd à nàmé, ànd sày whàt ît shôws tô sôméôné whô cànnôt séé ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/OpenDialog.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr "[Gô~]"
 
@@ -3225,7 +3225,7 @@ msgstr "[În thîs dôcûmént nôw:~~~~~~~~]"
 msgid "In {name}"
 msgstr "[În {name}~~~~]"
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue web/app/components/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr "[Înbôx~~]"
 
@@ -3693,7 +3693,7 @@ msgstr "[Màdé frôm thé fîélds în thé pànél.~~~~~~~~~~~~~~]"
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "[Màdé frôm whàt yôû typéd. Yôûr ôwn pàttérn réplàcés ît.~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue
 msgid "Made {time}"
 msgstr "[Màdé {time}~~~~]"
 
@@ -3913,7 +3913,7 @@ msgstr "[Môvé tô Slîdé~~~~~]"
 msgid "Move to {box}"
 msgstr "[Môvé tô {box}~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Move to…"
 msgstr "[Môvé tô…~~~]"
 
@@ -4168,6 +4168,10 @@ msgstr "[Nô nàmés yét. Séléct célls, typé à wôrd în thé bôx léft �
 #: web/app/components/ScrapbookPanel.vue
 msgid "No note has these words."
 msgstr "[Nô nôté hàs thésé wôrds.~~~~~~~~~~]"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "No note of yours is pinned here any more."
+msgstr "[Nô nôté ôf yôûrs îs pînnéd héré àny môré.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/PresentShow.vue
 msgid "No notes for this slide."
@@ -4837,7 +4841,7 @@ msgstr "[Ôwnérs ônly. Hîddén lînés àré înclûdéd. Wîthôût ît thé
 msgid "PERT"
 msgstr "[PÉRT~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "PLACES"
 msgstr "[PLÀCÉS~~]"
 
@@ -4997,7 +5001,7 @@ msgstr "[Pîctûré~~~]"
 msgid "Picture added to the Inbox."
 msgstr "[Pîctûré àddéd tô thé Înbôx.~~~~~~~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Picture note"
 msgstr "[Pîctûré nôté~~~~~]"
 
@@ -5024,6 +5028,10 @@ msgstr "[Pîn thé nôté séléctéd în yôûr scràpbôôk tô thé wôrds y�
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pin to Selection"
 msgstr "[Pîn tô Séléctîôn~~~~~~]"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Pinned here"
+msgstr "[Pînnéd héré~~~~]"
 
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py
 msgid "Pinned to"
@@ -5493,7 +5501,7 @@ msgstr "[Rémàrks~~~]"
 msgid "Remarks are not in the file"
 msgstr "[Rémàrks àré nôt în thé fîlé~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookCard.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
 msgid "Remove"
 msgstr "[Rémôvé~~]"
 
@@ -6213,7 +6221,7 @@ msgstr "[Shàpé làbéls~~~~~]"
 msgid "Shapes"
 msgstr "[Shàpés~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Share into document"
 msgstr "[Shàré întô dôcûmént~~~~~~~~]"
 
@@ -6296,6 +6304,10 @@ msgstr "[Shôw à slîdé fîrst.~~~~~~~~]"
 #: web/app/lib/scrapbook-slides.ts
 msgid "Show a slide to share the note onto."
 msgstr "[Shôw à slîdé tô shàré thé nôté ôntô.~~~~~~~~~~~~~~]"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Show all"
+msgstr "[Shôw àll~~~]"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Show all levels"
@@ -6813,7 +6825,7 @@ msgstr "[Tàké thé référéncé ôût ôf thé téxt~~~~~~~~~~~~~~]"
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "[Tàké thé séléctéd célls' ôwn stylé ôff, bàck tô thé tàblé's~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Take this pin off"
 msgstr "[Tàké thîs pîn ôff~~~~~~~]"
 
@@ -6869,7 +6881,7 @@ msgstr "[Téxt bôx~~~]"
 msgid "Text in a base (2 to 36) as a number."
 msgstr "[Téxt în à bàsé (2 tô 36) às à nûmbér.~~~~~~~~~~~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Text of the note"
 msgstr "[Téxt ôf thé nôté~~~~~~]"
 
@@ -11429,7 +11441,7 @@ msgstr "[pîvôt tàblé tôtàl~~~~~~~]"
 msgid "pivot table value"
 msgstr "[pîvôt tàblé vàlûé~~~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "place lost"
 msgstr "[plàcé lôst~~~~]"
 
@@ -11657,7 +11669,7 @@ msgstr "[sévéràl vàlûés fôr ôné înpût. Thé céll shôws thé fîrst;
 msgid "shape"
 msgstr "[shàpé~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "shared on {time}"
 msgstr "[shàréd ôn {time}~~~~~~]"
 
@@ -14117,6 +14129,6 @@ msgstr "[✓ mày bé képt~~~~~]"
 msgid "✗ is {other}, not {family}"
 msgstr "[✗ îs {other}, nôt {family}~~~~~~~~~~]"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "＋ Place"
 msgstr "[＋ Plàcé~~~]"

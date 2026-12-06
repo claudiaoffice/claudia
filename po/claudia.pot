@@ -2821,7 +2821,7 @@ msgstr ""
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr ""
 
-#: web/app/components/OpenDialog.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr ""
 
@@ -3225,7 +3225,7 @@ msgstr ""
 msgid "In {name}"
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue web/app/components/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr ""
 
@@ -3693,7 +3693,7 @@ msgstr ""
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr ""
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue
 msgid "Made {time}"
 msgstr ""
 
@@ -3913,7 +3913,7 @@ msgstr ""
 msgid "Move to {box}"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Move to…"
 msgstr ""
 
@@ -4167,6 +4167,10 @@ msgstr ""
 
 #: web/app/components/ScrapbookPanel.vue
 msgid "No note has these words."
+msgstr ""
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "No note of yours is pinned here any more."
 msgstr ""
 
 #: web/app/components/PresentShow.vue
@@ -4837,7 +4841,7 @@ msgstr ""
 msgid "PERT"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "PLACES"
 msgstr ""
 
@@ -4997,7 +5001,7 @@ msgstr ""
 msgid "Picture added to the Inbox."
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Picture note"
 msgstr ""
 
@@ -5023,6 +5027,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pin to Selection"
+msgstr ""
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Pinned here"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py
@@ -5493,7 +5501,7 @@ msgstr ""
 msgid "Remarks are not in the file"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookCard.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
 msgid "Remove"
 msgstr ""
 
@@ -6213,7 +6221,7 @@ msgstr ""
 msgid "Shapes"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Share into document"
 msgstr ""
 
@@ -6295,6 +6303,10 @@ msgstr ""
 
 #: web/app/lib/scrapbook-slides.ts
 msgid "Show a slide to share the note onto."
+msgstr ""
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Show all"
 msgstr ""
 
 #: web/app/components/NumberingDialog.vue
@@ -6813,7 +6825,7 @@ msgstr ""
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Take this pin off"
 msgstr ""
 
@@ -6869,7 +6881,7 @@ msgstr ""
 msgid "Text in a base (2 to 36) as a number."
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Text of the note"
 msgstr ""
 
@@ -11429,7 +11441,7 @@ msgstr ""
 msgid "pivot table value"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "place lost"
 msgstr ""
 
@@ -11657,7 +11669,7 @@ msgstr ""
 msgid "shape"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "shared on {time}"
 msgstr ""
 
@@ -14117,6 +14129,6 @@ msgstr ""
 msgid "✗ is {other}, not {family}"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "＋ Place"
 msgstr ""

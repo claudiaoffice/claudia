@@ -2821,7 +2821,7 @@ msgstr "Gibt der aktuellen Folie einen anderen Namen; ein Verweis im Chat zeigt 
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr "Dem ausgewählten Objekt einen Namen geben und sagen, was es jemandem zeigt, der es nicht sehen kann"
 
-#: web/app/components/OpenDialog.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr "Los"
 
@@ -3225,7 +3225,7 @@ msgstr "Jetzt in diesem Dokument:"
 msgid "In {name}"
 msgstr "In {name}"
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue web/app/components/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr "Posteingang"
 
@@ -3693,7 +3693,7 @@ msgstr "Aus den Feldern der Leiste gebildet."
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "Aus Ihrer Eingabe erstellt. Ihr eigenes Muster ersetzt sie."
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookCard.vue
 msgid "Made {time}"
 msgstr "Angelegt {time}"
 
@@ -3913,7 +3913,7 @@ msgstr "Auf Folie verschieben"
 msgid "Move to {box}"
 msgstr "Verschieben nach {box}"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Move to…"
 msgstr "Verschieben nach …"
 
@@ -4168,6 +4168,10 @@ msgstr "Noch keine Namen. Wählen Sie Zellen aus, tippen Sie ein Wort in das Fel
 #: web/app/components/ScrapbookPanel.vue
 msgid "No note has these words."
 msgstr "Keine Notiz enthält diese Wörter."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "No note of yours is pinned here any more."
+msgstr "Hier ist keine Ihrer Notizen mehr angepinnt."
 
 #: web/app/components/PresentShow.vue
 msgid "No notes for this slide."
@@ -4837,7 +4841,7 @@ msgstr "Nur für Eigentümer. Ausgeblendete Zeilen sind enthalten. Ohne diese Op
 msgid "PERT"
 msgstr "PERT"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "PLACES"
 msgstr "STELLEN"
 
@@ -4997,7 +5001,7 @@ msgstr "Bild"
 msgid "Picture added to the Inbox."
 msgstr "Bild in den Posteingang gelegt."
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Picture note"
 msgstr "Bildnotiz"
 
@@ -5024,6 +5028,10 @@ msgstr "Die in Ihrer Sammelmappe gewählte Notiz an die markierten Wörter anpin
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Pin to Selection"
 msgstr "An Markierung anpinnen"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Pinned here"
+msgstr "Hier angepinnt"
 
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py
 msgid "Pinned to"
@@ -5493,7 +5501,7 @@ msgstr "Bemerkungen"
 msgid "Remarks are not in the file"
 msgstr "Bemerkungen sind nicht in der Datei"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookCard.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -6213,7 +6221,7 @@ msgstr "Beschriftungen von Formen"
 msgid "Shapes"
 msgstr "Formen"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Share into document"
 msgstr "Ins Dokument übernehmen"
 
@@ -6296,6 +6304,10 @@ msgstr "Zeigen Sie zuerst eine Folie an."
 #: web/app/lib/scrapbook-slides.ts
 msgid "Show a slide to share the note onto."
 msgstr "Zeigen Sie eine Folie, auf die die Notiz übernommen werden soll."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Show all"
+msgstr "Alle zeigen"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Show all levels"
@@ -6813,7 +6825,7 @@ msgstr "Den Verweis aus dem Text nehmen"
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "Das eigene Format der ausgewählten Zellen entfernen, zurück zu dem der Tabelle"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Take this pin off"
 msgstr "Diesen Pin entfernen"
 
@@ -6869,7 +6881,7 @@ msgstr "Textfeld"
 msgid "Text in a base (2 to 36) as a number."
 msgstr "Ein Text in einer Basis (2 bis 36) als Zahl."
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "Text of the note"
 msgstr "Text der Notiz"
 
@@ -11429,7 +11441,7 @@ msgstr "PivotTable-Summe"
 msgid "pivot table value"
 msgstr "PivotTable-Wert"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "place lost"
 msgstr "Stelle verloren"
 
@@ -11657,7 +11669,7 @@ msgstr "mehrere Werte für eine Eingabe. Die Zelle zeigt den ersten; alles, was 
 msgid "shape"
 msgstr "Form"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "shared on {time}"
 msgstr "übernommen am {time}"
 
@@ -14117,6 +14129,6 @@ msgstr "✓ darf mitgeführt werden"
 msgid "✗ is {other}, not {family}"
 msgstr "✗ ist {other}, nicht {family}"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookCard.vue
 msgid "＋ Place"
 msgstr "＋ Stelle"

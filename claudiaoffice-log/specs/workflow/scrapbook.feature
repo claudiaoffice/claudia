@@ -136,6 +136,15 @@ Feature: I keep notes and pictures beside a document, in a panel only I see
     Then "Interviews" shows "Janitor, school 7"
     And my Inbox is empty
 
+  @core @app:composes
+  Scenario: I drag a note into a folder of mine
+    Given a new composes document in which I am Ann, an owner
+    And I have jotted "Janitor, school 7"
+    And I have a folder "Interviews"
+    When I drag "Janitor, school 7" onto the folder "Interviews"
+    Then "Interviews" shows "Janitor, school 7"
+    And my Inbox is empty
+
   @extended @app:composes
   Scenario: Removing a folder puts its notes back into the Inbox
     Given a new composes document in which I am Ann, an owner
@@ -153,6 +162,17 @@ Feature: I keep notes and pictures beside a document, in a panel only I see
     When I select "fell by 11 %" in the text and press Alt+P
     Then the note's row shows that it has one place
     And a pin flag shows in the margin beside that paragraph
+
+  @core @app:composes
+  Scenario: A flag in the margin opens the scrapbook on the notes pinned there
+    Given a new composes document in which I am Ann, an owner, with the text "Heating demand fell by 11 % in the first winter."
+    And my note "Is 11 % weather-corrected?" is pinned to "fell by 11 %"
+    And I have jotted "Ask Mara about the figures"
+    And I have closed the scrapbook
+    When I click the flag beside that paragraph
+    Then the scrapbook shows only "Is 11 % weather-corrected?", with its card open
+    When I choose Show all
+    Then my Inbox shows "Ask Mara about the figures"
 
   @extended @app:composes
   Scenario: Go takes me to a place of the note
