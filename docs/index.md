@@ -15,6 +15,7 @@ linux-client
 shell-contract
 document-file-format
 versioning
+third-party
 api/claudia_core
 api/claudia_server
 api/claudia_ai

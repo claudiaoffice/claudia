@@ -45,6 +45,7 @@ used.place  # FastAPI route POST /api/uploads/{token}/place (D442)
 used.landing  # FastAPI route / in create_app
 used.font_file  # FastAPI route /api/fonts/{name} in font_router (fonts.py)
 used.hyphenation_listing  # FastAPI route /api/hyphenation (hyphenation.py)
+used.languages_listing  # FastAPI route /api/languages (languages.py, E17.9)
 used.hyphenation_file  # FastAPI route /api/hyphenation/{sha256} (hyphenation.py)
 # admin_api.py: the /api/admin/* routes, registered the same way
 used.setup  # POST /api/admin/setup

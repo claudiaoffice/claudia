@@ -15,9 +15,8 @@ export type MenuClickRoute =
 
 /** Quit is the one click that is the shell's own: the app ends rather than the page being asked to (on macOS it sits in
  * the application menu, D44; on Windows in File). Everything else -- including `help.about`, which is `Kind.SHELL` in
- * the shared manifest because GTK shows its own native dialog for it -- is forwarded to the page: Neutralino has no
- * native About (`nativeAbout: false`, D158 point 4), so `AboutDialog.vue` has to handle it there instead, the one place
- * this shell's routing deliberately disagrees with the manifest's own `kind` field. */
+ * the shared manifest because a shell binds its key -- is forwarded to the page, whose `AboutDialog.vue` is the one
+ * About dialog of every client (D1854; the Linux shell forwards it too). */
 export function routeMenuClick(
   id: string,
   known: readonly KnownAction[],

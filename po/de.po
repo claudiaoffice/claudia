@@ -2097,6 +2097,10 @@ msgstr "Dunkler Modus"
 msgid "Data"
 msgstr "Daten"
 
+#: web/app/components/AboutDialog.vue
+msgid "Data and licences"
+msgstr "Daten und Lizenzen"
+
 #: web/app/components/SidePanel.vue
 msgid "Decline"
 msgstr "Ablehnen"
@@ -3797,7 +3801,7 @@ msgstr "Ausgelassen"
 msgid "Left out ({count})"
 msgstr "Ausgelassen ({count})"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Legal"
 msgstr "Rechtliches"
 
@@ -3836,6 +3840,10 @@ msgstr "Ebenen"
 #: web/app/components/NumberingDialog.vue
 msgid "Levels level {level} shows"
 msgstr "Ebenen, die Ebene {level} zeigt"
+
+#: web/app/components/AboutDialog.vue
+msgid "Libraries claudia uses"
+msgstr "Bibliotheken, die claudia verwendet"
 
 #: web/app/components/MoveFontDialog.vue
 msgid "Licence, in words (the administrator can change it later)"
@@ -3889,7 +3897,7 @@ msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblen
 msgid "Load theirs"
 msgstr "Deren Fassung laden"
 
-#: web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -6045,7 +6053,7 @@ msgstr "Den Verlauf abspielen: Mausrad über diesem Bereich oder Alt+Bild auf"
 msgid "Replay…"
 msgstr "Abspielen…"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Report an Issue"
 msgstr "Problem melden"
 
@@ -8317,6 +8325,10 @@ msgstr "Der Server hat nicht mit einer Dokumentliste geantwortet."
 msgid "The server did not hear from the page in time."
 msgstr "Der Server hat rechtzeitig nichts von der Seite gehört."
 
+#: web/app/components/AboutDialog.vue
+msgid "The server did not say which language data it has."
+msgstr "Der Server hat nicht mitgeteilt, welche Sprachdaten er hat."
+
 #: web/app/lib/protocol.ts
 msgid "The server did not understand the request."
 msgstr "Der Server hat die Anfrage nicht verstanden."
@@ -9141,6 +9153,10 @@ msgstr "Dieser Server hat keinen Zugangsschlüssel, also zählen alle, die ihn e
 msgid "This server has no folder to add fonts to."
 msgstr "Dieser Server hat keinen Ordner, in den Schriften kommen könnten."
 
+#: web/app/components/AboutDialog.vue
+msgid "This server has no language data for the writing tools."
+msgstr "Dieser Server hat keine Sprachdaten für die Schreibwerkzeuge."
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr "Dieser Server hat noch keinen Namen. Der Verlauf eines Dokuments nennt ihn „this server“, bis ein Administrator ihm einen Namen gibt."
@@ -9541,7 +9557,7 @@ msgstr "Wartet: {font} wird gerade für ein anderes Dokument auf diesem Server g
 msgid "Want to change it by hand?"
 msgstr "Von Hand ändern?"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Website"
 msgstr "Website"
 

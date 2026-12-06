@@ -24,8 +24,8 @@ Four shapes are collected, by four different techniques:
   ("Deutsch") are the one deliberate exclusion, by the same id rule ``manifest.py``'s own ``_item_element`` uses.
 
 The owner's second i18n round (E5.7, D31/D148's groundwork, D160) moved the manifest's own chrome into this catalog;
-the round after it (D320) moved the whole web interface, and the Linux shell's remaining messages followed (the
-About links of ``manifest.about_links`` are walked with the manifest).
+the round after it (D320) moved the whole web interface, and the Linux shell's remaining messages followed. The About
+dialog's links are the web dialog's own since the Linux shell shows that one too (D1854).
 """
 
 from __future__ import annotations
@@ -212,7 +212,6 @@ def extract_manifest() -> dict[str, list[str]]:
                 _add_action_texts(texts, action)
         for action in built.actions:
             _add_action_texts(texts, action)
-    texts.update(label for label, _url in manifest_module.about_links())  # the About dialog's links (D28)
     return {text: [occurrence] for text in texts}
 
 

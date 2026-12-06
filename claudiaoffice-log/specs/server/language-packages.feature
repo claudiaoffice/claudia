@@ -136,7 +136,7 @@ Feature: A server has German and English language packages, built from open sour
   Scenario: Data and licences is in German for a German reader
     Given a server with the German and the English package
     And my language is German
-    When I choose Help > Über and open "Daten und Lizenzen"
+    When I choose Hilfe > Info and open "Daten und Lizenzen"
     Then the headings and the words around the sources are in German
 
   @core

@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `GET /api/languages` and `create_app(languages=…)`: the languages of the writing tools and the sources of their
+  data with their licences, for Help ▸ About ▸ Data and licences (E17.9, D1854; `languages_router`,
+  `LanguageService.listing`).
 - `--languages DIR` (default `STATE_DIR/languages`): the language packages of the writing tools (E17.9, D1846,
   D1852; `claudia_server.languages`, read with claudia-language), read at start and named in the banner; a package
   that cannot be read is left out with the reason, and a dictionary whose hyphenation language has no patterns here is

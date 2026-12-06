@@ -48,7 +48,7 @@ class LanguagePackage:
     tag: str
     name: str
     version: str
-    #: the regional dictionaries by tag, the first one used for a text whose region is not known (D1852: en → en-GB)
+    #: the regional dictionaries by tag; the first is used for a text whose region is not known (en is en-GB, D1852)
     dictionaries: dict[str, Dictionary]
     #: the hyphenation language of each dictionary; the server's patterns are used, a package carries none (D1852)
     hyphenation: dict[str, str]

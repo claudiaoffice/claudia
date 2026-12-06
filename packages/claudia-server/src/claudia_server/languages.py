@@ -14,11 +14,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+
 from claudia_language import Languages, read_languages
 
 from .hyphenation import HyphenationService
 
-__all__ = ["LanguageService"]
+__all__ = ["LANGUAGES_FORMAT", "LanguageService", "languages_router"]
+
+#: The format of ``GET /api/languages``; it rises when a field changes meaning or goes away.
+LANGUAGES_FORMAT = 1
 
 
 class LanguageService:
@@ -33,6 +39,26 @@ class LanguageService:
     def from_folder(cls, folder: str | Path, hyphenation: HyphenationService | None = None) -> LanguageService:
         """Every package in ``folder``; a folder that does not exist gives a server without languages."""
         return cls(read_languages(folder), Path(folder), hyphenation)
+
+    def listing(self) -> dict:
+        """The body of ``GET /api/languages``: each language the server has, and where its data comes from, as Help ▸
+        About ▸ Data and licences shows it (E17.9, D1852)."""
+        return {
+            "format": LANGUAGES_FORMAT,
+            "languages": [
+                {
+                    "tag": package.tag,
+                    "name": package.name,
+                    "version": package.version,
+                    "dictionaries": list(package.dictionaries),
+                    "sources": [
+                        {"source": n.source, "url": n.url, "licence": n.licence, "text": n.text}
+                        for n in package.notices
+                    ],
+                }
+                for package in self.languages.packages
+            ],
+        }
 
     def banner(self) -> list[str]:
         """The lines of the start-up banner: the languages, what was left out and why, and any dictionary whose
@@ -54,3 +80,15 @@ class LanguageService:
                 if tag not in self._hyphenated
             ]
         return lines
+
+
+def languages_router(service: LanguageService) -> APIRouter:
+    """The ``/api/languages`` route of a server: public, like the hyphenation patterns, since it says only which
+    open data the server has."""
+    router = APIRouter(prefix="/api/languages")
+
+    @router.get("")
+    async def languages_listing() -> JSONResponse:
+        return JSONResponse(service.listing(), headers={"Cache-Control": "no-cache"})
+
+    return router

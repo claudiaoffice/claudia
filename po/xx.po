@@ -2097,6 +2097,10 @@ msgstr "[Dàrk Môdé~~~~]"
 msgid "Data"
 msgstr "[Dàtà~~]"
 
+#: web/app/components/AboutDialog.vue
+msgid "Data and licences"
+msgstr "[Dàtà ànd lîcéncés~~~~~~~]"
+
 #: web/app/components/SidePanel.vue
 msgid "Decline"
 msgstr "[Déclîné~~~]"
@@ -3797,7 +3801,7 @@ msgstr "[Léft ôût~~~]"
 msgid "Left out ({count})"
 msgstr "[Léft ôût ({count})~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Legal"
 msgstr "[Légàl~~]"
 
@@ -3836,6 +3840,10 @@ msgstr "[Lévéls~~]"
 #: web/app/components/NumberingDialog.vue
 msgid "Levels level {level} shows"
 msgstr "[Lévéls lévél {level} shôws~~~~~~~~~~]"
+
+#: web/app/components/AboutDialog.vue
+msgid "Libraries claudia uses"
+msgstr "[Lîbràrîés clàûdîà ûsés~~~~~~~~~]"
 
 #: web/app/components/MoveFontDialog.vue
 msgid "Licence, in words (the administrator can change it later)"
@@ -3889,7 +3897,7 @@ msgstr "[Lîst, rénàmé, délété ànd hîdé thé stylés ôf thîs dôcûm�
 msgid "Load theirs"
 msgstr "[Lôàd théîrs~~~~]"
 
-#: web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "[Lôàdîng…~~~]"
 
@@ -6045,7 +6053,7 @@ msgstr "[Réplày thé hîstôry: whéél ôvér thîs pànél, ôr Àlt+Pàgé 
 msgid "Replay…"
 msgstr "[Réplày…~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Report an Issue"
 msgstr "[Répôrt àn Îssûé~~~~~~]"
 
@@ -8317,6 +8325,10 @@ msgstr "[Thé sérvér dîd nôt ànswér wîth à dôcûmént lîst.~~~~~~~~~~~
 msgid "The server did not hear from the page in time."
 msgstr "[Thé sérvér dîd nôt héàr frôm thé pàgé în tîmé.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AboutDialog.vue
+msgid "The server did not say which language data it has."
+msgstr "[Thé sérvér dîd nôt sày whîch làngûàgé dàtà ît hàs.~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/protocol.ts
 msgid "The server did not understand the request."
 msgstr "[Thé sérvér dîd nôt ûndérstànd thé réqûést.~~~~~~~~~~~~~~~~~]"
@@ -9141,6 +9153,10 @@ msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn r
 msgid "This server has no folder to add fonts to."
 msgstr "[Thîs sérvér hàs nô fôldér tô àdd fônts tô.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AboutDialog.vue
+msgid "This server has no language data for the writing tools."
+msgstr "[Thîs sérvér hàs nô làngûàgé dàtà fôr thé wrîtîng tôôls.~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr "[Thîs sérvér hàs nô nàmé yét. À dôcûmént’s hîstôry càlls ît “thîs sérvér” ûntîl àn àdmînîstràtôr nàmés ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9541,7 +9557,7 @@ msgstr "[Wàîtîng: {font} îs béîng gôt fôr ànôthér dôcûmént ôn th�
 msgid "Want to change it by hand?"
 msgstr "[Wànt tô chàngé ît by hànd?~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Website"
 msgstr "[Wébsîté~~~]"
 

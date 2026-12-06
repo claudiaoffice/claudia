@@ -19,7 +19,7 @@ for About and the licence test are the next slices. Where the build differs from
   per process and needs an import step. `wn` stays the build's check that a WN-LMF file is valid.
 * Every part is read at start, so a damaged file is named in the banner. How long German and the English thesaurus
   take to load, and how much memory they hold, is measured in the build slice with the real data.
-* `LanguageService` has no `listing()` and no `GET /api/languages` yet; the About slice adds them.
+* `LanguageService.listing()` and `GET /api/languages` came with the About slice (below).
 
 **Built in the slice "packages build from pinned sources" (2026-12-06):** `claudia_language/build.py`,
 `languages.lock.json` and `data/<tag>/`.
@@ -202,3 +202,10 @@ Taiga).
   and holds about 450 MB at peak: the English thesaurus adds about 1.5 s and 100 MB, the frequency lists remain the
   largest part. Keeping only lemmas, synsets and definitions in memory is already what the reader does; the next step,
   if memory matters, is to load a language's thesaurus and frequencies on first use instead of at start.
+
+**Built in the slice "Help ▸ About ▸ Data and licences" (2026-12-06):** `GET /api/languages`
+(`claudia_server/languages.py`); a section that opens in `AboutDialog.vue`, read from the server the first time it
+is opened (`web/app/lib/language-data.ts`), each language named by the browser in her own language (`Intl.DisplayNames`),
+each source linked with its licence; `docs/third-party.md`, the libraries of the server and the web app with their
+licences, made by `scripts/third_party.py` from the lock files and checked by `tests/test_third_party.py`. The Linux
+client shows this dialog too and has none of its own (D1854). Checked in the browser, in English and German.

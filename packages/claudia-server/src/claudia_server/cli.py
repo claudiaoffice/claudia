@@ -857,6 +857,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         fonts=fonts,
         templates=templates,
         hyphenation=hyphenation,
+        languages=languages,
         idle=idle,
         owner_key=owner_key,
     )
