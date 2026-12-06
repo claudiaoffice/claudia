@@ -3,9 +3,17 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.48.0] - 2026-12-06
 
 ### Added
+- What a method answers and what an event carries, declared on the server (E3.2, D1960): a handler's return annotation
+  names a closed shape of `claudia_server.wire_shapes` (`Method.answers`, `MethodTable.answers_of`), and the
+  description gives it as a method's `result` and as `event_data` (JSON Schema). Declared so far: `ping`, `log`,
+  `chat_log`, `history`, `checkpoints`, `branches` and the events `command`, `history`, `chat`. The server's tests check
+  every answer and event that declares its shape against it.
+- The protocol version at the door (D1961): `hello` takes an optional `protocol`; a version the server does not support
+  is refused with the error `unsupported_protocol` and the close code 4426, before the password is looked at. The
+  description names the supported versions (`supported`).
 - computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
   no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
   describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).

@@ -9045,9 +9045,17 @@ msgstr "Nur dieses Objekt"
 msgid "This page cannot sign in to {server}: open its settings from its own address."
 msgstr "Diese Seite kann sich nicht bei {server} anmelden: Öffnen Sie dessen Einstellungen über seine eigene Adresse."
 
+#: web/app/lib/base-session.ts
+msgid "This page does not match its server. Reload it to keep working."
+msgstr "Diese Seite passt nicht zu ihrem Server. Laden Sie sie neu, um weiterzuarbeiten."
+
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
 msgstr "Diese Seite darf diesen Server nicht verwenden."
+
+#: web/app/lib/protocol.ts
+msgid "This page is too old or too new for the server. Reload it."
+msgstr "Diese Seite ist zu alt oder zu neu für den Server. Laden Sie sie neu."
 
 #: web/app/lib/text-session.ts
 msgid "This paragraph"
@@ -9168,6 +9176,10 @@ msgstr "Dieser Server verwaltet keine versiegelten Dokumente, daher gibt es hier
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
 msgstr "Dieser Server bietet diese Form nicht an."
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, not {version}."
+msgstr "Dieser Server spricht Version {supported} des Protokolls, nicht {version}."
 
 #: web/app/lib/noun-phrases.ts
 msgid "This shape only"
@@ -12084,6 +12096,10 @@ msgstr "Vorschläge"
 #: web/app/components/SidePanel.vue
 msgid "propose switching here"
 msgstr "Wechsel hierher vorschlagen"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "protocol must be a whole number"
+msgstr "protocol muss eine ganze Zahl sein"
 
 #: web/app/components/TableMenu.vue
 msgid "purpose of {name}"

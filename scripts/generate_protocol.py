@@ -11,8 +11,8 @@ is renamed on the server breaks a web test instead of slipping through. The fake
 ``tests/test_protocol_generated.py`` sees to it that they are what the server describes today.
 
 The web client's requests are type-checked against the same description (E3.2): ``protocol.generated.ts`` holds,
-for each app, every method with the types of its parameters, and the names of the events. The description says nothing
-of what a method answers or what an event carries, so neither is typed here.
+for each app, every method with the types of its parameters, and the names of the events; and, where the server
+declares them (D1960), what a method answers (``result``) and what an event carries (``event_data``).
 
 Only what the fake needs is kept (the names, the types, whether a parameter is required, whether a method changes the
 document); the long texts of the description stay on the server.
@@ -101,6 +101,40 @@ def params_type(method: dict) -> str:
     return "{ " + "; ".join(fields) + " }" if fields else "Record<string, never>"
 
 
+_TS_SCALARS = {"string": "string", "integer": "number", "number": "number", "boolean": "boolean", "null": "null"}
+
+
+def ts_of(schema: dict, defs: dict | None = None) -> str:
+    """The TypeScript type of the values a JSON Schema allows, for the schemas the server writes (pydantic's, of
+    closed ``TypedDict`` shapes): objects, arrays, ``anyOf``, ``const``, ``enum``, ``$ref`` into ``$defs``, scalars."""
+    defs = schema.get("$defs", defs or {})
+    if "$ref" in schema:
+        return ts_of(defs[schema["$ref"].rsplit("/", 1)[-1]], defs)
+    if "const" in schema:
+        return json.dumps(schema["const"])
+    if "enum" in schema:
+        return " | ".join(json.dumps(value) for value in schema["enum"])
+    if "anyOf" in schema:
+        return " | ".join(ts_of(member, defs) for member in schema["anyOf"])
+    kind = schema.get("type")
+    if kind == "array":
+        items = schema["items"]
+        if "$ref" in items:
+            items = defs[items["$ref"].rsplit("/", 1)[-1]]
+        item = ts_of(items, defs)
+        return f"({item})[]" if "anyOf" in items else f"{item}[]"
+    if kind == "object" and "properties" in schema:
+        required = set(schema.get("required", ()))
+        fields = [
+            f"{name}{'' if name in required else '?'}: {ts_of(field, defs)}"
+            for name, field in schema["properties"].items()
+        ]
+        return "{ " + "; ".join(fields) + " }"
+    if kind == "object":
+        return "object"
+    return _TS_SCALARS[kind]
+
+
 def render_types(descriptions: dict[str, dict]) -> str:
     """``protocol.generated.ts``: per app, its methods with their parameters and its events, in the order of the
     names, so a change on the server shows as a changed line."""
@@ -117,12 +151,27 @@ def render_types(descriptions: dict[str, dict]) -> str:
     ]
     for app, description in descriptions.items():
         title = app.capitalize()
+        methods = sorted(description["methods"].items())
         lines += ["", f"/** The methods of {app}, each with its parameters. */", f"export interface {title}Methods {{"]
-        lines += [f"  {name}: {params_type(method)}" for name, method in sorted(description["methods"].items())]
+        lines += [f"  {name}: {params_type(method)}" for name, method in methods]
+        lines += ["}", "", f"/** What the methods of {app} answer, where the server declares it (D1960). */"]
+        lines += [f"export interface {title}Results {{"]
+        lines += [f"  {name}: {ts_of(method['result'])}" for name, method in methods if "result" in method]
         lines += ["}", "", f"/** The events {app} sends. */", f"export const {app.upper()}_EVENTS = ["]
         lines += [f"  {json.dumps(name)}," for name in sorted(description["events"])]
         lines += ["] as const"]
+    lines += ["", "/** What the events carry, where the server declares it (D1960). */", "export interface EventData {"]
+    lines += [f"  {name}: {ts_of(schema)}" for name, schema in sorted(_event_data(descriptions).items())]
+    lines += ["}"]
     return "\n".join(lines) + "\n"
+
+
+def _event_data(descriptions: dict[str, dict]) -> dict[str, dict]:
+    """The declared data of the events, which every app shares (``protocol.EVENT_DATA``)."""
+    shared = [description["event_data"] for description in descriptions.values()]
+    if any(data != shared[0] for data in shared):
+        raise SystemExit("the apps declare different data for the same events")
+    return shared[0]
 
 
 def files() -> dict[Path, str]:

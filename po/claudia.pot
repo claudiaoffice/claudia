@@ -9045,8 +9045,16 @@ msgstr ""
 msgid "This page cannot sign in to {server}: open its settings from its own address."
 msgstr ""
 
+#: web/app/lib/base-session.ts
+msgid "This page does not match its server. Reload it to keep working."
+msgstr ""
+
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
+msgstr ""
+
+#: web/app/lib/protocol.ts
+msgid "This page is too old or too new for the server. Reload it."
 msgstr ""
 
 #: web/app/lib/text-session.ts
@@ -9167,6 +9175,10 @@ msgstr ""
 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, not {version}."
 msgstr ""
 
 #: web/app/lib/noun-phrases.ts
@@ -12083,6 +12095,10 @@ msgstr ""
 
 #: web/app/components/SidePanel.vue
 msgid "propose switching here"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "protocol must be a whole number"
 msgstr ""
 
 #: web/app/components/TableMenu.vue

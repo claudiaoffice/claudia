@@ -56,3 +56,48 @@ def test_the_web_client_has_the_methods_and_events_as_typescript_types():
 def test_a_parameter_with_a_default_other_than_null_may_be_left_out_but_not_sent_as_null():
     method = {"params": [{"name": "limit", "type": "int", "required": False, "default": 200}]}
     assert generate_protocol.params_type(method) == "{ limit?: number }"
+
+
+def test_the_web_client_has_the_declared_answers_and_event_data_as_typescript_types():
+    """D1960: what a method answers and what an event carries, where the server declares it, is typed in the client."""
+    text = generate_protocol.TYPES.read_text(encoding="utf-8")
+    assert "export interface ComputesResults {" in text
+    assert "  ping: { revision: string | null; branch: string }\n" in text
+    assert "export interface EventData {" in text
+    assert '  history: { type: "history"; author: string | null; can_undo: boolean;' in text
+
+
+def test_a_json_schema_becomes_the_typescript_type_of_the_same_values():
+    schema = {
+        "type": "object",
+        "properties": {
+            "n": {"type": "integer"},
+            "at": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "kind": {"const": "command", "type": "string"},
+            "lines": {"type": "array", "items": {"$ref": "#/$defs/Line"}},
+        },
+        "required": ["n", "at", "kind"],
+        "additionalProperties": False,
+        "$defs": {"Line": {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}},
+    }
+    assert generate_protocol.ts_of(schema) == (
+        '{ n: number; at: string | null; kind: "command"; lines?: { ok: boolean }[] }'
+    )
+
+
+def test_an_array_of_a_union_keeps_its_brackets_and_one_of_objects_needs_none():
+    union = {"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "null"}]}}
+    objects = {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {"a": {"anyOf": [{"type": "string"}, {"type": "null"}]}},
+            "required": ["a"],
+        },
+    }
+    assert generate_protocol.ts_of(union) == "(string | null)[]"
+    assert generate_protocol.ts_of(objects) == "{ a: string | null }[]"
+
+
+def test_a_choice_of_values_becomes_a_union_of_literals():
+    assert generate_protocol.ts_of({"enum": ["do", "undo", "redo"], "type": "string"}) == '"do" | "undo" | "redo"'

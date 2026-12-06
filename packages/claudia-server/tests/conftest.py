@@ -3,7 +3,10 @@ from starlette.testclient import TestClient
 
 from claudia_core import Document, MemoryStore
 from claudia_core.testing import FakeClock, ListModel
+from claudia_server import hub
 from claudia_server.auth import Account
+from claudia_server.protocol import EVENT_DATA, MethodTable
+from claudia_server.wire_shapes import misfit
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +28,34 @@ def _test_client_calls_the_server_by_a_name_it_answers_to(monkeypatch):
 
     monkeypatch.setattr(TestClient, "__init__", init)
     monkeypatch.setattr(TestClient, "websocket_connect", websocket_connect)
+
+
+@pytest.fixture(autouse=True)
+def _what_the_server_sends_fits_what_it_declares(monkeypatch):
+    """D1960: an answer of a method that declares what it answers, and an event that declares what it carries, is
+    checked against its declaration in every server test, so a declaration (and the client types made from it) cannot
+    lie. A frame is checked as it is turned into text, after it was shaped for the person's role (D1261). A misfit fails
+    the test that caused it, after it ran, since the server answers an exception inside a request as `internal`."""
+    misfits: list[str] = []
+    dispatch, as_text = MethodTable.dispatch, hub._as_text
+
+    def dispatch_checked(self, ctx, name, params):
+        result = dispatch(self, ctx, name, params)
+        shape = self.answers_of(name) if isinstance(name, str) else None
+        if shape is not None and (why := misfit(shape, result)):
+            misfits.append(f"{name} answered what it does not declare: {why}")
+        return result
+
+    def as_text_checked(message):
+        event = message.get("event")
+        if event in EVENT_DATA and (why := misfit(EVENT_DATA[event], message["data"])):
+            misfits.append(f"the event {event} carried what it does not declare: {why}")
+        return as_text(message)
+
+    monkeypatch.setattr(MethodTable, "dispatch", dispatch_checked)
+    monkeypatch.setattr(hub, "_as_text", as_text_checked)
+    yield
+    assert not misfits, "\n".join(misfits)
 
 
 @pytest.fixture
