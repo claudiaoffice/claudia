@@ -1,0 +1,125 @@
+# E17.6 Glasses and glosses in composes, with E17.3 Spelling glasses: architecture
+
+Stories E17.6 and E17.3, built together on branch `e17-6-e17-3-glasses-and-spelling`. Decisions D1840, D1841, D1842,
+D1851 and D1857 (the owner's answers before the specs, 2026-12-06); specs `specs/composes/glasses.feature` and
+`specs/composes/spelling-glasses.feature`; mock `notes/mockups/e17-glosses-in-composes.svg` (variant A). It stands on
+E17.9's packages and E17.2's detector (`LanguageService.read_words`).
+
+## What the code has today (the survey of 2026-12-06)
+
+* **No per-connection push.** The server reaches one window only by the reply to its own request; every event goes
+  through `HostedDocument.broadcast` and `audience.EVENT_RULES` (a viewer gets nothing not listed there).
+* **No per-paragraph revision.** Composes events (`TextChanged`, `ParagraphSplit`, `ParagraphsJoined`, …) name the
+  paragraphs an edit touched; `TextRecorder._hear` (`document_lens.py`) is the example. The one debounce is the render
+  desk's (`RENDER_DELAY`, `hub.py`).
+* **Offsets:** code points on the server and in `claudia_language`, UTF-16 units in the browser
+  (`paragraphs.ts`'s `unitOf`/`pointOf`).
+* **The editor** (`TextEditor.vue`) cuts each paragraph into segments (`segmentsOf`) for proposals, search marks,
+  presence and fields; the scrapbook flags (`ScrapbookFlags.vue`) are a layer placed beside the paragraphs.
+* **The browser's spell checker is on** in `TextEditor.vue`, `ParagraphEditor.vue` and `TableView.vue`.
+* **LanguageService** reaches only `/api/languages` and the admin page, not documents.
+* **Private notes** (E16.8) are the only per-person store in a document; a viewer has none; the key is handed to the
+  window a login opens (`take_private`).
+
+## Where the code lives
+
+| Where | What |
+|---|---|
+| `claudia_server/glasses.py` | the contract: `Gloss`, the `Glasses` protocol, `SpellingGlasses`; `GlassesDesk`, one per hosted document |
+| `claudia_server/glasses_methods.py` | the protocol methods `glasses`, `glasses_wear`, `gloss_alternatives`, `gloss_dismiss`, `gloss_undismiss_all` |
+| `claudia_server/hub.py` | `HostedDocument.glasses` (a `GlassesDesk`); `Connection.push(event, data)` for one window; the language service handed down from the hub |
+| `claudia_server/audience.py` | the event `glosses`: to the window it is pushed to, viewers included |
+| `claudia_core/scrapbook.py` (or a record beside it) | the private notes gain `glasses`: which are on, and the dismissals |
+| `web/app/lib/glasses.ts` | the client's state: which glasses she wears, the glosses per paragraph (UTF-16), next/previous, where on/off is kept |
+| `web/app/components/TextEditor.vue` | glosses as one more cut of a paragraph's segments (`gloss-spelling`), `spellcheck="false"` |
+| `web/app/components/GlossMargin.vue` | the ticks in the left margin, one focusable stop per gloss, placed like `ScrapbookFlags.vue` |
+| `web/app/components/GlossPopover.vue` | the gloss on hover or focus: every gloss at the spot, alternatives, Dismiss here |
+| `clients/contract/src/claudia_menus/manifest.py` | View ▸ Writing ▸ Spelling (F7, checkable), Next gloss (Alt+F7), Previous gloss (Alt+Shift+F7) |
+| `web/app/assets/tokens.css` | `--gloss-spelling` light `#c01c28`, dark `#ff7b72` (D1850) |
+
+## The contract (D1841)
+
+```python
+@dataclass(frozen=True)
+class Gloss:
+    glasses: str                 # "spelling"
+    paragraph: str               # the paragraph's id
+    start: int; end: int         # code points in the paragraph's text
+    words: str                   # the text it covers, so a gloss that no longer fits is dropped (D1842: lapses)
+    kind: str                    # "misspelled"
+    note: Message                # translatable: msg("“{word}” is not a {language} word", …)
+    language: str | None         # the word's language, for "Spelling · German"
+    degree: float | None = None  # readability's (D1849); None for spelling
+    alternatives: bool = False   # whether alternatives can be asked for (gloss_alternatives), worked out on request
+
+class Glasses(Protocol):
+    name: str                    # "spelling"
+    version: str                 # rises when the same text may get other glosses
+    def read(self, paragraph: Paragraph, words: Detection, languages: Languages) -> list[Gloss]: ...
+```
+
+`SpellingGlasses.read` checks every word that has a language with that language's dictionary (`is_right`); a word
+with no language (none stated, none detected, none installed) is left alone. Alternatives are not worked out here
+(D1841's "slow"): `gloss_alternatives` asks `Dictionary.alternatives` when she opens the gloss, and a viewer gets none.
+
+## Reading after an edit pauses (D1841)
+
+`GlassesDesk` belongs to one hosted document and keeps:
+
+* **who wears what:** per connection, the set of glasses on; a connection with none costs nothing.
+* **the cache:** per (glasses name and version, paragraph id, paragraph text) the glosses: a paragraph revision is
+  read once per pair of glasses, whoever wears them (D1841).
+* **the queue:** the paragraphs an event touched (`TextChanged`, `ParagraphSplit`, `ParagraphsJoined`, `StyleChanged`,
+  `ItemChanged`; everything on `Rebuilt`, `BranchSwitched`, `Redacted`, `LanguageChanged`), read again after
+  `GLASSES_DELAY` (0.25 s, like the render desk's debounce) when no further edit came.
+
+Reading runs in a thread (`asyncio.to_thread`): spelling is a dictionary look-up per word, and the dictionaries are
+loaded once per server process (E17.9, D1855), which the worker pool cannot share. When a paragraph's text changed
+while it was read, the result is dropped and the paragraph queued again (late results dropped). Then each wearer gets
+`glosses` for that paragraph through `Connection.push`, filtered by her dismissals; the event carries the paragraph's
+text, so a client whose text has moved on drops it (the client holds unsent words up to 700 ms). Table cells and text
+boxes are not read in this build.
+
+## Where on/off and dismissals are kept (D1857)
+
+* An owner or editor with private notes: `glasses_wear` and `gloss_dismiss` change the `glasses` part of her private
+  notes (`{on: ["spelling"], dismissed: [{glasses, paragraph, start, end, words}]}`); `glasses` reads it when her window
+  opens. A dismissal whose words no longer stand there is dropped when read (it lapses, D1842). Taking a pair off
+  drops its dismissals.
+* A viewer, or a server without private notes: the client keeps the same record in the browser
+  (`claudia.glasses.[host,doc]`, like `ai-mode.ts`) and tells the server with `glasses_wear(on, dismissed)` when it
+  opens; the server keeps nothing of hers.
+
+## The editor (D1851)
+
+* **Marks:** a gloss is one more cut in `segmentsOf`; its segment gets `class="gloss gloss-spelling"` (wavy underline
+  in `--gloss-spelling`) and `data-gloss`. Offsets arrive in code points and are turned into UTF-16 on arrival.
+* **Margin:** `GlossMargin.vue` puts a tick at the left of the line of each gloss (a Range's rectangle), as a button
+  with `aria-label` "Spelling gloss: “Adress” is not a German word, 1 alternative"; it is a stop for Alt+F7.
+* **The gloss:** `GlossPopover.vue` (on `Popover.vue`) opens on hover of a mark, on focus of a tick and when Alt+F7
+  reaches a word; it lists every gloss at the spot, word first, then the paragraph's; alternatives as buttons (Enter
+  takes), "Dismiss here", Esc closes. Taking an alternative is her ordinary edit (`edit_text`), so it is in the history.
+* **Context menu:** on a glossed word, the page puts the alternatives and "Dismiss here" first, then the text menu.
+* **Spell checker:** `spellcheck="false"` in `TextEditor.vue`, `ParagraphEditor.vue` and `TableView.vue` (D1857).
+
+## Menus (D1851, D1857)
+
+`_view_menu` of composes gains a Submenu "Writing": Spelling (`view.writing.spelling`, F7, checkable, fits everyone),
+Next gloss (`view.writing.next-gloss`, Alt+F7), Previous gloss (`view.writing.previous-gloss`, Alt+Shift+F7). The rows
+go into `notes/claudia-menus.xlsx`; their macOS keys (F7, Option+F7, Option+Shift+F7 proposed) are marked to be
+checked on a Mac. Then `generate_menus.py`, the Neutralino menus and the catalogs are made again.
+
+## Slices
+
+1. **The glasses on the server:** `glasses.py`, `GlassesDesk`, `Connection.push`, the `glosses` event, the methods,
+   the language service in the hub; tests with two connections and the test packages.
+2. **Kept in the private notes, or the browser:** the `glasses` record, dismissals and their lapsing, viewers.
+3. **The editor:** marks, margin, popover, Alt+F7, context menu, taking an alternative, `spellcheck="false"`, tokens.
+4. **Menus and words:** the manifest, the workbook rows, the generated menus, German.
+5. **Measured and checked:** the half-second target on the real packages, Firefox, the Linux client.
+
+## Not in this build
+
+Readability, prose and thesaurus glasses (E17.1, E17.5, E17.4); the paragraph gloss and "Set its language" (E17.7);
+the document-specific dictionary and "Ignore in this document" (E17.8); glosses in table cells and text boxes; the
+server's theme file (E17.11); computes and creates.
