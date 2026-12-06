@@ -6,6 +6,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Pie, histogram, box and heatmap charts in the catalogue (E6.33 #607, D1940 to D1944): `chart_kinds.PIE`,
+  `HISTOGRAM`, `BOX`, `HEATMAP`. An option may be a number (`type="number"`, `None` worked out by the kind) or one of its
+  `choices` (`OptionValue`); a channel may take at most so many columns (`ChannelDef.most`, `too_many`); a kind may not
+  be split (`ChartKind.splits`) and says which formats want its picture (`pictures`); a column of categories carries the
+  name cell of each row (`Column.cells`, `Bound.category_cells`) for the colours of slices and groups.
+  `chart_kinds.histogram.bins` works the bins out once for every format.
 - Series colours from name cells (E6.33 slice C, D1878, D1879, D1928): a series takes the background of the header
   cell that names it when that cell's style is its own (not built in, shared by no other series name); the others get
   the eight colours, the first no name cell takes. `chart_colours.colouring` works the looks out (`SeriesLook`: colour,

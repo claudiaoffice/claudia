@@ -72,7 +72,7 @@
   "function": "(attribute: 'str', functions: 'Container[str] | None' = None, names: 'Container[str] | None' = None) -> 'str'"
  },
  "ods_export_losses": {
-  "function": "(model: 'WorkbookModel', *, rasterised: 'bool' = False) -> 'tuple[Loss, ...]'"
+  "function": "(model: 'WorkbookModel', *, rasterised: 'bool' = False, chart_pictures: 'Mapping[str, bytes] | None' = None) -> 'tuple[Loss, ...]'"
  },
  "ods_import_losses": {
   "function": "(ods_bytes: 'bytes') -> 'tuple[Loss, ...]'"
@@ -87,13 +87,13 @@
   "function": "(formula: 'str') -> 'str'"
  },
  "workbook_to_ods": {
-  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0)) -> 'bytes'"
+  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0), chart_pictures: 'Mapping[str, bytes] | None' = None) -> 'bytes'"
  },
  "workbook_to_xlsx": {
-  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0)) -> 'bytes'"
+  "function": "(model: 'WorkbookModel', *, info: 'DocumentInfo | None' = None, rasterise: 'Rasterise | None' = None, slide_size: 'SlideSize' = SlideSize(px_per_unit=1.0), chart_pictures: 'Mapping[str, bytes] | None' = None) -> 'bytes'"
  },
  "xlsx_export_losses": {
-  "function": "(model: 'WorkbookModel', *, rasterised: 'bool' = False) -> 'tuple[Loss, ...]'"
+  "function": "(model: 'WorkbookModel', *, rasterised: 'bool' = False, chart_pictures: 'Mapping[str, bytes] | None' = None) -> 'tuple[Loss, ...]'"
  },
  "xlsx_import_losses": {
   "function": "(xlsx_bytes: 'bytes') -> 'tuple[Loss, ...]'"

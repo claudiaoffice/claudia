@@ -1120,6 +1120,33 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
+def _section_entries() -> tuple[tuple[Action, ...], ...]:
+    """A heading's section in composes (E9.12, D1980, D1984): move it past the section before or after it, and promote
+    or demote the heading one level. Context-only, so without a key (D1614); in the Document Outline the chosen heading
+    does the same with Alt+Shift+arrows, which only the panel listens for."""
+    move = (
+        _page("edit.move-section-up", "Move Section Up", "Put this section before the section above it", fits=EDITORS),
+        _page(
+            "edit.move-section-down", "Move Section Down", "Put this section after the section below it", fits=EDITORS
+        ),
+    )
+    level = (
+        _page(
+            "format.promote-heading",
+            "Promote",
+            "Give the heading the heading style one level up; the headings under it keep theirs",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.demote-heading",
+            "Demote",
+            "Give the heading the heading style one level down; the headings under it keep theirs",
+            fits=EDITORS,
+        ),
+    )
+    return (move, level)
+
+
 def _object_menu(  # noqa: PLR0913 - one switch for each thing an app's objects can do
     *,
     native: bool,
@@ -1301,6 +1328,14 @@ def composes() -> Manifest:
                 checkable=True,
                 fits=ANYONE,
             ),
+            _page(
+                "view.outline",
+                "Document Outline",
+                "Show the headings of the text in a panel, to go to a section or drag it elsewhere",
+                key="<Primary><Alt><Shift>o",
+                checkable=True,
+                fits=ANYONE,
+            ),
         ),
     )
     tools = Menu(
@@ -1373,7 +1408,7 @@ def composes() -> Manifest:
             _object_menu(native=True, edit_text=True, wrap=True, grid=False),
             *_paragraph_menus(),
             table,
-            _thing("heading", "Heading"),
+            _thing("heading", "Heading", *_section_entries()),
             *_header_menus(),
             _reference_menu(),
         ),

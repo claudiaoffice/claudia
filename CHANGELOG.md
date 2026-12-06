@@ -7,6 +7,9 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `Section` and `TextStructure.sections()` (E9.12, D1980): every heading of the main text with its level, the id of
+  its section's last paragraph and how many paragraphs the section holds, a section before the sections inside it; the
+  title starts none. What the outline panel lists and the corkboard (E16.4) will.
 - `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
   `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).

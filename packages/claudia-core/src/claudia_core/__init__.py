@@ -303,7 +303,7 @@ from .slides import (
     turned_on_slide,
 )
 from .store import DocumentStore, MemoryStore
-from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, TextStructure
+from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, Section, TextStructure
 from .styles import (
     DELETE_HOWS,
     MAX_HEADING_LEVEL,
@@ -716,6 +716,7 @@ __all__ = [
     "LabelsChanged",
     "ParagraphHost",
     "Placed",
+    "Section",
     "TextStructure",
     "StyleDef",
     "StylesChanged",

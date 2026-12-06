@@ -2365,6 +2365,14 @@
   },
   "properties": []
  },
+ "Section": {
+  "class": [
+   "tuple"
+  ],
+  "init": "(heading: str, level: int, last: str, paragraphs: int)",
+  "methods": {},
+  "properties": []
+ },
  "SetColumn": {
   "class": [
    "TableCommand"
@@ -3037,6 +3045,7 @@
    "labels": "(self) -> 'dict[str, Label]'",
    "outline": "(self) -> 'list[tuple[Placed, int]]'",
    "reading_order": "(self) -> 'Iterator[Placed]'",
+   "sections": "(self) -> 'list[Section]'",
    "settle": "(self, ctx: 'Emitter') -> 'None'",
    "shown": "(self) -> 'dict[str, tuple[Shown, ...]]'"
   },
