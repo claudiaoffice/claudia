@@ -280,6 +280,36 @@ class Batch(Command):
 
 @core_commands.register
 @dataclass(frozen=True)
+class FollowUp(Batch):
+    """What the server does as a consequence of a person's step, for that step (UX-129): a container's picture, drawn
+    after its text was written. It is one undo step with the step it follows, when that is the person's last one and
+    concerns ``of`` (the id of the thing it follows); else it is a step of its own, as a plain batch is. It is in the
+    history as itself."""
+
+    kind: ClassVar[str] = "core.FollowUp"
+    sender: ClassVar[Sender] = "server"  # what a person's step brought about: no window sends one
+    of: str = ""
+
+    def to_data(self) -> dict:
+        return {**super().to_data(), "of": self.of}
+
+    @classmethod
+    def from_data(cls, data: dict, registry: CommandRegistry) -> FollowUp:
+        return cls(tuple(registry.decode(item) for item in data["items"]), data.get("name"), data.get("of", ""))
+
+    def shifted_by(self, other: Command) -> Command | None:
+        shifted = super().shifted_by(other)
+        return None if shifted is None else FollowUp(shifted.commands, self.name, self.of)  # type: ignore[attr-defined]
+
+    def redacted(self) -> Command:
+        return FollowUp(tuple(c.redacted() for c in self.commands), self.name, self.of)
+
+    def redacted_in(self, model: type[DocumentModel]) -> Command:
+        return FollowUp(tuple(c.redacted_in(model) for c in self.commands), self.name, self.of)
+
+
+@core_commands.register
+@dataclass(frozen=True)
 class Setup(Batch):
     """What a new document starts with, made by the server when it creates the document (UX-33): the commands of
     ``DocumentModel.setup_commands`` as one entry. It is in the history, under its maker's name, but it is nobody's undo

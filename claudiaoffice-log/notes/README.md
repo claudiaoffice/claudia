@@ -44,6 +44,7 @@ renumbering table), `bugtracker.md` (SEC/PERF/UX/CODE/PROC/DOC items) and `qa-re
 | `menus-that-fit.md` | Menus that show only what fits (D1600–D1606): the words of "fits when" per reason, the trial of hiding against greying, what follows for the build, next steps | 2026-11-25 |
 | `menus-architecture.md` | Menus architecture (E5.23, E5.24), a proposal: one definition, judged in the page, drawn by every client; the class diagram, the seams to test, the order of work, the decisions for the owner | 2026-11-25 |
 | `e17-wayfinder/` | The wayfinder map for E17 Writing tools: `map.md` (destination, notes, decisions so far, fog, out of scope) and one file per decision ticket in `issues/`; research findings stay on throwaway `research/e17-…` branches, which each ticket points to | 2026-12-01 |
+| `invariants-test-lib-architecture.md` | Proposal (nothing built): the shared test library of the object invariants, `objects_shared.py`: the `Kind` protocol (`Table` plus `Floating` text box, shape, picture, container), the `Place` per app (between paragraphs, at a cell, on a slide, on a computes slide tab), `App`, the common steps imported by the three step files, `kept_files.py`; what moves out of the composes step file, the order of work, questions L1–L4 | 2026-12-04 |
 
 ## Three documents were deliberately not copied
 

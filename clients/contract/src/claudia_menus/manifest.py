@@ -1495,6 +1495,9 @@ def computes() -> Manifest:
         (
             (
                 _image("on the sheet"),
+                # a text box and a shape go on a slide tab, as with its tool bar (E6.31, UX-134)
+                _text_box("to the slide"),
+                _shapes(),
                 _containers(),
                 _page("edit.chart", "Chart…", "Add a chart of the selected cells", key="<Primary><Alt>c", fits=EDITORS),
             ),

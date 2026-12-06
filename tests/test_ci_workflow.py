@@ -177,3 +177,14 @@ def test_ci_runs_the_firefox_specs_in_firefox():
     assert "./run-e2e.sh setup --browser firefox" in job
     assert re.search(r"\./run-e2e\.sh (core|specs) --browser firefox", job)
     assert "install-deps firefox" in job
+
+
+def test_the_firefox_shards_run_all_the_firefox_specs():
+    """PROC-84: the Firefox specs passed their 60 minutes, so they run in shards side by side; a shard no job runs is
+    specs not run."""
+    job = _job("e2e-firefox")
+    shards = re.search(r"^\s*shard: \[([\d, ]+)\]$", job, re.MULTILINE)
+    assert shards, "the Firefox job has no matrix of shards"
+    numbers = [int(n) for n in shards.group(1).split(",")]
+    assert numbers == list(range(1, len(numbers) + 1)), numbers
+    assert f"--shard ${{{{ matrix.shard }}}}/{len(numbers)}" in job

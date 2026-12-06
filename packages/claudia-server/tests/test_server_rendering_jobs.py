@@ -127,15 +127,15 @@ def test_the_picture_that_a_job_took_in_does_not_start_another_job():
     scenario(body)
 
 
-def test_undo_after_the_picture_arrived_takes_the_picture_and_then_the_container_away():
+def test_undo_after_the_picture_arrived_takes_the_container_and_its_picture_away_in_one_step():
+    """UX-129: the picture belongs to the step that asked for it; one undo took only the picture, and the container
+    stayed."""
+
     async def body(hosted, ann, service):
-        added = ann.request("add_container", ADD)["result"]
+        ann.request("add_container", ADD)
         await hosted.rendered()
         model = hosted.document.model
         assert model.images
-        assert "result" in ann.request("undo")  # the picture, an edit of the same person
-        assert model.containers[added["container"]].image is None
-        await hosted.rendered()
         assert "result" in ann.request("undo")
         assert model.objects == {} and model.containers == {} and model.images == {}
 

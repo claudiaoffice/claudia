@@ -230,10 +230,16 @@ jobs:
   # Firefox is the main browser people test the web app in (PROC-59): every `@core` scenario runs there, and the
   # `@extended` ones tagged `@firefox` (D2020).
   e2e-firefox:
-    name: End to end (Firefox)
+    name: End to end (Firefox, ${{ matrix.shard }} of 2)
     runs-on: ubuntu-24.04
-    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020)
+    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020). With
+    # the object invariants of all three apps the specs passed 60 minutes on 2026-12-06 and were cancelled (PROC-84), so
+    # they run in two shards of whole files side by side, as the Chromium specs do (tests/e2e/conftest.py).
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:
@@ -258,11 +264,11 @@ jobs:
       - name: Get ready as on a computer, with Firefox
         run: ./run-e2e.sh setup --browser firefox
       - name: The specs in Firefox
-        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS"
+        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS" --shard ${{ matrix.shard }}/2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-firefox-screenshots-and-logs
+          name: e2e-firefox-screenshots-and-logs-${{ matrix.shard }}
           path: |
             shots/
             .claudia/e2e/logs/

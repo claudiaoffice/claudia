@@ -11,10 +11,11 @@ stacks are a cache: a document opened from a snapshot starts with empty ones.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .commands import Command
+from .commands import Batch, Command, FollowUp, encode
 
 if TYPE_CHECKING:
     from .log import Step
@@ -79,6 +80,10 @@ class History:
         if entry.author != self.author or not entry.command.undoable:
             return False
         if entry.origin == "do":
+            followed = self._followed(entry.command)
+            if followed is not None:  # one step with the one it follows (UX-129): undone together, as one
+                self._undo[-1] = UndoUnit(followed.label, Batch((inverse, followed.command)), entry.rev)
+                return True
             self._undo.append(UndoUnit(entry.command.label, inverse, entry.rev))
             del self._undo[: -self.limit]
             self._redo.clear()
@@ -90,6 +95,13 @@ class History:
             self._undo.append(UndoUnit(taken.label if taken else entry.command.label, inverse, entry.rev))
             del self._undo[: -self.limit]
         return True
+
+    def _followed(self, command: Command) -> UndoUnit | None:
+        """The last undo step, if ``command`` follows it up: a :class:`FollowUp` of the thing that step concerns."""
+        if not isinstance(command, FollowUp) or not command.of or not self._undo:
+            return None
+        last = self._undo[-1]
+        return last if command.of in json.dumps(encode(last.command)) else None
 
     @staticmethod
     def _take(stack: list[UndoUnit], rev: Revision | None) -> UndoUnit | None:
