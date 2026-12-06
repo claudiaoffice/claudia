@@ -274,7 +274,8 @@ def test_the_server_command_is_her_private_server_on_loopback_only(tmp_path: Pat
     assert "--exit-when-idle 600" in joined
     assert "--host 127.0.0.1" in joined
     assert "--port 8123" in joined
-    assert f"--dir {tmp_path / 'docs'} --in-process-documents" in joined  # one person's server: one process (D1888)
+    assert f"--dir {tmp_path / 'docs'} --state-dir" in joined  # a folder: a process per open document (D1965)
+    assert "--in-process-documents" not in command
     assert f"--web {tmp_path / 'web'}" in joined
     assert f"--state-dir {tmp_path / 'state'}" in joined
     assert f"--owner-key-file {tmp_path / 'state' / 'owner.key'}" in joined

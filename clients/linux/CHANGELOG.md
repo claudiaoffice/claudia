@@ -4,9 +4,9 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
-### Changed (E3.15 S4, D1898)
-- The local server is started with `--in-process-documents`: a person's own server keeps every document in one
-  process, now that a server with a folder gives each open document a process of its own by default.
+### Changed (E3.15, D1965, #747)
+- The local server runs each open document in a process of its own, as every server with a folder does: a document
+  that crashes takes no other with it, and its windows connect again by themselves.
 ### Added (E10.4, D1539): the template entries of creates
 - Format ▸ Template ▸ Change Theme… (Ctrl+Alt+Shift+U), Change Template… (Ctrl+Alt+Shift+V) and Save as Template…
   (Ctrl+Shift+F12) in creates, from the menu definition (`claudia_menus.manifest.TEMPLATE`), the same entries as in the

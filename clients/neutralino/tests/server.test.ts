@@ -33,7 +33,6 @@ describe('buildServerCommand', () => {
       '--no-tls',
       '--dir',
       '/docs',
-      '--in-process-documents',
       '--state-dir',
       '/state',
       '--web',

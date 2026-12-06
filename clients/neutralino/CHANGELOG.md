@@ -5,9 +5,9 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
-### Changed (E3.15 S4, D1898)
-- The local server is started with `--in-process-documents`: a person's own server keeps every document in one
-  process, now that a server with a folder gives each open document a process of its own by default.
+### Changed (E3.15, D1965, #747)
+- The local server runs each open document in a process of its own, as every server with a folder does: a document
+  that crashes takes no other with it, and its windows connect again by themselves.
 ### Added (E10.4, D1539): the template entries of creates
 - The generated menu of Claudia Creates has Format ▸ Template ▸ Change Theme…, Change Template… and Save as Template…,
   from the same menu definition as the web app and the Linux client.

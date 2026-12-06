@@ -310,6 +310,11 @@ jobs:
               -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
           done
           exit $status
+      # What a document process costs here (#747): the numbers of the implementation note, not a check.
+      - name: What document processes cost on Windows
+        if: always()
+        timeout-minutes: 10
+        run: uv run python scripts/measure_document_processes.py
 
   # The macOS and Windows client is one TypeScript package around Neutralino (D660). Its unit tests, which test both
   # platforms' code wherever they run, its types, its builds and its generated menu (made from the Linux client's

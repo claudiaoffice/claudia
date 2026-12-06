@@ -65,7 +65,8 @@ export function serverProgramCommand(program: ServerProgram): string[] {
 
 /** The command line of the desktop server on this computer (D445): all three apps (no `--model`; each app's documents
  * go to `DIR/<app>`), loopback only, serving the bundled frontend itself so the page and its WebSocket share an origin
- * and no `--allow-origin` is needed, and stopping by itself when nobody has used it for `idleSeconds` (D434). */
+ * and no `--allow-origin` is needed, and stopping by itself when nobody has used it for `idleSeconds` (D434). Each open
+ * document runs in a process of its own, as on every server with a folder (D1965). */
 export function buildServerCommand(program: ServerProgram, options: ServerCommandOptions): string[] {
   return [
     ...serverProgramCommand(program),
@@ -75,8 +76,7 @@ export function buildServerCommand(program: ServerProgram, options: ServerComman
     String(options.port),
     '--no-tls',
     '--dir',
-    options.documents,
-    '--in-process-documents', // one person's server: one process, as before (D1888)
+    options.documents, // a folder: each open document in a process of its own (D1965)
     '--state-dir',
     options.state,
     '--web',

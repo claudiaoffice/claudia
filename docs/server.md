@@ -242,8 +242,9 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
 
 A server that keeps its documents in a folder (`--dir`, `--plain-dir`) runs every open document in a process of its
 own: a document whose process crashes (a fault in a C library that reads a file, running out of memory, a hang) takes
-no other document with it (D1898). `--in-process-documents` keeps them all in the server's process, as the desktop
-apps' own server and the Windows service do; a server of documents in memory always does (D1891).
+no other document with it (D1898). So do the desktop apps' own server and the Windows service (D1965).
+`--in-process-documents` keeps them all in the server's process, for tests and development; a server of documents in
+memory always does (D1891).
 
 ```text
 python3 -m claudia_server --dir ~/claudia-docs
@@ -304,8 +305,7 @@ the others. Making room for a document waits at most 10 seconds for an idle one 
 has loaded the server once: 10-44 ms and 8-28 MB of its own. Windows cannot fork, so each document process starts as a
 fresh program and loads what it needs: about half a second and 47 MB. A Windows server therefore keeps one document
 process started ahead, which the next document takes over (D1890). The memory cap holds on Linux only (macOS takes the
-limit and ignores it, Windows has none), and the Windows service keeps its documents in one process until document
-processes have run on a real Windows server (D1898). The server decides which way to run by asking
+limit and ignores it, Windows has none). The server decides which way to run by asking
 Python whether it can fork from a server process, not by the name of the system, and says so in its start-up report:
 
 ```text

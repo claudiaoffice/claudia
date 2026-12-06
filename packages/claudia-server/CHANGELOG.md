@@ -79,8 +79,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   coroutine.
 - `WorkerPool.submit()` hands a job to its pool in a thread: a pool starts its processes there, which held up the event
   loop of a document process for 80-150 ms on its first heavy job (E3.15 S5).
-- A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898). The
-  desktop apps' server and the Windows service template pass `--in-process-documents`.
+- A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898), the
+  desktop apps' server and the Windows service too (D1965, #747).
 - `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document
   processes asks each one); `FontsPageServer.open_documents_asking_for` gives an awaitable.
 - `app_host.Session` has `greet()` instead of `welcome()` and `deliver()` (`LocalSession` keeps both).

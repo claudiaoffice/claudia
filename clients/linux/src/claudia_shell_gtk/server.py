@@ -80,7 +80,8 @@ def server_command(
 ) -> list[str]:
     """The command line of her private server on this computer (D445, E8.5): all three apps (no ``--model``; each
     app's documents go to ``DIR/<app>``, D431), stopping by itself once nothing has used it for ``idle_seconds``
-    (D434), and proving to be hers with the key in ``owner_key_file`` (D1620).
+    (D434), and proving to be hers with the key in ``owner_key_file`` (D1620). Each open document runs in a process of
+    its own, as on every server with a folder (D1965): one that crashes takes no other with it.
 
     It listens on the loopback address only, so the connection is plain (as in ``start.sh``); it serves the bundled web
     frontend itself, so the page and its WebSocket have the same origin and no ``--allow-origin`` is needed.
@@ -95,8 +96,7 @@ def server_command(
         str(port),
         "--no-tls",
         "--dir",
-        str(documents),
-        "--in-process-documents",  # one person's server: one process, as before (D1888)
+        str(documents),  # a folder: each open document in a process of its own (D1965)
         "--state-dir",
         str(state),
         "--web",

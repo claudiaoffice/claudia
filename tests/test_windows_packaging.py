@@ -474,6 +474,13 @@ def test_the_service_listens_on_this_computer_only_and_does_not_stop_when_idle()
     assert "--exit-when-idle" not in arguments
 
 
+def test_the_service_runs_each_open_document_in_a_process_of_its_own():
+    """A folder and no one-process switch: document processes, spawned on Windows (D1965, #747)."""
+    arguments = ET.parse(WINDOWS / "service" / "claudia-service.xml").getroot().findtext("arguments")
+    assert "--dir " in arguments
+    assert "--in-process-documents" not in arguments
+
+
 def test_the_service_component_is_not_chosen_unless_asked_for():
     text = iss_text()
     assert re.search(r'Name: "service"; [^\n]*Types: full\b', text)
