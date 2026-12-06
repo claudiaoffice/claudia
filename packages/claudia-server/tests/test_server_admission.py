@@ -13,6 +13,7 @@ from starlette.websockets import WebSocketDisconnect
 from claudia_core.testing import ListModel
 from claudia_document_file import KdfParams
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 
 PASSWORD = "correct horse battery"
@@ -37,7 +38,7 @@ def serve(*, provider=None, directory=None, hub_options=None, **options):
 
 
 def hello(user="ann", password=PASSWORD, create=True, **extra):
-    params = {"user": user, "password": password, "create": create, **extra}
+    params = {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra}
     return json.dumps({"id": 1, "method": "hello", "params": params})
 
 

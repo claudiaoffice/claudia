@@ -178,6 +178,8 @@ used._echo  # registered with a MethodTable by a decorator (tests/test_server_pr
 used.should_exit  # uvicorn.Server reads it to stop (tests/test_client_trust.py)
 used.redirect_request  # urllib calls it on a redirect (tests/test_server_redirect.py)
 used._test_client_calls_the_server_by_a_name_it_answers_to  # autouse fixture of packages/claudia-server/tests
+used._what_the_server_sends_fits_what_it_declares  # autouse fixture of packages/claudia-server/tests (D2161)
+used._loose  # registered with a MethodTable by a decorator (tests/test_server_protocol_shapes.py, D2161)
 used._restore_active_translation  # autouse fixture of clients/linux/tests/test_i18n.py (D160)
 used._german  # autouse fixture of clients/linux/tests/test_shell_strings_german.py (D160)
 used._slides  # creates_methods_with(...).method("slides")

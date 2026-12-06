@@ -3,9 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.48.0] - 2026-12-06
 
 ### Added
+- What a method answers and what an event carries, declared on the server (E3.2, D2161): a handler's return annotation
+  names a closed shape of `claudia_server.wire_shapes` (`Method.answers`, `MethodTable.answers_of`), and the
+  description gives it as a method's `result` and as `event_data` (JSON Schema). Declared so far: `ping`, `log`,
+  `chat_log`, `history`, `checkpoints`, `branches` and the events `command`, `history`, `chat`. The server's tests check
+  every answer and event that declares its shape against it.
+- **Breaking** — the protocol version at the door (D2162, D2163): `hello` must name the `protocol` the client speaks. A hello
+  without it, or with a version the server does not support, is refused with the error `unsupported_protocol` and the
+  close code 4426, before the password is looked at. There is no backward compatibility yet. The description names the
+  supported versions (`supported`).
 - Glasses in composes (E17.6, E17.3; D1840, D1841, D1857): `glasses.py` with the contract (`Gloss`, `Glasses`), the
   spelling glasses (each word checked in its detected language, alternatives worked out on request) and
   `GlassesDesk`, one per hosted text, which reads the paragraphs again once an edit pauses (`GLASSES_DELAY`), reads a

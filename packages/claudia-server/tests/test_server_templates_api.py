@@ -13,6 +13,7 @@ from claudia_server.admin import AdminDirectory
 from claudia_server.admin_api import AdminContext, AiRuntime
 from claudia_server.admin_sessions import AdminSessions
 from claudia_server.auth import ScryptDirectory
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.server_settings import ServerSettings
 from claudia_server.suite import Module, Suite
 from claudia_server.template_library import TemplateLibrary, template_file
@@ -74,7 +75,13 @@ def test_a_new_presentation_from_a_template_is_made_in_the_usual_way_with_the_up
             {
                 "id": 1,
                 "method": "hello",
-                "params": {"user": "ann", "password": "Correct-Horse-9", "create": True, "upload": held["upload"]},
+                "params": {
+                    "protocol": PROTOCOL_VERSION,
+                    "user": "ann",
+                    "password": "Correct-Horse-9",
+                    "create": True,
+                    "upload": held["upload"],
+                },
             }
         )
         assert socket.receive_json()["id"] == 1

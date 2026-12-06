@@ -21,6 +21,7 @@ from claudia_computes import (
     parse_input,
 )
 from claudia_server import Hub, MemoryProvider, create_app, methods_for
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 from claudia_server.suite import Module, Suite
 
@@ -59,7 +60,11 @@ def upload(client, data, name="Budget 2026.xlsx", **headers):
 
 
 def hello(user="ann", password=PASSWORD, **extra):
-    return {"id": 1, "method": "hello", "params": {"user": user, "password": password, **extra}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, **extra},
+    }
 
 
 def request(ws, method, params, request_id=2):

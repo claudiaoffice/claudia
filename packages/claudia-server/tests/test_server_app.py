@@ -16,6 +16,7 @@ from claudia_server import app as app_module
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 
 INSERT = {"index": 0, "value": 5}
 PASSWORD = "correct horse battery"
@@ -49,7 +50,7 @@ class Peer:
 
     def __init__(self, client, *, doc="plan", user="ann", password=PASSWORD, create=False, locale=None, **headers):
         self.socket = client.websocket_connect(f"/api/docs/{doc}/ws", headers=headers).__enter__()
-        params = {"user": user, "password": password, "create": create}
+        params = {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create}
         if locale is not None:
             params["locale"] = locale
         self.socket.send_text(json.dumps({"id": 1, "method": "hello", "params": params}))
