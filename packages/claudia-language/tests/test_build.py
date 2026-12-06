@@ -43,7 +43,7 @@ def test_one_command_builds_german_and_english_from_their_pinned_sources(tmp_pat
     assert german.word_lists.words("conjunctions") >= {"und", "oder", "weil"}
     assert {n.source for n in german.notices} == {"igerman98", "wordfreq", "Claudia"}
     assert {n.source for n in languages.package_for("en").notices} == {
-        "SCOWL (en_GB-ise)",
+        "SCOWL (en_GB-ize)",
         "SCOWL (en_US)",
         "wordfreq",
         "Claudia",
@@ -157,7 +157,7 @@ def test_archives_that_are_not_what_the_lock_says_are_named():
     with pytest.raises(BuildError, match="no data.tar"):
         _deb_data(b"!<arch>\ndebian-binary/   0           0     0     100644  4         `\n2.0\n")
     with pytest.raises(BuildError, match="nothing.aff could not be taken out"):
-        _member(zipped, source_files()["hunspell-en_GB-ise.zip"], "nothing.aff")
+        _member(zipped, source_files()["hunspell-en_GB-ize.zip"], "nothing.aff")
     with pytest.raises(BuildError, match="could not be taken out"):
         _member(deb, source_files()["hunspell-de-de.deb"], "./nothing")
     with pytest.raises(BuildError, match="is not a file"):

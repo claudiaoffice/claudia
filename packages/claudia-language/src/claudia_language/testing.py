@@ -184,8 +184,8 @@ def source_files() -> dict[str, bytes]:
     }
     return {
         "hunspell-de-de.deb": _ar({"debian-binary": b"2.0\n", "control.tar.xz": b"", "data.tar.xz": _tar_xz(deb_data)}),
-        "hunspell-en_GB-ise.zip": _zip(
-            {"en_GB-ise.aff": _AFF.encode(), "en_GB-ise.dic": _dic(_WORDS["en-GB"]), "README_en_GB-ise.txt": b"SCOWL"}
+        "hunspell-en_GB-ize.zip": _zip(
+            {"en_GB-ize.aff": _AFF.encode(), "en_GB-ize.dic": _dic(_WORDS["en-GB"]), "README_en_GB-ize.txt": b"SCOWL"}
         ),
         "hunspell-en_US.zip": _zip(
             {"en_US.aff": _AFF.encode(), "en_US.dic": _dic(_WORDS["en-US"]), "README_en_US.txt": b"SCOWL"}
@@ -218,9 +218,9 @@ def source_lock(files: dict[str, bytes]) -> str:
         pin("igerman98", "hunspell-de-de.deb", "deb", credit("igerman98", "GPL-2.0-or-later", member=_COPYRIGHT)),
         pin(
             "scowl-en-gb",
-            "hunspell-en_GB-ise.zip",
+            "hunspell-en_GB-ize.zip",
             "zip",
-            credit("SCOWL (en_GB-ise)", "MIT", member="README_en_GB-ise.txt"),
+            credit("SCOWL (en_GB-ize)", "MIT", member="README_en_GB-ize.txt"),
         ),
         pin("scowl-en-us", "hunspell-en_US.zip", "zip", credit("SCOWL (en_US)", "MIT", member="README_en_US.txt")),
         pin("wordfreq-readme", "wordfreq-README.md", None, None),
@@ -240,7 +240,7 @@ def source_lock(files: dict[str, bytes]) -> str:
             "name": "English",
             "version": "test",
             "dictionaries": {
-                "en-GB": {"source": "scowl-en-gb", "aff": "en_GB-ise.aff", "dic": "en_GB-ise.dic"},
+                "en-GB": {"source": "scowl-en-gb", "aff": "en_GB-ize.aff", "dic": "en_GB-ize.dic"},
                 "en-US": {"source": "scowl-en-us", "aff": "en_US.aff", "dic": "en_US.dic"},
             },
             "hyphenation": {"en-GB": "en-GB", "en-US": "en-US"},

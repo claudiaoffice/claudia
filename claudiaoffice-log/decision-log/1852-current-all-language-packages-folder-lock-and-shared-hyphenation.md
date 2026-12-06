@@ -24,5 +24,6 @@ goes into a page under `docs/`, made from the lock files by a script and checked
 **Notes.** Answers to the review of `specs/server/language-packages.feature` (E17.9), given by the owner on
 2026-12-06. Q6 of that review: E17.9 checks that a removed package's language is gone from the server's list and that
 a question about it is answered "no language package", not an error; hiding the glasses by that list is E17.6's and
-E17.3's. Which installers carry which packages is asked apart (Taiga, E17.9). Architecture:
+E17.3's. The `en-GB` dictionary is SCOWL's Oxford spelling (`en_GB-ize`: organize, colour, analyse), the owner's choice
+of 2026-12-06. Which installers carry which packages is asked apart (Taiga, E17.9). Architecture:
 `notes/e17-9-architecture.md`.

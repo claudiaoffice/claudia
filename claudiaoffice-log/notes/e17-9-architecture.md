@@ -25,7 +25,7 @@ for About and the licence test are the next slices. Where the build differs from
 `languages.lock.json` and `data/<tag>/`.
 
 * **Sources:** igerman98 20161207 as Debian builds it (`hunspell-de-de_20161207-16`, unmodified, GPL-2+): upstream
-  ships only sources that need ispell tools to build. SCOWL 2026.02.25 `en_GB-ise` (traditional British `-ise`) and
+  ships only sources that need ispell tools to build. SCOWL 2026.02.25 `en_GB-ize` (Oxford spelling, the owner's choice of 2026-12-06) and
   `en_US`. wordfreq 3.2's `large_de` and `large_en` lists, with the licence section of its README as notice, which
   credits SUBTLEX as Marc Brysbaert's permission asks.
 * **Measured** with the real data on this laptop: the build takes 4 s; German is 12 MB, English 5 MB. A server reads

@@ -7,7 +7,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ### Added
 - `python -m claudia_language build OUT [--sources DIR] [--offline]` (`claudia_language.build`): builds the German and
-  English packages from `languages.lock.json` (igerman98 as built by Debian, SCOWL 2026.02.25 en_GB-ise and en_US,
+  English packages from `languages.lock.json` (igerman98 as built by Debian, SCOWL 2026.02.25 en_GB-ize and en_US,
   wordfreq 3.2's lists), each source fetched over https and checked by its SHA-256, with Claudia's own data from
   `data/<tag>/` and a notice for every source. A language whose sources are not the pinned ones is not built.
 - `claudia_language.testing.write_sources` and `source_lock`: small sources in the real formats, for offline tests.
