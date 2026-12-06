@@ -8,6 +8,9 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 ### Changed (E3.15 S4, D1898)
 - The local server is started with `--in-process-documents`: a person's own server keeps every document in one
   process, now that a server with a folder gives each open document a process of its own by default.
+### Added (E10.4, D1539): the template entries of creates
+- The generated menu of Claudia Creates has Format ▸ Template ▸ Change Theme…, Change Template… and Save as Template…,
+  from the same menu definition as the web app and the Linux client.
 
 ### Changed (E5.23, E5.24, D1643–D1656): the menus are the workbook's, and they show what fits
 - The generated menus follow the owner's workbook (`claudiaoffice-log/notes/claudia-menus.xlsx`): File ▸ Save and the

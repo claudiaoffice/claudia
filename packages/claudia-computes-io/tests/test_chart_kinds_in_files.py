@@ -14,19 +14,23 @@ from claudia_computes.testing import a_chart
 FORMATS = {"xlsx": (workbook_to_xlsx, xlsx_to_workbook), "ods": (workbook_to_ods, ods_to_workbook)}
 
 
-@pytest.mark.parametrize("format_", FORMATS)
-@pytest.mark.parametrize("kind", CATALOGUE.values(), ids=list(CATALOGUE))
+NATIVE = [(kind, format_) for kind in CATALOGUE.values() for format_ in FORMATS if kind.files[format_] == "native"]
+
+
+@pytest.mark.parametrize(("kind", "format_"), NATIVE, ids=[f"{kind.id}-{format_}" for kind, format_ in NATIVE])
 def test_a_native_kind_comes_back_from_a_file_as_it_went(kind, format_):
-    assert kind.files[format_] == "native", "pictures of charts are not written yet"
+    """(The first column holds numbers, which every kind takes for what lies along X.) A kind a format holds otherwise,
+    as a bar chart of its bins or as a picture (D1941, D1942), has tests of its own."""
     model = WorkbookModel()
     sheet = Sheet(S1, "Data")
     model.add_sheet(sheet, None)
-    for row, line in enumerate((("Region", "Amount", "Cost"), ("North", 1, 2), ("South", 3, 4))):
+    for row, line in enumerate((("Year", "Amount", "Cost"), (2025, 1, 2), (2026, 3, 4))):
         for col, value in enumerate(line):
             model.store(sheet, row, col, {"t": "text" if isinstance(value, str) else "int", "v": value})
     model.calculate_loaded()
-    area = RangeRef(CellRef(0, 0, S1), CellRef(2, 2, S1))
-    spec = a_chart("c1", kind.id, range=area, title="T", x_title="R", y_title="E", legend=False, gridlines=False)
+    one_value = any(channel.most == 1 for channel in kind.channels)  # (a pie reads its first column of values only)
+    area = RangeRef(CellRef(0, 0, S1), CellRef(2, 1 if one_value else 2, S1))
+    spec = a_chart("c1", kind.id, range=area, title="T", x_title="R", y_title="E", gridlines=False)
     model.charts.define(spec)
     model.insert_object(
         VisualObject(ObjectBody("o1", "chart", 480, 300, "plain-image", ref="c1"), CellAnchor(S1, 5, 1))

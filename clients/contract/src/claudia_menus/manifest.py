@@ -493,6 +493,70 @@ UNGROUP = _page(
 )
 #: What an app has to put its objects in order and in groups: Format ▸ Arrange ▸, Group and Ungroup (creates).
 ARRANGING = (ARRANGE, GROUP_ENTRY, UNGROUP)
+#: Format ▸ Template ▸ (E10.4, E10.22, E10.23, D1537, D1539): give the presentation the look of a template of the
+#: server, or the whole template; Save as Template… is the other way round, an export anyone may make. Provisional
+#: keys: the obvious Ctrl+Alt+E and M are AltGr keys on a German keyboard and Ctrl+Alt+T a terminal on GNOME, so the
+#: two changes take two free Ctrl+Shift+Alt letters, and saving takes Ctrl+Shift+F12 (F12 is Save As in the Office
+#: programs).
+TEMPLATE = Submenu(
+    "Template",
+    (
+        _page(
+            "format.change-theme",
+            "Change Theme…",
+            "Give the presentation the styles and colours of a template, and leave its layouts and slides as they are",
+            key="<Primary><Alt><Shift>u",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.change-template",
+            "Change Template…",
+            "Give the presentation the styles, colours and layouts of a template, matched by name",
+            key="<Primary><Alt><Shift>v",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.save-as-template",
+            "Save as Template…",
+            "Save the layouts, styles and colours of this presentation, without its slides, as a template file",
+            key="<Primary><Shift>F12",
+            fits=ANYONE,
+        ),
+    ),
+)
+#: Format ▸ Layout ▸ (E10.27, D1545): open the layout of the slide shown in place of the slide, and make a free text
+#: box or picture on it a placeholder (also in the object's context menu). Provisional key: the mock's Ctrl+Shift+Alt+L
+#: and N are My Role… and Start At…, so Edit This Layout… takes the free O (it opens the layout); every other
+#: Ctrl+Shift+Alt letter is taken in creates, so New Layout… takes the free 5, after Arrange's 1 to 4, and Make
+#: Placeholder 6 (every menu entry has a key, D1614).
+MAKE_PLACEHOLDER = _page(
+    "format.make-placeholder",
+    "Make Placeholder",
+    "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout "
+    "gets an empty box in its place",
+    key="<Primary><Alt><Shift>6",
+    fits=f"{EDITORS} · selection: a free text box or picture of a layout",
+)
+LAYOUT = Submenu(
+    "Layout",
+    (
+        _page(
+            "format.edit-layout",
+            "Edit This Layout…",
+            "Open the layout of this slide to change it for every slide that follows it",
+            key="<Primary><Alt><Shift>o",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.new-layout",
+            "New Layout…",
+            "Make a layout of your own as a copy of the layout of this slide, and open it to change it",
+            key="<Primary><Alt><Shift>5",
+            fits=EDITORS,
+        ),
+        MAKE_PLACEHOLDER,
+    ),
+)
 DELETE = _page(
     "edit.delete",
     "Delete",
@@ -752,13 +816,19 @@ def _contents(label: str, tooltip: str) -> Action:
 
 
 def _format_menu(
-    *, look: str, clear_cell_style: bool = False, headings: tuple[str, str, str], arranging: tuple[MenuEntry, ...] = ()
+    *,
+    look: str,
+    clear_cell_style: bool = False,
+    headings: tuple[str, str, str],
+    arranging: tuple[MenuEntry, ...] = (),
+    templates: tuple[MenuEntry, ...] = (),
 ) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
     anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
     went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
-    objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34)."""
+    objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34). ``templates``: what the app has to
+    give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4)."""
     clear = (
         (
             _page(
@@ -861,7 +931,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *arranging),))
+    return Menu("Format", ((style, lists, palette, *arranging, *templates),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -1041,12 +1111,18 @@ def _thing(context: str, label: str, *more: tuple[MenuEntry, ...], style: bool =
     return ContextMenu(context, label, (first, *more))
 
 
-def _object_menu(
-    *, native: bool, edit_text: bool, wrap: bool, grid: bool, arranging: tuple[MenuEntry, ...] = ()
+def _object_menu(  # noqa: PLR0913 - one switch for each thing an app's objects can do
+    *,
+    native: bool,
+    edit_text: bool,
+    wrap: bool,
+    grid: bool,
+    arranging: tuple[MenuEntry, ...] = (),
+    layouts: tuple[MenuEntry, ...] = (),
 ) -> ContextMenu:
     """A picture, text box, shape, container or chart (D1229, D1024, D1064). Its Cut and Copy are Edit's: in composes
     WebKit's, whose clipboard events the page's object clipboard hears (``object-clipboard.ts``). ``arranging``: as in
-    the Format menu."""
+    the Format menu; ``layouts``: what an object of a layout can become (creates: Make Placeholder, E10.27)."""
     copy, cut, _, _ = _clipboard(native=native)
     first: tuple[MenuEntry, ...] = (
         _here(DESCRIBE, fits=EDITORS),
@@ -1068,6 +1144,7 @@ def _object_menu(
         _here(STYLE, "Style…", fits=EDITORS),
         ROTATE_BY,
         *arranging,
+        *layouts,
         *(
             (
                 _page(
@@ -1400,11 +1477,23 @@ def computes() -> Manifest:
         ),
     )
     copy, cut, paste, plain = _clipboard(native=False)
+    # E6.33 slice C (D1927): shown first while the cell's text names a style; the page puts the name into the label.
+    named_style = _page(
+        "format.apply-named-style",
+        "Apply Style “…”",
+        "Give the cell the style its text names",
+        fits=f"{EDITORS} · selection: a cell whose text names a style",
+    )
     cell = ContextMenu(
         "cell",
         "Cell",
         (
-            (_here(DESCRIBE, fits=EDITORS), _here(STYLE, "Style…", fits=EDITORS), _here(REFERENCE, fits=EDITORS)),
+            (
+                named_style,
+                _here(DESCRIBE, fits=EDITORS),
+                _here(STYLE, "Style…", fits=EDITORS),
+                _here(REFERENCE, fits=EDITORS),
+            ),
             (
                 _here(copy, fits=EDITORS),
                 _here(cut, fits=EDITORS),
@@ -1459,10 +1548,26 @@ def computes() -> Manifest:
         "Chart on a Sheet",
         (
             (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
                 _page(
                     "edit.move-to-slide",
                     "Move to Slide",
                     "Make a slide right after the sheet and move the chart onto it",
+                    fits=EDITORS,
+                ),
+            ),
+        ),
+    )
+    chart_on_slide = ContextMenu(
+        "chart-on-slide",
+        "Chart on a Slide",
+        (
+            (
+                _page("edit.change-chart", "Chart…", "Change what the chart draws and how", fits=EDITORS),
+                _page(
+                    "edit.move-to-sheet",
+                    "Move to Sheet",
+                    "Put the chart back on a sheet, beside the cells it reads",
                     fits=EDITORS,
                 ),
             ),
@@ -1489,6 +1594,7 @@ def computes() -> Manifest:
             _thing("tab", "Sheet Tab"),
             *_header_menus(),
             chart,
+            chart_on_slide,
             pivot,
             _reference_menu(),
         ),
@@ -1610,13 +1716,18 @@ def creates() -> Manifest:
             edit,
             insert,
             _format_menu(
-                look="Change how the object you have selected looks", headings=SLIDE_TITLES, arranging=ARRANGING
+                look="Change how the object you have selected looks",
+                headings=SLIDE_TITLES,
+                arranging=ARRANGING,
+                templates=(TEMPLATE, LAYOUT),
             ),
             view,
             tools,
         ),
         context_menus=(
-            _object_menu(native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING),
+            _object_menu(
+                native=False, edit_text=True, wrap=False, grid=True, arranging=ARRANGING, layouts=(MAKE_PLACEHOLDER,)
+            ),
             *_paragraph_menus(),
             _thing("tab", "Slide Tab"),
             _thing("slide", "Slide"),

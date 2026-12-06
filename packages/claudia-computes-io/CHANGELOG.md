@@ -6,6 +6,27 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Pie, histogram, box and heatmap charts in xlsx and ods (E6.33 #607, D1941, D1942): a pie or donut chart of its own in
+  both; Excel's histogram and box and whisker chart (`xlsx_chartex`, a `chartEx` part held as alternate content with
+  the window's picture as the fallback); a histogram in ods as a bar chart of its bins over a table of its own; a
+  heatmap, and a box in ods, as the picture the window drew (`workbook_to_xlsx` / `workbook_to_ods`'
+  `chart_pictures`). `chart_losses` takes the format: `picture`, `unseen`, `bins` and `shown-as` are new details.
+- Series colours from name cells in xlsx and ods (E6.33 slice C, D1926, D1928): the colours as drawn, with the hatch,
+  dash or shape of a repeated colour (`a:pattFill`, `a:prstDash`, `c:symbol`; `draw:hatch`, `draw:stroke-dash`,
+  `chart:symbol-name`) and the dark outline of a colour hard to see (`a:ln`, an `a:glow` under a line;
+  `svg:stroke-color`, a `loext:glow` under a line). Read back, the colours come from the cells again.
+- Line, area and scatter charts in xlsx and ods (E6.33 slice B, D1921): `c:lineChart`, `c:areaChart` (stacked or not),
+  `c:scatterChart`, `chart:class` line, area and scatter, written and read back with their options; empty cells leave
+  a gap; names at the ends of lines are labels of the last values; a line or an area along dates has a time axis in the
+  number format of the cells. A chart of these kinds that claudia does not draw (smoothed, 3D, stacked to 100 percent)
+  stays in the file as it is.
+
+### Changed
+- Charts with channels (E6.33 slice A, D1877): a chart that leaves a column out between others names the cells of each
+  series; one that is split, or whose chosen columns do not lie together, is not written (`chart`, `cells`); an automatic
+  axis title is written as its words (`chart`, `titles`).
+
+### Added
 - `XLSX` and `ODS`, the workbook's formats as `claudia_office_io.OfficeFormat`s (`XlsxFormat`, `OdsFormat`; E3.17,
   D1820).
 

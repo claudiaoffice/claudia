@@ -7,6 +7,10 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 ### Changed (E3.15 S4, D1898)
 - The local server is started with `--in-process-documents`: a person's own server keeps every document in one
   process, now that a server with a folder gives each open document a process of its own by default.
+### Added (E10.4, D1539): the template entries of creates
+- Format ▸ Template ▸ Change Theme… (Ctrl+Alt+Shift+U), Change Template… (Ctrl+Alt+Shift+V) and Save as Template…
+  (Ctrl+Shift+F12) in creates, from the menu definition (`claudia_menus.manifest.TEMPLATE`), the same entries as in the
+  web app. The keys are provisional until the owner confirms them (`claudia-menus.xlsx`, rows 104–106).
 
 ### Changed (E1.18, D1439)
 - The bundled catalogue's English texts say "proposal" where they said "suggestion"; the German texts are unchanged.

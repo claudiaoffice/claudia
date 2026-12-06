@@ -99,6 +99,11 @@ class Command(ABC):
         this command meaningless or would make it undo someone else's work: the undo is then refused (E1.4)."""
         return self
 
+    def moved_asset(self, kind: str, data: dict) -> dict | None:
+        """The definition ``data`` of an asset of ``kind`` as it must read after this command moved what it points at
+        (the cells a chart reads, when rows are inserted); ``None`` when that cannot be said. Default: unchanged."""
+        return data
+
     def ends_paragraph(self, paragraph_id: str) -> bool:
         """Does this command make the paragraph ``paragraph_id`` part of another one, or take it away? A command that
         names a paragraph by id (one that makes it a list item) cannot be undone past one that does. Default: no."""

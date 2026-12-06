@@ -99,7 +99,7 @@ Both lists only shrink:
   keeps its own rule. The web's `help.ask` goes in slice 4.
 - **About** is "About", as the workbook's words say, not "About Claudia Composes".
 - **The context menus' names** for Preferences ▸ Shortcuts: Object, Cell, Paragraph, List, Table, Heading, Sheet Tab or
-  Slide Tab, Slide, Row Header, Column Header, Chart on a Sheet, Pivot Table, Reference.
+  Slide Tab, Slide, Row Header, Column Header, Chart on a Sheet, Chart on a Slide, Pivot Table, Reference.
 
 **Run:**
 - the workbook test;
@@ -198,7 +198,7 @@ facts in, menus out.
   listens for every action's key from the definition (`actionShortcuts`). The workspaces keep only the keys with rules
   of their own: the table's keys in a box, Ctrl+H, the steps between objects, Present's Mac keys.
 - The context menus come from the definition: the object's (all three apps), the cell's and the pivot table's
-  (computes, the pivot's first, D1612), the row and column headers' (computes), the chart's Move to Slide (computes),
+  (computes, the pivot's first, D1612), the row and column headers' (computes), the chart's Move to Slide and Move to Sheet (computes),
   the table's (composes), the paragraph's, a heading's or a list's on a right press in a text (composes, D1603), a
   reference's (composes), the slide's away from any object (creates, D1619) and a sheet's or slide's tab (computes,
   creates).

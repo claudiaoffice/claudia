@@ -113,7 +113,7 @@ ERROR_CODES = {
     "sealed": "the document is stored but nobody who holds all its keys has opened it since the server started; "
     "a viewer has to wait (and may try again) until an owner or editor has",
     "locked": "somebody else is working on that part of the document right now; nothing changed",
-    "conflict": "undo or redo would overwrite a colleague's later work; nothing changed",
+    "conflict": "undo or redo, or a change of a chart, would overwrite a colleague's later work; nothing changed",
     "stale": "the request was made against a view of the document that is gone (it went back to a checkpoint or "
     "changed line); reload the document and try again; nothing changed",
     "too_many_tries": "a login came too soon after failed ones; the error carries `retry_after`, the whole seconds to "
@@ -351,6 +351,8 @@ class Context:
     render_outcomes: Callable[[], dict[str, dict]] = field(default=lambda: {})
     # The fonts this server has, as a ``claudia_fonts.Catalogue`` (anything that ``resolve``s a family), or ``None``.
     font_catalogue: Callable[[], Any] = field(default=lambda: None)
+    # The templates this server offers, as a ``claudia_server.template_library.TemplateLibrary``, or ``None``.
+    template_library: Callable[[], Any] = field(default=lambda: None)
     # What the owners allowed a remote AI provider in this document (E7.11); ``None``: a context that keeps none.
     consent: ConsentBook | None = None
     # Who answers `@ai` in this document now, as `Via.to_data` says it; ``None`` when nobody does.

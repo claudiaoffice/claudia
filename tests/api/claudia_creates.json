@@ -27,7 +27,7 @@
   "class": [
    "Command"
   ],
-  "init": "(id: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '') -> None",
+  "init": "(id: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '', layout: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'AddSlide'",
@@ -40,6 +40,9 @@
    "summary"
   ]
  },
+ "BASIC_LAYOUT": {
+  "value": "'basic'"
+ },
  "BOX": {
   "value": "100"
  },
@@ -49,8 +52,46 @@
  "BUILTIN_STYLES": {
   "value": "(StyleDef(id='body-text', name='Body text', purpose='running text on a slide: sentences, short lists, captions', based_on=None, css={'color': '@text', 'font-family': \"Inter, system-ui, 'Segoe UI', sans-serif\", 'font-size': '40px', 'line-height': '1.3', 'text-align': 'left'}, to_name=False, kind='paragraph', number_format=None, heading_level=None, numbering=None, origin='builtin', hidden=False), StyleDef(id='slide-title', name='Slide title', purpose='names the slide: what the audience should take from it, in a few words', based_on='body-text', css={'font-size': '64px', 'font-weight': '600', 'line-height': '1.15'}, to_name=False, kind='paragraph', number_format=None, heading_level=1, numbering=None, origin='builtin', hidden=False), StyleDef(id='shape-label', name='Shape label', purpose='the words inside a shape on a slide', based_on='body-text', css={'font-size': '36px', 'line-height': '1.25', 'text-align': 'center'}, to_name=False, kind='paragraph', number_format=None, heading_level=None, numbering=None, origin='builtin', hidden=False), StyleDef(id='plain-shape', name='Plain shape', purpose='a shape that carries a thought or marks a part of the slide, without drawing attention to itself', based_on=None, css={'fill': '@accent/14', 'stroke': '@accent', 'stroke-width': '4px'}, to_name=False, kind='outline', number_format=None, heading_level=None, numbering=None, origin='builtin', hidden=False), StyleDef(id='plain-box', name='Plain box', purpose='the box of a text box on a slide: no background and no border, so only its words show', based_on=None, css={}, to_name=False, kind='box', number_format=None, heading_level=None, numbering=None, origin='builtin', hidden=False), StyleDef(id='plain-image', name='Plain image', purpose='a picture placed on the slide; it carries its own colours, so no style properties apply to it', based_on=None, css={}, to_name=False, kind='box', number_format=None, heading_level=None, numbering=None, origin='builtin', hidden=False))"
  },
+ "ChangePreview": {
+  "class": [
+   "object"
+  ],
+  "init": "(styles_changed: 'int', styles_added: 'int', styles_kept: 'int', colours_changed: 'int', colours_added: 'int', layouts_matched: 'int', layouts_added: 'int', layouts_kept: 'int', slides_reframed: 'int', slides_unchanged: 'int') -> None",
+  "methods": {},
+  "properties": []
+ },
  "DEFAULT_STYLE": {
   "value": "'body-text'"
+ },
+ "DefineLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', name: 'str', at: 'int | None' = None, to_name: 'bool' = False, purpose: 'str' = '', origin: 'str' = 'document', hidden: 'bool' = False) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'DefineLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "DescribeLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', purpose: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'DescribeLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
  },
  "DescribeObject": {
   "class": [
@@ -77,14 +118,54 @@
  "FORMAT": {
   "value": "1"
  },
+ "HideLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', hidden: 'bool') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'HideLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "LAYOUTS": {
   "value": "('slides', 'handouts-2', 'handouts-3', 'handouts-4', 'handouts-6', 'handouts-9')"
+ },
+ "LayoutsChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "() -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
  },
  "MAX_NOTES_LENGTH": {
   "value": "20000"
  },
  "MAX_SLIDE_SECONDS": {
   "value": "86400"
+ },
+ "MoveLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', at: 'int') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'MoveLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
  },
  "MoveObject": {
   "class": [
@@ -194,6 +275,21 @@
   "methods": {},
   "properties": []
  },
+ "RemoveLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RemoveLayout'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "RemoveObject": {
   "class": [
    "Command"
@@ -224,6 +320,21 @@
    "from_data": "(data, registry) -> 'RemoveSlide'",
    "redacted": "(self) -> 'Command'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "RenameLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', name: 'str', to_name: 'bool' = False) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RenameLayout'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -314,6 +425,21 @@
    "summary"
   ]
  },
+ "SetPlaceholder": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', purpose: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetPlaceholder'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "SetPrintSetup": {
   "class": [
    "Command"
@@ -322,6 +448,21 @@
   "methods": {
    "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'SetPrintSetup'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "SetSlideLayout": {
+  "class": [
+   "Command"
+  ],
+  "init": "(slide: 'str', layout: 'str', rebind: 'tuple[tuple[str, str], ...]' = (), frames: 'tuple[tuple[str, tuple], ...]' = ()) -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetSlideLayout'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -382,6 +523,21 @@
    "summary"
   ]
  },
+ "SetTemplate": {
+  "class": [
+   "Command"
+  ],
+  "init": "(template: 'TemplateInfo | None') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[SlideModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'SetTemplate'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
  "SetText": {
   "class": [
    "Command"
@@ -435,7 +591,7 @@
   "class": [
    "object"
   ],
-  "init": "(slide: 'str', x: 'int', y: 'int') -> None",
+  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'SlideAnchor'",
    "to_data": "(self) -> 'dict'"
@@ -443,6 +599,16 @@
   "properties": [
    "holder"
   ]
+ },
+ "SlideLayoutChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "(slide: 'str', layout: 'str') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
  },
  "SlideModel": {
   "class": [
@@ -454,37 +620,56 @@
    "anchor_at": "(self, like: 'SlideAnchor', x: 'int', y: 'int') -> 'SlideAnchor'",
    "anchor_from_data": "(self, data: 'dict') -> 'SlideAnchor'",
    "blank": "(self, parts: 'frozenset[str] | None') -> 'None'",
+   "change_layout": "(self, layout: 'str', **changes: 'object') -> 'Layout'",
    "check_anchor": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'None'",
+   "define_layout": "(self, layout: 'Layout', at: 'int | None' = None) -> 'None'",
    "delete_slide": "(self, slide: 'str') -> 'int'",
+   "describe_layout": "(self, layout: 'str', purpose: 'str') -> 'Layout'",
    "empty": "() -> 'Self'",
    "fields_of": "(self, paragraph_id: 'str') -> 'tuple[Field, ...]'",
    "generated_of": "(self, paragraph_id: 'str') -> 'Generated | None'",
    "get": "(self, object_id: 'str') -> 'SlideObject'",
    "holders": "(self) -> 'list[str]'",
-   "insert_slide": "(self, slide: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '') -> 'None'",
+   "holds_a_place_for_a_picture": "(self, obj: 'SlideObject') -> 'bool'",
+   "insert_slide": "(self, slide: 'str', at: 'int | None' = None, notes: 'str' = '', seconds: 'int | None' = None, name: 'str' = '', description: 'str' = '', layout: 'str' = '') -> 'None'",
+   "is_place_only": "(self, obj: 'SlideObject') -> 'bool'",
    "item_of": "(self, paragraph_id: 'str') -> 'ListItem | None'",
    "item_regions": "(self, paragraph_id: 'str') -> 'tuple[Region, ...]'",
    "kept_in": "(self, anchor: 'SlideAnchor', body: 'ObjectBody') -> 'SlideAnchor'",
    "labels": "(self) -> 'dict[str, Label]'",
+   "layout_holders": "(self) -> 'list[str]'",
+   "layout_objects_of": "(self, slide: 'str') -> 'list[SlideObject]'",
+   "layout_of": "(self, slide: 'str') -> 'str'",
+   "layouts_to_choose": "(self) -> 'list[Layout]'",
    "list_in_use": "(self, list_id: 'str') -> 'bool'",
+   "move_layout": "(self, layout: 'str', at: 'int') -> 'int'",
    "named_things": "(self)",
    "notes_of": "(self, slide: 'str') -> 'str'",
+   "objects_drawn_on": "(self, slide: 'str') -> 'list[SlideObject]'",
+   "placed_at": "(self, old: 'SlideAnchor', new: 'SlideAnchor') -> 'SlideAnchor'",
+   "placeholder_of": "(self, obj: 'SlideObject') -> 'SlideObject | None'",
    "point_of": "(self, anchor: 'SlideAnchor') -> 'tuple[int, int]'",
    "put_fields": "(self, paragraph_id: 'str', fields: 'tuple[Field, ...]') -> 'tuple[object, ...]'",
    "put_generated": "(self, paragraph_id: 'str', generated: 'Generated | None') -> 'object'",
    "put_item": "(self, paragraph_id: 'str', item: 'ListItem | None') -> 'object'",
+   "put_slide_on_layout": "(self, slide: 'str', layout: 'str', rebind: 'Mapping[str, str] | None' = None, frames: 'Mapping[str, tuple] | None' = None) -> 'SlideLayoutWas'",
    "reading_order": "(self) -> 'Iterator[Placed]'",
    "region_from_data": "(self, data: 'dict') -> 'Region'",
+   "remove_command": "(self, object_id: 'str') -> 'Command'",
+   "remove_layout": "(self, layout: 'str') -> 'tuple[Layout, int]'",
+   "replace_object": "(self, obj: 'SlideObject') -> 'SlideObject'",
    "requirements": "(self) -> 'Requirements'",
    "restore": "(state: 'dict') -> 'Self'",
    "room_for_new_object": "(self, anchor: 'SlideAnchor | None') -> 'int | None'",
    "serialize": "(self) -> 'dict'",
    "set_notes": "(self, slide: 'str', text: 'str') -> 'str'",
+   "set_purpose": "(self, object_id: 'str', purpose: 'str') -> 'SlideObject'",
    "set_thing_description": "(self, thing_id: 'str', description: 'str') -> 'str'",
    "set_thing_name": "(self, thing_id: 'str', name: 'str') -> 'str'",
    "set_time": "(self, slide: 'str', seconds: 'int | None') -> 'int | None'",
    "settle": "(self, ctx) -> 'None'",
    "setup_commands": "(language: 'str | None', *, translate: 'Callable[[str], str] | None' = None) -> 'tuple[Command, ...]'",
+   "slides_following": "(self, layout: 'str') -> 'list[str]'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",
    "thing_name": "(self, thing_id: 'str') -> 'str'",
    "time_of": "(self, slide: 'str') -> 'int | None'",
@@ -529,6 +714,45 @@
   },
   "properties": []
  },
+ "Template": {
+  "class": [
+   "object"
+  ],
+  "init": "(info: 'TemplateInfo', model: 'SlideModel') -> None",
+  "methods": {},
+  "properties": [
+   "theme"
+  ]
+ },
+ "TemplateChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "(template: 'dict | None') -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "TemplateInfo": {
+  "class": [
+   "object"
+  ],
+  "init": "(name: 'str', purpose: 'str', language: 'str') -> None",
+  "methods": {
+   "from_data": "(data: 'dict') -> 'TemplateInfo'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "TemplateRefused": {
+  "class": [
+   "Refusal"
+  ],
+  "init": "(template: 'str', **params: 'object')",
+  "methods": {},
+  "properties": []
+ },
  "VisualObject": {
   "class": [
    "Generic"
@@ -544,13 +768,34 @@
    "id"
   ]
  },
+ "basic_template": {
+  "function": "() -> 'Template'"
+ },
  "builtin_styles": {
   "function": "() -> 'StyleBook'"
+ },
+ "check_template": {
+  "function": "(state: 'dict') -> 'Template'"
  },
  "paragraph_for": {
   "function": "(object_id: 'str', style: 'str', text: 'str' = '', author: 'str | None' = None) -> 'Paragraph'"
  },
  "parse_shape": {
   "function": "(text: 'str') -> 'ShapeDefinition'"
+ },
+ "plan_change_template": {
+  "function": "(model: 'SlideModel', template: 'Template') -> 'Command'"
+ },
+ "plan_change_theme": {
+  "function": "(model: 'SlideModel', template: 'Template') -> 'Command | None'"
+ },
+ "preview_change": {
+  "function": "(model: 'SlideModel', template: 'Template') -> 'ChangePreview'"
+ },
+ "start_from_template": {
+  "function": "(template: 'Template') -> 'SlideModel'"
+ },
+ "template_state": {
+  "function": "(model: 'SlideModel', info: 'TemplateInfo') -> 'dict'"
  }
 }

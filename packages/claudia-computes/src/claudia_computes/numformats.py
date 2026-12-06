@@ -421,6 +421,14 @@ GERMAN = Symbols(
     ("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"),
     "dd.mm.yyyy",
 )
+
+
+def symbols_of(locale: str) -> Symbols:
+    """How a reader of this locale (``de``, ``de-AT``) writes numbers and dates; English for a language there is no
+    table of."""
+    return GERMAN if locale.lower().split("-")[0] == "de" else ENGLISH
+
+
 #: The Windows locale ids of the languages a code can ask for (``[$-407]``), for the names of months and days.
 _LCID = {"407": GERMAN, "807": GERMAN, "C07": GERMAN, "409": ENGLISH, "809": ENGLISH}
 

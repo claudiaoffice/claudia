@@ -80,7 +80,7 @@ Feature: Slides in computes (E6.31)
 
     Scenario: The object menu of a chart offers "Move to Slide"
       When I open the object menu of the chart
-      Then it offers "Name & Describe…", "Reference in Chat", "Style…", "Cut", "Copy", "Delete" and "Move to Slide"
+      Then it offers "Name & Describe…", "Reference in Chat", "Style…", "Cut", "Copy", "Delete", "Chart…" and "Move to Slide"
 
     Scenario: The chart moves to a new slide and keeps its name
       # Q1: the chart keeps the name people may already use for it; the new slide gets the next free "Slide N"

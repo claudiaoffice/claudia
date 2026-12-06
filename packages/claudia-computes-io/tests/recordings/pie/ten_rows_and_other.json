@@ -1,0 +1,137 @@
+{
+ "figure": {
+  "data": [
+   {
+    "direction": "clockwise",
+    "hole": 0,
+    "hoverinfo": "text+percent",
+    "hovertext": [
+     "P0: 100",
+     "P1: 99",
+     "P2: 98",
+     "P3: 97",
+     "P4: 96",
+     "P5: 95",
+     "P6: 94",
+     "P7, P8, P9: 276"
+    ],
+    "labels": [
+     "P0",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5",
+     "P6",
+     "Other"
+    ],
+    "marker": {
+     "colors": [
+      "#13917F",
+      "#5B4BC4",
+      "#D6477A",
+      "#C97A33",
+      "#B03A2E",
+      "#2A78D6",
+      "#7A5A00",
+      "#9A97A6"
+     ],
+     "line": {
+      "color": [
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF",
+       "#FFFFFF"
+      ],
+      "width": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     }
+    },
+    "rotation": 0,
+    "sort": false,
+    "textposition": "inside",
+    "texttemplate": [
+     "%{label}<br>%{percent}",
+     "%{label}<br>%{percent}",
+     "%{label}<br>%{percent}",
+     "%{label}<br>%{percent}",
+     "%{label}<br>%{percent}",
+     "",
+     "",
+     "%{label}<br>%{percent}"
+    ],
+    "type": "pie",
+    "values": [
+     100.0,
+     99.0,
+     98.0,
+     97.0,
+     96.0,
+     95.0,
+     94.0,
+     276.0
+    ]
+   }
+  ],
+  "layout": {
+   "showlegend": true,
+   "title": {
+    "text": ""
+   }
+  }
+ },
+ "ods": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:anim=\"urn:oasis:names:tc:opendocument:xmlns:animation:1.0\" xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" office:version=\"1.3\"><office:automatic-styles><style:style style:name=\"ch1\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"solid\" draw:fill-color=\"#ffffff\"/></style:style><style:style style:name=\"ch2\" style:family=\"chart\"><style:chart-properties chart:auto-position=\"true\"/></style:style><style:style style:name=\"ch3\" style:family=\"chart\"><style:chart-properties chart:include-hidden-cells=\"false\" chart:treat-empty-cells=\"leave-gap\"/></style:style><style:style style:name=\"ch4\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\"/></style:style><style:style style:name=\"ch5\" style:family=\"chart\"><style:chart-properties chart:display-label=\"true\" chart:gap-width=\"20\" chart:overlap=\"-10\"/></style:style><style:style style:name=\"ch6\" style:family=\"chart\"><style:graphic-properties svg:stroke-color=\"#d9d9d9\"/></style:style><style:style style:name=\"ch7\" style:family=\"chart\"><style:graphic-properties draw:stroke=\"none\" draw:fill=\"none\"/></style:style><style:style style:name=\"chs0\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"percentage\" chart:data-label-text=\"true\"/></style:style><style:style style:name=\"chp0x0\" style:family=\"chart\"><style:chart-properties /><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#13917F\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x1\" style:family=\"chart\"><style:chart-properties /><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#5B4BC4\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x2\" style:family=\"chart\"><style:chart-properties /><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#D6477A\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x3\" style:family=\"chart\"><style:chart-properties /><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#C97A33\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x4\" style:family=\"chart\"><style:chart-properties /><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#B03A2E\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x5\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"none\" chart:data-label-text=\"false\"/><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#2A78D6\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x6\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"none\" chart:data-label-text=\"false\"/><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#7A5A00\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x7\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"none\" chart:data-label-text=\"false\"/><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#9A97A6\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x8\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"none\" chart:data-label-text=\"false\"/><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#9A97A6\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style><style:style style:name=\"chp0x9\" style:family=\"chart\"><style:chart-properties chart:data-label-number=\"none\" chart:data-label-text=\"false\"/><style:graphic-properties draw:fill=\"solid\" draw:fill-color=\"#9A97A6\" draw:stroke=\"solid\" svg:stroke-color=\"#ffffff\" svg:stroke-width=\"0.035cm\"/></style:style></office:automatic-styles><office:body><office:chart><chart:chart svg:width=\"12.7000cm\" svg:height=\"7.9375cm\" xlink:href=\"..\" xlink:type=\"simple\" chart:class=\"chart:circle\" chart:style-name=\"ch1\"><chart:legend chart:legend-position=\"end\" style:legend-expansion=\"high\" chart:style-name=\"ch2\"/><chart:plot-area chart:style-name=\"ch3\" table:cell-range-address=\"Data.E51:Data.F61\" chart:data-source-has-labels=\"both\"><chart:axis chart:dimension=\"x\" chart:name=\"primary-x\" chart:style-name=\"ch4\"><chart:categories table:cell-range-address=\"Data.E52:Data.E61\"/></chart:axis><chart:series chart:style-name=\"chs0\" chart:values-cell-range-address=\"Data.F52:Data.F61\" chart:label-cell-address=\"Data.F51:Data.F51\" chart:class=\"chart:circle\"><chart:data-point chart:style-name=\"chp0x0\"/><chart:data-point chart:style-name=\"chp0x1\"/><chart:data-point chart:style-name=\"chp0x2\"/><chart:data-point chart:style-name=\"chp0x3\"/><chart:data-point chart:style-name=\"chp0x4\"/><chart:data-point chart:style-name=\"chp0x5\"/><chart:data-point chart:style-name=\"chp0x6\"/><chart:data-point chart:style-name=\"chp0x7\"/><chart:data-point chart:style-name=\"chp0x8\"/><chart:data-point chart:style-name=\"chp0x9\"/></chart:series><chart:wall chart:style-name=\"ch7\"/></chart:plot-area><table:table table:name=\"local-table\"><table:table-header-columns><table:table-column/></table:table-header-columns><table:table-columns><table:table-column/></table:table-columns><table:table-header-rows><table:table-row><table:table-cell><text:p/></table:table-cell><table:table-cell office:value-type=\"string\"><text:p>Sales</text:p></table:table-cell></table:table-row></table:table-header-rows><table:table-rows><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P0</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"100\"><text:p>100</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P1</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"99\"><text:p>99</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P2</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"98\"><text:p>98</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P3</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"97\"><text:p>97</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P4</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"96\"><text:p>96</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P5</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"95\"><text:p>95</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P6</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"94\"><text:p>94</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P7</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"93\"><text:p>93</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P8</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"92\"><text:p>92</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell office:value-type=\"string\"><text:p>P9</text:p></table:table-cell><table:table-cell office:value-type=\"float\" office:value=\"91\"><text:p>91</text:p></table:table-cell></table:table-row></table:table-rows></table:table></chart:chart></office:chart></office:body></office:document-content>",
+ "ods_back": [
+  {
+   "cells": [
+    50,
+    4,
+    60,
+    5
+   ],
+   "header_row": true,
+   "kind": "pie",
+   "legend": true,
+   "options": {
+    "hole": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ],
+ "xlsx": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><c:roundedCorners val=\"0\"/><c:chart><c:autoTitleDeleted val=\"1\"/><c:plotArea><c:layout/><c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:tx><c:strRef><c:f>Data!$F$51</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>Sales</c:v></c:pt></c:strCache></c:strRef></c:tx><c:dPt><c:idx val=\"0\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"13917F\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"1\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"5B4BC4\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"2\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"D6477A\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"3\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"C97A33\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"4\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"B03A2E\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"5\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"2A78D6\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"6\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"7A5A00\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"7\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"9A97A6\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"8\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"9A97A6\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dPt><c:idx val=\"9\"/><c:bubble3D val=\"0\"/><c:spPr><a:solidFill><a:srgbClr val=\"9A97A6\"/></a:solidFill><a:ln w=\"19050\"><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></a:ln></c:spPr></c:dPt><c:dLbls><c:dLbl><c:idx val=\"5\"/><c:delete val=\"1\"/></c:dLbl><c:dLbl><c:idx val=\"6\"/><c:delete val=\"1\"/></c:dLbl><c:dLbl><c:idx val=\"7\"/><c:delete val=\"1\"/></c:dLbl><c:dLbl><c:idx val=\"8\"/><c:delete val=\"1\"/></c:dLbl><c:dLbl><c:idx val=\"9\"/><c:delete val=\"1\"/></c:dLbl><c:dLblPos val=\"inEnd\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"1\"/><c:showSerName val=\"0\"/><c:showPercent val=\"1\"/><c:showBubbleSize val=\"0\"/><c:separator>\n</c:separator></c:dLbls><c:cat><c:strRef><c:f>Data!$E$52:$E$61</c:f><c:strCache><c:ptCount val=\"10\"/><c:pt idx=\"0\"><c:v>P0</c:v></c:pt><c:pt idx=\"1\"><c:v>P1</c:v></c:pt><c:pt idx=\"2\"><c:v>P2</c:v></c:pt><c:pt idx=\"3\"><c:v>P3</c:v></c:pt><c:pt idx=\"4\"><c:v>P4</c:v></c:pt><c:pt idx=\"5\"><c:v>P5</c:v></c:pt><c:pt idx=\"6\"><c:v>P6</c:v></c:pt><c:pt idx=\"7\"><c:v>P7</c:v></c:pt><c:pt idx=\"8\"><c:v>P8</c:v></c:pt><c:pt idx=\"9\"><c:v>P9</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$F$52:$F$61</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val=\"10\"/><c:pt idx=\"0\"><c:v>100</c:v></c:pt><c:pt idx=\"1\"><c:v>99</c:v></c:pt><c:pt idx=\"2\"><c:v>98</c:v></c:pt><c:pt idx=\"3\"><c:v>97</c:v></c:pt><c:pt idx=\"4\"><c:v>96</c:v></c:pt><c:pt idx=\"5\"><c:v>95</c:v></c:pt><c:pt idx=\"6\"><c:v>94</c:v></c:pt><c:pt idx=\"7\"><c:v>93</c:v></c:pt><c:pt idx=\"8\"><c:v>92</c:v></c:pt><c:pt idx=\"9\"><c:v>91</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser><c:firstSliceAng val=\"0\"/></c:pieChart></c:plotArea><c:legend><c:legendPos val=\"r\"/><c:overlay val=\"0\"/></c:legend><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart></c:chartSpace>",
+ "xlsx_back": [
+  {
+   "cells": [
+    50,
+    4,
+    60,
+    5
+   ],
+   "header_row": true,
+   "kind": "pie",
+   "legend": true,
+   "options": {
+    "hole": false
+   },
+   "series_in": "columns",
+   "title": "",
+   "x_title": "",
+   "y_title": ""
+  }
+ ]
+}

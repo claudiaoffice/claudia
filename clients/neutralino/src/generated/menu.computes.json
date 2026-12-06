@@ -131,6 +131,18 @@
       "sections": [
         [
           {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a cell whose text names a style",
+            "id": "format.apply-named-style",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Apply Style \u201c\u2026\u201d",
+            "role": null,
+            "start": false
+          },
+          {
             "accelerators": [
               "<Primary><Alt>d"
             ],
@@ -573,11 +585,55 @@
             "accelerators": [],
             "checkable": false,
             "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.move-to-slide",
             "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Move to Slide",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "chart-on-slide",
+      "label": "Chart on a Slide",
+      "sections": [
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-to-sheet",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move to Sheet",
             "role": null,
             "start": false
           }

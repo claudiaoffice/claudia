@@ -20,3 +20,6 @@ superseded-by: []
 **Web.** The insert-chart dialog lists the document's names ("Data from") with "Pick cells instead…" for a range. Bar is the only kind; Line and Scatter are shown disabled as "soon". A chart that reads a name is redrawn on any cell change and on any change to the names, because the client cannot tell which cells a name covers.
 
 **Superseded in part, 2026-12-02, by D1865:** the insert-chart dialog becomes a panel, and the "soon" kinds go.
+
+**Superseded in part, 2026-12-04, by D1873:** a chart points to a name by its id, so a new name does not empty it; and D1874:
+its frame says that the name is gone.

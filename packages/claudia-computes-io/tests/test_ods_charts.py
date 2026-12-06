@@ -218,7 +218,7 @@ def _edited(data: bytes, old: bytes, new: bytes) -> bytes:
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        (b'chart:class="chart:bar" chart:style-name="ch1"', b'chart:class="chart:line" chart:style-name="ch1"'),
+        (b'chart:class="chart:bar" chart:style-name="ch1"', b'chart:class="chart:radar" chart:style-name="ch1"'),
         (b'<chart:series chart:style-name="chs1"', b'<chart:series chart:class="chart:line" chart:style-name="chs1"'),
         (b"Data.C2:Data.C4", b"Data.C2:Data.C3"),  # a series that is not what the range makes of its column
         (b"Data.B1:Data.B1", b"Data.B2:Data.B2"),  # a name that is not the header
@@ -273,7 +273,7 @@ def test_a_chart_that_follows_a_name_is_written_as_the_cells_the_name_is_now():
     model.insert_object(VisualObject(body, CellAnchor(S1, 5, 1)))
     back = ods_to_workbook(workbook_to_ods(model))
     spec, _ = the_chart(back)
-    assert (spec.subplot.source.range, spec.subplot.source.name) == (a_range(), "")
+    assert (spec.subplot.source.range, spec.subplot.source.named) == (a_range(), "")
     assert kinds(ods_export_losses(model)) == {"chart:source": 1}
 
 
