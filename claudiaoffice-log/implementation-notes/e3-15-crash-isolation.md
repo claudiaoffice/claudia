@@ -399,7 +399,7 @@ then exported twice. It runs in the Windows job of CI. Each document's own memor
 | a document made and opened (its password hashed) | 0.7-0.8 s (the first 2.2 s: the forkserver starts) | 1.1-1.2 s |
 | a document process, open | 19-21 MB | 48-50 MB |
 | the first export (its worker starts) / the second | 2.3-3.2 s / 0.01-0.1 s | 0.9-1.0 s / 0.02-0.09 s |
-| a document process after an export | 53 MB (22-24 MB since the fix below) | 76 MB |
+| a document process after an export | 53 MB (22-24 MB since the fix below) | 76 MB (51-52 MB since the fix below) |
 | its worker (ends after a minute without a job) | 59-61 MB, and 5 MB for its forkserver | 63-73 MB |
 
 The worker costs as much as a process of its own because it starts from a forkserver of the document's own (D1964),
@@ -415,7 +415,9 @@ and `Annotations` (17 MB more). Now the document process sends `office_export.ex
 formats in the worker; the media types are `formats.CONTENT_TYPES` (a test holds them to `FORMATS`); and
 `claudia_composes_io` loads its names when they are first used, `TextOptions` in a module of its own. Measured with the
 script on Linux: a document process keeps 2.4-3.6 MB more after its first export instead of 26-33 MB (22-24 MB after
-it, not 53). `test_document_process_imports.py` holds both.
+it, not 53); on Windows 1-2 MB more (51-52 MB after it, not 76), and the first export takes 0.6-0.7 s instead of
+0.9-1.0 s, since the document process no longer imports the writers first. `test_document_process_imports.py`
+holds both.
 
 Still loading the formats in a document process: `imported.original_may_go`, which reads the fonts of a kept original
 when a copy of an imported document is made. It is rare and is left as it is.
