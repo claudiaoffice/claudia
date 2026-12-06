@@ -22,6 +22,11 @@ Notes on the E16 pages:
 - Panels, docks and the hide handles are drawn in the real chrome of the workspace (the dark History & Chat panel);
   the light docks of the SVG mocks in claudiaoffice-log are the same designs.
 
+To see the boards without Penpot, render them:
+`python3 generator/tools/render.py claudia.penpot out/render --page "E16 Scrapbook" --png` writes an SVG and a PNG of
+each board at the top of the page (all pages without `--page`; the PNGs need the Playwright of `uv sync` and the
+fonts of `web/node_modules`). It draws what this file uses and says what it skipped.
+
 The file is hand-corrected in Penpot, so a rebuild never replaces it. Add new pages to it with
 `python3 generator/tools/extend.py out/full.penpot claudia.penpot out/new.penpot "Page" ...`:
 it only adds pages, components, text styles and tokens that the file lacks, and leaves everything else as it is.
