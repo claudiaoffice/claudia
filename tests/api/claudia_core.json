@@ -952,6 +952,7 @@
   "methods": {
    "apply": "(self, ctx: 'Context') -> 'Command'",
    "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'ForgetTable'",
+   "overwrites": "(self) -> 'tuple[frozenset[str] | None, frozenset[str] | None]'",
    "redacted": "(self) -> 'Command'",
    "to_data": "(self) -> 'dict'"
   },

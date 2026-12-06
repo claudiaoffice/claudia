@@ -399,6 +399,22 @@ def test_an_undo_of_words_a_colleague_changed_since_is_refused():
         d.undo("ann")
 
 
+def test_undoing_an_inserted_table_a_colleague_has_typed_in_is_refused():
+    """E1.4: an undo never destroys a colleague's work. Ann's table, Ben's words in it: Ann's Ctrl+Z would take the
+    table and Ben's words with it, so it is refused."""
+    d = table_in_a_text()
+    d.execute(InsertText(box("r2", "c1"), 0, "Garden"), author="ben")
+    with pytest.raises((UndoConflict, UndoRefused)):
+        d.undo("ann")
+    assert words(d, "r2", "c1") == "Garden"
+
+
+def test_undoing_an_inserted_table_nobody_else_touched_takes_it_away():
+    d = table_in_a_text()
+    d.undo("ann")
+    assert "t1" not in d.model.tables
+
+
 def test_a_row_a_colleague_deleted_cannot_be_put_in_front_of_by_an_old_undo():
     d = table_in_a_text()
     d.execute(DeleteRows("t1", ("r3",)), author="ann")  # undo of this puts r3 back behind r2

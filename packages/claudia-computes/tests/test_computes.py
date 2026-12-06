@@ -126,6 +126,22 @@ def test_undoing_my_inserted_rows_is_refused_when_a_colleague_typed_into_them(do
     assert cell(doc, 3, 0) == "ben was here"
 
 
+def test_undoing_my_added_sheet_is_refused_when_a_colleague_typed_into_it(doc):
+    """E1.4: an undo never destroys a colleague's work; the sheet would go with Ben's cells."""
+    doc.execute(AddSheet("s2", "Two"), author="ana")
+    put(doc, 0, 0, "ben was here", author="ben", sheet="s2")
+    with pytest.raises(UndoConflict):
+        doc.undo("ana")
+    assert cell(doc, 0, 0, sheet="s2") == "ben was here"
+
+
+def test_undoing_my_added_sheet_goes_through_when_a_colleague_works_on_another(doc):
+    doc.execute(AddSheet("s2", "Two"), author="ana")
+    put(doc, 0, 0, "elsewhere", author="ben")
+    doc.undo("ana")
+    assert "s2" not in doc.model.sheets
+
+
 def test_my_other_cells_are_undone_while_a_colleague_works_elsewhere(doc):
     put(doc, 0, 0, 1)
     put(doc, 5, 5, "ben", author="ben")

@@ -66,6 +66,10 @@ While the major version is 0, a minor version may break the API; every break is 
 - **Breaking** — the what-if's `Proposal` is `WhatIfProposal` and `ProposalOutdated` is `WhatIfProposalOutdated`
   (E1.18, D1430, D1439): the glossary's Proposal is composes'. The error's wire code `proposal_outdated` is unchanged.
 
+### Fixed
+- `ForgetTable.overwrites()` (Taiga #826, E1.4): every box. Undoing an inserted table is refused once a colleague
+  typed into it; before, the undo removed the table with the colleague's words.
+
 ### Security
 - **Breaking** — a picture's saved path is part of the document (SEC-27): everyone who can open it reads the same
   `source_path`, as `snapshot` and the export always gave it. `ImageImport.masked` and the per-person
