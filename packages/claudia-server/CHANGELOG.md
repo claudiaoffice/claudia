@@ -113,6 +113,63 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   kept (before: `create_app`).
 - `document_process.document_processes()` (E3.15 S1, D1880): a forkserver that has loaded the hub and every app, then
   frozen the garbage collector, for document processes (8-12 MB and 11-44 ms each on Linux).
+- Glasses in composes (E17.6, E17.3; D1840, D1841, D1857): `glasses.py` with the contract (`Gloss`, `Glasses`), the
+  spelling glasses (each word checked in its detected language, alternatives worked out on request) and
+  `GlassesDesk`, one per hosted text, which reads the paragraphs again once an edit pauses (`GLASSES_DELAY`), reads a
+  paragraph's text once per pair of glasses whoever wears them, drops a reading whose paragraph changed meanwhile, and
+  sends each wearer a `glosses` event for a paragraph whose glosses changed for her, filtered by her dismissals, to
+  her window only (a viewer's too). The methods `glasses`, `glasses_wear`, `gloss_alternatives` and `gloss_dismiss`
+  (composes). The hub hands its texts the language service (`Hub.languages`, set by `create_app`); `Context.glasses`
+  and `Context.window`. Which glasses an owner or editor wears and what she dismissed are kept in her private notes
+  (D1857): `glasses` answers them with `"kept": "document"`; a viewer or a store without private notes answers
+  `"kept": "browser"`, and the window keeps them. A dismissal whose words changed has lapsed; taking glasses off drops
+  their dismissals. A word the detector was not sure of that another installed language has is not glossed (the
+  spelling glasses' version 2).
+- The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
+  and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
+  name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.
+  The detectors are Claudia's own and those of the `.py` files in `STATE_DIR/detectors`, loaded at start; the banner
+  names them, the one in use, and every file left out with why.
+- Server settings ▸ Writing tools (E17.2, D1856): `GET /api/admin/settings` says `detectors` (every detector with its
+  version, the one in use, the files left out) and `PUT /api/admin/settings/writing` (`{"detector": name}`) switches
+  it; a name the server does not have is refused (400). `AdminContext.languages`.
+- The language packages' folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (which the Docker image, the Debian
+  package and the Windows installer set to the German and English packages they bring), else `STATE_DIR/languages`
+  (D1855). A folder named in the variable that does not exist stops the start, as one given with `--languages` does.
+
+### Changed
+- The server checks its language packages at start and reads their dictionaries, thesauri and frequencies the first
+  time each is asked (D1855): a start takes about 0.2 s for both, not about 14 s. A damaged file in a package is named
+  on that first question (`PackageError`), no longer in the start-up banner; a missing one still is.
+- A person's scrapbook (E16.8, D2122): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
+  `scrapbook_add_image`, `scrapbook_edit`, `scrapbook_remove`, `scrapbook_make_folder`, `scrapbook_rename_folder`,
+  `scrapbook_remove_folder`, `scrapbook_file`, `scrapbook_pin` and `scrapbook_unpin` (owners and editors, never the ai;
+  answered late, D1823), registered in every app by `scrapbook_methods.add_scrapbook_methods`. The key to a person's
+  private notes is kept from her login for the window it opens (`SealedDocuments.take_private`, also after a recovery)
+  and held by that window alone (`Connection.private`, `Context.private`); a viewer's is never kept.
+  `SealedDocuments.scrapbook` and `change_scrapbook` read and change it; `private_notes.PrivateNotesStore` is what a
+  store offers for it, and the memory and plain stores answer `unavailable`. A what-if preview never reaches it.
+- `scrapbook_export` (E16.8, D2123): a person's own private notes as one HTML page, in her window's language
+  (`scrapbook_page.notes_page`, `notes_filename`); not recorded as an export of the document.
+- `scrapbook_mark_shared` (E16.8, D1113, D2124): marks a note as shared now; each note in a scrapbook answer has
+  `shared`, the time or null. Only its person sees it.
+- `put_picture(id, data, alt, source_name, source_path?, decorative?)` (E10.27): a picture from disk into the picture
+  box of a slide; the box keeps its placeholder's frame and the picture fills it, cut to fill.
+- `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
+  and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
+  presentation is not removed.
+- The offer of a presentation (E10.5, D1533): `move_object`, `resize_object`, `rotate_object`, `set_object_style` and
+  `remove_object` on a box that takes a placeholder put its slide on a provisional layout of its own; with `slide`
+  they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,
+  `update_layout_preview` (`changed` with `text` for new words, `freed`, `removed`, `taken_off`) and `name_layout` answer the offer; `layouts`
+  says `to_name` and `parent`.
+- `GET /api/languages` and `create_app(languages=…)`: the languages of the writing tools and the sources of their
+  data with their licences, for Help ▸ About ▸ Data and licences (E17.9, D1854; `languages_router`,
+  `LanguageService.listing`).
+- `--languages DIR` (default `STATE_DIR/languages`): the language packages of the writing tools (E17.9, D1846,
+  D1852; `claudia_server.languages`, read with claudia-language), read at start and named in the banner; a package
+  that cannot be read is left out with the reason, and a dictionary whose hyphenation language has no patterns here is
+  named.
 - computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
   no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
   describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).

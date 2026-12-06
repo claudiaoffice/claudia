@@ -290,6 +290,16 @@ from .schemes import (
     builtin_scheme,
     builtin_schemes,
 )
+from .scrapbook import (
+    MAX_NOTE_CHARS,
+    Folder,
+    Note,
+    Pin,
+    Scrapbook,
+    ScrapbookRefusal,
+    UnreadableScrapbook,
+    WornGlasses,
+)
 from .shapes import BOX, FORMAT, PRIMITIVES, ShapeDefinition, ShapeError, parse_shape, primitive
 from .sizing import BASE_FONT_PX, font_size_px, new_object_size
 from .slides import (
@@ -303,7 +313,7 @@ from .slides import (
     turned_on_slide,
 )
 from .store import DocumentStore, MemoryStore
-from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, TextStructure
+from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, Section, TextStructure
 from .styles import (
     DELETE_HOWS,
     MAX_HEADING_LEVEL,
@@ -417,6 +427,14 @@ __all__ = [
     "ItemHost",
     "SetListItem",
     "Scheme",
+    "MAX_NOTE_CHARS",
+    "Folder",
+    "Note",
+    "Pin",
+    "Scrapbook",
+    "ScrapbookRefusal",
+    "UnreadableScrapbook",
+    "WornGlasses",
     "RemoveList",
     "ListsChanged",
     "ListItem",
@@ -716,6 +734,7 @@ __all__ = [
     "LabelsChanged",
     "ParagraphHost",
     "Placed",
+    "Section",
     "TextStructure",
     "StyleDef",
     "StylesChanged",

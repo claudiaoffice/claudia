@@ -837,6 +837,14 @@
   },
   "properties": []
  },
+ "Folder": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', name: 'str') -> None",
+  "methods": {},
+  "properties": []
+ },
  "FontPin": {
   "class": [
    "object"
@@ -1277,7 +1285,7 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False) -> None",
+  "init": "(id: 'str', name: 'str', origin: 'str' = 'document', purpose: 'str' = '', hidden: 'bool' = False, to_name: 'bool' = False, parent: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'Layout'",
    "to_data": "(self) -> 'dict'"
@@ -1404,6 +1412,9 @@
  "MAX_LIST_LEVEL": {
   "value": "8"
  },
+ "MAX_NOTE_CHARS": {
+  "value": "20000"
+ },
  "MAX_OBJECTS_PER_HOLDER": {
   "value": "500"
  },
@@ -1508,6 +1519,16 @@
  "N_": {
   "function": "(template: 'str') -> 'str'"
  },
+ "Note": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', text: 'str', made: 'str', image: 'str | None' = None, folder: 'str | None' = None, pins: 'tuple[Pin, ...]' = (), shared: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": [
+   "kind"
+  ]
+ },
  "OBJECT_KINDS": {
   "value": "('text', 'shape', 'image', 'chart', 'container', 'table', 'group')"
  },
@@ -1567,6 +1588,7 @@
    "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "drop_command": "(self, dragged: 'str', target: 'str', group_id: 'str', name: 'str' = '') -> 'tuple[Command, str | None]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
+   "fills_its_frame": "(self, obj: 'VisualObject[A]') -> 'bool'",
    "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[MemberPlace, ...]'",
    "frame_in_holder": "(self, object_id: 'str') -> 'Frame'",
    "get_object": "(self, object_id: 'str') -> 'VisualObject[A]'",
@@ -1610,6 +1632,7 @@
    "picture_of": "(self, body: 'ObjectBody') -> 'str | None'",
    "place_regions": "(self, anchor: 'A') -> 'tuple[Any, ...]'",
    "placed_at": "(self, old: 'A', new: 'A') -> 'A'",
+   "planned": "(self, command: 'Command', slide: 'str' = '') -> 'Command'",
    "point_of": "(self, anchor: 'A') -> 'tuple[int, int]'",
    "put_entry_words": "(self, paragraph_id: 'str', words: 'Paragraph') -> 'None'",
    "put_object_fields": "(self, object_id: 'str', fields: 'tuple[Field, ...]') -> 'ObjectsChanged'",
@@ -1811,6 +1834,14 @@
   "properties": [
    "structure_version"
   ]
+ },
+ "Pin": {
+  "class": [
+   "object"
+  ],
+  "init": "(element: 'str', quote: 'str | None' = None) -> None",
+  "methods": {},
+  "properties": []
  },
  "PinFonts": {
   "class": [
@@ -2364,6 +2395,52 @@
   },
   "properties": []
  },
+ "Scrapbook": {
+  "class": [
+   "object"
+  ],
+  "init": "(notes: 'tuple[Note, ...]' = (), folders: 'tuple[Folder, ...]' = (), images: 'Mapping[str, bytes]' = <factory>, glasses: 'WornGlasses' = <factory>) -> None",
+  "methods": {
+   "add_image": "(self, note_id: 'str', data: 'bytes', *, made: 'str', text: 'str' = '') -> 'Scrapbook'",
+   "edit": "(self, note_id: 'str', text: 'str') -> 'Scrapbook'",
+   "file": "(self, note_id: 'str', folder_id: 'str | None') -> 'Scrapbook'",
+   "from_payloads": "(payloads: 'Sequence[bytes]') -> 'Scrapbook'",
+   "image": "(self, note: 'Note') -> 'bytes | None'",
+   "in_folder": "(self, folder_id: 'str') -> 'tuple[Note, ...]'",
+   "jot": "(self, note_id: 'str', text: 'str', *, made: 'str') -> 'Scrapbook'",
+   "make_folder": "(self, folder_id: 'str', name: 'str') -> 'Scrapbook'",
+   "mark_shared": "(self, note_id: 'str', *, at: 'str') -> 'Scrapbook'",
+   "pin": "(self, note_id: 'str', pin: 'Pin') -> 'Scrapbook'",
+   "pinned_to": "(self, element: 'str') -> 'tuple[Note, ...]'",
+   "remove": "(self, note_id: 'str') -> 'Scrapbook'",
+   "remove_folder": "(self, folder_id: 'str') -> 'Scrapbook'",
+   "rename_folder": "(self, folder_id: 'str', name: 'str') -> 'Scrapbook'",
+   "search": "(self, words: 'str') -> 'tuple[Note, ...]'",
+   "to_payloads": "(self) -> 'list[bytes]'",
+   "unpin": "(self, note_id: 'str', pin: 'Pin') -> 'Scrapbook'",
+   "wearing": "(self, glasses: 'WornGlasses') -> 'Scrapbook'"
+  },
+  "properties": [
+   "inbox",
+   "media"
+  ]
+ },
+ "ScrapbookRefusal": {
+  "class": [
+   "Refusal"
+  ],
+  "init": "(template: 'str', **params: 'object')",
+  "methods": {},
+  "properties": []
+ },
+ "Section": {
+  "class": [
+   "tuple"
+  ],
+  "init": "(heading: str, level: int, last: str, paragraphs: int)",
+  "methods": {},
+  "properties": []
+ },
  "SetColumn": {
   "class": [
    "TableCommand"
@@ -2755,7 +2832,7 @@
   "class": [
    "object"
   ],
-  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '') -> None",
+  "init": "(slide: 'str', x: 'int', y: 'int', purpose: 'str' = '', bound_to_placeholder: 'str' = '', copied_from: 'str' = '') -> None",
   "methods": {
    "from_data": "(data: 'dict') -> 'SlideAnchor'",
    "to_data": "(self) -> 'dict'"
@@ -3036,6 +3113,7 @@
    "labels": "(self) -> 'dict[str, Label]'",
    "outline": "(self) -> 'list[tuple[Placed, int]]'",
    "reading_order": "(self) -> 'Iterator[Placed]'",
+   "sections": "(self) -> 'list[Section]'",
    "settle": "(self, ctx: 'Emitter') -> 'None'",
    "shown": "(self) -> 'dict[str, tuple[Shown, ...]]'"
   },
@@ -3151,6 +3229,14 @@
   "methods": {},
   "properties": []
  },
+ "UnreadableScrapbook": {
+  "class": [
+   "KernelError"
+  ],
+  "init": "(...)",
+  "methods": {},
+  "properties": []
+ },
  "UpdateAsset": {
   "class": [
    "Command"
@@ -3243,6 +3329,17 @@
    "summary",
    "undoable"
   ]
+ },
+ "WornGlasses": {
+  "class": [
+   "object"
+  ],
+  "init": "(on: 'tuple[str, ...]' = (), dismissed: 'tuple[Dismissal, ...]' = ()) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'WornGlasses'",
+   "to_data": "(self) -> 'dict[str, Any]'"
+  },
+  "properties": []
  },
  "asset_kind": {
   "function": "(name: 'str') -> 'AssetKind'"

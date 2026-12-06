@@ -1,5 +1,6 @@
-// The layout editor in the installed Windows client (E10.27, layout-editor.feature, "The same editor in the desktop
-// clients"): a real window of Claudia Creates, started by its launcher, driven through its native menu.
+// The layout editor and the offer in the installed Windows client (E10.27, layout-editor.feature, "The same editor in
+// the desktop clients"; E10.5, layouts.feature, "The same offer in the desktop clients"): a real window of Claudia
+// Creates, started by its launcher, driven through its native menu.
 //
 // The windows.yml test job starts the window with WebView2's remote debugging on
 // (WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222) and runs this script. It attaches Playwright over
@@ -12,7 +13,7 @@
 //
 // Playwright comes from web/node_modules (npm ci there); no browser is downloaded, the window is the browser.
 
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
@@ -23,6 +24,38 @@ const CDP = `http://127.0.0.1:${process.env.CDP_PORT ?? '9222'}`
 const SHOTS = process.env.SHOTS ?? 'shots'
 const PASSWORD = 'Ann has a password 1'
 const log = (...words) => console.log(new Date().toISOString(), ...words)
+
+/** The key of each entry of Creates' menus as Windows shows it (`Ctrl+Shift+Alt+9`), read from the generated menu
+ * definition the window's menu is built from (src/generated/menu.creates.json, D1643): what this run expects follows
+ * the definition, so a key moved there (D2141) needs no change here. Written like `gtkAccelToWindowsShortcut` in
+ * src/platform/windows-menu.ts for the shapes the entries checked here use (modifiers and a letter or digit). */
+const KEYS = (() => {
+  const definition = JSON.parse(readFileSync(new URL('../src/generated/menu.creates.json', import.meta.url), 'utf8'))
+  const keys = {}
+  const walk = (node) => {
+    if (Array.isArray(node)) node.forEach(walk)
+    else if (node && typeof node === 'object') {
+      if (typeof node.id === 'string' && Array.isArray(node.accelerators) && node.accelerators.length) {
+        const accelerator = node.accelerators[0]
+        const name = accelerator.replace(/<(Primary|Shift|Alt)>/g, '')
+        const parts = [['Primary', 'Ctrl'], ['Shift', 'Shift'], ['Alt', 'Alt']]
+          .filter(([gtk]) => accelerator.includes(`<${gtk}>`))
+          .map(([, windows]) => windows)
+        if (/^[A-Za-z0-9]$/.test(name)) keys[node.id] = [...parts, name.toUpperCase()].join('+')
+      }
+      Object.values(node).forEach(walk)
+    }
+  }
+  walk(definition)
+  return keys
+})()
+
+/** The key of `id` in the menu definition; a failure when the definition gives it none this run can write. */
+function keyOf(id) {
+  const key = KEYS[id]
+  if (!key) throw new Error(`the menu definition gives ${id} no key of letter or digit`)
+  return key
+}
 
 /** Ask `check` until it gives something truthy, for at most `seconds`; its last answer, or a failure naming `what`. */
 async function until(check, seconds, what) {
@@ -94,12 +127,13 @@ try {
     const entries = await drawn()
     return entries['format.edit-layout'] ? entries : null
   }, 30, 'the document menu with Format ▸ Layout')
-  const same = (id, words, key) => {
+  const same = (id, words) => {
     const [text, shortcut] = menu[id] ?? []
-    if (text !== words || !key.test(shortcut ?? '')) throw new Error(`${id} shows ${JSON.stringify([text, shortcut])}, not ${words} ${key}`)
+    const key = keyOf(id)
+    if (text !== words || shortcut !== key) throw new Error(`${id} shows ${JSON.stringify([text, shortcut])}, not ${words} ${key}`)
   }
-  same('format.edit-layout', 'Edit This Layout…', /^Ctrl\+Shift\+Alt\+O$|^Ctrl\+Alt\+Shift\+O$/)
-  same('format.new-layout', 'New Layout…', /^Ctrl\+Shift\+Alt\+5$|^Ctrl\+Alt\+Shift\+5$/)
+  same('format.edit-layout', 'Edit This Layout…')
+  same('format.new-layout', 'New Layout…')
   if (menu['format.make-placeholder']) throw new Error('Make Placeholder is shown on a slide, where it does not fit (D1645)')
   log('Format ▸ Layout shows', JSON.stringify([menu['format.edit-layout'], menu['format.new-layout']]))
 
@@ -117,7 +151,9 @@ try {
   await choose('edit.text-box')
   await frame.waitForSelector('.objects .obj.selected', { timeout: 15000 })
   const fits = await until(async () => (await drawn())['format.make-placeholder'], 15, 'Make Placeholder in the native menu')
-  if (fits[0] !== 'Make Placeholder' || !/Alt\+6$|Shift\+6$/.test(fits[1] ?? '')) throw new Error(`Make Placeholder shows ${JSON.stringify(fits)}`)
+  if (fits[0] !== 'Make Placeholder' || fits[1] !== keyOf('format.make-placeholder')) {
+    throw new Error(`Make Placeholder shows ${JSON.stringify(fits)}, not ${keyOf('format.make-placeholder')}`)
+  }
   await choose('format.make-placeholder')
   const label = await until(async () => {
     const said = await frame.locator('.objects .obj.placeholder .purpose').first().textContent({ timeout: 1000 })
@@ -128,6 +164,32 @@ try {
   // -- Done goes back to the slide
   await frame.click('[data-testid=layout-done]')
   await until(async () => (await frame.locator('[data-testid=layout-band]').count()) === 0, 15, 'the editor to close')
+
+  // -- the offer (E10.5, layouts.feature, "The same offer in the desktop clients"): Choose Layout… from the native
+  // menu, a second slide on the new layout, a box moved with the keyboard, and the strip with the browser's words
+  const choosing = (await drawn())['format.choose-layout']
+  if (choosing?.[0] !== 'Choose Layout…' || !/Alt\+7$|Shift\+7$/.test(choosing?.[1] ?? '')) throw new Error(`Choose Layout… shows ${JSON.stringify(choosing)}`)
+  await choose('format.choose-layout')
+  await frame.click('[role=listbox] [data-layout]:has-text("Windows layout")', { timeout: 15000 })
+  await frame.waitForSelector('[data-testid=layout-picker]:has-text("Windows layout")', { timeout: 15000 })
+  await choose('edit.new-slide')
+  await until(async () => (await frame.locator('[aria-label=slides] [role=tab]').count()) === 2, 15, 'the second slide')
+  const deleting = await until(async () => (await drawn())['edit.delete-slide'], 15, 'Delete Slide in the native menu')
+  if (deleting[0] !== 'Delete Slide' || !/Alt\+8$|Shift\+8$/.test(deleting[1] ?? '')) throw new Error(`Delete Slide shows ${JSON.stringify(deleting)}`)
+  await frame.focus('.area')
+  await shell.keyboard.press('Tab')
+  await frame.waitForSelector('.objects .obj.selected', { timeout: 15000 })
+  await shell.keyboard.press('ArrowRight')
+  await frame.waitForSelector('[data-testid=layout-offer]', { timeout: 15000 })
+  const offered = await frame.locator('[data-testid=layout-offer] button').allInnerTexts()
+  const want = ['Update layout · 2 slides instead', 'New layout from this slide', 'Undo']
+  if (JSON.stringify(offered.map((w) => w.trim())) !== JSON.stringify(want)) throw new Error(`the strip offers ${JSON.stringify(offered)}`)
+  log('the strip offers', JSON.stringify(offered))
+  await frame.click('[data-testid=offer-undo]')
+  await until(async () => (await frame.locator('[data-testid=layout-offer]').count()) === 0, 15, 'the offer to go')
+  await choose('edit.delete-slide')
+  await until(async () => (await frame.locator('[aria-label=slides] [role=tab]').count()) === 1, 15, 'the slide to be deleted')
+  log('the offer, Choose Layout… and Delete Slide work in the Windows client')
   mkdirSync(SHOTS, { recursive: true })
   await shell.screenshot({ path: join(SHOTS, 'windows-layout-editor.png') })
   log('the layout editor works in the Windows client')

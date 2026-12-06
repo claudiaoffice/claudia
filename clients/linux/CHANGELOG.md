@@ -7,6 +7,11 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document
   that crashes takes no other with it, and its windows connect again by themselves.
+
+### Changed (E17.9, D1854): one About dialog
+- Help ▸ About opens the page's About dialog, as on Windows and macOS, with its Data and licences section; the
+  shell's own GTK dialog, `claudia_menus.manifest.about_links()` and `data/style.css` are gone.
+
 ### Added (E10.4, D1539): the template entries of creates
 - Format ▸ Template ▸ Change Theme… (Ctrl+Alt+Shift+U), Change Template… (Ctrl+Alt+Shift+V) and Save as Template…
   (Ctrl+Shift+F12) in creates, from the menu definition (`claudia_menus.manifest.TEMPLATE`), the same entries as in the

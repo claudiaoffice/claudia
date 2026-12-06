@@ -251,7 +251,7 @@ def _series_style(
     return (("chart-properties", symbol), ("graphic-properties", {**lines, "draw:fill-color": look.colour}))
 
 
-def _points(  # noqa: PLR0913 (a series, and the chart it is of)
+def _points(
     kind: str, number: int, one: BoundSeries, options: Mapping[str, OptionValue], styles: list[str], bound: Bound
 ) -> str:
     """The ``chart:data-point`` of a series of a line: a dot of a value that has no neighbour (Q16) and the name beside

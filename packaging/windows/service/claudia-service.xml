@@ -15,13 +15,14 @@
   * No exit-when-idle option: a service stays until it is stopped.
   * Each open document in a process of its own, as on every server with a folder (D1965): one that crashes takes no other
     with it. On Windows each is spawned, with one started ahead (D1890).
+  * The language packages are those the installer brought (D1855), in its languages folder.
 -->
 <service>
   <id>ClaudiaServer</id>
   <name>Claudia server</name>
   <description>Hosts the documents of Claudia Composes, Computes and Creates for this computer.</description>
   <executable>%BASE%\..\server\claudia-server.exe</executable>
-  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web"</arguments>
+  <arguments>--host 127.0.0.1 --port 8765 --no-tls --dir "%ProgramData%\Claudia\documents" --state-dir "%ProgramData%\Claudia\state" --web "%BASE%\..\web" --languages "%BASE%\..\languages"</arguments>
   <startmode>Automatic</startmode>
   <onfailure action="restart" delay="10 sec"/>
   <onfailure action="restart" delay="30 sec"/>

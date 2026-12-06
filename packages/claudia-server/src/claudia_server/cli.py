@@ -65,6 +65,7 @@ from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
 from claudia_fonts import builtin_folder
+from claudia_language import load_detectors
 from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
@@ -90,6 +91,7 @@ from .hub import DEFAULT_MAX_DOCUMENTS, DocumentProvider, Hub, MemoryProvider
 from .hyphenation import HyphenationService
 from .idle import IdleWatch
 from .kdf_policy import KdfPolicy
+from .languages import LanguageService
 from .owner_proof import load_key
 from .protocol import Limits
 from .rasterise import svg_rasteriser
@@ -270,6 +272,14 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="the folder of hyphenation patterns to hand to clients (/api/hyphenation). Default: "
         "STATE_DIR/hyphenation. Fill it with python -m claudia_server.hyphenation fetch DIR",
+    )
+    parser.add_argument(
+        "--languages",
+        metavar="DIR",
+        default=None,
+        help="the folder of language packages for the writing tools, one subfolder per language (de, en), checked at "
+        "start and read when first asked (D1852, D1855). Default: $CLAUDIA_LANGUAGES_DIR, which an installer sets to "
+        "the packages it brings, else STATE_DIR/languages",
     )
     parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
     ai_group = parser.add_argument_group("ai")
@@ -571,6 +581,25 @@ def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationServic
     if args.hyphenation and not Path(args.hyphenation).is_dir():
         raise UsageError(f"--hyphenation: {args.hyphenation} is not a folder")
     return HyphenationService.from_folder(Path(args.hyphenation) if args.hyphenation else state_dir / "hyphenation")
+
+
+def _languages(
+    args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService, settings: ServerSettings
+) -> LanguageService:
+    """The language packages of the writing tools: from ``--languages``, else ``$CLAUDIA_LANGUAGES_DIR`` (where an
+    installer put the packages it brings, D1855), else ``STATE_DIR/languages``. ``UsageError`` for a folder given on
+    the command line or in the environment that does not exist."""
+    if args.languages:
+        given, origin = args.languages, "--languages"
+    else:
+        given, origin = os.environ.get("CLAUDIA_LANGUAGES_DIR", ""), "CLAUDIA_LANGUAGES_DIR"
+    if given and not Path(given).expanduser().is_dir():
+        raise UsageError(f"{origin}: {given} is not a folder")
+    folder = Path(given).expanduser() if given else state_dir / "languages"
+    detectors, left_out = load_detectors(state_dir / "detectors")  # D1856: loaded at start, trusted as the server
+    return LanguageService.from_folder(
+        folder, hyphenation, detectors=detectors, left_out=left_out, settings=lambda: settings.writing
+    )
 
 
 def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[str]:
@@ -1016,6 +1045,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     fonts = _fonts(args, state_dir)
     templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
+    languages = _languages(args, state_dir, hyphenation, settings)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
     lock = _lock_folder(args)  # before any store touches the folder
@@ -1056,6 +1086,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
+        languages=languages,
     )
     app = create_app(
         suite,
@@ -1072,6 +1103,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         fonts=fonts,
         templates=templates,
         hyphenation=hyphenation,
+        languages=languages,
         idle=idle,
         owner_key=owner_key,
     )
@@ -1083,7 +1115,10 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     banner += [f"  not used, {problem.path}: {problem.reason}" for problem in fonts.catalogue.problems]
     banner += rendering_lines
     banner.append(hyphenation.summary())
-    banner += [f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages]
+    banner += [
+        *(f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages),
+        *languages.banner(),
+    ]
     banner += _what_is_loaded(library, ai_runtime.desk)
     if idle is not None:
         banner.append(f"stops once nothing has used it for {args.exit_when_idle:g} seconds (--exit-when-idle)")

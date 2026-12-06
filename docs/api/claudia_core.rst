@@ -131,6 +131,7 @@ Text structure
 
 .. autoclass:: claudia_core.ParagraphHost
 .. autoclass:: claudia_core.Placed
+.. autoclass:: claudia_core.Section
 .. autoclass:: claudia_core.TextStructure
 .. autoclass:: claudia_core.LabelsChanged
 .. autoclass:: claudia_core.Emitter
@@ -549,6 +550,24 @@ colour *means*; change the role and everything that meant it follows, across all
 .. autodata:: claudia_core.TEXT_FLOOR
 .. autodata:: claudia_core.UI_FLOOR
 .. autodata:: claudia_core.MAX_ROLES
+
+Scrapbook
+---------
+
+A person's notes beside a document, kept in her private notes (E16.8, D2121): notes, her own folders, and pins that
+link a note to a spot in the document. A value: every change returns a new scrapbook.
+
+.. autoclass:: claudia_core.Scrapbook
+   :members:
+.. autoclass:: claudia_core.Note
+   :members:
+.. autoclass:: claudia_core.Folder
+.. autoclass:: claudia_core.Pin
+.. autoclass:: claudia_core.ScrapbookRefusal
+.. autoclass:: claudia_core.WornGlasses
+   :members:
+.. autoclass:: claudia_core.UnreadableScrapbook
+.. autodata:: claudia_core.MAX_NOTE_CHARS
 
 Images
 ------

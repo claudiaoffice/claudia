@@ -38,7 +38,7 @@ from claudia_core import (
 
 from .events import TemplateChanged
 from .layout_commands import DefineLayout, SetSlideLayout
-from .layout_plans import free_id
+from .layout_plans import empty_boxes, free_id
 from .model import FIRST_SLIDE, SlideModel, SlideObject
 from .template_info import TemplateInfo
 
@@ -133,9 +133,12 @@ def basic_template() -> Template:
 
 
 def start_from_template(template: Template) -> SlideModel:
-    """A new presentation that is a copy of ``template``, with one slide on its first layout that is not hidden."""
+    """A new presentation that is a copy of ``template``, with one slide on its first layout that is not hidden and an
+    empty box in each placeholder of that layout (E10.5)."""
     deck = SlideModel.restore(template.model.serialize())
     deck.insert_slide(FIRST_SLIDE)
+    for box in empty_boxes(deck, FIRST_SLIDE, deck.layout_of(FIRST_SLIDE)):
+        deck.insert_object(box)
     return deck
 
 

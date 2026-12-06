@@ -45,17 +45,22 @@ from claudia_core import (
 )
 from claudia_core.asset_store import CONTAINER
 from claudia_core.clock import utc_now
+from claudia_core.events import BranchSwitched, CommandApplied, Rebuilt, Redacted
 from claudia_document_file import Part
+from claudia_document_file.slots import PrivateNotesKey
+from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
 from .document_executor import DocumentExecutor, LocalTokens, Tokens
 from .document_fonts import DocumentFonts
+from .glasses import GlassesDesk
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .memory_cap import DEFAULT_IMPORT_MEMORY
 from .office_export import Exports
+from .private_notes import PrivateNotesStore
 from .protocol import (
     DEFAULT_LOCALE,
     NOT_SAVED_CLOSE,
@@ -84,6 +89,7 @@ if TYPE_CHECKING:
     from .containers import RenderDesk
     from .font_getting import FontGetter
     from .heavy_dispatch import HeavyDispatcher
+    from .languages import LanguageService
 
 log = logging.getLogger("claudia_server")
 
@@ -308,6 +314,8 @@ class Connection:
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
         self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
         self._late: set[asyncio.Task] = set()  # the answers still to come (E3.17, D1823), held so they are not lost
+        # The key to this person's private notes, held by this window alone while it is open (D2122).
+        self.private: PrivateNotesKey | None = None
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
@@ -468,6 +476,9 @@ class Connection:
                 hosted.executor,
                 hosted.exports,
                 font_getter=hosted.font_getter,
+                private=self.private,
+                glasses=hosted.glasses,
+                window=self,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -532,8 +543,11 @@ class Connection:
         if self.closed:
             return
         self.closed = True
+        self.private = None  # the window's copy of the key goes with it (D2122)
         hosted = self.hosted
         hosted.connections.discard(self)
+        if hosted.glasses is not None:
+            hosted.glasses.leave(self)
         if not any(c.account.user == self.account.user for c in hosted.connections):
             hosted.document.presence.release(self.account.user)
             drop_person(hosted.document, self.account.user)
@@ -580,6 +594,7 @@ class HostedDocument:
         keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
         font_getter: Callable[[], FontGetter | None] = lambda: None,
+        languages: Callable[[], LanguageService | None] = lambda: None,
     ):
         self.id = doc_id
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
@@ -614,6 +629,13 @@ class HostedDocument:
         self.executor = executor  # its heavy jobs, in a worker of its own (D1882): an export, an import, a formula
         self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
         self.heavy_dispatch = _heavy_dispatch_for(document, executor)
+        # A text's glasses (E17.6, D1841): who wears which, and the reading after an edit pauses. Only composes reads.
+        model = document.model
+        self.glasses: GlassesDesk | None = (
+            GlassesDesk(lambda: model.paragraphs, lambda: model.language, languages)  # type: ignore[attr-defined]
+            if model.app == "composes"
+            else None
+        )
         self.journal = journal_of(document)
         self.durable_mark = self.journal_position()  # what was queued before the document was hosted is on disk
         if self.journal is not None:
@@ -702,6 +724,8 @@ class HostedDocument:
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
         connection = Connection(self, account, send, locale=locale, hang_up=hang_up)
+        if not account.is_ai and isinstance(self.directory, PrivateNotesStore):
+            connection.private = self.directory.take_private(self.id, account.user)
         self.connections.add(connection)
         if not account.is_ai:
             self.restore.joined(account.user, account.can_write)
@@ -747,6 +771,8 @@ class HostedDocument:
         return everyone
 
     def _on_event(self, event: object) -> None:
+        if self.glasses is not None and isinstance(event, (CommandApplied, Rebuilt, BranchSwitched, Redacted)):
+            self.glasses.edited()  # the text may have changed: her glasses read it again once the typing pauses
         if isinstance(event, AssetsChanged) and event.kind is CONTAINER:
             self._schedule_render(event)
         data = event.to_data()  # type: ignore[attr-defined]
@@ -967,6 +993,8 @@ class Hub:
         self.server_fonts: ServerFonts | None = None
         # Getting open fonts from font sources (D1800): set by ``create_app`` for a server with its settings and fonts.
         self.font_getter: FontGetter | None = None
+        # The language packages and detectors, which the glasses read with (E17.6): set by ``create_app``.
+        self.languages: LanguageService | None = None
         self.provider = provider
         self.renderings = renderings  # what makes containers (D395); ``None``: this server makes none
         self.methods = methods
@@ -1210,6 +1238,7 @@ class Hub:
                 keep_fonts=lambda files: self.keep_fonts(doc_id, files),
                 server_fonts=lambda: self.server_fonts,
                 font_getter=lambda: self.font_getter,
+                languages=lambda: self.languages,
             )
             journal = journal_of(document)
             if journal is not None:

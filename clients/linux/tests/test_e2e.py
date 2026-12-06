@@ -165,6 +165,20 @@ def test_composes_starts_its_server_shows_the_page_and_the_native_menu_drives_it
     page_action.activate(None)
     pump(lambda: page_action.get_state().get_boolean() is False, timeout=15, what="the Page View tick to go")
 
+    # View ▸ Writing ▸ Spelling (F7, E17.6) puts her spelling glasses on in the page, and the tick follows; the page's
+    # own F7 takes them off again, as in the browser (glasses.feature, "The desktop clients have the same entries")
+    spelling = window.lookup_action("view.writing.spelling")
+    pump(lambda: spelling.get_state() is not None, timeout=15, what="the Spelling tick")
+    assert spelling.get_state().get_boolean() is False
+    spelling.activate(None)
+    pump(lambda: spelling.get_state().get_boolean() is True, timeout=15, what="the Spelling tick")
+    evaluate(
+        view,
+        "document.querySelector('[data-testid=text]').dispatchEvent("
+        "new KeyboardEvent('keydown', {key: 'F7', code: 'F7', bubbles: true, cancelable: true}))",
+    )
+    pump(lambda: spelling.get_state().get_boolean() is False, timeout=15, what="F7 in the page to take them off")
+
     # Undo is not possible yet: what a new text starts with (its language, D915) is the server's setup, nobody's undo
     # step (UX-33). After typing it is (in the page, the way the browser types: `insertText`).
     assert not window.lookup_action("edit.undo").get_enabled()
@@ -180,6 +194,48 @@ def test_composes_starts_its_server_shows_the_page_and_the_native_menu_drives_it
     # Closing the window lets go of the server (D445): it is shared, and stops by itself once nothing is connected.
     app.shutdown_for_test()
     assert probe_health(origin).kind == "claudia"
+    _end_server(origin)
+
+
+# Help ▸ About's section "Data and licences", opened (D1854): what it shows once the server has answered.
+OPEN_DATA_AND_LICENCES = """
+(() => {
+  const section = document.querySelector('details.data')
+  if (!section) return 'waiting'
+  if (!section.open) section.querySelector('summary').click()
+  const said = section.querySelector('h4, p.note:not(:last-child)')
+  return said && !said.textContent.includes('Loading') ? section.textContent.trim() : 'waiting'
+})()
+"""
+
+
+def test_help_about_opens_the_pages_dialog_with_data_and_licences(app) -> None:
+    """D1854: the Linux client has no About dialog of its own; the native Help ▸ About opens the page's, whose Data and
+    licences section is read from the server. Her private server here has no language packages, and says so."""
+    window = app.window
+    pump(lambda: window.visible_page == "web", timeout=60, what="the server to answer")
+    bridge = window._bridge  # noqa: SLF001
+    view = window._page.widget  # noqa: SLF001
+    pump(lambda: bridge.ready and bridge.view == "start", timeout=30, what="the front page to say hello")
+    about = window.lookup_action("help.about")
+    pump(about.get_enabled, timeout=15, what="About to wait for the page")
+    about.activate(None)
+    pump(
+        lambda: evaluate(view, "document.querySelector('details.data') !== null"),
+        timeout=15,
+        what="the page's About dialog to open",
+    )
+    said: list[str] = []
+
+    def read_data_and_licences() -> bool:
+        said.append(evaluate(view, OPEN_DATA_AND_LICENCES))
+        return said[-1] != "waiting"
+
+    pump(read_data_and_licences, timeout=15, what="Data and licences to read the server")
+    assert "This server has no language data for the writing tools." in said[-1]
+    assert "Libraries claudia uses" in said[-1]
+    origin = window.book.local_origin
+    app.shutdown_for_test()
     _end_server(origin)
 
 

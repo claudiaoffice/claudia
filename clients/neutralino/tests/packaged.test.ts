@@ -41,8 +41,17 @@ describe('readPackaged', () => {
     })
   })
 
+  it('reads the language packages, when the installer brought them (D1855)', () => {
+    expect(readPackaged(installed({ web: '../web', server: '../server/claudia-server.exe', languages: '../languages' }))).toEqual({
+      web: join(root, 'web'),
+      server: join(root, 'server', 'claudia-server.exe'),
+      languages: join(root, 'languages'),
+    })
+  })
+
   it('refuses a marker that is not what the installer writes, instead of guessing', () => {
     expect(() => readPackaged(installed({ web: 3 }))).toThrow(/packaged\.json/)
+    expect(() => readPackaged(installed({ web: '../web', server: '../s.exe', languages: 1 }))).toThrow(/"languages"/)
     expect(() => readPackaged(installed('nonsense'))).toThrow(/packaged\.json/)
   })
 
@@ -64,6 +73,12 @@ describe('packagedEnvironment', () => {
     expect(packagedEnvironment(packaged, { claudia_web_dir: '/mine' })).toEqual({ CLAUDIA_SERVER_EXE: '/c/server/claudia-server.exe' })
     expect(packagedEnvironment(packaged, { CLAUDIA_SERVER_PYTHON: '/py' })).toEqual({ CLAUDIA_WEB_DIR: '/c/web' })
     expect(packagedEnvironment(packaged, { CLAUDIA_SERVER_EXE: '/mine.exe' })).toEqual({ CLAUDIA_WEB_DIR: '/c/web' })
+  })
+
+  it('names the language packages for the server it starts, unless the person named her own (D1855)', () => {
+    const withLanguages = { ...packaged, languages: '/c/languages' }
+    expect(packagedEnvironment(withLanguages, {}).CLAUDIA_LANGUAGES_DIR).toBe('/c/languages')
+    expect(packagedEnvironment(withLanguages, { Claudia_Languages_Dir: '/mine' })).not.toHaveProperty('CLAUDIA_LANGUAGES_DIR')
   })
 })
 

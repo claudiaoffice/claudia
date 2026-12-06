@@ -29,6 +29,7 @@ from claudia_core import (
 from .events import (
     PageSetupChanged,
     ParagraphsJoined,
+    ParagraphsMoved,
     ParagraphSplit,
     ProposalsChanged,
     StyleChanged,
@@ -232,6 +233,94 @@ class SetStyle(TextCommand):
         if isinstance(other, JoinParagraphs) and other.paragraph == self.paragraph:
             return None  # the paragraph is part of another one now; its style is that one's
         return self
+
+
+@register
+@dataclass(frozen=True)
+class MoveParagraphs(TextCommand):
+    """Put the paragraphs from ``first`` to ``last`` right before ``before``, or at the end of the text when it is
+    ``None``: a section moved in the outline or on the corkboard (E9.12, D1105's ``move_section``; D1980).
+
+    No character changes, so the zones of colleagues inside the paragraphs do not stop it and go along with them; only
+    the drop point is claimed, so nobody lands a section in the middle of a colleague's sentence (D1981).
+
+    ``paragraphs`` is set on the undo of a move only: the paragraphs it puts back. Colleagues' splits and joins are
+    followed; when the paragraphs from ``first`` to ``last`` are no longer those, a colleague moved a section into
+    them or part of them away, and the undo is refused rather than carry their section along."""
+
+    kind: ClassVar[str] = "composes.MoveParagraphs"
+    first: str
+    last: str
+    before: str | None
+    paragraphs: tuple[str, ...] = ()
+
+    @property
+    def label(self) -> str:
+        return "Move section"
+
+    @property
+    def summary(self) -> str:
+        return "moved a section"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        moved = self._moved(ctx.model)
+        if self.paragraphs and moved != self.paragraphs:
+            raise Refusal("A colleague moved a section into these paragraphs or some of them away")
+        follower = ctx.model.move(self.first, self.last, self.before)
+        ctx.emit(ParagraphsMoved(self.first, self.last, self.before))
+        return MoveParagraphs(self.first, self.last, follower, moved)
+
+    def _moved(self, model: TextModel) -> tuple[str, ...]:
+        start, end = model.index_of(self.first), model.index_of(self.last)
+        return tuple(p.id for p in model.paragraphs[start : end + 1])
+
+    def to_data(self) -> dict:
+        data: dict = {"first": self.first, "last": self.last, "before": self.before}
+        if self.paragraphs:
+            data["paragraphs"] = list(self.paragraphs)
+        return data
+
+    @classmethod
+    def from_data(cls, data, registry) -> MoveParagraphs:
+        return cls(data["first"], data["last"], data["before"], tuple(data.get("paragraphs", ())))
+
+    def regions(self, model) -> tuple[Region, ...]:
+        if self.before is not None:
+            return (TextRange(self.before, 0, 1),)
+        end = model.paragraphs[-1]
+        return (TextRange(end.id, max(0, len(end.text) - 1), max(1, len(end.text))),)
+
+    def shifted_by(self, other: Command) -> Command | None:
+        if isinstance(other, JoinParagraphs):
+            return self._after_join(other)
+        if isinstance(other, SplitParagraph):
+            return self._after_split(other)
+        return self
+
+    def _after_split(self, split: SplitParagraph) -> MoveParagraphs:
+        """What a colleague split off a paragraph of the section belongs to it; split off the end, it is the end."""
+        moved = self
+        if split.paragraph in self.paragraphs:
+            at = self.paragraphs.index(split.paragraph) + 1
+            moved = replace(self, paragraphs=(*self.paragraphs[:at], split.new_id, *self.paragraphs[at:]))
+        if split.paragraph == self.last:
+            moved = replace(moved, last=split.new_id)
+        return moved
+
+    def _after_join(self, join: JoinParagraphs) -> MoveParagraphs | None:
+        """This move after a colleague joined a paragraph into the one before it: refused when its first paragraph
+        or its drop point went into another one, or the section is gone; its end moves back when its last one did."""
+        if join.paragraph in (self.first, self.before):
+            return None
+        moved = self
+        if join.paragraph in self.paragraphs:
+            moved = replace(self, paragraphs=tuple(p for p in self.paragraphs if p != join.paragraph))
+        if join.paragraph == self.last:
+            moved = replace(moved, last=join.into)
+        return moved
+
+    def redacted(self) -> Command:
+        return self  # ids only, no words: what comes after depends on where the paragraphs stand
 
 
 # ------------------------------------------------------------------------------ the page (D904)

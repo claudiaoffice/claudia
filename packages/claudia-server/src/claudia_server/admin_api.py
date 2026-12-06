@@ -43,6 +43,7 @@ from .fonts import FontService
 from .http_refusal import Refused
 from .i18n import message_of, msg
 from .kdf_policy import KdfPolicy, check_target
+from .languages import LanguageService
 from .login_throttle import LoginThrottle
 from .server_settings import (
     CLAUDE,
@@ -223,6 +224,9 @@ class AdminContext:
     server that made none, which then lets nobody set up."""
     reset_note: ResetNote | None = None
     """When the administrators were last reset from the console, until one of them dismisses it (D1375)."""
+    languages: LanguageService | None = None
+    """The server's language packages and detectors, for Server settings ▸ Writing tools (E17.2, D1856); ``None`` for
+    a server without them."""
 
 
 def _bearer_token(request: Request) -> str | None:
@@ -436,7 +440,20 @@ def settings_view(context: AdminContext) -> dict:
         "key_from_operator": context.ai_runtime.anthropic_key is not None,
     }
     view["ai"] |= _ai_state(context)
-    return {**view, "typeset_diagnosis": diagnosis, "kdf": kdf}
+    return {**view, "typeset_diagnosis": diagnosis, "kdf": kdf, "detectors": _detectors(context)}
+
+
+def _detectors(context: AdminContext) -> dict:
+    """What Server settings ▸ Writing tools lists (E17.2, D1856): every detector the server has, with its version, the
+    one in use, and the detector files left out at start with why."""
+    service = context.languages
+    if service is None:
+        return {"available": [], "in_use": None, "left_out": []}
+    return {
+        "available": [{"name": d.name, "version": d.version} for d in service.detectors.values()],
+        "in_use": service.detector.name,
+        "left_out": [{"file": name, "why": why} for name, why in service.detectors_left_out],
+    }
 
 
 def _ai_state(context: AdminContext) -> dict:
@@ -717,6 +734,23 @@ async def _asking_for(suite: Suite, families: set[str]) -> int:
     return sum([await module.open_documents_asking_for(families) for module in suite])
 
 
+def _writing_routes(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+    """Server settings ▸ Writing tools (E17.2, D1856): which language detector the glasses read words with. The change
+    applies to the next text read, with no restart (``LanguageService`` asks the settings at every call)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.put("/settings/writing")
+    async def set_writing(admin: Signedin, body: JsonBody):
+        name = body.get("detector")
+        have = context.languages.detectors if context.languages is not None else {}
+        if not isinstance(name, str) or name not in have:
+            raise HTTPException(400, msg("this server has no language detector named “{name}”", name=str(name)))
+        context.settings.writing.detector = name
+        context.settings.note_changed("writing", admin)
+        save_settings(context.state_dir, context.settings)
+        return settings_view(context)
+
+
 def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
     of fonts from font sources (one getter for every app, ``Suite.font_getter``)."""
@@ -762,6 +796,7 @@ def admin_router(
     _held_routes(router, suite, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
+    _writing_routes(router, context, require_admin)
     if context.fonts is not None:
         font_admin_routes(router, context.fonts, require_admin, _fonts_page_server(suite, context))
     if context.templates is not None:

@@ -22,6 +22,7 @@ used.live  # FastAPI WebSocket route in create_app
 used.app_protocol  # FastAPI route /api/{app}/protocol (D431)
 used.app_documents  # FastAPI route /api/{app}/docs (D431)
 used.set_security  # FastAPI route PUT /api/admin/settings/security (admin_api, D1267)
+used.set_writing  # FastAPI route PUT /api/admin/settings/writing (admin_api, E17.2, D1856)
 used.fonts_page  # FastAPI route GET /api/admin/fonts (admin_fonts, D1041)
 used.templates_page  # FastAPI route GET /api/admin/templates (admin_templates, D1537)
 used._save_as_template  # protocol method save_as_template of presentations (template_methods, D1537)
@@ -47,6 +48,7 @@ used.place  # FastAPI route POST /api/uploads/{token}/place (D442)
 used.landing  # FastAPI route / in create_app
 used.font_file  # FastAPI route /api/fonts/{name} in font_router (fonts.py)
 used.hyphenation_listing  # FastAPI route /api/hyphenation (hyphenation.py)
+used.languages_listing  # FastAPI route /api/languages (languages.py, E17.9)
 used.hyphenation_file  # FastAPI route /api/hyphenation/{sha256} (hyphenation.py)
 # admin_api.py: the /api/admin/* routes, registered the same way
 used.setup  # POST /api/admin/setup
@@ -150,6 +152,8 @@ used._proposals  # composes_methods.method("proposals")
 used._replace_text  # composes_methods.method("replace_text")
 used._add_paragraph_after  # composes_methods.method("add_paragraph_after")
 used._set_wrap  # composes_methods.method("set_wrap") (D1061)
+used._sections  # composes_methods.method("sections") (E9.12, composes_sections.py)
+used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
 used._set_page  # composes_methods.method("set_page")
 used._language  # table.method("language") in printing.add_language_methods
@@ -272,6 +276,7 @@ used._names_not_yet_shared  # registered as an upcaster by a decorator (computes
 used._names_not_yet_shared_with_ranges  # upcaster by a decorator (core AddObject 4, RenameThing 1, D552)
 used._quick  # autouse fixture of packages/claudia-server/tests/test_server_rendering_jobs.py
 used.no_process_outlives_its_test  # autouse fixture of packages/claudia-server/tests/test_document_side.py
+used._no_installed_languages  # autouse fixture of packages/claudia-server/tests/test_server_languages.py (D1855)
 used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val`` (claudia_composes_io._docx_lists)
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
 used.right_indent  # python-docx: the same, for the right side
@@ -315,3 +320,20 @@ used._empty_cache  # autouse pytest fixture (packages/claudia-document-file/test
 used.do_POST  # FakeAnthropic's request handler (http.server calls it by name; E7.11)
 used.daemon_threads  # FakeAnthropic's server class (http.server reads it; E7.11)
 used.HeavyWorkbook  # named as a document model by tests/test_document_heavy_jobs.py (heavy_workbook:HeavyWorkbook)
+used.scrapbook_image  # table.method("scrapbook_image") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_jot  # table.method("scrapbook_jot") in add_scrapbook_methods (E16.8, D2122)
+used.glasses_wear  # table.method("glasses_wear") in add_glasses_methods (E17.6, D1841)
+used.gloss_alternatives  # table.method("gloss_alternatives") in add_glasses_methods (E17.3, D1841)
+used.gloss_dismiss  # table.method("gloss_dismiss") in add_glasses_methods (E17.6, D1842)
+used.scrapbook_add_image  # table.method("scrapbook_add_image") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_edit  # table.method("scrapbook_edit") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_remove  # table.method("scrapbook_remove") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_make_folder  # table.method("scrapbook_make_folder") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_rename_folder  # table.method("scrapbook_rename_folder") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_remove_folder  # table.method("scrapbook_remove_folder") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_file  # table.method("scrapbook_file") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_pin  # table.method("scrapbook_pin") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_unpin  # table.method("scrapbook_unpin") in add_scrapbook_methods (E16.8, D2122)
+used.scrapbook_export  # table.method("scrapbook_export") in add_scrapbook_methods (E16.8, D2123)
+used.scrapbook_mark_shared  # table.method("scrapbook_mark_shared") in add_scrapbook_methods (E16.8, D2124)
+used.reset_encoding  # spylls calls it on its readers when an .aff file names its encoding (claudia-language, E17.9)

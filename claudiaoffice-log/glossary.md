@@ -158,7 +158,7 @@ _avoid_: encrypted, locked
 
 **Part**
 One of the sealed parts of a document (its content, its history, its chat), each with a key of its own; a viewer can read only the content.
-_avoid_: domain, section, layer
+_avoid_: domain, layer
 
 **Key slot**
 One user's way into a document: opened by her name and password, it holds the keys to the parts her role may read. The recovery key has one too.
@@ -206,8 +206,16 @@ Something of a document that a file in another format cannot hold, said to the p
 _avoid_: warning, dropped content, lost data
 
 **Scrapbook**
-A person's own place beside a document for notes, sources and images, each linked to one or more places in the document; what is in it are her private notes.
+A person's own collection of notes beside a document, sorted into her folders and pinned to spots in the document; what is in it are her private notes.
 _avoid_: binder, notebook, parking lot
+
+**Note**
+One thing in a person's scrapbook: a text, or an image with an optional text.
+_avoid_: item, entry, clipping
+
+**Pin**
+A link from a note to a spot in the document: an element, and optionally the words it was pinned to.
+_avoid_: place, link
 
 **Private notes**
 A person's own notes in a document, kept in her scrapbook. Nobody else can read them, not an owner and not the recovery key; sharing one makes an independent copy, and they are deleted when she leaves the document or is removed from it.
@@ -405,6 +413,10 @@ _avoid_: block, line
 **Heading**
 A paragraph whose style gives it a level in the outline of the document; the title is the top level.
 _avoid_: title (except for the top level), caption, header
+
+**Section**
+A heading with everything after it up to the next heading of the same or a higher level, its lower headings included; it moves as a whole. The title starts no section.
+_avoid_: chapter (except as the reader's word for a top-level section), part, block
 
 **Run**
 A stretch of a paragraph written by one author, whatever its style.

@@ -236,6 +236,14 @@ def _number(value: object) -> bool:
 
 
 @dataclass
+class WritingSettings:
+    """Server settings ▸ Writing tools (E17.2, D1856): the language detector the glasses read words with, by name
+    (``claudia``, or one from the server's detectors folder). A name the server does not have means ``claudia``."""
+
+    detector: str = "claudia"
+
+
+@dataclass
 class ServerSettings:
     """The mutable part of a server's configuration, plus who last changed each part of it. Nothing here is a
     document, and nothing here is kept per document."""
@@ -259,6 +267,7 @@ class ServerSettings:
     render: RenderSettings = field(default_factory=RenderSettings)
     security: SecuritySettings = field(default_factory=SecuritySettings)
     fonts: FontSettings = field(default_factory=FontSettings)
+    writing: WritingSettings = field(default_factory=WritingSettings)
     changed: dict[str, Changed] = field(default_factory=dict)
 
     def note_changed(self, key: str, by: str) -> None:
@@ -279,6 +288,7 @@ class ServerSettings:
             "render": asdict(self.render),
             "security": asdict(self.security),
             "fonts": asdict(self.fonts),
+            "writing": asdict(self.writing),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -297,6 +307,7 @@ class ServerSettings:
             "render": asdict(self.render),
             "security": asdict(self.security),
             "fonts": asdict(self.fonts),
+            "writing": asdict(self.writing),
             "changed": {key: asdict(value) for key, value in self.changed.items()},
         }
 
@@ -315,6 +326,7 @@ class ServerSettings:
             render=RenderSettings(**data.get("render", {})),
             security=SecuritySettings(**data.get("security", {})),
             fonts=FontSettings(**data.get("fonts", {})),
+            writing=WritingSettings(**data.get("writing", {})),
         )
         settings.changed = {key: Changed(**value) for key, value in data.get("changed", {}).items()}
         return settings

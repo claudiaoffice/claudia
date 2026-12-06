@@ -34,7 +34,9 @@ class SlideAnchor:
 
     ``purpose`` is what a placeholder on a layout is for, in the words a person sees (``""``: not a placeholder).
     ``bound_to_placeholder`` is the technical side of it on a slide: the id of the placeholder on the layout whose frame
-    this object keeps as its own (``""``: free). They are two fields because the one is meaning, the other mechanics."""
+    this object keeps as its own (``""``: free). They are two fields because the one is meaning, the other mechanics.
+    ``copied_from`` is, on a layout that was copied from another one, the id of the object of the other layout this one
+    is the copy of (``""``: none), so that the change made to the copy can be made to the original (E10.5)."""
 
     kind: ClassVar[str] = "slide"
     slide: str
@@ -42,6 +44,7 @@ class SlideAnchor:
     y: int
     purpose: str = ""
     bound_to_placeholder: str = ""
+    copied_from: str = ""
 
     @property
     def holder(self) -> str:
@@ -55,6 +58,8 @@ class SlideAnchor:
             data["purpose"] = self.purpose
         if self.bound_to_placeholder:
             data["bound_to_placeholder"] = self.bound_to_placeholder
+        if self.copied_from:
+            data["copied_from"] = self.copied_from
         return data
 
     @classmethod
@@ -63,12 +68,16 @@ class SlideAnchor:
         if data.get("kind") != cls.kind:
             raise ValueError(f"not a slide anchor: the kind is {data.get('kind')!r}")
         slide, x, y = data.get("holder"), data.get("x"), data.get("y")
-        purpose, bound = data.get("purpose", ""), data.get("bound_to_placeholder", "")
+        purpose, bound, copied = (
+            data.get("purpose", ""),
+            data.get("bound_to_placeholder", ""),
+            data.get("copied_from", ""),
+        )
         if not isinstance(slide, str) or not _is_whole(x) or not _is_whole(y):
             raise ValueError("a slide anchor names a slide and whole x and y")
-        if not isinstance(purpose, str) or not isinstance(bound, str):
-            raise ValueError("the purpose and the placeholder of a slide anchor are text")
-        return cls(slide, x, y, purpose, bound)
+        if not all(isinstance(field, str) for field in (purpose, bound, copied)):
+            raise ValueError("the purpose, the placeholder and the original of a slide anchor are text")
+        return cls(slide, x, y, purpose, bound, copied)
 
 
 def check_on_slide(anchor: SlideAnchor, body: ObjectBody) -> None:

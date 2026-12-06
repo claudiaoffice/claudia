@@ -39,7 +39,7 @@ describe('gtkAccelToWindowsShortcut', () => {
     expect(gtkAccelToWindowsShortcut('Delete')).toBe('Del')
     expect(gtkAccelToWindowsShortcut('<Shift>Tab')).toBe('Shift+Tab')
     expect(gtkAccelToWindowsShortcut('<Alt>F4')).toBe('Alt+F4')
-    expect(gtkAccelToWindowsShortcut('<Primary><Alt><Shift>Home')).toBe('Ctrl+Shift+Alt+Home') // Bring to Front
+    expect(gtkAccelToWindowsShortcut('<Primary><Alt><Shift>Home')).toBe('Ctrl+Shift+Alt+Home')
     expect(gtkAccelToWindowsShortcut('<Primary><Alt><Shift>End')).toBe('Ctrl+Shift+Alt+End')
     expect(gtkAccelToWindowsShortcut('<Primary><Alt>Page_Down')).toBe('Ctrl+Alt+PageDown') // Select Next Object
     expect(gtkAccelToWindowsShortcut('<Primary><Alt>Page_Up')).toBe('Ctrl+Alt+PageUp')

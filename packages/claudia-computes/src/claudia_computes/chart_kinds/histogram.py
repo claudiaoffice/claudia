@@ -10,7 +10,7 @@ import bisect
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Literal
 
 from claudia_core import N_
@@ -138,8 +138,8 @@ def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping
     lows, highs = found.edges[:-1], found.edges[1:]
     centres = [(low + high) / 2 for low, high in zip(lows, highs, strict=True)]
     widths = [high - low for low, high in zip(lows, highs, strict=True)]
-    if dated:  # (Plotly measures a bar on a date axis in milliseconds)
-        x: list = [iso(low) + "T00:00:00" for low in lows]
+    if dated:  # (Plotly measures a bar on a date axis in milliseconds; a group of bars stands centred on its x)
+        x: list = [(datetime.combine(DAY_ZERO, time()) + timedelta(days=centre)).isoformat() for centre in centres]
         widths = [width * 86_400_000 for width in widths]
     else:
         x = centres
@@ -153,14 +153,12 @@ def _draw(bound: Bound, options: Mapping[str, OptionValue], axis_titles: Mapping
                 "x": x,
                 "y": height,
                 "width": widths if len(bound.series) == 1 else None,
-                "offset": 0 if dated and len(bound.series) == 1 else None,
                 "marker": marker,
             }
         )
     for trace in traces:  # (Plotly takes a missing key as "as it would be", not a null)
-        for key in ("width", "offset"):
-            if trace[key] is None:
-                del trace[key]
+        if trace["width"] is None:
+            del trace["width"]
     shown = dict(SHOW_AS)[str(options["show_as"])]
     ticks = [iso(edge) for edge in found.edges] if dated else list(found.edges)
     x_axis: dict = {"title": {"text": axis_titles["x"]}, "showgrid": False, "tickvals": ticks}

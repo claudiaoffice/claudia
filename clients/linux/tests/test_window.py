@@ -148,7 +148,8 @@ def test_the_page_of_the_shells_own_server_is_handed_its_setup_code_and_another_
 
 def test_the_shell_actions_work_without_a_page(window) -> None:
     assert window.lookup_action("file.quit").get_enabled()
-    assert window.lookup_action("help.about").get_enabled()
+    # About is the page's dialog (D1854): it waits for the page, like every page action
+    assert not window.lookup_action("help.about").get_enabled()
 
 
 def test_activating_a_menu_action_sends_it_to_the_page(window) -> None:
@@ -330,38 +331,14 @@ def test_a_page_that_cannot_be_loaded_is_reported_in_the_window(window) -> None:
     assert "connection refused" in window.error_details
 
 
-def _labels(box) -> list[str]:
-    """The text of every `Gtk.Label`/`Gtk.Button` found by walking a box's children (depth 1, not recursive) —
-    enough to read what `_show_about` put there without reaching into Adwaita's own widget internals."""
-    found = []
-    child = box.get_first_child()
-    while child is not None:
-        if hasattr(child, "get_label") and child.get_label() is not None:
-            found.append(child.get_label())
-        child = child.get_next_sibling()
-    return found
-
-
-def test_about_shows_the_apps_own_icon_name_title_and_version(window) -> None:
-    from claudia_shell_gtk._version import __version__
-
+def test_about_is_the_pages_dialog_as_on_windows_and_macos(window) -> None:
+    """D1854: the Linux shell has no About dialog of its own any more; Help ▸ About opens the page's, which reads its
+    Data and licences from the server."""
+    window.show_page("http://127.0.0.1:1")
+    page = window.fake_pages[0]
+    page.says(hello())
     window.lookup_action("help.about").activate(None)
-    about = window.about_dialog
-    assert about is not None
-    body = about.get_child().get_content()  # Adw.ToolbarView's content: the Gtk.Box built in _show_about
-    assert body.get_first_child().get_icon_name() == "de.claudiaoffice.composes"
-    texts = _labels(body)
-    assert "Claudia Composes" in texts
-    assert f"v{__version__}" in texts
-
-
-def test_about_offers_the_same_three_links_as_the_web_dialog(window) -> None:
-    from claudia_menus.manifest import about_links
-
-    window.lookup_action("help.about").activate(None)
-    body = window.about_dialog.get_child().get_content()
-    links = body.get_last_child()  # the Gtk.Box of link buttons, appended last
-    assert _labels(links) == [label for label, _url in about_links()]
+    assert page.sent[-1] == {"type": "action", "action": "help.about"}
 
 
 def test_quit_closes_the_window(window) -> None:

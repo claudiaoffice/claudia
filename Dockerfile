@@ -41,6 +41,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # The starter set of open fonts (D905) ships inside claudia_fonts since D500: nothing to fetch for it.
 # The hyphenation patterns, pinned the same way (D913): what the clients hyphenate with.
 RUN /app/.venv/bin/python -m claudia_server.hyphenation fetch /app/hyphenation
+# The German and English language packages of the writing tools (D1855), built from the sources the lock pins;
+# OpenThesaurus is taken as it is on the day the image is built and its SHA-256 written into the package (D1853).
+# The downloaded sources stay in this stage.
+RUN /app/.venv/bin/python -m claudia_language build /app/languages --sources /tmp/language-sources
 
 # ---- runtime ----------------------------------------------------------------------------------
 FROM python:3.14-slim-bookworm
@@ -52,12 +56,14 @@ RUN groupadd --system --gid 10001 claudia \
 COPY --from=python /app/.venv /app/.venv
 COPY --from=web /build/web/.output/public /app/web
 COPY --from=python /app/hyphenation /app/hyphenation
+COPY --from=python /app/languages /app/languages
 COPY --chmod=755 docker/entrypoint.sh /app/entrypoint.sh
 COPY docker/healthcheck.py /app/healthcheck.py
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    CLAUDIA_STATE_DIR=/data/state
+    CLAUDIA_STATE_DIR=/data/state \
+    CLAUDIA_LANGUAGES_DIR=/app/languages
 
 USER 10001:10001
 WORKDIR /data

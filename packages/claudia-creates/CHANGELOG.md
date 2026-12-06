@@ -6,6 +6,27 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- A picture put into a slide's picture box (E10.27): `layout_plans.put_picture` puts it there in one step, the box
+  keeping its placeholder's frame and place in the stack; `SlideModel.fills_its_frame` says that such a picture fills
+  the frame, cut to fill and never stretched, so its proportions are not the frame's.
+- The offer (E10.5, D1533): `SlideModel.planned` (with `offered` in `layout_plans`) makes a move, resize, turn,
+  restyle or removal of a box on a slide that takes a placeholder a deviation: the slide follows a provisional layout
+  of its own; a later change on the only slide of a provisional layout nobody named goes into that layout.
+  `name_layout` names a layout and says what it is for (New layout from this slide). `update_layout_instead` makes
+  what was changed on a slide's provisional layout on the layout it came from (`DefineLayout.parent`, set by
+  `deviate_layout`), for every slide that follows it, in one step.
+- `remove_slide_command` takes a group on the slide away with its members (E10.5).
+- `update_layout_instead` brings every slide on the provisional layout back to the layout it updates, a slide added
+  after the changed one included (E10.5).
+- The offer for the other objects of a layout (E10.5): `SlideModel.planned(command, slide)` makes a change of an object
+  of a layout (a logo, a footer) seen on `slide`, its words included, a deviation the same way; a copy on a provisional layout says what it
+  was `copied_from`, and `update_layout_instead` matches the objects that are not placeholders by it, gives the original the copy's place,
+  look and words, and takes away
+  those the provisional layout no longer has.
+- A slide's boxes (E10.5): `add_slide_command` and `empty_boxes` in `layout_plans` add a slide on a layout, or the one
+  of the slide before it (`SlideModel.layout_for_new_slide`), with an empty box in each placeholder, in one step;
+  `start_from_template` gives the first slide the boxes of its layout.
+
 - Editing layouts (E10.27, D1542–D1544): the commands `SetPlaceholder` (make an object of a layout a placeholder,
   give it another purpose, or make it free again) and `DescribeLayout` (what a layout is for); the plans
   `add_placeholder`, `mark_placeholder`, `unmark_placeholder`, `remove_from_layout` and `copy_layout` in `layout_plans`,
@@ -26,6 +47,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `Refusal`. `layout_plans.free_id` is public.
 
 ### Changed
+- `set_layout_command` and `delete_layout` (E10.5, the owner's rule of 2026-12-05): a slide that follows another
+  layout gets an empty box for each placeholder it has nothing in, and an empty box without a placeholder of its
+  purpose there is taken away; a box with something in it stays free where it stands, as before.
 - **Breaking** — `SlideObject.to_data_for` and `ObjectsChanged.to_data_for` are gone with claudia-core's per-person mask of a picture's
   path (SEC-27): `to_data()` is what everyone is sent.
 

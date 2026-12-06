@@ -1,0 +1,15 @@
+# Claudia's own data (E17.9, D1846): GPL-3.0-or-later, as Claudia. One entry per line; '#' starts a comment.
+# Filler and hedge words (written by hand; grows with E17.5).
+actually
+basically
+certainly
+definitely
+essentially
+just
+literally
+quite
+rather
+really
+simply
+somewhat
+very

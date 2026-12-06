@@ -21,3 +21,7 @@ again in a document brings back everything dismissed with it.
 person (habits, preferences, the documents she opened, a personal dictionary across documents) belongs to the vault,
 which is not designed yet. Detail: tickets "Who sees the glosses?", "Personal dictionary and ignore" and "How glosses
 look in composes".
+
+**Superseded in part, 2026-12-06, by D1857:** on/off and dismissals are kept in her private notes of the document
+(E16.8), and in her browser for a viewer or on a server without private notes; AI mode, which this decision took as
+its model, is kept in one browser only.

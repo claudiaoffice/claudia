@@ -96,6 +96,7 @@ from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
 from .i18n import localized, message_of, msg
 from .idle import IdleMiddleware, IdleWatch
+from .languages import LanguageService, languages_router
 from .login_throttle import LoginThrottle
 from .owner_proof import owner_router
 from .protocol import DEFAULT_LOCALE, HELD_CLOSE, RESTARTED_CLOSE, RequestError, normalize_locale, parse_request
@@ -574,6 +575,14 @@ def _bearer_token(authorization: str | None) -> str | None:
     return token.strip() if scheme.lower() == "bearer" else None
 
 
+def _serve_languages(app: FastAPI, suite: Suite, languages: LanguageService) -> None:
+    """``GET /api/languages`` (E17.9), and every app's hub given the language service: what the glasses of its texts
+    read with (E17.6)."""
+    app.include_router(languages_router(languages))
+    for module in suite:
+        module.hub.languages = languages
+
+
 def create_app(
     hub: Hub | Suite,
     directory: UserDirectory | None = None,
@@ -591,6 +600,7 @@ def create_app(
     fonts: FontService | None = None,
     templates: TemplateLibrary | None = None,
     hyphenation: HyphenationService | None = None,
+    languages: LanguageService | None = None,
     idle: IdleWatch | None = None,
     api_docs: bool = False,
     owner_key: bytes | None = None,
@@ -717,6 +727,8 @@ def create_app(
         )
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
+    if languages is not None:
+        _serve_languages(app, suite, languages)
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)
