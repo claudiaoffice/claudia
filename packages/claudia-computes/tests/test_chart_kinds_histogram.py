@@ -4,6 +4,8 @@ bins of time; cells without a number left out and said."""
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 from chart_helpers import date_format, drawing, layout, put, said, traces
 from names_helpers import define, fill
@@ -87,6 +89,18 @@ def test_dates_are_counted_in_bins_of_weeks_over_three_months(visits):
     assert found.unit == "week" and sum(one["y"]) == 8
     assert all(edge.endswith(tuple("0123456789")) for edge in layout(visits)["xaxis"]["tickvals"])
     assert layout(visits)["xaxis"]["type"] == "date"
+
+
+def test_two_date_columns_stand_inside_their_bins(visits):
+    days = [46023 + step for step in (0, 9, 20, 33, 41, 55, 70, 88)]
+    fill(visits, {f"{column}{row}": day for column in "BC" for row, day in zip(range(2, 10), days, strict=True)})
+    date_format(visits, "B2:C9", "yyyy-mm-dd")
+    first, second = histogram(visits, value=("#2", "#3"))
+    edges = [datetime.fromisoformat(edge) for edge in layout(visits)["xaxis"]["tickvals"]]
+    middles = [datetime.fromisoformat(x) for x in first["x"]]
+    assert first["x"] == second["x"] and "offset" not in first
+    for middle, low, high in zip(middles, edges[:-1], edges[1:], strict=True):  # (a group of bars is centred on its x)
+        assert middle - low == high - middle
 
 
 @pytest.mark.parametrize(("spread", "width"), [(32, 10), (0.7, 0.2), (1500, 500), (0, 1)])

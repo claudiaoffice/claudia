@@ -36,6 +36,9 @@ CHARTEX_REL = "http://schemas.microsoft.com/office/2014/relationships/chartEx"
 KINDS = ("histogram", "box")
 _LAYOUTS = {"histogram": "clusteredColumn", "box": "boxWhisker"}
 #: What a program that cannot draw the chart shows in its place when no picture of it was sent.
+#: Exception to coding-standards §11 (no literal user-visible strings): an export carries no language, so this is
+#: Excel's own English wording, as Excel writes it. It goes when an export knows the language of the person who asked
+#: for it; until then the window's picture usually stands in its place and the sentence is not seen.
 NOT_AVAILABLE = (
     "This chart isn't available in your version of Excel. Editing this shape or saving this workbook into a different "
     "file format will permanently break the chart."
@@ -169,7 +172,7 @@ def _text(element: etree._Element | None) -> str:
     return "" if element is None else "".join(str(text) for text in element.itertext())
 
 
-def read_chartex(content: bytes, sheet_ids: Mapping[str, SheetId]) -> ReadChart | None:  # noqa: PLR0911 (each way a chart is not the model's)
+def read_chartex(content: bytes, sheet_ids: Mapping[str, SheetId]) -> ReadChart | None:
     """A histogram or a box chart of Excel's as the model holds it, or ``None`` when it is another of Excel's newer
     charts, or one the model does not draw that way (its columns on several sheets, or not one column each)."""
     try:
