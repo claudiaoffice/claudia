@@ -1,6 +1,5 @@
 # A page and its server that speak different protocol versions (D2162, D2163, E3.2). There is no backward
 # compatibility yet: a server lets in only a client that names its own version.
-@draft
 Feature: A page that does not speak its server's protocol version is told to reload
 
   @extended @unit:web/tests/protocol-version.test.ts @unit:packages/claudia-server/tests/test_server_protocol_version.py
