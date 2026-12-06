@@ -21,11 +21,10 @@ panel opens; giving the page less room on both sides; or going back to a dock. A
 covered the page at every width tried (260, 320, 380). The designs are the Penpot pages "E16 Scrapbook panel" (left,
 the widths tried) and "E16 Scrapbook panel, right" (this decision).
 
-Search & replace does not open here today: `SearchPanel.vue` puts it 16 px to the left of the dock, over the right
-side of the writing area. Drawn with this decision but not decided by it:
+**Search & replace stays a panel of its own, where it opens today** (owner, 2026-12-06): `SearchPanel.vue` puts it
+16 px to the left of the dock, so with both open it sits beside the scrapbook, not on top of it. One panel with two tabs
+(screen R4) was not chosen. Drawn with this decision but not decided by it:
 
-- When both are open, one floating panel with two tabs, Search & replace and Scrapbook (screen R4). That would move
-  Search & replace onto the dock as well.
 - A counter in the panel's header of what waits for the person in History & Chat while the panel covers it ("1 in
   chat"); clicking it closes the panel.
 - How much of a narrow window's page the panel covers when History & Chat is hidden.

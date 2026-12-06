@@ -579,7 +579,7 @@ export function scrapbookRightScreens(lib, f, d, bar, w) {
       'With History & Chat hidden the panel opens in the same place, on the right edge. The page is centred in the whole width, so on a wide window the panel covers only the strip beside it; on a narrow one it covers the page\'s right edge and its flags.',
     ]),
     withNotes(w, over('R4 · Search & replace and Scrapbook, one panel', rightPanel(rightHeader(d, { tabs: true, waitingN: 1 }), here())), [
-      'Both open: one floating panel on the right with two tabs, so they never stack on top of each other. Ctrl+F and Ctrl+Shift+Alt+6 each bring their tab to the front; closing the panel closes both. With two tabs the counter of what waits in History & Chat is the badge alone.',
+      'Not chosen (owner, 2026-12-06): Search & replace stays a panel of its own, opening 16 px left of the dock, so with both open it sits beside the scrapbook. Drawn here: both as one panel with two tabs. (D1120)',
     ]),
   ]
 }
