@@ -9,20 +9,22 @@ the region (D1547)."""
 
 from __future__ import annotations
 
-from claudia_core import ObjectBody, paragraph_for
+from claudia_core import ObjectBody, decode_image, paragraph_for
 from claudia_creates import DescribeLayout, SlideAnchor, SlideModel, SlideObject, VisualObject
 from claudia_creates.layout_plans import (
     add_placeholder,
     copy_layout,
     mark_placeholder,
     name_layout,
+    put_picture,
     set_layout_command,
     unmark_placeholder,
     update_layout_instead,
 )
 
 from .i18n import localized, msg
-from .object_methods import IMAGE_STYLE
+from .images import picture_words
+from .object_methods import IMAGE_STYLE, picture_import
 from .protocol import Context, MethodTable, RequestError
 from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
 from .thing_names import default_name
@@ -114,6 +116,32 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         return done(ctx, set_layout_command(deck, slide, layout), base)
 
     _add_offer_methods(table, model_of=model_of)
+    _add_picture_box_methods(table, model_of=model_of)
+
+
+def _add_picture_box_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor
+    """Putting a picture into the picture box of a slide (E10.27): what a double click on the box offers."""
+
+    @table.method(
+        "put_picture",
+        "id:str data:image alt:str source_name:str source_path:str? decorative:bool? base:revision?",
+        write=True,
+    )
+    def _put_picture(ctx: Context, *, id, data, alt, source_name, source_path, decorative, base):  # noqa: A002
+        """Put a picture from disk into the picture box `id` of a slide (a box that takes a picture placeholder, D1543):
+        `data`, `alt`, `source_name`, `source_path` and `decorative` as for `add_image`. The box keeps the frame of its
+        placeholder, and the picture fills it, cut to fill and never stretched, whatever its own proportions. One
+        step. `command_error` for anything but a slide's picture box."""
+        deck: SlideModel = model_of(ctx)
+        asset = decode_image(data)
+        imported = picture_import(ctx, asset.id, picture_words(alt, bool(decorative)), source_name, source_path)
+        try:
+            command = put_picture(deck, id, asset, imported, bool(decorative))
+        except (KeyError, ValueError):
+            raise RequestError(
+                "command_error", msg("Only the picture box of a slide takes a picture this way.")
+            ) from None
+        return done(ctx, command, base)
 
 
 def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor

@@ -103,6 +103,7 @@ from ._odp_fonts import DeckFonts
 from ._odp_looks import StyleIndex, read_look
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
 from ._unwritten import ODP_WRITTEN, authored_objects, notes_losses, slides_unwritten_changes
+from .picture_boxes import clip_of
 from .pptx import UnsupportedEdit
 
 _DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -933,6 +934,11 @@ class _Looks:
         )
         return self._style(("graphic", said), "clg", "graphic", [properties])
 
+    def clipped(self, clip: str) -> str:
+        """A graphic style that cuts a picture to ``clip`` (``fo:clip``), with no fill and no line of its own."""
+        properties = _el("style", "graphic-properties", {"fo:clip": clip, "draw:stroke": "none", "draw:fill": "none"})
+        return self._style(("clip", clip), "clp", "graphic", [properties])
+
     def text(self, *, bold: bool, italic: bool) -> str:
         """A text style that makes words bold, italic or both."""
         props: dict[str, str] = {}
@@ -1078,7 +1084,14 @@ class _Writer:
         words_css = look(self.model, body.paragraph.style) if body.paragraph is not None else {}
         words = self.looks.paragraph(words_css, over, self.pt_per_unit, _own_font(self.model, words_css))
         if body.kind in ("image", "container"):
-            return self._picture(body, placing)
+            frame = self._picture(body, placing)
+            original = self.model.objects.get(body.id, obj)  # ``obj`` is where it is drawn, its anchor made anew
+            if frame is not None and self.model.fills_its_frame(original):  # a picture box's picture, cut (E10.27)
+                asset = self.model.images[str(body.ref)]
+                if asset.format != "svg":
+                    clip = clip_of(asset.width, asset.height, body.w, body.h)
+                    frame.set(_q("draw", "style-name"), self.looks.clipped(clip))
+            return frame
         if body.kind == "text":
             frame = _drawn(None, {"draw:style-name": self.looks.graphic({}, over, self.pt_per_unit), **placing})
             put_words(frame, self.words(obj, text, words))

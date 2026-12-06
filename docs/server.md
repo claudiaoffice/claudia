@@ -390,7 +390,9 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   layout an empty box (a text placeholder's words, its hint, are "Click to add text" in the person's language); `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
   holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
   built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
-  Who else edits a layout is `presence` with the layout as the region's `holder`.
+  Who else edits a layout is `presence` with the layout as the region's `holder`. `put_picture` (`id`, and the
+  picture as for `add_image`) puts a picture into a slide's picture box: the box keeps its placeholder's frame, and the
+  picture fills it, cut to fill and never stretched (the page, print and the exports draw it so).
 * **Deleting a slide.** `remove_slide` (`slide`) takes a slide away with everything on it, its notes and planned time,
   and the provisional layout nobody named that it was the last to follow (D1536), in one step; the only slide of a
   presentation stays (`command_error`).

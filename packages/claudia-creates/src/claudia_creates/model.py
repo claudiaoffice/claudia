@@ -404,6 +404,11 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
 
         return offered(self, command, slide)
 
+    def fills_its_frame(self, obj: SlideObject) -> bool:
+        """A picture in a slide's box that takes a picture placeholder fills the placeholder's frame, cut to fill and
+        never stretched (E10.27, ``layout-editor.feature``); every other picture keeps its own proportions."""
+        return obj.body.kind == "image" and obj.body.ref is not None and bool(binding_of(obj))
+
     def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
         """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
         until one is put in (D1543); no other image does."""

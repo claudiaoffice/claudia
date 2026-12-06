@@ -627,6 +627,7 @@
    "describe_layout": "(self, layout: 'str', purpose: 'str') -> 'Layout'",
    "empty": "() -> 'Self'",
    "fields_of": "(self, paragraph_id: 'str') -> 'tuple[Field, ...]'",
+   "fills_its_frame": "(self, obj: 'SlideObject') -> 'bool'",
    "generated_of": "(self, paragraph_id: 'str') -> 'Generated | None'",
    "get": "(self, object_id: 'str') -> 'SlideObject'",
    "holders": "(self) -> 'list[str]'",

@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- A picture put into a slide's picture box (E10.27): `layout_plans.put_picture` puts it there in one step, the box
+  keeping its placeholder's frame and place in the stack; `SlideModel.fills_its_frame` says that such a picture fills
+  the frame, cut to fill and never stretched, so its proportions are not the frame's.
 - The offer (E10.5, D1533): `SlideModel.planned` (with `offered` in `layout_plans`) makes a move, resize, turn,
   restyle or removal of a box on a slide that takes a placeholder a deviation: the slide follows a provisional layout
   of its own; a later change on the only slide of a provisional layout nobody named goes into that layout.

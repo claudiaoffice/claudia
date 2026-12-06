@@ -13,7 +13,10 @@ from claudia_core import (
     AddObject,
     Batch,
     Command,
+    DefineAsset,
     DeleteText,
+    ImageAsset,
+    ImageImport,
     InsertText,
     MoveObject,
     ObjectBody,
@@ -27,6 +30,7 @@ from claudia_core import (
     paragraph_for,
     word_changes,
 )
+from claudia_core.asset_store import IMAGE
 
 from .commands import AddSlide, RemoveSlide
 from .layout_commands import DefineLayout, DescribeLayout, RemoveLayout, RenameLayout, SetPlaceholder, SetSlideLayout
@@ -279,6 +283,21 @@ def add_placeholder(model: SlideModel, placeholder: SlideObject) -> Command:
         raise ValueError("a placeholder has a purpose")
     model.check_anchor(placeholder.anchor, placeholder.body)
     return Batch((AddObject(placeholder.body, placeholder.anchor.to_data()), *_boxes_for(model, placeholder)))
+
+
+def put_picture(model: SlideModel, box: str, asset: ImageAsset, imported: ImageImport, decorative: bool) -> Command:
+    """The command that puts a picture into the picture box ``box`` of a slide (E10.27): the box keeps the frame of its
+    placeholder and its place in the stack, and the picture fills it, cut to fill and never stretched
+    (``SlideModel.fills_its_frame``); a picture the document does not hold yet comes with it. One step, one undo.
+    ``ValueError`` for anything but a slide's box that takes a picture placeholder."""
+    obj = model.get_object(box)
+    if obj.holder not in model.slides or obj.body.kind != "image" or model.placeholder_of(obj) is None:
+        raise ValueError("only a slide's picture box takes a picture this way")
+    body = replace(obj.body, ref=asset.id, imported=imported, decorative=decorative)
+    steps: list[Command] = [] if asset.id in model.images else [DefineAsset(IMAGE.name, asset.to_data())]
+    at = model.stack_of(obj.holder).index(box)
+    steps += [RemoveObject(box), AddObject(body, obj.anchor.to_data(), at)]
+    return Batch(tuple(steps), "Put picture")
 
 
 def mark_placeholder(model: SlideModel, object_id: str, purpose: str) -> Command:
