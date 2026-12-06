@@ -10,6 +10,7 @@
 // a shape here carries the token (color.app), so choosing "composes" or "creates" recolours them, as for the rest of the file.
 import { board, circle, component, instance, path, pick, rect, text, variantSet } from './model.mjs'
 import { vector } from './library.mjs'
+import { searchPages } from './dialogs.mjs'
 import { PANEL_TEXT, WHITE, W, H, footer, formulaBar, hline, insertBar, menuBar, sidePanel, topBar, withNotes } from './workspace.mjs'
 
 const IRIS_HEX = '#5B4BC4'
@@ -567,19 +568,55 @@ export function scrapbookRightScreens(lib, f, d, bar, w) {
   const folders = () => scrapbookFolders(f).slice(1)
   const over = (name, panel, o = {}) => screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true }), footerKids: footer1, dockHandle: false, over: [panel], ...o })
   return [
-    withNotes(w, over('R1 · Scrapbook panel over History & Chat', rightPanel(rightHeader(d, { waitingN: 1 }), here())), [
+    withNotes(w, over('R1 · Scrapbook panel over History & Chat', rightPanel(rightHeader(d), here())), [
       'The scrapbook opens on the right, over History & Chat, at the dock\'s width (340). The page and its pin flags are never covered. (D1120)',
-      'Closing it shows History & Chat as it was. What arrives there for you meanwhile (an @mention, an ai answer to you) is counted in the panel\'s header ("1 in chat"); clicking it closes the panel.',
-      'It can still be moved, like Search & replace, and remembers where it was put. Search & replace itself opens 16 px left of the dock today. (D1117, D1120)',
+      'Closing it shows History & Chat as it was. Search & replace opens in the same place. (D1120)',
+      'It can still be moved, like Search & replace, and remembers where it was put. (D1117)',
     ]),
-    withNotes(w, over('R2 · Scrapbook panel over History & Chat, folders', rightPanel(rightHeader(d, { waitingN: 1 }), folders())), [
+    withNotes(w, over('R2 · Scrapbook panel over History & Chat, folders', rightPanel(rightHeader(d), folders())), [
       'The folder view, the one the first version has (D1117), in the same place.',
     ]),
     withNotes(w, over('R3 · History & Chat hidden', rightPanel(rightHeader(d), here()), { dockOpen: false, content: pageOfComposes(W, { selection: true }) }), [
       'With History & Chat hidden the panel opens in the same place, on the right edge. The page is centred in the whole width, so on a wide window the panel covers only the strip beside it; on a narrow one it covers the page\'s right edge and its flags.',
     ]),
     withNotes(w, over('R4 · Search & replace and Scrapbook, one panel', rightPanel(rightHeader(d, { tabs: true, waitingN: 1 }), here())), [
-      'Not chosen (owner, 2026-12-06): Search & replace stays a panel of its own, opening 16 px left of the dock, so with both open it sits beside the scrapbook. Drawn here: both as one panel with two tabs. (D1120)',
+      'Not chosen (owner, 2026-12-06): Search & replace and the scrapbook stay two panels, opening in the same place; how both look when open together is on the page "E16 Scrapbook and Search & replace". Drawn here: both as one panel with two tabs. (D1120)',
+    ]),
+  ]
+}
+
+// --- Search & replace in the same place, and both panels open (owner, 2026-12-06) ---------------------------------
+// Search & replace opens where the scrapbook opens, over History & Chat (D1120). How the two look when both are open is
+// not decided: these are the ways to compare. A page of its own, built after everything else.
+
+/** The Search & replace panel of dialogs.mjs ("find"), put at (x, y) with the size given, square like the scrapbook's. */
+function searchAt(d, x, y, w, h, { keys = true } = {}) {
+  const panel = searchPages(d)[0]
+  Object.assign(panel, { abs: true, x, y, w, h, radius: 0 })
+  if (!keys) panel.children = panel.children.filter((k) => k.name !== 'keys') // a short panel: the key hints go
+  return panel
+}
+
+export function bothPanelsScreens(lib, f, d, bar, w) {
+  const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report', dockHandle: false }
+  const footer1 = () => status(['4 Findings', '2 304 words', '4 open points'])
+  const here = () => scrapbookHereComposes(f).slice(1)
+  const folders = () => scrapbookFolders(f).slice(1)
+  const at = (name, over) => screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true }), footerKids: footer1, over })
+  const scrap = (x, y, h, contents) => Object.assign(rightPanel(rightHeader(d), contents), { x, y, h })
+  const half = Math.round(BODY_H / 2)
+  return [
+    withNotes(w, at('S1 · Search & replace alone, in the same place', [searchAt(d, W - DOCK, BODY_TOP, DOCK, BODY_H)]), [
+      'Search & replace opens where the scrapbook opens: over History & Chat, at the dock\'s width, so the page is never covered when either opens. Today it opens 16 px left of the dock, over the page (D282); this moves it. (D1120)',
+    ]),
+    withNotes(w, at('S2 · Both open: side by side', [scrap(W - DOCK, BODY_TOP, BODY_H, here()), searchAt(d, W - 2 * DOCK, BODY_TOP, DOCK, BODY_H)]), [
+      'The one opened second opens to the left of the first. Both are whole, but the second covers the right of the page, as Search & replace does today.',
+    ]),
+    withNotes(w, at('S3 · Both open: the dock\'s column shared', [scrap(W - DOCK, BODY_TOP, half, folders()), searchAt(d, W - DOCK, BODY_TOP + half, DOCK, BODY_H - half, { keys: false })]), [
+      'Both stay over History & Chat, one above the other, each half as tall. The page stays free; each panel scrolls its own list.',
+    ]),
+    withNotes(w, at('S4 · Both open: the second on top', [scrap(W - DOCK, BODY_TOP, BODY_H, here()), searchAt(d, W - DOCK - 24, BODY_TOP + 24, DOCK, BODY_H - 24)]), [
+      'The one opened second lies on top of the first, moved 24 px left and down, so the first one\'s edge shows. Clicking that edge brings it to the front. It covers the page by 24 px.',
     ]),
   ]
 }
