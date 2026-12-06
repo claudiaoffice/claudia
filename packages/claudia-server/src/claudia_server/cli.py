@@ -87,6 +87,7 @@ from .hub import DEFAULT_MAX_DOCUMENTS, DocumentProvider, Hub, MemoryProvider
 from .hyphenation import HyphenationService
 from .idle import IdleWatch
 from .kdf_policy import KdfPolicy
+from .languages import LanguageService
 from .owner_proof import load_key
 from .protocol import Limits
 from .rasterise import svg_rasteriser
@@ -194,6 +195,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="the folder of hyphenation patterns to hand to clients (/api/hyphenation). Default: "
         "STATE_DIR/hyphenation. Fill it with python -m claudia_server.hyphenation fetch DIR",
+    )
+    parser.add_argument(
+        "--languages",
+        metavar="DIR",
+        default=None,
+        help="the folder of language packages for the writing tools, one subfolder per language (de, en), read at "
+        "start (D1852). Default: STATE_DIR/languages",
     )
     parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
     ai_group = parser.add_argument_group("ai")
@@ -497,6 +505,15 @@ def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationServic
     return HyphenationService.from_folder(Path(args.hyphenation) if args.hyphenation else state_dir / "hyphenation")
 
 
+def _languages(args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService) -> LanguageService:
+    """The language packages of the writing tools: from ``--languages``, else ``STATE_DIR/languages``. ``UsageError``
+    for a folder given on the command line that does not exist."""
+    if args.languages and not Path(args.languages).is_dir():
+        raise UsageError(f"--languages: {args.languages} is not a folder")
+    folder = Path(args.languages) if args.languages else state_dir / "languages"
+    return LanguageService.from_folder(folder, hyphenation)
+
+
 def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[str]:
     """The lines of the start-up report about the shapes (and the files skipped) and the AI providers."""
     lines: list[str] = []
@@ -792,6 +809,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     fonts = _fonts(args, state_dir)
     templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
+    languages = _languages(args, state_dir, hyphenation)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
     lock = _lock_folder(args)  # before any store touches the folder
@@ -863,7 +881,10 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     banner += [f"  not used, {problem.path}: {problem.reason}" for problem in fonts.catalogue.problems]
     banner += rendering_lines
     banner.append(hyphenation.summary())
-    banner += [f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages]
+    banner += [
+        *(f"  not used, {problem}" for problem in hyphenation.problems if hyphenation.languages),
+        *languages.banner(),
+    ]
     banner += _what_is_loaded(library, ai_runtime.desk)
     if idle is not None:
         banner.append(f"stops once nothing has used it for {args.exit_when_idle:g} seconds (--exit-when-idle)")

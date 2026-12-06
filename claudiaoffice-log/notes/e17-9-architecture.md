@@ -1,15 +1,31 @@
-# E17.9 German and English language packages: architecture (plan of 2026-12-06)
+# E17.9 German and English language packages: architecture
 
-The plan, nothing built yet. Story E17.9, decisions D1846 and D1852 (the owner's answers to the review of the specs,
-2026-12-06), specs `specs/server/language-packages.feature`. It follows the hyphenation patterns (D913,
-`claudia_server/hyphenation.py`): a lock pins every source by URL and SHA-256, one command fetches it, the server reads a
-folder at start and leaves out, and names, whatever is missing or damaged.
+Story E17.9, decisions D1846 and D1852 (the owner's answers to the review of the specs, 2026-12-06), specs
+`specs/server/language-packages.feature`. It follows the hyphenation patterns (D913, `claudia_server/hyphenation.py`): a
+lock pins every source by URL and SHA-256, one command fetches it, the server reads a folder at start and leaves out,
+and names, whatever is missing or damaged.
+
+**Built so far (slice "a server reads the packages in its folder", 2026-12-06):** `packages/claudia-language` and
+`claudia_server/languages.py` with `--languages` and the banner lines. The build, the thesaurus conversion, the route
+for About and the licence test are the next slices. Where the build differs from the plan below:
+
+* `Dictionary.forms` is `stems` (the dictionary words a word is formed from): that is what a Hunspell reader can
+  answer; generating every form of a word is not needed by any glasses yet.
+* Additions and the forbidden list are merged **on load** (D1846), not by the build: `dictionary/additions.dic` in
+  `.dic` form, so an added word inflects with the base's flags; `dictionary/forbidden.txt` is checked before the base.
+* `package.json` names no class per part: the parts are found by file name (`thesaurus.xml`, `frequencies.tsv`,
+  `lists/`). A package with another kind of part (a dictionary splitter) brings that back when it is needed.
+* The thesaurus is read at runtime with the standard library's expat parser, not with `wn`: `wn` keeps one database
+  per process and needs an import step. `wn` stays the build's check that a WN-LMF file is valid.
+* Every part is read at start, so a damaged file is named in the banner. How long German and the English thesaurus
+  take to load, and how much memory they hold, is measured in the build slice with the real data.
+* `LanguageService` has no `listing()` and no `GET /api/languages` yet; the About slice adds them.
 
 ## Where the code lives
 
 | Module | Holds | Depends on |
 |---|---|---|
-| `packages/claudia-language` (new shared package) | The interfaces (`Dictionary`, `Thesaurus`, `Splitter`, `Frequencies`, `WordLists`), `LanguagePackage` and `Notice`, the reader of a package folder, the default implementations | spylls, wn, regex; nothing of Claudia but `claudia_core.language` (tags) |
+| `packages/claudia-language` (new shared package) | The interfaces (`Dictionary`, `Thesaurus`, `Splitter`, `Frequencies`, `WordLists`), `LanguagePackage` and `Notice`, the reader of a package folder, the default implementations | spylls, regex; nothing of Claudia but `claudia_core.language` (tags) |
 | `claudia_language.build` | Reading `languages.lock.json`, fetching and checking the sources, merging the dictionary, converting OpenThesaurus to WN-LMF, writing the package folder and its notices | `claudia_file_writer` (`fetch_pinned`, as hyphenation uses) |
 | `claudia_server/languages.py` | `LanguageService`: the installed packages, the start-up banner line, `GET /api/languages` (tags, names, notices for About) | `claudia-language`, `hyphenation.py` (D1852: the package names its hyphenation language, the server's patterns are used) |
 | `web/app/components/AboutDialog.vue` | The "Data and licences" section, from `GET /api/languages` | — |

@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -19,6 +19,7 @@ members = [
     "claudia-document-file",
     "claudia-file-writer",
     "claudia-fonts",
+    "claudia-language",
     "claudia-monorepo",
     "claudia-odf-io",
     "claudia-office-io",
@@ -501,6 +502,22 @@ requires-dist = [
 ]
 
 [[package]]
+name = "claudia-language"
+source = { editable = "packages/claudia-language" }
+dependencies = [
+    { name = "claudia-core" },
+    { name = "regex" },
+    { name = "spylls" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "claudia-core", editable = "packages/claudia-core" },
+    { name = "regex", specifier = ">=2025.9.1" },
+    { name = "spylls", specifier = ">=0.1.7" },
+]
+
+[[package]]
 name = "claudia-monorepo"
 version = "0.0.0"
 source = { virtual = "." }
@@ -516,6 +533,7 @@ dependencies = [
     { name = "claudia-document-file" },
     { name = "claudia-file-writer" },
     { name = "claudia-fonts" },
+    { name = "claudia-language" },
     { name = "claudia-odf-io" },
     { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
@@ -556,6 +574,7 @@ requires-dist = [
     { name = "claudia-document-file", editable = "packages/claudia-document-file" },
     { name = "claudia-file-writer", editable = "packages/claudia-file-writer" },
     { name = "claudia-fonts", editable = "packages/claudia-fonts" },
+    { name = "claudia-language", editable = "packages/claudia-language" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
     { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
@@ -664,6 +683,7 @@ dependencies = [
     { name = "claudia-document-file" },
     { name = "claudia-file-writer" },
     { name = "claudia-fonts" },
+    { name = "claudia-language" },
     { name = "claudia-odf-io" },
     { name = "claudia-office-io" },
     { name = "claudia-opc-io" },
@@ -695,6 +715,7 @@ requires-dist = [
     { name = "claudia-document-file", editable = "packages/claudia-document-file" },
     { name = "claudia-file-writer", editable = "packages/claudia-file-writer" },
     { name = "claudia-fonts", editable = "packages/claudia-fonts" },
+    { name = "claudia-language", editable = "packages/claudia-language" },
     { name = "claudia-odf-io", editable = "packages/claudia-odf-io" },
     { name = "claudia-office-io", editable = "packages/claudia-office-io" },
     { name = "claudia-opc-io", editable = "packages/claudia-opc-io" },
@@ -2157,6 +2178,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/3b/44/6716b257b0aa6bfd51a1b31665d1c205fb12cb5ad56de752dfa15657de2f/sphinxcontrib_serializinghtml-2.0.0.tar.gz", hash = "sha256:e9d912827f872c029017a53f0ef2180b327c3f7fd23c87229f7a8e8b70031d4d", size = 16080, upload-time = "2024-07-29T01:10:09.332Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/52/a7/d2782e4e3f77c8450f727ba74a8f12756d5ba823d81b941f1b04da9d033a/sphinxcontrib_serializinghtml-2.0.0-py3-none-any.whl", hash = "sha256:6e2cb0eef194e10c27ec0023bfeb25badbbb5868244cf5bc5bdc04e4464bf331", size = 92072, upload-time = "2024-07-29T01:10:08.203Z" },
+]
+
+[[package]]
+name = "spylls"
+version = "0.1.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5c/c2/19f34deb2dc1475dfeadafbd5666246041ee7578bb933e82de794f0a9283/spylls-0.1.7.tar.gz", hash = "sha256:7045892dcbd324d3685f69c5a760063e78fb839913724ce18077cf0a0c93f220", size = 1499693, upload-time = "2022-01-23T13:26:54.032Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl", hash = "sha256:0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776", size = 1509482, upload-time = "2022-01-23T13:26:40.203Z" },
 ]
 
 [[package]]

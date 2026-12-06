@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `--languages DIR` (default `STATE_DIR/languages`): the language packages of the writing tools (E17.9, D1846,
+  D1852; `claudia_server.languages`, read with claudia-language), read at start and named in the banner; a package
+  that cannot be read is left out with the reason, and a dictionary whose hyphenation language has no patterns here is
+  named.
 - computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
   no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
   describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).

@@ -1,0 +1,18 @@
+[project]
+name = "claudia-language"
+dynamic = ["version"]
+description = "claudia-language: the language packages the writing tools read (E17.9, D1846, D1852): dictionary, thesaurus, word splitter, frequencies and word lists, behind interfaces"
+requires-python = ">=3.14"
+# `spylls` (MPL-2.0): reads Hunspell dictionaries in pure Python (D1846). `regex` (Apache-2.0 AND CNRI-Python): the
+# Unicode word rules (UAX #29) for the splitter; already used by claudia-search.
+dependencies = ["claudia-core", "spylls>=0.1.7", "regex>=2025.9.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/claudia_language/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claudia_language"]

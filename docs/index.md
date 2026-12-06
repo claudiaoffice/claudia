@@ -23,6 +23,7 @@ api/claudia_creates
 api/claudia_file_writer
 api/claudia_fonts
 api/claudia_search
+api/claudia_language
 api/claudia_typeset
 api/claudia_render
 api/claudia_shell_gtk
@@ -37,6 +38,7 @@ changelog-creates
 changelog-file-writer
 changelog-fonts
 changelog-search
+changelog-language
 changelog-typeset
 changelog-render
 changelog-ai

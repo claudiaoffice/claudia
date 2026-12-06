@@ -1,0 +1,120 @@
+{
+ "version": "0.1.0",
+ "Dictionary": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "alternatives": "(self, word: 'str', limit: 'int' = 5) -> 'list[str]'",
+   "is_right": "(self, word: 'str') -> 'bool'",
+   "stems": "(self, word: 'str') -> 'list[str]'"
+  },
+  "properties": []
+ },
+ "Frequencies": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "zipf": "(self, word: 'str') -> 'float | None'"
+  },
+  "properties": []
+ },
+ "LanguagePackage": {
+  "class": [
+   "object"
+  ],
+  "init": "(tag: 'str', name: 'str', version: 'str', dictionaries: 'dict[str, Dictionary]', hyphenation: 'dict[str, str]', thesaurus: 'Thesaurus', splitter: 'Splitter', frequencies: 'Frequencies', word_lists: 'WordLists', notices: 'tuple[Notice, ...]', folder: 'Path') -> None",
+  "methods": {
+   "dictionary": "(self, tag: 'str | None' = None) -> 'Dictionary'"
+  },
+  "properties": []
+ },
+ "Languages": {
+  "class": [
+   "object"
+  ],
+  "init": "(packages: 'tuple[LanguagePackage, ...]' = (), left_out: 'tuple[tuple[str, str], ...]' = ()) -> None",
+  "methods": {
+   "dictionary_for": "(self, tag: 'str') -> 'Dictionary | None'",
+   "package_for": "(self, tag: 'str') -> 'LanguagePackage | None'"
+  },
+  "properties": [
+   "tags"
+  ]
+ },
+ "Notice": {
+  "class": [
+   "object"
+  ],
+  "init": "(source: 'str', url: 'str', licence: 'str', commercial_use: 'bool', text: 'str' = '') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "PACKAGE_FORMAT": {
+  "value": "1"
+ },
+ "PackageError": {
+  "class": [
+   "ValueError"
+  ],
+  "init": "(...)",
+  "methods": {},
+  "properties": []
+ },
+ "Segment": {
+  "class": [
+   "object"
+  ],
+  "init": "(start: 'int', end: 'int', kind: \"Literal['word', 'number', 'other']\") -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Sense": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', gloss: 'str | None', words: 'tuple[str, ...]') -> None",
+  "methods": {},
+  "properties": []
+ },
+ "Splitter": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "split": "(self, text: 'str') -> 'list[Segment]'"
+  },
+  "properties": []
+ },
+ "Thesaurus": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "senses": "(self, word: 'str') -> 'list[Sense]'"
+  },
+  "properties": []
+ },
+ "WordLists": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "names": "(self) -> 'tuple[str, ...]'",
+   "words": "(self, name: 'str') -> 'frozenset[str]'"
+  },
+  "properties": []
+ },
+ "read_languages": {
+  "function": "(folder: 'str | Path') -> 'Languages'"
+ },
+ "read_package": {
+  "function": "(folder: 'str | Path') -> 'LanguagePackage'"
+ }
+}
