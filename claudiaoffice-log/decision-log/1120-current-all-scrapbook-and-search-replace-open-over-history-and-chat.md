@@ -15,7 +15,10 @@ superseded-by: []
 over the History & Chat dock, as wide as the dock (340), from under the toolbar to the status bar.** The page and the
 pin flags in its margin are never covered when either opens. Closing a panel shows History & Chat as it was. Each can
 still be moved and remembers where it was put. With History & Chat hidden, each opens in the same place, at the right
-edge of the window. They stay two panels; neither shows a count of what waits in History & Chat.
+edge of the window. They stay two panels; neither shows a count of what waits in History & Chat. **When both are
+open, the one opened last lies on top of the other, moved 24 px left and down, so the edge of the one underneath
+shows;** clicking that edge, or opening it again (Ctrl+F, Ctrl+Shift+Alt+6, or its menu entry), brings it to the
+front.
 
 **Notes.** Decided by the owner on 2026-12-06. Of four options for the scrapbook (over History & Chat; moving the page
 aside when the panel opens; giving the page less room on both sides; back to a dock) this was chosen, because a panel
@@ -25,9 +28,10 @@ Search & replace at the right of the document area, over the document (`SearchPa
 chosen: one panel with two tabs, Search & replace and Scrapbook; a counter in the panel's header of what waits in
 History & Chat.
 
-**Open.** How the two look when both are open. The owner wants to see it before deciding; the Penpot page "E16
-Scrapbook and Search & replace" shows three ways: side by side, the second to the left of the first (S2); one above
-the other over the dock, each half as tall (S3); the second on top of the first, moved 24 px left and down (S4).
+How both look when open was chosen from the Penpot page "E16 Scrapbook and Search & replace" (S4): the panel opened
+last is the one the person wants at that moment, and each keeps its full height. Not chosen: side by side, which covers
+the page (S2), and the dock's column shared, each half as tall (S3). Proposed, not decided: moving the one on top down
+only, not left, so that nothing covers the page, with the edge of the one underneath tall enough to show its title.
 
 The designs are the Penpot pages "E16 Scrapbook panel" (left, the widths tried), "E16 Scrapbook panel, right" and "E16
 Scrapbook and Search & replace".

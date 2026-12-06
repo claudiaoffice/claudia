@@ -610,13 +610,13 @@ export function bothPanelsScreens(lib, f, d, bar, w) {
       'Search & replace opens where the scrapbook opens: over History & Chat, at the dock\'s width, so the page is never covered when either opens. Today it opens 16 px left of the dock, over the page (D282); this moves it. (D1120)',
     ]),
     withNotes(w, at('S2 · Both open: side by side', [scrap(W - DOCK, BODY_TOP, BODY_H, here()), searchAt(d, W - 2 * DOCK, BODY_TOP, DOCK, BODY_H)]), [
-      'The one opened second opens to the left of the first. Both are whole, but the second covers the right of the page, as Search & replace does today.',
+      'Not chosen (D1120): the one opened second opens to the left of the first. Both are whole, but the second covers the right of the page.',
     ]),
     withNotes(w, at('S3 · Both open: the dock\'s column shared', [scrap(W - DOCK, BODY_TOP, half, folders()), searchAt(d, W - DOCK, BODY_TOP + half, DOCK, BODY_H - half, { keys: false })]), [
-      'Both stay over History & Chat, one above the other, each half as tall. The page stays free; each panel scrolls its own list.',
+      'Not chosen (D1120): both stay over History & Chat, one above the other, each half as tall. The page stays free; each panel scrolls its own list.',
     ]),
     withNotes(w, at('S4 · Both open: the second on top', [scrap(W - DOCK, BODY_TOP, BODY_H, here()), searchAt(d, W - DOCK - 24, BODY_TOP + 24, DOCK, BODY_H - 24)]), [
-      'The one opened second lies on top of the first, moved 24 px left and down, so the first one\'s edge shows. Clicking that edge brings it to the front. It covers the page by 24 px.',
+      'Chosen (owner, 2026-12-06, D1120): the one opened last lies on top, moved 24 px left and down, so the edge of the other shows. Clicking that edge, or its key, brings it to the front. The one opened last is the one wanted at that moment, and each keeps its full height.',
     ]),
   ]
 }
