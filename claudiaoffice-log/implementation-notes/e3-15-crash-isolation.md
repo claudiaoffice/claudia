@@ -360,6 +360,22 @@ heavy formula that keeps failing is tried again on every change; `NOW()` in a he
 and moves only when its inputs change; `INDIRECT`/`OFFSET` after a heavy call in a formula give `#REF!` (their reads are
 not known when the job is made); a run on Windows and macOS.
 
+## #746: document processes on Windows (2026-12-06)
+
+Every server test runs on GitHub's `windows-latest` in the gate, and the tests of document processes have a job of their
+own there (`Document processes on Windows`, about 13 minutes): spawned with a warm spare, killed with
+`TerminateProcess`, stopped with `NtSuspendProcess` and found through `Win32_Process` (`tests/process_tools.py`). What
+it found:
+
+- A process that ended without ending its document processes hung at exit: `multiprocessing` joins its children then,
+  and a document process waits for its link to close. On Linux the forkserver hid it. `document_process` now ends them
+  at exit, from a hook registered after `multiprocessing`'s own, so that it runs first (D1963).
+- A presentation in its own process found none of the server's templates (E10.4 came to `main` with the templates in
+  the main process only): it now asks the main process for the one chosen (`document_calls.LinkedTemplates`).
+
+Opening a document on Windows costs what the S1 spike measured (0.50-0.72 s, 47 MB). Still open: the desktop apps and
+the Windows service on document processes (#747), a job object for the memory cap, and a run on a real Windows server.
+
 ## Slices, in order
 
 | # | Slice | Taiga |
