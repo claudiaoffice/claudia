@@ -16,7 +16,7 @@ import msgpack
 import pytest
 import wn
 
-from claudia_language import _openthesaurus, read_languages, read_package
+from claudia_language import _licences, _openthesaurus, read_languages, read_package
 from claudia_language.build import (
     BuildError,
     _deb_data,
@@ -296,3 +296,44 @@ def test_a_thesaurus_published_plain_is_stored_gzipped():
     plain = b"<LexicalResource/>"
     blobs = {"oewn": plain}
     assert gzip.decompress(_thesaurus({"source": "oewn"}, lock, blobs)) == plain
+
+
+# ---------------------------------------------------------------------------------------------------- licences
+@pytest.mark.parametrize(
+    ("credit", "why"),
+    [
+        ({"source": "x", "licence": "MIT", "commercial_use": False}, "does not allow commercial use"),
+        ({"source": "x", "licence": "MIT"}, "does not allow commercial use"),
+        ({"source": "x", "licence": "CC-BY-NC-SA-4.0", "commercial_use": True}, "limits its use"),
+        ({"source": "x", "licence": "free for non-commercial use", "commercial_use": True}, "limits its use"),
+        ({"source": "x", "licence": "for educational purposes", "commercial_use": True}, "limits its use"),
+        ({"source": "DeReWo 2012", "licence": "own", "commercial_use": True}, "forbid commercial use"),
+        ({"source": "SUBTLEX-DE", "licence": "own", "commercial_use": True}, "forbid commercial use"),
+        ({"source": "Leipzig Wortschatz", "licence": "CC BY", "commercial_use": True}, "forbid commercial use"),
+    ],
+)
+def test_data_that_forbids_commercial_use_is_refused(credit, why):
+    assert why in _licences.refusal(credit)
+
+
+def test_open_licences_are_shipped():
+    for licence in ("GPL-2.0-or-later", "LGPL-2.1-or-later", "CC-BY-4.0", "CC-BY-SA-4.0 (data), credits to SUBTLEX"):
+        assert _licences.refusal({"source": "wordfreq", "licence": licence, "commercial_use": True}) is None
+
+
+def test_a_package_with_a_refused_source_is_not_built(tmp_path, sources):
+    folder, _ = sources
+    data = json.loads(source_lock(source_files()))
+    data["sources"][0]["credit"]["licence"] = "CC-BY-NC-4.0"
+    built, failed = build(
+        tmp_path / "out", lock=read_lock(json.dumps(data)), sources=folder, download=_offline, refresh=False
+    )
+    assert built == ["en"]
+    assert "not shipped: igerman98: its licence 'CC-BY-NC-4.0' limits its use" in failed["de"]
+
+
+def test_a_part_without_a_credit_is_not_in_the_lock():
+    data = json.loads(source_lock(source_files()))
+    del data["sources"][0]["credit"]
+    with pytest.raises(ValueError, match="'igerman98', which has no credit for its notice"):
+        read_lock(json.dumps(data))

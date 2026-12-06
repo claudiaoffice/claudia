@@ -16,6 +16,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - A lock source may be pinned when the package is built (`"pin": "at-build"`, D1853): fetched afresh by every build
   that may go online, at most `max_size` bytes, its SHA-256 written into `package.json` and the notice; `--offline`
   (and `build(refresh=False)`) use the copy kept from the last build. OpenThesaurus is the one such source.
+- No data that forbids commercial use is built into a package (D1846): the build refuses a source whose credit says
+  so, whose licence names a non-commercial, academic or educational-only term, or which is DeReWo, DeReKo, SUBTLEX or
+  the Leipzig Wortschatz; a lock whose package part has no credit is not read. `tests/test_language_sources.py`
+  checks the packaged lock.
 - `claudia_language.testing.write_sources` and `source_lock`: small sources in the real formats, for offline tests.
 
 ### Changed

@@ -40,7 +40,7 @@ import wn
 from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atomically
 from claudia_file_writer import download as https_download
 
-from . import _openthesaurus
+from . import _licences, _openthesaurus
 from .package import PACKAGE_FORMAT, PackageError, read_package
 
 __all__ = ["LOCK_FORMAT", "BuildError", "Lock", "Source", "build", "main", "read_lock"]
@@ -126,6 +126,8 @@ def read_lock(text: str | None = None) -> Lock:
     packages = {str(tag): spec for tag, spec in data["packages"].items()}
     for tag, spec in packages.items():
         for source_id in _named(spec):
+            if source_id in sources and not sources[source_id].credit:
+                raise ValueError(f"lock: package {tag} reads {source_id!r}, which has no credit for its notice")
             if source_id not in sources:
                 raise ValueError(f"lock: package {tag} reads {source_id!r}, which is not a source")
     return Lock(sources, packages)
@@ -243,6 +245,10 @@ def _thesaurus(spec: Mapping, lock: Lock, blobs: Mapping[str, bytes]) -> bytes:
 
 def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Path, data: Traversable) -> None:
     spec = lock.packages[tag]
+    for source in lock.sources_of(tag):
+        why = _licences.refusal(source.credit) if source.credit else None
+        if why:
+            raise BuildError(f"not shipped: {why}")
     words = folder / "dictionary"
     (folder / "notices").mkdir(parents=True)
     words.mkdir()
