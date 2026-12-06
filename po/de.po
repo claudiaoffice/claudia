@@ -533,6 +533,10 @@ msgstr "Ein Bild wird ohne einen Teil davon gedruckt: {reason}."
 msgid "A placeholder needs a purpose label."
 msgstr "Ein Platzhalter braucht eine Zweckangabe."
 
+#: packages/claudia-server/src/claudia_server/creates.py
+msgid "A presentation keeps at least one slide."
+msgstr "Eine Präsentation behält mindestens eine Folie."
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr "Ein Programm, das keine Vektorbilder zeichnen kann, zeigt dort nichts."
@@ -2144,6 +2148,10 @@ msgstr "PivotTable löschen…"
 #: web/app/lib/table-menu.ts
 msgid "Delete Row"
 msgstr "Zeile löschen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Delete Slide"
+msgstr "Folie löschen"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Delete Table"
@@ -7124,6 +7132,10 @@ msgstr "Den Verweis aus dem Text nehmen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "Das eigene Format der ausgewählten Zellen entfernen, zurück zu dem der Tabelle"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the slide you are on away with everything on it; Undo brings it back"
+msgstr "Die Folie, auf der Sie sind, mit allem darauf entfernen; Rückgängig holt sie zurück"
 
 #: web/app/components/OpenDialog.vue
 msgid "Take {id} off Mine"

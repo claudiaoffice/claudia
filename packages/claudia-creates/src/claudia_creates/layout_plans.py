@@ -78,9 +78,9 @@ def add_slide_command(
 
 
 def remove_slide_command(model: SlideModel, slide: str) -> Command:
-    """The command that takes a slide away with its objects, and the provisional layout it was the last to follow if
-    nobody named that (D1536)."""
-    objects = tuple(RemoveObject(obj.id) for obj in model.objects_on(slide))
+    """The command that takes a slide away with its objects (a group with its members), and the provisional layout it
+    was the last to follow if nobody named that (D1536)."""
+    objects = tuple(model.remove_command(obj.id) for obj in model.objects_on(slide))
     return _one((*objects, RemoveSlide(slide), *_forgotten(model, model.layout_of(slide), {slide})))
 
 

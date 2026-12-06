@@ -1634,6 +1634,12 @@ def creates() -> Manifest:
                 fits=EDITORS,
             ),
             _page(
+                "edit.delete-slide",
+                "Delete Slide",
+                "Take the slide you are on away with everything on it; Undo brings it back",
+                fits=f"{EDITORS} · document: has more than one slide",
+            ),
+            _page(
                 "edit.select-all-objects",
                 "Select All Objects",
                 "Select every object on the slide, to move, delete or arrange them together; in words, all the words",

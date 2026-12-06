@@ -180,6 +180,8 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
 * **Specs**: "A layout nobody named and no slide follows goes away by itself" is bound: choosing another layout takes
   the provisional one away (`set_layout_command` and `_forgotten`, D1536, there since slice 1), and one undo brings
   the slide back on it with everything on it.
-* "Deleting the last slide on a layout nobody named takes the layout away" stays unbound: `remove_slide_command` does
-  it and is tested, but nothing in the server or the page deletes a slide yet (E10.13, "duplicate and delete slide
-  in the UI").
+* **Delete Slide** (the owner chose to build it here, not in E10.13): the server's `remove_slide` (`slide`) runs
+  `remove_slide_command`, which now takes a group away with its members; the only slide stays. Edit ▸ Delete Slide
+  (no key; "has more than one slide"), and Delete on a focused slide tab; the slide after it is shown, else the one
+  before. Workbook row 24. "Deleting the last slide on a layout nobody named takes the layout away" is bound.
+  Duplicating and reordering slides stay with E10.13.

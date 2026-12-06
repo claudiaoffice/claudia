@@ -12,6 +12,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `name_layout` names a layout and says what it is for (New layout from this slide). `update_layout_instead` makes
   what was changed on a slide's provisional layout on the layout it came from (`DefineLayout.parent`, set by
   `deviate_layout`), for every slide that follows it, in one step.
+- `remove_slide_command` takes a group on the slide away with its members (E10.5).
 - The offer for the other objects of a layout (E10.5): `SlideModel.planned(command, slide)` makes a change of an object
   of a layout (a logo, a footer) seen on `slide`, its words included, a deviation the same way; a copy on a provisional layout says what it
   was `copied_from`, and `update_layout_instead` matches the objects that are not placeholders by it, gives the original the copy's place,

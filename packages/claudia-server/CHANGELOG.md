@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
+  and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
+  presentation is not removed.
 - The offer of a presentation (E10.5, D1533): `move_object`, `resize_object`, `rotate_object`, `set_object_style` and
   `remove_object` on a box that takes a placeholder put its slide on a provisional layout of its own; with `slide`
   they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,

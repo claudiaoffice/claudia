@@ -533,6 +533,10 @@ msgstr ""
 msgid "A placeholder needs a purpose label."
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/creates.py
+msgid "A presentation keeps at least one slide."
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr ""
@@ -2143,6 +2147,10 @@ msgstr ""
 
 #: web/app/lib/table-menu.ts
 msgid "Delete Row"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Delete Slide"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -7123,6 +7131,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the selected cells' own style off, back to the table's"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the slide you are on away with everything on it; Undo brings it back"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

@@ -533,6 +533,10 @@ msgstr "[À pîctûré îs prîntéd wîthôût sômé ôf ît: {reason}.~~~~~~~
 msgid "A placeholder needs a purpose label."
 msgstr "[À plàcéhôldér nééds à pûrpôsé làbél.~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/creates.py
+msgid "A presentation keeps at least one slide."
+msgstr "[À préséntàtîôn kééps àt léàst ôné slîdé.~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "A program that cannot draw vector pictures shows nothing there."
 msgstr "[À prôgràm thàt cànnôt dràw véctôr pîctûrés shôws nôthîng théré.~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -2144,6 +2148,10 @@ msgstr "[Délété Pîvôt Tàblé…~~~~~~~~]"
 #: web/app/lib/table-menu.ts
 msgid "Delete Row"
 msgstr "[Délété Rôw~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Delete Slide"
+msgstr "[Délété Slîdé~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Delete Table"
@@ -7124,6 +7132,10 @@ msgstr "[Tàké thé référéncé ôût ôf thé téxt~~~~~~~~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "[Tàké thé séléctéd célls' ôwn stylé ôff, bàck tô thé tàblé's~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Take the slide you are on away with everything on it; Undo brings it back"
+msgstr "[Tàké thé slîdé yôû àré ôn àwày wîth évérythîng ôn ît; Ûndô brîngs ît bàck~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "Take {id} off Mine"

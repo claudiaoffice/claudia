@@ -1,7 +1,7 @@
 """The methods of the presentation app: what a slide view needs to show a slide and to take what people do on it.
 
 ``creates_methods`` is ``core_methods`` plus ``slides``, ``slide``, ``shapes``, ``styles``, ``add_slide``,
-``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
+``remove_slide``, ``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
 ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.creates_search`, E10.19),
 ``add_object``, ``add_image``, ``move_object``, ``resize_object``, ``set_text``, ``write_words``, ``set_snap`` and
 ``remove_object``. Positions and sizes are whole units of the slide space (1600 by 900). A shape is chosen by its
@@ -37,7 +37,7 @@ from claudia_creates import (
     SlideAnchor,
     SlideModel,
 )
-from claudia_creates.layout_plans import add_slide_command
+from claudia_creates.layout_plans import add_slide_command, remove_slide_command
 
 from .containers import add_container_methods
 from .creates_search import add_search_methods
@@ -242,6 +242,18 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         deck = _deck(ctx)
         slide = fresh_id("s", deck.order)
         return done(ctx, add_slide_command(deck, slide, name=default_name(ctx, "slide")), base, slide=slide)
+
+    @table.method("remove_slide", "slide:str base:revision?", write=True)
+    def _remove_slide(ctx, *, slide, base):
+        """Take a slide away with everything on it, its notes and its planned time (Edit ▸ Delete Slide), and the
+        layout nobody named that it was the last slide to follow (E10.5, D1536). One step; undo brings it all back.
+        `command_error` for an unknown slide, and for the only one: a presentation keeps at least one slide."""
+        deck = _deck(ctx)
+        if slide not in deck.slides:
+            raise RequestError("command_error", msg("unknown slide {slide!r}", slide=slide))
+        if len(deck.order) == 1:
+            raise RequestError("command_error", msg("A presentation keeps at least one slide."))
+        return done(ctx, remove_slide_command(deck, slide), base)
 
     @table.method("insert_agenda", "slide:str base:revision?", write=True)
     def _insert_agenda(ctx, *, slide, base):
