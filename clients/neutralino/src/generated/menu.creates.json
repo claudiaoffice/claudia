@@ -1728,7 +1728,7 @@
             "id": "help.about",
             "key_macos": null,
             "key_owner": "shell",
-            "kind": "shell",
+            "kind": "page",
             "label": "About",
             "role": null,
             "start": true

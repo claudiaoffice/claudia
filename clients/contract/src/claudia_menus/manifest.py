@@ -88,7 +88,7 @@ class Kind(enum.Enum):
     PAGE = "page"
     """The web page does it, when the shell sends it an ``action`` message (shell contract)."""
     SHELL = "shell"
-    """The shell does it itself (Quit), or binds its key and hands it to the page (About, D1854)."""
+    """The shell does it itself (Quit)."""
     EDITING = "editing"
     """The web view's own editing machinery does it (WebKit editing commands such as cut, copy, paste)."""
 
@@ -1049,12 +1049,14 @@ def _help_menu() -> Menu:
                     key="<Shift>F1",
                     fits=ANYONE_IN_PREVIEW,
                 ),
-                _shell(
+                # The page's dialog in every client (D1854); the shell binds its key, as it did when it had its own.
+                _page(
                     "help.about",
                     "About",
                     "Version, authors and licence",
                     key="<Primary><Shift>F1",
                     fits=ANYONE_IN_PREVIEW,
+                    key_owner=KeyOwner.SHELL,
                 ),
             ),
         ),

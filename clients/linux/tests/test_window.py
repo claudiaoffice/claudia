@@ -148,7 +148,8 @@ def test_the_page_of_the_shells_own_server_is_handed_its_setup_code_and_another_
 
 def test_the_shell_actions_work_without_a_page(window) -> None:
     assert window.lookup_action("file.quit").get_enabled()
-    assert window.lookup_action("help.about").get_enabled()
+    # About is the page's dialog (D1854): it waits for the page, like every page action
+    assert not window.lookup_action("help.about").get_enabled()
 
 
 def test_activating_a_menu_action_sends_it_to_the_page(window) -> None:

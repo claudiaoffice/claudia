@@ -14,9 +14,8 @@ export type MenuClickRoute =
   | { kind: 'forward'; action: string; target: 'on' | 'off' | undefined }
 
 /** Quit is the one click that is the shell's own: the app ends rather than the page being asked to (on macOS it sits in
- * the application menu, D44; on Windows in File). Everything else -- including `help.about`, which is `Kind.SHELL` in
- * the shared manifest because a shell binds its key -- is forwarded to the page, whose `AboutDialog.vue` is the one
- * About dialog of every client (D1854; the Linux shell forwards it too). */
+ * the application menu, D44; on Windows in File). Everything else is forwarded to the page, `help.about` too: the
+ * page's `AboutDialog.vue` is the one About dialog of every client (D1854). */
 export function routeMenuClick(
   id: string,
   known: readonly KnownAction[],

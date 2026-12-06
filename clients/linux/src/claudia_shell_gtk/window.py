@@ -412,11 +412,6 @@ class ClaudiaWindow(Adw.ApplicationWindow):
             self._page.run_editing_command(spec.editing)
         elif spec.id == "file.quit":
             self.close()
-        elif spec.id == "help.about":
-            # The page's About dialog, as on Windows and macOS: one dialog for every client, its Data and licences
-            # read from the server (D1854, superseding D28's dialog of this shell's own).
-            self._bridge.send_action(spec.id)
-            GLib.idle_add(self._focus_page)
         else:  # a new shell action without a handler is a mistake in the shell, not in the person's request
             log.error("nothing carries out the action %s", spec.id)
 
