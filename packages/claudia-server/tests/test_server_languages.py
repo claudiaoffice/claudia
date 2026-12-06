@@ -166,7 +166,7 @@ def test_the_server_reads_words_with_the_detector_the_settings_name_and_a_change
     service = _service(tmp_path, writing)
     text = "meine neue car ist"
     detection = service.read_words(text, Stated("de"))
-    assert (detection.detector, detection.words[2].language) == ("claudia 1", "en")
+    assert (detection.detector, detection.words[2].language) == ("claudia 2", "en")
     writing.detector = "claudia-sticky"  # as Server settings ▸ Writing tools changes it: no restart
     detection = service.read_words(text, Stated("de"))
     assert (detection.detector, detection.words[2].language) == ("claudia-sticky 1", "de")
@@ -174,7 +174,7 @@ def test_the_server_reads_words_with_the_detector_the_settings_name_and_a_change
 
 def test_a_detector_the_server_does_not_have_means_claudia_and_the_banner_says_so(tmp_path):
     service = _service(tmp_path, WritingSettings(detector="gone"))
-    assert service.read_words("meine neue", Stated("de")).detector == "claudia 1"
+    assert service.read_words("meine neue", Stated("de")).detector == "claudia 2"
     assert "  the server settings name the detector 'gone', which this server does not have" in service.banner()
 
 
@@ -243,7 +243,7 @@ def test_the_settings_page_lists_the_detectors_and_the_one_in_use(tmp_path):
     assert body["writing"] == {"detector": "claudia"}
     assert body["detectors"] == {
         "available": [
-            {"name": "claudia", "version": "1"},
+            {"name": "claudia", "version": "2"},
             {"name": "stated", "version": "1"},
             {"name": "dictionary", "version": "1"},
             {"name": "letters", "version": "1"},

@@ -1562,6 +1562,53 @@
             "label": "Document Outline",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "F7"
+                ],
+                "checkable": true,
+                "fits": "role: anyone",
+                "id": "view.writing.spelling",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Spelling",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>F7"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "view.writing.next-gloss",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Next Gloss",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt><Shift>F7"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "view.writing.previous-gloss",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Previous Gloss",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Writing"
           }
         ]
       ],

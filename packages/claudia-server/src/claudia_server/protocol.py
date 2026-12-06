@@ -361,6 +361,10 @@ class Context:
     # The key to the asker's private notes, held by her window (D2122); ``None`` for a viewer, the ai, or a store that
     # keeps no document files.
     private: PrivateNotesKey | None = None
+    #: the text's glasses (``glasses.GlassesDesk``, E17.6); ``None`` in an app whose documents no glasses read
+    glasses: Any = None
+    #: the window asking (``hub.Connection``), for what is the window's own: the glasses it wears (E17.6)
+    window: Any = None
 
     @property
     def user(self) -> str:
