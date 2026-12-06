@@ -1,5 +1,5 @@
-"""What a document process asks of the main process (E3.15 S3, Q3 and Q6 of #707): the AI's model, and the server's
-fonts.
+"""What a document process asks of the main process (E3.15 S3, Q3 and Q6 of #707): the AI's model, the server's fonts,
+and its templates.
 
 The two sides are in this one module so that what one sends and the other reads are read together.
 
@@ -14,6 +14,10 @@ from the desk's state, which the main process sends again whenever an administra
 the server's fonts, which are the main process's: :class:`LinkedServerFonts` and :class:`LinkedFontGetter` stand for
 ``admin_fonts.ServerFonts`` and ``font_getting.FontGetter`` in a document process and ask the main process. Their
 answers carry the server's font catalogue as it is after the change, so that the step that pins the font finds it.
+
+**The templates** (E10.4, #746). The templates a presentation changes to are the server's, kept by the main process
+(``template_library.TemplateLibrary``), which an administrator adds to and takes from at any time: a document process
+asks for the one a person chose (:class:`LinkedTemplates`), and gets its file, as the main process has it now.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ from .ai_desk import Failure, ProviderDesk, ProviderHealth
 from .document_link import CallFailed, CallRefused, Link, LinkClosed, decode_text
 
 if TYPE_CHECKING:
+    from claudia_creates.template import Template
     from claudia_fonts import SourceFamily
 
     from .document_host import ProcessHost, RunningDocument
@@ -44,6 +49,8 @@ log = logging.getLogger("claudia_server")
 FONT_ADD_TIMEOUT = 120.0
 #: How long it waits for the main process to say which administrator a sign-in is.
 ADMIN_TIMEOUT = 10.0
+#: How long it waits for the main process to answer with a template's file.
+TEMPLATE_TIMEOUT = 30.0
 LOCAL, CLAUDE = "local", "claude"
 
 
@@ -251,6 +258,23 @@ class LinkedFontGetter:
             listener(str(message["state"]), int(message["done"]), int(message["total"]))
 
 
+class LinkedTemplates:
+    """``template_library.TemplateLibrary`` as a document process holds it: each template it is asked for is asked of
+    the main process (``template``), so that one added or removed a moment ago is as the server has it."""
+
+    def __init__(self, link: Link):
+        self._link = link
+
+    def get(self, template_id: str) -> Template | None:
+        """The template with this id, or ``None`` when the server has none."""
+        data = self._link.call_blocking("template", TEMPLATE_TIMEOUT, template=template_id)
+        if not isinstance(data, str):
+            return None
+        from .template_library import read_template_file  # noqa: PLC0415 - only a presentation asks
+
+        return read_template_file(base64.b64decode(data))
+
+
 def _request_data(request: Request) -> dict:
     """A request to the model as JSON (what a document process sends is never a pickle, ``document_link``)."""
     data = asdict(request)
@@ -358,3 +382,19 @@ async def answer_font_get(host: ProcessHost, running: RunningDocument, args: dic
     except GetRefused as refused:
         raise CallRefused("font", refused.code, str(refused)) from refused
     return host.hub.font_catalogue()
+
+
+def answer_template(host: ProcessHost, args: dict) -> str | None:
+    """``template``: the file of the server's template with that id, in base64 (what crosses the link is JSON); ``None``
+    when the server has none."""
+    library = host.hub.template_library()
+    template_id = args.get("template")
+    found = library.get(template_id) if library is not None and isinstance(template_id, str) else None
+    if found is None:
+        return None
+    from claudia_core.clock import utc_now  # noqa: PLC0415 - only a presentation asks
+
+    from .template_library import template_file  # noqa: PLC0415
+
+    data = template_file(found.model, found.info, exporter="this server", exported_at=utc_now())
+    return base64.b64encode(data).decode("ascii")

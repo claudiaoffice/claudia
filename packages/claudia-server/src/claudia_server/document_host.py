@@ -395,7 +395,7 @@ class DocumentProcesses:
         self._spare: asyncio.Task[tuple[BaseProcess, Connection]] | None = None
 
     async def answer(self, running: RunningDocument, name: str, args: dict) -> object:
-        """The answer to a call of the process ``running``: the AI's model and the server's fonts
+        """The answer to a call of the process ``running``: the AI's model, the server's fonts and its templates
         (``document_calls``), each as the host of its app has them."""
         host = self.hosts[running.app]
         if name == "ai_answer":
@@ -406,6 +406,8 @@ class DocumentProcesses:
             return await document_calls.answer_font_add(host, args)
         if name == "font_get":
             return await document_calls.answer_font_get(host, running, args)
+        if name == "template":
+            return document_calls.answer_template(host, args)
         raise CallRefused("internal", "unknown", f"no call {name!r}")
 
     # -- which are running --------------------------------------------------------------------------------------------

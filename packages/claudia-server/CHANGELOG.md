@@ -6,6 +6,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Fixed
+- A presentation open in its own process changes to the server's templates again: Change theme and Change template
+  found no template there, because the templates are the main process's. A document process now asks for the one
+  chosen (`document_calls.LinkedTemplates`, E3.15, #746).
+- A process that ends without ending the document processes it started ends them, instead of waiting for them for
+  ever: `multiprocessing` waits for its children at exit, and a document process waits for its link to close. Seen
+  on Windows, where a test's server whose lifespan never ran hung the run (E3.15, #746, D1963).
 - The watchdog also asks each document's process whether it still runs: one that ended without its link closing
   (a copy of its end of the pipe outlived it, seen on Windows) was never found dead, and a hello waited forever
   (E3.15, #746).

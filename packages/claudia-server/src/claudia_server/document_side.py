@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING
 
 from .app_host import Entered, Guards, Session, enter_here, greeting
 from .auth import AuthRefused
-from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts, LinkedTokens
+from .document_calls import LinkedDesk, LinkedFontGetter, LinkedServerFonts, LinkedTemplates, LinkedTokens
 from .document_link import CallRefused, Frame, Link
 from .document_plan import NO_ROOM_CHECK, DocumentPlan, Shared, load_model_spec
 from .hub import Hub, HubError
@@ -174,6 +174,7 @@ class DocumentSide:
         from .apps import methods_for  # noqa: PLC0415 - loaded by the forkserver already
 
         options: dict = {} if plan.import_memory is None else {"import_memory": plan.import_memory}
+        templates = LinkedTemplates(self.link)
         hub = Hub(
             provider,
             methods=methods_for(model, shapes=plan.shapes),
@@ -188,6 +189,7 @@ class DocumentSide:
             jobs=plan.shared.jobs,
             renderings=plan.renderings(self.shared),
             font_catalogue=lambda: self.shared.catalogue,
+            template_library=lambda: templates,  # the server's, kept by the main process (#746)
             directory=directory,
             **options,
         )
