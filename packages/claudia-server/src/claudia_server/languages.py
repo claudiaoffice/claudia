@@ -29,7 +29,7 @@ from claudia_language import Detection, Detector, Languages, Stated, builtin_det
 from .server_settings import WritingSettings
 
 if TYPE_CHECKING:
-    from fastapi import APIRouter
+    import fastapi
 
     from .hyphenation import HyphenationService
 
@@ -154,7 +154,7 @@ class LanguageService:
         return lines
 
 
-def languages_router(service: LanguageService) -> APIRouter:
+def languages_router(service: LanguageService) -> fastapi.APIRouter:
     """The ``/api/languages`` route of a server: public, like the hyphenation patterns, since it says only which
     open data the server has."""
     from fastapi import APIRouter  # noqa: PLC0415 - the main process's only: a document process has no web server
