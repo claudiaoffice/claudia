@@ -174,3 +174,12 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
 
 1. The words are compared as plain text: Update layout keeps who wrote the words that stay, and the words that come
    in are the updater's. Formatting of single words in a footer (runs) is not carried by the offer.
+
+# Slice 5, third part — tidiness (task #779)
+
+* **Specs**: "A layout nobody named and no slide follows goes away by itself" is bound: choosing another layout takes
+  the provisional one away (`set_layout_command` and `_forgotten`, D1536, there since slice 1), and one undo brings
+  the slide back on it with everything on it.
+* "Deleting the last slide on a layout nobody named takes the layout away" stays unbound: `remove_slide_command` does
+  it and is tested, but nothing in the server or the page deletes a slide yet (E10.13, "duplicate and delete slide
+  in the UI").
