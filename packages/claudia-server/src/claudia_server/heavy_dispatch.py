@@ -14,6 +14,15 @@ limit of a formula (``JobSettings.limits["formula"]``) or whose worker died is d
 
 No "calculating" indicator is shown yet, per D1314: a deferred cell keeps showing whatever it showed before until the
 answer lands. The UI for that needs its own screens-first round.
+
+**What-if outcomes (E3.15 S6, #616, D1967).** The dispatcher sets the workbook's bound
+(``Outcomes.defer_above = INLINE_WORK``): a component whose work is above it is not computed with the edit but waits in
+``Outcomes.deferred``, keeping its last summaries. Each is computed from the component alone (``Outcomes.job``,
+``outcome_jobs.compute_outcomes``) as a view of kind ``outcomes``; its answer lands (``Outcomes.land``) only if what the
+component depends on is unchanged, and reaches the people in the document as an ordinary ``CellsChanged`` event, which
+enters neither the log nor the history: outcomes are derived and never stored. A stale answer is computed again at
+once (the change that made it stale came while it ran); with no token free, past the time limit or with its worker
+dead, the component waits for the next change, as a heavy formula does.
 """
 
 from __future__ import annotations
@@ -25,7 +34,10 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from claudia_computes import ApplyCalculated, WorkbookModel
 from claudia_computes.calc import Key
+from claudia_computes.events import CellsChanged
 from claudia_computes.heavy import compute_heavy
+from claudia_computes.outcome_jobs import compute_outcomes
+from claudia_computes.outcomes import INLINE_WORK
 
 from .document_executor import Stale
 from .workers import PoolBusy
@@ -72,8 +84,11 @@ class HeavyDispatcher:
         self.calc: Calculator = document.model.calc
         self.executor = executor
         self._inflight: set[Key] = set()
+        self._outcomes_inflight: set[tuple[Key, ...]] = set()  # components sent, by their inputs
         self._running: set[asyncio.Task] = set()
+        self.calc.outcomes.defer_above = INLINE_WORK  # large outcomes are computed here from now on (D1967)
         self._unsubscribe = document.subscribe(self._on_event)
+        self._send_outcomes()  # what the document deferred before it had a worker
 
     async def idle(self) -> None:
         """Return when every formula sent so far has been answered and its answer landed or dropped (including the
@@ -85,6 +100,7 @@ class HeavyDispatcher:
         """Stop watching (the document is being let go). Formulas in flight finish on their own; their ``execute``
         lands harmlessly if the document is no longer in use -- nobody awaits :meth:`close`."""
         self._unsubscribe()
+        self.calc.outcomes.defer_above = None
 
     # -- noticing work ------------------------------------------------------------------------------------------------
     def _on_event(self, event: object) -> None:
@@ -93,16 +109,31 @@ class HeavyDispatcher:
             if key not in self._inflight:
                 self._inflight.add(key)
                 self._start(key)
+        self._send_outcomes()
+
+    def _send_outcomes(self) -> None:
+        for inputs in list(self.calc.outcomes.deferred):
+            if inputs not in self._outcomes_inflight:
+                self._outcomes_inflight.add(inputs)
+                if not self._spawn(self._run_outcomes(inputs)):
+                    self._outcomes_inflight.discard(inputs)
 
     def _start(self, key: Key) -> None:
+        if not self._spawn(self._run(key)):
+            self._inflight.discard(key)
+
+    def _spawn(self, work: Any) -> bool:  # noqa: ANN401 - a coroutine
+        """Run ``work`` as a task of the dispatcher's; ``False`` without an event loop (a test without one: left
+        waiting, nobody is waiting on an answer yet)."""
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
-            self._inflight.discard(key)
-            return  # no event loop (a test without one): left pending, nobody is waiting on an answer yet
-        task = loop.create_task(self._run(key))
+            work.close()
+            return False
+        task = loop.create_task(work)
         self._running.add(task)
         task.add_done_callback(self._running.discard)
+        return True
 
     # -- computing and landing the answer -----------------------------------------------------------------------------
     async def _run(self, key: Key) -> None:
@@ -133,3 +164,42 @@ class HeavyDispatcher:
             return
         sheet, row, col = key
         self.document.execute(ApplyCalculated(sheet, row, col, value), author="ai")
+
+    # -- what-if outcomes (D1967) -------------------------------------------------------------------------------------
+    async def _run_outcomes(self, inputs: tuple[Key, ...]) -> None:
+        again = False
+        try:
+            again = await self._resolve_outcomes(inputs)
+        except Exception:
+            log.exception("the what-if outcomes of %s failed", inputs)
+        finally:
+            self._outcomes_inflight.discard(inputs)
+        if again:
+            self._send_outcomes()
+
+    async def _resolve_outcomes(self, inputs: tuple[Key, ...]) -> bool:
+        """Compute the deferred component of ``inputs`` in the worker and land its summaries. Whether it is to be
+        sent again at once (its answer was stale, and it still waits)."""
+        outcomes = self.calc.outcomes
+        if inputs not in outcomes.deferred:
+            return False
+        job = outcomes.job(inputs)
+        try:
+            found = await self.executor.view(
+                "outcomes", compute_outcomes, job, inputs=lambda: outcomes.job_inputs(inputs), of=("outcomes", inputs)
+            )
+        except PoolBusy:
+            return False  # not an error: it waits for the next change, as a heavy formula does
+        except Stale:
+            return inputs in outcomes.deferred  # what it depends on changed while it ran: computed again
+        except (TimeoutError, BrokenProcessPool):
+            log.warning("the what-if outcomes of %s were not computed: too long, or their worker died", inputs)
+            return False
+        changed = outcomes.land(inputs, job.inputs, found)
+        sheets = self.calc.model.sheets
+        for sheet_id, positions in changed.items():
+            sheet = sheets.get(sheet_id)
+            if sheet is not None:
+                cells = tuple((r, c, sheet.view((r, c))) for r, c in sorted(positions))
+                self.document.bus.emit(CellsChanged(sheet_id, frozenset(positions), cells))  # no step: derived
+        return inputs in outcomes.deferred  # an edit after the answer was taken may have deferred it again

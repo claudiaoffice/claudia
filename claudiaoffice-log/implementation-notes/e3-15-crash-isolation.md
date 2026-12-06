@@ -1,7 +1,7 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744 built); S7–S8 to come.** Decisions
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7–S8 to come.** Decisions
 D1880–D1898, D1960–D1969.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
@@ -457,6 +457,35 @@ an export's first job still loads the office formats in the worker (Q4: not prel
 job, a worker that dies before it connects); `test_document_heavy_jobs.py`: the worker is the forkserver's child with
 the document's cap, and a worker running a job ends with its killed document process (must not break). The tests find
 a document's workers through the main process (`process_tools.worker_of`).
+
+## S6 #616: what-if outcomes off the loop (2026-12-06, D1967)
+
+The owner's answers are on #857.
+
+- **The kernel (`claudia_computes`).** `Outcomes.defer_above` is unset by default, so every component is computed
+  with the edit, as before. The server's `HeavyDispatcher` sets it to `INLINE_WORK` (11,000 combinations run x cells:
+  about 50 ms at PERF-10's 4.5 us each). A fresh component above it waits in `Outcomes.deferred` and keeps its last
+  summaries; so does one that once took longer than `slow_after` (50 ms) with an edit. `outcome_jobs` makes the job:
+  the component's formulas by their text, the functions they call, and a frozen copy of what they read from outside
+  it (`heavy._rects` and `heavy._freeze`, as for a heavy formula). `compute_outcomes` builds a workbook of exactly
+  that in the worker and runs the same `Outcomes` there, so the summaries are the document's own: the same sample by
+  the seed, the same random numbers by seed and draw. `Outcomes.land` keeps them only while `job_inputs` is what the
+  job was made from.
+- **The server.** `HeavyDispatcher` sends each deferred component as a view of kind `outcomes` (time limit 60 s) and
+  emits what landed as an ordinary `CellsChanged` on the document's bus: no step, no history, no new event for the web
+  app. A stale answer is sent again at once; with no token, past the limit or with a dead worker it waits for the next
+  change, as a heavy formula does. `outcome_table` takes the job at once and is answered later from the worker
+  (`compute_outcome_table`); the document fills in the inputs' labels (`Outcomes.table_of`), which may be the text
+  beside an input that no formula reads.
+- **Measured** (Linux, PERF-10's model: three inputs of 30 alternatives, 1,000 formulas reading them; a loaded
+  machine): an edit was answered after 12.7-16.7 s, now after 15-65 ms; the outcomes land 13.8-18.3 s later, the
+  same work done in the worker. `MAX_WORK` (2 million cell computations) keeps one component within the 60 s limit.
+- **Not done:** opening a document still computes its outcomes with the opening (in a thread, before a worker exists).
+  No "calculating" mark yet (D1314).
+- **Tests.** `claudia-computes/tests/test_outcome_jobs.py` (a job gives the document's summaries, sampled and across
+  sheets too; deferring, landing, a stale answer; the table); `claudia-server/tests/test_server_outcomes_off_loop.py`
+  (the edit answered at once and the outcomes landing as a `cells` event without a step; PERF-10's model with the real
+  worker, an edit under 200 ms); `test_server_computes.py` (the table from the worker, a refusal from there too).
 
 ## Slices, in order
 

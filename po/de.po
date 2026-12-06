@@ -8005,6 +8005,10 @@ msgstr "Die Reihenfolge der Registerkarten"
 msgid "The outcomes"
 msgstr "Die Ergebnisse"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "The outcomes could not be computed. Try again."
+msgstr "Die Ergebnisse konnten nicht berechnet werden. Versuchen Sie es noch einmal."
+
 #: clients/linux/src/claudia_shell_gtk/webpage.py
 msgid "The page could not be loaded"
 msgstr "Die Seite konnte nicht geladen werden"

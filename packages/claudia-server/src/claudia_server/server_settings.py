@@ -194,8 +194,9 @@ def default_heavy_jobs() -> int:
     return max(2, os.cpu_count() or 2)
 
 
-DEFAULT_JOB_LIMITS: dict[str, float] = {"formula": 30.0, "import": 120.0, "export": 120.0}
-"""The longest one heavy job of each kind may run, in seconds (#709, round 1 Q7): past it its worker is stopped."""
+DEFAULT_JOB_LIMITS: dict[str, float] = {"formula": 30.0, "import": 120.0, "export": 120.0, "outcomes": 60.0}
+"""The longest one heavy job of each kind may run, in seconds (#709, round 1 Q7; what-if outcomes: #616, D1967): past it
+its worker is stopped."""
 
 
 @dataclass
@@ -212,8 +213,9 @@ class JobSettings:
     limits: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_JOB_LIMITS))
 
     def limit(self, kind: str) -> float | None:
-        """The longest a job of ``kind`` may run, if it has a limit."""
-        return self.limits.get(kind)
+        """The longest a job of ``kind`` may run, if it has a limit: its default when these settings were saved before
+        the kind had one."""
+        return self.limits.get(kind, DEFAULT_JOB_LIMITS.get(kind))
 
     def checked(self) -> JobSettings:
         """These settings, or ``ValueError`` with a sentence for the first that is out of bounds."""

@@ -24,6 +24,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   loads them first, in a document's fresh worker (E3.15 S5).
 
 ### Added
+- What-if outcomes too large for an edit are computed in the document's worker (E3.15 S6, #616, D1967, PERF-10): an
+  edit is answered at once, and the outcomes follow as an ordinary `cells` event, which enters neither the log nor the
+  history. In PERF-10's model (three inputs of 30 alternatives, 1,000 formulas reading them) an edit took 9 s on the
+  loop. `HeavyDispatcher` sends them (kind `outcomes`, time limit 60 s in `JobSettings.limits`); `outcome_table` is
+  computed in the worker too and answered later (`late`). A `JobSettings` saved before a kind had a limit uses that
+  kind's default.
 - A document's worker is started by the main process from the server's forkserver where document processes are
   forked (Linux, macOS; E3.15 S6, #744, D1966): about 10 ms to start instead of 0.3 s, and no forkserver per
   document. `document_worker` (`LinkedWorkerPool` in the document process, `run` in the worker),

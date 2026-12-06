@@ -13,7 +13,7 @@ from claudia_search.testing import STOPPED_IN_TIME
 from claudia_server.auth import Account
 from claudia_server.computes import computes_methods
 from claudia_server.i18n import translate
-from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
+from claudia_server.protocol import Context, Later, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")
@@ -1328,6 +1328,37 @@ def test_outcome_tables_can_pair_inputs_and_say_when_they_cannot(pricing):
 
 def test_a_cell_without_outcomes_has_no_table(pricing):
     assert call(pricing, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})["table"] is None
+
+
+class _InlineSnapshots:
+    """A document's executor that runs each snapshot here, after a trip through pickle as to a worker."""
+
+    def __init__(self):
+        self.kinds = []
+
+    async def snapshot(self, kind, fn, /, *args):
+        import pickle  # noqa: PLC0415
+
+        self.kinds.append(kind)
+        return fn(*pickle.loads(pickle.dumps(args)))
+
+
+def test_with_a_worker_the_outcome_table_is_computed_there_and_answered_later(pricing):
+    """#616, D1967 Q5: the same table as on the document, computed from the cell's component alone."""
+    on_the_document = call(pricing, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    executor = _InlineSnapshots()
+    ctx = Context(pricing, ANN, Limits(), users=lambda: ["ann", "ben"], lock_seconds=30.0, executor=executor)
+    late = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1})
+    assert isinstance(late, Later)
+    assert answered(late) == on_the_document
+    assert executor.kinds == ["outcomes"]
+    nothing = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 4, "col": 1})
+    assert answered(nothing)["table"] is None
+    typed(pricing, "s1", [(3, 1, "{9.5, 11}")])
+    paired = computes_methods.dispatch(ctx, "outcome_table", {"sheet": "s1", "row": 8, "col": 1, "combine": "pair"})
+    with pytest.raises(RequestError) as why:  # refused in the worker, said in the person's language here
+        answered(paired)
+    assert why.value.code == "command_error"
 
 
 def test_following_a_computation_lights_the_connected_cells_of_a_window(pricing):

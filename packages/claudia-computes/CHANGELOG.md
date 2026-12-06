@@ -6,6 +6,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- What-if outcomes too large to compute with an edit can be computed off the document (E3.15 S6, #616, D1967):
+  `Outcomes.defer_above` (unset: everything is computed with the edit, as before), `Outcomes.deferred`,
+  `Outcomes.job()`, `Outcomes.job_inputs()`, `Outcomes.land()`, `Outcomes.components()`, `Outcomes.component_of()`,
+  `Outcomes.compute()`, `Outcomes.table_of()`, `outcomes.INLINE_WORK`, `outcomes.SLOW_AFTER`, and the module
+  `claudia_computes.outcome_jobs` (`outcome_job()`, `outcome_inputs()`, `compute_outcomes()`,
+  `compute_outcome_table()`, `OutcomeJob`, `OutcomeInputs`). A deferred component keeps its last summaries until the
+  answer lands; a component that once took longer than 50 ms with an edit is deferred from then on.
 - A heavy formula is computed whole off the document (E3.15 S5, D1884): `claudia_computes.heavy` (`heavy_job()`,
   `heavy_inputs()`, `compute_heavy()`, `HeavyFormula`, `HeavyInputs`, `FrozenSheet`), `Calculator.heavy_job()`,
   `Calculator.heavy_inputs()`, `Calculator.landed_answer()`, `Calculator.landed`, `Bound.inline()`,
