@@ -399,12 +399,26 @@ then exported twice. It runs in the Windows job of CI. Each document's own memor
 | a document made and opened (its password hashed) | 0.7-0.8 s (the first 2.2 s: the forkserver starts) | 1.1-1.2 s |
 | a document process, open | 19-21 MB | 48-50 MB |
 | the first export (its worker starts) / the second | 2.3-3.2 s / 0.01-0.1 s | 0.9-1.0 s / 0.02-0.09 s |
-| a document process after an export | 53 MB | 76 MB |
+| a document process after an export | 53 MB (22-24 MB since the fix below) | 76 MB |
 | its worker (ends after a minute without a job) | 59-61 MB, and 5 MB for its forkserver | 63-73 MB |
 
-Two things to look at: a document process keeps 26-33 MB more after its first export, although the export runs in the
-worker; and the worker costs as much as a process of its own because it starts from a forkserver of the document's own
-(D1964), which S6 replaces with the server's (#744).
+The worker costs as much as a process of its own because it starts from a forkserver of the document's own (D1964),
+which S6 replaces with the server's (#744).
+
+### Why a document process grew after its first export (owner's yes, 2026-12-06)
+
+The export runs in the worker, but the document process imported the writers too: `office_export` named
+`office_formats.export_file` to send it and read the media type from `office_formats.FORMATS`, which loads every app's
+readers and writers (26.3 MB, 516 modules); the text app's `export_office` and `export_options` also imported
+`claudia_composes_io`, whose `__init__` loaded python-docx and the OpenDocument writer for `TextOptions`, `export_info`
+and `Annotations` (17 MB more). Now the document process sends `office_export.export_in_worker`, which imports the
+formats in the worker; the media types are `formats.CONTENT_TYPES` (a test holds them to `FORMATS`); and
+`claudia_composes_io` loads its names when they are first used, `TextOptions` in a module of its own. Measured with the
+script on Linux: a document process keeps 2.4-3.6 MB more after its first export instead of 26-33 MB (22-24 MB after
+it, not 53). `test_document_process_imports.py` holds both.
+
+Still loading the formats in a document process: `imported.original_may_go`, which reads the fonts of a kept original
+when a copy of an imported document is made. It is rare and is left as it is.
 
 ## Slices, in order
 

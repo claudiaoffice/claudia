@@ -46,6 +46,16 @@ FORMAT_APPS = {
     "pptx": "creates",
     "odp": "creates",
 }
+#: The media type of each office format, as ``FORMAT_APPS``: what a document process wraps a file for the wire with,
+#: while the worker that made it is the only one to load the format's writer (#747).
+CONTENT_TYPES = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ods": "application/vnd.oasis.opendocument.spreadsheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "odp": "application/vnd.oasis.opendocument.presentation",
+}
 _MAX_SMALL_ENTRY = 4096  # ``mimetype`` and ``format`` are a few dozen bytes
 _MAX_EXPORT_INFO = 64 * 1024
 

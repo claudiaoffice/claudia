@@ -6,6 +6,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Fixed
+- A document process no longer loads every app's readers and writers when it has a file made: the export runs in its
+  worker, which alone loads them (`office_export.export_in_worker`), and the media types are `formats.CONTENT_TYPES`.
+  A document process kept 26-33 MB more after its first export; now 2-4 MB (E3.15, #747).
 - A presentation open in its own process changes to the server's templates again: Change theme and Change template
   found no template there, because the templates are the main process's. A document process now asks for the one
   chosen (`document_calls.LinkedTemplates`, E3.15, #746).

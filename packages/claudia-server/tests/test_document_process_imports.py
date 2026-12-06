@@ -91,3 +91,48 @@ def test_the_app_of_each_format_is_known_without_loading_the_formats():
     from claudia_server.office_formats import FORMATS
 
     assert {fmt: office.app for fmt, office in FORMATS.items()} == FORMAT_APPS
+
+
+def test_a_document_has_a_file_made_without_loading_the_file_formats():
+    """An export runs in the document's worker (D1882): the document process only hands it the job and wraps the
+    file for the wire, so after its first export it is no larger than before (it grew by 26-33 MB, #747)."""
+    code = (
+        "import asyncio, json, sys\n"
+        "from claudia_office_io import Exported, ExportJob\n"
+        "from claudia_server import office_export\n"
+        "class Worker:\n"
+        "    async def snapshot(self, kind, fn, *args):\n"
+        "        sent.append(f'{fn.__module__}.{fn.__qualname__}')\n"
+        "        return Exported(b'file', ())\n"
+        "sent = []\n"
+        "answer = asyncio.run(office_export._made(Worker(), 'docx', ExportJob(state={}), None))\n"
+        "print(json.dumps([sorted(sys.modules), sent, answer['content_type']]))"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    modules, sent, content_type = json.loads(done.stdout)
+    assert sorted({name.partition(".")[0] for name in modules} & set(FILE_FORMATS)) == []
+    assert "claudia_server.office_formats" not in modules
+    assert sent == ["claudia_server.office_export.export_in_worker"]
+    assert content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def test_the_media_type_of_each_format_is_known_without_loading_the_formats():
+    from claudia_server.formats import CONTENT_TYPES
+    from claudia_server.office_formats import FORMATS
+
+    assert {fmt: office.content_type for fmt, office in FORMATS.items()} == CONTENT_TYPES
+
+
+def test_what_a_text_s_export_is_asked_for_is_described_without_loading_its_file_formats():
+    """The text app's ``export_office`` and ``export_options`` describe the export (``TextOptions``, ``export_info``,
+    ``Annotations``) in the document process; the writers of docx and odt load in the worker only (#747: a text's
+    document process grew by 17 MB after its first export when they loaded there)."""
+    code = (
+        "import json, sys\n"
+        "from claudia_composes_io import Annotations, TextOptions, export_info\n"
+        "print(json.dumps(sorted(sys.modules)))"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    modules = json.loads(done.stdout)
+    assert sorted({name.partition(".")[0] for name in modules} & (set(FILE_FORMATS) - {"claudia_composes_io"})) == []
+    assert [name for name in modules if name.startswith(("claudia_composes_io.docx", "claudia_composes_io.odt"))] == []
