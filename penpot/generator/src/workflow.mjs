@@ -360,7 +360,7 @@ export const scrapbookHereComputes = (f) => [head('Scrapbook'), seg(f, 'first'),
 export const scrapbookHereCreates = (f) => [board('tabs', { w: 'fill', layout: 'row', gap: 'space.14' }, text('slides', 'Slides', { style: 'body', color: 'color.muted' }), board('on', { layout: 'row', pad: [0, 0, 'space.4', 0], stroke: undefined }, text('scrapbook', 'Scrapbook', { style: 'tab-on', color: 'color.ink' }), rect('underline', { abs: true, x: 0, y: 22, w: 'fill', h: 'border.2', fill: 'color.app' }))), seg(f, 'first'), inboxRow(2), board('context', { w: 'fill', layout: 'row', align: 'center', justify: 'space-between' }, text('chapter', 'Slide 4 · 11 % less heating', { style: 'control-strong', color: 'color.ink' }), hint('3 items')), detail(f, { title: 'Caveat: not weather-corre…', body: 'Say it out loud before the chart, not after. Repeat on the recommendation slide.', meta: 'Today 09:12 · You', places: [['Slide 4, chart', true], ['Slide 5, text']] }), brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }), brow(f, 'sketch', 'Story arc (scribble)', { flag: 'none' }), more('5 more elsewhere|'), spacer(), jot()]
 
 // the page of composes, with the flags in the margin
-function pageOfComposes(contentW, { selection = false } = {}) {
+function pageOfComposes(contentW, { selection = false, flags = 'dock' } = {}) {
   const pw = 520
   const x = Math.round((contentW - pw) / 2)
   const para = (t, y) => text('paragraph', t, { style: 'slide-body', color: 'color.text', x: 44, y, w: pw - 88 })
@@ -375,9 +375,14 @@ function pageOfComposes(contentW, { selection = false } = {}) {
       board('Chart', { abs: true, x: 44, y: 414, w: pw - 88, h: 110, radius: 'radius.field', stroke: { color: 'color.line-field', width: 'border.1', style: 'dashed', dash: 5, dashGap: 4 } }, text('title', 'Chart · Savings by school', { style: 'control-strong', color: 'color.ink', x: 160, y: 20 }), text('source', 'from computes ▸ Summary, rev 12', { style: 'hint', color: 'color.muted', x: 160, y: 42 }), text('changed', 'Source changed — ask before updating', { style: 'hint', color: IRIS, x: 160, y: 62 }), ...[0, 1, 2, 3, 4, 5].map((i) => rect('bar', { x: 18 + i * 20, y: 80 - [50, 34, 60, 24, 42, 18][i], w: 14, h: [50, 34, 60, 24, 42, 18][i], fill: { raw: '#BBB1EA' } }))),
       ...(selection ? [rect('selected text', { x: 270, y: 84, w: 74, h: 20, fill: { raw: '#5B4BC4', opacity: 0.22 } })] : []),
     ),
-    board('flags', { abs: true, x: x + pw + 14, y: 100, w: 40, h: 60 }, board('flag', { x: 0, y: 0, w: 14, h: 14, radius: 'radius.mark', fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })), text('places', '3 places', { style: 'badge', color: IRIS, x: -6, y: 20 })),
-    circle('ring a', { abs: true, x: x + pw + 18, y: 210, w: 9, h: 9, stroke: { raw: '#BBB1EA', width: 1.4 } }),
-    circle('ring b', { abs: true, x: x + pw + 18, y: 304, w: 9, h: 9, stroke: { raw: '#BBB1EA', width: 1.4 } }),
+    // the first version (E16.7): one flag beside a paragraph, the number of her notes pinned there, nothing else
+    ...(flags === 'first'
+      ? [board('flags', { abs: true, x: x + pw + 14, y: 100, w: 14, h: 14 }, board('flag', { x: 0, y: 0, w: 14, h: 14, radius: 'radius.mark', fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })))]
+      : [
+          board('flags', { abs: true, x: x + pw + 14, y: 100, w: 40, h: 60 }, board('flag', { x: 0, y: 0, w: 14, h: 14, radius: 'radius.mark', fill: IRIS }, text('n', '1', { style: 'badge', color: WHITE, x: 4, y: 0 })), text('places', '3 places', { style: 'badge', color: IRIS, x: -6, y: 20 })),
+          circle('ring a', { abs: true, x: x + pw + 18, y: 210, w: 9, h: 9, stroke: { raw: '#BBB1EA', width: 1.4 } }),
+          circle('ring b', { abs: true, x: x + pw + 18, y: 304, w: 9, h: 9, stroke: { raw: '#BBB1EA', width: 1.4 } }),
+        ]),
   ]
 }
 
@@ -617,6 +622,135 @@ export function bothPanelsScreens(lib, f, d, bar, w) {
     ]),
     withNotes(w, at('S4 · Both open: the second on top', [scrap(W - DOCK, BODY_TOP, BODY_H, here()), searchAt(d, W - DOCK - 24, BODY_TOP + 24, DOCK, BODY_H - 24)]), [
       'Chosen (owner, 2026-12-06, D1120): the one opened last lies on top, moved 24 px left and down, so the edge of the other shows. Clicking that edge, or its key, brings it to the front. The one opened last is the one wanted at that moment, and each keeps its full height.',
+    ]),
+  ]
+}
+
+// --- the scrapbook's first version (E16.7, D1117, D1120, D2101, D2102) ----------------------------------------------
+// What the panel holds in its first version, in its place over History & Chat: the folder view only (Inbox, Media, her
+// own folders), search, the jot field, and the card of the note selected with its places, Share into document, Move
+// to… and Remove. A page of its own, built after everything else.
+
+const placeV1 = (label, lost = false) =>
+  board('place', { w: 'fill', layout: 'row', align: 'center', gap: 'space.6' },
+    circle('ring', { w: 9, h: 9, stroke: { raw: IRIS_HEX, width: 1.4 } }),
+    text('label', lost ? `${label} · place lost` : label, { style: 'link', color: lost ? 'color.muted' : 'color.text', italic: lost, w: 'fill' }),
+    lost ? null : text('go', 'Go', { style: 'link-strong', color: IRIS }),
+    text('unpin', '✕', { style: 'hint', color: 'color.muted' }))
+
+function cardV1(f, { title, kind = 'text', body, meta, places = [], picture = false }) {
+  return board(
+    'Scrapbook note card',
+    { w: 'fill', h: 'auto', layout: 'column', gap: 'space.8', pad: ['space.10', 'space.12'], radius: 'radius.row', fill: 'color.surface', stroke: { raw: IRIS_HEX, width: 'border.2' } },
+    board('title', { w: 'fill', layout: 'row', align: 'center', gap: 'space.8' }, kindIcon(kind), text('title', title, { style: 'control-strong', color: 'color.ink', w: 'fill' })),
+    picture ? rect('picture', { w: 'fill', h: 120, radius: 6, fill: 'color.mist' }) : null,
+    body ? text('body', body, { style: 'hint', color: 'color.text', w: 'fill' }) : null,
+    hint(meta, { color: 'color.muted', w: 'fill' }),
+    ...(places.length
+      ? [rect('rule', { w: 'fill', h: 'border.1', fill: 'color.line' }), board('places title', { layout: 'row', gap: 'space.6' }, text('label', 'PLACES', { style: 'facet', color: 'color.muted' }), text('count', String(places.length), { style: 'facet', color: IRIS })), ...places.map(([label, lost]) => placeV1(label, lost))]
+      : []),
+    rect('rule', { w: 'fill', h: 'border.1', fill: 'color.line' }),
+    board('actions', { w: 'fill', layout: 'row', wrap: true, gap: 'space.6' }, pill('place', '＋ Place'), pill('share', 'Share into document'), pill('move', 'Move to… ▾'), pill('remove', 'Remove')),
+  )
+}
+
+const searchWith = (words) =>
+  board('Search', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: 'space.6', pad: ['space.6', 'space.10'], radius: 'radius.control', fill: 'color.surface', stroke: { color: 'color.app', width: 'border.1' } }, circle('lens', { w: 11, h: 11, stroke: { color: 'color.muted', width: 1.4 } }), text('label', words, { style: 'search', color: 'color.text' }))
+
+const undoStrip = () =>
+  board('Undo', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: 'space.6', pad: ['space.6', 'space.10'], radius: 'radius.control', fill: 'color.mist' }, text('said', 'Note removed ·', { style: 'hint', color: 'color.ink' }), text('undo', 'Undo', { style: 'link-strong', color: IRIS }))
+
+const moreMenu = () =>
+  board('More menu', { abs: true, x: DOCK - 244, y: 44, w: 230, h: 'auto', layout: 'column', pad: 'space.4', radius: 'radius.menu-item', fill: 'color.surface', stroke: { color: 'color.line', width: 'border.1' }, shadow: 'shadow.card' },
+    ...['New folder…', 'Add picture…'].map((label) => board('item', { w: 'fill', layout: 'row', pad: ['space.6', 'space.10'] }, text('label', label, { style: 'control', color: 'color.text' }))),
+    rect('sep', { w: 'fill', h: 'border.1', fill: 'color.line' }),
+    board('item', { w: 'fill', layout: 'row', pad: ['space.6', 'space.10'] }, text('label', 'Export my private notes…', { style: 'control', color: 'color.text' })))
+
+export function scrapbookFirstVersionScreens(lib, f, d, bar, w) {
+  const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report', dockHandle: false }
+  const footer1 = () => status(['4 Findings', '2 304 words'])
+  const at = (name, contents, extra = []) =>
+    screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true, flags: 'first' }), footerKids: footer1, over: [rightPanel(rightHeader(d), contents), ...extra] })
+  const open = cardV1(f, {
+    title: 'Is 11 % weather-corrected?',
+    body: 'Need degree-day data for the pilot winter before we say the saving is real.',
+    meta: 'Made 6 Dec 2026, 09:12',
+    places: [['Paragraph 1 · “fell by 11 %”', false], ['Paragraph 3 · “a mild season”', true]],
+  })
+  const v1 = [
+    search(),
+    folder('Inbox', 3, true, true),
+    indent(open),
+    indent(brow(f, 'text', 'Ask Mara about the figures', { flag: 'none' })),
+    indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })),
+    folder('Media', 1, true, false),
+    folder('Interviews', 2, false, false),
+    text('new', '+ New folder', { style: 'link', color: 'color.muted' }),
+    spacer(),
+    jot(),
+  ]
+  const v2 = [
+    search(),
+    folder('Inbox', 3, true, false),
+    folder('Media', 1, true, true),
+    indent(cardV1(f, { title: 'Boiler room, school 7', kind: 'image', picture: true, body: 'The oldest boiler of the pilot; the controls were fitted in October.', meta: 'Made 6 Dec 2026, 09:40 · shared on 6 Dec 2026, 10:05' })),
+    folder('Interviews', 2, false, false),
+    text('new', '+ New folder', { style: 'link', color: 'color.muted' }),
+    spacer(),
+    jot(),
+  ]
+  const v3 = [
+    search(),
+    folder('Inbox', 3, true, true),
+    indent(brow(f, 'text', 'Is 11 % weather-corrected?', { places: 2, flag: 'none' })),
+    indent(brow(f, 'text', 'Ask Mara about the figures', { flag: 'none' })),
+    indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })),
+    folder('Media', 1, true, false),
+    folder('Interviews', 2, false, false),
+    text('new', '+ New folder', { style: 'link', color: 'color.muted' }),
+    spacer(),
+    jot(),
+  ]
+  const v5 = [
+    search(),
+    undoStrip(),
+    folder('Inbox', 2, true, true),
+    indent(brow(f, 'text', 'Ask Mara about the figures', { flag: 'none' })),
+    indent(brow(f, 'image', 'Boiler room, school 7', { flag: 'none' })),
+    folder('Media', 1, true, false),
+    folder('Interviews', 2, false, false),
+    text('new', '+ New folder', { style: 'link', color: 'color.muted' }),
+    spacer(),
+    jot(),
+  ]
+  const v4 = [
+    searchWith('boiler'),
+    brow(f, 'image', 'Boiler room, school 7', { flag: 'none' }),
+    brow(f, 'text', 'Which boilers had manual timers?', { places: 1, flag: 'none' }),
+    hint('2 notes have these words'),
+    spacer(),
+    jot(),
+  ]
+  const withMenu = at('V3 · The ⋯ menu', v3)
+  withMenu.children.find((k) => k.name === 'Scrapbook panel')?.children.push(moreMenu())
+  return [
+    withNotes(w, at('V1 · Folders, a note open', v1), [
+      'The first version shows folders only (D1117): Inbox (every note in no folder of hers) and Media (every picture note) are automatic, dashed and "auto"; her own folders are plain. Her own start open, Media closed.',
+      'One note open at a time, in its card: the whole text (edited in place), when it was made, its places with Go, a lost place said so and kept (D1108), and ＋ Place, Share into document, Move to… and Remove (D2101).',
+      'Its flag is in the margin beside the paragraph it is pinned to, for her eyes only. The jot field is always at the foot (Ctrl+Alt+J).',
+    ]),
+    withNotes(w, at('V2 · A picture note, shared', v2), [
+      'A picture note: dropped on the panel, pasted into the jot field, or ⋯ ▸ Add picture… (D2101). It is in Media, and in the Inbox until it is filed.',
+      '"shared on …": Share into document put a copy into the text as her own edit (D1923); only she sees the mark.',
+    ]),
+    withNotes(w, withMenu, [
+      'The ⋯ menu: New folder…, Add picture…, Export my private notes… (D1922, D2101).',
+    ]),
+    withNotes(w, at('V4 · Search', v4), [
+      'Search finds the notes with all the words, in any order, across her folders; the list replaces the folders while there are words in the field.',
+    ]),
+    withNotes(w, at('V5 · A note just removed', v5), [
+      'Remove takes a note away at once and offers Undo for 10 seconds; no dialog asks first (D2101). A trash to get notes back later is for a later version.',
     ]),
   ]
 }

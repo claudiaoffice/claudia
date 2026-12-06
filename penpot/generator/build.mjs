@@ -8,7 +8,7 @@ import { buildLibrary } from './src/library.mjs'
 import { foundations, frontPage, laterFoundations, librarySheets } from './src/pages.mjs'
 import { buildDialogLibrary, searchPages, stylesPages } from './src/dialogs.mjs'
 import { buildWorkspaceLibrary, insertBar, slidesInComputes } from './src/workspace.mjs'
-import { bothPanelsScreens, buildWorkflowLibrary, scrapbookPanelScreens, scrapbookRightScreens, workflowPages } from './src/workflow.mjs'
+import { bothPanelsScreens, buildWorkflowLibrary, scrapbookFirstVersionScreens, scrapbookPanelScreens, scrapbookRightScreens, workflowPages } from './src/workflow.mjs'
 import { aiProviderPages, buildAiProviderLibrary } from './src/aiprovider.mjs'
 
 const REPO = process.env.CLAUDIA_REPO ?? '/home/claude/claudia'
@@ -77,6 +77,7 @@ pages['E7.11 Chat panel'] = await stack(aiPages.chat, 120)
 pages['E16 Scrapbook panel'] = await stack(scrapbookPanelScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
 pages['E16 Scrapbook panel, right'] = await stack(scrapbookRightScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
 pages['E16 Scrapbook and Search & replace'] = await stack(bothPanelsScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
+pages['E16 Scrapbook, first version'] = await stack(scrapbookFirstVersionScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
 void librarySheets
 
 // 3. the file
