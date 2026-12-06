@@ -222,7 +222,7 @@ def _child_pid_then_wait(queue):
     pool = _make_pool(1)
     queue.put(pool.submit(os.getpid).result())
     pool.submit(time.sleep, 300)
-    time.sleep(300)
+    time.sleep(300)  # work: a parent that lives until it is killed
 
 
 def test_a_worker_ends_with_the_process_that_started_it_even_during_a_job():
@@ -236,7 +236,6 @@ def test_a_worker_ends_with_the_process_that_started_it_even_during_a_job():
     parent = context.Process(target=_child_pid_then_wait, args=(queue,))
     parent.start()
     worker = queue.get(timeout=60)
-    time.sleep(0.5)
     process_tools.kill(parent.pid)
     parent.join()
     deadline = time.monotonic() + 10

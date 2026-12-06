@@ -39,7 +39,7 @@ class MainSide:
         assert name == "worker"
         process = await asyncio.to_thread(start_worker, self.context, address, bytes.fromhex(key), 0, "test-worker")
         self.started.append(process.pid)
-        await asyncio.sleep(self.delay)
+        await asyncio.sleep(self.delay)  # work: a main process slow to answer
         return process.pid
 
     def send(self, op, **data):
@@ -52,7 +52,7 @@ def fails(text):
 
 
 def sleeps(seconds):
-    time.sleep(seconds)
+    time.sleep(seconds)  # work: a job that runs long
 
 
 @run
@@ -78,7 +78,6 @@ async def test_a_worker_killed_during_a_job_fails_that_job_and_the_next_starts_a
         job = asyncio.create_task(pool.submit(sleeps, 60))
         while not pool.pids():
             await asyncio.sleep(0.01)
-        await asyncio.sleep(0.2)
         process_tools.kill(pool.pids()[0])
         async with asyncio.timeout(5):
             with pytest.raises(BrokenProcessPool):
@@ -96,7 +95,6 @@ async def test_kill_ends_a_running_job_and_its_worker_at_once():
     job = asyncio.create_task(pool.submit(sleeps, 60))
     while not pool.pids():
         await asyncio.sleep(0.01)
-    await asyncio.sleep(0.2)
     [worker] = pool.pids()
     pool.kill()
     async with asyncio.timeout(5):
