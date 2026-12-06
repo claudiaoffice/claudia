@@ -24,6 +24,15 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   loads them first, in a document's fresh worker (E3.15 S5).
 
 ### Added
+- A document's worker is started by the main process from the server's forkserver where document processes are
+  forked (Linux, macOS; E3.15 S6, #744, D1966): about 10 ms to start instead of 0.3 s, and no forkserver per
+  document. `document_worker` (`LinkedWorkerPool` in the document process, `run` in the worker),
+  `document_process.start_worker`, `RunningDocument.workers` and `worker_pids()`, the link's `worker` call and
+  `worker_end` message, `DocumentPlan.workers_from_server`. The worker holds the document's memory cap and ends with its
+  document process, even in the middle of a job; before, a worker running a job outlived a killed document process.
+- `WorkerPool`'s workers end as soon as the process that started them is gone, even in the middle of a job
+  (`workers.end_with_parent`, E3.15 S6, #744): on Windows, where a document process spawns its own worker, a worker
+  running a job outlived a killed document process.
 - `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` (`cli.REQUIRE_DOCUMENT_PROCESSES`, D1965): a server that would keep its
   documents in its own process does not start; `./run-e2e.sh` sets it for every server of the browser tests.
 - Every document runs its heavy jobs in a worker of its own (E3.15 S5, #709, D1882-D1884): `DocumentExecutor`

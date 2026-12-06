@@ -168,7 +168,7 @@ class DocumentSide:
     def _start(self, plan: DocumentPlan, doc_id: str) -> None:
         self.plan, self.doc_id, self.shared = plan, doc_id, plan.shared
         if plan.memory:
-            cap_process(plan.memory)  # before the document is opened (D1886); its worker inherits it
+            cap_process(plan.memory)  # before the document is opened (D1886); a worker of the server's sets its own
         provider, directory = plan.storage()
         model = load_model_spec(plan.model)
         from .apps import methods_for  # noqa: PLC0415 - loaded by the forkserver already
@@ -193,6 +193,10 @@ class DocumentSide:
             directory=directory,
             **options,
         )
+        if plan.workers_from_server:  # the main process starts them from the server's forkserver (D1966)
+            from .document_worker import LinkedWorkerPool  # noqa: PLC0415
+
+            hub.make_pool = lambda: LinkedWorkerPool(self.link)  # type: ignore[assignment, return-value]
         self.hub, self.directory = hub, directory
         self._serve_ai(model)
         if self.shared.takes_fonts:

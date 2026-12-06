@@ -2,6 +2,7 @@
 runs in its document's worker while the people in that document go on editing, and a worker that dies takes only its
 own job with it."""
 
+import sys
 import time
 
 import process_tools
@@ -59,10 +60,16 @@ def until(condition):
         time.sleep(0.05)
 
 
+def running_of(client, doc_id):
+    return client.app.state.suite.module("computes").processes.running("computes", doc_id)
+
+
 def worker_of(client, doc_id):
     """The pids of the document's worker (``process_tools.worker_of``)."""
-    running = client.app.state.suite.module("computes").processes.running("computes", doc_id)
-    return process_tools.worker_of(running.process.pid)
+    return process_tools.worker_of(running_of(client, doc_id))
+
+
+FORKED = process_tools.FORKED
 
 
 @pytest.mark.must_not_break("E3.15")
@@ -111,3 +118,51 @@ def test_a_worker_killed_during_a_heavy_job_fails_only_that_job_and_the_document
             time.sleep(0.05)
         made = request(ws, "export_office", {"format": "xlsx"}, 999)
         assert made["ok"], made
+
+
+def address_space_of(pid):
+    with open(f"/proc/{pid}/limits") as limits:
+        [line] = [line for line in limits if line.startswith("Max address space")]
+    return line.split()[3]
+
+
+def parent_of(pid):
+    return int(open(f"/proc/{pid}/stat").read().rpartition(")")[2].split()[1])
+
+
+@pytest.mark.skipif(not FORKED, reason="only where document processes are forked from a forkserver (D1966)")
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="reads /proc")
+def test_the_main_process_forks_a_documents_worker_from_the_servers_forkserver_with_the_documents_memory_cap(
+    client, tmp_path
+):
+    """#744, D1966: the worker is the server forkserver's child, as the document process is, not a forkserver's of
+    the document's own; the main process started it and knows it; it holds the document's memory cap (D1886)."""
+    gate = tmp_path / "gate"
+    with client.websocket_connect("/api/computes/docs/book/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        assert request(ws, "add_sheet", {"name": "Data"}, 2)["ok"]
+        assert cells(ws, [(0, 0, "1"), (0, 1, f'=WAIT_HEAVY(A1:A1, "{gate}")')], 3)["ok"]
+        until(lambda: worker_of(client, "book"))
+        running = running_of(client, "book")
+        [worker] = worker_of(client, "book")
+        assert parent_of(worker) == parent_of(running.process.pid)  # both forked by the server's forkserver
+        assert process_tools.children().get(running.process.pid, []) == []  # no forkserver of its own
+        until(lambda: address_space_of(worker) == str(4096 * 1024 * 1024))  # set as it starts, before its first job
+        gate.touch()
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_a_worker_running_a_job_ends_with_its_document_process(client, tmp_path):
+    """#744 Q2, D1966: a document process killed while its worker runs a job that would never end takes the worker
+    with it; nothing is left running that nobody would stop."""
+    gate = tmp_path / "gate"  # never opened
+    with client.websocket_connect("/api/computes/docs/book/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        assert request(ws, "add_sheet", {"name": "Data"}, 2)["ok"]
+        assert cells(ws, [(0, 0, "1"), (0, 1, f'=WAIT_HEAVY(A1:A1, "{gate}")')], 3)["ok"]
+        until(lambda: worker_of(client, "book"))
+        workers = worker_of(client, "book")
+        process_tools.kill(running_of(client, "book").process.pid)
+        until(lambda: not any(process_tools.alive(pid) for pid in workers))

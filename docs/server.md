@@ -289,7 +289,9 @@ at least 2); a job that finds none free is refused at once ("The server is busy,
 formula is tried again with the next change. A job runs at most its time limit (a formula 30 s, an import or an export
 120 s): past it the worker is stopped and the job fails. A heavy formula's answer lands only if what it read is
 unchanged; a change while it runs stops it, and it is computed again from the new values a moment later (0.3 s, so
-that a burst of typing computes it once). A worker that dies takes only its own job with it. These are Server settings
+that a burst of typing computes it once). A worker that dies takes only its own job with it. On Linux and macOS the
+server forks a document's worker from the same forkserver as its document processes (D1966): it starts in about 10 ms,
+holds the document's memory cap, and ends with its document, even in the middle of a job. These are Server settings
 (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by `formula`, `import`,
 `export`; `--heavy-jobs N` for one run).
 

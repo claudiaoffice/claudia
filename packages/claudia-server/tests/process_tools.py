@@ -85,11 +85,14 @@ def children() -> dict[int, list[int]]:
     return found
 
 
-def worker_of(document_process: int) -> list[int]:
-    """The pids of a document's worker. Where processes are forked it is a grandchild of the document process (its
-    child is the forkserver the worker is forked from); where they are spawned (Windows) it is a child."""
-    found = children()
-    kids = found.get(document_process, [])
-    if WINDOWS:
-        return kids
-    return [grand for child in kids for grand in found.get(child, [])]
+#: Whether document processes, and their workers, are forked from the server's forkserver (D1966).
+FORKED = "forkserver" in __import__("multiprocessing").get_all_start_methods()
+
+
+def worker_of(running) -> list[int]:  # noqa: ANN001 - document_host.RunningDocument
+    """The pids of a document's worker. Where processes are forked the main process starts it from the server's
+    forkserver and knows it until the document process lets go of it, also once it found it dead (D1966); where they
+    are spawned (Windows) it is the document process's child."""
+    if FORKED:
+        return running.worker_pids()
+    return children().get(running.process.pid, [])

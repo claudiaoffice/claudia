@@ -28,6 +28,10 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import multiprocessing
+import multiprocessing.connection
+import os
+import threading
 from collections.abc import Callable
 from concurrent.futures import Executor, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -47,6 +51,26 @@ class PoolBusy(RuntimeError):
     caller decides what to do (tell the person, or fall back to running inline itself)."""
 
 
+def end_with_parent() -> None:
+    """Runs in each worker process as it starts: end it as soon as the process that started it is gone, even in the
+    middle of a job (E3.15 S6, #744 Q2). A worker running a job would otherwise outlive a document process that was
+    killed, with nobody left to stop it at its time limit. Every start method gives a worker its parent's sentinel
+    (Windows too, where a document process spawns its worker, D1964)."""
+    parent = multiprocessing.parent_process()
+    if parent is None or parent.sentinel is None:
+        return
+
+    def watch() -> None:
+        multiprocessing.connection.wait([parent.sentinel])
+        os._exit(1)
+
+    threading.Thread(target=watch, name="claudia-end-with-parent", daemon=True).start()
+
+
+def _make_pool(workers: int) -> Executor:
+    return ProcessPoolExecutor(max_workers=workers, initializer=end_with_parent)
+
+
 def _call(fn: Callable, args: tuple, kwargs: dict):
     """Runs in the worker process: ``run_in_executor`` only passes positional arguments to the target, so keyword
     arguments are carried through as a plain dict instead."""
@@ -61,7 +85,7 @@ class WorkerPool:
         *,
         max_workers: int = DEFAULT_WORKERS,
         max_waiting: int | None = None,
-        make_executor: Callable[[int], Executor] = lambda workers: ProcessPoolExecutor(max_workers=workers),
+        make_executor: Callable[[int], Executor] = _make_pool,
     ):
         """``make_executor(max_workers)`` makes the pool of processes, the first time and again after one broke; a
         test gives one whose crashes it can time (CODE-106)."""

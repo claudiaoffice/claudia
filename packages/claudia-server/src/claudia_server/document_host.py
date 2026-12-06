@@ -33,7 +33,7 @@ from .auth import Account, AuthRefused, Credentials
 from .document_executor import HeldTokens, LocalTokens
 from .document_link import CallFailed, CallRefused, Frame, Link, LinkClosed, decode_text
 from .document_plan import DocumentPlan, Shared
-from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method
+from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method, start_worker
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .protocol import RESTARTED_CLOSE
@@ -159,6 +159,8 @@ class RunningDocument:
         self._admitted: dict[int, Callable[[], object]] = {}
         self._hashing = 0  # the hashing slots of the server this process holds now
         self.tokens = HeldTokens(processes.tokens)  # the heavy jobs it runs now (D1882)
+        self.workers: dict[int, BaseProcess] = {}  # its workers, started here from the forkserver (D1966)
+        self.memory = 0  # the most address space it and its workers may take (D1886)
         self.link = Link(
             connection,
             trusted_peer=False,
@@ -170,6 +172,7 @@ class RunningDocument:
 
     def start(self, plan: DocumentPlan) -> None:
         """Start reading the link and tell the process its document."""
+        self.memory = plan.memory
         self.link.start()
         self.link.send("start", plan=plan, doc=self.doc_id)
 
@@ -242,20 +245,29 @@ class RunningDocument:
             if session is not None:
                 text = decode_text(message.get("message") or {})
                 session.refuse(message.get("request"), str(message.get("code")), text, int(message["close"]))
-        elif op == "hashed":
-            self._release_hashing()
-        elif op == "token_back":
-            self.tokens.give_back()
-        elif op == "letting_go":
-            self._letting_go()
-        elif op == "ending":
-            self.ending = self.let_go = True
-        elif op == "beat":
-            self.answered = self._processes.clock()
-        elif op == "ai_health":
-            document_calls.note_ai_health(self._processes.hosts[self.app], message)
+        elif op in self._notes:
+            self._notes[op](message)
         else:
             log.warning("a document process sent %r, which the main process does not know", op)
+
+    @property
+    def _notes(self) -> dict[str, Callable[[dict], object]]:
+        """What the process tells and nothing is answered, by its ``op``."""
+        return {
+            "hashed": lambda _: self._release_hashing(),
+            "token_back": lambda _: self.tokens.give_back(),
+            "worker_end": lambda message: self.end_worker(message.get("pid")),
+            "letting_go": lambda _: self._letting_go(),
+            "ending": lambda _: self._ending(),
+            "beat": lambda _: self._beat(),
+            "ai_health": lambda message: document_calls.note_ai_health(self._processes.hosts[self.app], message),
+        }
+
+    def _ending(self) -> None:
+        self.ending = self.let_go = True
+
+    def _beat(self) -> None:
+        self.answered = self._processes.clock()
 
     async def _answer(self, name: str, args: dict) -> object:
         if name == "hash":
@@ -267,7 +279,42 @@ class RunningDocument:
             return True
         if name == "token":
             return self.tokens.take()
+        if name == "worker":
+            return await self._start_worker(args)
         return await self._processes.answer(self, name, args)
+
+    async def _start_worker(self, args: dict) -> int:
+        """Fork a worker for the process from the server's forkserver (D1966), held to the document's memory cap; it
+        connects to the process itself. Its pid."""
+        address, key = args.get("address"), args.get("key")
+        if not isinstance(address, str) or not isinstance(key, str) or self.link.closed:
+            raise CallRefused("internal", "worker", "no worker without an address and a key")
+        if self._processes.method != FORKSERVER:
+            raise CallRefused("internal", "worker", "this server has no forkserver to start a worker from")
+        name = f"claudia-{self.app}-{self.doc_id}-worker"
+        process = await asyncio.to_thread(
+            start_worker, self._processes.context, address, bytes.fromhex(key), self.memory, name
+        )
+        if process.pid is None:
+            raise CallRefused("internal", "worker", "the worker did not start")
+        self.workers[process.pid] = process
+        if self.link.closed:  # the process went while its worker started
+            self.end_worker(process.pid)
+        return process.pid
+
+    def end_worker(self, pid: object) -> None:
+        """End one of the process's workers (it asked, or the process is gone), and wait for it off the loop."""
+        process = self.workers.pop(pid, None) if isinstance(pid, int) else None
+        if process is None:
+            return
+        with contextlib.suppress(OSError, ValueError):
+            process.kill()
+        asyncio.get_running_loop().create_task(asyncio.to_thread(process.join, ENDING_TIMEOUT))
+
+    def worker_pids(self) -> list[int]:
+        """The process's workers (D1966): each from its start until the process lets go of it (``worker_end``, also
+        sent once it found the worker dead) or is gone itself."""
+        return sorted(self.workers)
 
     def _release_hashing(self) -> None:
         if self._hashing > 0:
@@ -283,6 +330,8 @@ class RunningDocument:
         while self._hashing:
             self._release_hashing()
         self.tokens.give_all()
+        for pid in list(self.workers):
+            self.end_worker(pid)
         for session in list(self.sessions.values()):
             session.hang_up(RESTARTED_CLOSE if self.died else GONE_CLOSE)
         self.sessions.clear()
@@ -375,7 +424,7 @@ class DocumentProcesses:
     ):
         models = tuple(models)
         self.method = method or start_method()
-        self._context = context_for(self.method, models)  # before anything starts a process (document_process)
+        self.context = context_for(self.method, models)  # before anything starts a process (document_process)
         self._preload = () if self.method == FORKSERVER else modules_of(models)
         self.clock = clock
         self.supervisor = supervisor or Supervisor(None)
@@ -491,7 +540,7 @@ class DocumentProcesses:
     async def _start(self, app: str, doc_id: str, plan: DocumentPlan) -> RunningDocument:
         taken = await self._take_spare()
         if taken is None:
-            taken = await asyncio.to_thread(start, self._context, self._preload, f"claudia-{app}-{doc_id}")
+            taken = await asyncio.to_thread(start, self.context, self._preload, f"claudia-{app}-{doc_id}")
         self._start_spare()
         running = RunningDocument(self, app, doc_id, *taken)
         running.start(plan)
@@ -523,7 +572,7 @@ class DocumentProcesses:
     def _start_spare(self) -> None:
         if self.keeps_spare and self._spare is None and not self.stopping:
             self._spare = asyncio.get_running_loop().create_task(
-                asyncio.to_thread(start, self._context, self._preload, "claudia-spare")
+                asyncio.to_thread(start, self.context, self._preload, "claudia-spare")
             )
 
     async def _take_spare(self) -> tuple[BaseProcess, Connection] | None:
@@ -630,7 +679,8 @@ class ProcessHost(Module):
 
     def _plan_now(self) -> DocumentPlan:
         memory = self.processes.watch.memory_mib * 1024 * 1024
-        return replace(self.plan, kdf=self.kdf(), shared=self.shared(), memory=memory)
+        forked = self.processes.method == FORKSERVER  # its workers come from the server's forkserver too (D1966)
+        return replace(self.plan, kdf=self.kdf(), shared=self.shared(), memory=memory, workers_from_server=forked)
 
     async def enter(
         self, hello: Hello, guards: Guards, on_admitted: Callable[[], object] = lambda: None

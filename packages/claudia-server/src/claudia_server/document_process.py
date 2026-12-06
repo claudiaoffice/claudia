@@ -111,6 +111,17 @@ def start(
     return process, ours  # type: ignore[return-value, unused-ignore]
 
 
+def start_worker(context: BaseContext, address: str, key: bytes, memory: int, name: str) -> BaseProcess:
+    """Fork a document's worker from the server's forkserver (``context``, D1966): it connects to its document
+    process at ``address`` with ``key``, held to ``memory`` bytes (``document_worker.run``)."""
+    from .document_worker import run  # noqa: PLC0415 - only a server with document processes needs it
+
+    process = context.Process(target=run, args=(address, key, memory), name=name, daemon=False)  # type: ignore[attr-defined]
+    process.start()
+    _end_at_exit(process)
+    return process
+
+
 #: The document processes this process started that may still run when it ends (see :func:`_end_at_exit`).
 _started: weakref.WeakSet[BaseProcess] = weakref.WeakSet()
 

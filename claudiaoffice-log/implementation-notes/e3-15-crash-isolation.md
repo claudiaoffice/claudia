@@ -1,7 +1,8 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6–S8 to come.** Decisions D1880–D1898, D1960–D1965.
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744 built); S7–S8 to come.** Decisions
+D1880–D1898, D1960–D1966.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
 on any system, the Windows service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows.
@@ -65,7 +66,8 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1961 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
 | D1962 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
 | D1963 | The main process never waits on a document process |
-| D1964 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744) |
+| D1964 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744); stands for Windows only since D1966 |
+| D1966 | The main process starts every document's worker from the server's forkserver, and owns it (#744, #815) |
 | D1965 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
@@ -403,7 +405,7 @@ then exported twice. It runs in the Windows job of CI. Each document's own memor
 | its worker (ends after a minute without a job) | 59-61 MB, and 5 MB for its forkserver | 63-73 MB |
 
 The worker costs as much as a process of its own because it starts from a forkserver of the document's own (D1964),
-which S6 replaces with the server's (#744).
+which S6 replaces with the server's (#744, D1966: see below).
 
 ### Why a document process grew after its first export (owner's yes, 2026-12-06)
 
@@ -421,6 +423,37 @@ holds both.
 
 Still loading the formats in a document process: `imported.original_may_go`, which reads the fonts of a kept original
 when a copy of an imported document is made. It is rare and is left as it is.
+
+## S6 #744: a document's worker from the server's forkserver (2026-12-06)
+
+The owner's answers are on #815 (D1966). Where document processes are forked (Linux, macOS), the main process starts a
+document's workers from the server's forkserver, and the forkserver's key stays in the main process:
+
+1. `document_worker.LinkedWorkerPool` (what `DocumentExecutor` asks of a `WorkerPool`) listens on a socket of its own,
+   in a folder only this user may reach, and calls `worker` over the link with the socket's address and a key it made.
+2. `RunningDocument._start_worker` forks `document_worker.run` from the forkserver (`document_process.start_worker`),
+   keeps it in `workers`, and answers its pid.
+3. The worker sets the document's memory cap, connects with the key (the challenge of
+   `multiprocessing.connection`), and runs the jobs it is sent, pickled both ways. One thread runs them; the other
+   only listens, so that the worker ends (`os._exit`) the moment its connection closes, even in the middle of a job.
+4. The document process tells `worker_end` when it lets a worker go: an idle end, a time limit, a stale view, or a
+   worker it found dead. The main process kills and reaps it; it kills every worker of a process whose link closed.
+   A worker that dies before it connects is noticed within 0.1 s (`_accept` looks whether it still runs).
+
+The plan says `workers_from_server` when the server forks document processes; otherwise (Windows, a test's spawn)
+the document process keeps the `WorkerPool` of D1964. One process keeps its `WorkerPool` per document, too.
+`WorkerPool`'s workers now watch their parent's sentinel (`workers.end_with_parent`), so on Windows too a worker
+ends with its killed document process (Q2).
+
+**Measured** (Linux, `scripts/measure_document_processes.py`, three documents each after two exports): each worker
+holds 43-50 MB of its own and there is no forkserver per document (before: 64-67 MB and 5 MB); the server's processes
+hold 302 MB together instead of 384 MB. The worker's start costs about 10 ms instead of 0.3 s (the prototype of #815);
+an export's first job still loads the office formats in the worker (Q4: not preloaded), 0.6 s.
+
+**Tests.** `test_document_worker.py` (the pool without a server: answers and errors, a killed worker, `kill` during a
+job, a worker that dies before it connects); `test_document_heavy_jobs.py`: the worker is the forkserver's child with
+the document's cap, and a worker running a job ends with its killed document process (must not break). The tests find
+a document's workers through the main process (`process_tools.worker_of`).
 
 ## Slices, in order
 

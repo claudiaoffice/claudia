@@ -21,3 +21,6 @@ document's own forkserver only moves the imports from the worker into it. The fi
 and 1 s for an export, again after each idle end, and a document with a worker holds 70-90 MB more either way. The
 server's forkserver has everything loaded: 10-40 ms and 8-12 MB of its own. Packing after every so many changes would
 otherwise pay the start whenever the idle end has stopped the worker.
+
+Superseded in part, 2026-12-06, by D1966: on Linux and macOS the main process starts a document's worker from the
+server's forkserver; what stands is Windows, where the document process spawns its own worker.

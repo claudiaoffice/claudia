@@ -4,6 +4,7 @@ per task, not per server (E3.5, D37, D134).
 
 import asyncio
 import os
+import time
 from concurrent.futures import Executor, Future
 from concurrent.futures.process import BrokenProcessPool
 
@@ -211,3 +212,34 @@ async def _until(condition) -> None:
     async with asyncio.timeout(5):
         while not condition():
             await asyncio.sleep(0.001)
+
+
+def _child_pid_then_wait(queue):
+    import time  # noqa: PLC0415
+
+    from claudia_server.workers import _make_pool  # noqa: PLC0415
+
+    pool = _make_pool(1)
+    queue.put(pool.submit(os.getpid).result())
+    pool.submit(time.sleep, 300)
+    time.sleep(300)
+
+
+def test_a_worker_ends_with_the_process_that_started_it_even_during_a_job():
+    """#744 Q2: a killed parent (a document process) takes its worker with it, also where it spawns it (Windows)."""
+    import multiprocessing  # noqa: PLC0415
+
+    import process_tools  # noqa: PLC0415
+
+    context = multiprocessing.get_context("spawn")
+    queue = context.Queue()
+    parent = context.Process(target=_child_pid_then_wait, args=(queue,))
+    parent.start()
+    worker = queue.get(timeout=60)
+    time.sleep(0.5)
+    process_tools.kill(parent.pid)
+    parent.join()
+    deadline = time.monotonic() + 10
+    while process_tools.alive(worker):
+        assert time.monotonic() < deadline, "the worker outlived its parent"
+        time.sleep(0.05)

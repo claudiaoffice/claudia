@@ -77,8 +77,10 @@ class DocumentPlan:
 
     ``store`` is :data:`SEALED` or :data:`PLAIN` (a server that keeps its documents in memory has no document processes,
     Q1 of #707), ``folder`` the app's folder of them, ``kdf`` the cost of hashing for a document made in this process
-    (D1267), ``memory`` the most address space the process may take, in bytes (``0``: no limit; D1886). The rest are
-    the hub's options as the main process has them."""
+    (D1267), ``memory`` the most address space the process may take, in bytes (``0``: no limit; D1886);
+    ``workers_from_server`` whether the main process starts its workers from the server's forkserver (D1966: where the
+    process was forked from it) instead of the process spawning its own. The rest are the hub's options as the main
+    process has them."""
 
     app: str
     model: str
@@ -96,6 +98,7 @@ class DocumentPlan:
     render: RenderPlan | None = None
     shared: Shared = field(default_factory=Shared)
     memory: int = 0
+    workers_from_server: bool = False
 
     def storage(self) -> tuple[DocumentProvider, UserDirectory]:
         """The store of the app's documents and their people, as the main process made it (``cli._storage``)."""
