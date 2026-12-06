@@ -1,0 +1,9 @@
+# One word of another language inside a sentence, with no punctuation around it to make a break: what a checker
+# without a detector flags as misspelled. Claudia's own data, GPL-3.0-or-later; format as in e17-2-examples.txt.
+de	Das/de war/de wirklich/de awesome/en heute/de
+de	Wir/de brauchen/de mehr/de feedback/en von/de euch/de
+de	Er/de ist/de ein/de echter/de nerd/en geworden/de
+de	Sie/de hat/de das/de Ziel/de gestern/de erreicht/de
+en	We/en need/en more/en Gemütlichkeit/de in/en winter/en
+en	The/en house/en was/en very/en small/en
+de	meine/de neue/de car/en ist/de rot/de

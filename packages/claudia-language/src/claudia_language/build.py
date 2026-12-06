@@ -42,6 +42,9 @@ from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atom
 from claudia_file_writer import download as https_download
 
 from . import _licences, _openthesaurus
+from ._hunspell import _word, dictionary_words
+from ._letters import LETTERS_FILE, count_letters, write_letters
+from ._plain import _entries
 from .package import PACKAGE_FORMAT, PackageError, read_package
 
 __all__ = ["LOCK_FORMAT", "BuildError", "Lock", "Source", "build", "main", "read_lock"]
@@ -269,6 +272,10 @@ def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Pat
     for name in ("additions.dic", "forbidden.txt"):
         if data.joinpath(name).is_file():
             (words / name).write_text(data.joinpath(name).read_text(encoding="utf-8"), encoding="utf-8")
+    stems = [w for variant in spec["dictionaries"] for w in dictionary_words(words / variant)]
+    additions = words / "additions.dic"
+    added = [_word(line) for line in _entries(additions)] if additions.is_file() else []
+    write_letters(folder / LETTERS_FILE, count_letters(dict.fromkeys([*stems, *added])), least=2)
     if data.joinpath("lists").is_dir():
         for entry in data.joinpath("lists").iterdir():
             if entry.name.endswith(".txt"):
@@ -289,6 +296,7 @@ def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Pat
         "version": spec["version"],
         "dictionaries": list(spec["dictionaries"]),
         "hyphenation": spec["hyphenation"],
+        "scripts": spec.get("scripts", ["Latn"]),
         "sources": {s.id: hashlib.sha256(blobs[s.id]).hexdigest() for s in lock.sources_of(tag)},
     }
     (folder / "package.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

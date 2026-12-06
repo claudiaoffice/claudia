@@ -4,6 +4,23 @@ Story E17.2, decisions D1843, D1848 and D1856 (the owner's answers before the sp
 `specs/server/language-detector.feature`. It stands on E17.9's packages (`claudia-language`): the detector reads a
 language through the package's parts and nothing else (D1846).
 
+**Built so far (2026-12-06; slices 1 to 3):** `detect.py` (with the types in `_detection.py` and the shared evidence in
+`_evidence.py`), `_viterbi.py`, `_baselines.py`, `_letters.py`, `letters.tsv` and `scripts` in the build, `bench.py`
+with `bench/e17-2-examples.txt`, `mixed.txt` and `single-words.txt`, and CI's job "Language detector bench". Where the
+build differs from the plan below:
+
+* Three simple detectors came with the first (`stated`, `dictionary`, `letters`), so the bench always shows what
+  `claudia` adds over each kind of evidence alone; the owner asked for approaches to be easy to switch and compare.
+  A variant of `claudia` is a subclass that sets `name`, `version` and `weights` (one line in a detectors file).
+* `Weights.absent` (−3): a word the stated language's dictionary lacks while another installed dictionary has it.
+  Without it one English word inside a German sentence with no punctuation around it ("meine neue car ist") stayed
+  German: two switches cost more than the dictionary gave.
+* The German additions take "na": igerman98 lacks it, and "Na dann" was English (sodium).
+* Measured on the real packages (this laptop): the build makes `letters.tsv` of 58 KB (German) and 46 KB (English) in
+  the same 9 s; a sentence takes 1–2 ms once the dictionaries are read (the first question reads them, about 0.6 s).
+  The bench, 175 words: `claudia` 100%, `dictionary` 98.0%, `stated` 78.6%, `letters` 75.0%; `claudia` without letter
+  patterns 97.5%.
+
 ## Where the code lives
 
 | Where | What | Uses |
