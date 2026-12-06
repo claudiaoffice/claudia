@@ -22,14 +22,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from pathlib import Path
-
-from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from typing import TYPE_CHECKING
 
 from claudia_language import Detection, Detector, Languages, Stated, builtin_detectors, read_languages, read_words
 
-from .hyphenation import HyphenationService
 from .server_settings import WritingSettings
+
+if TYPE_CHECKING:
+    from fastapi import APIRouter
+
+    from .hyphenation import HyphenationService
 
 __all__ = ["DEFAULT_DETECTOR", "LANGUAGES_FORMAT", "LanguageService", "languages_router"]
 
@@ -52,9 +54,12 @@ class LanguageService:
         detectors: Mapping[str, Detector] | None = None,
         left_out: tuple[tuple[str, str], ...] = (),
         settings: Callable[[], WritingSettings] = WritingSettings,
+        detectors_folder: Path | None = None,
     ) -> None:
         self.languages = languages
         self.folder = folder
+        #: where the detectors were loaded from, for a document process to load them too (E3.15, D1965)
+        self.detectors_folder = detectors_folder
         self._hyphenated = {language.tag for language in hyphenation.languages} if hyphenation else set()
         #: every detector the server has by name, Claudia's own first, then those of its detectors folder
         self.detectors: dict[str, Detector] = dict(detectors) if detectors is not None else builtin_detectors()
@@ -71,10 +76,11 @@ class LanguageService:
         detectors: Mapping[str, Detector] | None = None,
         left_out: tuple[tuple[str, str], ...] = (),
         settings: Callable[[], WritingSettings] = WritingSettings,
+        detectors_folder: Path | None = None,
     ) -> LanguageService:
         """Every package in ``folder``, its data read when first asked; a folder that does not exist gives a server
-        without languages. ``detectors`` and ``left_out`` as :func:`claudia_language.load_detectors` gives them;
-        ``settings`` gives the server's writing settings now."""
+        without languages. ``detectors`` and ``left_out`` as :func:`claudia_language.load_detectors` gives them
+        (from ``detectors_folder``); ``settings`` gives the server's writing settings now."""
         return cls(
             read_languages(folder, on_first_use=True),
             Path(folder),
@@ -82,7 +88,12 @@ class LanguageService:
             detectors=detectors,
             left_out=left_out,
             settings=settings,
+            detectors_folder=detectors_folder,
         )
+
+    def writing(self) -> WritingSettings:
+        """The server's writing settings now (Server settings ▸ Writing tools, D1856)."""
+        return self._settings()
 
     @property
     def detector(self) -> Detector:
@@ -146,6 +157,9 @@ class LanguageService:
 def languages_router(service: LanguageService) -> APIRouter:
     """The ``/api/languages`` route of a server: public, like the hyphenation patterns, since it says only which
     open data the server has."""
+    from fastapi import APIRouter  # noqa: PLC0415 - the main process's only: a document process has no web server
+    from fastapi.responses import JSONResponse  # noqa: PLC0415
+
     router = APIRouter(prefix="/api/languages")
 
     @router.get("")

@@ -6,6 +6,15 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Fixed
+- The glasses of a text read in its own process too (E17.6 merged into E3.15, D1965; the owner, 2026-12-06): the
+  language service reached only the hubs of the main process (`module.hub.languages`), so a text in a process of its
+  own had none. `Suite.use_languages()` and each module's `use_languages()`; `Shared` carries the packages' folder,
+  the detectors' folder and the writing settings, sent again when Server settings ▸ Writing tools change. Where
+  processes are forked the forkserver reads the packages once (`_shared_languages`, before it freezes) and every text
+  shares them: a text's first reading takes 10 ms and 2 MB of its own instead of 1.3 s and 140 MB (measured with the
+  German and English packages). On Windows a text's process reads them itself when its glasses first read.
+  `glasses` and `languages` load `claudia_language` and FastAPI only when they are used, so a document process loads
+  neither until a text is read.
 - A document process no longer loads every app's readers and writers when it has a file made: the export runs in its
   worker, which alone loads them (`office_export.export_in_worker`), and the media types are `formats.CONTENT_TYPES`.
   A document process kept 26-33 MB more after its first export; now 2-4 MB (E3.15, #747).

@@ -598,7 +598,12 @@ def _languages(
     folder = Path(given).expanduser() if given else state_dir / "languages"
     detectors, left_out = load_detectors(state_dir / "detectors")  # D1856: loaded at start, trusted as the server
     return LanguageService.from_folder(
-        folder, hyphenation, detectors=detectors, left_out=left_out, settings=lambda: settings.writing
+        folder,
+        hyphenation,
+        detectors=detectors,
+        left_out=left_out,
+        settings=lambda: settings.writing,
+        detectors_folder=state_dir / "detectors",
     )
 
 

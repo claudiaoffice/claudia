@@ -48,7 +48,6 @@ from claudia_core.clock import utc_now
 from claudia_core.events import BranchSwitched, CommandApplied, Rebuilt, Redacted
 from claudia_document_file import Part
 from claudia_document_file.slots import PrivateNotesKey
-from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for

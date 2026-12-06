@@ -734,7 +734,7 @@ async def _asking_for(suite: Suite, families: set[str]) -> int:
     return sum([await module.open_documents_asking_for(families) for module in suite])
 
 
-def _writing_routes(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+def _writing_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
     """Server settings ▸ Writing tools (E17.2, D1856): which language detector the glasses read words with. The change
     applies to the next text read, with no restart (``LanguageService`` asks the settings at every call)."""
     Signedin = Annotated[str, Depends(require_admin)]
@@ -748,6 +748,7 @@ def _writing_routes(router: APIRouter, context: AdminContext, require_admin: Cal
         context.settings.writing.detector = name
         context.settings.note_changed("writing", admin)
         save_settings(context.state_dir, context.settings)
+        suite.share_settings()  # texts open in processes of their own read with it from their next reading too
         return settings_view(context)
 
 
@@ -796,7 +797,7 @@ def admin_router(
     _held_routes(router, suite, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
-    _writing_routes(router, context, require_admin)
+    _writing_routes(router, suite, context, require_admin)
     if context.fonts is not None:
         font_admin_routes(router, context.fonts, require_admin, _fonts_page_server(suite, context))
     if context.templates is not None:

@@ -26,6 +26,7 @@ import importlib
 import logging
 import signal
 from multiprocessing.connection import Connection
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .app_host import Entered, Guards, Session, enter_here, greeting
@@ -199,12 +200,40 @@ class DocumentSide:
             hub.make_pool = lambda: LinkedWorkerPool(self.link)  # type: ignore[assignment, return-value]
         self.hub, self.directory = hub, directory
         self._serve_ai(model)
+        self._serve_languages(plan.app)
         if self.shared.takes_fonts:
             hub.server_fonts = LinkedServerFonts(self.link, self.shared)  # type: ignore[assignment]
         if self.shared.getting is not None:
             self._getter = LinkedFontGetter(self.link, self.shared)
             hub.font_getter = self._getter  # type: ignore[assignment]
         self._started.set()
+
+    def _serve_languages(self, app: str) -> None:
+        """What the glasses of a text read with (E17.6): the server's language packages. Where the process was forked
+        the forkserver has read them already, and it takes them as they are (``_shared_languages``); otherwise (Windows,
+        or a forkserver started before the server knew its packages) it reads them itself when its glasses first read.
+        Only a text wears glasses."""
+        folder = self.shared.languages
+        if app != "composes" or folder is None or self.hub is None:
+            return
+        from claudia_language import load_detectors  # noqa: PLC0415 - a text's process loads it, no other
+
+        from . import _shared_languages as preloaded  # noqa: PLC0415 - what the forkserver read, if it did
+        from .languages import LanguageService  # noqa: PLC0415
+
+        shared = self.shared
+        detectors, left_out = load_detectors(shared.detectors)  # the built-in ones and the server's own (D1856)
+        if preloaded.LANGUAGES is not None and Path(folder) == preloaded.FOLDER:
+            detectors.update(preloaded.DETECTORS or {})  # the built-in ones the forkserver warmed: shared too
+            languages = preloaded.LANGUAGES
+            service = LanguageService(
+                languages, Path(folder), detectors=detectors, left_out=left_out, settings=lambda: shared.writing
+            )
+        else:
+            service = LanguageService.from_folder(
+                folder, detectors=detectors, left_out=left_out, settings=lambda: shared.writing
+            )
+        self.hub.languages = service
 
     def _serve_ai(self, model: type) -> None:
         """The document's ai, if its app has one now: its engine here, its model's answers from the main process

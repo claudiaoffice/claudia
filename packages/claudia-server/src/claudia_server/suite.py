@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from .admin_fonts import ServerFonts
     from .ai import Ai
     from .font_getting import FontGetter
+    from .languages import LanguageService
 
 #: The apps of the suite and the document model of each (``module:Class``), in the order a server hosts them by
 #: default. The first is where the old address makes a document when nobody says which app (D431).
@@ -104,6 +105,10 @@ class Module:
         self.hub.server_fonts = server_fonts
         self.hub.font_getter = getter
 
+    def use_languages(self, languages: LanguageService) -> None:
+        """What the glasses of this app's texts read with (E17.6): the server's language service."""
+        self.hub.languages = languages
+
     async def open_documents_asking_for(self, families: Collection[str]) -> int:
         """How many open documents have a style that asks for one of ``families`` (D1805)."""
         return self.hub.open_documents_asking_for(families)
@@ -140,6 +145,7 @@ class Suite:
                 module.hub.directory = module.directory  # owners add people to their documents through it
         self._room = room
         self.font_getter: FontGetter | None = None  # the server's one getter of fonts from font sources (D1802)
+        self.languages: LanguageService | None = None  # what the glasses of its texts read with (E17.6)
 
     @classmethod
     def single(cls, hub: Hub, directory: UserDirectory) -> Suite:
@@ -229,6 +235,13 @@ class Suite:
         self.font_getter = getter
         for module in self._modules.values():
             module.use_server_fonts(server_fonts, getter)
+
+    def use_languages(self, languages: LanguageService) -> None:
+        """Every app's texts read with ``languages`` (E17.6): in this process, or in a process of their own, which
+        reads the same packages (shared through the forkserver where processes are forked; D1965)."""
+        self.languages = languages
+        for module in self._modules.values():
+            module.use_languages(languages)
 
     @property
     def max_documents(self) -> int:

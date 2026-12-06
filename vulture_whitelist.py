@@ -337,3 +337,7 @@ used.scrapbook_unpin  # table.method("scrapbook_unpin") in add_scrapbook_methods
 used.scrapbook_export  # table.method("scrapbook_export") in add_scrapbook_methods (E16.8, D2123)
 used.scrapbook_mark_shared  # table.method("scrapbook_mark_shared") in add_scrapbook_methods (E16.8, D2124)
 used.reset_encoding  # spylls calls it on its readers when an .aff file names its encoding (claudia-language, E17.9)
+used._name_layout  # table.method("name_layout") in _add_offer_methods (layout_methods.py)
+used._update_layout_instead  # table.method("update_layout_instead") in _add_offer_methods (layout_methods.py)
+used._update_layout_preview  # table.method("update_layout_preview") in _add_offer_methods (layout_methods.py)
+used._put_picture  # table.method("put_picture") in layout_methods.py (E10.27)

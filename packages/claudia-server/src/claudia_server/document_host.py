@@ -25,6 +25,7 @@ from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field, replace
 from multiprocessing.connection import Connection
 from multiprocessing.process import BaseProcess
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from . import document_calls
@@ -33,7 +34,16 @@ from .auth import Account, AuthRefused, Credentials
 from .document_executor import HeldTokens, LocalTokens
 from .document_link import CallFailed, CallRefused, Frame, Link, LinkClosed, decode_text
 from .document_plan import DocumentPlan, Shared
-from .document_process import FORKSERVER, SPAWN, context_for, modules_of, start, start_method, start_worker
+from .document_process import (
+    FORKSERVER,
+    SPAWN,
+    context_for,
+    modules_of,
+    share_languages_in_forkserver,
+    start,
+    start_method,
+    start_worker,
+)
 from .hub import SERVER_FONTS_CHANGED, HubError
 from .i18n import DEFAULT_LOCALE, localized, msg
 from .protocol import RESTARTED_CLOSE
@@ -48,6 +58,7 @@ if TYPE_CHECKING:
     from .ai import Ai
     from .ai_desk import ProviderDesk
     from .font_getting import FontGetter
+    from .languages import LanguageService
 
 log = logging.getLogger("claudia_server")
 
@@ -441,7 +452,22 @@ class DocumentProcesses:
         self.hosts: dict[str, ProcessHost] = {}  # by app: each answers its documents' calls (``document_calls``)
         self.stopping = False
         self.keeps_spare = self.method == SPAWN if spare is None else spare
+        self._models = models
+        #: whether the forkserver reads the language packages once for every text (``share_languages``)
+        self.shares_languages = False
         self._spare: asyncio.Task[tuple[BaseProcess, Connection]] | None = None
+
+    def share_languages(self, folder: Path) -> None:
+        """Have the forkserver read the language packages in ``folder`` before it forks the first document process,
+        so every text shares them instead of reading 140 MB of its own (the owner, 2026-12-06). Only where processes
+        are forked, and only before the first one starts: the forkserver loads what it was asked to when it starts.
+        Elsewhere (Windows) a text's process reads them itself when its glasses first read."""
+        if self.method != FORKSERVER or self.shares_languages:
+            return
+        if not share_languages_in_forkserver(self.context, self._models, folder):
+            log.warning("the forkserver runs already: each text reads the language packages itself")
+            return
+        self.shares_languages = True
 
     async def answer(self, running: RunningDocument, name: str, args: dict) -> object:
         """The answer to a call of the process ``running``: the AI's model, the server's fonts and its templates
@@ -623,6 +649,7 @@ class _HostState:
     ai_on: bool = False
     server_fonts: ServerFonts | None = None
     getter: FontGetter | None = None
+    languages: LanguageService | None = None
 
 
 @dataclass(frozen=True)
@@ -675,6 +702,7 @@ class ProcessHost(Module):
             ai=desk_state(self.desk) if self.state.ai_on and self.desk is not None else None,
             tools=self.tools(),
             jobs=self.processes.jobs,
+            **_languages_of(self.state.languages),
         )
 
     def _plan_now(self) -> DocumentPlan:
@@ -756,6 +784,14 @@ class ProcessHost(Module):
         self.state.server_fonts, self.state.getter = server_fonts, getter
         self.share()
 
+    def use_languages(self, languages: LanguageService) -> None:
+        """What the glasses of this app's texts read with (E17.6): a text's process reads the same packages, which
+        the forkserver reads once for all of them where processes are forked (the owner, 2026-12-06)."""
+        self.state.languages = languages
+        if languages.languages.packages:  # nothing to share without packages: the glasses read nothing then
+            self.processes.share_languages(languages.folder)
+        self.share()
+
     async def open_documents_asking_for(self, families: Collection[str]) -> int:
         """How many open documents of this app have a style that asks for one of ``families`` (D1805), each asked in
         its process."""
@@ -780,6 +816,18 @@ class ProcessHost(Module):
         """End the processes of the server's documents, then the store's housekeeping."""
         await self.processes.stop()
         await self.hub.stop()
+
+
+def _languages_of(languages: LanguageService | None) -> dict:
+    """What ``Shared`` says of the server's language service (none: no glasses read)."""
+    if languages is None:
+        return {}
+    detectors = languages.detectors_folder
+    return {
+        "languages": str(languages.folder),
+        "detectors": None if detectors is None else str(detectors),
+        "writing": languages.writing(),
+    }
 
 
 def _refusal(failed: CallFailed) -> Exception:

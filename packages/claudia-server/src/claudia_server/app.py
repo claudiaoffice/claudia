@@ -576,11 +576,37 @@ def _bearer_token(authorization: str | None) -> str | None:
 
 
 def _serve_languages(app: FastAPI, suite: Suite, languages: LanguageService) -> None:
-    """``GET /api/languages`` (E17.9), and every app's hub given the language service: what the glasses of its texts
-    read with (E17.6)."""
+    """``GET /api/languages`` (E17.9), and every app given the language service: what the glasses of its texts read
+    with (E17.6), in this process or in a text's own."""
     app.include_router(languages_router(languages))
-    for module in suite:
-        module.hub.languages = languages
+    suite.use_languages(languages)
+
+
+def _add_middleware(  # noqa: PLR0913 - what create_app was given for them
+    app: FastAPI,
+    suite: Suite,
+    allowed: set[str],
+    hosts: AllowedHosts,
+    web_dir: str | Path | None,
+    idle: IdleWatch | None,
+) -> None:
+    """What every request passes through on its way in: CORS for ``allowed`` origins, the refusals in the page's
+    language, the security headers, the idle watch, the settings sent to document processes, and the host guard."""
+    if allowed:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=sorted(allowed),
+            allow_methods=["GET"],
+            allow_headers=["Content-Type", "Authorization"],
+        )
+    install_refusals(app)  # CODE-92: a refusal is said in the language of the page that asked
+    # SEC-13: CSP, nosniff, referrer and permissions on every answer; the start page's inline scripts by hash.
+    app.add_middleware(SecurityHeaders, script_hashes=WebScriptHashes(web_dir))
+    if idle is not None:
+        app.add_middleware(IdleMiddleware, watch=idle)
+    if not suite.in_this_process:
+        app.add_middleware(BaseHTTPMiddleware, dispatch=_settings_shared(suite))
+    app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
 
 
 def create_app(
@@ -672,21 +698,7 @@ def create_app(
         openapi_url="/api/openapi.json",
         lifespan=lifespan,
     )
-    if allowed:
-        app.add_middleware(
-            CORSMiddleware,
-            allow_origins=sorted(allowed),
-            allow_methods=["GET"],
-            allow_headers=["Content-Type", "Authorization"],
-        )
-    install_refusals(app)  # CODE-92: a refusal is said in the language of the page that asked
-    # SEC-13: CSP, nosniff, referrer and permissions on every answer; the start page's inline scripts by hash.
-    app.add_middleware(SecurityHeaders, script_hashes=WebScriptHashes(web_dir))
-    if idle is not None:
-        app.add_middleware(IdleMiddleware, watch=idle)
-    if not suite.in_this_process:
-        app.add_middleware(BaseHTTPMiddleware, dispatch=_settings_shared(suite))
-    app.add_middleware(HostGuard, hosts=hosts)  # added last, so it is the first to see a request (even a preflight)
+    _add_middleware(app, suite, allowed, hosts, web_dir, idle)
     app.state.suite = suite
     app.state.gateway = gateway
     # for callers in this process that know one app (tests, tools); a server of document processes has none

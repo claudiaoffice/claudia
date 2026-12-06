@@ -28,11 +28,13 @@ from __future__ import annotations
 
 import atexit
 import multiprocessing
+import os
 import weakref
 from collections.abc import Iterable
 from multiprocessing.connection import Connection
 from multiprocessing.context import BaseContext
 from multiprocessing.process import BaseProcess
+from pathlib import Path
 
 #: What every document process needs whatever its app: the hub with the protocol, and every app's method table.
 SERVER_MODULES = ("claudia_server.hub", "claudia_server.apps")
@@ -40,12 +42,32 @@ SERVER_MODULES = ("claudia_server.hub", "claudia_server.apps")
 #: The module the forkserver loads last, which freezes the garbage collector (see the module's docstring).
 FREEZE = "claudia_server._frozen_forkserver"
 
+#: The module that reads the language packages in the forkserver (``_shared_languages``), and the variable of the
+#: environment that names their folder to it: a module name is the only thing a forkserver can be asked to load.
+SHARED_LANGUAGES = "claudia_server._shared_languages"
+SHARED_LANGUAGES_DIR = "CLAUDIA_SHARED_LANGUAGES_DIR"
+
 
 def preload_for(models: Iterable[str]) -> list[str]:
     """The modules the forkserver loads, in order: the server's, then the module of each document model in ``models``
     (``module:Class``, as the values of ``suite.APP_MODELS``), then ``FREEZE``, which has to come last."""
     modules = (model.partition(":")[0] for model in models)
     return [*SERVER_MODULES, *dict.fromkeys(modules), FREEZE]
+
+
+def share_languages_in_forkserver(context: BaseContext, models: Iterable[str], folder: Path) -> bool:
+    """Have the forkserver of ``context`` read the language packages in ``folder`` too, before it freezes what it
+    loaded (E17.6 merged into E3.15): every text forked from it shares them. ``False`` when the forkserver runs
+    already, for then it loads nothing more."""
+    from multiprocessing import forkserver  # noqa: PLC0415 - only where there is a forkserver
+
+    running = getattr(forkserver._forkserver, "_forkserver_pid", None)  # noqa: B009, SLF001 - no public way to ask
+    if running is not None:
+        return False
+    os.environ[SHARED_LANGUAGES_DIR] = str(folder)  # the forkserver is started with this process's environment
+    modules = [name for name in preload_for(models) if name != FREEZE]
+    context.set_forkserver_preload([*modules, SHARED_LANGUAGES, FREEZE])  # type: ignore[attr-defined, unused-ignore]
+    return True
 
 
 def document_processes(models: Iterable[str]) -> BaseContext:

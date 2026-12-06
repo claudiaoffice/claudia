@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .protocol import Limits
-from .server_settings import JobSettings
+from .server_settings import JobSettings, WritingSettings
 
 if TYPE_CHECKING:
     from claudia_core import DocumentModel
@@ -69,6 +69,12 @@ class Shared:
     ai: dict | None = None
     tools: dict[str, object] = field(default_factory=dict)
     jobs: JobSettings = field(default_factory=JobSettings)  # how heavy jobs run (D1882): every executor's
+    #: The language packages the glasses read with (E17.6): their folder and the detectors' (``None``: none), and the
+    #: writing settings, which say which detector reads (D1856). Where processes are forked the forkserver has read the
+    #: packages already (``_shared_languages``); otherwise the process reads them when its glasses first read.
+    languages: str | None = None
+    detectors: str | None = None
+    writing: WritingSettings = field(default_factory=WritingSettings)
 
 
 @dataclass(frozen=True)

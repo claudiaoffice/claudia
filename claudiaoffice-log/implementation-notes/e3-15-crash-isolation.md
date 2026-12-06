@@ -487,6 +487,28 @@ The owner's answers are on #857.
   (the edit answered at once and the outcomes landing as a `cells` event without a step; PERF-10's model with the real
   worker, an edit under 200 ms); `test_server_computes.py` (the table from the worker, a refusal from there too).
 
+## Merging main: the glasses in document processes (2026-12-06, the owner's choice of option a)
+
+Main brought E17.6's glasses, built for one process: `create_app` gave each app's hub the language service
+(`module.hub.languages`), so a text in a process of its own had none and its glasses read nothing. Since D1965 every
+product runs document processes, so the glasses would have read nothing anywhere.
+
+- **Measured** with the German and English packages built from their pinned sources: a process that reads them for
+  its glasses takes 1.3 s and 140 MB of its own at its first reading (a German word's suggestions: 3.4-4 s and 30 MB
+  more). Read once in a forkserver that then freezes, and shared by a forked child: the child's first reading takes
+  15 ms and 3 MB of its own.
+- **Built (option a).** `Suite.use_languages()` and each module's `use_languages()`. `Shared` carries the packages'
+  folder, the detectors' folder and the writing settings; it is sent again when Server settings ▸ Writing tools change
+  (`suite.share_settings()`). Where processes are forked, `DocumentProcesses.share_languages()` has the forkserver load
+  `_shared_languages` before it freezes, which reads the packages lazily as the server does and warms a reading in
+  each language. A text takes them from there (`DocumentSide._serve_languages`); on Windows, or when the forkserver
+  ran before the server knew its packages, the text's process reads them itself when its glasses first read.
+- **Measured on a server** started as the product starts it: a text open with its glasses on holds what one without
+  languages holds, plus 2 MB once it read German, and its reading answers in 10 ms. An eager read of the packages in
+  the forkserver would have mapped 400 MB into every text; the lazy read maps about 166 MB, shared.
+- **The import diet holds:** `glasses` and `languages` load `claudia_language` and FastAPI only when used.
+- **Option b,** a language process of the server's own for every system, is #868.
+
 ## Slices, in order
 
 | # | Slice | Taiga |

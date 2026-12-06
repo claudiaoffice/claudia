@@ -562,6 +562,7 @@
    "stop": "(self) -> 'None'",
    "tell_open_documents": "(self, kind: 'str', data: 'dict') -> 'None'",
    "use_ai": "(self, factory: 'Callable[[], Ai] | None') -> 'None'",
+   "use_languages": "(self, languages: 'LanguageService') -> 'None'",
    "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'"
   },
   "properties": [
@@ -781,6 +782,7 @@
    "start": "(self) -> 'None'",
    "stop": "(self) -> 'None'",
    "use_jobs": "(self, jobs: 'JobSettings') -> 'None'",
+   "use_languages": "(self, languages: 'LanguageService') -> 'None'",
    "use_server_fonts": "(self, server_fonts: 'ServerFonts | None', getter: 'FontGetter | None') -> 'None'",
    "watch": "(self, settings: 'ProcessSettings') -> 'None'"
   },
