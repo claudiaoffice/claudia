@@ -119,7 +119,7 @@ Feature: The menus offer what fits who I am and what I am doing, and what does n
   @extended @app:composes
   Scenario: The key of an entry the server cannot do tells me so
     Given I am the owner of a text on a server without a real ai
-    When I press Ctrl+F1
+    When I press Alt+A
     Then I am told "The ai is not set up on this server."
 
   # -- copying and pasting -------------------------------------------------------------------------------
