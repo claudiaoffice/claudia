@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (319)
+### Fixed (320)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -311,6 +311,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-68 | P3 | Process / tests | "Must not break" (coding standards §2) had no form and no check: no test carried it | **fixed** 2026-11-25 (`test-quality`, D1663) | 2026-11-25 | 2026-11-25 |
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
+| PROC-84 | P2 | Process / CI | The Firefox end-to-end job ran past its 60-minute limit and was cancelled once the object invariants of all three apps joined the specs | **fixed** 2026-12-06 on `invariants-test-lib` (two shards side by side, as for Chromium; size 1), waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | DOC-01 | P2 | Docs | Decision numbers D70–D82 and D97–D99 are used twice for different decisions | fixed |  |  |
 | DOC-02 | P3 | Docs | `start-client.sh` was renamed; the Linux README and the other launchers still named it | **fixed** 2026-11-13 |  | 2026-11-13 |
 | DOC-03 | P3 | Docs | Current decisions that later ones contradict (D2, D44, D84, D115, D242); a stale row in `ranges.md`; stale lines in two notes | **fixed** 2026-11-17 (log audit: D44, D84, D115 superseded; D2, D242 noted) |  | 2026-11-17 |
@@ -3819,3 +3820,14 @@ selected on the sheet, though on a slide tab no grid is shown; `thingInFocus`, u
 **Fix:** on a slide tab Name & Describe… opens for the slide's selected object, or for the slide when nothing is selected.
 **Acceptance:** on a computes slide, Name & Describe… shows the selected object's name ("Shape 1") and saves a new one;
 the computes invariant's rows that read an object's name pass.
+
+### PROC-84 · The Firefox end-to-end job ran past its time limit · P2 · size 1 · fixed
+**Seen** on CI of branch `invariants-test-lib` after `main` was merged into it (2026-12-06, run 47636345027): the job "End
+to end (Firefox)" ran past its 60 minutes and was cancelled. `main` alone took 49 minutes there (run 47635353406) and the
+branch alone 41 to 49; together, with the computes and creates invariants, they no longer fit in one job. A cancelled job
+reports nothing of the specs it did not reach.
+**Fix:** the Firefox job is a matrix of two shards of whole files (`./run-e2e.sh specs --browser firefox --shard 1/2` and
+`2/2`), dealt as the Chromium specs are (`tests/e2e/conftest.py`, PROC-83): 464 and 483 of the 947 tests Firefox runs,
+together every one of them once. `--shard` already reached the specs (the runner puts it in the environment of every
+pytest it starts); its help now says so. `tests/test_ci_workflow.py` checks that every shard has a job.
+**Acceptance:** both Firefox jobs end well within their 60 minutes and together run the specs one job ran before.

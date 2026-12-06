@@ -662,7 +662,7 @@ def main() -> int:
     parser.add_argument(
         "--shard",
         metavar="K/M",
-        help="pytest only: run the K-th of M shards of tests/e2e, by whole files (PROC-83)",
+        help="pytest and the specs: run the K-th of M shards of tests/e2e, by whole files (PROC-83, PROC-84)",
     )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")
