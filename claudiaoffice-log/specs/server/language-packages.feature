@@ -1,5 +1,5 @@
-# German and English language packages (E17.9, D1846)
-# Architecture: notes/e17-9-architecture.md. Questions: language-packages.review.md.
+# German and English language packages (E17.9, D1846, D1852)
+# Architecture: notes/e17-9-architecture.md. Approved by the owner on 2026-12-06; the review's answers are D1852.
 #
 # A language package is a folder on the server that holds everything the glasses need for one language. Nothing in
 # Claudia's code is specific to a language: code reaches a package only through its dictionary, thesaurus, splitter,
@@ -8,7 +8,6 @@
 # No scenario makes a call to the internet: the build reads its sources from a folder of pinned copies made for the
 # tests, and the server under test has no network.
 # Words in the glossary: Glasses, Language.
-@draft
 Feature: A server has German and English language packages, built from open sources and used offline
 
   As the administrator of a server, I want German and English language packages I can install, and a clear way to add
@@ -97,6 +96,7 @@ Feature: A server has German and English language packages, built from open sour
     Given a server with the English package
     Then the "en-GB" dictionary takes "colour" as right
     And the "en-US" dictionary takes "color" as right
+    And a text whose language is "en" is checked with the "en-GB" dictionary
 
   @extended
   Scenario: Words are split by the Unicode word rules of their language

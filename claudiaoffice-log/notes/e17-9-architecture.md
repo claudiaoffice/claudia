@@ -1,7 +1,7 @@
 # E17.9 German and English language packages: architecture (plan of 2026-12-06)
 
-A plan for review, nothing built yet. Story E17.9, decision D1846, specs `specs/server/language-packages.feature` (with
-its review file, whose question numbers "Q…" this note uses). It follows the hyphenation patterns (D913,
+The plan, nothing built yet. Story E17.9, decisions D1846 and D1852 (the owner's answers to the review of the specs,
+2026-12-06), specs `specs/server/language-packages.feature`. It follows the hyphenation patterns (D913,
 `claudia_server/hyphenation.py`): a lock pins every source by URL and SHA-256, one command fetches it, the server reads a
 folder at start and leaves out, and names, whatever is missing or damaged.
 
@@ -11,7 +11,7 @@ folder at start and leaves out, and names, whatever is missing or damaged.
 |---|---|---|
 | `packages/claudia-language` (new shared package) | The interfaces (`Dictionary`, `Thesaurus`, `Splitter`, `Frequencies`, `WordLists`), `LanguagePackage` and `Notice`, the reader of a package folder, the default implementations | spylls, wn, regex; nothing of Claudia but `claudia_core.language` (tags) |
 | `claudia_language.build` | Reading `languages.lock.json`, fetching and checking the sources, merging the dictionary, converting OpenThesaurus to WN-LMF, writing the package folder and its notices | `claudia_file_writer` (`fetch_pinned`, as hyphenation uses) |
-| `claudia_server/languages.py` | `LanguageService`: the installed packages, the start-up banner line, `GET /api/languages` (tags, names, notices for About) | `claudia-language`, `hyphenation.py` (Q2) |
+| `claudia_server/languages.py` | `LanguageService`: the installed packages, the start-up banner line, `GET /api/languages` (tags, names, notices for About) | `claudia-language`, `hyphenation.py` (D1852: the package names its hyphenation language, the server's patterns are used) |
 | `web/app/components/AboutDialog.vue` | The "Data and licences" section, from `GET /api/languages` | — |
 
 `claudia-language` is a shared package and not part of the server, so that the glasses (E17.3 and later), the detector
@@ -122,7 +122,7 @@ classDiagram
   (ticket 13). `is_right` is a lookup and must be fast enough for a whole paragraph on every pause: a target for the
   build task to measure, with a native reader behind the same interface as the fallback.
 * **`LanguageService.package_for("en-GB")`** finds the `en` package and its `en-GB` dictionary; an unknown tag gives
-  `None`, which every caller turns into "no language package for …" (Q6).
+  `None`, which every caller turns into "no language package for …" (D1852). A plain `en` gives the `en-GB` dictionary.
 
 ## A package folder
 
