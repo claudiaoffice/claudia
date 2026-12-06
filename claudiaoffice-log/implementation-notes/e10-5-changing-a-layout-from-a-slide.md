@@ -185,3 +185,13 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
   (no key; "has more than one slide"), and Delete on a focused slide tab; the slide after it is shown, else the one
   before. Workbook row 24. "Deleting the last slide on a layout nobody named takes the layout away" is bound.
   Duplicating and reordering slides stay with E10.13.
+
+# Slice 5, fourth part — two people (task #779)
+
+* **Specs**: "A slide a colleague adds while I update the layout follows the new layout too" is bound: Ben adds a
+  fourth slide (after the third, on "Two lists") while Ann's preview is open; Ann's update reaches all four. A slide
+  added after the third follows the layout being updated, so the update reaches it like any other.
+* **Fixed on the way**: a slide added right after the changed one follows the provisional layout (a new slide
+  follows the one before it). `update_layout_instead` now brings every slide on the provisional layout back to the
+  updated layout, not only the changed one, so none stays behind on a layout that goes away; the preview reaches
+  them, and the offer counts them ("Update layout · n slides").

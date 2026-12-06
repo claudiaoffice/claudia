@@ -7,7 +7,7 @@ from conftest import add, frame, move, reopen, resize, text_box
 
 from claudia_core import Refusal, RemoveObject, SetObjectStyle
 from claudia_creates import AddSlide, DefineLayout, SetSlideLayout
-from claudia_creates.layout_plans import name_layout, update_layout_instead
+from claudia_creates.layout_plans import add_slide_command, name_layout, update_layout_instead
 
 
 @pytest.fixture
@@ -142,3 +142,17 @@ def test_update_layout_instead_takes_a_new_look_and_a_turn_too(deck):
 def test_only_a_slide_on_a_provisional_layout_has_a_layout_to_update_instead(deck):
     with pytest.raises(ValueError):
         update_layout_instead(deck.model, "s1")
+
+
+def test_update_layout_instead_takes_a_slide_added_after_the_changed_one_along(deck):
+    """A colleague adds a slide right after the changed one, so it follows the provisional layout: the update brings it
+    to the layout it updates too, and the provisional layout goes."""
+    planned(deck, move("left-s2", 300, 250))
+    provisional = deck.model.layout_of("s2")
+    deck.execute(add_slide_command(deck.model, "s4", at=2), author="ben")
+    assert deck.model.layout_of("s4") == provisional
+    deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
+    assert {deck.model.layout_of(s) for s in deck.model.order} == {"two-lists"}
+    assert provisional not in deck.model.layouts
+    boxes = [o for o in deck.model.objects_on("s4") if o.anchor.bound_to_placeholder == "left"]
+    assert [(o.anchor.x, o.anchor.y) for o in boxes] == [(300, 250)]

@@ -160,13 +160,13 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
             command = update_layout_instead(deck, slide)
         except ValueError:
             raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
-        parent = deck.layouts[deck.layout_of(slide)].parent
-        reached = set(deck.slides_following(parent)) | {slide}
+        provisional = deck.layouts[deck.layout_of(slide)]
+        reached = set(deck.slides_following(provisional.parent)) | set(deck.slides_following(provisional.id))
         scratch = ctx.document.scratch()
         scratch.execute(command, author=ctx.user)
         after: SlideModel = scratch.model  # type: ignore[assignment]  # a copy of this presentation
         return {
-            "layout": deck.layouts[parent].name,
+            "layout": deck.layouts[provisional.parent].name,
             "slides": [_reached(deck, after, one, one == slide) for one in deck.order if one in reached],
         }
 

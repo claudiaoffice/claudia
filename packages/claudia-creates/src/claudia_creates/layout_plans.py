@@ -182,12 +182,13 @@ def update_layout(model: SlideModel, slide: str, change: Command) -> Command:
 
 def update_layout_instead(model: SlideModel, slide: str) -> Command:
     """Update layout · n slides instead (E10.5): the command that makes what was changed on ``slide``'s provisional
-    layout on the layout it was copied from, for every slide that follows that, and puts ``slide`` back on it; the
-    provisional layout goes. A placeholder is matched by its purpose: its place, size, turn and look are copied; one the
+    layout on the layout it was copied from, for every slide that follows that, and puts ``slide`` back on it, with any
+    other slide that follows the provisional layout (one a colleague added after it); the provisional layout goes. A
+    placeholder is matched by its purpose: its place, size, turn and look are copied; one the
     provisional layout no longer has is taken away, its filled boxes freed and its empty ones with it (D1544). Any other
     object of the layout (a logo, a footer) is matched by what its copy was copied from, and taken away too when the
-    provisional layout no longer has a copy of it. One
-    step, one undo. ``ValueError`` if the slide does not follow a provisional layout with a parent."""
+    provisional layout no longer has a copy of it. One step, one undo. ``ValueError`` if the slide does not follow a
+    provisional layout with a parent."""
     provisional = model.layouts[model.layout_of(slide)]
     if not provisional.to_name or provisional.parent not in model.layouts:
         raise ValueError("this slide does not follow a provisional layout with a layout to update")
@@ -211,9 +212,12 @@ def update_layout_instead(model: SlideModel, slide: str) -> Command:
             steps += _freeing(model, original)
             continue
         steps += _made_like(original, changed[purpose], parent)
-    steps += _follow(model, slide, parent, set(), frozenset(gone))
+    followers = model.slides_following(provisional.id)  # a slide added after the changed one follows it too
+    chosen: set[str] = set()
+    for follower in followers:
+        steps += _follow(model, follower, parent, chosen, frozenset(gone))
     steps += [RemoveObject(object_id) for object_id in (*gone, *taken_off)]
-    steps += _forgotten(model, provisional.id, {slide})
+    steps += _forgotten(model, provisional.id, set(followers))
     return Batch(tuple(steps), "Update layout")
 
 
