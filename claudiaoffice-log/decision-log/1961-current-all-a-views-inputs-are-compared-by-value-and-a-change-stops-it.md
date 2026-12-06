@@ -1,5 +1,5 @@
 ---
-id: D1921
+id: D1961
 title: "A view is compared by the values it read; only the newest request of a kind runs, and a change stops it"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1921 · A view is compared by the values it read; only the newest request of a kind runs, and a change stops it
+# D1961 · A view is compared by the values it read; only the newest request of a kind runs, and a change stops it
 
 **A view (a heavy formula; outcomes and render in S6) lands only if what it read is unchanged, compared by value, not
 by the document's revision: in a document where people type, an answer compared by revision may never land. A request

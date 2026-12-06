@@ -1,5 +1,5 @@
 ---
-id: D1925
+id: D1965
 title: "One architecture for every server and desktop: a process per open document; the only difference is fork or spawn"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1925 · One architecture for every server and desktop: a process per open document; the only difference is fork or spawn
+# D1965 · One architecture for every server and desktop: a process per open document; the only difference is fork or spawn
 
 **Every product runs each open document in a process of its own: a server with a folder on any system, the Windows
 service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows. Where Python offers a

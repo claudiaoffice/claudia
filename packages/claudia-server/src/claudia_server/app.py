@@ -100,10 +100,9 @@ from .login_throttle import LoginThrottle
 from .owner_proof import owner_router
 from .protocol import DEFAULT_LOCALE, HELD_CLOSE, RESTARTED_CLOSE, RequestError, normalize_locale, parse_request
 from .security_headers import SecurityHeaders, WebScriptHashes
-from .suite import Module, Suite
+from .suite import Suite
 from .template_library import TemplateLibrary
 from .template_routes import template_router
-from .thing_names import naming_steps
 from .throttle import Throttle
 from .uploads import Upload, UploadDesk, UploadRefused, file_name, read_body
 

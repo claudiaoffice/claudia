@@ -1,5 +1,5 @@
 ---
-id: D1922
+id: D1962
 title: "How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1922 · How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end
+# D1962 · How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end
 
 **`ServerSettings.jobs` (`JobSettings`) holds how many heavy jobs run at once on the server (`heavy_jobs`: one for
 each CPU, at least 2), the longest a job of each kind may run (a heavy formula 30 s, an import and an export 120 s;

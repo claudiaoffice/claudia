@@ -270,7 +270,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run python scripts/odf_libreoffice_check.py
 
-  # Document processes on Windows (E3.15, D1925, #746): there a document process is spawned, not forked, with one started
+  # Document processes on Windows (E3.15, D1965, #746): there a document process is spawned, not forked, with one started
   # ahead, and killed, stopped and found without signals or /proc. These are the tests that must prove it before the
   # Windows service and the Windows desktop run document processes. Each test is named as it runs, and a test that
   # hangs dumps every thread's stack after two minutes, so that a hang says where it is (the gate above shows a

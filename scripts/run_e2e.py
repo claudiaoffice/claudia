@@ -214,7 +214,7 @@ class Runner:
         self.say("$ " + " ".join(command) + (f"   (in {cwd.relative_to(ROOT)})" if cwd != ROOT else ""))
         if self.args.dry_run:
             return 0
-        # every server these tests start runs its documents in processes of their own, as the products do (D1925)
+        # every server these tests start runs its documents in processes of their own, as the products do (D1965)
         merged = {**os.environ, "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES": "1", **(env or {})}
         if log is None:
             return subprocess.call(command, cwd=cwd, env=merged)

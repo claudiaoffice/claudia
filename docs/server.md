@@ -280,7 +280,7 @@ A crash writes every thread's stack to the log. Each document process may take a
 `stall_log_seconds`, `stall_kill_seconds`, `memory_mib`; `--watchdog-log`, `--watchdog-kill`, `--document-memory` for
 one run); the page for them comes later.
 
-**Heavy jobs (E3.15 S5, D1882, D1920-D1922).** Every document, in a process of its own or not, runs its heavy jobs in
+**Heavy jobs (E3.15 S5, D1882, D1960-D1962).** Every document, in a process of its own or not, runs its heavy jobs in
 a worker of its own, never on the loop that answers its people: an export to an office format, reading a file to
 import, a formula that calls a heavy function (computed whole, D1884). The worker starts with the document's first
 heavy job and ends after a minute without one. At most `heavy_jobs` run at once on the whole server (one for each CPU,
@@ -292,11 +292,11 @@ that a burst of typing computes it once). A worker that dies takes only its own 
 (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by `formula`, `import`,
 `export`; `--heavy-jobs N` for one run).
 
-**For tests (D1925).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
+**For tests (D1965).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
 process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every
 browser test runs against document processes, as the products do.
 
-**The main process never waits on a document (D1923).** It writes to a document's process from a thread of its own,
+**The main process never waits on a document (D1963).** It writes to a document's process from a thread of its own,
 with at most 32 MB queued: a window whose document reads nothing (stuck, or stopped) is closed instead of holding up
 the others. Making room for a document waits at most 10 seconds for an idle one to end, then stops it.
 

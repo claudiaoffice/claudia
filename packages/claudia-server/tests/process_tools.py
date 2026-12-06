@@ -1,5 +1,5 @@
 """Killing, stopping and finding processes in the tests of document processes, the same on every system (E3.15,
-#746, D1925). Windows has no SIGKILL and no SIGSTOP, and no ``/proc``: there a process is ended with
+#746, D1965). Windows has no SIGKILL and no SIGSTOP, and no ``/proc``: there a process is ended with
 ``TerminateProcess`` (what ``os.kill`` does with any signal but the console's), stopped with ``NtSuspendProcess``, and
 found through ``Win32_Process``."""
 

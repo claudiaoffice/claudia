@@ -1,5 +1,5 @@
 ---
-id: D1924
+id: D1964
 title: "A document's worker starts from the document's own forkserver for now; in S6 it is forked from the server's"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1924 · A document's worker starts from the document's own forkserver for now; in S6 it is forked from the server's
+# D1964 · A document's worker starts from the document's own forkserver for now; in S6 it is forked from the server's
 
 **A document's worker is started the way Python starts a pool's worker in a document process: from a forkserver of the
 document's own, with nothing preloaded (option a). It is handed its jobs in a thread, so that its start holds up only

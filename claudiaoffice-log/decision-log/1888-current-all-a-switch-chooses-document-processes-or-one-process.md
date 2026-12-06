@@ -24,6 +24,6 @@ per app; it is named after what it now switches. The limit is one of memory: abo
 On Windows, where there is no forkserver, a server's document processes are spawned and one waits started ahead
 (D1890).
 
-Superseded in part, 2026-12-05, by D1925: the desktop shells' local server runs document processes too (Linux and macOS
+Superseded in part, 2026-12-05, by D1965: the desktop shells' local server runs document processes too (Linux and macOS
 at once, Windows once document processes run green on a Windows runner). What stands: the switch, and the limit of open
 documents.

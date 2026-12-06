@@ -55,7 +55,7 @@ import argparse
 import importlib
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -796,7 +796,7 @@ def _tls_banner_lines(certificate: Certificate | None, *, behind_proxy: bool) ->
 
 
 REQUIRE_DOCUMENT_PROCESSES = "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES"
-"""Set to ``1``, a server that would keep its documents in its own process does not start (D1925): ``./run-e2e.sh`` sets
+"""Set to ``1``, a server that would keep its documents in its own process does not start (D1965): ``./run-e2e.sh`` sets
 it, so that the browser tests prove the path the products run."""
 
 
@@ -812,9 +812,9 @@ def _check_places(args: argparse.Namespace) -> None:
         # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
         raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")
     if os.environ.get(REQUIRE_DOCUMENT_PROCESSES) == "1" and not args.document_processes:
-        # the browser tests prove the path the products run (D1925): ./run-e2e.sh sets it for every server it starts
+        # the browser tests prove the path the products run (D1965): ./run-e2e.sh sets it for every server it starts
         raise UsageError(
-            f"{REQUIRE_DOCUMENT_PROCESSES}=1: this server must run its documents in processes of their own (D1925); "
+            f"{REQUIRE_DOCUMENT_PROCESSES}=1: this server must run its documents in processes of their own (D1965); "
             "give it --dir or --plain-dir, and not --in-process-documents"
         )
 
@@ -973,6 +973,31 @@ def _storage_banner_line(args: argparse.Namespace, one_app: bool) -> str:
     return "documents are kept in memory and are gone when the server stops (use --dir DIR to keep them)"
 
 
+def _reach_banner_lines(
+    args: argparse.Namespace,
+    apps: Iterable[str],
+    certificate: Certificate | None,
+    names: Iterable[str],
+    secret: str | None,
+    administrators: Iterable[str],
+) -> list[str]:
+    """The lines of the start-up report that say where the server is reached, by whom, and its web app."""
+    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
+    banner = [f"serving {', '.join(apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws"]
+    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
+    banner += _proxy_banner_lines(args)
+    banner.append(f"answers to {', '.join(names)} and IP addresses; more names with --allow-host NAME")
+    if secret:
+        banner.append("access secret set: making documents and reading the list need it")
+    banner += list(administrators)
+    banner.append(
+        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
+        if args.web
+        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
+    )
+    return banner
+
+
 def make_plan(argv: list[str] | None = None) -> Plan:
     """Read the command line and prepare the server; ``UsageError`` if it cannot be started as asked."""
     args = build_parser().parse_args(argv)
@@ -1050,21 +1075,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         idle=idle,
         owner_key=owner_key,
     )
-    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
-    banner = [
-        f"serving {', '.join(suite.apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws",
-    ]
-    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
-    banner += _proxy_banner_lines(args)
-    banner.append(f"answers to {', '.join(hosts.names)} and IP addresses; more names with --allow-host NAME")
-    if secret:
-        banner.append("access secret set: making documents and reading the list need it")
-    banner += administrators.banner
-    banner.append(
-        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
-        if args.web
-        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
-    )
+    banner = _reach_banner_lines(args, suite.apps, certificate, hosts.names, secret, administrators.banner)
     banner.append(_storage_banner_line(args, one_app))
     banner += [] if processes is None else [describe_start(processes.processes.method)]
     banner += _kdf_banner_lines(kdf)

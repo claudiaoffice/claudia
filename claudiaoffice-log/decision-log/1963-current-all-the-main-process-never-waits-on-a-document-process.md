@@ -1,5 +1,5 @@
 ---
-id: D1923
+id: D1963
 title: "The main process never waits on a document process"
 status: current
 applies-to: all
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D1923 · The main process never waits on a document process
+# D1963 · The main process never waits on a document process
 
 **Nothing the main process does for one document may hold up the others. It writes to a document's link from a thread
 of its own, through a queue of at most 32 MB; a link whose queue is full refuses (`LinkFull`) and the window that sent

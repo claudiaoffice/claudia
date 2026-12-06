@@ -366,7 +366,7 @@ def test_an_idle_document_that_does_not_end_to_make_room_is_stopped_after_a_whil
 
 
 def test_where_document_processes_are_required_a_server_in_one_process_does_not_start(tmp_path, monkeypatch):
-    """The browser tests prove the path the products run (D1925): ``./run-e2e.sh`` sets
+    """The browser tests prove the path the products run (D1965): ``./run-e2e.sh`` sets
     ``CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1``, and every server started under it, by a Python helper or a Node script,
     must run its documents in processes of their own or not start at all."""
     monkeypatch.setenv("CLAUDIA_REQUIRE_DOCUMENT_PROCESSES", "1")

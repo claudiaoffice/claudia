@@ -116,7 +116,7 @@ _started: weakref.WeakSet[BaseProcess] = weakref.WeakSet()
 
 
 def _end_at_exit(process: BaseProcess) -> None:
-    """End ``process`` when this process ends, should it still run then (#746, D1923). A server ends its document
+    """End ``process`` when this process ends, should it still run then (#746, D1963). A server ends its document
     processes when it stops; one that ends without stopping (its lifespan never ran) would otherwise not end at all:
     ``multiprocessing`` waits at exit for every process it started, and a document process waits for its link to
     close, which happens only once the waiting is over. Registered after the first start, the end runs before that

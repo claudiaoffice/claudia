@@ -32,7 +32,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898, D1920–D1925)
+## What was decided (D1880–D1898, D1960–D1965)
 
 | | Decision |
 |---|---|
@@ -55,12 +55,12 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1896 | A document held closed after three deaths stays closed on disk until an administrator opens it (4513) |
 | D1897 | The watchdog (a beat a second, 5 s logged with the stack, 120 s killed) and the memory cap (4 GiB, Linux) are settings |
 | D1898 | Document processes by default for a server with a folder; the desktop apps and the Windows service keep one process |
-| D1920 | A document's executor is a thin layer around a worker pool of its own, in both kinds of server |
-| D1921 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
-| D1922 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
-| D1923 | The main process never waits on a document process |
-| D1924 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744) |
-| D1925 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
+| D1960 | A document's executor is a thin layer around a worker pool of its own, in both kinds of server |
+| D1961 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
+| D1962 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
+| D1963 | The main process never waits on a document process |
+| D1964 | A document's worker starts from its own forkserver for now; in S6 it is forked from the server's (#744) |
+| D1965 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
 
@@ -314,12 +314,12 @@ Windows (once document processes run there, D1898); a run on a real Windows serv
 Two rounds of questions (#739): the first from a session that had proposed to replace `WorkerPool`, the second with the
 owner after a review of what S1-S4 had built. What the owner meant by the DocumentExecutor was always only this: every
 document is isolated from the others, and its heavy work leaves its loop so that its people can go on. So the pool
-stays; the executor is a thin layer around a pool of one per document (D1920), and a document may get more workers
-later. Written up as D1920-D1923.
+stays; the executor is a thin layer around a pool of one per document (D1960), and a document may get more workers
+later. Written up as D1960-D1963.
 
 | Where | What |
 |---|---|
-| `document_link`, `document_host`, `document_calls` | the main process never waits on a document (D1923): the main end of a link writes from a thread through a queue of at most 32 MB (`LinkFull`); making room stops an idle document that has not ended within 10 s (`END_WAIT`); the fonts a document adds are written in a thread |
+| `document_link`, `document_host`, `document_calls` | the main process never waits on a document (D1963): the main end of a link writes from a thread through a queue of at most 32 MB (`LinkFull`); making room stops an idle document that has not ended within 10 s (`END_WAIT`); the fonts a document adds are written in a thread |
 | `document_executor` | `DocumentExecutor`: `snapshot()` (always lands) and `view()` (lands only if `inputs()` is unchanged; newest request of a kind and cell only, after `wait_seconds`; `changed()` stops a running one with its worker); one job at a time per worker, the time limit of its kind counted from its start; an idle end. `Tokens`, `LocalTokens`, `HeldTokens` (what one document process holds, all given back when it ends) |
 | `hub` | the shared pool goes: `Hub.executor_for(doc_id)` (an import's executor comes before the document), `forget_executor`, `use_jobs`, `tokens` (every hub of a server shares them), `make_pool` (a test's own pool) |
 | `office_export`, `app_host`, `heavy_dispatch` | export and import are snapshots; a heavy formula is a view of the whole formula (`claudia_computes.heavy`, D1884), whose inputs are compared by value |
@@ -336,7 +336,7 @@ on editing and exporting. That an export answers `internal` when its own worker 
 (Round 1 Q10 asked for SIGKILL during an export; an export is too short to be killed reliably in a test, so the heavy
 job stands in for it.)
 
-**How the worker starts inside a document process (round 2 Q4, measured 2026-12-05 on Linux; the owner: "Keep a, b in S6", D1924, #744).**
+**How the worker starts inside a document process (round 2 Q4, measured 2026-12-05 on Linux; the owner: "Keep a, b in S6", D1964, #744).**
 A `ProcessPoolExecutor` in a document process does not use the server's forkserver: it starts a forkserver of the
 document's own, a fresh Python, and forks the worker from that. Option (a) was to preload what the jobs need into that
 forkserver. Measured with a stand-in document process:
