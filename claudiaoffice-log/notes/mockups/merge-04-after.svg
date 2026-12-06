@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1760" height="960" viewBox="0 0 1760 960" role="img" aria-label="After the merge: one merge entry in the history, bob&#x27;s changes keep their author and time"><title>After the merge: one merge entry in the history, bob&#x27;s changes keep their author and time</title><desc>Computes window after finishing the merge. A toast offers Undo merge; Show Who Wrote What tints cells by author. The History &amp; Chat dock shows bob&#x27;s line leaving at the split and joining at the merge entry, which is expanded to list bob&#x27;s changes and how the conflicts were decided.</desc><defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1F1A33" flood-opacity="0.20"/></filter><filter id="sh2" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1F1A33" flood-opacity="0.16"/></filter><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBEAEE"/><line x1="0" y1="0" x2="0" y2="8" stroke="#F1C9D2" stroke-width="3"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B6580"/></marker></defs>
+<rect x="0.0" y="0.0" width="1760.0" height="960.0" rx="0" fill="#F3F1EA" />
+<text x="40.0" y="44.0" font-family="Fraunces, Georgia, serif" font-size="22" font-weight="600" fill="#1F1A33" text-anchor="start" >claudia — merge changes from a copy (4/4): after the merge</text>
+<text x="40.0" y="68.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B6580" text-anchor="start" >One entry in the history, one undo step, and every change still says who made it and when. The source copy is untouched.</text>
+<g transform="translate(40,100)">
+<rect x="-1.0" y="-1.0" width="1282.0" height="802.0" rx="2" fill="none" stroke="#DAD4C8" stroke-width="1" />
+<rect x="0.0" y="0.0" width="1280.0" height="800.0" rx="0" fill="#FFFFFF" />
+<rect x="0.0" y="0.0" width="1280.0" height="48.0" rx="0" fill="#F7F3EC" />
+<line x1="0.0" y1="48.0" x2="1280.0" y2="48.0" stroke="#DAD4C8" stroke-width="1" />
+<text x="18.0" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >File</text>
+<path d="M45.190546874999995,26.25 L48.690546874999995,29.75 L52.190546874999995,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="74.7" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >Edit</text>
+<path d="M103.67195312499999,26.25 L107.17195312499999,29.75 L110.67195312499999,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="133.2" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >Insert</text>
+<path d="M174.716796875,26.25 L178.216796875,29.75 L181.716796875,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="204.2" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >Format</text>
+<path d="M253.981875,26.25 L257.481875,29.75 L260.981875,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="283.5" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >View</text>
+<path d="M319.85453125,26.25 L323.35453125,29.75 L326.85453125,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="349.4" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >Tools</text>
+<path d="M388.59593750000005,26.25 L392.09593750000005,29.75 L395.59593750000005,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="418.1" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#1F1A33" text-anchor="start" >Help</text>
+<path d="M452.32546875,26.25 L455.82546875,29.75 L459.32546875,26.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="548.0" y="12.0" width="24.0" height="24.0" rx="6" fill="#1F8A83" />
+<circle cx="554.0" cy="24.0" r="2" fill="#FFFFFF"/>
+<circle cx="560.0" cy="24.0" r="2" fill="#FFFFFF"/>
+<circle cx="566.0" cy="24.0" r="2" fill="#FFFFFF"/>
+<text x="580.0" y="22.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#1F1A33" text-anchor="start" >Budget 2027</text>
+<text x="580.0" y="36.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#6B6580" text-anchor="start" >computes · demo.claudia-office.de</text>
+<circle cx="1010.0" cy="24.0" r="12" fill="#2B7BD6" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1010.0" y="28.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="700" fill="#FFFFFF" text-anchor="middle" >A</text>
+<circle cx="1032.0" cy="24.0" r="12" fill="#5B4BC4" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1032.0" y="28.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.4" font-weight="700" fill="#FFFFFF" text-anchor="middle" >ai</text>
+<circle cx="1120.0" cy="24.0" r="5" fill="#2F9E6B"/>
+<text x="1132.0" y="28.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="start" >Connected</text>
+<text x="1262.0" y="29.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#6B6580" text-anchor="middle" >×</text>
+<rect x="0.0" y="48.0" width="900.0" height="44.0" rx="0" fill="#F7F3EC" />
+<line x1="0.0" y1="91.5" x2="900.0" y2="91.5" stroke="#DAD4C8" stroke-width="1" />
+<g opacity="1">
+<rect x="16.0" y="56.0" width="116.9" height="28.0" rx="8" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="27.0" y="74.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >Style: Amount</text>
+<path d="M115.37625,68.25 L118.87625,71.75 L122.37625,68.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="142.9" y="56.0" width="123.3" height="28.0" rx="8" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="153.9" y="74.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >Number: #,##0</text>
+<path d="M248.65375,68.25 L252.15375,71.75 L255.65375,68.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="276.2" y="56.0" width="76.3" height="28.0" rx="8" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="287.2" y="74.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >Σ  Sum</text>
+<path d="M334.964375,68.25 L338.464375,71.75 L341.964375,68.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="362.5" y="56.0" width="102.0" height="28.0" rx="8" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="373.5" y="74.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >Insert chart</text>
+<path d="M446.979375,68.25 L450.479375,71.75 L453.979375,68.25" fill="none" stroke="#6B6580" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<rect x="0.0" y="92.0" width="900.0" height="32.0" rx="0" fill="#FFFFFF" />
+<line x1="0.0" y1="123.5" x2="900.0" y2="123.5" stroke="#DAD4C8" stroke-width="1" />
+<rect x="12.0" y="96.0" width="92.0" height="24.0" rx="6" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="24.0" y="113.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >C6</text>
+<text x="120.0" y="114.0" font-family="Fraunces, Georgia, serif" font-size="12" font-weight="500" fill="#6B6580" text-anchor="start" font-style="italic" >fx</text>
+<rect x="144.0" y="96.0" width="748.0" height="24.0" rx="6" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="154.0" y="113.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >1475</text>
+<rect x="0.0" y="124.0" width="900.0" height="676.0" rx="0" fill="#FFFFFF" />
+<rect x="0.0" y="124.0" width="900.0" height="24.0" rx="0" fill="#F0EDE6" />
+<rect x="0.0" y="124.0" width="40.0" height="676.0" rx="0" fill="#F0EDE6" />
+<text x="125.0" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >A</text>
+<line x1="40.0" y1="124.0" x2="40.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="267.5" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >B</text>
+<line x1="210.0" y1="124.0" x2="210.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="382.5" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >C</text>
+<line x1="325.0" y1="124.0" x2="325.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="497.5" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >D</text>
+<line x1="440.0" y1="124.0" x2="440.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="612.5" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >E</text>
+<line x1="555.0" y1="124.0" x2="555.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="730.0" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >F</text>
+<line x1="670.0" y1="124.0" x2="670.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="845.0" y="140.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="500" fill="#6B6580" text-anchor="middle" >G</text>
+<line x1="790.0" y1="124.0" x2="790.0" y2="800.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >1</text>
+<line x1="0.0" y1="179.0" x2="900.0" y2="179.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >2</text>
+<line x1="0.0" y1="210.0" x2="900.0" y2="210.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >3</text>
+<line x1="0.0" y1="241.0" x2="900.0" y2="241.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >4</text>
+<line x1="0.0" y1="272.0" x2="900.0" y2="272.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >5</text>
+<line x1="0.0" y1="303.0" x2="900.0" y2="303.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >6</text>
+<line x1="0.0" y1="334.0" x2="900.0" y2="334.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >7</text>
+<line x1="0.0" y1="365.0" x2="900.0" y2="365.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >8</text>
+<line x1="0.0" y1="396.0" x2="900.0" y2="396.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="416.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >9</text>
+<line x1="0.0" y1="427.0" x2="900.0" y2="427.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="447.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >10</text>
+<line x1="0.0" y1="458.0" x2="900.0" y2="458.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="478.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >11</text>
+<line x1="0.0" y1="489.0" x2="900.0" y2="489.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="509.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >12</text>
+<line x1="0.0" y1="520.0" x2="900.0" y2="520.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="540.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >13</text>
+<line x1="0.0" y1="551.0" x2="900.0" y2="551.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="571.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >14</text>
+<line x1="0.0" y1="582.0" x2="900.0" y2="582.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="602.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >15</text>
+<line x1="0.0" y1="613.0" x2="900.0" y2="613.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="633.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >16</text>
+<line x1="0.0" y1="644.0" x2="900.0" y2="644.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="664.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >17</text>
+<line x1="0.0" y1="675.0" x2="900.0" y2="675.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="695.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >18</text>
+<line x1="0.0" y1="706.0" x2="900.0" y2="706.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="726.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >19</text>
+<line x1="0.0" y1="737.0" x2="900.0" y2="737.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="757.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >20</text>
+<line x1="0.0" y1="768.0" x2="900.0" y2="768.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="20.0" y="788.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="middle" >21</text>
+<line x1="0.0" y1="799.0" x2="900.0" y2="799.0" stroke="#ECE8E0" stroke-width="1" />
+<text x="50.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="start" >Item</text>
+<text x="315.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >Q1</text>
+<text x="430.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >Q2</text>
+<text x="545.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >Q3</text>
+<text x="660.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >Q4 forecast</text>
+<text x="780.0" y="168.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >Total</text>
+<text x="50.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Subscriptions</text>
+<text x="315.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >3,100</text>
+<text x="430.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >3,240</text>
+<text x="545.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >3,390</text>
+<rect x="556.0" y="180.0" width="113.0" height="29.0" rx="0" fill="#FBEDEA" />
+<rect x="556.0" y="180.0" width="3.0" height="29.0" rx="0" fill="#C8553D" />
+<text x="660.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >3,500</text>
+<text x="780.0" y="199.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >13,230</text>
+<text x="50.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Licences</text>
+<text x="315.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,850</text>
+<text x="430.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,790</text>
+<rect x="441.0" y="211.0" width="113.0" height="29.0" rx="0" fill="#FBEDEA" />
+<rect x="441.0" y="211.0" width="3.0" height="29.0" rx="0" fill="#C8553D" />
+<text x="545.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,820</text>
+<text x="660.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,900</text>
+<text x="780.0" y="230.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >7,360</text>
+<text x="50.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Services</text>
+<text x="315.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >2,250</text>
+<text x="430.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >2,400</text>
+<text x="545.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >2,380</text>
+<text x="660.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >2,450</text>
+<text x="780.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >9,480</text>
+<text x="50.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Training</text>
+<text x="315.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >640</text>
+<text x="430.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >700</text>
+<text x="545.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >760</text>
+<rect x="556.0" y="273.0" width="113.0" height="29.0" rx="0" fill="#FBEDEA" />
+<rect x="556.0" y="273.0" width="3.0" height="29.0" rx="0" fill="#C8553D" />
+<text x="660.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >800</text>
+<text x="780.0" y="292.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >2,900</text>
+<text x="50.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Consulting</text>
+<text x="315.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,380</text>
+<rect x="326.0" y="304.0" width="113.0" height="29.0" rx="0" fill="#FBEDEA" />
+<rect x="326.0" y="304.0" width="3.0" height="29.0" rx="0" fill="#C8553D" />
+<text x="430.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,475</text>
+<text x="545.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,455</text>
+<text x="660.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,500</text>
+<text x="780.0" y="323.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >5,810</text>
+<text x="50.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Travel</text>
+<text x="315.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >410</text>
+<text x="430.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >380</text>
+<rect x="441.0" y="335.0" width="113.0" height="29.0" rx="0" fill="#E6F0FB" />
+<rect x="441.0" y="335.0" width="3.0" height="29.0" rx="0" fill="#2B7BD6" />
+<text x="545.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >520</text>
+<text x="660.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >450</text>
+<text x="780.0" y="354.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="end" >1,760</text>
+<text x="50.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="start" >Total</text>
+<text x="315.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >9,630</text>
+<text x="430.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >9,985</text>
+<text x="545.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >10,325</text>
+<text x="660.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >10,600</text>
+<text x="780.0" y="385.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="end" >40,540</text>
+<rect x="560.0" y="408.0" width="0.0" height="0.0" rx="0" fill="none" />
+<rect x="640.0" y="432.0" width="240.0" height="30.0" rx="15" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="656.0" y="451.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6B6580" text-anchor="start" >Who wrote what:</text>
+<circle cx="766.0" cy="447.0" r="4" fill="#2B7BD6"/>
+<text x="774.0" y="451.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1F1A33" text-anchor="start" >anna</text>
+<circle cx="818.0" cy="447.0" r="4" fill="#C8553D"/>
+<text x="826.0" y="451.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1F1A33" text-anchor="start" >bob</text>
+<rect x="180.0" y="700.0" width="540.0" height="44.0" rx="10" fill="#1F1A33" filter="url(#sh)"/>
+<path d="M198.0,722 L201.0,725.0 L206.5,718.5" fill="none" stroke="#7FD3A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<text x="218.0" y="727.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#F7F3EC" text-anchor="start" >Merged 13 of bob’s 14 changes</text>
+<text x="404.1" y="727.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#A9A3BD" text-anchor="start" >  ·  1 left out by your decision</text>
+<rect x="608.0" y="708.0" width="98.0" height="28.0" rx="7" fill="none" stroke="#6A6288" stroke-width="1" />
+<text x="657.0" y="726.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#F7F3EC" text-anchor="middle" >Undo merge</text>
+<rect x="900.0" y="48.0" width="380.0" height="752.0" rx="0" fill="#FFFFFF" />
+<line x1="900.0" y1="48.0" x2="900.0" y2="800.0" stroke="#DAD4C8" stroke-width="1" />
+<circle cx="926.0" cy="76.0" r="10" fill="#5B4BC4"/>
+<text x="926.0" y="79.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle" >ai</text>
+<text x="944.0" y="80.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >AI</text>
+<rect x="1118.0" y="62.0" width="148.0" height="28.0" rx="8" fill="#F0EDE6" />
+<rect x="1120.0" y="64.0" width="72.0" height="24.0" rx="6" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="1156.0" y="80.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#5B4BC4" text-anchor="middle" >Suggest</text>
+<text x="1230.0" y="80.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#6B6580" text-anchor="middle" >Act</text>
+<line x1="900.0" y1="102.0" x2="1280.0" y2="102.0" stroke="#DAD4C8" stroke-width="1" />
+<text x="918.0" y="127.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#1F1A33" text-anchor="start" >History &amp; Chat</text>
+<line x1="916.0" y1="137.0" x2="1018.0" y2="137.0" stroke="#1F1A33" stroke-width="2.5" />
+<text x="1068.0" y="127.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" fill="#6B6580" text-anchor="start" >Help</text>
+<line x1="900.0" y1="140.0" x2="1280.0" y2="140.0" stroke="#DAD4C8" stroke-width="1" />
+<rect x="916.0" y="152.0" width="36.6" height="26.0" rx="13" fill="#5B4BC4" />
+<text x="934.3" y="169.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" text-anchor="middle" >All</text>
+<rect x="958.6" y="152.0" width="98.3" height="26.0" rx="13" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="1007.7" y="169.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="middle" >Conversation</text>
+<rect x="1062.8" y="152.0" width="73.0" height="26.0" rx="13" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="1099.3" y="169.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="middle" >Changes</text>
+<line x1="930.0" y1="196.0" x2="930.0" y2="742.0" stroke="#BDB6CE" stroke-width="2" />
+<circle cx="930.0" cy="212.0" r="6" fill="#FFFFFF" stroke="#6B6580" stroke-width="2"/>
+<text x="944.0" y="216.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#1F1A33" text-anchor="start" >copy for bob</text>
+<text x="1030.4" y="216.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >  checkpoint Draft for bob</text>
+<text x="1264.0" y="216.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >12 Nov</text>
+<path d="M934,216 C946,226 946,230 946,246 L946,276" fill="none" stroke="#C8553D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<g>
+<circle cx="944.0" cy="246.0" r="4" fill="#2B7BD6"/>
+<text x="956.0" y="250.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#2B7BD6" text-anchor="start" >anna</text>
+<text x="984.8" y="250.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  C6 = 1430</text>
+<text x="1264.0" y="250.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >13 Nov</text>
+</g>
+<g>
+<circle cx="944.0" cy="276.0" r="4" fill="#2B7BD6"/>
+<text x="956.0" y="280.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#2B7BD6" text-anchor="start" >anna</text>
+<text x="984.8" y="280.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  D7 = 520</text>
+<text x="1264.0" y="280.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >13 Nov</text>
+</g>
+<path d="M946,276 L946,298 C946,306 938,308 933,312" fill="none" stroke="#C8553D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<rect x="908.0" y="312.0" width="364.0" height="262.0" rx="10" fill="#FBF8FF" stroke="#D9D1F2" stroke-width="1" />
+<circle cx="930.0" cy="330.0" r="8" fill="#5B4BC4"/>
+<path d="M927.5,325 L927.5,335 M927.5,328 C927.5,332 933,330 933,335" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+<text x="946.0" y="328.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2B7BD6" text-anchor="start" >anna</text>
+<text x="975.7" y="328.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F1A33" text-anchor="start" >  merged bob’s copy</text>
+<text x="1230.0" y="328.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >14 Nov, 11:30</text>
+<rect x="1238.0" y="315.0" width="24.0" height="18.0" rx="5" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="1250.0" y="328.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1F1A33" text-anchor="middle" >⋯</text>
+<text x="946.0" y="346.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="start" >13 changes, 1 chat · 2 conflicts decided · from localhost</text>
+<g>
+<circle cx="960.0" cy="366.0" r="4" fill="#C8553D"/>
+<text x="972.0" y="370.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#C8553D" text-anchor="start" >bob</text>
+<text x="993.6" y="370.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  D3 = 1820</text>
+<text x="1254.0" y="370.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >13 Nov</text>
+</g>
+<g>
+<circle cx="960.0" cy="394.0" r="4" fill="#C8553D"/>
+<text x="972.0" y="398.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#C8553D" text-anchor="start" >bob</text>
+<text x="993.6" y="398.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  E2:E5 = …</text>
+<text x="1254.0" y="398.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >13 Nov</text>
+</g>
+<g>
+<circle cx="960.0" cy="422.0" r="4" fill="#C8553D"/>
+<text x="972.0" y="426.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#C8553D" text-anchor="start" >bob</text>
+<text x="993.6" y="426.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  C6 = 1475</text>
+<text x="1254.0" y="426.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >14 Nov</text>
+</g>
+<text x="972.0" y="441.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#5B4BC4" text-anchor="start" >conflict · anna took bob’s value</text>
+<g opacity="0.5">
+<g>
+<circle cx="960.0" cy="462.0" r="4" fill="#C8553D"/>
+<text x="972.0" y="466.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#C8553D" text-anchor="start" >bob</text>
+<text x="993.6" y="466.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  delete row 7</text>
+<text x="1254.0" y="466.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >14 Nov</text>
+</g>
+</g>
+<line x1="972.0" y1="462.0" x2="1130.0" y2="462.0" stroke="#6B6580" stroke-width="1" />
+<text x="972.0" y="481.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#5B4BC4" text-anchor="start" >conflict · anna kept the row</text>
+<text x="956.0" y="500.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#C8553D" text-anchor="start" >bob</text>
+<rect x="986.3" y="489.0" width="38.1" height="15.0" rx="7" fill="none" stroke="#C8553D" stroke-width="1" />
+<text x="1005.3" y="499.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="500" fill="#C8553D" text-anchor="middle" >offline</text>
+<text x="1250.0" y="500.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >14 Nov</text>
+<rect x="956.0" y="508.0" width="294.0" height="35.0" rx="10" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="970.0" y="528.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#1F1A33" text-anchor="start" >@anna consulting Q2 was invoiced late.</text>
+<rect x="970.0" y="547.0" width="230.0" height="24.0" rx="6" fill="#F0EDE6" />
+<text x="980.0" y="563.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="500" fill="#6B6580" text-anchor="start" >›  8 more of bob’s changes</text>
+<g>
+<circle cx="944.0" cy="604.0" r="4" fill="#2B7BD6"/>
+<text x="956.0" y="608.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="500" fill="#2B7BD6" text-anchor="start" >anna</text>
+<text x="984.8" y="608.0" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#1F1A33" text-anchor="start" >  F9 = AVERAGE(F2:F7)</text>
+<text x="1264.0" y="608.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >11:34</text>
+</g>
+<circle cx="170.0" cy="722.0" r="11" fill="#5B4BC4"/>
+<text x="170.0" y="726.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >1</text>
+<circle cx="896.0" cy="268.0" r="11" fill="#5B4BC4"/>
+<text x="896.0" y="272.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >2</text>
+<circle cx="1250.0" cy="296.0" r="11" fill="#5B4BC4"/>
+<text x="1250.0" y="300.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >3</text>
+<circle cx="628.0" cy="447.0" r="11" fill="#5B4BC4"/>
+<text x="628.0" y="451.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >4</text>
+</g>
+<text x="1350.0" y="112.0" font-family="Fraunces, Georgia, serif" font-size="15" font-weight="600" fill="#1F1A33" text-anchor="start" >Notes</text>
+<circle cx="1361.0" cy="134.0" r="11" fill="#5B4BC4"/>
+<text x="1361.0" y="138.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >1</text>
+<text x="1380.0" y="138.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >Undo is one step</text>
+<text x="1380.0" y="157.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >For anna the merge is one change: Undo merge (or Ctrl+Z</text>
+<text x="1380.0" y="174.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >right after) takes all of it back. Picking out single changes</text>
+<text x="1380.0" y="191.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >of bob’s later follows the per-author undo rules (D46).</text>
+<circle cx="1361.0" cy="216.0" r="11" fill="#5B4BC4"/>
+<text x="1361.0" y="220.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >2</text>
+<text x="1380.0" y="220.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >One entry, two lines</text>
+<text x="1380.0" y="239.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >The merge entry joins bob’s line to the document’s.</text>
+<text x="1380.0" y="256.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >Expanded, it lists bob’s changes with his times and the</text>
+<text x="1380.0" y="273.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >decisions taken on conflicts. Replay and scrubbing walk</text>
+<text x="1380.0" y="290.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >through them.</text>
+<circle cx="1361.0" cy="315.0" r="11" fill="#5B4BC4"/>
+<text x="1361.0" y="319.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >3</text>
+<text x="1380.0" y="319.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >The entry’s menu</text>
+<text x="1380.0" y="338.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >Undo, look at bob’s copy as it was at the merge (read-only,</text>
+<text x="1380.0" y="355.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >like a checkpoint preview), highlight what the merge</text>
+<text x="1380.0" y="372.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >changed, or reference the merge in chat.</text>
+<circle cx="1361.0" cy="397.0" r="11" fill="#5B4BC4"/>
+<text x="1361.0" y="401.3" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle" >4</text>
+<text x="1380.0" y="401.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >Who wrote what</text>
+<text x="1380.0" y="420.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >View ▸ Show Who Wrote What tints by author, so bob’s</text>
+<text x="1380.0" y="437.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6B6580" text-anchor="start" >numbers stay his after the merge.</text>
+<rect x="1350.0" y="472.0" width="370.0" height="236.0" rx="12" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" />
+<text x="1368.0" y="500.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >Merging again later</text>
+<line x1="1380.0" y1="550.0" x2="1690.0" y2="550.0" stroke="#2B7BD6" stroke-width="2.4" />
+<text x="1690.0" y="568.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2B7BD6" text-anchor="end" >Field report</text>
+<path d="M1400,550 C1420,602 1430,602 1460,602 L1670,602" fill="none" stroke="#C8553D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="1670.0" y="620.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#C8553D" text-anchor="end" >bob’s copy</text>
+<path d="M1490,602 C1506,602 1514,560 1520,550" fill="none" stroke="#C8553D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M1620,602 C1636,602 1644,560 1650,550" fill="none" stroke="#C8553D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="1400.0" cy="550.0" r="6" fill="#FFFFFF" stroke="#6B6580" stroke-width="2"/>
+<text x="1400.0" y="536.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6B6580" text-anchor="middle" >split</text>
+<circle cx="1520.0" cy="550.0" r="6" fill="#5B4BC4"/>
+<text x="1520.0" y="536.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6B6580" text-anchor="middle" >merge 1</text>
+<circle cx="1650.0" cy="550.0" r="6" fill="#5B4BC4"/>
+<text x="1650.0" y="536.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="500" fill="#6B6580" text-anchor="middle" >merge 2</text>
+<rect x="1526.0" y="594.0" width="92.0" height="16.0" rx="8" fill="#EEEAF8" />
+<text x="1572.0" y="606.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#5B4BC4" text-anchor="middle" >only these come</text>
+<text x="1368.0" y="648.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6B6580" text-anchor="start" >Each merge remembers how far it took bob’s line. Merge 2</text>
+<text x="1368.0" y="664.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6B6580" text-anchor="start" >brings only what bob did after merge 1. bob can merge the</text>
+<text x="1368.0" y="680.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6B6580" text-anchor="start" >other way into his copy, by the same rules.</text>
+<text x="1350.0" y="728.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#1F1A33" text-anchor="start" >The ⋯ menu of a merge entry</text>
+<rect x="1350.0" y="740.0" width="300.0" height="128.0" rx="10" fill="#FFFFFF" stroke="#DAD4C8" stroke-width="1" filter="url(#sh2)"/>
+<text x="1366.0" y="763.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Undo Merge</text>
+<text x="1636.0" y="763.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >Ctrl+Z</text>
+<text x="1366.0" y="793.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Show bob’s Copy as It Was</text>
+<text x="1366.0" y="823.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Show What the Merge Changed</text>
+<text x="1366.0" y="853.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F1A33" text-anchor="start" >Reference in Chat</text>
+<text x="1636.0" y="853.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#6B6580" text-anchor="end" >Ctrl+Alt+X</text>
+</svg>
