@@ -8,7 +8,7 @@ import { buildLibrary } from './src/library.mjs'
 import { foundations, frontPage, laterFoundations, librarySheets } from './src/pages.mjs'
 import { buildDialogLibrary, searchPages, stylesPages } from './src/dialogs.mjs'
 import { buildWorkspaceLibrary, insertBar, slidesInComputes } from './src/workspace.mjs'
-import { buildWorkflowLibrary, scrapbookPanelScreens, workflowPages } from './src/workflow.mjs'
+import { buildWorkflowLibrary, scrapbookPanelScreens, scrapbookRightScreens, workflowPages } from './src/workflow.mjs'
 import { aiProviderPages, buildAiProviderLibrary } from './src/aiprovider.mjs'
 
 const REPO = process.env.CLAUDIA_REPO ?? '/home/claude/claudia'
@@ -75,6 +75,7 @@ pages["E7.11 Owners' consent"] = await stack(aiPages.consent, 120)
 pages['E7.11 Chat panel'] = await stack(aiPages.chat, 120)
 // the scrapbook as a floating panel (D1117), being tried out, after everything else for the same reason
 pages['E16 Scrapbook panel'] = await stack(scrapbookPanelScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
+pages['E16 Scrapbook panel, right'] = await stack(scrapbookRightScreens(lib, wf, dialogs, () => insertBar(workspace), workspace), 120)
 void librarySheets
 
 // 3. the file

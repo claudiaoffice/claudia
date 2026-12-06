@@ -137,7 +137,7 @@ const flag = (n, open = true) =>
   board('flag', { abs: true, x: 0, y: 0, layout: 'row', align: 'center', justify: 'center', w: 14, h: 14, radius: 'radius.mark', fill: open ? IRIS : 'color.surface', stroke: open ? undefined : { color: 'color.teal', width: 1.2 } }, text('n', n, { style: 'badge', color: open ? WHITE : 'color.teal' }))
 
 /** A screen of the workspace with the docks as the owner drew them: left scrapbook (or its tab), content, right dock (or its tab). */
-function screen(name, { lib, f, app, doc, toolbar, left, tabLeft, content, dockItems, dockOpen = true, tabRight, over = [], footerKids }) {
+function screen(name, { lib, f, app, doc, toolbar, left, tabLeft, content, dockItems, dockOpen = true, dockHandle = true, tabRight, over = [], footerKids }) {
   const hl = (x) => handle(f, 'left', x)
   return board(
     name,
@@ -152,7 +152,7 @@ function screen(name, { lib, f, app, doc, toolbar, left, tabLeft, content, dockI
       board('content', { w: 'fill', h: 'fill', clip: true }, ...content, tabLeft ? instance(pick(f.handle, { Points: 'right' }), { abs: true, x: 0, y: 190 }) : null, ...(tabRight ?? [])),
       dockOpen ? dock(dockItems) : null,
       left ? instance(pick(f.handle, { Points: 'left' }), { abs: true, x: SCRAPBOOK - 9, y: 190 }) : null,
-      dockOpen ? instance(pick(f.handle, { Points: 'right' }), { abs: true, x: W - DOCK - 9, y: 190 }) : null,
+      dockOpen && dockHandle ? instance(pick(f.handle, { Points: 'right' }), { abs: true, x: W - DOCK - 9, y: 190 }) : null,
       void hl,
     ),
     typeof footerKids === 'function' ? footerKids() : footerKids,
@@ -523,6 +523,63 @@ export function scrapbookPanelScreens(lib, f, d, bar, w) {
     ]),
     withNotes(w, at('P5 · Scrapbook panel, 320 wide, from under the toolbar', 320, TOP_UNDER_TOOLBAR, here()), [
       'To compare: the same panel starting under the toolbar instead of under the menu bar, so the insert tools stay in reach.',
+    ]),
+  ]
+}
+
+// --- option 1: the floating panel opens over History & Chat (owner's choice, 2026-12-06) --------------------------
+// The panel covers the History & Chat dock exactly (its width, from under the toolbar to the status bar), so the page
+// is never covered when it opens; it can still be moved. A page of its own, built after everything else.
+
+const BODY_TOP = TOP_UNDER_TOOLBAR // where the dock starts
+const BODY_H = H - BODY_TOP - 36 // down to the status bar (size.foot)
+
+function rightPanel(header, contents) {
+  return board(
+    'Scrapbook panel',
+    { abs: true, x: W - DOCK, y: BODY_TOP, w: DOCK, h: BODY_H, layout: 'column', fill: 'color.surface', stroke: { color: 'color.line', width: 'border.1' }, shadow: 'shadow.panel', clip: true },
+    header,
+    board('body', { w: 'fill', h: 'fill', layout: 'column', gap: 'space.6', pad: ['space.10', 'space.12'] }, ...contents),
+  )
+}
+
+/** What waits under the panel for you in History & Chat (an @mention, an ai answer to you): a pill in the header. */
+const waiting = (n, short = false) =>
+  board('waiting', { layout: 'row', align: 'center', gap: 'space.4', pad: short ? 'space.2' : ['space.2', 'space.8', 'space.2', 'space.4'], radius: 'radius.pill', fill: IRIS_WASH }, board('n', { w: 16, h: 16, layout: 'row', align: 'center', justify: 'center', radius: 'radius.pill', fill: IRIS }, text('n', String(n), { style: 'badge', color: WHITE })), short ? null : text('label', 'in chat', { style: 'hint', color: IRIS }))
+
+/** The panel's header: the grip, the title (or the tabs of Search & replace and Scrapbook), the counter, more, close. */
+function rightHeader(d, { tabs = false, waitingN = 0 } = {}) {
+  const tab = (label, on) =>
+    board(`tab ${label}`, { layout: 'row', pad: ['space.2', 0, 'space.4', 0] }, text('label', label, { style: on ? 'panel-title' : 'control', color: on ? 'color.text' : 'color.muted' }), on ? rect('underline', { abs: true, x: 0, y: 24, w: 'fill', h: 'border.2', fill: IRIS }) : null)
+  const titles = tabs ? [tab('Search & replace', false), tab('Scrapbook', true)] : [text('title', 'Scrapbook', { style: 'panel-title', color: 'color.text' })]
+  return board(
+    'Panel header',
+    { w: 'fill', h: 'auto', layout: 'column' },
+    board('bar', { w: 'fill', h: 'auto', layout: 'row', align: 'center', gap: tabs ? 'space.8' : 'space.4', pad: ['space.10', 'space.12', 'space.8', 'space.14'] }, instance(d.grip, { nested: true }), ...titles, spacer(), waitingN ? waiting(waitingN, tabs) : null, instance(pick(d.iconButton, { Glyph: 'more', Size: 'regular' }), { nested: true }), instance(pick(d.iconButton, { Glyph: 'close', Size: 'regular' }), { nested: true })),
+    rect('divider', { w: 'fill', h: 'border.1', fill: 'color.line' }),
+  )
+}
+
+export function scrapbookRightScreens(lib, f, d, bar, w) {
+  const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report' }
+  const footer1 = () => status(['4 Findings', '2 304 words', '4 open points'])
+  const here = () => scrapbookHereComposes(f).slice(1)
+  const folders = () => scrapbookFolders(f).slice(1)
+  const over = (name, panel, o = {}) => screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true }), footerKids: footer1, dockHandle: false, over: [panel], ...o })
+  return [
+    withNotes(w, over('R1 · Scrapbook panel over History & Chat', rightPanel(rightHeader(d, { waitingN: 1 }), here())), [
+      'The scrapbook opens where Search & replace opens: on the right, over History & Chat, at the dock\'s width (340). The page and its pin flags are never covered.',
+      'Closing it shows History & Chat as it was. What arrives there for you meanwhile (an @mention, an ai answer to you) is counted in the panel\'s header ("1 in chat"); clicking it closes the panel.',
+      'It can still be moved, like Search & replace, and remembers where it was put. (D1117)',
+    ]),
+    withNotes(w, over('R2 · Scrapbook panel over History & Chat, folders', rightPanel(rightHeader(d, { waitingN: 1 }), folders())), [
+      'The folder view, the one the first version has (D1117), in the same place.',
+    ]),
+    withNotes(w, over('R3 · History & Chat hidden', rightPanel(rightHeader(d), here()), { dockOpen: false, content: pageOfComposes(W, { selection: true }) }), [
+      'With History & Chat hidden the panel opens in the same place, on the right edge. The page is centred in the whole width, so on a wide window the panel covers only the strip beside it; on a narrow one it covers the page\'s right edge and its flags.',
+    ]),
+    withNotes(w, over('R4 · Search & replace and Scrapbook, one panel', rightPanel(rightHeader(d, { tabs: true, waitingN: 1 }), here())), [
+      'Both open: one floating panel on the right with two tabs, so they never stack on top of each other. Ctrl+F and Ctrl+Shift+Alt+6 each bring their tab to the front; closing the panel closes both. With two tabs the counter of what waits in History & Chat is the badge alone.',
     ]),
   ]
 }

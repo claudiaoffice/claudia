@@ -9,6 +9,7 @@ Pages: Foundations, Icons, Components, Front page, Dialog components, Styles dia
 Workflow: decisions D1101 to D1116 in claudiaoffice-log),
 **E16 Scrapbook panel** (the scrapbook as a floating panel, D1117: the dock's contents in the Search & replace panel, at
 widths being tried out),
+**E16 Scrapbook panel, right** (the same panel over History & Chat, at the dock's width: the place recommended),
 **AI provider components**, **E7.11 Server settings AI**, **E7.11 AI states**, **E7.11 Owners' consent**,
 **E7.11 Chat panel** (the agreed designs of E7.11 "Claude as an AI provider"; the SVG mocks are
 `claudiaoffice-log/notes/mockups/ai-provider-1` to `-4`).
