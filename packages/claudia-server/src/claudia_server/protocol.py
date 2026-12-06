@@ -37,6 +37,7 @@ import base64
 import json
 import math
 import re
+import typing
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -80,6 +81,19 @@ from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
 from .throttle import Throttle
+from .wire_shapes import (
+    BranchView,
+    ChatEvent,
+    ChatMessage,
+    CheckpointView,
+    CommandEvent,
+    HistoryEvent,
+    LogEntry,
+    Revisioned,
+    UndoState,
+    is_shape,
+    schema_of,
+)
 
 if TYPE_CHECKING:
     from claudia_core import Region
@@ -87,6 +101,9 @@ if TYPE_CHECKING:
     from .containers import RenderDesk
 
 PROTOCOL_VERSION = 3  # 3: apply is gone (D2016)
+SUPPORTED_PROTOCOLS = (
+    PROTOCOL_VERSION,
+)  # the versions a client may speak; widened by the change that needs it (D2162)
 INT_MAX = 2**31 - 1
 MAX_LOG = 5000
 
@@ -124,6 +141,8 @@ ERROR_CODES = {
     "busy": "the server cannot take this now: its disk has not caught up with the edits of this document, all its "
     "workers are busy, or the person's last export of the document is still being made; nothing was done. Try again "
     "in a moment",
+    "unsupported_protocol": "the hello named a version of the protocol this server does not speak (its `protocol`; "
+    "the description lists the ones it does as `supported`). The socket is closed with 4426 (D2162)",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
 }
@@ -165,6 +184,10 @@ EVENTS = {
     "fonts_getting": "a Get of a font from a font source goes on (`get_fonts`, D1802): {family, source, state "
     "(getting|waiting|done|failed), done, total, code?}; every window of the document hears it",
 }
+
+# What an event carries, for the events that declare it (D2161): its shape in ``wire_shapes``, next to its text above.
+# The description gives it as ``event_data``; an event not named here carries what its text says.
+EVENT_DATA: dict[str, Any] = {"command": CommandEvent, "history": HistoryEvent, "chat": ChatEvent}
 
 
 class RequestError(Exception):
@@ -405,6 +428,9 @@ class Method:
     """Whether the method answers late (E3.17, D1823). Such a method returns a
     ``Later``, whose work the connection awaits off the request, answering when it is
     done; other requests are answered meanwhile."""
+    answers: Any = None
+    """The shape its handler's return annotation declares it answers (D2161, ``wire_shapes.is_shape``), or
+    ``None`` where it declares none."""
 
 
 @dataclass(frozen=True)
@@ -459,6 +485,15 @@ def leaving_of(result: dict, method: str) -> tuple[str, tuple[str, ...]]:
     return str(result.get("format", method)), tuple(result.get("parts", ("content",)))
 
 
+def _declared_answer(fn: Callable[..., Any]) -> Any:
+    """The shape a handler's return annotation declares (D2161), or ``None`` for one that declares none (no annotation,
+    a loose ``dict``, ``Any``, a ``Later``)."""
+    if "return" not in getattr(fn, "__annotations__", {}):
+        return None
+    answer = typing.get_type_hints(fn).get("return")
+    return answer if is_shape(answer) else None
+
+
 class MethodTable:
     """The methods and parameter types of a protocol. An app extends a copy (``extended``)."""
 
@@ -492,7 +527,16 @@ class MethodTable:
 
         def register(fn):
             self._methods[name] = Method(
-                name, _parse_params(spec), write, (fn.__doc__ or "").strip(), fn, reads, hashes, leaves, late
+                name,
+                _parse_params(spec),
+                write,
+                (fn.__doc__ or "").strip(),
+                fn,
+                reads,
+                hashes,
+                leaves,
+                late,
+                _declared_answer(fn),
             )
             return fn
 
@@ -514,6 +558,12 @@ class MethodTable:
         copy._methods = dict(self._methods)
         copy._kinds = dict(self._kinds)
         return copy
+
+    def answers_of(self, name: str) -> Any:
+        """The shape method ``name`` declares it answers (D2161), or ``None``: it declares none, or there is no such
+        method."""
+        entry = self._methods.get(name)
+        return None if entry is None else entry.answers
 
     def names(self) -> set[str]:
         """The names of all methods."""
@@ -620,6 +670,7 @@ class MethodTable:
         """A machine-readable description of the protocol (served at /api/protocol)."""
         return {
             "protocol": PROTOCOL_VERSION,
+            "supported": list(SUPPORTED_PROTOCOLS),
             "framing": "JSON text frames; requests {id, method, params}; responses {id, ok, result | error}; "
             "pushed {event, data}",
             "methods": {
@@ -629,6 +680,7 @@ class MethodTable:
                     "late": m.late,
                     "doc": m.doc,
                     "params": [p.to_dict() for p in m.params],
+                    **({"result": schema_of(m.answers)} if m.answers is not None else {}),
                 }
                 for m in self._methods.values()
             },
@@ -636,6 +688,7 @@ class MethodTable:
                 name: (check.__doc__ or "defined by the app").strip() for name, check in self._kinds.items()
             },
             "events": {**dict.fromkeys(sorted(set(EVENT_RULES) - set(EVENTS)), STATE_EVENT), **EVENTS},
+            "event_data": {name: schema_of(shape) for name, shape in EVENT_DATA.items()},
             "errors": ERROR_CODES,
             "limits": (limits or Limits()).to_dict(),
         }
@@ -682,7 +735,7 @@ def _regions_of(ctx: Context, items: list[dict]) -> list[Region]:
         ) from None
 
 
-def _checkpoint(info) -> dict:
+def _checkpoint(info) -> CheckpointView:
     return {
         "number": info.number,
         "label": info.label,
@@ -731,7 +784,7 @@ def _set_locale(ctx, *, locale):
 
 # -- reading
 @core_methods.method("ping")
-def _ping(ctx):
+def _ping(ctx) -> Revisioned:
     """The current revision of the document's line (and a cheap liveness check)."""
     return {"revision": _rev_text(ctx.document.revision), "branch": ctx.document.branch}
 
@@ -754,7 +807,7 @@ def _snapshot(ctx):
 
 
 @core_methods.method("branches", reads="history")
-def _branches(ctx):
+def _branches(ctx) -> list[BranchView]:
     """The branches of the document's history: the active one and the ones a restore left behind."""
     return [
         {
@@ -1042,7 +1095,7 @@ def _changes_since(ctx, revision):
 
 
 @core_methods.method("log", "limit:int=200", reads="history")
-def _log(ctx, limit):
+def _log(ctx, limit) -> list[LogEntry]:
     """The visible history, oldest first, as sentences for a history panel: the newest `limit` entries (1 to 5000) of
     the active line as `{revision, author, origin, time, label, summary, of}`. `summary` may name values (a cell and
     what was typed into it) and is gone from a redacted entry."""
@@ -1051,12 +1104,12 @@ def _log(ctx, limit):
     return [_entry_view(entry) for entry in ctx.document.log.path(ctx.document.revision)[-limit:]]
 
 
-def _entry_view(entry) -> dict:
+def _entry_view(entry) -> LogEntry:
     """One step of the history as a history panel shows it: `{revision, author, origin, time, label, summary, of, kind,
     redacted}`; `kind` is the command's (`core.Redaction` for the record of a redaction), `redacted` whether its content
     was taken away (D720). The import of an owner's export also has `original`, the history of the document it was made
     of as `[{when, who, what, said}]`, oldest first (D2005)."""
-    view = {
+    view: LogEntry = {
         "revision": entry.rev.to_data(),
         "author": entry.author,
         "origin": entry.origin,
@@ -1068,7 +1121,10 @@ def _entry_view(entry) -> dict:
         "redacted": entry.redacted,
     }
     if isinstance(entry.command, Import) and entry.command.original:
-        view["original"] = [line.to_data() for line in entry.command.original]
+        view["original"] = [
+            {"when": line.when, "who": line.who, "what": line.what, "said": line.said}
+            for line in entry.command.original
+        ]
     return view
 
 
@@ -1097,23 +1153,24 @@ def _peek_revision(ctx, revision, state):
 
 
 @core_methods.method("chat_log", "limit:int=200", reads="chat")
-def _chat_log(ctx, limit):
+def _chat_log(ctx, limit) -> list[ChatMessage]:
     """The chat this account may read, oldest first: messages for everybody and the private ones it sent or got.
     The newest `limit` (1 to 5000), each as in the `chat` event."""
     if not 1 <= limit <= MAX_LOG:
         raise RequestError("bad_request", msg("chat_log: limit must be from 1 to {limit}", limit=MAX_LOG))
-    return [record.to_data() for record in ctx.reader.chat(ctx.document.chat)[-limit:]]
+    # (the kernel's `to_data` is a plain dict; the server's tests hold it to the shape, D2161)
+    return typing.cast(list[ChatMessage], [record.to_data() for record in ctx.reader.chat(ctx.document.chat)[-limit:]])
 
 
 @core_methods.method("history", reads="history")
-def _history(ctx):
+def _history(ctx) -> UndoState:
     """This account's undo and redo state."""
     h = ctx.document.history_for(ctx.user)
     return {"can_undo": h.can_undo, "can_redo": h.can_redo, "undo_label": h.undo_label, "redo_label": h.redo_label}
 
 
 @core_methods.method("checkpoints", reads="history")
-def _checkpoints(ctx):
+def _checkpoints(ctx) -> list[CheckpointView]:
     """The saved checkpoints of the document's line, oldest first."""
     return [_checkpoint(info) for info in ctx.document.checkpoints]
 

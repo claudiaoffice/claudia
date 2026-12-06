@@ -1,6 +1,7 @@
-"""Write what the web tests know of the server's protocol, from the server's own description (E11.7).
+"""Write what the web client and its tests know of the server's protocol, from the server's own description.
 
-``uv run python scripts/generate_protocol.py``          rewrite ``web/tests/support/protocol/<app>.json``
+``uv run python scripts/generate_protocol.py``          rewrite ``web/tests/support/protocol/<app>.json`` and
+                                                        ``web/app/lib/protocol.generated.ts``
 ``uv run python scripts/generate_protocol.py --check``  fail if a checked-in file is not what this would write
 
 The server describes its protocol (``MethodTable.describe``, served at ``/api/<app>/protocol``): the methods with
@@ -8,6 +9,10 @@ their parameters, the events, the errors. The web tests talk to one fake server 
 that refuses a method, a parameter or an event this description does not have, so a method, parameter or event that
 is renamed on the server breaks a web test instead of slipping through. The fake reads these files, and
 ``tests/test_protocol_generated.py`` sees to it that they are what the server describes today.
+
+The web client's requests are type-checked against the same description (E3.2): ``protocol.generated.ts`` holds,
+for each app, every method with the types of its parameters, and the names of the events; and, where the server
+declares them (D2161), what a method answers (``result``) and what an event carries (``event_data``).
 
 Only what the fake needs is kept (the names, the types, whether a parameter is required, whether a method changes the
 document); the long texts of the description stay on the server.
@@ -23,7 +28,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "tests" / "support" / "protocol"
+TYPES = ROOT / "web" / "app" / "lib" / "protocol.generated.ts"
 APPS = ("computes", "composes", "creates")
+
+# The TypeScript type of each parameter type of the description (its ``param_types``). An object or an array is not
+# described further, so its contents stay unknown.
+TS_TYPES = {
+    "int": "number",
+    "number": "number",
+    "bool": "boolean",
+    "str": "string",
+    "text": "string",
+    "dict": "object",
+    "list": "readonly unknown[]",
+    "any": "unknown",
+    "revision": "string",
+    "regions": "readonly object[]",
+    "font": "string",
+    "image": "string",
+}
 
 
 def described() -> dict[str, dict]:
@@ -65,9 +88,100 @@ def render(app: str, description: dict) -> str:
     return "\n".join(lines)
 
 
+def params_type(method: dict) -> str:
+    """The TypeScript type of a method's parameters. One left out takes its default; only one whose default is
+    ``null`` may also be sent as ``null``."""
+    fields = []
+    for param in method["params"]:
+        ts = TS_TYPES[param["type"]]
+        if param["required"]:
+            fields.append(f"{param['name']}: {ts}")
+        else:
+            fields.append(f"{param['name']}?: {ts}" + (" | null" if param["default"] is None else ""))
+    return "{ " + "; ".join(fields) + " }" if fields else "Record<string, never>"
+
+
+_TS_SCALARS = {"string": "string", "integer": "number", "number": "number", "boolean": "boolean", "null": "null"}
+
+
+def _resolved(schema: dict, defs: dict) -> dict:
+    """The schema itself, or the one in ``defs`` that its ``$ref`` points to."""
+    return defs[schema["$ref"].rsplit("/", 1)[-1]] if "$ref" in schema else schema
+
+
+def ts_of(schema: dict, defs: dict | None = None) -> str:
+    """The TypeScript type of the values a JSON Schema allows, for the schemas the server writes (pydantic's, of
+    closed ``TypedDict`` shapes): objects, arrays, ``anyOf``, ``const``, ``enum``, ``$ref`` into ``$defs``, scalars."""
+    defs = schema.get("$defs", defs or {})
+    schema = _resolved(schema, defs)
+    if "const" in schema:
+        return json.dumps(schema["const"])
+    if "enum" in schema:
+        return " | ".join(json.dumps(value) for value in schema["enum"])
+    if "anyOf" in schema:
+        return " | ".join(ts_of(member, defs) for member in schema["anyOf"])
+    kind = schema.get("type")
+    if kind == "array":
+        items = _resolved(schema["items"], defs)
+        item = ts_of(items, defs)
+        return f"({item})[]" if "anyOf" in items else f"{item}[]"
+    if kind == "object" and "properties" in schema:
+        required = set(schema.get("required", ()))
+        fields = [
+            f"{name}{'' if name in required else '?'}: {ts_of(field, defs)}"
+            for name, field in schema["properties"].items()
+        ]
+        return "{ " + "; ".join(fields) + " }"
+    if kind == "object":
+        return "object"
+    return _TS_SCALARS[kind]
+
+
+def render_types(descriptions: dict[str, dict]) -> str:
+    """``protocol.generated.ts``: per app, its methods with their parameters and its events, in the order of the
+    names, so a change on the server shows as a changed line."""
+    versions = {description["protocol"] for description in descriptions.values()}
+    if len(versions) != 1:
+        raise SystemExit(f"the apps describe different protocol versions: {sorted(versions)}")
+    lines = [
+        "// Generated by `uv run python scripts/generate_protocol.py` from what the server describes at",
+        "// /api/<app>/protocol (E3.2). Do not edit: tests/test_protocol_generated.py fails when it is not what the",
+        "// server says. What a method answers and what an event carries is here where the server declares it (D2161).",
+        "",
+        "/** The version of the protocol these types describe. */",
+        f"export const PROTOCOL = {versions.pop()}",
+    ]
+    for app, description in descriptions.items():
+        title = app.capitalize()
+        methods = sorted(description["methods"].items())
+        lines += ["", f"/** The methods of {app}, each with its parameters. */", f"export interface {title}Methods {{"]
+        lines += [f"  {name}: {params_type(method)}" for name, method in methods]
+        lines += ["}", "", f"/** What the methods of {app} answer, where the server declares it (D2161). */"]
+        lines += [f"export interface {title}Results {{"]
+        lines += [f"  {name}: {ts_of(method['result'])}" for name, method in methods if "result" in method]
+        lines += ["}", "", f"/** The events {app} sends. */", f"export const {app.upper()}_EVENTS = ["]
+        lines += [f"  {json.dumps(name)}," for name in sorted(description["events"])]
+        lines += ["] as const"]
+    lines += ["", "/** What the events carry, where the server declares it (D2161). */", "export interface EventData {"]
+    lines += [f"  {name}: {ts_of(schema)}" for name, schema in sorted(_event_data(descriptions).items())]
+    lines += ["}"]
+    return "\n".join(lines) + "\n"
+
+
+def _event_data(descriptions: dict[str, dict]) -> dict[str, dict]:
+    """The declared data of the events, which every app shares (``protocol.EVENT_DATA``)."""
+    shared = [description["event_data"] for description in descriptions.values()]
+    if any(data != shared[0] for data in shared):
+        raise SystemExit("the apps declare different data for the same events")
+    return shared[0]
+
+
 def files() -> dict[Path, str]:
     """Every file this writes, with its text."""
-    return {OUT / f"{app}.json": render(app, description) for app, description in described().items()}
+    descriptions = described()
+    written = {OUT / f"{app}.json": render(app, description) for app, description in descriptions.items()}
+    written[TYPES] = render_types(descriptions)
+    return written
 
 
 def main(argv: list[str] | None = None) -> int:

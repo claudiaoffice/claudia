@@ -17,6 +17,7 @@ import urllib.request
 from websockets.sync.client import connect
 
 APPS = ("composes", "computes", "creates")
+PROTOCOL = 3  # the protocol version it speaks (D2163); tests/test_smoke_server.py holds it to the server's
 PASSWORD = "Installer-Test-Passw0rd"  # nothing secret: the documents are named smoke-* and thrown away
 
 
@@ -38,7 +39,7 @@ def call(ws, request_id: int, method: str, **params):
 def check_app(base: str, app: str) -> None:
     url = base.replace("http", "ws", 1) + f"/api/{app}/docs/smoke-{app}/ws"
     with connect(url, open_timeout=30) as ws:
-        call(ws, 1, "hello", user="smoke", password=PASSWORD, create=True)
+        call(ws, 1, "hello", user="smoke", password=PASSWORD, create=True, protocol=PROTOCOL)
         topics = call(ws, 2, "help_search")
         if not topics:
             raise RuntimeError(f"{app} has no help topics: its data files did not come along")

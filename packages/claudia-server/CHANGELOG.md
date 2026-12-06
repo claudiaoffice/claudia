@@ -3,9 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.48.0] - 2026-12-06
 
 ### Added
+- What a method answers and what an event carries, declared on the server (E3.2, D2161): a handler's return annotation
+  names a closed shape of `claudia_server.wire_shapes` (`Method.answers`, `MethodTable.answers_of`), and the
+  description gives it as a method's `result` and as `event_data` (JSON Schema). Declared so far: `ping`, `log`,
+  `chat_log`, `history`, `checkpoints`, `branches` and the events `command`, `history`, `chat`. The server's tests check
+  every answer and event that declares its shape against it.
+- **Breaking** — the protocol version at the door (D2162, D2163): `hello` must name the `protocol` the client speaks. A hello
+  without it, or with a version the server does not support, is refused with the error `unsupported_protocol` and the
+  close code 4426, before the password is looked at. There is no backward compatibility yet. The description names the
+  supported versions (`supported`).
 - The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
   and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
   name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.

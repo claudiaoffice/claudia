@@ -12,6 +12,7 @@ from claudia_core.testing import ListModel
 from claudia_document_file import KdfParams
 from claudia_server.app import create_app
 from claudia_server.hub import Hub
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 
 CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
@@ -88,7 +89,15 @@ def test_after_a_restart_a_viewer_is_told_to_ask_an_editor(tmp_path):
         code, error = refused(client, user=VERA, password=VERA_PW)
         assert (code, error) == (4423, "sealed")  # its own answer: a client may wait and try again
         with client.websocket_connect("/api/docs/plan/ws") as ws:
-            ws.send_text(json.dumps({"id": 1, "method": "hello", "params": {"user": VERA, "password": VERA_PW}}))
+            ws.send_text(
+                json.dumps(
+                    {
+                        "id": 1,
+                        "method": "hello",
+                        "params": {"protocol": PROTOCOL_VERSION, "user": VERA, "password": VERA_PW},
+                    }
+                )
+            )
             message = ws.receive_json()["error"]["message"]
         assert "sealed" in message
         ann = Peer(client, user=ANN, password=ANN_PW)  # an owner brings it up ...
