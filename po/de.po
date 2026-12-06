@@ -3313,6 +3313,10 @@ msgstr "Hex"
 msgid "Hide"
 msgstr "Ausblenden"
 
+#: web/app/components/DockHandle.vue
+msgid "Hide History & Chat"
+msgstr "Verlauf & Chat ausblenden"
+
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
 msgstr "Passwort verbergen"
@@ -3331,10 +3335,6 @@ msgstr "Verlauf"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "History & Chat"
-msgstr "Verlauf & Chat"
-
-#: web/app/components/TopBar.vue
-msgid "History & chat"
 msgstr "Verlauf & Chat"
 
 #: web/app/components/SidePanel.vue
@@ -6888,6 +6888,10 @@ msgstr "Zeigen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show As"
 msgstr "Anzeigen als"
+
+#: web/app/components/DockHandle.vue
+msgid "Show History & Chat"
+msgstr "Verlauf & Chat einblenden"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show Pivot as SQL…"
