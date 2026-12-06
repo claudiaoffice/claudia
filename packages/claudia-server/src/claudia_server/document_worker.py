@@ -136,7 +136,7 @@ class LinkedWorkerPool:
     async def _start(self) -> _Worker:
         key = secrets.token_bytes(32)
         address = str(self._folder / f"w{next(self._numbers)}")
-        listener = socket.socket(socket.AF_UNIX)
+        listener = socket.socket(socket.AF_UNIX)  # type: ignore[attr-defined, unused-ignore]  # not on Windows: unused there
         try:
             listener.bind(address)
             listener.listen(1)
