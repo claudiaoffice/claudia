@@ -195,3 +195,26 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
   follows the one before it). `update_layout_instead` now brings every slide on the provisional layout back to the
   updated layout, not only the changed one, so none stays behind on a layout that goes away; the preview reaches
   them, and the offer counts them ("Update layout · n slides").
+
+# Task #780 — the desktop clients, the translations, BITV
+
+* **Linux client**: `clients/linux/tests/test_e2e_layouts.py` drives the real client (its own server, the built page):
+  Format ▸ Layout ▸ Choose Layout… and Edit ▸ Delete Slide have the web's words and keys in the native menu, Choose
+  Layout… opens the chip's list, a box moved with the keyboard brings the strip with the browser's words, Undo takes
+  it back, Delete Slide deletes. The layout editor's test expects Choose Layout… now. The client's tests found that
+  Delete Slide had no key (D1614): Ctrl+Shift+Alt+8, provisional, in the definition and the workbook.
+* **Windows client**: `windows-layout-editor-run.mjs` checks the same in the installed client on GitHub's runners.
+* **macOS client**: its menus are regenerated and its tests pass (with Windows', 628); the client itself was not run.
+* **Translations**: every new string has its German; no entry is empty or fuzzy; the pseudo-locale is made again.
+
+## BITV
+
+* axe-core (WCAG 2.1 A and AA rules) runs in the specs on the strip, the preview (thumbnails and list) and the
+  layout chip with its list. It found that every layout in the chip's list was a button inside an option
+  (`nested-interactive`, 4.1.2): the options are now the things chosen, focusable, with the arrows, Home and End
+  between them and Enter or Space to choose.
+* The strip is a region with a name and its buttons are in the tab order; the preview's Show as list says in words
+  what the thumbnails show (1.1.1); the offer and the preview are reached and used with the keyboard (2.1.1), which a
+  spec checks.
+* Not done: a pass with a real screen reader (Orca, NVDA). It needs a person; the steps are in the scenario "The
+  preview and the offer can be used without a mouse and without seeing the thumbnails".
