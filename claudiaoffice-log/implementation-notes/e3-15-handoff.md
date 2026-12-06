@@ -110,8 +110,9 @@ RLIMIT_AS (4 GiB).
   spare for document processes only.
 - **Error mapping.** `office_export` maps `PoolBusy` → `busy` ("The server is busy…") and `BrokenProcessPool` →
   `internal`; the web and tests rely on those codes. `heavy_dispatch` catches `PoolBusy`.
-- **One-process mode must keep working**: the desktop apps and the Windows service run `--in-process-documents`, and
-  most server tests use `TestClient` without a folder.
+- **One-process mode must keep working** as the test and development mode (D1965): most server tests use `TestClient`
+  without a folder. Every product (the desktop apps, the Windows service, a server with a folder) runs document
+  processes.
 
 ## 3. Traps
 
@@ -180,8 +181,8 @@ warning and the faulthandler stack, and `ps` for leftover processes after Ctrl+C
 ## 4. Open, or done only in part
 
 - **Windows**: document processes have never run on a real Windows server. Spawn and the spare are tested on Linux by
-  spawning. The Windows service template and the desktop launchers pass `--in-process-documents` (D1898). No memory
-  cap on Windows (a job object would be needed).
+  spawning, and on GitHub's `windows-latest` (#746). The Windows service template and the desktop launchers run
+  document processes (D1965, #747). No memory cap on Windows (a job object would be needed).
 - **S8**: no page yet for document processes, held documents, the watchdog and memory settings, or the most open
   documents; only the API and the command line.
 - **Taiga, story E3.15 (#563)**: on *Ready for test*: #705 (S1), #706 (S2), #707 (S3), #708 (S4), #613 (export off the

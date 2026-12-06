@@ -1,7 +1,13 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S4 built (#705, #706, #707, #708); S5–S8 to come.** Decisions D1880–D1898.
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6–S8 to come.** Decisions D1880–D1898, D1960–D1965.
+
+**One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
+on any system, the Windows service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows.
+Where Python has a forkserver (Linux, macOS) a document process is forked from it; on Windows it is spawned, with one
+started ahead (D1890). That is the only difference. One process (`--in-process-documents`, or a server of documents in
+memory) is the test and development mode, not a product.
 
 ## The goal, and the two halves of it
 
@@ -44,7 +50,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1885 | Commands stay on the document's loop unless they meet a heavy function; PERF-07 to be measured |
 | D1886 | Supervisor: close 4512 (not final), watchdog 5 s log / 120 s kill, three deaths in five minutes, memory cap on every process (as D2017 caps an import) |
 | D1887 | One socket pair per document process; frames pass unread; small JSON for control |
-| D1888 | `--document-processes` / `--in-process-documents`; desktop in one process; most open documents, default 50 |
+| D1888 | `--document-processes` / `--in-process-documents`; most open documents, default 50 (its desktop in one process superseded by D1965) |
 | D1889 | The model runs in an AI host; documents hold a remote engine |
 | D1890 | On Windows a document process is spawned, from a server that imports little, with a warm spare |
 | D1891 | Document processes only for a server with a folder; one process the default until the supervisor (S4) |
@@ -54,7 +60,7 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1895 | A dead document comes back when its windows do (4512); every end the server did not ask for is a death |
 | D1896 | A document held closed after three deaths stays closed on disk until an administrator opens it (4513) |
 | D1897 | The watchdog (a beat a second, 5 s logged with the stack, 120 s killed) and the memory cap (4 GiB, Linux) are settings |
-| D1898 | Document processes by default for a server with a folder; the desktop apps and the Windows service keep one process |
+| D1898 | Document processes by default for a server with a folder (its desktop apps and Windows service in one process superseded by D1965) |
 | D1960 | A document's executor is a thin layer around a worker pool of its own, in both kinds of server |
 | D1961 | A view is compared by the values it read; only the newest request of a kind runs (after 0.3 s), and a change stops it |
 | D1962 | How heavy jobs run is a server setting: how many at once, their time limits, the wait and the idle end |
@@ -110,15 +116,15 @@ The forkserver itself starts once in 1.6–2.9 s and holds about 100 MB, which e
   so the preload has to be set at the server's start, before anything starts a process, or it is silently ignored.
 - Not measured: a large document (its own data is its own whatever the process), a sealed store (the key derivation
   is a login's cost, not a process's), macOS (forkserver exists, no `/proc`) and Windows (no forkserver: `spawn` only,
-  1.5 s and 90 MB per document; D1888 keeps the desktop in one process, but a Windows server would pay it).
+  1.5 s and 90 MB per document before the import diet, about 0.5 s and 47 MB after it, with a spare started ahead).
 
 ### Per operating system (owner's questions, 2026-12-04)
 
-| Where | Server started as | Documents (D1888) | A child process (document or job helper) |
+| Where | Server started as | Documents (D1965) | A child process (document or job helper) |
 |---|---|---|---|
-| Linux desktop (GTK), Linux server (Debian package, Docker) | `python -m claudia_server` | desktop: one process; server: one each | forkserver: 10–12 MB, 12–44 ms (measured) |
-| macOS desktop (Neutralino) | `python -m claudia_server` | one process | forkserver: 25–28 MB, 10–17 ms (measured on the owner's MacBook Air M1, with round 1 of the diet) |
-| Windows desktop (installer) and Windows server (service `ClaudiaServer`, D743) | `claudia-server.exe` (PyInstaller, D740) | desktop: one process; server: open (#705) | spawn only: 1.37–1.41 s and 92 MB before the diet (GitHub's `windows-latest`, with and without Defender; Defender adds about 3 s to the very first start only) |
+| Linux desktop (GTK), Linux server (Debian package, Docker) | `python -m claudia_server` | a process each | forkserver: 10–12 MB, 12–44 ms (measured) |
+| macOS desktop (Neutralino) | `python -m claudia_server` | a process each | forkserver: 25–28 MB, 10–17 ms (measured on the owner's MacBook Air M1, with round 1 of the diet) |
+| Windows desktop (installer) and Windows server (service `ClaudiaServer`, D743) | `claudia-server.exe` (PyInstaller, D740) | a process each, spawned, one started ahead | spawn only: 1.37–1.41 s and 92 MB before the diet (GitHub's `windows-latest`, with and without Defender; Defender adds about 3 s to the very first start only) |
 
 Windows has no `fork()`: `CreateProcess` always starts a program fresh, so a child cannot share what its parent loaded.
 macOS has `fork()`, but Python starts with spawn there because a fork of a process that loaded Apple's frameworks can
@@ -295,7 +301,7 @@ disk ("Why not on disk? Looks more reliable to me"). Written up as D1895-D1898.
 | `document_side` | answers the beat from its loop; `faulthandler` writes every thread's stack on a crash, and once when the loop has not put off its alarm for `log_after` seconds; holds the process to its memory before it opens the document (`memory_cap.cap_process`) |
 | `server_settings` | `ProcessSettings` (`stall_log_seconds`, `stall_kill_seconds`, `memory_mib`), `PUT /api/admin/settings/processes`, `--watchdog-log`, `--watchdog-kill`, `--document-memory` |
 | `admin_api` | `GET /api/admin/documents/held`, `POST /api/admin/documents/held/{app}/{id}/reopen` |
-| `cli` | document processes are the default with `--dir` or `--plain-dir` (D1898); the desktop launchers and the Windows service template say `--in-process-documents` |
+| `cli` | document processes are the default with `--dir` or `--plain-dir` (D1898), which the desktop launchers and the Windows service template give (D1965) |
 | web | 4512 is not final: a notice, and the window connects again; `restarted` on a hello is tried again; 4513 is final |
 
 **The test that must not break** (`tests/test_document_crash.py`): a server in uvicorn on a port, a plain WebSocket
@@ -373,8 +379,32 @@ it found:
 - A presentation in its own process found none of the server's templates (E10.4 came to `main` with the templates in
   the main process only): it now asks the main process for the one chosen (`document_calls.LinkedTemplates`).
 
-Opening a document on Windows costs what the S1 spike measured (0.50-0.72 s, 47 MB). Still open: the desktop apps and
-the Windows service on document processes (#747), a job object for the memory cap, and a run on a real Windows server.
+Opening a document on Windows costs what the S1 spike measured (0.50-0.72 s, 47 MB). Still open: a job object for the
+memory cap, and a run on a real Windows server.
+
+## #747: the desktop apps and the Windows service on document processes (2026-12-06)
+
+The GTK and Neutralino launchers and the Windows service template no longer say `--in-process-documents` (D1965). The
+installer workflow builds the frozen `claudia-server.exe` and runs it with document processes on `windows-2022` and
+`windows-2025` (spawn through `freeze_support`, `packaging/windows/server_entry.py`). On Linux the server, started with
+the GTK launcher's own command line, reports document processes, and a killed document's window gets 4512 and comes
+back.
+
+`scripts/measure_document_processes.py` measures a server as the desktop starts it: one document of each app, made,
+then exported twice. It runs in the Windows job of CI. Each document's own memory:
+
+| | Linux (forkserver, 22 CPUs, busy) | Windows (spawn, GitHub's `windows-latest`, 4 CPUs) |
+|---|---|---|
+| server answers | 2.4-3.2 s | 1.3 s (with the spare: 47 MB) |
+| a document made and opened (its password hashed) | 0.7-0.8 s (the first 2.2 s: the forkserver starts) | 1.1-1.2 s |
+| a document process, open | 19-21 MB | 48-50 MB |
+| the first export (its worker starts) / the second | 2.3-3.2 s / 0.01-0.1 s | 0.9-1.0 s / 0.02-0.09 s |
+| a document process after an export | 53 MB | 76 MB |
+| its worker (ends after a minute without a job) | 59-61 MB, and 5 MB for its forkserver | 63-73 MB |
+
+Two things to look at: a document process keeps 26-33 MB more after its first export, although the export runs in the
+worker; and the worker costs as much as a process of its own because it starts from a forkserver of the document's own
+(D1964), which S6 replaces with the server's (#744).
 
 ## Slices, in order
 
