@@ -180,7 +180,7 @@ Branch `e9-12-review-fixes`. The review had two halves, one against the coding s
   - the spec lost a dated history comment, which is in Taiga #771.
 
 Not changed:
-- The mock-up's "Levels 1–3" control is not built, and it is left to the owner.
+- The mock-up's "Levels 1–3" control is not built: the owner dropped it (2026-12-06), and it is gone from the mock-up.
 - The copied test helpers (`_quoted`, `_equal`, the text of the tests) were left, because merging them touches the
   other specs.
 - `Section.paragraphs` keeps its name, as a public name.
