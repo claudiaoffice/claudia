@@ -2145,6 +2145,10 @@ msgstr ""
 msgid "Data"
 msgstr ""
 
+#: web/app/components/AboutDialog.vue
+msgid "Data and licences"
+msgstr ""
+
 #: web/app/components/SidePanel.vue
 msgid "Decline"
 msgstr ""
@@ -3861,7 +3865,7 @@ msgstr ""
 msgid "Left out ({count})"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Legal"
 msgstr ""
 
@@ -3899,6 +3903,10 @@ msgstr ""
 
 #: web/app/components/NumberingDialog.vue
 msgid "Levels level {level} shows"
+msgstr ""
+
+#: web/app/components/AboutDialog.vue
+msgid "Libraries claudia uses"
 msgstr ""
 
 #: web/app/components/MoveFontDialog.vue
@@ -3953,7 +3961,7 @@ msgstr ""
 msgid "Load theirs"
 msgstr ""
 
-#: web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr ""
 
@@ -6113,7 +6121,7 @@ msgstr ""
 msgid "Replay…"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Report an Issue"
 msgstr ""
 
@@ -8409,6 +8417,10 @@ msgstr ""
 msgid "The server did not hear from the page in time."
 msgstr ""
 
+#: web/app/components/AboutDialog.vue
+msgid "The server did not say which language data it has."
+msgstr ""
+
 #: web/app/lib/protocol.ts
 msgid "The server did not understand the request."
 msgstr ""
@@ -9245,6 +9257,10 @@ msgstr ""
 msgid "This server has no folder to add fonts to."
 msgstr ""
 
+#: web/app/components/AboutDialog.vue
+msgid "This server has no language data for the writing tools."
+msgstr ""
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr ""
@@ -9677,7 +9693,7 @@ msgstr ""
 msgid "Want to change it by hand?"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue
+#: web/app/components/AboutDialog.vue
 msgid "Website"
 msgstr ""
 

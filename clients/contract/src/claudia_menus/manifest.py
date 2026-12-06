@@ -62,7 +62,6 @@ __all__ = [
     "for_app",
     "for_start",
     "on_start",
-    "about_links",
     "visible_only",
 ]
 
@@ -82,23 +81,6 @@ LANGUAGES: tuple[tuple[str, str], ...] = (("en", "English"), ("de", "Deutsch"))
 guard, ``tests/test_manifest.py``). Not a directory scan: two catalogs do not justify one, and an explicit list
 can never show a half-finished catalog nobody meant to ship yet."""
 
-WEBSITE = "https://www.claudia-office.de"
-ISSUES = "https://github.com/claudiaoffice/claudia/issues"
-LEGAL = "https://github.com/claudiaoffice/claudia/blob/main/LICENSE"
-
-
-def about_links(translate: Translate = lambda text: text) -> tuple[tuple[str, str], ...]:
-    """The three outbound links every About dialog shows, in this order (D28, the owner's 2026-11-06 report that the
-    web and Linux About dialogs had drifted apart): data, so both can be tested without GTK (``window.py``'s
-    ``_show_about`` is what actually builds the dialog). The licence is linked rather than shown in full here, for
-    the same reason ``claudiaoffice-log/notes/README.md`` gives for not duplicating generated content elsewhere: a
-    second copy of the licence text cannot be kept true and competes with the one in the repository.
-
-    Web's own copy of this list is ``AboutDialog.vue``'s ``LINKS`` — there is no shared manifest for the two shells
-    to read this from, so a change here needs the same change made there by hand.
-    """
-    return ((translate("Website"), WEBSITE), (translate("Report an Issue"), ISSUES), (translate("Legal"), LEGAL))
-
 
 class Kind(enum.Enum):
     """Who carries an action out."""
@@ -106,7 +88,7 @@ class Kind(enum.Enum):
     PAGE = "page"
     """The web page does it, when the shell sends it an ``action`` message (shell contract)."""
     SHELL = "shell"
-    """The shell does it itself (quit, About)."""
+    """The shell does it itself (Quit)."""
     EDITING = "editing"
     """The web view's own editing machinery does it (WebKit editing commands such as cut, copy, paste)."""
 
@@ -1076,12 +1058,14 @@ def _help_menu() -> Menu:
                     key="<Shift>F1",
                     fits=ANYONE_IN_PREVIEW,
                 ),
-                _shell(
+                # The page's dialog in every client (D1854); the shell binds its key, as it did when it had its own.
+                _page(
                     "help.about",
                     "About",
                     "Version, authors and licence",
                     key="<Primary><Shift>F1",
                     fits=ANYONE_IN_PREVIEW,
+                    key_owner=KeyOwner.SHELL,
                 ),
             ),
         ),

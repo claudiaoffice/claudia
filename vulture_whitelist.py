@@ -45,6 +45,7 @@ used.place  # FastAPI route POST /api/uploads/{token}/place (D442)
 used.landing  # FastAPI route / in create_app
 used.font_file  # FastAPI route /api/fonts/{name} in font_router (fonts.py)
 used.hyphenation_listing  # FastAPI route /api/hyphenation (hyphenation.py)
+used.languages_listing  # FastAPI route /api/languages (languages.py, E17.9)
 used.hyphenation_file  # FastAPI route /api/hyphenation/{sha256} (hyphenation.py)
 # admin_api.py: the /api/admin/* routes, registered the same way
 used.setup  # POST /api/admin/setup
@@ -308,3 +309,4 @@ used.what_if_drop  # table.method("what_if_drop") in add_what_if_methods (D1308)
 used._empty_cache  # autouse pytest fixture (packages/claudia-document-file/tests/test_warm_login.py)
 used.do_POST  # FakeAnthropic's request handler (http.server calls it by name; E7.11)
 used.daemon_threads  # FakeAnthropic's server class (http.server reads it; E7.11)
+used.reset_encoding  # spylls calls it on its readers when an .aff file names its encoding (claudia-language, E17.9)

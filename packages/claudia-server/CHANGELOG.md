@@ -16,6 +16,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   they, and `write_words`, do the same for an object of the slide's layout seen there (a logo, a footer). `update_layout_instead`,
   `update_layout_preview` (`changed` with `text` for new words, `freed`, `removed`, `taken_off`) and `name_layout` answer the offer; `layouts`
   says `to_name` and `parent`.
+- `GET /api/languages` and `create_app(languages=…)`: the languages of the writing tools and the sources of their
+  data with their licences, for Help ▸ About ▸ Data and licences (E17.9, D1854; `languages_router`,
+  `LanguageService.listing`).
+- `--languages DIR` (default `STATE_DIR/languages`): the language packages of the writing tools (E17.9, D1846,
+  D1852; `claudia_server.languages`, read with claudia-language), read at start and named in the banner; a package
+  that cannot be read is left out with the reason, and a dictionary whose hyphenation language has no patterns here is
+  named.
 - computes' `export_office` takes `chart_pictures` (E6.33 #607, D1942): the PNGs the window drew of charts a format has
   no chart for, by the chart object's id; each must be a PNG of a chart object within the image limit. `chart_kinds`
   describes options of numbers and of choices, and which formats want a kind's picture (`pictures`).
