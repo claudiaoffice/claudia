@@ -5293,7 +5293,7 @@ msgstr "[Pût thé cûrsôr întô à bôx ôf thé tàblé fîrst.~~~~~~~~~~~~~
 msgid "Put the cursor into a list first."
 msgstr "[Pût thé cûrsôr întô à lîst fîrst.~~~~~~~~~~~~~]"
 
-#: web/app/components/TextWorkspace.vue web/app/lib/fits/conditions.ts
+#: web/app/components/TextWorkspace.vue web/app/lib/fits/conditions.ts web/app/lib/scrapbook-composes.ts
 msgid "Put the cursor into a text first."
 msgstr "[Pût thé cûrsôr întô à téxt fîrst.~~~~~~~~~~~~~]"
 
@@ -6225,7 +6225,7 @@ msgstr "[Shàréd ôn thîs cômpûtér~~~~~~~~~]"
 msgid "Share…"
 msgstr "[Shàré…~~]"
 
-#: web/app/components/ScrapbookPanel.vue web/app/lib/scrapbook-composes.ts
+#: web/app/components/ScrapbookPanel.vue
 msgid "Sharing is not here yet in this app."
 msgstr "[Shàrîng îs nôt héré yét în thîs àpp.~~~~~~~~~~~~~~]"
 

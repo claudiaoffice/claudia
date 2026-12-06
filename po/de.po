@@ -5293,7 +5293,7 @@ msgstr "Setzen Sie den Cursor zuerst in ein Feld der Tabelle."
 msgid "Put the cursor into a list first."
 msgstr "Setzen Sie den Cursor zuerst in eine Liste."
 
-#: web/app/components/TextWorkspace.vue web/app/lib/fits/conditions.ts
+#: web/app/components/TextWorkspace.vue web/app/lib/fits/conditions.ts web/app/lib/scrapbook-composes.ts
 msgid "Put the cursor into a text first."
 msgstr "Setzen Sie den Cursor zuerst in einen Text."
 
@@ -6225,7 +6225,7 @@ msgstr "Geteilt auf diesem Computer"
 msgid "Share…"
 msgstr "Teilen…"
 
-#: web/app/components/ScrapbookPanel.vue web/app/lib/scrapbook-composes.ts
+#: web/app/components/ScrapbookPanel.vue
 msgid "Sharing is not here yet in this app."
 msgstr "Übernehmen gibt es in dieser App noch nicht."
 
