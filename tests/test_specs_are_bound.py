@@ -26,7 +26,6 @@ TEST_TAGS = ("@unit:", "@io:", "@e2e:")
 #: fails when an entry is no longer needed. Adding an entry is a decision for the owner, not a way to get CI green.
 NOT_BOUND_YET: dict[str, str] = {
     "desktop/macos-installer.feature": "E8.5 macOS installer (part 3, the package)",
-    "server/language-packages.feature": "E17.9 German and English language packages",
 }
 HOW_TO_FIX = (
     "Bind the file in a tests/e2e/specs/test_<feature>.py with scenarios(...); or tag every scenario with the test that"

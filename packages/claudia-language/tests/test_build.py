@@ -89,6 +89,7 @@ def test_claudias_additions_are_built_into_the_package(tmp_path, sources):
     build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
     german = read_package(tmp_path / "out" / "de").dictionary()
     assert german.is_right("Chatbot")  # not in the base, in data/de/additions.dic
+    assert german.is_right("Chatbots")  # and inflected with the base's flags
 
 
 def test_the_forbidden_list_takes_a_word_out_of_the_built_dictionary(tmp_path, sources):

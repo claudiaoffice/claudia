@@ -214,6 +214,17 @@ class Languages:
         package = self.package_for(tag)
         return package.dictionary(tag) if package is not None else None
 
+    def missing(self, tag: str) -> str | None:
+        """What to answer a question about a text in ``tag`` when the server has no package for its language
+        ("no language package for en"); ``None`` when it has one. Never an error: a missing language is a fact."""
+        if self.package_for(tag) is not None:
+            return None
+        try:
+            language = normalize_language(tag).split("-")[0]
+        except LanguageError:
+            return f"{tag!r} is not a language tag"
+        return f"no language package for {language}"
+
     @property
     def tags(self) -> tuple[str, ...]:
         """The languages the server has, in the order of their folders."""

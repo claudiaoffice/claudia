@@ -16,6 +16,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - A lock source may be pinned when the package is built (`"pin": "at-build"`, D1853): fetched afresh by every build
   that may go online, at most `max_size` bytes, its SHA-256 written into `package.json` and the notice; `--offline`
   (and `build(refresh=False)`) use the copy kept from the last build. OpenThesaurus is the one such source.
+- `Languages.missing(tag)`: what to answer about a text whose language the server has no package for ("no language
+  package for en"), never an error.
 - No data that forbids commercial use is built into a package (D1846): the build refuses a source whose credit says
   so, whose licence names a non-commercial, academic or educational-only term, or which is DeReWo, DeReKo, SUBTLEX or
   the Leipzig Wortschatz; a lock whose package part has no credit is not read. `tests/test_language_sources.py`

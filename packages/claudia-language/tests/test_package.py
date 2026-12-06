@@ -4,6 +4,7 @@ the English package answers offline, and that a missing or damaged package leave
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
 
@@ -102,6 +103,9 @@ def test_taking_a_package_away_leaves_out_its_language_and_nothing_else(tmp_path
     assert languages.dictionary_for("de").is_right("Adresse")
     assert languages.package_for("en") is None
     assert languages.dictionary_for("en-GB") is None
+    assert languages.missing("en-GB") == "no language package for en"
+    assert languages.missing("de") is None
+    assert languages.missing("not a tag!") == "'not a tag!' is not a language tag"
     assert languages.left_out == ()
 
 
@@ -202,3 +206,21 @@ def test_a_dic_file_without_its_count_line_is_read_all_the_same(tmp_path):
     dic = folder / "dictionary" / "de-DE.dic"
     dic.write_text(dic.read_text().split("\n", 1)[1], encoding="utf-8")
     assert read_package(folder).dictionary("de-DE").is_right("Hausflur")
+
+
+def test_a_third_language_is_a_folder_not_code(tmp_path):
+    """Nothing in the code is specific to German or English (D1846): a package for Dutch, built the same way, is read
+    and answers like the others."""
+    write_packages(tmp_path)
+    dutch = tmp_path / "nl"
+    shutil.copytree(tmp_path / "de", dutch)
+    meta = json.loads((dutch / "package.json").read_text())
+    meta |= {"tag": "nl", "name": "Dutch", "dictionaries": ["nl-NL"], "hyphenation": {"nl-NL": "nl"}}
+    (dutch / "package.json").write_text(json.dumps(meta))
+    for suffix in (".aff", ".dic"):
+        (dutch / "dictionary" / f"de-DE{suffix}").rename(dutch / "dictionary" / f"nl-NL{suffix}")
+    (dutch / "dictionary" / "nl-NL.dic").write_text("2\nadres\nhuis\n", encoding="utf-8")
+    languages = read_languages(tmp_path)
+    assert languages.tags == ("de", "en", "nl")
+    assert languages.dictionary_for("nl").is_right("adres")
+    assert not languages.dictionary_for("nl").is_right("Adresse")

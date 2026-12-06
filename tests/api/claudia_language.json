@@ -39,6 +39,7 @@
   "init": "(packages: 'tuple[LanguagePackage, ...]' = (), left_out: 'tuple[tuple[str, str], ...]' = ()) -> None",
   "methods": {
    "dictionary_for": "(self, tag: 'str') -> 'Dictionary | None'",
+   "missing": "(self, tag: 'str') -> 'str | None'",
    "package_for": "(self, tag: 'str') -> 'LanguagePackage | None'"
   },
   "properties": [
