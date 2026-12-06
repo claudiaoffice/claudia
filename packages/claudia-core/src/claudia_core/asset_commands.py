@@ -101,7 +101,7 @@ class UpdateAsset(Command):
 
     @property
     def summary(self) -> str:
-        """What the history says: the kind, not the id of its record, which a person never sees (UX-130)."""
+        """The words of the history for the step, the kind without the id of its record, which nobody sees (UX-130)."""
         return f"Edited the {_commanded(self.asset_kind).noun}"
 
     def apply(self, ctx: Context) -> Command:
