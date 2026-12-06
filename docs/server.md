@@ -200,6 +200,15 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   text: `images`, `add_image`, `describe_object`, `move_object`, `resize_object`, `rotate_object`, `remove_object`,
   and the containers' `add_container`. Only the words that say where differ: a cell (`sheet`, `row`, `col`),
   a point on a slide (`slide`, `x`, `y`), a character of a text (`paragraph`, `offset`, and for a move `dx`, `dy`). A text also answers `shapes` and `add_object` (a text box or a shape, `add_object` with `kind`, `w`, `h`, optional `shape` and `text`; D1065) and `set_wrap` (`id`, `wrap` one of `over`, `around`, `above-below`, `behind`, optional `gap` in pixels; D1061). `add_object` and `move_object` in a text may carry `wrap` and `gap`. **Breaking, 0.x:** `shapes` of a text answers `{library, document}`, not a list.
+* **Scrapbook (E16.8, D2122).** Owners and editors read and change their own scrapbook, kept in their private notes:
+  `scrapbook` (`{notes, folders}`; a note is `{id, kind, text, made, image, folder, pins, shared}`, `folder` null for the Inbox,
+  `image` the id of its picture, `shared` when its person last shared a copy of it or null), `scrapbook_image` (`image`: one picture as base64), and the changes `scrapbook_jot`
+  (`text`), `scrapbook_add_image` (`image` as base64, optional `text`), `scrapbook_edit` (`note`, `text`),
+  `scrapbook_remove` (`note`), `scrapbook_make_folder` (`name`), `scrapbook_rename_folder` (`folder`, `name`),
+  `scrapbook_remove_folder` (`folder`), `scrapbook_file` (`note`, `folder` or null) and `scrapbook_pin` /
+  `scrapbook_unpin` (`note`, `element`, optional `quote`), each answering the whole scrapbook as it now is. `scrapbook_export` gives your notes as one HTML page to keep (`{filename, content_type, data}`, D2123); it is not an export of the document and is not recorded. `scrapbook_mark_shared` (`note`) marks a note as shared now, after the window put a copy of it into the text as an ordinary edit (D1113, D2124); only its person sees the mark. Every answer
+  goes to the window that asked; nothing is broadcast or written to the history. A viewer is `forbidden`; a server
+  whose store keeps no document files answers `unavailable`.
 * **Help (E13).** `help_search` (an optional `query`, blank for everything) and `help_topic` (an id from a search result)
   read the help topics, which every app inherits for free the moment it has its own `help/` folder; nothing here needs a
   role, so the `ai` user can read it too. `help_search` only returns topics meant for the document's own app — a topic
@@ -397,7 +406,24 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
   layout an empty box (a text placeholder's words, its hint, are "Click to add text" in the person's language); `unmark_placeholder` (`id`) and `remove_object` on a placeholder free the boxes (what a slide
   holds stays as a free box, an empty one goes). The object methods take a layout id in the place of a slide id; a
   built-in layout refuses every change. The `slide` read says the `layout` a slide follows and what lies `under` it.
-  Who else edits a layout is `presence` with the layout as the region's `holder`.
+  Who else edits a layout is `presence` with the layout as the region's `holder`. `put_picture` (`id`, and the
+  picture as for `add_image`) puts a picture into a slide's picture box: the box keeps its placeholder's frame, and the
+  picture fills it, cut to fill and never stretched (the page, print and the exports draw it so).
+* **Deleting a slide.** `remove_slide` (`slide`) takes a slide away with everything on it, its notes and planned time,
+  and the provisional layout nobody named that it was the last to follow (D1536), in one step; the only slide of a
+  presentation stays (`command_error`).
+* **The offer (E10.5, D1533).** `set_slide_layout` and `add_slide` give the slide an empty box in each placeholder it
+  has nothing in; an empty box the new layout has no place for goes. `move_object`, `resize_object`, `rotate_object`,
+  `set_object_style` and `remove_object` on a slide's box that takes a placeholder put that slide on a provisional
+  copy of its layout ("Two lists 2", `to_name` true in `layouts`) with the change; a later change on the only slide
+  of such a layout goes into it; `layouts` says `to_name` and the `parent` it was copied from. *Update layout · n
+  slides instead* is `update_layout_instead` (`slide`): what was changed on the provisional layout is made on its
+  parent for every slide, in one step, and `update_layout_preview` (`slide`) says first, changing nothing, what it
+  would do to each slide (`changed` boxes as they would be, `freed`, `removed`, and `taken_off`, the objects of the
+  layout no longer drawn on it); *New layout from this slide* is `name_layout` (`layout`, `name`, `purpose`). An
+  object of a layout drawn on a slide (a logo, a footer) is changed there the same way when those methods, or
+  `write_words` for its words, name the `slide` it is changed on; without `slide` it is changed on the layout, as the layout editor does. A copy on a
+  provisional layout says in its anchor what it was `copied_from`, which is how *Update layout* finds the original.
 
 Each object also carries `snap` (E10.15): whether it holds to the grid, a helper the view draws on its own and
 never sends to the server. `set_snap` takes an object's id and a `snap` boolean; releasing or re-snapping an

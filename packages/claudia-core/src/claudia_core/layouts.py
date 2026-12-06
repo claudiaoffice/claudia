@@ -21,7 +21,8 @@ LAYOUT_ORIGINS = ("builtin", "template", "document")
 @dataclass(frozen=True)
 class Layout:
     """A layout as a record. ``purpose`` says what it is for (``""``: not said), ``hidden`` keeps it out of the list a
-    slide's layout is chosen from, and ``to_name`` marks a provisional layout that nobody has named yet."""
+    slide's layout is chosen from, ``to_name`` marks a provisional layout that nobody has named yet, and ``parent`` is
+    the layout a provisional one was copied from (E10.5: its changes can be made there instead; ``""``: none)."""
 
     id: str
     name: str
@@ -29,6 +30,7 @@ class Layout:
     purpose: str = ""
     hidden: bool = False
     to_name: bool = False
+    parent: str = ""
 
     def to_data(self) -> dict:
         """The plain-data form; what is empty or false is not written."""
@@ -41,6 +43,8 @@ class Layout:
             data["hidden"] = True
         if self.to_name:
             data["to_name"] = True
+        if self.parent:
+            data["parent"] = self.parent
         return data
 
     @classmethod
@@ -55,10 +59,11 @@ class Layout:
             data.get("purpose", ""),
             data.get("hidden", False),
             data.get("to_name", False),
+            data.get("parent", ""),
         )
-        texts = (layout.id, layout.name, layout.origin, layout.purpose)
+        texts = (layout.id, layout.name, layout.origin, layout.purpose, layout.parent)
         if not all(isinstance(text, str) for text in texts) or not layout.name:
-            raise ValueError("a layout has an id and a name, and an origin and a purpose that are text")
+            raise ValueError("a layout has an id and a name, and an origin, a purpose and a parent that are text")
         if layout.origin not in LAYOUT_ORIGINS:
             raise ValueError(f"a layout comes from {', '.join(LAYOUT_ORIGINS)}, not {layout.origin!r}")
         if not isinstance(layout.hidden, bool) or not isinstance(layout.to_name, bool):

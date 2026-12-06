@@ -54,6 +54,7 @@ from claudia_core import (
     UndoConflict,
 )
 from claudia_document_file import AuditRecord, Part, clean_details, write_export
+from claudia_document_file.slots import PrivateNotesKey
 
 from .ai_consent import AiConsent, ConsentBook, ConsentNotKept, consent_view
 from .ai_mode import parse_mode
@@ -380,6 +381,9 @@ class Context:
     # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
     # server without its settings.
     font_getter: Callable[[], Any] = field(default=lambda: None)
+    # The key to the asker's private notes, held by her window (D2122); ``None`` for a viewer, the ai, or a store that
+    # keeps no document files.
+    private: PrivateNotesKey | None = None
 
     @property
     def user(self) -> str:

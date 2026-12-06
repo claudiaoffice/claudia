@@ -4,6 +4,10 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Changed (E17.9, D1854): one About dialog
+- Help ▸ About opens the page's About dialog, as on Windows and macOS, with its Data and licences section; the
+  shell's own GTK dialog, `claudia_menus.manifest.about_links()` and `data/style.css` are gone.
+
 ### Added (E10.4, D1539): the template entries of creates
 - Format ▸ Template ▸ Change Theme… (Ctrl+Alt+Shift+U), Change Template… (Ctrl+Alt+Shift+V) and Save as Template…
   (Ctrl+Shift+F12) in creates, from the menu definition (`claudia_menus.manifest.TEMPLATE`), the same entries as in the

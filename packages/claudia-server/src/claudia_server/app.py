@@ -96,6 +96,7 @@ from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
 from .i18n import Message, localized, message_of, msg, translate
 from .idle import IdleMiddleware, IdleWatch
+from .languages import LanguageService, languages_router
 from .login_throttle import LoginThrottle
 from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
@@ -796,6 +797,7 @@ def create_app(
     fonts: FontService | None = None,
     templates: TemplateLibrary | None = None,
     hyphenation: HyphenationService | None = None,
+    languages: LanguageService | None = None,
     idle: IdleWatch | None = None,
     api_docs: bool = False,
     owner_key: bytes | None = None,
@@ -921,6 +923,8 @@ def create_app(
         )
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
+    if languages is not None:
+        app.include_router(languages_router(languages))
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)

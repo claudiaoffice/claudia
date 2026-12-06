@@ -106,6 +106,7 @@ Source: "{#StageDir}\client\*"; DestDir: "{app}\client"; Flags: recursesubdirs c
 Source: "{#StageDir}\node\*"; DestDir: "{app}\node"; Flags: recursesubdirs createallsubdirs ignoreversion; Components: client
 Source: "{#StageDir}\server\*"; DestDir: "{app}\server"; Flags: recursesubdirs createallsubdirs ignoreversion; Components: client
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: recursesubdirs createallsubdirs ignoreversion; Components: client
+Source: "{#StageDir}\languages\*"; DestDir: "{app}\languages"; Flags: recursesubdirs createallsubdirs ignoreversion; Components: client
 Source: "{#StageDir}\icons\*"; DestDir: "{app}\icons"; Flags: ignoreversion; Components: client
 Source: "{#StageDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion; Components: client
 Source: "{#StageDir}\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion; Components: client

@@ -31,7 +31,7 @@
   "class": [
    "object"
   ],
-  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None) -> None",
+  "init": "(admins: claudia_server.admin.AdminDirectory, sessions: claudia_server.admin_sessions.AdminSessions, settings: claudia_server.server_settings.ServerSettings, state_dir: pathlib.Path, ai_runtime: claudia_server.admin_api.AiRuntime, exposed: bool, fonts: claudia_server.fonts.FontService | None = None, templates: claudia_server.template_library.TemplateLibrary | None = None, kdf: claudia_server.kdf_policy.KdfPolicy | None = None, setup_code: claudia_server.setup_code.SetupCode | None = None, reset_note: claudia_server.admin_start.ResetNote | None = None, languages: claudia_server.languages.LanguageService | None = None) -> None",
   "methods": {},
   "properties": []
  },
@@ -651,6 +651,7 @@
    "add_user": "(self, doc_id: 'str', name: 'str', password: 'str', role: 'str' = 'editor') -> 'Account'",
    "audit_rows": "(self, doc_id: 'str') -> 'list[AuditRecord]'",
    "change_password": "(self, doc_id: 'str', name: 'str', old_password: 'str', new_password: 'str') -> 'bool'",
+   "change_scrapbook": "(self, doc_id: 'str', private: 'PrivateNotesKey', change: 'Callable[[Scrapbook], Scrapbook]') -> 'Scrapbook'",
    "consent_rows": "(self, doc_id: 'str') -> 'list[ConsentRecord]'",
    "create": "(self, doc_id: 'str') -> 'Document'",
    "delete_document": "(self, doc_id: 'str', owner: 'str', owner_password: 'str') -> 'bool'",
@@ -674,9 +675,11 @@
    "release": "(self, doc_id: 'str') -> 'None'",
    "remove_person": "(self, doc_id: 'str', name: 'str') -> 'Account'",
    "remove_user": "(self, doc_id: 'str', name: 'str') -> 'None'",
+   "scrapbook": "(self, doc_id: 'str', private: 'PrivateNotesKey') -> 'Scrapbook'",
    "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None, original: 'bool' = True) -> 'bytes | None'",
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
+   "take_private": "(self, doc_id: 'str', name: 'str') -> 'PrivateNotesKey | None'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",
    "verify": "(self, doc_id: 'str', credentials: 'Credentials') -> 'Account | None'",
    "warm": "(self, doc_id: 'str', name: 'str', password: 'str') -> 'None'"
@@ -698,7 +701,7 @@
   "class": [
    "object"
   ],
-  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
+  "init": "(max_documents: 'int', name: 'str | None' = None, access_secret: 'str | None' = None, ai: 'AiSettings' = <factory>, typeset: 'TypesetSettings' = <factory>, render: 'RenderSettings' = <factory>, security: 'SecuritySettings' = <factory>, fonts: 'FontSettings' = <factory>, writing: 'WritingSettings' = <factory>, changed: 'dict[str, Changed]' = <factory>) -> None",
   "methods": {
    "dump": "(self) -> 'dict'",
    "load": "(data: 'dict') -> 'ServerSettings'",
@@ -832,7 +835,7 @@
   "value": "<MethodTable>"
  },
  "create_app": {
-  "function": "(hub: 'Hub | Suite', directory: 'UserDirectory | None' = None, *, allowed_origins: 'Iterable[str]' = (), allowed_hosts: 'Iterable[str]' = (), access_secret: 'str | None' = None, max_waiting: 'int' = 256, max_waiting_per_address: 'int' = 64, proxy_hops: 'int' = 0, login_throttle: 'LoginThrottle | None' = None, web_dir: 'str | Path | None' = None, list_documents: 'bool' = True, admin: 'AdminContext | None' = None, fonts: 'FontService | None' = None, templates: 'TemplateLibrary | None' = None, hyphenation: 'HyphenationService | None' = None, idle: 'IdleWatch | None' = None, api_docs: 'bool' = False, owner_key: 'bytes | None' = None) -> 'FastAPI'"
+  "function": "(hub: 'Hub | Suite', directory: 'UserDirectory | None' = None, *, allowed_origins: 'Iterable[str]' = (), allowed_hosts: 'Iterable[str]' = (), access_secret: 'str | None' = None, max_waiting: 'int' = 256, max_waiting_per_address: 'int' = 64, proxy_hops: 'int' = 0, login_throttle: 'LoginThrottle | None' = None, web_dir: 'str | Path | None' = None, list_documents: 'bool' = True, admin: 'AdminContext | None' = None, fonts: 'FontService | None' = None, templates: 'TemplateLibrary | None' = None, hyphenation: 'HyphenationService | None' = None, languages: 'LanguageService | None' = None, idle: 'IdleWatch | None' = None, api_docs: 'bool' = False, owner_key: 'bytes | None' = None) -> 'FastAPI'"
  },
  "creates_methods": {
   "value": "<MethodTable>"

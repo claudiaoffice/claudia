@@ -7,12 +7,26 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `Scrapbook`, `Note`, `Folder`, `Pin`, `ScrapbookRefusal`, `UnreadableScrapbook` and `MAX_NOTE_CHARS` (E16.8, D2121): a
+  person's scrapbook, its notes (a text, or an image with a text), her own folders and the pins that link a note to a
+  spot in the document. `Scrapbook.to_payloads` and `from_payloads` are its kept form in her private notes: one record,
+  then one block per image; a newer version is refused.
 - `Section` and `TextStructure.sections()` (E9.12, D1980): every heading of the main text with its level, the id of
   its section's last paragraph and how many paragraphs the section holds, a section before the sections inside it; the
   title starts none. What the outline panel lists and the corkboard (E16.4) will.
 - `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
   `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+- `ObjectModel.fills_its_frame(obj)` (E10.27): a picture that fills its frame, cut to fill and never stretched, so the
+  frame need not keep the picture's proportions; by default none does (creates: a picture in a slide's picture box).
+- `Layout.parent` (E10.5): the layout a provisional one was copied from, so that its changes can be made there
+  instead; `""` for none, not written when empty.
+- `ObjectModel.planned(command, slide="")` (E10.5): what a change of one object a person asks for comes to in a model,
+  `slide` the slide it is seen on when that is not where it lies; by default the change itself. The object methods of
+  the server send their changes through it, so that creates can make a change of a box that takes a placeholder, or of
+  an object of a layout seen on a slide, a deviation of its layout (D1533).
+- `SlideAnchor.copied_from` (E10.5): on a layout copied from another, the object of the other one this one copies;
+  `""` for none, not written when empty, and kept by a move or a resize.
 - `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
   and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
 

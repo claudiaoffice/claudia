@@ -255,6 +255,27 @@ def test_slides_are_added_at_the_end(deck):
     assert call(deck, "slides")[1]["objects"] == 1
 
 
+def test_a_slide_is_removed_with_everything_on_it_in_one_step_and_undo_brings_it_back(deck):
+    added = call(deck, "add_slide")["slide"]
+    call(deck, "set_slide_notes", {"slide": added, "notes": "Say thanks"})
+    box = add_text(deck, slide=added, text="Thanks")
+    first, second = add_shape(deck, slide=added), add_shape(deck, slide=added, x=700)
+    call(deck, "group_objects", {"ids": [first, second]})
+    before = deck.model.serialize()
+    call(deck, "remove_slide", {"slide": added})
+    assert [s["id"] for s in call(deck, "slides")] == ["s1"]
+    assert box not in deck.model.objects and first not in deck.model.objects
+    call(deck, "undo")
+    assert deck.model.serialize() == before
+
+
+def test_the_only_slide_and_an_unknown_one_are_not_removed(deck):
+    with pytest.raises(RequestError, match="at least one slide"):
+        call(deck, "remove_slide", {"slide": "s1"})
+    with pytest.raises(RequestError):
+        call(deck, "remove_slide", {"slide": "nope"})
+
+
 def test_viewers_may_look_but_not_change(deck):
     box = add_text(deck)
     assert call(deck, "slides", account=VERA) and call(deck, "slide", {"slide": "s1"}, account=VERA)

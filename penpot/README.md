@@ -5,8 +5,13 @@
 
 Pages: Foundations, Icons, Components, Front page, Dialog components, Styles dialog, Search & replace,
 **Workspace foundations**, **Workspace components**, **E6.31 Slides in computes** (the agreed designs of that story),
-**Workflow components**, **E16 Corkboard**, **E16 Quiet mode**, **E16 Binder** (the agreed designs of the epic E16
+**Workflow components**, **E16 Corkboard**, **E16 Quiet mode**, **E16 Scrapbook** (the agreed designs of the epic E16
 Workflow: decisions D1101 to D1116 in claudiaoffice-log),
+**E16 Scrapbook panel** (the scrapbook as a floating panel, D1117: the dock's contents in the Search & replace panel, at
+widths being tried out),
+**E16 Scrapbook panel, right** (the same panel over History & Chat, at the dock's width: D1120),
+**E16 Scrapbook and Search & replace** (Search & replace in the same place, and three ways both can be open),
+**E16 Scrapbook, first version** (what the panel holds as built in E16.7: folders, the note's card, search, the ⋯ menu, Undo),
 **AI provider components**, **E7.11 Server settings AI**, **E7.11 AI states**, **E7.11 Owners' consent**,
 **E7.11 Chat panel** (the agreed designs of E7.11 "Claude as an AI provider"; the SVG mocks are
 `claudiaoffice-log/notes/mockups/ai-provider-1` to `-4`).
