@@ -50,7 +50,8 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
     @table.method("layout", "layout:str")
     def _layout(ctx: Context, *, layout):
         """One layout as `{revision, layout, objects}` like `slide`, and what `layouts` says of it: its objects, the
-        one in front last, with a placeholder's `purpose` in its `anchor`. `command_error` for an unknown layout."""
+        one in front first as in `slide` (D1740), with a placeholder's `purpose` in its `anchor`. `command_error` for
+        an unknown layout."""
         deck: SlideModel = model_of(ctx)
         _require(deck, layout)
         return {

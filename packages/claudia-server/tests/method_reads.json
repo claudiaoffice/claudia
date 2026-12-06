@@ -264,5 +264,9 @@
  "add_placeholder": "content",
  "mark_placeholder": "content",
  "unmark_placeholder": "content",
- "set_slide_layout": "content"
+ "set_slide_layout": "content",
+ "glasses": "content",
+ "glasses_wear": "content",
+ "gloss_alternatives": "content",
+ "gloss_dismiss": "content"
 }

@@ -85,6 +85,7 @@ from .composes_sections import add_section_methods
 from .composes_words import add_word_methods
 from .containers import add_container_methods
 from .document_fonts import add_fonts_in_document_methods
+from .glasses_methods import add_glasses_methods
 from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
 from .office_export import export_later
@@ -149,6 +150,7 @@ add_name_methods(composes_methods)
 add_replay_methods(composes_methods)
 add_what_if_methods(composes_methods)
 add_scrapbook_methods(composes_methods)
+add_glasses_methods(composes_methods)
 add_fonts_in_document_methods(composes_methods)
 
 

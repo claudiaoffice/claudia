@@ -201,9 +201,9 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
     @table.method("slide", "slide:str")
     def _slide(ctx, slide):
         """One slide as `{revision, slide, layout, objects, under, notes, seconds}`: the layout it follows, its objects,
-        the one in front last, what its layout shows beneath them (`under`: the layout's objects but its placeholders,
-        back to front, D1546), its speaker notes in Markdown (`""` if none, D342) and its planned time in seconds
-        (`null` if none, D343). An object is
+        the one in front first (D1740), what its layout shows beneath them (`under`: the layout's objects but its
+        placeholders, back to front, D1546), its speaker notes in Markdown (`""` if none, D342) and its planned time
+        in seconds (`null` if none, D343). An object is
         `{id, kind, w, h, style, text, shape, image, imported, rotation, snap, anchor}` — the same shape in all
         three apps except for `anchor`, which here is `{kind: "slide", holder: <slide>, x, y}` (E10.16).
         `imported`'s `source_path` is the picture's full path if it was saved on import (`null` if not), the same
