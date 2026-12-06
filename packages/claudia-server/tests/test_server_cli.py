@@ -81,8 +81,7 @@ def test_the_server_really_seals_what_a_folder_receives(tmp_path):
 
     folder = tmp_path / "data"
     result = plan("--no-tls", "--dir", str(folder), tmp_path=tmp_path)
-    client = TestClient(result.app)
-    with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+    with TestClient(result.app) as client, client.websocket_connect("/api/composes/docs/plan/ws") as ws:
         ws.send_text(
             '{"id":1,"method":"hello","params":{"user":"Annabelle","password":"Correct-Horse-9","create":true}}'
         )

@@ -29,3 +29,35 @@ def test_the_context_forks_from_a_forkserver_that_loads_the_apps(monkeypatch):
     context = document_processes(APP_MODELS.values())
     assert context.get_start_method() == "forkserver"
     assert asked == [preload_for(APP_MODELS.values())]
+
+
+#: A program that starts a document process and ends without ending it: what a server does that stops without its
+#: lifespan (a test client used without ``with``, #746). It prints the process's pid.
+_FORGETFUL = """
+import multiprocessing
+from claudia_server.document_process import start
+process, link = start(multiprocessing.get_context("spawn"), (), "claudia-forgotten")
+print(process.pid, flush=True)
+"""
+
+
+def test_a_server_that_ends_without_ending_its_document_processes_still_ends_and_takes_them_with_it():
+    """``multiprocessing`` waits at exit for every process it started, and a document process waits for its link to
+    close: the two would wait for each other for ever (#746). Spawned, as on Windows."""
+    import subprocess  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+
+    from process_tools import alive, kill  # noqa: PLC0415
+
+    program = subprocess.Popen([sys.executable, "-c", _FORGETFUL], stdout=subprocess.PIPE, text=True)
+    pid = int(program.stdout.readline())  # type: ignore[union-attr]
+    try:
+        program.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        program.kill()
+        kill(pid)
+        raise
+    finally:
+        program.stdout.close()  # type: ignore[union-attr]
+    assert program.returncode == 0
+    assert not alive(pid)

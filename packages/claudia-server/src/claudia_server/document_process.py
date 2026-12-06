@@ -26,7 +26,9 @@ counts if it is set before anything has started a process: a server sets it at i
 
 from __future__ import annotations
 
+import atexit
 import multiprocessing
+import weakref
 from collections.abc import Iterable
 from multiprocessing.connection import Connection
 from multiprocessing.context import BaseContext
@@ -104,5 +106,28 @@ def start(
     process = context.Process(target=run, args=(theirs, preload), name=name)  # type: ignore[attr-defined]
     process.start()
     theirs.close()
+    _end_at_exit(process)
     # on Windows a PipeConnection, which reads and writes the same way; mypy knows its type only on Windows
     return process, ours  # type: ignore[return-value, unused-ignore]
+
+
+#: The document processes this process started that may still run when it ends (see :func:`_end_at_exit`).
+_started: weakref.WeakSet[BaseProcess] = weakref.WeakSet()
+
+
+def _end_at_exit(process: BaseProcess) -> None:
+    """End ``process`` when this process ends, should it still run then (#746, D1923). A server ends its document
+    processes when it stops; one that ends without stopping (its lifespan never ran) would otherwise not end at all:
+    ``multiprocessing`` waits at exit for every process it started, and a document process waits for its link to
+    close, which happens only once the waiting is over. Registered after the first start, the end runs before that
+    waiting (``atexit`` runs the last registered first)."""
+    if not _started:
+        atexit.unregister(_end_started)
+        atexit.register(_end_started)
+    _started.add(process)
+
+
+def _end_started() -> None:
+    for process in list(_started):
+        if process.is_alive():
+            process.kill()
