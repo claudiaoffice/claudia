@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (321)
+### Fixed (329)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -164,6 +164,14 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-134 | P3 | UX / computes | Insert had no Text Box and no Shape: on a slide tab they could be placed only with the tool bar's buttons, though composes and creates have both in Insert and the menu workbook lists them for computes | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | UX-135 | P2 | UX / computes, a11y | Name & Describe… on a slide tab ignored the selected text box, shape or picture and opened for the cells of the sheet ("Cells need a name before they can be described"), so an object on a slide could not be named or described from the menu | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | UX-137 | P3 | UX / creates, keyboard | Escape left the layout editor only when the keyboard was on the slide: with the keyboard on the page around it, Escape did nothing and the editor stayed open | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-06 |
+| UX-127 | P3 | UX / keyboard | A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-06 |
+| UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
+| UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **closed** 2026-12-06 on `invariants-test-lib`: not a bug of the app, a mistake of the test | 2026-12-05 | 2026-12-06 |
+| UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -3845,3 +3853,125 @@ before, so that a selection is still there to be let go of first). It still does
 while a field is written in, or in a dialog or a menu, which have Escape of their own.
 **Acceptance:** with nothing focused, Escape leaves the layout editor for the slide it came from; the step "I press
 Escape" now presses it so, and the Escape row passes (it failed every time before the fix).
+
+### UX-126 · A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description · P3 · fixed
+#### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
+**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
+(text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
+grow, by crop, Above and below the object" and it has no accessible description. `objectName`
+(`web/app/lib/descriptions.ts`) builds the label from the kind and the description (or the words, for a text box or a
+shape), and the composes object layer (`TextObjectLayer.vue`) adds the wrap; the object's own name (D550, the one in
+Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.vue`) uses the same function; the sheet's
+objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
+invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
+description as its description (the kind and the wrap may follow the name, as the table does). The rows are
+`@pending:UX-124` until then.
+**Fix:** an object is read by the name it goes by (D550), and its description is its accessible description, in the
+three apps (`spoken`, `descriptions.ts`; `TextObjectLayer.vue`, `SlideCanvas.vue`, `SheetGrid.vue`): the name is its
+`aria-label`, the description a hidden element its `aria-describedby` points at. One with no name yet, or a decoration,
+is read as before (`objectName`). **Tests:** `web/tests/descriptions.test.ts`; the rows of "A <kind> has a name nobody
+else has, and a description …" in the three invariants files, `@pending` no more.
+
+### UX-127 · A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it · P3 · fixed
+#### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
+**Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
+the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
+`TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
+types writes nowhere. **Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the
+invariant's text box row of that scenario is `@pending:UX-125` until then.
+**Cause:** Enter on a box that was not selected yet opened its editor and asked for the box (its lock) at once; the
+lock came back and the layer was drawn again, the new editor lost the keyboard and closed. **Fix:** `beginEdit`
+(`TextObjectLayer.vue`) waits for the box to be selected (its lock) before it opens the editor, as a slide does.
+**Tests:** the composes text box and shape rows of "I can work in a new <kind> straight away", `@pending` no more.
+
+### UX-129 · Drawing a container is an undo step of its own · P2 · size 2–3 · fixed
+**Seen** in the composes invariant (container rows, a server given Latin Modern): a container's formula changed and
+drawn makes two history entries, "Edited the container …" and "Render"; the drawing is a batch of its own
+(`ContainerRenderer`, `claudia_server/containers.py:126`). So:
+- "Undo takes a <kind> away, redo brings it back": one Undo after the container was made with its formula takes back
+  only its drawing; the container stays.
+- "A removed <kind> is gone everywhere, and undo brings it back as it was": a drawing that ends after the container was
+  removed is recorded after the removal ("Removed an object", "Render", "undo · Render"), and Undo takes back that
+  drawing (of an object that is gone) instead of bringing the container back.
+- "A <kind> survives saving as <format> …" (odt, docx) fails in the scenario too, though the same steps pass when they
+  wait between them; most likely the same drawing in flight at the export, not confirmed.
+**Acceptance:** a drawing belongs to the edit that asked for it (one entry, one Undo), and a drawing that ends after its
+container is gone records nothing; the container rows of the three scenarios above pass (`@pending:UX-129` until then).
+**Fix:** what the server does for a person's step is a `FollowUp` of the thing it follows (`claudia_core.commands`):
+a container's picture is one of its container. When the person's last undo step concerns that thing, the two are one
+undo step (`History.record`); else the follow-up is a step of its own, as before. A picture that comes back after its
+container was taken away records nothing (`RenderDesk.render_into`). Inserting a container and writing its formula are
+two steps, as inserting a text box and typing in it are: the tests' container is made in both
+(`Container.STEPS`). **Tests:** `test_history.py` (a follow-up joins, one of something else does not, its data round
+trips); `test_server_containers.py` (one undo takes text and picture; a picture after the removal records nothing);
+the container rows of "Undo takes a <kind> away", "A removed <kind> …" and "… survives saving …" in composes and
+computes, `@pending` no more.
+
+### UX-130 · The history names a container by an internal id · P3 · size 1 · fixed
+**Seen** in the composes invariant: changing a container's formula shows "Edited the container ra6ceeb3b" in the
+history, the id of the container's record, where the history names other objects by their name or kind (UX-60 is the
+same for a drag). **Acceptance:** the entry names the container as the `#` list does (its name), or "the container".
+**Fix:** `UpdateAsset.summary` says "Edited the container" (or chart), without the id of its record. **Tests:**
+`test_asset_store.py`.
+
+### UX-131 · A container's description stays that of its first formula · P3 · size 1 · fixed
+**Seen** in the composes invariant: a container drawn as "x^2" and changed to "x^2 + 1" is still described as "latex:
+x^2", on screen (its accessible name) and in an odt or docx it is exported to (D464). The renderer writes a default
+description only when the object has none (`DescribeObject … default_alt`, `claudia_server/containers.py`), so the one
+written at the first drawing stays. **Acceptance:** a description the renderer wrote follows the formula; one a person
+wrote is kept.
+**Fix:** the renderer writes the description again with each picture when the one there is its own: the picture's
+title, or "<kind>: <text>" (`_said_by_renderer`, `containers.py`); what a person wrote is kept. **Tests:**
+`test_server_containers.py` (the renderer's description follows the text; a person's stays).
+
+### UX-132 · The creates editor shows no thumbnails of its slides · P3 · size 3 · fixed
+**Seen** while binding the creates invariant: "the thumbnail of "Opening" shows it once" and "there is no <kind> … in
+its thumbnail" have nothing to read. The slides are tabs at the foot of the workspace (`SlideWorkspace.vue`), with
+their names only; small pictures of the slides are drawn only in the show's overview ("All slides", `PresentShow.vue`,
+with `SlideView.vue`). E16.6 (Corkboard in creates) will show a card per slide with its thumbnail, but as a view of its
+own, not beside the slide being edited. The owner (2026-12-05): logged as a gap, the rows pending on it.
+**Acceptance:** the editor shows a thumbnail of each slide (as the show's overview draws one); the two creates
+scenarios that read them ("A new <kind> is shown exactly once", "A removed <kind> is gone everywhere …") pass
+(`@pending:UX-132` until then).
+**Fix:** the creates editor shows a thumbnail of each slide in a strip above the slide tabs, drawn as the show's
+overview draws one (`SlideView.vue`) from the deck as it is now (`liveDeck`, `frozen.ts`), the slide shown outlined; a
+press on one shows that slide. The strip is hidden from screen readers: the tabs are their way to a slide, and a
+keyboard's. **Tests:** `web/tests/frozen.test.ts`; the creates rows of "A new <kind> is shown exactly once" and "A
+removed <kind> is gone everywhere …", `@pending` no more.
+
+### UX-133 · A space typed after the words of a slide's text box or shape is lost · P2 · size 2 · closed
+**Seen** in the creates invariant "I can work in a new <kind> straight away" (text box and shape rows), in Chromium and
+in Firefox: a text box with the words "Kale 12", opened again for writing (Tab to it, Enter), End, and " Crop Kilos"
+typed key by key, then Enter: the box reads "Kale 12Crop Kilos". The space typed after the last word is not in what is
+taken. The slide's words are written in `ParagraphEditor.vue` (a `contenteditable="plaintext-only"` field, read back by
+`editedWords`, `lib/edited-words.ts`); where the space goes is not read yet. A person adding words to a box runs them
+into the words that were there. A slide tab of computes is written in the same editor.
+**Acceptance:** the words typed are taken as typed, spaces included; the creates and computes text box and shape rows
+of that scenario pass (`@pending:UX-133` until then).
+**Cause:** the test, not the app: it typed a space before the new words only when the box already showed words, and
+read them from the box's `.words`, which on a slide is empty while the box is open (its editor is drawn over it); so it
+typed "Crop Kilos" without the space, and the box held what was typed. A probe of the keys showed no space was ever
+pressed. **Fix:** `Written.contents` reads the words of the open editor; `keyboard_work` types once the editor has the
+keyboard, as a person waits for the caret. The text box and shape rows in creates and computes pass, `@pending` no
+more.
+
+### UX-136 · A container saved from computes as ods or xlsx is not shown when the file is opened again · P2 · size 2 · fixed
+**Seen** in the computes invariant "A <kind> survives saving as <format> and opening that file as a new workbook"
+(container rows, 2026-12-06, a server with Latin Modern and without `rsvg-convert`): a container at B5 of "Sheet1" with
+"x^2 + 1" drawn, named "Mine", downloaded as ods and as xlsx and opened as a new workbook: the new workbook shows no object
+on "Sheet1" and says "1 things it holds are not shown, and stay in the kept file". A picture at the same place comes back
+in both formats.
+**Read, not confirmed:** a container is written as the picture last drawn from it (D1233, D390), as SVG where the server
+has no rasteriser (ods: the SVG itself; xlsx: a blank PNG with the SVG beside it). The reader takes the SVG
+(`shown_part`) but drops a picture smaller than `MIN_OBJECT_SIZE` (20 units) or whose size is off its picture's
+proportions by more than `ASPECT_TOLERANCE` (1 unit; `held_picture`, `xlsx_pictures.py`, and its ods counterpart); the
+drawn container is small (about 30 × 20 px on the screen), so either may drop it. Also: "1 things" is not counted right.
+**Acceptance:** the container rows of that scenario pass (`@pending:UX-136` until then): the opened copy shows the
+picture once at B5, as it was left, called "Mine".
+**Cause:** confirmed: the frame, not the reader. A container drawn again keeps its width and takes the height of its
+picture; under the smallest height (20) the height was raised and the width kept, so "x^2 + 1" (31 × 13) stood in a
+frame of 23 × 20, out of its picture's proportions, and the file's picture was dropped on reading (`keeps_proportions`).
+The same in composes (odt, docx). **Fix:** raised to the smallest height, the frame widens with it
+(`RenderDesk.render_into`); "1 things it holds are not shown" says "One thing …" for one. **Tests:**
+`test_server_containers.py`; the container rows of "… survives saving …" in computes (ods, xlsx) and composes (odt,
+docx), `@pending` no more.

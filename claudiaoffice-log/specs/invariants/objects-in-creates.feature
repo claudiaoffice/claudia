@@ -19,8 +19,6 @@ Feature: Every object on a creates slide behaves like an object
     And the thumbnail of "Opening" shows it once, and the one of "Closing" does not
     And the <kind> is in the list of things I can refer to with "#" in the chat, once
 
-    # UX-132: the editor shows no thumbnails of its slides.
-    @pending:UX-132
     Examples:
       | kind      |
       | text box  |
@@ -84,13 +82,8 @@ Feature: Every object on a creates slide behaves like an object
       | kind      |
       | picture   |
       | container |
-
-    # UX-133: a space typed after the words a text box or a shape already has is lost.
-    @pending:UX-133
-    Examples:
-      | kind     |
-      | text box |
-      | shape    |
+      | text box  |
+      | shape     |
 
   # Typing around it, on a slide: a text box laid over it, overlapping it (the owner, 2026-12-04).
   @core
@@ -137,8 +130,6 @@ Feature: Every object on a creates slide behaves like an object
     When I undo
     Then the <kind> is shown once as I left it
 
-    # UX-132: the editor shows no thumbnails of its slides.
-    @pending:UX-132
     Examples:
       | kind      |
       | text box  |
@@ -188,8 +179,6 @@ Feature: Every object on a creates slide behaves like an object
     When I give it a description
     Then a screen reader reads the <kind> by its name and its description
 
-    # UX-126: a screen reader hears the kind and the description as an object's name, not its own name.
-    @pending:UX-126
     Examples:
       | kind      |
       | text box  |

@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (123)
+### Open (115)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,9 +55,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
-| UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-05 |  |
-| UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **new, open** (seen in the creates invariant, Chromium and Firefox; size 2) | 2026-12-05 |  |
-| UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **new, open** (seen in the computes invariant; size 2, cause not confirmed) | 2026-12-06 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -151,11 +148,6 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | in progress (ready for test) | 2026-12-04 |  |
-| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | new, open | 2026-12-04 |  |
-| UX-127 | P3 | UX / keyboard | A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | new, open | 2026-12-04 |  |
-| UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
-| UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
-| UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **new, open** (seen in the creates invariant; size 3) | 2026-12-05 |  |
 
 ## Security
 
@@ -1128,85 +1120,3 @@ each, and what the file had beyond claudia's model (a custom XML part, the layou
 export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
 saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
 
-### UX-126 · A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description · P3 · new, open
-#### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
-**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
-(text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
-grow, by crop, Above and below the object" and it has no accessible description. `objectName`
-(`web/app/lib/descriptions.ts`) builds the label from the kind and the description (or the words, for a text box or a
-shape), and the composes object layer (`TextObjectLayer.vue`) adds the wrap; the object's own name (D550, the one in
-Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.vue`) uses the same function; the sheet's
-objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
-invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
-description as its description (the kind and the wrap may follow the name, as the table does). The rows are
-`@pending:UX-124` until then.
-
-### UX-127 · A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it · P3 · new, open
-#### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
-**Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
-the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
-`TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
-types writes nowhere. **Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the
-invariant's text box row of that scenario is `@pending:UX-125` until then.
-
-## Found while binding the object invariants (2026-12-04; branch `invariants-test-lib`)
-
-### UX-129 · Drawing a container is an undo step of its own · P2 · size 2–3 · open
-**Seen** in the composes invariant (container rows, a server given Latin Modern): a container's formula changed and
-drawn makes two history entries, "Edited the container …" and "Render"; the drawing is a batch of its own
-(`ContainerRenderer`, `claudia_server/containers.py:126`). So:
-- "Undo takes a <kind> away, redo brings it back": one Undo after the container was made with its formula takes back
-  only its drawing; the container stays.
-- "A removed <kind> is gone everywhere, and undo brings it back as it was": a drawing that ends after the container was
-  removed is recorded after the removal ("Removed an object", "Render", "undo · Render"), and Undo takes back that
-  drawing (of an object that is gone) instead of bringing the container back.
-- "A <kind> survives saving as <format> …" (odt, docx) fails in the scenario too, though the same steps pass when they
-  wait between them; most likely the same drawing in flight at the export, not confirmed.
-**Acceptance:** a drawing belongs to the edit that asked for it (one entry, one Undo), and a drawing that ends after its
-container is gone records nothing; the container rows of the three scenarios above pass (`@pending:UX-129` until then).
-
-### UX-130 · The history names a container by an internal id · P3 · size 1 · open
-**Seen** in the composes invariant: changing a container's formula shows "Edited the container ra6ceeb3b" in the
-history, the id of the container's record, where the history names other objects by their name or kind (UX-60 is the
-same for a drag). **Acceptance:** the entry names the container as the `#` list does (its name), or "the container".
-
-### UX-131 · A container's description stays that of its first formula · P3 · size 1 · open
-**Seen** in the composes invariant: a container drawn as "x^2" and changed to "x^2 + 1" is still described as "latex:
-x^2", on screen (its accessible name) and in an odt or docx it is exported to (D464). The renderer writes a default
-description only when the object has none (`DescribeObject … default_alt`, `claudia_server/containers.py`), so the one
-written at the first drawing stays. **Acceptance:** a description the renderer wrote follows the formula; one a person
-wrote is kept.
-
-### UX-132 · The creates editor shows no thumbnails of its slides · P3 · size 3 · open
-**Seen** while binding the creates invariant: "the thumbnail of "Opening" shows it once" and "there is no <kind> … in
-its thumbnail" have nothing to read. The slides are tabs at the foot of the workspace (`SlideWorkspace.vue`), with
-their names only; small pictures of the slides are drawn only in the show's overview ("All slides", `PresentShow.vue`,
-with `SlideView.vue`). E16.6 (Corkboard in creates) will show a card per slide with its thumbnail, but as a view of its
-own, not beside the slide being edited. The owner (2026-12-05): logged as a gap, the rows pending on it.
-**Acceptance:** the editor shows a thumbnail of each slide (as the show's overview draws one); the two creates
-scenarios that read them ("A new <kind> is shown exactly once", "A removed <kind> is gone everywhere …") pass
-(`@pending:UX-132` until then).
-
-### UX-133 · A space typed after the words of a slide's text box or shape is lost · P2 · size 2 · open
-**Seen** in the creates invariant "I can work in a new <kind> straight away" (text box and shape rows), in Chromium and
-in Firefox: a text box with the words "Kale 12", opened again for writing (Tab to it, Enter), End, and " Crop Kilos"
-typed key by key, then Enter: the box reads "Kale 12Crop Kilos". The space typed after the last word is not in what is
-taken. The slide's words are written in `ParagraphEditor.vue` (a `contenteditable="plaintext-only"` field, read back by
-`editedWords`, `lib/edited-words.ts`); where the space goes is not read yet. A person adding words to a box runs them
-into the words that were there. A slide tab of computes is written in the same editor.
-**Acceptance:** the words typed are taken as typed, spaces included; the creates and computes text box and shape rows
-of that scenario pass (`@pending:UX-133` until then).
-
-### UX-136 · A container saved from computes as ods or xlsx is not shown when the file is opened again · P2 · size 2 · open
-**Seen** in the computes invariant "A <kind> survives saving as <format> and opening that file as a new workbook"
-(container rows, 2026-12-06, a server with Latin Modern and without `rsvg-convert`): a container at B5 of "Sheet1" with
-"x^2 + 1" drawn, named "Mine", downloaded as ods and as xlsx and opened as a new workbook: the new workbook shows no object
-on "Sheet1" and says "1 things it holds are not shown, and stay in the kept file". A picture at the same place comes back
-in both formats.
-**Read, not confirmed:** a container is written as the picture last drawn from it (D1233, D390), as SVG where the server
-has no rasteriser (ods: the SVG itself; xlsx: a blank PNG with the SVG beside it). The reader takes the SVG
-(`shown_part`) but drops a picture smaller than `MIN_OBJECT_SIZE` (20 units) or whose size is off its picture's
-proportions by more than `ASPECT_TOLERANCE` (1 unit; `held_picture`, `xlsx_pictures.py`, and its ods counterpart); the
-drawn container is small (about 30 × 20 px on the screen), so either may drop it. Also: "1 things" is not counted right.
-**Acceptance:** the container rows of that scenario pass (`@pending:UX-136` until then): the opened copy shows the
-picture once at B5, as it was left, called "Mine".

@@ -84,13 +84,8 @@ Feature: Every object in a computes workbook behaves like an object
       | kind      | where             |
       | picture   | at B5 on "Sheet1" |
       | container | at B5 on "Sheet1" |
-
-    # UX-133: a space typed after the words a text box or a shape already has is lost (a slide's words, as in creates).
-    @pending:UX-133
-    Examples:
-      | kind     | where      |
-      | text box | on "Board" |
-      | shape    | on "Board" |
+      | text box  | on "Board"        |
+      | shape     | on "Board"        |
 
   @core
   Scenario Outline: Typing in the cells around a <kind> does not move or copy it
@@ -150,11 +145,6 @@ Feature: Every object in a computes workbook behaves like an object
       | picture   | at B5 on "Sheet1" |
       | text box  | on "Board"        |
       | shape     | on "Board"        |
-
-    # UX-129: drawing a container is an undo step of its own.
-    @pending:UX-129
-    Examples:
-      | kind      | where             |
       | container | at B5 on "Sheet1" |
 
   @core
@@ -216,8 +206,6 @@ Feature: Every object in a computes workbook behaves like an object
     When I give it a description
     Then a screen reader reads the <kind> by its name and its description
 
-    # UX-126: a screen reader hears the kind and the description as an object's name, not its own name.
-    @pending:UX-126
     Examples:
       | kind      | where             |
       | picture   | at B5 on "Sheet1" |
@@ -241,11 +229,6 @@ Feature: Every object in a computes workbook behaves like an object
       | text box  | on "Board"        | Excel        |
       | shape     | on "Board"        | OpenDocument |
       | shape     | on "Board"        | Excel        |
-
-    # UX-136: the picture a container is written as is not shown when the file is opened again.
-    @pending:UX-136
-    Examples:
-      | kind      | where             | format       |
       | container | at B5 on "Sheet1" | OpenDocument |
       | container | at B5 on "Sheet1" | Excel        |
 

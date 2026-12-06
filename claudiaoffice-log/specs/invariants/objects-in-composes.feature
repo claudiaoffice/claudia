@@ -89,13 +89,8 @@ Feature: Every object in a composes text behaves like an object
       | table     |
       | picture   |
       | container |
-
-    # UX-127: Enter on a text box or a shape reached with Tab only selects it.
-    @pending:UX-127
-    Examples:
-      | kind     |
-      | text box |
-      | shape    |
+      | text box  |
+      | shape     |
 
   @core
   Scenario Outline: Typing before and after a <kind> does not move or copy it
@@ -129,11 +124,6 @@ Feature: Every object in a composes text behaves like an object
       | text box  |
       | shape     |
       | picture   |
-
-    # UX-129: drawing a container is an undo step of its own.
-    @pending:UX-129
-    Examples:
-      | kind      |
       | container |
 
   @core
@@ -152,11 +142,6 @@ Feature: Every object in a composes text behaves like an object
       | text box  |
       | shape     |
       | picture   |
-
-    # UX-129: a drawing that ends after the container was removed is the step Undo takes back.
-    @pending:UX-129
-    Examples:
-      | kind      |
       | container |
 
   # ---------------------------------------------------------------- other people
@@ -204,13 +189,8 @@ Feature: Every object in a composes text behaves like an object
     Then a screen reader reads the <kind> by its name and its description
 
     Examples:
-      | kind  |
-      | table |
-
-    # UX-126: a screen reader hears the kind and the description as an object's name, not its own name.
-    @pending:UX-126
-    Examples:
       | kind      |
+      | table     |
       | text box  |
       | shape     |
       | picture   |
@@ -234,12 +214,6 @@ Feature: Every object in a composes text behaves like an object
       | shape     | Word         |
       | picture   | OpenDocument |
       | picture   | Word         |
-
-    # UX-129 (most likely): a container's drawing in flight when the file is made. A container is saved as the picture
-    # last drawn from it (D464).
-    @pending:UX-129
-    Examples:
-      | kind      | format       |
       | container | OpenDocument |
       | container | Word         |
 
