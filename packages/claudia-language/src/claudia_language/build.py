@@ -36,6 +36,7 @@ from pathlib import Path
 
 import msgpack
 import wn
+from wn import _db as wn_db  # its pool of open connections: the one way to close the build's own database
 
 from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atomically
 from claudia_file_writer import download as https_download
@@ -211,9 +212,16 @@ def _notice(source: Source, blobs: Mapping[str, bytes]) -> dict:
 _GENERATED = re.compile(r"^# Automatically generated (\d{4}-\d{2}-\d{2})", re.MULTILINE)
 
 
+def _close_wn_databases(folder: Path) -> None:
+    """Close the connections ``wn`` keeps open (its ``_db.pool``) to databases in ``folder``."""
+    for path in [path for path in wn_db.pool if Path(path).is_relative_to(folder)]:
+        wn_db.pool.pop(path).close()
+
+
 def _wn_loads(xml: bytes) -> None:
     """:class:`BuildError` unless the ``wn`` package loads ``xml`` as a WordNet (E17.9's check of a conversion).
-    Loaded into a database in a folder of its own, removed afterwards; ``wn``'s own folder is left as it was."""
+    Loaded into a database in a folder of its own, removed afterwards; ``wn``'s own folder is left as it was. ``wn``
+    keeps its connection to that database open, and Windows removes no file that is open, so it is closed first."""
     with tempfile.TemporaryDirectory() as scratch:
         before = wn.config.data_directory
         wn.config.data_directory = Path(scratch) / "wn"
@@ -225,6 +233,7 @@ def _wn_loads(xml: bytes) -> None:
             raise BuildError(f"the converted thesaurus does not load as WordNet: {why}") from None
         finally:
             wn.config.data_directory = before
+            _close_wn_databases(Path(scratch))
 
 
 def _thesaurus(spec: Mapping, lock: Lock, blobs: Mapping[str, bytes]) -> bytes:
