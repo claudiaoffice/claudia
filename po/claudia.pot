@@ -4893,7 +4893,7 @@ msgstr ""
 msgid "Paragraph menu"
 msgstr ""
 
-#: web/app/components/TextObjectLayer.vue web/app/lib/text-search-host.ts
+#: web/app/components/TextObjectLayer.vue web/app/lib/scrapbook-composes.ts web/app/lib/text-search-host.ts
 msgid "Paragraph {n}"
 msgstr ""
 
@@ -6225,7 +6225,7 @@ msgstr ""
 msgid "Share…"
 msgstr ""
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookPanel.vue web/app/lib/scrapbook-composes.ts
 msgid "Sharing is not here yet in this app."
 msgstr ""
 
@@ -13551,6 +13551,10 @@ msgstr ""
 
 #: web/app/components/SidePanel.vue
 msgid "{n} newer changes by others"
+msgstr ""
+
+#: web/app/components/ScrapbookFlags.vue
+msgid "{n} of your notes are pinned here"
 msgstr ""
 
 #: web/app/components/SearchPanel.vue

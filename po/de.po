@@ -4893,7 +4893,7 @@ msgstr "Absatz"
 msgid "Paragraph menu"
 msgstr "Absatzmenü"
 
-#: web/app/components/TextObjectLayer.vue web/app/lib/text-search-host.ts
+#: web/app/components/TextObjectLayer.vue web/app/lib/scrapbook-composes.ts web/app/lib/text-search-host.ts
 msgid "Paragraph {n}"
 msgstr "Absatz {n}"
 
@@ -6225,7 +6225,7 @@ msgstr "Geteilt auf diesem Computer"
 msgid "Share…"
 msgstr "Teilen…"
 
-#: web/app/components/ScrapbookPanel.vue
+#: web/app/components/ScrapbookPanel.vue web/app/lib/scrapbook-composes.ts
 msgid "Sharing is not here yet in this app."
 msgstr "Übernehmen gibt es in dieser App noch nicht."
 
@@ -13552,6 +13552,10 @@ msgstr "vor {n} Min."
 #: web/app/components/SidePanel.vue
 msgid "{n} newer changes by others"
 msgstr "{n} neuere Änderungen anderer"
+
+#: web/app/components/ScrapbookFlags.vue
+msgid "{n} of your notes are pinned here"
+msgstr "{n} Ihrer Notizen sind hier angepinnt"
 
 #: web/app/components/SearchPanel.vue
 msgid "{n} of {count}"
