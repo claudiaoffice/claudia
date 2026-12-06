@@ -3313,6 +3313,10 @@ msgstr "[Héx~]"
 msgid "Hide"
 msgstr "[Hîdé~~]"
 
+#: web/app/components/DockHandle.vue
+msgid "Hide History & Chat"
+msgstr "[Hîdé Hîstôry & Chàt~~~~~~~~]"
+
 #: web/app/components/PasswordInput.vue
 msgid "Hide password"
 msgstr "[Hîdé pàsswôrd~~~~~]"
@@ -3332,10 +3336,6 @@ msgstr "[Hîstôry~~~]"
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "History & Chat"
 msgstr "[Hîstôry & Chàt~~~~~~]"
-
-#: web/app/components/TopBar.vue
-msgid "History & chat"
-msgstr "[Hîstôry & chàt~~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "History and chat are for the document's editors."
@@ -6888,6 +6888,10 @@ msgstr "[Shôw~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show As"
 msgstr "[Shôw Às~~~]"
+
+#: web/app/components/DockHandle.vue
+msgid "Show History & Chat"
+msgstr "[Shôw Hîstôry & Chàt~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show Pivot as SQL…"

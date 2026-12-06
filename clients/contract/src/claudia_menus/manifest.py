@@ -383,7 +383,9 @@ ANYONE_IN_PREVIEW = f"{ANYONE} · {IN_PREVIEW}"
 # The keys (UX-35, D360, D1617) are one table for the three apps and every client. They keep out of the way of what a
 # browser keeps for itself (Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Q never reach a page), of what Ctrl+Alt types on a German
 # Windows keyboard (AltGr: Q, E, M and the digits), and of the desktop's own (Ctrl+Alt+T, Ctrl+Alt+L on Ubuntu). An
-# app's own commands are Ctrl+Alt+letter, the rare and weighty ones Ctrl+Shift+Alt+letter.
+# app's own commands are Ctrl+Alt+letter, the rare and weighty ones Ctrl+Shift+Alt+letter. A tool or panel used often
+# may have Alt and the letter of its name, never D, F, E or an arrow (the browser's) nor a menu's own first letter, and
+# on a Mac Cmd+Ctrl and the letter, because Option and a letter types a character there (D2141).
 
 UNDO = _page(
     "edit.undo",
@@ -439,14 +441,14 @@ ARRANGE = Submenu(
             "format.bring-to-front",
             "Bring to Front",
             "Put the object you have selected in front of all the others",
-            key="<Primary><Alt><Shift>Home",
+            key="<Primary><Shift>Up",  # as in Google Slides (D2141)
             fits=f"{EDITORS} · selection: an object with something in front of it",
         ),
         _page(
             "format.send-to-back",
             "Send to Back",
             "Put the object you have selected behind all the others",
-            key="<Primary><Alt><Shift>End",
+            key="<Primary><Shift>Down",
             fits=f"{EDITORS} · selection: an object with something behind it",
         ),
         _page(
@@ -463,14 +465,14 @@ GROUP_ENTRY = _page(
     "format.group",
     "Group",
     "Make one object of the objects you have selected: they move, turn and are held as one",
-    key="<Primary><Alt><Shift>2",
+    key="<Primary>g",  # as in PowerPoint (D2141)
     fits=f"{EDITORS} · selection: two or more objects",
 )
 UNGROUP = _page(
     "format.ungroup",
     "Ungroup",
     "Let the group you have selected go: its objects come back as they lie",
-    key="<Primary><Alt><Shift>3",
+    key="<Primary><Shift>g",
     fits=f"{EDITORS} · selection: an object group",
 )
 #: What an app has to put its objects in order and in groups: Format ▸ Arrange ▸, Group and Ungroup (creates).
@@ -561,7 +563,8 @@ ASK = _page(
     "tools.ask",
     "Ask ai…",
     "Ask the ai in the chat",
-    key="<Primary>F1",
+    key="<Alt>a",
+    mac="<Primary><Control>a",  # Option+A types "å" (D2141)
     fits=f"{ANYONE} · ai: the ai can really answer",
 )
 
@@ -751,7 +754,8 @@ SCRAPBOOK = _page(
     "view.scrapbook",
     "Scrapbook",
     "Show or hide your scrapbook: your private notes in this document",
-    key="<Primary><Alt><Shift>6",
+    key="<Alt>s",
+    mac="<Primary><Control>s",  # Option+S types "ß" (D2141)
     checkable=True,
     fits=EDITORS,
 )
@@ -939,7 +943,9 @@ def _format_menu(
                 "format.all-numbering",
                 "All Numbering…",
                 "The numbering schemes of this document: how each level of a list is drawn",
-                key="<Primary><Alt><Shift>j",
+                key="<Alt>n",
+                # Option+N is the "~" dead key, and Cmd+Ctrl+N is Name & Describe… on a Mac (D2141)
+                mac="<Primary><Alt><Shift>j",
                 fits=EDITORS,
             ),
         ),
@@ -974,7 +980,8 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     "view.authors",
                     "Who Wrote What",
                     "Colour the text by the person who wrote it" if authors else "Not available yet",
-                    key="<Primary><Alt>u",
+                    key="<Alt>w",
+                    mac="<Primary><Control>w",  # Option+W types "∑" (D2141)
                     checkable=True,
                     fits=EDITORS,
                 ),
@@ -1325,7 +1332,7 @@ def composes() -> Manifest:
                     "insert.table",
                     "Table…",
                     "Put a table into the text at the caret",
-                    key="<Primary><Alt><Shift>t",
+                    key="<Primary>F12",  # as in LibreOffice Writer (D2141)
                     fits=EDITORS,
                 ),
             ),
@@ -1505,7 +1512,8 @@ def computes() -> Manifest:
                             "tools.random",
                             "Generate…",
                             "Pick a distribution and put RANDOM into the cell",
-                            key="<Primary><Alt>r",
+                            key="<Alt>r",
+                            mac="<Primary><Control>r",  # Option+R types "®" (D2141)
                             fits=CELLS,
                         ),
                         resample,
