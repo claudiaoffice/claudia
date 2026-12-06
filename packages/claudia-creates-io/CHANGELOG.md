@@ -11,6 +11,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   (CODE-134, D2023). A field (a slide number, a date) whose words are still there stays a field (CODE-163).
 
 ### Added
+- A picture in a slide's picture box (E10.27) is written cut to fill its frame: cropped in a pptx, clipped
+  (`fo:clip`) in an odp (`picture_boxes`).
 - `PPTX` and `ODP`, the deck's formats as `claudia_office_io.OfficeFormat`s (`PptxFormat`, `OdpFormat`; E3.17,
   D1820).
 - `apply_edits_to_pptx(..., losses=)`: what the patch could not keep (`turn`, `flip`); the place, size and turn of an

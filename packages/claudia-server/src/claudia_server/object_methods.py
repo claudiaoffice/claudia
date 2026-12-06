@@ -126,17 +126,7 @@ def add_object_methods(
                 smallest=model.min_object_size,
             )
         steps: list = [] if asset.id in model.images else [DefineAsset(IMAGE.name, asset.to_data())]
-        imported = ImageImport.from_data(
-            {
-                "asset": asset.id,
-                "alt": words,
-                "imported_by": ctx.user,
-                "imported_at": utc_now(),
-                "source": "disk",
-                "source_name": source_name,
-                "source_path": source_path,
-            }
-        )
+        imported = picture_import(ctx, asset.id, words, source_name, source_path)
         object_id = fresh_id("o", model.objects)
         body = ObjectBody(
             object_id,
@@ -271,6 +261,22 @@ def add_object_methods(
     _add_several_methods(table, model_of=model_of, placement=placement)
     _add_group_methods(table, model_of=model_of, placement=placement)
     _add_paste_method(table, model_of=model_of, placement=placement)
+
+
+def picture_import(ctx: Context, asset: str, words: str, source_name: str, source_path: str | None) -> ImageImport:
+    """The record of a picture imported from disk now by the person on ``ctx``: what it shows (``words``, see
+    ``picture_words``), and the file it came from."""
+    return ImageImport.from_data(
+        {
+            "asset": asset,
+            "alt": words,
+            "imported_by": ctx.user,
+            "imported_at": utc_now(),
+            "source": "disk",
+            "source_name": source_name,
+            "source_path": source_path,
+        }
+    )
 
 
 def planned(model: ObjectModel, command: Command, slide: str) -> Command:

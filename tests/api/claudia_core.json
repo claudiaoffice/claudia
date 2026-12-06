@@ -1567,6 +1567,7 @@
    "drawn_on": "(self, holder: 'str') -> 'list[VisualObject[A]]'",
    "drop_command": "(self, dragged: 'str', target: 'str', group_id: 'str', name: 'str' = '') -> 'tuple[Command, str | None]'",
    "entry_words": "(self, paragraph_id: 'str') -> 'Paragraph'",
+   "fills_its_frame": "(self, obj: 'VisualObject[A]') -> 'bool'",
    "form_group": "(self, group: 'VisualObject[A]', at: 'int', members: 'Sequence[tuple[str, dict, int]]') -> 'tuple[MemberPlace, ...]'",
    "frame_in_holder": "(self, object_id: 'str') -> 'Frame'",
    "get_object": "(self, object_id: 'str') -> 'VisualObject[A]'",

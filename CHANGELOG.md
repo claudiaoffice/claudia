@@ -13,6 +13,8 @@ While the major version is 0, a minor version may break the API; every break is 
 - `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
   `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
   `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+- `ObjectModel.fills_its_frame(obj)` (E10.27): a picture that fills its frame, cut to fill and never stretched, so the
+  frame need not keep the picture's proportions; by default none does (creates: a picture in a slide's picture box).
 - `Layout.parent` (E10.5): the layout a provisional one was copied from, so that its changes can be made there
   instead; `""` for none, not written when empty.
 - `ObjectModel.planned(command, slide="")` (E10.5): what a change of one object a person asks for comes to in a model,

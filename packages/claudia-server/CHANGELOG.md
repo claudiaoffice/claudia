@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `put_picture(id, data, alt, source_name, source_path?, decorative?)` (E10.27): a picture from disk into the picture
+  box of a slide; the box keeps its placeholder's frame and the picture fills it, cut to fill.
 - `remove_slide(slide)` (Edit ▸ Delete Slide): a slide goes with everything on it, its notes and its planned time,
   and with the layout nobody named that it was the last slide to follow (E10.5, D1536); one step. The only slide of a
   presentation is not removed.

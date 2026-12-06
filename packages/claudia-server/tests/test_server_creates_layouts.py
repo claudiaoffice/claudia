@@ -434,3 +434,28 @@ def test_the_words_of_a_footer_written_on_a_slide_are_offered_and_the_preview_sa
     assert doc.model.get(footer).body.paragraph.text == "ACME 2027"
     call(doc, "write_words", {"id": footer, "text": "ACME 2028"})  # the layout editor: no slide
     assert doc.model.layout_of(second) == layout
+
+
+# -- E10.27: a picture put into a picture box ------------------------------------------------------------------------
+def test_a_picture_put_into_a_picture_box_fills_its_frame_whatever_its_proportions(deck):
+    doc, layout = deck
+    picture = call(
+        doc,
+        "add_placeholder",
+        {"layout": layout, "kind": "picture", "purpose": "Picture", "x": 900, "y": 300, "w": 600, "h": 400},
+    )["object"]
+    box = boxes(doc, picture)["s1"]
+    params = {"data": tiny_gif(20, 80), "alt": "A tall tower", "source_name": "tower.gif", "source_path": None}
+    call(doc, "put_picture", {"id": box, **params})
+    read = {o["id"]: o for o in call(doc, "slide", {"slide": "s1"})["objects"]}[box]
+    assert read["ref"] and (read["anchor"]["x"], read["anchor"]["y"], read["w"], read["h"]) == (900, 300, 600, 400)
+    assert read["anchor"]["bound_to_placeholder"] == picture
+    assert doc.model.get(box).body.imported.alt == "A tall tower"
+    call(doc, "undo")
+    assert doc.model.get(box).body.ref is None
+    with pytest.raises(RequestError):  # a free text box is no picture box
+        call(
+            doc,
+            "put_picture",
+            {"id": next(o.id for o in doc.model.objects_on("s1") if o.body.kind == "text"), **params},
+        )
