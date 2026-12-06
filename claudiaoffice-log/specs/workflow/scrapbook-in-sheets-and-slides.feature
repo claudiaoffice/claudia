@@ -1,9 +1,8 @@
 # Pinning and sharing a note in computes and creates (E16.7)
-@draft
 Feature: My notes are pinned to cells and slides, and shared into them
   In computes a note is pinned to the cells selected, in creates to the object selected or the slide on show
   (D1108). Go takes me there; a place that is gone is shown as lost and kept. Sharing a note puts a copy where I am,
-  as my own edit (D1923). The questions this draft raises are in scrapbook-in-sheets-and-slides.review.md.
+  as my own edit (D1923). The answers of the review are D2102.
 
   # --- computes ----------------------------------------------------------------------------------------------------
 
