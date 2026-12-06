@@ -8,7 +8,7 @@ A package is a folder named by its language tag::
       dictionary/de-DE.dic
       dictionary/additions.dic   Claudia's additions in .dic form, merged into every dictionary on load (optional)
       dictionary/forbidden.txt   words never right, one per line (optional)
-      thesaurus.xml        WN-LMF (optional)
+      thesaurus.xml.gz     WN-LMF, gzipped (or thesaurus.xml; optional)
       frequencies.tsv      word<TAB>Zipf frequency (optional)
       lists/<name>.txt     word lists, one entry per line (optional)
       notices/<source>.json  one per source: source, url, licence, commercial_use, text
@@ -169,7 +169,10 @@ def read_package(folder: str | Path) -> LanguagePackage:
         for k, v in hyphenation.items()
     }
 
-    thesaurus_path = root / "thesaurus.xml"
+    thesaurus_path = next(
+        (root / name for name in ("thesaurus.xml.gz", "thesaurus.xml") if (root / name).is_file()),
+        root / "thesaurus.xml",
+    )
     frequencies_path = root / "frequencies.tsv"
     return LanguagePackage(
         tag=tag,
@@ -177,7 +180,7 @@ def read_package(folder: str | Path) -> LanguagePackage:
         version=_text(meta, "version", "package.json"),
         dictionaries=dictionaries,
         hyphenation=hyphenation_tags,
-        thesaurus=_part("thesaurus.xml", WordNetThesaurus, thesaurus_path)
+        thesaurus=_part(thesaurus_path.name, WordNetThesaurus, thesaurus_path)
         if thesaurus_path.is_file()
         else NoThesaurus(),
         splitter=UnicodeSplitter(),

@@ -19,11 +19,14 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 import tarfile
+import tempfile
 import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -32,10 +35,12 @@ from importlib.resources.abc import Traversable
 from pathlib import Path
 
 import msgpack
+import wn
 
-from claudia_file_writer import FetchError, PinnedFile, fetch_pinned
+from claudia_file_writer import FetchError, PinnedFile, fetch_pinned, write_atomically
 from claudia_file_writer import download as https_download
 
+from . import _openthesaurus
 from .package import PACKAGE_FORMAT, PackageError, read_package
 
 __all__ = ["LOCK_FORMAT", "BuildError", "Lock", "Source", "build", "main", "read_lock"]
@@ -59,14 +64,21 @@ class BuildError(Exception):
 
 @dataclass(frozen=True)
 class Source:
-    """One pinned file of the lock, and how to read it."""
+    """One file of the lock, and how to read it."""
 
     id: str
-    file: PinnedFile
+    #: its name in the folder of sources
+    name: str
+    url: str
+    #: the file with its SHA-256; ``None`` for a source pinned when it is built (D1853): fetched afresh by every
+    #: build that may go online, its SHA-256 written into the package instead
+    file: PinnedFile | None
     #: ``deb``, ``zip`` or ``None`` (the file itself)
     archive: str | None
     #: what Help ▸ About says of it: source, home, licence, commercial_use, and where its notice text is
     credit: Mapping | None
+    #: the largest file a source pinned when it is built may be
+    max_size: int = MAX_SOURCE_BYTES
 
 
 @dataclass(frozen=True)
@@ -78,13 +90,29 @@ class Lock:
 
     def sources_of(self, tag: str) -> list[Source]:
         """Every source the package ``tag`` reads, its notices' sources included, in the lock's order."""
-        spec = self.packages[tag]
-        ids = {d["source"] for d in spec["dictionaries"].values()} | {spec["frequencies"]}
+        ids = set(_named(self.packages[tag]))
         for source_id in list(ids):
             credit = self.sources[source_id].credit or {}
             if "from" in credit:
                 ids.add(credit["from"])
         return [source for source in self.sources.values() if source.id in ids]
+
+
+def _named(spec: Mapping) -> list[str]:
+    """The sources a package's parts are made of."""
+    thesaurus = [spec["thesaurus"]["source"]] if "thesaurus" in spec else []
+    return [d["source"] for d in spec["dictionaries"].values()] + [spec["frequencies"], *thesaurus]
+
+
+def _source(entry: Mapping) -> Source:
+    source_id, archive = str(entry["id"]), entry.get("archive")
+    if archive not in (None, "deb", "zip"):
+        raise ValueError(f"lock: {source_id} is a {archive!r} archive, which the build cannot read")
+    if entry.get("pin") != "at-build":
+        file = PinnedFile.from_lock(entry)
+        return Source(source_id, file.name, file.url, file, archive, entry.get("credit"))
+    probe = PinnedFile.from_lock({**entry, "sha256": "0" * 64, "size": 0})  # checks the name and https
+    return Source(source_id, probe.name, probe.url, None, archive, entry.get("credit"), int(entry["max_size"]))
 
 
 def read_lock(text: str | None = None) -> Lock:
@@ -94,16 +122,10 @@ def read_lock(text: str | None = None) -> Lock:
     data = json.loads(text)
     if data.get("format") != LOCK_FORMAT:
         raise ValueError(f"lock format {data.get('format')!r} is not known (this version reads {LOCK_FORMAT})")
-    sources = {}
-    for entry in data["sources"]:
-        archive = entry.get("archive")
-        if archive not in (None, "deb", "zip"):
-            raise ValueError(f"lock: {entry['id']} is a {archive!r} archive, which the build cannot read")
-        sources[str(entry["id"])] = Source(str(entry["id"]), PinnedFile.from_lock(entry), archive, entry.get("credit"))
+    sources = {source.id: source for source in map(_source, data["sources"])}
     packages = {str(tag): spec for tag, spec in data["packages"].items()}
     for tag, spec in packages.items():
-        named = [d["source"] for d in spec["dictionaries"].values()] + [spec["frequencies"]]
-        for source_id in named:
+        for source_id in _named(spec):
             if source_id not in sources:
                 raise ValueError(f"lock: package {tag} reads {source_id!r}, which is not a source")
     return Lock(sources, packages)
@@ -132,13 +154,13 @@ def _member(source: Source, data: bytes, name: str) -> bytes:
             with _deb_data(data) as tar:
                 extracted = tar.extractfile(name)
                 if extracted is None:
-                    raise BuildError(f"{source.file.name}: {name} is not a file")
+                    raise BuildError(f"{source.name}: {name} is not a file")
                 return extracted.read()
         if source.archive == "zip":
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 return archive.read(name)
     except (KeyError, tarfile.TarError, zipfile.BadZipFile) as error:
-        raise BuildError(f"{source.file.name}: {name} could not be taken out ({error})") from None
+        raise BuildError(f"{source.name}: {name} could not be taken out ({error})") from None
     return data
 
 
@@ -168,17 +190,55 @@ def _notice(source: Source, blobs: Mapping[str, bytes]) -> dict:
     credit = source.credit or {}
     if "member" in credit:
         text = _member(source, blobs[source.id], credit["member"]).decode("utf-8", errors="replace")
-    else:
+    elif "from" in credit:
         text = _section(blobs[credit["from"]].decode("utf-8"), credit["section"])
+    else:
+        text = str(credit.get("text", ""))
     return {
         "source": credit["source"],
         "url": credit["home"],
         "licence": credit["licence"],
         "commercial_use": bool(credit["commercial_use"]),
         "text": text,
-        "file": source.file.url,
-        "sha256": source.file.sha256,
+        "file": source.url,
+        "sha256": hashlib.sha256(blobs[source.id]).hexdigest(),
+        "pinned": "when built" if source.file is None else "in the lock",
     }
+
+
+_GENERATED = re.compile(r"^# Automatically generated (\d{4}-\d{2}-\d{2})", re.MULTILINE)
+
+
+def _wn_loads(xml: bytes) -> None:
+    """:class:`BuildError` unless the ``wn`` package loads ``xml`` as a WordNet (E17.9's check of a conversion).
+    Loaded into a database in a folder of its own, removed afterwards; ``wn``'s own folder is left as it was."""
+    with tempfile.TemporaryDirectory() as scratch:
+        before = wn.config.data_directory
+        wn.config.data_directory = Path(scratch) / "wn"
+        try:
+            (Path(scratch) / "thesaurus.xml").write_bytes(xml)
+            wn.add(Path(scratch) / "thesaurus.xml", progress_handler=None)
+        except (wn.Error, AssertionError, KeyError, ValueError) as error:
+            why = error or type(error).__name__
+            raise BuildError(f"the converted thesaurus does not load as WordNet: {why}") from None
+        finally:
+            wn.config.data_directory = before
+
+
+def _thesaurus(spec: Mapping, lock: Lock, blobs: Mapping[str, bytes]) -> bytes:
+    """The package's thesaurus as gzipped WN-LMF: converted and checked with ``wn``, or as published."""
+    source = lock.sources[spec["source"]]
+    raw = _member(source, blobs[source.id], spec["member"]) if "member" in spec else blobs[source.id]
+    if spec.get("convert") == "openthesaurus":
+        text = raw.decode("utf-8")
+        _openthesaurus.check(text, int(spec.get("min_groups", _openthesaurus.MIN_GROUPS)))
+        generated = _GENERATED.search(text)
+        xml = _openthesaurus.to_wn_lmf(text, version=generated.group(1) if generated else "unknown")
+        _wn_loads(xml)
+        return gzip.compress(xml, mtime=0)
+    if raw[:2] == b"\x1f\x8b":  # published gzipped, as Open English WordNet is
+        return raw
+    return gzip.compress(raw, mtime=0)
 
 
 def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Path, data: Traversable) -> None:
@@ -198,6 +258,8 @@ def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Pat
         for entry in data.joinpath("lists").iterdir():
             if entry.name.endswith(".txt"):
                 (folder / "lists" / entry.name).write_text(entry.read_text(encoding="utf-8"), encoding="utf-8")
+    if "thesaurus" in spec:
+        (folder / "thesaurus.xml.gz").write_bytes(_thesaurus(spec["thesaurus"], lock, blobs))
     lines = _zipf_lines(blobs[spec["frequencies"]])
     (folder / "frequencies.tsv").write_text("# word<TAB>zipf, from wordfreq\n" + "\n".join(lines) + "\n", "utf-8")
     notices = {notice["source"]: notice for notice in (_notice(s, blobs) for s in lock.sources_of(tag) if s.credit)}
@@ -212,9 +274,38 @@ def _write_package(tag: str, lock: Lock, blobs: Mapping[str, bytes], folder: Pat
         "version": spec["version"],
         "dictionaries": list(spec["dictionaries"]),
         "hyphenation": spec["hyphenation"],
-        "sources": {s.id: s.file.sha256 for s in lock.sources_of(tag)},
+        "sources": {s.id: hashlib.sha256(blobs[s.id]).hexdigest() for s in lock.sources_of(tag)},
     }
     (folder / "package.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+
+
+def _fetch(
+    needed: list[Source],
+    cache: Path,
+    fetch: Callable[[str], bytes],
+    *,
+    refresh: bool,
+    report: Callable[[str], None],
+    label: str,
+) -> dict[str, bytes]:
+    """The bytes of every source in ``needed``: the pinned ones checked against the lock, those pinned when built
+    fetched afresh when ``refresh`` (else the copy in ``cache``, if there is one) and kept in ``cache``."""
+    pinned = [s for s in needed if s.file is not None]
+    paths = fetch_pinned([s.file for s in pinned if s.file], cache, download=fetch, report=report, label=label)
+    blobs = {s.id: path.read_bytes() for s, path in zip(pinned, paths, strict=True)}
+    for source in (s for s in needed if s.file is None):
+        path = cache / source.name
+        if refresh or not path.is_file():
+            report(f"fetching {label}: {source.name} (pinned when built)")
+            try:
+                data = fetch(source.url)
+            except OSError as error:
+                raise FetchError(f"{source.url}: {error}") from error
+            if len(data) > source.max_size:
+                raise FetchError(f"{source.name} is larger than {source.max_size} bytes")
+            write_atomically(path, data, mode=0o644)
+        blobs[source.id] = path.read_bytes()
+    return blobs
 
 
 def build(
@@ -225,11 +316,13 @@ def build(
     download: Callable[[str], bytes] | None = None,
     report: Callable[[str], None] = lambda _line: None,
     data: str | Path | None = None,
+    refresh: bool = True,
 ) -> tuple[list[str], dict[str, str]]:
     """Build every package of ``lock`` (default: the packaged lock) into ``out``. The tags built, and what could not
     be built with the reason. ``download`` gives the bytes of a URL (default: an HTTPS request); ``sources`` is
     where the fetched files are kept (default ``out/.sources``); ``data`` holds Claudia's own data, one folder per
-    language (default: the packaged ``data/``)."""
+    language (default: the packaged ``data/``). ``refresh`` fetches the sources pinned when built afresh (D1853);
+    without it, the copy kept in ``sources`` is used."""
     lock = lock or read_lock()
     root = Path(out)
     cache = Path(sources) if sources is not None else root / ".sources"
@@ -239,9 +332,8 @@ def build(
     for tag in lock.packages:
         partial = root / ".partial" / tag
         try:
-            needed = lock.sources_of(tag)
-            paths = fetch_pinned([s.file for s in needed], cache, download=fetch, report=report, label=tag)
-            blobs = {s.id: path.read_bytes() for s, path in zip(needed, paths, strict=True)}
+            cache.mkdir(parents=True, exist_ok=True)
+            blobs = _fetch(lock.sources_of(tag), cache, fetch, refresh=refresh, report=report, label=tag)
             shutil.rmtree(partial, ignore_errors=True)
             own = Path(data) / tag if data is not None else resources.files("claudia_language").joinpath("data", tag)
             _write_package(tag, lock, blobs, partial, own)
@@ -269,7 +361,11 @@ def main(
     make = commands.add_parser("build", help="build the German and English packages from their pinned sources")
     make.add_argument("folder", help="where the packages go; give it to the server with --languages")
     make.add_argument("--sources", metavar="DIR", help="where the fetched sources are kept (default FOLDER/.sources)")
-    make.add_argument("--offline", action="store_true", help="fetch nothing: every source must be there already")
+    make.add_argument(
+        "--offline",
+        action="store_true",
+        help="fetch nothing: every source must be there already, OpenThesaurus' as fetched last time",
+    )
     args = parser.parse_args(argv)
 
     def refuse(url: str) -> bytes:
@@ -280,6 +376,7 @@ def main(
         lock=lock,
         sources=args.sources,
         download=refuse if args.offline else download,
+        refresh=not args.offline,
         report=lambda line: print(line, flush=True),
     )
     for tag, why in failed.items():

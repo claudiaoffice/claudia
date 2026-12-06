@@ -1,6 +1,6 @@
 {
  "format": 1,
- "note": "The sources of the language packages Claudia builds (E17.9, D1846, D1852): every file by https URL, SHA-256 and size. python -m claudia_language build OUT fetches them and builds OUT/<tag>. Claudia's own data (additions, forbidden words, word lists) is in data/<tag>/ next to this file.",
+ "note": "The sources of the language packages Claudia builds (E17.9, D1846, D1852): every file by https URL, SHA-256 and size, except OpenThesaurus, whose export changes every night: it is pinned when a package is built, its SHA-256 written into the package (D1853). python -m claudia_language build OUT fetches them and builds OUT/<tag>. Claudia's own data (additions, forbidden words, word lists) is in data/<tag>/ next to this file.",
  "sources": [
   {
    "id": "igerman98",
@@ -9,7 +9,28 @@
    "sha256": "77bf7427003915780e97bd18a2af59fdd1926fa1d086dc8fc8123cf00fd33ae4",
    "size": 603136,
    "archive": "deb",
-   "credit": {"source": "igerman98", "home": "https://www.j3e.de/ispell/igerman98/", "licence": "GPL-2.0-or-later", "commercial_use": true, "member": "./usr/share/doc/hunspell-de-de/copyright"}
+   "credit": {
+    "source": "igerman98",
+    "home": "https://www.j3e.de/ispell/igerman98/",
+    "licence": "GPL-2.0-or-later",
+    "commercial_use": true,
+    "member": "./usr/share/doc/hunspell-de-de/copyright"
+   }
+  },
+  {
+   "id": "openthesaurus",
+   "name": "OpenThesaurus-Textversion.zip",
+   "url": "https://www.openthesaurus.de/export/OpenThesaurus-Textversion.zip",
+   "pin": "at-build",
+   "max_size": 20000000,
+   "archive": "zip",
+   "credit": {
+    "source": "OpenThesaurus",
+    "home": "https://www.openthesaurus.de/",
+    "licence": "LGPL-2.1-or-later",
+    "commercial_use": true,
+    "member": "LICENSE.txt"
+   }
   },
   {
    "id": "scowl-en-gb",
@@ -18,7 +39,13 @@
    "sha256": "c5bdd92fc1e21da7503939fe4139f36f28f01c18ac35e2fc90b526a1b7bfb099",
    "size": 187298,
    "archive": "zip",
-   "credit": {"source": "SCOWL (en_GB-ize)", "home": "http://wordlist.aspell.net/", "licence": "MIT-like (SCOWL), BSD-style affix file", "commercial_use": true, "member": "README_en_GB-ize.txt"}
+   "credit": {
+    "source": "SCOWL (en_GB-ize)",
+    "home": "http://wordlist.aspell.net/",
+    "licence": "MIT-like (SCOWL), BSD-style affix file",
+    "commercial_use": true,
+    "member": "README_en_GB-ize.txt"
+   }
   },
   {
    "id": "scowl-en-us",
@@ -27,7 +54,28 @@
    "sha256": "ac8e73310e951d88c52c2cf2ba54ceaca34f8486a81630ac8a75dc5f931179f9",
    "size": 187271,
    "archive": "zip",
-   "credit": {"source": "SCOWL (en_US)", "home": "http://wordlist.aspell.net/", "licence": "MIT-like (SCOWL), BSD-style affix file", "commercial_use": true, "member": "README_en_US.txt"}
+   "credit": {
+    "source": "SCOWL (en_US)",
+    "home": "http://wordlist.aspell.net/",
+    "licence": "MIT-like (SCOWL), BSD-style affix file",
+    "commercial_use": true,
+    "member": "README_en_US.txt"
+   }
+  },
+  {
+   "id": "oewn",
+   "name": "english-wordnet-2025.xml.gz",
+   "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2025-edition/english-wordnet-2025.xml.gz",
+   "sha256": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe",
+   "size": 11363503,
+   "archive": null,
+   "credit": {
+    "source": "Open English WordNet",
+    "home": "https://en-word.net/",
+    "licence": "CC-BY-4.0",
+    "commercial_use": true,
+    "text": "Open English WordNet 2025 (https://github.com/globalwordnet/english-wordnet), by John P. McCrae and the Open English WordNet contributors, based on Princeton WordNet 3.0 (Copyright 2006 by Princeton University). Licensed under the Creative Commons Attribution 4.0 International licence (https://creativecommons.org/licenses/by/4.0/); taken as published."
+   }
   },
   {
    "id": "wordfreq-readme",
@@ -44,7 +92,14 @@
    "sha256": "8ef04d3f4a28fb48d800d25fa80a96d90a5f80c8496c9a453f99f887c6ad3c12",
    "size": 3622737,
    "archive": null,
-   "credit": {"source": "wordfreq", "home": "https://github.com/rspeer/wordfreq", "licence": "CC-BY-SA-4.0 (data), credits to SUBTLEX and OpenSubtitles", "commercial_use": true, "from": "wordfreq-readme", "section": "## License"}
+   "credit": {
+    "source": "wordfreq",
+    "home": "https://github.com/rspeer/wordfreq",
+    "licence": "CC-BY-SA-4.0 (data), credits to SUBTLEX and OpenSubtitles",
+    "commercial_use": true,
+    "from": "wordfreq-readme",
+    "section": "## License"
+   }
   },
   {
    "id": "wordfreq-en",
@@ -53,26 +108,60 @@
    "sha256": "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c",
    "size": 1494836,
    "archive": null,
-   "credit": {"source": "wordfreq", "home": "https://github.com/rspeer/wordfreq", "licence": "CC-BY-SA-4.0 (data), credits to SUBTLEX and OpenSubtitles", "commercial_use": true, "from": "wordfreq-readme", "section": "## License"}
+   "credit": {
+    "source": "wordfreq",
+    "home": "https://github.com/rspeer/wordfreq",
+    "licence": "CC-BY-SA-4.0 (data), credits to SUBTLEX and OpenSubtitles",
+    "commercial_use": true,
+    "from": "wordfreq-readme",
+    "section": "## License"
+   }
   }
  ],
  "packages": {
   "de": {
    "name": "German",
    "version": "2026.12.06",
-   "dictionaries": {"de-DE": {"source": "igerman98", "aff": "./usr/share/hunspell/de_DE.aff", "dic": "./usr/share/hunspell/de_DE.dic"}},
-   "hyphenation": {"de-DE": "de"},
-   "frequencies": "wordfreq-de"
+   "dictionaries": {
+    "de-DE": {
+     "source": "igerman98",
+     "aff": "./usr/share/hunspell/de_DE.aff",
+     "dic": "./usr/share/hunspell/de_DE.dic"
+    }
+   },
+   "hyphenation": {
+    "de-DE": "de"
+   },
+   "frequencies": "wordfreq-de",
+   "thesaurus": {
+    "source": "openthesaurus",
+    "member": "openthesaurus.txt",
+    "convert": "openthesaurus"
+   }
   },
   "en": {
    "name": "English",
    "version": "2026.12.06",
    "dictionaries": {
-    "en-GB": {"source": "scowl-en-gb", "aff": "en_GB-ize.aff", "dic": "en_GB-ize.dic"},
-    "en-US": {"source": "scowl-en-us", "aff": "en_US.aff", "dic": "en_US.dic"}
+    "en-GB": {
+     "source": "scowl-en-gb",
+     "aff": "en_GB-ize.aff",
+     "dic": "en_GB-ize.dic"
+    },
+    "en-US": {
+     "source": "scowl-en-us",
+     "aff": "en_US.aff",
+     "dic": "en_US.dic"
+    }
    },
-   "hyphenation": {"en-GB": "en-GB", "en-US": "en-US"},
-   "frequencies": "wordfreq-en"
+   "hyphenation": {
+    "en-GB": "en-GB",
+    "en-US": "en-US"
+   },
+   "frequencies": "wordfreq-en",
+   "thesaurus": {
+    "source": "oewn"
+   }
   }
  }
 }

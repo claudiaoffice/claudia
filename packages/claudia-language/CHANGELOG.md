@@ -10,6 +10,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   English packages from `languages.lock.json` (igerman98 as built by Debian, SCOWL 2026.02.25 en_GB-ize and en_US,
   wordfreq 3.2's lists), each source fetched over https and checked by its SHA-256, with Claudia's own data from
   `data/<tag>/` and a notice for every source. A language whose sources are not the pinned ones is not built.
+- The thesauri: OpenThesaurus' export converted to WN-LMF (notes in brackets taken off, fragments and groups of one
+  word left out) and checked by loading it with `wn`; Open English WordNet 2025 as published. A package keeps its
+  thesaurus gzipped (`thesaurus.xml.gz`; a plain `thesaurus.xml` is read too).
+- A lock source may be pinned when the package is built (`"pin": "at-build"`, D1853): fetched afresh by every build
+  that may go online, at most `max_size` bytes, its SHA-256 written into `package.json` and the notice; `--offline`
+  (and `build(refresh=False)`) use the copy kept from the last build. OpenThesaurus is the one such source.
 - `claudia_language.testing.write_sources` and `source_lock`: small sources in the real formats, for offline tests.
 
 ### Changed

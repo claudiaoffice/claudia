@@ -32,7 +32,7 @@ for About and the licence test are the next slices. Where the build differs from
   both in about 2.5 s and holds about 300 MB at peak; the frequency lists are most of it (634,502 German words, about
   100 MB in a dict). Checking 150 German words takes 23 ms; alternatives for one word about 0.7 s. If the memory
   matters, the frequency list can keep only what the rare-word gloss needs, or move to a sorted file read by bisection.
-* **Not yet:** the thesaurus (next slice), the Wiktionary-derived word lists (with E17.5, whose prose glasses use them;
+* **Not yet:** the Wiktionary-derived word lists (with E17.5, whose prose glasses use them;
   hand-written conjunctions and fillers until then), and the Docker image and installers building the packages (they
   wait for the owner's answer on which installer carries which package).
 
@@ -189,3 +189,16 @@ commercial use or that is one of the named lists (DeReWo, SUBTLEX-DE, Leipzig Wo
 The glasses and their contract (E17.6), the detector (E17.2), the update pipeline from corpus counts (E17.12), packages
 installed by an administrator through a page (later; a folder now), and which installer carries which package (asked in
 Taiga).
+
+**Built in the slice "the thesauri" (2026-12-06):**
+
+* **German:** OpenThesaurus' nightly text export, pinned when the package is built (D1853), converted by
+  `_openthesaurus.py`: one synset per line, a lemma per term with its bracketed notes ("(ugs.)", "(etwas)") taken off,
+  fragments ("Deputat...") and one-word groups left out, part of speech `u` (OpenThesaurus has none), no definitions.
+  The build has `wn` load the result in a database of its own (it found a missing `ili` attribute on the first try).
+  Today's export: 48,431 synsets, 3 MB gzipped; converting takes 2 s, `wn`'s check 11.5 s.
+* **English:** Open English WordNet 2025 as published (`english-wordnet-2025.xml.gz`, CC BY 4.0), 11 MB gzipped.
+* **Measured:** the whole build takes 9 s (German 15 MB, English 16 MB). A server reads both packages in about 4 s
+  and holds about 450 MB at peak: the English thesaurus adds about 1.5 s and 100 MB, the frequency lists remain the
+  largest part. Keeping only lemmas, synsets and definitions in memory is already what the reader does; the next step,
+  if memory matters, is to load a language's thesaurus and frequencies on first use instead of at start.

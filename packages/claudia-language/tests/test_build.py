@@ -5,15 +5,30 @@ file is not built into a package."""
 from __future__ import annotations
 
 import gzip
+import hashlib
+import io
 import json
 import shutil
+import zipfile
 from importlib import resources
 
 import msgpack
 import pytest
+import wn
 
-from claudia_language import read_languages, read_package
-from claudia_language.build import BuildError, _deb_data, _member, _section, _zipf_lines, build, main, read_lock
+from claudia_language import _openthesaurus, read_languages, read_package
+from claudia_language.build import (
+    BuildError,
+    _deb_data,
+    _member,
+    _section,
+    _thesaurus,
+    _wn_loads,
+    _zipf_lines,
+    build,
+    main,
+    read_lock,
+)
 from claudia_language.testing import source_files, source_lock, write_sources
 
 
@@ -32,7 +47,7 @@ def test_one_command_builds_german_and_english_from_their_pinned_sources(tmp_pat
     """The key risk of E17.9: the packages cannot be made again from their sources, or come out without a part or
     without the notice of a source."""
     folder, lock = sources
-    built, failed = build(tmp_path / "out", lock=lock, sources=folder, download=_offline)
+    built, failed = build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
     assert (built, failed) == (["de", "en"], {})
     languages = read_languages(tmp_path / "out")
     assert languages.tags == ("de", "en")
@@ -41,20 +56,24 @@ def test_one_command_builds_german_and_english_from_their_pinned_sources(tmp_pat
     assert german.dictionary().is_right("Adresse")
     assert german.frequencies.zipf("Haus") == 5.41
     assert german.word_lists.words("conjunctions") >= {"und", "oder", "weil"}
-    assert {n.source for n in german.notices} == {"igerman98", "wordfreq", "Claudia"}
+    assert {n.source for n in german.notices} == {"igerman98", "OpenThesaurus", "wordfreq", "Claudia"}
+    assert any("Wagen" in sense.words for sense in german.thesaurus.senses("Auto"))
     assert {n.source for n in languages.package_for("en").notices} == {
         "SCOWL (en_GB-ize)",
         "SCOWL (en_US)",
+        "Open English WordNet",
         "wordfreq",
         "Claudia",
     }
+    [car] = languages.package_for("en").thesaurus.senses("car")
+    assert "automobile" in car.words
     assert languages.dictionary_for("en-US").is_right("color")
     assert not (tmp_path / "out" / ".partial").exists()
 
 
 def test_the_notices_carry_the_sources_own_words(tmp_path, sources):
     folder, lock = sources
-    build(tmp_path / "out", lock=lock, sources=folder, download=_offline)
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
     german = read_package(tmp_path / "out" / "de")
     texts = {n.source: n.text for n in german.notices}
     assert texts["igerman98"] == "igerman98: GPL-2+\n"
@@ -62,12 +81,12 @@ def test_the_notices_carry_the_sources_own_words(tmp_path, sources):
     assert "SUBTLEX" in texts["wordfreq"]
     assert "## Citations" not in texts["wordfreq"]
     meta = json.loads((tmp_path / "out" / "de" / "package.json").read_text())
-    assert set(meta["sources"]) == {"igerman98", "wordfreq-de", "wordfreq-readme"}
+    assert set(meta["sources"]) == {"igerman98", "openthesaurus", "wordfreq-de", "wordfreq-readme"}
 
 
 def test_claudias_additions_are_built_into_the_package(tmp_path, sources):
     folder, lock = sources
-    build(tmp_path / "out", lock=lock, sources=folder, download=_offline)
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
     german = read_package(tmp_path / "out" / "de").dictionary()
     assert german.is_right("Chatbot")  # not in the base, in data/de/additions.dic
 
@@ -77,7 +96,7 @@ def test_the_forbidden_list_takes_a_word_out_of_the_built_dictionary(tmp_path, s
     data = tmp_path / "data"
     shutil.copytree(str(resources.files("claudia_language").joinpath("data")), data)
     (data / "en" / "forbidden.txt").write_text("alright\n", encoding="utf-8")
-    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, data=data)
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, data=data, refresh=False)
     english = read_package(tmp_path / "out" / "en").dictionary("en-GB")
     assert english.is_right("address")
     assert not english.is_right("alright")
@@ -86,7 +105,9 @@ def test_the_forbidden_list_takes_a_word_out_of_the_built_dictionary(tmp_path, s
 def test_a_source_that_differs_from_its_pin_is_not_built_into_a_package(tmp_path, sources):
     folder, lock = sources
     (folder / "wordfreq-large_en.msgpack.gz").write_bytes(b"something else")
-    built, failed = build(tmp_path / "out", lock=lock, sources=folder, download=lambda url: b"something else")
+    built, failed = build(
+        tmp_path / "out", lock=lock, sources=folder, download=lambda url: b"something else", refresh=False
+    )
     assert built == ["de"]
     assert "wordfreq-large_en.msgpack.gz" in failed["en"]
     assert not (tmp_path / "out" / "en").exists()
@@ -94,7 +115,7 @@ def test_a_source_that_differs_from_its_pin_is_not_built_into_a_package(tmp_path
 
 def test_a_failed_build_leaves_the_earlier_package_as_it_was(tmp_path, sources):
     folder, lock = sources
-    build(tmp_path / "out", lock=lock, sources=folder, download=_offline)
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
     (folder / "hunspell-de-de.deb").write_bytes(b"!<arch>\n")
     _, failed = build(tmp_path / "out", lock=lock, sources=folder, download=lambda url: b"!<arch>\n")
     assert "hunspell-de-de.deb" in failed["de"]
@@ -113,7 +134,7 @@ def test_missing_sources_are_fetched_once_and_kept(tmp_path):
     assert build(tmp_path / "out", lock=lock, download=download) == (["de", "en"], {})
     assert len(asked) == len(files)
     assert sorted(p.name for p in (tmp_path / "out" / ".sources").iterdir()) == sorted(files)
-    build(tmp_path / "out", lock=lock, download=_offline)  # all there: nothing fetched again
+    build(tmp_path / "out", lock=lock, download=_offline, refresh=False)  # all there: nothing fetched again
 
 
 def test_the_command_line_builds_offline_and_reports(tmp_path, sources, capsys):
@@ -129,7 +150,11 @@ def test_the_command_line_builds_offline_and_reports(tmp_path, sources, capsys):
 def test_the_packaged_lock_pins_german_and_english_over_https():
     lock = read_lock()
     assert list(lock.packages) == ["de", "en"]
-    assert all(s.file.url.startswith("https://") for s in lock.sources.values())
+    assert all(s.url.startswith("https://") for s in lock.sources.values())
+    # OpenThesaurus' export changes every night: pinned when a package is built (D1853), every other source in the lock
+    assert [s.id for s in lock.sources.values() if s.file is None] == ["openthesaurus"]
+    assert lock.packages["de"]["thesaurus"]["convert"] == "openthesaurus"
+    assert lock.packages["en"]["thesaurus"] == {"source": "oewn"}
     assert set(lock.packages["en"]["dictionaries"]) == {"en-GB", "en-US"}
     assert list(lock.packages["en"]["dictionaries"])[0] == "en-GB"  # plain en is British (D1852)
 
@@ -177,3 +202,97 @@ def test_a_markdown_section_ends_at_the_next_heading_of_its_level():
     assert _section(text, "## License") == "## License\n\nfree\n\n### Detail\n\nmore\n"
     with pytest.raises(BuildError, match="no section"):
         _section(text, "## Missing")
+
+
+# ---------------------------------------------------------------------------------------------------- the thesauri
+def test_the_german_thesaurus_is_openthesaurus_converted_when_the_package_is_built(tmp_path, sources):
+    folder, lock = sources
+    build(tmp_path / "out", lock=lock, sources=folder, download=_offline, refresh=False)
+    german = read_package(tmp_path / "out" / "de").thesaurus
+    [car] = german.senses("Auto")
+    assert car.words == ("Auto", "Wagen", "Kraftwagen", "fahrbarer Untersatz")  # notes in brackets taken off
+    assert german.senses("Kraftwagen") == [car]
+    assert german.senses("Einzelgänger") == []  # a group of one word offers no alternative
+    assert german.senses("Deputat") == []  # fragments are not words
+
+
+def test_a_source_pinned_when_built_is_fetched_afresh_and_its_pin_written_into_the_package(tmp_path, sources):
+    """D1853: OpenThesaurus' export changes every night, so the build takes the current one and records which."""
+    folder, lock = sources
+    older = zipfile.ZipFile(io.BytesIO(source_files()["OpenThesaurus-Textversion.zip"]))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("openthesaurus.txt", older.read("openthesaurus.txt").replace(b"Haus;", b"Haus;Bau;"))
+        archive.writestr("LICENSE.txt", older.read("LICENSE.txt"))
+    newer = buffer.getvalue()
+    asked = []
+
+    def download(url):
+        asked.append(url.rsplit("/", 1)[1])
+        return newer
+
+    build(tmp_path / "out", lock=lock, sources=folder, download=download)
+    assert asked == ["OpenThesaurus-Textversion.zip"]  # the pinned sources were there already
+    meta = json.loads((tmp_path / "out" / "de" / "package.json").read_text())
+    assert meta["sources"]["openthesaurus"] == hashlib.sha256(newer).hexdigest()
+    notice = json.loads((tmp_path / "out" / "de" / "notices" / "openthesaurus.json").read_text())
+    assert (notice["sha256"], notice["pinned"]) == (hashlib.sha256(newer).hexdigest(), "when built")
+    assert (folder / "OpenThesaurus-Textversion.zip").read_bytes() == newer  # kept for an offline build
+
+
+def test_offline_a_source_pinned_when_built_must_have_been_fetched_before(tmp_path, sources):
+    folder, lock = sources
+    (folder / "OpenThesaurus-Textversion.zip").unlink()
+    built, failed = build(tmp_path / "out", lock=lock, sources=folder, download=_refuse, refresh=False)
+    assert built == ["en"]
+    assert "OpenThesaurus-Textversion.zip" in failed["de"]
+
+
+def test_a_source_pinned_when_built_has_a_largest_size(tmp_path, sources):
+    folder, lock = sources
+    _, failed = build(tmp_path / "out", lock=lock, sources=folder, download=lambda url: b"x" * 100_001)
+    assert "OpenThesaurus-Textversion.zip is larger than 100000 bytes" in failed["de"]
+
+
+def test_a_download_that_fails_names_the_source(tmp_path, sources):
+    folder, lock = sources
+    _, failed = build(tmp_path / "out", lock=lock, sources=folder, download=_refuse)
+    assert "https://example.test/OpenThesaurus-Textversion.zip" in failed["de"]
+
+
+def _refuse(url):
+    raise OSError("no network in this test")
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("# A thesaurus\nAuto;Wagen\n", "does not say it is OpenThesaurus"),
+        ("# OpenThesaurus, all rights reserved\nAuto;Wagen\n", "not under the LGPL 2.1"),
+    ],
+)
+def test_only_openthesaurus_under_the_lgpl_is_converted(text, message):
+    with pytest.raises(_openthesaurus.NotOpenThesaurus, match=message):
+        _openthesaurus.check(text)
+
+
+def test_a_broken_openthesaurus_download_is_refused():
+    header = "# OpenThesaurus\n# GNU Lesser General Public License version 2.1\n"
+    _openthesaurus.check(header + "Auto;Wagen\n", min_groups=1)
+    with pytest.raises(_openthesaurus.NotOpenThesaurus, match="1 groups of synonyms, fewer than 10000"):
+        _openthesaurus.check(header + "Auto;Wagen\n")
+
+
+def test_a_conversion_wn_cannot_load_is_not_built():
+    with pytest.raises(BuildError, match="does not load as WordNet"):
+        _wn_loads(b'<?xml version="1.0"?><LexicalResource/>')
+    before = wn.config.data_directory
+    _wn_loads(_openthesaurus.to_wn_lmf("Auto;Wagen\n", version="test"))
+    assert wn.config.data_directory == before  # wn's own folder is left alone
+
+
+def test_a_thesaurus_published_plain_is_stored_gzipped():
+    lock = read_lock(source_lock(source_files()))
+    plain = b"<LexicalResource/>"
+    blobs = {"oewn": plain}
+    assert gzip.decompress(_thesaurus({"source": "oewn"}, lock, blobs)) == plain

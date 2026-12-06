@@ -168,6 +168,16 @@ def _wordfreq(buckets: dict[int, list[str]]) -> bytes:
     return gzip.compress(msgpack.packb(packed), mtime=0)
 
 
+_OPENTHESAURUS = """# OpenThesaurus - German Thesaurus in text format
+# Automatically generated 2026-12-05 23:20
+# This library is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General
+# Public License as published by the Free Software Foundation; either version 2.1 of the License, or (at your option)
+Auto;Wagen;Kraftwagen (veraltet);(ein) fahrbarer Untersatz (ugs.)
+Haus;Gebäude
+Deputat...;Konzessions...
+Einzelgänger
+"""
+
 _README = (
     "# wordfreq\n\n## License\n\nThe data is CC BY-SA 4.0; credits to SUBTLEX and OpenSubtitles.\n\n## Citations\n\nx\n"
 )
@@ -191,6 +201,10 @@ def source_files() -> dict[str, bytes]:
             {"en_US.aff": _AFF.encode(), "en_US.dic": _dic(_WORDS["en-US"]), "README_en_US.txt": b"SCOWL"}
         ),
         "wordfreq-README.md": _README.encode(),
+        "OpenThesaurus-Textversion.zip": _zip(
+            {"openthesaurus.txt": _OPENTHESAURUS.encode(), "LICENSE.txt": b"LGPL 2.1 or CC BY-SA 4.0"}
+        ),
+        "english-wordnet.xml.gz": gzip.compress(_wn_lmf("en", _PACKAGES["en"]["synsets"]).encode(), mtime=0),
         "wordfreq-large_de.msgpack.gz": _wordfreq({173: ["die"], 359: ["haus"], 592: ["hausflur"]}),
         "wordfreq-large_en.msgpack.gz": _wordfreq({127: ["the"], 360: ["house"]}),
     }
@@ -214,6 +228,10 @@ def source_lock(files: dict[str, bytes]) -> str:
         return {"source": source, "home": "https://example.test/", "licence": licence, "commercial_use": True} | where
 
     wordfreq = credit("wordfreq", "CC-BY-SA-4.0", **{"from": "wordfreq-readme", "section": "## License"})
+    openthesaurus = pin("openthesaurus", "OpenThesaurus-Textversion.zip", "zip", None)
+    openthesaurus = {k: v for k, v in openthesaurus.items() if k not in ("sha256", "size")}
+    openthesaurus |= {"pin": "at-build", "max_size": 100_000}
+    openthesaurus["credit"] = credit("OpenThesaurus", "LGPL-2.1-or-later", member="LICENSE.txt")
     sources = [
         pin("igerman98", "hunspell-de-de.deb", "deb", credit("igerman98", "GPL-2.0-or-later", member=_COPYRIGHT)),
         pin(
@@ -224,6 +242,10 @@ def source_lock(files: dict[str, bytes]) -> str:
         ),
         pin("scowl-en-us", "hunspell-en_US.zip", "zip", credit("SCOWL (en_US)", "MIT", member="README_en_US.txt")),
         pin("wordfreq-readme", "wordfreq-README.md", None, None),
+        openthesaurus,
+        pin(
+            "oewn", "english-wordnet.xml.gz", None, credit("Open English WordNet", "CC-BY-4.0", text="OEWN, CC BY 4.0")
+        ),
         pin("wordfreq-de", "wordfreq-large_de.msgpack.gz", None, wordfreq),
         pin("wordfreq-en", "wordfreq-large_en.msgpack.gz", None, wordfreq),
     ]
@@ -235,6 +257,12 @@ def source_lock(files: dict[str, bytes]) -> str:
             "dictionaries": {"de-DE": {"source": "igerman98", "aff": f"{hunspell}.aff", "dic": f"{hunspell}.dic"}},
             "hyphenation": {"de-DE": "de"},
             "frequencies": "wordfreq-de",
+            "thesaurus": {
+                "source": "openthesaurus",
+                "member": "openthesaurus.txt",
+                "convert": "openthesaurus",
+                "min_groups": 1,
+            },
         },
         "en": {
             "name": "English",
@@ -245,6 +273,7 @@ def source_lock(files: dict[str, bytes]) -> str:
             },
             "hyphenation": {"en-GB": "en-GB", "en-US": "en-US"},
             "frequencies": "wordfreq-en",
+            "thesaurus": {"source": "oewn"},
         },
     }
     return json.dumps({"format": 1, "sources": sources, "packages": packages}, indent=1)

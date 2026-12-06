@@ -1,4 +1,4 @@
-# German and English language packages (E17.9, D1846, D1852)
+# German and English language packages (E17.9, D1846, D1852, D1853)
 # Architecture: notes/e17-9-architecture.md. Approved by the owner on 2026-12-06; the review's answers are D1852.
 #
 # A language package is a folder on the server that holds everything the glasses need for one language. Nothing in
@@ -27,6 +27,14 @@ Feature: A server has German and English language packages, built from open sour
     Given the German package was built
     Then its thesaurus loads without error as a WordNet thesaurus
     And it gives "Auto" in a sense with "Wagen"
+
+  @extended
+  Scenario: OpenThesaurus is taken as it is on the day the package is built, and the package says which file it was
+    # OpenThesaurus' export changes every night, so it is pinned when the package is built, not in the lock (D1853)
+    Given OpenThesaurus has a new export since the last build
+    When I run the command that builds the language packages
+    Then the German thesaurus is made from the new export
+    And the German package names the new export's SHA-256 and says it was pinned when built
 
   @extended
   Scenario: A source whose file differs from the one pinned is not built into a package
