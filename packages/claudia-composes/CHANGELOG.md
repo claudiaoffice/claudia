@@ -8,7 +8,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Added
 - `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1980, D1981): a section
   moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
-  proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it.
+  proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it. The undo
+  carries `paragraphs`, the ones it puts back, and is refused when a colleague moved a section in among them or some
+  of them elsewhere.
 
 ### Changed
 - An object that floats stays where it is when words are typed at the place it hangs from (UX-108, D2018).

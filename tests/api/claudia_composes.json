@@ -196,7 +196,7 @@
   "class": [
    "TextCommand"
   ],
-  "init": "(first: 'str', last: 'str', before: 'str | None') -> None",
+  "init": "(first: 'str', last: 'str', before: 'str | None', paragraphs: 'tuple[str, ...]' = ()) -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'MoveParagraphs'",

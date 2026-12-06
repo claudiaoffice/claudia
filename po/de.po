@@ -345,6 +345,10 @@ msgstr "Ein Diagramm, für das dieses Format kein Diagramm hat, ist in der Datei
 msgid "A closing bracket has no opening one."
 msgstr "Eine schließende Klammer hat keine öffnende."
 
+#: packages/claudia-composes/src/claudia_composes/commands.py
+msgid "A colleague moved a section into these paragraphs or some of them away"
+msgstr "Eine Kollegin oder ein Kollege hat einen Abschnitt zwischen diese Absätze verschoben oder einige von ihnen woandershin"
+
 #: web/app/components/PaletteDialog.vue
 msgid "A colour here means something. Change it and everything that means the same thing changes with it."
 msgstr "Eine Farbe hat hier eine Bedeutung. Ändern Sie sie, und alles mit derselben Bedeutung ändert sich mit."
@@ -4481,14 +4485,6 @@ msgstr "Keine Notizen zu dieser Folie."
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr "Kein Port von {first} bis {last} ist für Ihren Claudia-Server auf diesem Computer frei."
 
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes after it."
-msgstr "Nach ihm kommt kein Abschnitt seiner Ebene mehr."
-
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes before it."
-msgstr "Vor ihm steht kein Abschnitt seiner Ebene."
-
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
 msgstr "Kein Shell-Zugriff, kein Netzwerk, keine Dateien außerhalb der Aufgabe – immer aktiv, auf welche Installation Sie auch verweisen."
@@ -8284,6 +8280,14 @@ msgstr "Der Sekans eines Winkels im Bogenmaß (1 / COS)."
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The second, 0 to 59, of a time."
 msgstr "Die Sekunde, 0 bis 59, einer Uhrzeit."
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far down as it can go."
+msgstr "Der Abschnitt steht schon so weit unten wie möglich."
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far up as it can go."
+msgstr "Der Abschnitt steht schon so weit oben wie möglich."
 
 #: web/app/components/SlideWorkspace.vue
 msgid "The selected objects are already at the back"
