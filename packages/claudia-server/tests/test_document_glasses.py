@@ -10,6 +10,7 @@ from starlette.testclient import TestClient
 
 from claudia_language.testing import write_packages
 from claudia_server.cli import make_plan
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "Correct-Horse-9"
 DEADLINE = 30
@@ -37,7 +38,13 @@ def request(ws, method, params, request_id):
 
 
 def a_text_with_a_wrong_word(ws):
-    ws.send_json({"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": True}})
+    ws.send_json(
+        {
+            "id": 1,
+            "method": "hello",
+            "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": True},
+        }
+    )
     assert ws.receive_json()["ok"]
     assert request(ws, "set_language", {"language": "de"}, 2)["ok"]
     typed = {"paragraph": "b1", "start": 0, "end_paragraph": "b1", "end": 0, "text": "meine neue Adress ist"}

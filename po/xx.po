@@ -9453,6 +9453,10 @@ msgstr "[Thîs pàgé cànnôt sîgn în tô {server}: ôpén îts séttîngs fr
 msgid "This page is not allowed to use that server."
 msgstr "[Thîs pàgé îs nôt àllôwéd tô ûsé thàt sérvér.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/protocol.ts
+msgid "This page is too old or too new for the server. Reload it."
+msgstr "[Thîs pàgé îs tôô ôld ôr tôô néw fôr thé sérvér. Rélôàd ît.~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/text-session.ts
 msgid "This paragraph"
 msgstr "[Thîs pàràgràph~~~~~~]"
@@ -9580,6 +9584,14 @@ msgstr "[Thîs sérvér kééps nô séàléd dôcûménts, sô théré îs nôt
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
 msgstr "[Thîs sérvér ôfférs nô sûch shàpé.~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, and the hello names none."
+msgstr "[Thîs sérvér spéàks vérsîôn {supported} ôf thé prôtôcôl, ànd thé héllô nàmés nôné.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, not {version}."
+msgstr "[Thîs sérvér spéàks vérsîôn {supported} ôf thé prôtôcôl, nôt {version}.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/noun-phrases.ts
 msgid "This shape only"
@@ -12632,6 +12644,10 @@ msgstr "[prôpôsàls~~~~]"
 #: web/app/components/SidePanel.vue
 msgid "propose switching here"
 msgstr "[prôpôsé swîtchîng héré~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "protocol must be a whole number"
+msgstr "[prôtôcôl mûst bé à whôlé nûmbér~~~~~~~~~~~~]"
 
 #: web/app/components/TableMenu.vue
 msgid "purpose of {name}"

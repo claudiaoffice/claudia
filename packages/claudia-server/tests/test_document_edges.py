@@ -36,6 +36,7 @@ from claudia_server.document_plan import PLAIN, DocumentPlan, Shared, model_spec
 from claudia_server.filestore import FileDirectory, FileProvider
 from claudia_server.hub import Hub, HubError
 from claudia_server.i18n import msg
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.suite import Suite
 
 PASSWORD = "Correct-Horse-9"
@@ -61,7 +62,11 @@ def server(tmp_path, **plan_options):
 
 
 def hello(**params):
-    return {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, **params}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, **params},
+    }
 
 
 def refused(ws, frame):

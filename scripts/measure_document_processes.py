@@ -25,6 +25,8 @@ from pathlib import Path
 
 from websockets.sync.client import connect
 
+from claudia_server.protocol import PROTOCOL_VERSION
+
 PASSWORD = "Measure-Passw0rd-1"  # nothing secret: a throw-away server in a temporary folder
 FORMATS = {"composes": "docx", "computes": "xlsx", "creates": "pptx"}
 WINDOWS = sys.platform == "win32"
@@ -139,7 +141,7 @@ def main(argv: list[str]) -> int:
         for app in FORMATS:
             ws = windows.enter_context(connect(base.replace("http", "ws", 1) + f"/api/{app}/docs/measure/ws"))
             start = time.perf_counter()
-            call(ws, 1, "hello", user="ann", password=PASSWORD, create=True)
+            call(ws, 1, "hello", user="ann", password=PASSWORD, create=True, protocol=PROTOCOL_VERSION)
             opened[app] = (ws, time.perf_counter() - start)
             print(f"{app}: made and opened in {opened[app][1]:.2f} s (hashing its password included)")
         show_tree("three documents open", server.pid)

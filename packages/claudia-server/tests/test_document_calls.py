@@ -28,6 +28,7 @@ from claudia_server.document_host import desk_state
 from claudia_server.document_link import CallFailed, CallRefused, Link
 from claudia_server.document_plan import Shared
 from claudia_server.hub import SERVER_FONTS_CHANGED
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "Correct-Horse-9"
 DEADLINE = 20
@@ -167,7 +168,11 @@ def server(tmp_path):
 
 
 def hello(create=True):
-    return {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": create}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create},
+    }
 
 
 def until_frame(ws, found):

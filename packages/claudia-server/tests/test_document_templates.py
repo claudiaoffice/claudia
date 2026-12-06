@@ -16,6 +16,7 @@ from claudia_server.document_host import DocumentProcesses, ProcessHost
 from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
 from claudia_server.filestore import FileDirectory, FileProvider
 from claudia_server.hub import Hub
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.suite import Suite
 from claudia_server.template_library import TemplateLibrary, read_template_file, template_file
 
@@ -49,7 +50,7 @@ def test_a_presentation_in_its_own_process_changes_to_a_template_of_the_server(t
     host = ProcessHost(store, FileDirectory(folder), processes=DocumentProcesses([model_spec(SlideModel)]), plan=plan)
     app = create_app(Suite([host]), allowed_hosts={"testserver", "localhost"})
     with TestClient(app) as client, client.websocket_connect("/api/creates/docs/talk/ws") as ws:
-        assert call(ws, 1, "hello", user="ann", password=PASSWORD, create=True)["ok"]
+        assert call(ws, 1, "hello", user="ann", password=PASSWORD, create=True, protocol=PROTOCOL_VERSION)["ok"]
         preview = call(ws, 2, "template_change_preview", template="conference-talk")
         assert preview["ok"] and preview["result"]["colours_changed"] + preview["result"]["colours_added"] >= 1
         assert call(ws, 3, "change_theme", template="conference-talk")["result"]["changed"] is True

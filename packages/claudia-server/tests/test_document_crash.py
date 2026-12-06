@@ -18,7 +18,7 @@ import uvicorn
 import websockets
 
 from claudia_server.cli import make_plan
-from claudia_server.protocol import RESTARTED_CLOSE
+from claudia_server.protocol import PROTOCOL_VERSION, RESTARTED_CLOSE
 
 PASSWORD = "Correct-Horse-9"
 EDITS = 300
@@ -79,7 +79,7 @@ async def enter(running, app, doc_id, create=False):
     deadline = time.monotonic() + DEADLINE
     while True:
         ws = await websockets.connect(running.url(app, doc_id), origin=f"http://127.0.0.1:{running.port}")
-        params = {"user": "ann", "password": PASSWORD, "create": create}
+        params = {"user": "ann", "password": PASSWORD, "create": create, "protocol": PROTOCOL_VERSION}
         await ws.send(json.dumps({"id": 0, "method": "hello", "params": params}))
         answer = json.loads(await ws.recv())
         if answer["ok"]:

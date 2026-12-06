@@ -13,7 +13,7 @@ from test_server_formats import made
 
 from claudia_server.cli import UsageError, make_plan
 from claudia_server.document_host import ProcessHost
-from claudia_server.protocol import RESTARTED_CLOSE
+from claudia_server.protocol import PROTOCOL_VERSION, RESTARTED_CLOSE
 
 PASSWORD = "Correct-Horse-9"
 DEADLINE = 20
@@ -28,7 +28,11 @@ def server(tmp_path, *args):
 
 
 def hello(user="ann", password=PASSWORD, create=False, **extra):
-    return {"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": create, **extra}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra},
+    }
 
 
 def request(ws, method, params=None, request_id=2):

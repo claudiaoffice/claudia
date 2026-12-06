@@ -13,7 +13,7 @@ from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from claudia_server.cli import make_plan
-from claudia_server.protocol import HELD_CLOSE, RESTARTED_CLOSE
+from claudia_server.protocol import HELD_CLOSE, PROTOCOL_VERSION, RESTARTED_CLOSE
 from claudia_server.supervisor import HELD_FILE, Supervisor
 
 PASSWORD = "Correct-Horse-9"
@@ -85,7 +85,11 @@ def server(tmp_path):
 
 
 def hello(create=False):
-    return {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": create}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create},
+    }
 
 
 def request(ws, method, params=None, request_id=2):

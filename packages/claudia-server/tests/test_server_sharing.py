@@ -10,7 +10,7 @@ from claudia_core.testing import ListModel
 from claudia_server.app import create_app
 from claudia_server.auth import Account, ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.protocol import Context, Limits, RequestError, core_methods
+from claudia_server.protocol import PROTOCOL_VERSION, Context, Limits, RequestError, core_methods
 
 OWNER, EDITOR = Account("ann", "owner"), Account("ben", "editor")
 
@@ -88,7 +88,11 @@ def test_over_the_wire_the_second_person_gets_in():
             socket = client.websocket_connect("/api/docs/plan/ws").__enter__()
             socket.send_text(
                 json.dumps(
-                    {"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": create}}
+                    {
+                        "id": 1,
+                        "method": "hello",
+                        "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create},
+                    }
                 )
             )
             return socket, socket.receive_json()

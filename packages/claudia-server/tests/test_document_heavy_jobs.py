@@ -11,6 +11,7 @@ from starlette.testclient import TestClient
 
 from claudia_server import suite
 from claudia_server.cli import make_plan
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "Correct-Horse-9"
 DEADLINE = 30
@@ -26,7 +27,11 @@ def client(tmp_path, monkeypatch):
 
 
 def hello(create=False):
-    return {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": create}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create},
+    }
 
 
 def request(ws, method, params, request_id):
