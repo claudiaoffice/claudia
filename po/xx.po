@@ -1958,8 +1958,16 @@ msgid "Connection details"
 msgstr "[Cônnéctîôn détàîls~~~~~~~]"
 
 #: web/app/lib/connection.ts
-msgid "Connection to {label}: {word}. Show details."
-msgstr "[Cônnéctîôn tô {label}: {word}. Shôw détàîls.~~~~~~~~~~~~~~~~~~]"
+msgid "Connection to {label}: healthy. Show details."
+msgstr "[Cônnéctîôn tô {label}: héàlthy. Shôw détàîls.~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: offline. Show details."
+msgstr "[Cônnéctîôn tô {label}: ôfflîné. Shôw détàîls.~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: reconnecting. Show details."
+msgstr "[Cônnéctîôn tô {label}: récônnéctîng. Shôw détàîls.~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
 msgid "Container"
@@ -5452,6 +5460,10 @@ msgstr "[Pàrt ôf thé hîstôry wàs rédàctéd. Thé dôcûmént wàs rélô
 #: web/app/components/ResultNote.vue
 msgid "Part of the result of the query in {cell}"
 msgstr "[Pàrt ôf thé résûlt ôf thé qûéry în {cell}~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/session.ts
+msgid "Part of the sheet could not be loaded. Scroll to try again."
+msgstr "[Pàrt ôf thé shéét côûld nôt bé lôàdéd. Scrôll tô try àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "Parts of charts"
@@ -14661,6 +14673,10 @@ msgstr "[{name} chàngéd thîs chàrt.~~~~~~~~~~]"
 msgid "{name} could not be read: {reason}"
 msgstr "[{name} côûld nôt bé réàd: {reason}~~~~~~~~~~~~~~]"
 
+#: web/app/components/OpenDialog.vue
+msgid "{name} did not arrive whole. Drop it again."
+msgstr "[{name} dîd nôt àrrîvé whôlé. Drôp ît àgàîn.~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/names.ts
 msgid "{name} has no cells right now"
 msgstr "[{name} hàs nô célls rîght nôw~~~~~~~~~~~~]"
@@ -14720,6 +14736,10 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OpenDialog.vue
+msgid "{name} is too large to be dropped here."
+msgstr "[{name} îs tôô làrgé tô bé drôppéd héré.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OutlinePanel.vue
 msgid "{name} is writing here"

@@ -1958,7 +1958,15 @@ msgid "Connection details"
 msgstr ""
 
 #: web/app/lib/connection.ts
-msgid "Connection to {label}: {word}. Show details."
+msgid "Connection to {label}: healthy. Show details."
+msgstr ""
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: offline. Show details."
+msgstr ""
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: reconnecting. Show details."
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
@@ -5451,6 +5459,10 @@ msgstr ""
 
 #: web/app/components/ResultNote.vue
 msgid "Part of the result of the query in {cell}"
+msgstr ""
+
+#: web/app/lib/session.ts
+msgid "Part of the sheet could not be loaded. Scroll to try again."
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -14661,6 +14673,10 @@ msgstr ""
 msgid "{name} could not be read: {reason}"
 msgstr ""
 
+#: web/app/components/OpenDialog.vue
+msgid "{name} did not arrive whole. Drop it again."
+msgstr ""
+
 #: web/app/lib/names.ts
 msgid "{name} has no cells right now"
 msgstr ""
@@ -14719,6 +14735,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
+msgstr ""
+
+#: web/app/components/OpenDialog.vue
+msgid "{name} is too large to be dropped here."
 msgstr ""
 
 #: web/app/components/OutlinePanel.vue

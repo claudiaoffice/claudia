@@ -249,6 +249,19 @@ recorded in `pyproject.toml` under `[[tool.claudia.npm-audit-allow]]`, one entry
 that nothing needs any more fails the audit. Where npm or the registry cannot be reached the check is skipped and says
 so, and `--ci` fails on that skip.
 
+`web/package.json` has no room for comments, so the reason for each of its `overrides` is written here. An override goes
+when the packages that pull in the dependency ask for a fixed version themselves; `npm audit` without the entry shows
+whether that has happened.
+
+* `glob` `^14.0.4`: `@vercel/nft` (through Nuxt) asks for `^13`, which has GHSA-qxr8-q827-836c and
+  GHSA-c6wh-w8c3-cv3g (moderate).
+* `minimatch` `^11.0.8`: ESLint and its parts ask for `^10.2`, which has GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4
+  (moderate).
+* `tar` `^8.0.5`: `@mapbox/node-pre-gyp` asks for `^7.4`; SEC-34.
+
+(E11.6, 2026-12-06: a `node-forge` override was dropped. `listhen` asks for `^1.4.0`, which already resolves to a fixed
+release.)
+
 
 ## Presentations (creates)
 

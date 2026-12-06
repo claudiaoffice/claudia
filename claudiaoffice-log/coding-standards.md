@@ -32,7 +32,7 @@ A rule that nothing enforces will erode, so every `Planned` item is a debt item,
 - New code is fully typed. Public functions have type hints and docstrings.
 
 **Enforced by.** Ruff, mypy, Vulture in CI.
-**Status.** Python: Enforced. Unused-ignore detection: Enforced for mypy. Full typing of new code and public docstrings: Planned (adopt per package with a ratchet, as for coverage). TypeScript lint, format and strict type check: Planned.
+**Status.** Python: Enforced. Unused-ignore detection: Enforced for mypy. Full typing of new code and public docstrings: Planned (adopt per package with a ratchet, as for coverage). TypeScript lint (ESLint, `npm run lint` with `--max-warnings 0`) and strict type check (`nuxt typecheck`, `strict: true`): Enforced in CI. TypeScript formatter: Planned.
 
 ## 2. Tests
 

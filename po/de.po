@@ -1958,8 +1958,16 @@ msgid "Connection details"
 msgstr "Verbindungsdetails"
 
 #: web/app/lib/connection.ts
-msgid "Connection to {label}: {word}. Show details."
-msgstr "Verbindung zu {label}: {word}. Details anzeigen."
+msgid "Connection to {label}: healthy. Show details."
+msgstr "Verbindung zu {label}: in Ordnung. Details anzeigen."
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: offline. Show details."
+msgstr "Verbindung zu {label}: getrennt. Details anzeigen."
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: reconnecting. Show details."
+msgstr "Verbindung zu {label}: wird wiederhergestellt. Details anzeigen."
 
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
 msgid "Container"
@@ -5452,6 +5460,10 @@ msgstr "Ein Teil des Verlaufs wurde geschwärzt. Das Dokument wurde neu geladen.
 #: web/app/components/ResultNote.vue
 msgid "Part of the result of the query in {cell}"
 msgstr "Teil des Ergebnisses der Abfrage in {cell}"
+
+#: web/app/lib/session.ts
+msgid "Part of the sheet could not be loaded. Scroll to try again."
+msgstr "Ein Teil der Tabelle konnte nicht geladen werden. Scrollen Sie, um es erneut zu versuchen."
 
 #: web/app/lib/export-losses.ts
 msgid "Parts of charts"
@@ -14661,6 +14673,10 @@ msgstr "{name} hat dieses Diagramm geändert."
 msgid "{name} could not be read: {reason}"
 msgstr "{name} konnte nicht gelesen werden: {reason}"
 
+#: web/app/components/OpenDialog.vue
+msgid "{name} did not arrive whole. Drop it again."
+msgstr "{name} ist nicht vollständig angekommen. Legen Sie die Datei noch einmal ab."
+
 #: web/app/lib/names.ts
 msgid "{name} has no cells right now"
 msgstr "{name} hat gerade keine Zellen"
@@ -14720,6 +14736,10 @@ msgstr "{name} ist größer als {mb} MB."
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "{name} gehört nicht zu den Methoden, die dieses Konto aufrufen darf"
+
+#: web/app/components/OpenDialog.vue
+msgid "{name} is too large to be dropped here."
+msgstr "{name} ist zu groß, um hier abgelegt zu werden."
 
 #: web/app/components/OutlinePanel.vue
 msgid "{name} is writing here"
