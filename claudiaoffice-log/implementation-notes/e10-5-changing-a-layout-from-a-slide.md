@@ -203,7 +203,8 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
   Layout… opens the chip's list, a box moved with the keyboard brings the strip with the browser's words, Undo takes
   it back, Delete Slide deletes. The layout editor's test expects Choose Layout… now. The client's tests found that
   Delete Slide had no key (D1614): Ctrl+Shift+Alt+8, provisional, in the definition and the workbook.
-* **Windows client**: `windows-layout-editor-run.mjs` checks the same in the installed client on GitHub's runners.
+* **Windows client**: `windows-layout-editor-run.mjs` checks the same in the installed client on GitHub's runners:
+  passed on Windows Server 2022 and 2025 (run 47609859014; the strip offers the browser's three buttons).
 * **macOS client**: its menus are regenerated and its tests pass (with Windows', 628); the client itself was not run.
 * **Translations**: every new string has its German; no entry is empty or fuzzy; the pseudo-locale is made again.
 
