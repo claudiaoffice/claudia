@@ -456,3 +456,22 @@ def test_the_gmenu_xml_shows_every_key_whoever_listens_for_it(app: manifest.Mani
     assert shown["file.print"] is not None
     for action in menu_actions(app):
         assert shown[action.id] == action.keys.default, action.id
+
+
+def test_composes_view_writing_has_spelling_and_the_keys_from_gloss_to_gloss(composes: manifest.Manifest) -> None:
+    """glasses.feature, "The desktop clients have the same entries and keys" (E17.6, D1851): the GTK menu shows View ▸
+    Writing with Spelling (F7, ticked while she wears them), Next gloss (Alt+F7) and Previous gloss (Alt+Shift+F7); the
+    page in the window handles each as the browser does."""
+    root = ET.fromstring(menu_xml(composes))
+    writing = next(
+        sub
+        for sub in root.iter("submenu")
+        if any(a.get("name") == "label" and a.text == "Writing" for a in sub.findall("attribute"))
+    )
+    items = [{a.get("name"): a.text for a in item.findall("attribute")} for item in writing.iter("item")]
+    assert [(i["label"], i["action"], i.get("accel")) for i in items] == [
+        ("Spelling", "win.view.writing.spelling", "F7"),
+        ("Next Gloss", "win.view.writing.next-gloss", "<Alt>F7"),
+        ("Previous Gloss", "win.view.writing.previous-gloss", "<Alt><Shift>F7"),
+    ]
+    assert composes.action("view.writing.spelling").checkable

@@ -968,7 +968,7 @@ SLIDE_TITLES = (
 )
 
 
-def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
+def _view_menu(*, authors: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
     """Who Wrote What, History & Chat, Scrapbook, Replay…, Back Where I Was, Dark Mode and the app's own views, one
     group.
     ``authors=False`` for computes and creates, which track no authorship yet: the page reports it disabled (D125)."""

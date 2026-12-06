@@ -477,3 +477,29 @@ def test_a_word_the_detector_was_unsure_of_that_another_language_has_is_not_glos
     sure = Detection((WordLanguage(0, 4, "en", 0.95), WordLanguage(5, 11, "en", 0.95)), "test 1")
     assert [g.words for g in SpellingGlasses().read(paragraph, unsure, packages, "en")] == ["Adress"]
     assert [g.words for g in SpellingGlasses().read(paragraph, sure, packages, "en")] == ["Haus", "Adress"]
+
+
+def test_a_text_in_a_language_the_server_has_no_package_for_is_not_checked(tmp_path):
+    """spelling-glasses.feature: a server with only the German package checks no English word."""
+
+    async def scenario():
+        write_packages(tmp_path / "languages")
+        only = tmp_path / "only-german"
+        only.mkdir()
+        for package in (tmp_path / "languages").iterdir():
+            if package.name.startswith("de"):
+                package.rename(only / package.name)
+        german = LanguageService.from_folder(only)
+        hub = Hub(MemoryProvider(TextModel), methods=composes_methods)
+        hub.languages = german
+        hosted = await hub.open("letter", create=True)
+        hosted.glasses.delay = 0
+        hosted.document.execute(SetLanguage("en-GB"), author="ann")
+        hosted.document.execute(InsertText("b1", 0, "my adress is in London"), author="ann")
+        await hosted.glasses.settled()
+        ann = Client(hosted, ANN)
+        answer = await ann.ask("glasses_wear", {"on": ["spelling"]})
+        assert answer["result"]["on"] == ["spelling"]
+        assert [g for p in answer["result"]["paragraphs"] for g in p["glosses"]] == []
+
+    asyncio.run(scenario())

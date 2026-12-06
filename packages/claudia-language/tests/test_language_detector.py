@@ -67,7 +67,7 @@ def test_every_word_has_a_language_and_a_confidence_and_numbers_and_punctuation_
     detection = _read(text, languages, "de")
     assert [text[w.start : w.end] for w in detection.words] == ["meine", "Autos", "nicht", "mehr"]
     assert all(w.language == "de" and 0 <= w.confidence <= 1 for w in detection.words)
-    assert detection.detector == "claudia 1"
+    assert detection.detector == "claudia 2"
 
 
 def test_words_stated_as_no_language_are_never_given_one(languages):
@@ -122,8 +122,12 @@ def test_a_language_without_a_package_is_not_guessed_and_is_named(tmp_path):
     write_package(tmp_path, "de")
     languages = read_languages(tmp_path)
     detection = _read("my adress is", languages, "en-GB")
-    assert all(w.language != "en" for w in detection.words)
+    # nor given to German for want of another choice: spelling glasses would gloss every word (spelling-glasses.feature)
+    assert [w.language for w in detection.words] == [None, None, None]
     assert detection.missing == ("en",)
+    # a German clause in it is still German, on its dictionary's words
+    text = "my adress: meine neue Adresse ist"
+    assert [language for _, language in _said(_read(text, languages, "en-GB"), text)] == [None] * 2 + ["de"] * 4
 
 
 def test_the_same_text_gives_the_same_answer_every_time(languages):

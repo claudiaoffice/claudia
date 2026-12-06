@@ -63,6 +63,30 @@ through the definition, so the editor could not be tried without them. Found and
   the dismissed gloss back; her glasses on again after she opens the document again. Not checked yet: the hover
   popover with a real pointer, Firefox, the Linux client, a screen reader.
 
+**Built in slice 5 (2026-12-06):** both specs bound (`tests/e2e/specs/glasses_steps.py`, `test_glasses.py`,
+`test_spelling_glasses.py`), on a server with the German and English test packages and the words the scenarios write;
+a German text is made in a browser whose language is German, then read in English. Five scenarios need no browser and
+name their tests (`@unit:`): nothing keeps a gloss, a late reading, the browser's spell checker, the desktop entries,
+a language with no package.
+
+* **Measured** on the real packages (de, en; this laptop): a 152-word paragraph is glossed 0.36 s after the edit,
+  the 0.25 s pause included, so within the half second of D1841. The first `glasses_wear` after the server starts takes
+  2.1 s: the dictionaries are loaded on first use (D1855); every later one is as quick as an edit.
+* **Checked:** all 18 browser scenarios in Chromium and in Firefox; the Linux client (WebKitGTK under xvfb): the
+  native View ▸ Writing ▸ Spelling puts them on and the tick follows, the page's F7 takes them off. Playwright's
+  Firefox sends no `contextmenu` for Shift+F10 (Firefox itself does), so the step sends the one a keyboard sends.
+  Not checked: a screen reader; the hover popover is checked with Playwright's pointer only.
+* **Found and changed:**
+  * **A language stated over a text with no package of it** gave every word to the one installed language that
+    writes its script: an English text on a server with only German had all its words glossed as German. The
+    detector (`claudia`, version 2) now has a state for each stated language with no package, scored by the stated
+    bonus alone; its words get no language, and spelling glasses leave them alone. A German clause in it is still
+    German, on its dictionary's words. The bench on the real packages is the same, word for word.
+  * **F7 twice in quick succession** took the glasses off twice: a toggle read what she wore before the first was
+    answered. Toggles now run one after the other.
+* The screen reader's words for a tick do not count the alternatives ("1 alternative"): they are worked out only
+  when the gloss opens (D1841), so the tick cannot know them; the scenario says so now.
+
 ## Where the code lives
 
 | Where | What |

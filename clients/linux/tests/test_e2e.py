@@ -165,6 +165,20 @@ def test_composes_starts_its_server_shows_the_page_and_the_native_menu_drives_it
     page_action.activate(None)
     pump(lambda: page_action.get_state().get_boolean() is False, timeout=15, what="the Page View tick to go")
 
+    # View ▸ Writing ▸ Spelling (F7, E17.6) puts her spelling glasses on in the page, and the tick follows; the page's
+    # own F7 takes them off again, as in the browser (glasses.feature, "The desktop clients have the same entries")
+    spelling = window.lookup_action("view.writing.spelling")
+    pump(lambda: spelling.get_state() is not None, timeout=15, what="the Spelling tick")
+    assert spelling.get_state().get_boolean() is False
+    spelling.activate(None)
+    pump(lambda: spelling.get_state().get_boolean() is True, timeout=15, what="the Spelling tick")
+    evaluate(
+        view,
+        "document.querySelector('[data-testid=text]').dispatchEvent("
+        "new KeyboardEvent('keydown', {key: 'F7', code: 'F7', bubbles: true, cancelable: true}))",
+    )
+    pump(lambda: spelling.get_state().get_boolean() is False, timeout=15, what="F7 in the page to take them off")
+
     # Undo is not possible yet: what a new text starts with (its language, D915) is the server's setup, nobody's undo
     # step (UX-33). After typing it is (in the page, the way the browser types: `insertText`).
     assert not window.lookup_action("edit.undo").get_enabled()
