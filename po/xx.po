@@ -14582,6 +14582,10 @@ msgid "{name} is here, and kept inside the document for Download."
 msgstr "[{name} îs héré, ànd képt însîdé thé dôcûmént fôr Dôwnlôàd.~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
+msgid "{name} is here. One thing it holds is not shown, and stays in the kept file."
+msgstr "[{name} îs héré. Ôné thîng ît hôlds îs nôt shôwn, ànd stàys în thé képt fîlé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/OpenDialog.vue
 msgid "{name} is here. The file was not kept: Download writes a new one."
 msgstr "[{name} îs héré. Thé fîlé wàs nôt képt: Dôwnlôàd wrîtés à néw ôné.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
