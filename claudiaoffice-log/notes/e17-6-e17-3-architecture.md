@@ -21,6 +21,19 @@ E17.9's packages and E17.2's detector (`LanguageService.read_words`).
 * **Private notes** (E16.8) are the only per-person store in a document; a viewer has none; the key is handed to the
   window a login opens (`take_private`).
 
+**Built in slice 1 (2026-12-06):** `glasses.py`, `glasses_methods.py`, the desk on every hosted text, the `glosses`
+event in `audience.EVENT_RULES`, the language service in the hub. Where it differs from the plan below:
+
+* **No event bookkeeping:** after any command, rebuild, branch switch or redaction the desk waits, then compares each
+  paragraph's text with the text it last sent that window glosses of, and reads only what changed (the cache is
+  keyed by the text). Simpler than following each kind of composes event, and a new kind of edit cannot be missed.
+* **Notes travel as template and parameters** (`{"template": "“{word}” is not a {language} word", "params":
+  {"word": "Adress", "language": "de"}}`): the window says them in her language and names the language with the
+  browser's `Intl.DisplayNames`, as Help ▸ About does (E17.9).
+* **The window asking is in the context** (`Context.window`), so a method can act for that window alone; the desk
+  sends with `Connection.deliver` to the wearers it knows, no new push mechanism.
+* A paragraph with nothing glossed, before or now, is not sent; one whose last gloss went is sent empty.
+
 ## Where the code lives
 
 | Where | What |

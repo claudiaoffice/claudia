@@ -11585,6 +11585,10 @@ msgstr ""
 msgid "give the table's rows and cols, or the words as cells"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr ""
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr ""
@@ -12031,6 +12035,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -13475,6 +13483,10 @@ msgstr ""
 
 #: web/app/lib/cell-styles.ts
 msgid "these cells’ own style"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/uploads.py
@@ -15451,6 +15463,10 @@ msgstr ""
 
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
 msgstr ""
 
 #: web/app/components/BackChip.vue

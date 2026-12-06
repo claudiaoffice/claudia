@@ -744,6 +744,14 @@ def _bearer_token(authorization: str | None) -> str | None:
     return token.strip() if scheme.lower() == "bearer" else None
 
 
+def _serve_languages(app: FastAPI, suite: Suite, languages: LanguageService) -> None:
+    """``GET /api/languages`` (E17.9), and every app's hub given the language service: what the glasses of its texts
+    read with (E17.6)."""
+    app.include_router(languages_router(languages))
+    for module in suite:
+        module.hub.languages = languages
+
+
 def create_app(
     hub: Hub | Suite,
     directory: UserDirectory | None = None,
@@ -888,7 +896,7 @@ def create_app(
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
     if languages is not None:
-        app.include_router(languages_router(languages))
+        _serve_languages(app, suite, languages)
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)

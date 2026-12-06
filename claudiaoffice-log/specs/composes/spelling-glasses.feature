@@ -5,7 +5,6 @@
 # English" with "Set its language to English" (E17.7), and "Ignore in this document" / "Add to document-specific
 # dictionary" (E17.8).
 # Words in the glossary: Glasses, Gloss, Alternative, Language.
-@draft
 Feature: Spelling glasses mark misspelled words and offer the right ones
 
   As a writer, I want spelling glasses that mark misspelled words and offer the right ones, so that I can correct my

@@ -11585,6 +11585,10 @@ msgstr "[gîvé thé CSS às sét prôpértîés ôr às téxt, nôt bôth~~~~~~
 msgid "give the table's rows and cols, or the words as cells"
 msgstr "[gîvé thé tàblé's rôws ànd côls, ôr thé wôrds às célls~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr "[glàssés àré fôr péôplé, nôt thé àî~~~~~~~~~~~~~~]"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr "[gôt frôm {source} jûst nôw~~~~~~~~~~]"
@@ -12032,6 +12036,10 @@ msgstr "[nô fônt sôûrcé hàs “{family}”~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
 msgstr "[nô fûnctîôn nàméd {nàmé!r}~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
+msgstr "[nô glàssés réàd thîs dôcûmént~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "no help topic {id!r}"
@@ -13476,6 +13484,10 @@ msgstr "[théré îs nôthîng tô prînt~~~~~~~~~~]"
 #: web/app/lib/cell-styles.ts
 msgid "these cells’ own style"
 msgstr "[thésé célls’ ôwn stylé~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
+msgstr "[thésé glàssés àré nôt knôwn héré: {names}~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this Claudia export is damaged or from a newer version"
@@ -15452,6 +15464,10 @@ msgstr "[“{table}” hàs nô résûlt~~~~~~~~~]"
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
 msgstr "[“{words}” îs îts hînt nôw.~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
+msgstr "[“{word}” îs nôt à {language} wôrd~~~~~~~~~~~~~]"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

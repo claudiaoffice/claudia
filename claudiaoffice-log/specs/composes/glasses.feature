@@ -6,7 +6,6 @@
 # Glasses are a person's own: she puts them on, only she sees their glosses, and nothing they find is ever stored.
 # Mock: notes/mockups/e17-glosses-in-composes.svg (variant A, "quiet").
 # Words in the glossary: Glasses, Gloss, Alternative.
-@draft
 Feature: A writer puts on glasses and sees their glosses quietly in her text
 
   As a writer, I want to put on and take off writing glasses with one click or key and see their glosses quietly in

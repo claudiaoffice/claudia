@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- Glasses in composes (E17.6, E17.3; D1840, D1841, D1857): `glasses.py` with the contract (`Gloss`, `Glasses`), the
+  spelling glasses (each word checked in its detected language, alternatives worked out on request) and
+  `GlassesDesk`, one per hosted text, which reads the paragraphs again once an edit pauses (`GLASSES_DELAY`), reads a
+  paragraph's text once per pair of glasses whoever wears them, drops a reading whose paragraph changed meanwhile, and
+  sends each wearer a `glosses` event for a paragraph whose glosses changed for her, filtered by her dismissals, to
+  her window only (a viewer's too). The methods `glasses`, `glasses_wear`, `gloss_alternatives` and `gloss_dismiss`
+  (composes). The hub hands its texts the language service (`Hub.languages`, set by `create_app`); `Context.glasses`
+  and `Context.window`.
 - The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
   and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
   name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.

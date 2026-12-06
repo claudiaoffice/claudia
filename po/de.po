@@ -11585,6 +11585,10 @@ msgstr "Geben Sie das CSS als gesetzte Eigenschaften oder als Text an, nicht bei
 msgid "give the table's rows and cols, or the words as cells"
 msgstr "Geben Sie die Zeilen und Spalten (rows, cols) der Tabelle an oder die Texte als cells"
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr "Brillen sind für Menschen, nicht für die KI"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr "soeben von {source} geholt"
@@ -12032,6 +12036,10 @@ msgstr "keine Schriftquelle hat „{family}“"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
 msgstr "Keine Funktion namens {name!r}"
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
+msgstr "dieses Dokument liest keine Brille"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "no help topic {id!r}"
@@ -13476,6 +13484,10 @@ msgstr "es gibt nichts zu drucken"
 #: web/app/lib/cell-styles.ts
 msgid "these cells’ own style"
 msgstr "das eigene Format dieser Zellen"
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
+msgstr "diese Brillen gibt es hier nicht: {names}"
 
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this Claudia export is damaged or from a newer version"
@@ -15452,6 +15464,10 @@ msgstr "„{table}“ hat kein Ergebnis"
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
 msgstr "„{words}“ ist jetzt sein Hinweis."
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
+msgstr "„{word}“ gibt es auf {language} nicht"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"
