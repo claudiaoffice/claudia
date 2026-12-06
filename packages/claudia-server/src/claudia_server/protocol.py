@@ -145,11 +145,23 @@ ERROR_CODES = {
     "the description lists the ones it does as `supported`). The socket is closed with 4426 (D2162)",
     "not_saved": "the server could not write the document to its disk: this edit and those after the last saved one "
     "did not happen. The connection is closed with `NOT_SAVED_CLOSE`; connect again",
+    "restarted": "the document's process ended while the person came in; it starts again with the next hello. The "
+    "connection is closed with `RESTARTED_CLOSE`; connect again",
+    "held": "the document's process died too often, and the server holds the document closed until an administrator "
+    "opens it again. The connection is closed with `HELD_CLOSE`",
 }
 
 NOT_SAVED_CLOSE = 4507
 """The close code of a window whose document could not be written (D2013): the apps connect again, and say that the
 last edit was not saved. (1013, which also asks to come back later, is final for the apps: a full document.)"""
+
+RESTARTED_CLOSE = 4512
+"""The close code of a window whose document's process died (D1886), which the apps do not take as final. They connect
+again and say that the document was restarted; it comes back from its journal, with every acknowledged edit."""
+
+HELD_CLOSE = 4513
+"""The close code of a hello for a document held closed after its process died three times in five minutes, D1886. It
+is final, until an administrator opens it again."""
 
 # What ``describe`` says of an event the apps and the kernel send for the state of the document (`cells`, `objects`,
 # `slides`, ...): the name travels as the ``event`` of the frame and the payload is its own (`audience.EVENT_RULES`
@@ -376,7 +388,7 @@ class Context:
     # Adding fonts to this server from the document, for an administrator's sign-in, as an ``admin_fonts.ServerFonts``
     # (D1057), or ``None`` for a server without its settings.
     server_fonts: Callable[[], Any] = field(default=lambda: None)
-    workers: Any = None  # the server's worker pool (``workers.WorkerPool``), for work off the event loop (E3.17)
+    executor: Any = None  # the document's heavy jobs, in a worker of its own (``document_executor``, D1882)
     exports: Any = None  # who is having a file of this document made now (``office_export.Exports``, E3.17)
     # Getting open fonts from font sources onto this server, a ``font_getting.FontGetter`` (D1800), or ``None`` for a
     # server without its settings.

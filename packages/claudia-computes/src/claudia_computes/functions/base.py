@@ -60,6 +60,7 @@ the server, never taken from a document or from a network connection.
 
 from __future__ import annotations
 
+import copy
 import inspect
 import logging
 import math
@@ -299,6 +300,13 @@ class Bound:
         if self.heavy and self.is_heavy_for(converted):
             raise Deferred(self, converted)
         return self.invoke(converted)
+
+    def inline(self) -> Bound:
+        """This function, never deferring: where a heavy formula is computed off the document, its heavy calls are run
+        there and then (D1884)."""
+        twin = copy.copy(self)
+        twin.heavy = False
+        return twin
 
     def convert_args(self, args: list) -> list:
         """The formula's evaluated arguments, converted to what ``call`` declares -- everything ``invoke`` needs,

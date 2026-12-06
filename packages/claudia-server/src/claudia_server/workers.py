@@ -26,7 +26,12 @@ never run inline instead.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
+import multiprocessing
+import multiprocessing.connection
+import os
+import threading
 from collections.abc import Callable
 from concurrent.futures import Executor, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -46,6 +51,26 @@ class PoolBusy(RuntimeError):
     caller decides what to do (tell the person, or fall back to running inline itself)."""
 
 
+def end_with_parent() -> None:
+    """Runs in each worker process as it starts: end it as soon as the process that started it is gone, even in the
+    middle of a job (E3.15 S6, #744 Q2). A worker running a job would otherwise outlive a document process that was
+    killed, with nobody left to stop it at its time limit. Every start method gives a worker its parent's sentinel
+    (Windows too, where a document process spawns its worker, D1964)."""
+    parent = multiprocessing.parent_process()
+    if parent is None or parent.sentinel is None:
+        return
+
+    def watch() -> None:
+        multiprocessing.connection.wait([parent.sentinel])
+        os._exit(1)
+
+    threading.Thread(target=watch, name="claudia-end-with-parent", daemon=True).start()
+
+
+def _make_pool(workers: int) -> Executor:
+    return ProcessPoolExecutor(max_workers=workers, initializer=end_with_parent)
+
+
 def _call(fn: Callable, args: tuple, kwargs: dict):
     """Runs in the worker process: ``run_in_executor`` only passes positional arguments to the target, so keyword
     arguments are carried through as a plain dict instead."""
@@ -60,7 +85,7 @@ class WorkerPool:
         *,
         max_workers: int = DEFAULT_WORKERS,
         max_waiting: int | None = None,
-        make_executor: Callable[[int], Executor] = lambda workers: ProcessPoolExecutor(max_workers=workers),
+        make_executor: Callable[[int], Executor] = _make_pool,
     ):
         """``make_executor(max_workers)`` makes the pool of processes, the first time and again after one broke; a
         test gives one whose crashes it can time (CODE-106)."""
@@ -86,10 +111,12 @@ class WorkerPool:
         if self.max_waiting is not None and self._waiting >= self.max_waiting:
             raise PoolBusy(f"the worker pool already has {self._waiting} submission(s) in flight")
         executor = self._ensure()
-        loop = asyncio.get_running_loop()
         self._waiting += 1
         try:
-            return await loop.run_in_executor(executor, _call, fn, args, kwargs)
+            # handed over in a thread: a pool starts its processes in ``submit``, which may take a while (E3.15 S5:
+            # in a document process a worker's start would hold up its loop and every person in the document)
+            future = await asyncio.to_thread(executor.submit, _call, fn, args, kwargs)
+            return await asyncio.wrap_future(future)
         except BrokenProcessPool:
             log.warning("a worker process died; the pool will be replaced on the next submission")
             self._discard(executor)
@@ -107,6 +134,24 @@ class WorkerPool:
         executor.shutdown(wait=False, cancel_futures=True)
         if self._executor is executor:
             self._executor = None
+
+    def kill(self) -> None:
+        """Stop the worker processes now, whatever they are doing (E3.15 S5, #709): a job past its time limit, or one
+        whose result nobody wants any more (a person's function cannot be interrupted from inside). What was running
+        or waiting fails with ``BrokenProcessPool``; the next :meth:`submit` starts new workers."""
+        executor = self._executor
+        if executor is None:
+            return
+        if isinstance(executor, ProcessPoolExecutor):
+            with contextlib.suppress(Exception):  # it may have broken already
+                executor.kill_workers()
+        self._discard(executor)
+
+    def pids(self) -> list[int]:
+        """The worker processes running now (none before the first :meth:`submit` and after :meth:`stop`)."""
+        executor = self._executor
+        processes = getattr(executor, "_processes", None) or {}
+        return sorted(pid for pid, process in processes.items() if process.is_alive())
 
     async def stop(self) -> None:
         """Let the worker processes go. Safe to call when nothing was ever submitted, and safe to call twice."""

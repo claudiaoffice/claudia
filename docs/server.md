@@ -254,6 +254,83 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
 * Restoring a checkpoint and switching lines are **not on the wire yet**: the rules for who may do that in a live
   session are still to be decided.
 
+## One process per open document (E3.15, D1880)
+
+A server that keeps its documents in a folder (`--dir`, `--plain-dir`) runs every open document in a process of its
+own: a document whose process crashes (a fault in a C library that reads a file, running out of memory, a hang) takes
+no other document with it (D1898). So do the desktop apps' own server and the Windows service (D1965).
+`--in-process-documents` keeps them all in the server's process, for tests and development; a server of documents in
+memory always does (D1891).
+
+```text
+python3 -m claudia_server --dir ~/claudia-docs
+python3 -m claudia_server --dir ~/claudia-docs --most-open-documents 20 --watchdog-kill 300 --document-memory 8192
+python3 -m claudia_server --dir ~/claudia-docs --in-process-documents
+```
+
+The main process keeps the sockets, the web app, the settings pages and the server's shared things (fonts,
+hyphenation, the AI's model). Each document's process keeps the document, its key (the password is checked there,
+D1881), its journal and its ai's engine (D1892). They talk over one socket pair, and the main process passes a window's
+frames through without reading them (D1887). The list of documents, a lookup by uid and a file placed as it is are
+answered from the folder, without opening anything (D1893).
+
+At most `most_open_documents` are open at once (default 50, Server settings; `--most-open-documents` for one run,
+D1888): past it the idle document unused longest is closed first, and if every one is in use the next is refused for
+now (1013). A document nobody uses is closed after two minutes, and its process ends.
+
+**The supervisor (D1886, D1895-D1897).** When a document's process dies, its windows are closed with 4512: the apps
+connect again by themselves, say that the document was restarted, and find every acknowledged edit there (pending
+keys, who is where, locks and pictures being made are lost). Nothing is started until somebody comes back. A document
+whose process dies three times in five minutes is held closed: people are told it "cannot be opened right now; the
+administrator has been told" (4513, final), the log has an error line, and it stays closed, also across a restart of
+the server (`supervisor/held.json` in the state folder), until an administrator opens it again:
+
+```text
+GET  /api/admin/documents/held                         the documents held closed, since when, how the last process ended
+POST /api/admin/documents/held/<app>/<id>/reopen       open one again (its deaths are forgotten)
+```
+
+A watchdog asks every document process once a second whether its loop answers. One that has not for 5 seconds is
+logged, and the process writes where it is stuck to the log; after 120 seconds it is stopped, which counts as a death.
+A crash writes every thread's stack to the log. Each document process may take at most 4096 MiB of address space
+(Linux only; 0 for no limit). The three are Server settings (`PUT /api/admin/settings/processes` with
+`stall_log_seconds`, `stall_kill_seconds`, `memory_mib`; `--watchdog-log`, `--watchdog-kill`, `--document-memory` for
+one run); the page for them comes later.
+
+**Heavy jobs (E3.15 S5, D1882, D1960-D1962).** Every document, in a process of its own or not, runs its heavy jobs in a
+worker of its own, never on the loop that answers its people: an export to an office format, reading a file to import, a
+formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967). The worker
+starts with the document's first heavy job and ends after a minute without one. At most `heavy_jobs` run at once on the
+whole server (one for each CPU, at least 2); a job that finds none free is refused at once ("The server is busy, try
+again in a moment."), and a heavy formula is tried again with the next change. A job runs at most its time limit (a
+formula 30 s, an import or an export 120 s): past it the worker is stopped and the job fails. A heavy formula's answer
+lands only if what it read is unchanged; a change while it runs stops it, and it is computed again from the new values a
+moment later (0.3 s, so that a burst of typing computes it once). A worker that dies takes only its own job with it. On
+Linux and macOS the server forks a document's worker from the same forkserver as its document processes (D1966): it
+starts in about 10 ms, holds the document's memory cap, and ends with its document, even in the middle of a job. These
+are Server settings (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by
+`formula`, `import`, `export`, `outcomes` (60 s); `--heavy-jobs N` for one run).
+
+**For tests (D1965).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
+process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every
+browser test runs against document processes, as the products do.
+
+**The main process never waits on a document (D1963).** It writes to a document's process from a thread of its own,
+with at most 32 MB queued: a window whose document reads nothing (stuck, or stopped) is closed instead of holding up
+the others. Making room for a document waits at most 10 seconds for an idle one to end, then stops it.
+
+**Windows is different, in one place (D1894).** Linux and macOS start a document process as a fork of a process that
+has loaded the server once: 10-44 ms and 8-28 MB of its own. Windows cannot fork, so each document process starts as a
+fresh program and loads what it needs: about half a second and 47 MB. A Windows server therefore keeps one document
+process started ahead, which the next document takes over (D1890). The memory cap holds on Linux only (macOS takes the
+limit and ignores it, Windows has none). The server decides which way to run by asking
+Python whether it can fork from a server process, not by the name of the system, and says so in its start-up report:
+
+```text
+document processes: one per open document, forked from a forkserver that has loaded the apps          (Linux, macOS)
+document processes: one per open document, each started from nothing (this system has no forkserver), one kept started ahead   (Windows)
+```
+
 ## Safety
 
 * TLS by default. The server's own certificate is self-signed; its fingerprint is printed at start-up. The Linux

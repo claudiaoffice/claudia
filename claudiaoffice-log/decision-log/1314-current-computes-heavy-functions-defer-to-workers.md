@@ -19,3 +19,7 @@ previous-id: D291
 Renumbered from D177 when the branch was brought up to `main` (2026-11-13): D177–D179 had meanwhile been given to the shared object layer, a shape's SVG style vocabulary and composes objects. At the same merge the deferral was moved to the *end* of `Round._calculate`: a deferred formula goes through the same read-tracking and blocker pass as any other, and a query result it was filling is left as it was (D605, D606). Its arguments are still frozen at the same instant, after that pass and before anything else can change a cell.
 
 Renumbered again from D291 to D1314 on 2026-11-19, when the work was salvaged onto `e1-core`: D291–D299 had meanwhile been given to random numbers in computes (`random-in-computes`, on `main`), so the same number meant two things. First written as D177.
+
+Superseded in part, 2026-12-04, by D1884: the restriction to heavy calls that are the whole formula goes; the
+whole formula is computed off the loop over a frozen copy of every range it reads. The deferral, the snapshot and
+`ApplyCalculated` stand.

@@ -17,9 +17,7 @@ from __future__ import annotations
 
 import weakref
 from collections.abc import Callable
-from typing import Any
-
-from claudia_creates_io import Rasterise
+from typing import TYPE_CHECKING, Any
 
 from claudia_core import (
     AddObject,
@@ -37,13 +35,17 @@ from claudia_core import (
 )
 from claudia_core.asset_store import CONTAINER, IMAGE
 from claudia_core.containers import ContainerDefinition
-from claudia_render import RenderService, UnknownType, default_alt
 
 from .i18n import msg
 from .object_methods import IMAGE_STYLE, Placement
 from .protocol import Context, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import fresh_id
+
+if TYPE_CHECKING:
+    from claudia_creates_io import Rasterise
+
+    from claudia_render import RenderService
 
 MAX_ALT = 500
 
@@ -85,6 +87,8 @@ class RenderDesk:
         while the tool ran (a newer job will make the picture of the newer text), or the container is gone. Nothing is
         changed then. An unchanged picture changes nothing. The picture it replaces is let go of if nobody else holds
         it, so that editing a diagram twenty times does not leave twenty pictures in the file."""
+        from claudia_render import default_alt  # loaded with the service that made the picture (#705)
+
         model: ObjectModel = document.model
         definition = model.containers[container_id]
         rendered = await self.service.render(definition.type, definition.source, dict(definition.params))
@@ -151,6 +155,8 @@ def _said_by_renderer(said: str, kind: str, before) -> bool:  # noqa: ANN001 - t
         return True
     if before is None or before.format != "svg":
         return False
+    from claudia_render import default_alt  # noqa: PLC0415 - loaded with the service that made the picture (#705)
+
     return said == default_alt(kind, "", before.data.decode("utf-8", "replace"))
 
 
@@ -268,4 +274,4 @@ def add_container_methods(
     )
 
 
-__all__ = ["RenderDesk", "UnknownType", "add_container_methods"]
+__all__ = ["RenderDesk", "add_container_methods"]

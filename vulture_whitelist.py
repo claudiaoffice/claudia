@@ -15,6 +15,8 @@ used.Thing  # registered with a CommandRegistry by a decorator (tests/test_comma
 used.Bad  # registered with a CommandRegistry by a decorator (tests/test_commands.py)
 
 # claudia-server: routes and protocol methods are registered by decorators and called by name
+used.__getattr__  # claudia_server/__init__.py: Python calls it for a name not loaded yet (PEP 562, #705)
+used.__dir__  # claudia_server/__init__.py: Python calls it for dir(claudia_server) (PEP 562)
 used.protocol  # FastAPI route /api/protocol in create_app
 used.live  # FastAPI WebSocket route in create_app
 used.app_protocol  # FastAPI route /api/{app}/protocol (D431)
@@ -60,6 +62,11 @@ used.logout  # POST /api/admin/logout
 used.add_admin  # POST /api/admin/admins
 used.remove_admin  # DELETE /api/admin/admins/{name}
 used.set_max_documents  # PUT /api/admin/settings/max-documents
+used.set_most_open_documents  # PUT /api/admin/settings/most-open-documents (D1888)
+used.set_processes  # PUT /api/admin/settings/processes (D1897)
+used.set_jobs  # PUT /api/admin/settings/jobs (D1962)
+used.held_documents  # GET /api/admin/documents/held (D1896)
+used.reopen_document  # POST /api/admin/documents/held/{app}/{id}/reopen (D1896)
 used.reveal_access_secret  # GET /api/admin/settings/access-secret
 used.put_access_secret  # PUT /api/admin/settings/access-secret
 used.rotate_access_secret  # POST /api/admin/settings/access-secret/rotate
@@ -274,6 +281,7 @@ used._objects_without_names  # registered as an upcaster by a decorator (claudia
 used._names_not_yet_shared  # registered as an upcaster by a decorator (computes AddSheet, AddChart 1 -> 2, D550)
 used._names_not_yet_shared_with_ranges  # upcaster by a decorator (core AddObject 4, RenameThing 1, D552)
 used._quick  # autouse fixture of packages/claudia-server/tests/test_server_rendering_jobs.py
+used.no_process_outlives_its_test  # autouse fixture of packages/claudia-server/tests/test_document_side.py
 used._no_installed_languages  # autouse fixture of packages/claudia-server/tests/test_server_languages.py (D1855)
 used.val  # python-docx: assigning `.val` of an ilvl or numId writes its ``w:val`` (claudia_composes_io._docx_lists)
 used.left_indent  # python-docx: assigning it writes the ``w:ind`` of a style (claudia_composes_io._docx_styles)
@@ -317,6 +325,7 @@ used.what_if_drop  # table.method("what_if_drop") in add_what_if_methods (D1308)
 used._empty_cache  # autouse pytest fixture (packages/claudia-document-file/tests/test_warm_login.py)
 used.do_POST  # FakeAnthropic's request handler (http.server calls it by name; E7.11)
 used.daemon_threads  # FakeAnthropic's server class (http.server reads it; E7.11)
+used.HeavyWorkbook  # named as a document model by tests/test_document_heavy_jobs.py (heavy_workbook:HeavyWorkbook)
 used.scrapbook_image  # table.method("scrapbook_image") in add_scrapbook_methods (E16.8, D2122)
 used.scrapbook_jot  # table.method("scrapbook_jot") in add_scrapbook_methods (E16.8, D2122)
 used.glasses_wear  # table.method("glasses_wear") in add_glasses_methods (E17.6, D1841)
@@ -334,3 +343,7 @@ used.scrapbook_unpin  # table.method("scrapbook_unpin") in add_scrapbook_methods
 used.scrapbook_export  # table.method("scrapbook_export") in add_scrapbook_methods (E16.8, D2123)
 used.scrapbook_mark_shared  # table.method("scrapbook_mark_shared") in add_scrapbook_methods (E16.8, D2124)
 used.reset_encoding  # spylls calls it on its readers when an .aff file names its encoding (claudia-language, E17.9)
+used._name_layout  # table.method("name_layout") in _add_offer_methods (layout_methods.py)
+used._update_layout_instead  # table.method("update_layout_instead") in _add_offer_methods (layout_methods.py)
+used._update_layout_preview  # table.method("update_layout_preview") in _add_offer_methods (layout_methods.py)
+used._put_picture  # table.method("put_picture") in layout_methods.py (E10.27)

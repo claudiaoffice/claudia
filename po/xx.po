@@ -7981,6 +7981,10 @@ msgstr "[Thé dôcûmént hàs chàngéd sîncé yôû ôpénéd thîs prévîé
 msgid "The document is full, or the connection was too slow."
 msgstr "[Thé dôcûmént îs fûll, ôr thé cônnéctîôn wàs tôô slôw.~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/protocol.ts
+msgid "The document was restarted on the server. Everything that was saved is there; your last change may not have been."
+msgstr "[Thé dôcûmént wàs réstàrtéd ôn thé sérvér. Évérythîng thàt wàs sàvéd îs théré; yôûr làst chàngé mày nôt hàvé béén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "The documents you put into this collection, on any place."
 msgstr "[Thé dôcûménts yôû pût întô thîs côlléctîôn, ôn àny plàcé.~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -8469,6 +8473,10 @@ msgstr "[Thé ôrdér ôf thé tàbs~~~~~~~~]"
 msgid "The outcomes"
 msgstr "[Thé ôûtcômés~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "The outcomes could not be computed. Try again."
+msgstr "[Thé ôûtcômés côûld nôt bé cômpûtéd. Try àgàîn.~~~~~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/webpage.py
 msgid "The page could not be loaded"
 msgstr "[Thé pàgé côûld nôt bé lôàdéd~~~~~~~~~~~]"
@@ -8721,7 +8729,7 @@ msgstr "[Thé sérvér dîd nôt ûndérstànd thé réqûést.~~~~~~~~~~~~~~~~~
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
 msgstr "[Thé sérvér dôés nôt kéép ît ànd wîll {never}: wrîté ît dôwn ôr pût ît în yôûr pàsswôrd mànàgér, ànd kéép ît àwày frôm thé dôcûmént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/office_export.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/office_export.py
 msgid "The server is busy, try again in a moment."
 msgstr "[Thé sérvér îs bûsy, try àgàîn în à mômént.~~~~~~~~~~~~~~~~~]"
 
@@ -9356,6 +9364,10 @@ msgstr "[Thîs côlôûr îs nôt în thé pàlétté, sô à pàlétté chàng�
 #: web/app/components/DocumentFrame.vue
 msgid "This document"
 msgstr "[Thîs dôcûmént~~~~~]"
+
+#: web/app/lib/protocol.ts
+msgid "This document cannot be opened right now; the administrator has been told."
+msgstr "[Thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
@@ -10589,6 +10601,10 @@ msgstr "[à côlûmn îs {lo} tô {hi} wîdé, nôt {size}~~~~~~~~~~~~~~~~]"
 msgid "a digit"
 msgstr "[à dîgît~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "a document's worker must be kept for some time without work"
+msgstr "[à dôcûmént's wôrkér mûst bé képt fôr sômé tîmé wîthôût wôrk~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "a file becomes a new document: hello needs create"
 msgstr "[à fîlé bécômés à néw dôcûmént: héllô nééds créàté~~~~~~~~~~~~~~~~~~~~]"
@@ -10777,7 +10793,7 @@ msgstr "[à ràndôm nûmbér frôm thé nàméd dîstrîbûtîôn, fôr éxàmp
 msgid "a range stays inside one box of a table"
 msgstr "[à ràngé stàys însîdé ôné bôx ôf à tàblé~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "a recovery key, a name and a new password are needed"
 msgstr "[à récôvéry kéy, à nàmé ànd à néw pàsswôrd àré néédéd~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -10920,6 +10936,10 @@ msgstr "[à témplàté nééds à nàmé~~~~~~~~~]"
 #: web/app/components/ImportDialog.vue
 msgid "a text"
 msgstr "[à téxt~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "a time limit is for a formula, an import or an export"
+msgstr "[à tîmé lîmît îs fôr à fôrmûlà, àn împôrt ôr àn éxpôrt~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/charts.py
 msgid "a title of a chart has at most {limit} characters"
@@ -11120,6 +11140,10 @@ msgstr "[àré éxàctly “{text}”~~~~~~~~]"
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
 msgstr "[àré nôt éxàctly “{text}”~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "at least one heavy job must be able to run at once"
+msgstr "[àt léàst ôné héàvy jôb mûst bé àblé tô rûn àt ôncé~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "at most {n} fonts can be got at once"
@@ -11793,7 +11817,7 @@ msgstr "[însért_chàrt: shôw_às îs ôné ôf {kinds}~~~~~~~~~~~~~~~~]"
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr "[însért_chàrt: thé plàcé ôf à chàrt shôwn às {how} îs {keys}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "internal server error"
 msgstr "[întérnàl sérvér érrôr~~~~~~~~]"
 
@@ -12036,6 +12060,10 @@ msgstr "[mm~]"
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
 msgstr "[môst lîkély~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "most_open_documents must be a whole number of at least 1"
+msgstr "[môst_ôpén_dôcûménts mûst bé à whôlé nûmbér ôf àt léàst 1~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue
 msgid "move it by 10 units; with Shift by 1"
@@ -13133,6 +13161,10 @@ msgstr "[thé dîsk îs bûsy, try àgàîn în à mômént~~~~~~~~~~~~~~~~]"
 msgid "the document has changed where this preview acts since it was made"
 msgstr "[thé dôcûmént hàs chàngéd whéré thîs prévîéw àcts sîncé ît wàs màdé~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the document is not open any more: connect again"
+msgstr "[thé dôcûmént îs nôt ôpén àny môré: cônnéct àgàîn~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "the document keeps {size} of fonts already"
 msgstr "[thé dôcûmént kééps {size} ôf fônts àlréàdy~~~~~~~~~~~~~~~~~]"
@@ -13232,6 +13264,10 @@ msgstr "[thé màrgîns léàvé léss thàn 10 mm fôr thé côntént~~~~~~~~~~
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
 msgstr "[thé méàn ôf thé vàlûés~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the memory of a document process must be 0 (no limit) or at least 512 MiB"
+msgstr "[thé mémôry ôf à dôcûmént prôcéss mûst bé 0 (nô lîmît) ôr àt léàst 512 MîB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-creates/src/claudia_creates/template_info.py
 msgid "the name and the purpose of a template are plain text in one line"
@@ -13349,6 +13385,10 @@ msgstr "[thé scàlé îs bétwéén {min_percent} % ànd {max_percent} %~~~~~~~
 msgid "the server has no fonts to lay out with; its administrator can add some (python -m claudia_fonts fetch)"
 msgstr "[thé sérvér hàs nô fônts tô lày ôût wîth; îts àdmînîstràtôr càn àdd sômé (pythôn -m clàûdîà_fônts fétch)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the server is stopping"
+msgstr "[thé sérvér îs stôppîng~~~~~~~~~]"
+
 #: web/app/lib/print/assets.ts
 msgid "the server lists no fonts ({status})"
 msgstr "[thé sérvér lîsts nô fônts ({status})~~~~~~~~~~~~~~]"
@@ -13445,6 +13485,18 @@ msgstr "[thé téxt rôûnd thé ôbjécts dîd nôt séttlé în sîx pàssés;
 msgid "the text “{text}”"
 msgstr "[thé téxt “{text}”~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is logged must be at least 1 second"
+msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs lôggéd mûst bé àt léàst 1 sécônd~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is stopped must be longer than the time before it is logged"
+msgstr "[thé tîmé béfôré à stàlléd dôcûmént îs stôppéd mûst bé lôngér thàn thé tîmé béfôré ît îs lôggéd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time limit of a heavy job must be more than 0 seconds"
+msgstr "[thé tîmé lîmît ôf à héàvy jôb mûst bé môré thàn 0 sécônds~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value at position ``index`` (counting from 1); only that one is evaluated."
 msgstr "[thé vàlûé àt pôsîtîôn ``îndéx`` (côûntîng frôm 1); ônly thàt ôné îs évàlûàtéd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -13460,6 +13512,10 @@ msgstr "[thé vàlûé, ôr thé àltérnàtîvé whén thé vàlûé îs #N/À 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value, or the alternative when the value is an error of any kind."
 msgstr "[thé vàlûé, ôr thé àltérnàtîvé whén thé vàlûé îs àn érrôr ôf àny kînd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the wait before a computation starts cannot be negative"
+msgstr "[thé wàît béfôré à cômpûtàtîôn stàrts cànnôt bé négàtîvé~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/names.ts
 msgid "the whole table, header included"
@@ -13588,6 +13644,10 @@ msgstr "[thîs Clàûdîà fîlé îs dàmàgéd ôr frôm à néwér vérsîôn
 #: web/app/components/RedactionDialog.vue
 msgid "this computer"
 msgstr "[thîs cômpûtér~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this document cannot be opened right now; the administrator has been told"
+msgstr "[thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/containers.py
 msgid "this document has no container with the id {id!r}"
@@ -13741,7 +13801,7 @@ msgstr "[thîs sérvér dôés nôt kéép à déscrîptîôn ànd tàgs~~~~~~~~
 msgid "this server does not keep documents as files you can download"
 msgstr "[thîs sérvér dôés nôt kéép dôcûménts às fîlés yôû càn dôwnlôàd~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "[thîs sérvér dôés nôt kéép récôvéry kéys~~~~~~~~~~~~~~~~]"
 
@@ -13784,6 +13844,10 @@ msgstr "[thîs sérvér hàs nô fôldér tô àdd fônts tô~~~~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "this server has no language detector named “{name}”"
 msgstr "[thîs sérvér hàs nô làngûàgé détéctôr nàméd “{name}”~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this server has {limit} documents open, the most it may at once"
+msgstr "[thîs sérvér hàs {limit} dôcûménts ôpén, thé môst ît mày àt ôncé~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
@@ -13912,6 +13976,10 @@ msgstr "[ûnknôwn làyôût {làyôût!r}~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "unknown parameter {parameter!r} for {name}"
 msgstr "[ûnknôwn pàràmétér {pàràmétér!r} fôr {name}~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "unknown settings: {names}"
+msgstr "[ûnknôwn séttîngs: {names}~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "unknown sheet {sheet!r}"
@@ -14160,6 +14228,10 @@ msgstr "[{app} côûld nôt stàrt îts sérvér~~~~~~~~~~~~~]"
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "{app} for the Linux desktop"
 msgstr "[{app} fôr thé Lînûx désktôp~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "{app}/{id} is not held closed"
+msgstr "[{app}/{id} îs nôt héld clôséd~~~~~~~~~~~~]"
 
 #: web/app/components/TextEditor.vue
 msgid "{author} is writing here"
@@ -14517,15 +14589,23 @@ msgstr "[{id} cànnôt bé réàd~~~~~~~~]"
 msgid "{id} cannot be taken in: {reason}"
 msgstr "[{id} cànnôt bé tàkén în: {reason}~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} had to be started again: connect again"
+msgstr "[{id} hàd tô bé stàrtéd àgàîn: cônnéct àgàîn~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} is being closed: try again in a moment"
+msgstr "[{id} îs béîng clôséd: try àgàîn în à mômént~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "{id} is deleted from the server."
 msgstr "[{id} îs délétéd frôm thé sérvér.~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} is here already"
 msgstr "[{id} îs héré àlréàdy~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{id} is here already: give the new document another name"
 msgstr "[{id} îs héré àlréàdy: gîvé thé néw dôcûmént ànôthér nàmé~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -14657,11 +14737,11 @@ msgstr "[{names}: Î rédàctéd sômé ôf yôûr wôrk în thé hîstôry ôf 
 msgid "{name} as hex"
 msgstr "[{name} às héx~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot be read"
 msgstr "[{name} cànnôt bé réàd~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot become a document of {app}"
 msgstr "[{name} cànnôt bécômé à dôcûmént ôf {app}~~~~~~~~~~~~~~~~]"
 
@@ -14749,7 +14829,7 @@ msgstr "[{name} îs wrîtîng héré~~~~~~~~~]"
 msgid "{name} is writing right here. Drop elsewhere, or wait a moment."
 msgstr "[{name} îs wrîtîng rîght héré. Drôp élséwhéré, ôr wàît à mômént.~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr "[{name} nééds môré mémôry tô réàd thàn ôné fîlé mày tàké ôn thîs sérvér~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 

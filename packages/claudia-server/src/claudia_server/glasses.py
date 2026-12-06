@@ -28,13 +28,14 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from claudia_core.paragraphs import Paragraph
-from claudia_language import Detection, Languages, Stated
 
 from .i18n import Message, msg
-from .languages import LanguageService
 
 if TYPE_CHECKING:  # pragma: no cover
+    from claudia_language import Detection, Languages
+
     from .hub import Connection
+    from .languages import LanguageService
 
 __all__ = [
     "GLASSES_DELAY",
@@ -379,6 +380,8 @@ def _reading(
     """One reading, to run off the event loop: the paragraph's words and their languages, then the glasses."""
 
     def read() -> list[Gloss]:
+        from claudia_language import Stated  # noqa: PLC0415 - loaded once a text is read (the import diet, #705)
+
         words = service.read_words(paragraph.text, Stated(stated))
         return glasses.read(paragraph, words, service.languages, stated)
 
