@@ -30,8 +30,8 @@ History & Chat.
 
 How both look when open was chosen from the Penpot page "E16 Scrapbook and Search & replace" (S4): the panel opened
 last is the one the person wants at that moment, and each keeps its full height. Not chosen: side by side, which covers
-the page (S2), and the dock's column shared, each half as tall (S3). Proposed, not decided: moving the one on top down
-only, not left, so that nothing covers the page, with the edge of the one underneath tall enough to show its title.
+the page (S2), and the dock's column shared, each half as tall (S3). Also not chosen (owner, 2026-12-06): moving the one
+on top down only, so that it would not cover the page's edge; it moves 24 px left as well.
 
 The designs are the Penpot pages "E16 Scrapbook panel" (left, the widths tried), "E16 Scrapbook panel, right" and "E16
 Scrapbook and Search & replace".
