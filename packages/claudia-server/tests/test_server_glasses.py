@@ -92,7 +92,12 @@ def test_putting_spelling_glasses_on_answers_the_glosses_of_the_whole_text(langu
             "template": "“{word}” is not a {language} word",
             "params": {"word": "Adress", "language": "de"},
         }
-        assert (await ann.ask("glasses"))["result"] == {"on": ["spelling"], "known": ["spelling"]}
+        assert (await ann.ask("glasses"))["result"] == {
+            "on": ["spelling"],
+            "dismissed": [],
+            "kept": "browser",  # a memory store keeps no private notes (D1857)
+            "known": ["spelling"],
+        }
 
     asyncio.run(scenario())
 
@@ -364,3 +369,97 @@ def test_a_gloss_names_what_a_dismissal_names():
     ):
         assert dismissal_of(bad) is None
     assert dismissal_of({"glasses": "s", "paragraph": "b", "start": True, "end": 6, "words": ""}) is None
+
+
+# ----------------------------------------------------- kept in her private notes, or her browser (D1857)
+class Notes:
+    """A store that keeps private notes, in memory: one scrapbook per document and person."""
+
+    def __init__(self):
+        from claudia_core import Scrapbook
+
+        self.books: dict[tuple[str, str], Scrapbook] = {}
+        self._empty = Scrapbook
+
+    def take_private(self, doc_id, name):
+        return name  # the key is her name here
+
+    def scrapbook(self, doc_id, private):
+        return self.books.get((doc_id, private), self._empty())
+
+    def change_scrapbook(self, doc_id, private, change):
+        self.books[(doc_id, private)] = change(self.scrapbook(doc_id, private))
+        return self.books[(doc_id, private)]
+
+
+async def _kept_text(languages, notes):
+    hub = Hub(MemoryProvider(TextModel), methods=composes_methods, directory=notes)
+    hub.languages = languages
+    hosted = await hub.open("brief", create=True)
+    hosted.glasses.delay = 0
+    hosted.document.execute(SetLanguage("de"), author="ann")
+    hosted.document.execute(InsertText("b1", 0, "meine neue Adress ist"), author="ann")
+    return hosted
+
+
+def test_her_glasses_are_kept_in_her_private_notes_and_come_back_in_another_window(languages):
+    async def scenario():
+        notes = Notes()
+        hosted = await _kept_text(languages, notes)
+        first = Client(hosted, ANN)
+        assert (await first.ask("glasses"))["result"]["kept"] == "document"
+        await first.ask("glasses_wear", {"on": ["spelling"]})
+        first.connection.close()
+        again = Client(hosted, ANN)  # another browser, another day
+        assert (await again.ask("glasses"))["result"] == {
+            "on": ["spelling"],
+            "dismissed": [],
+            "kept": "document",
+            "known": ["spelling"],
+        }
+        assert (await Client(hosted, BEN).ask("glasses"))["result"]["on"] == []  # Ben's are his own
+
+    asyncio.run(scenario())
+
+
+def test_a_dismissal_is_kept_lapses_when_its_words_change_and_goes_with_the_glasses(languages):
+    async def scenario():
+        notes = Notes()
+        hosted = await _kept_text(languages, notes)
+        ann = Client(hosted, ANN)
+        await ann.ask("glasses_wear", {"on": ["spelling"]})
+        await ann.ask("gloss_dismiss", {"paragraph": "b1", "start": 11, "end": 17, "words": "Adress"})
+        kept = (await Client(hosted, ANN).ask("glasses"))["result"]["dismissed"]
+        assert kept == [{"glasses": "spelling", "paragraph": "b1", "start": 11, "end": 17, "words": "Adress"}]
+        hosted.document.execute(InsertText("b1", 16, "e"), author="ben")
+        assert (await Client(hosted, ANN).ask("glasses"))["result"]["dismissed"] == []  # lapsed (D1842)
+        await ann.ask("glasses_wear", {"on": []})
+        assert notes.scrapbook("brief", "ann").glasses.on == ()
+        assert notes.scrapbook("brief", "ann").glasses.dismissed == ()
+
+    asyncio.run(scenario())
+
+
+def test_a_viewer_keeps_her_glasses_in_her_browser(languages):
+    async def scenario():
+        notes = Notes()
+        hosted = await _kept_text(languages, notes)
+        vera = Client(hosted, VERA)
+        assert (await vera.ask("glasses"))["result"]["kept"] == "browser"
+        await vera.ask("glasses_wear", {"on": ["spelling"]})
+        assert (await vera.ask("glasses"))["result"]["on"] == ["spelling"]  # what this window wears now
+        assert notes.books == {}
+
+    asyncio.run(scenario())
+
+
+def test_dismissing_without_glasses_on_keeps_nothing(languages):
+    async def scenario():
+        notes = Notes()
+        hosted = await _kept_text(languages, notes)
+        ann = Client(hosted, ANN)
+        answer = await ann.ask("gloss_dismiss", {"paragraph": "b1", "start": 11, "end": 17, "words": "Adress"})
+        assert answer["ok"]
+        assert notes.books == {}
+
+    asyncio.run(scenario())

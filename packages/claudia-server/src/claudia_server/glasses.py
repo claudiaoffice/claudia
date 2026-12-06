@@ -252,6 +252,11 @@ class GlassesDesk:
         wearer = self._wearers.get(connection)
         return set(wearer.dismissed) if wearer else set()
 
+    def standing(self, dismissed: Iterable[tuple[str, str, int, int, str]]) -> list[tuple[str, str, int, int, str]]:
+        """The dismissals whose words still stand where they were: one whose words changed has lapsed (D1842)."""
+        texts = {p.id: p.text for p in self._paragraphs()}
+        return [d for d in dismissed if d[1] in texts and texts[d[1]][d[2] : d[3]] == d[4]]
+
     def leave(self, connection: Connection) -> None:
         """The window is gone."""
         self._wearers.pop(connection, None)

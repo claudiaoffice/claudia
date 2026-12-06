@@ -34,6 +34,13 @@ event in `audience.EVENT_RULES`, the language service in the hub. Where it diffe
   sends with `Connection.deliver` to the wearers it knows, no new push mechanism.
 * A paragraph with nothing glossed, before or now, is not sent; one whose last gloss went is sent empty.
 
+**Built in slice 2 (2026-12-06):** `WornGlasses` in the kernel's scrapbook record (the key `glasses`, written only
+while she wears any; the format's version is unchanged, so an older record wears none and an older server reading a
+newer record keeps its notes), and the methods keeping it: `glasses` answers what she wears, what she dismissed that
+still stands, and where it is kept (`document` or `browser`); `glasses_wear` and `gloss_dismiss` write it. Found on
+the way: `Scrapbook._kept` (removing a note or a folder) built a new scrapbook from notes and folders alone, which
+would have dropped her glasses; it keeps them now.
+
 ## Where the code lives
 
 | Where | What |

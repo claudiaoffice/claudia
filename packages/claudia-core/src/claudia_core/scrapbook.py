@@ -7,6 +7,9 @@ pinned to (D1108). The Inbox and Media (the image notes) are views, not folders,
 A :class:`Scrapbook` is a value: every change returns a new one. The kernel makes no ids and reads no clock, so whoever
 changes a scrapbook passes the note's id and the time. :meth:`Scrapbook.to_payloads` and :meth:`Scrapbook.from_payloads`
 are its kept form, the blocks of the person's private notes: one JSON record, then one block per image.
+
+The same record keeps which glasses she wears in the document and the glosses she dismissed there
+(:class:`WornGlasses`, E17.6, D1857): the private notes are the one place per person in a document.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ MAX_NOTES = 5_000
 MAX_FOLDERS = 200
 MAX_FOLDER_NAME_CHARS = 80
 MAX_PINS = 50
+MAX_DISMISSED = 2_000
 MAX_ELEMENT_CHARS = 200
 MAX_QUOTE_CHARS = 300
 
@@ -40,6 +44,43 @@ class UnreadableScrapbook(KernelError):
     """The blocks of private notes do not hold a scrapbook this version can read: a newer version, or a broken one."""
 
     code = "unreadable_scrapbook"
+
+
+#: A dismissed gloss: the glasses, the paragraph, where its words are (code points) and the words (E17.6, D1842).
+Dismissal = tuple[str, str, int, int, str]
+
+
+@dataclass(frozen=True)
+class WornGlasses:
+    """Which glasses a person wears in a document, and the glosses she dismissed there (E17.6, D1842, D1857). The
+    glasses are named, not known here: the server says which it has."""
+
+    on: tuple[str, ...] = ()
+    dismissed: tuple[Dismissal, ...] = ()
+
+    def to_data(self) -> dict[str, Any]:
+        """The glasses as the record keeps them: their names and each dismissal as a list of five."""
+        return {"on": list(self.on), "dismissed": [list(d) for d in self.dismissed]}
+
+    @classmethod
+    def from_data(cls, data: object) -> WornGlasses:
+        """The glasses of a kept record; what is not a name or a dismissal is left out, never refused (a help)."""
+        if not isinstance(data, dict):
+            return cls()
+        on = tuple(dict.fromkeys(n for n in data.get("on", ()) if isinstance(n, str) and n))
+        dismissed = tuple(
+            dict.fromkeys(d for d in (_dismissal(raw) for raw in data.get("dismissed", ())) if d is not None)
+        )
+        return cls(on, dismissed[-MAX_DISMISSED:])
+
+
+def _dismissal(raw: object) -> Dismissal | None:
+    if not isinstance(raw, list | tuple) or len(raw) != 5:
+        return None
+    glasses, paragraph, start, end, words = raw
+    texts = all(isinstance(t, str) for t in (glasses, paragraph, words))
+    numbers = all(isinstance(n, int) and not isinstance(n, bool) for n in (start, end))
+    return (glasses, paragraph, start, end, words) if texts and numbers else None
 
 
 @dataclass(frozen=True)
@@ -91,6 +132,13 @@ class Scrapbook:
     notes: tuple[Note, ...] = ()
     folders: tuple[Folder, ...] = ()
     images: Mapping[str, bytes] = field(default_factory=lambda: MappingProxyType({}))
+    #: the glasses she wears in the document and what she dismissed there (E17.6, D1857)
+    glasses: WornGlasses = field(default_factory=WornGlasses)
+
+    def wearing(self, glasses: WornGlasses) -> Scrapbook:
+        """The same scrapbook, keeping ``glasses`` as what she wears; at most ``MAX_DISMISSED`` dismissals, the
+        latest."""
+        return replace(self, glasses=WornGlasses(glasses.on, tuple(glasses.dismissed)[-MAX_DISMISSED:]))
 
     # --- views ------------------------------------------------------------------------------------------------------
 
@@ -212,6 +260,8 @@ class Scrapbook:
             "folders": [{"id": folder.id, "name": folder.name} for folder in self.folders],
             "images": order,
         }
+        if self.glasses != WornGlasses():
+            record["glasses"] = self.glasses.to_data()
         encoded = json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         return [encoded, *(self.images[image_id] for image_id in order)]
 
@@ -254,7 +304,7 @@ class Scrapbook:
     def _kept(self, notes: tuple[Note, ...], folders: tuple[Folder, ...]) -> Scrapbook:
         shown = {note.image for note in notes}
         images = {image_id: data for image_id, data in self.images.items() if image_id in shown}
-        return Scrapbook(notes, folders, MappingProxyType(images))
+        return Scrapbook(notes, folders, MappingProxyType(images), self.glasses)
 
     def _free_name(self, name: str) -> str:
         name = name.strip()
@@ -311,7 +361,7 @@ def _scrapbook_of(record: Mapping[str, Any], pictures: Sequence[bytes]) -> Scrap
         book = _with_note(book, data)
     if set(_image_order(book.notes)) != set(images):
         raise ValueError("the images do not match the notes")
-    return book
+    return book.wearing(WornGlasses.from_data(record.get("glasses")))
 
 
 def _images_of(order: Sequence[str], pictures: Sequence[bytes]) -> dict[str, bytes]:

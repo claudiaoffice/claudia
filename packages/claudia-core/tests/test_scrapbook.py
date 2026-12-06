@@ -319,3 +319,42 @@ def test_a_scrapbook_whose_picture_is_missing_is_refused() -> None:
     record, first, _second = full_scrapbook().to_payloads()
     with pytest.raises(UnreadableScrapbook):
         Scrapbook.from_payloads([record, first])
+
+
+# ------------------------------------------------------------------ the glasses she wears (E17.6, D1857)
+def test_the_glasses_she_wears_are_kept_in_the_same_record():
+    from claudia_core import Scrapbook, WornGlasses
+
+    worn = WornGlasses(("spelling",), (("spelling", "b1", 11, 17, "Adress"),))
+    book = Scrapbook().jot("n1", "a note", made="2026-12-06T10:00:00Z").wearing(worn)
+    kept = Scrapbook.from_payloads(book.to_payloads())
+    assert kept.glasses == worn
+    assert kept.notes == book.notes
+    assert kept.remove("n1").glasses == worn  # a change to the notes keeps the glasses
+
+
+def test_a_record_without_glasses_wears_none_and_stays_as_it_was():
+    from claudia_core import Scrapbook, WornGlasses
+
+    record = json.loads(Scrapbook().to_payloads()[0])
+    assert "glasses" not in record
+    assert Scrapbook.from_payloads(Scrapbook().to_payloads()).glasses == WornGlasses()
+
+
+def test_what_is_not_a_name_or_a_dismissal_is_left_out_of_the_glasses():
+    from claudia_core import WornGlasses
+
+    data = {
+        "on": ["spelling", "", 3, "spelling"],
+        "dismissed": [["spelling", "b1", 1, 2, "x"], ["spelling", "b1", True, 2, "x"], ["short"], "nonsense"],
+    }
+    assert WornGlasses.from_data(data) == WornGlasses(("spelling",), (("spelling", "b1", 1, 2, "x"),))
+    assert WornGlasses.from_data(None) == WornGlasses()
+
+
+def test_only_the_latest_dismissals_are_kept():
+    from claudia_core import Scrapbook, WornGlasses
+    from claudia_core.scrapbook import MAX_DISMISSED
+
+    many = tuple(("spelling", "b1", i, i + 1, "x") for i in range(MAX_DISMISSED + 5))
+    assert Scrapbook().wearing(WornGlasses(("spelling",), many)).glasses.dismissed == many[-MAX_DISMISSED:]
