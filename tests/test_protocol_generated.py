@@ -40,3 +40,19 @@ def test_the_files_say_which_methods_take_a_revision():
     data = json.loads((generate_protocol.OUT / "computes.json").read_text(encoding="utf-8"))
     takes = {name for name, m in data["methods"].items() if any(p["name"] == "base" for p in m["params"])}
     assert {"set_cells", "add_sheet"} <= takes and not {"undo", "redo", "lock", "chat"} & takes
+
+
+def test_the_web_client_has_the_methods_and_events_as_typescript_types():
+    """E3.2: the web client's requests are type-checked against the server's own description, so a method or a
+    parameter renamed on the server fails `nuxt typecheck` instead of a request at run time."""
+    text = generate_protocol.TYPES.read_text(encoding="utf-8")
+    assert "export const PROTOCOL = 3\n" in text
+    assert "export interface ComputesMethods {" in text and "export interface CreatesMethods {" in text
+    assert "  set_cells: { sheet: string; cells: readonly unknown[]; base?: string | null }\n" in text
+    assert "  undo: Record<string, never>\n" in text
+    assert "export const COMPOSES_EVENTS = [" in text and '"command"' in text
+
+
+def test_a_parameter_with_a_default_other_than_null_may_be_left_out_but_not_sent_as_null():
+    method = {"params": [{"name": "limit", "type": "int", "required": False, "default": 200}]}
+    assert generate_protocol.params_type(method) == "{ limit?: number }"
