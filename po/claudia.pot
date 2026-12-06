@@ -345,6 +345,10 @@ msgstr ""
 msgid "A closing bracket has no opening one."
 msgstr ""
 
+#: packages/claudia-composes/src/claudia_composes/commands.py
+msgid "A colleague moved a section into these paragraphs or some of them away"
+msgstr ""
+
 #: web/app/components/PaletteDialog.vue
 msgid "A colour here means something. Change it and everything that means the same thing changes with it."
 msgstr ""
@@ -4481,14 +4485,6 @@ msgstr ""
 msgid "No port from {first} to {last} is free for your Claudia server on this computer."
 msgstr ""
 
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes after it."
-msgstr ""
-
-#: web/app/components/TextWorkspace.vue
-msgid "No section of its level comes before it."
-msgstr ""
-
 #: web/app/components/AdminTypesetting.vue
 msgid "No shell access, no network, no files outside the job — always on, whichever installation you point to."
 msgstr ""
@@ -8283,6 +8279,14 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The second, 0 to 59, of a time."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far down as it can go."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "The section is as far up as it can go."
 msgstr ""
 
 #: web/app/components/SlideWorkspace.vue

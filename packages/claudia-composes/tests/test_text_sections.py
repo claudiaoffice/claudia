@@ -111,7 +111,8 @@ def test_moving_changes_the_structure_so_numbers_are_counted_again(doc):
 
 
 def test_a_move_travels_as_data_and_reads_back_the_same():
-    for move in (MoveParagraphs("b5", "b9", "b3"), MoveParagraphs("b5", "b9", None)):
+    undo = MoveParagraphs("b5", "b9", "b10", ("b5", "b6", "b7", "b8", "b9"))
+    for move in (MoveParagraphs("b5", "b9", "b3"), MoveParagraphs("b5", "b9", None), undo):
         assert TextModel.registry.decode(encode(move)) == move
 
 
@@ -159,6 +160,32 @@ def test_undo_is_refused_when_the_first_paragraph_of_the_section_was_joined_away
         doc.undo("ann")
 
 
+@pytest.mark.must_not_break("E9.12")
+def test_undo_is_refused_when_a_colleague_dropped_a_section_inside_the_one_moved(doc):
+    """Ann's undo would carry Ben's section along: it lies between the first and the last paragraph Ann moved."""
+    doc.execute(MoveParagraphs("b3", "b4", "b10"), author="ann")  # Introduction after Methods
+    doc.execute(MoveParagraphs("b10", "b11", "b4"), author="ben")  # Results between Introduction and its paragraph
+    moved = order(doc)
+    with pytest.raises(UndoConflict):
+        doc.undo("ann")
+    assert order(doc) == moved
+
+
+def test_undo_is_refused_when_a_colleague_took_part_of_the_section_away(doc):
+    doc.execute(MoveParagraphs("b5", "b9", None), author="ann")
+    doc.execute(MoveParagraphs("b6", "b7", "b10"), author="ben")  # Sites out of Methods
+    with pytest.raises(UndoConflict):
+        doc.undo("ann")
+
+
+def test_undo_after_a_colleague_split_and_joined_inside_the_section_still_moves_it_back(doc):
+    doc.execute(MoveParagraphs("b5", "b9", None), author="ann")
+    doc.execute(SplitParagraph("b7", 5, "b12", "body"), author="ben")
+    doc.execute(JoinParagraphs("b9", "b8", len("Interviews")), author="ben")
+    doc.undo("ann")
+    assert order(doc) == ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b12", "b8", "b10", "b11"]
+
+
 def test_a_move_follows_joins_and_splits_of_colleagues_and_keeps_its_shape_when_redacted():
     move = MoveParagraphs("b5", "b9", "b3")
     assert move.shifted_by(JoinParagraphs("b9", "b8", 10)) == MoveParagraphs("b5", "b8", "b3")
@@ -166,6 +193,9 @@ def test_a_move_follows_joins_and_splits_of_colleagues_and_keeps_its_shape_when_
     assert move.shifted_by(JoinParagraphs("b3", "b2", 4)) is None  # the drop point went into another paragraph
     assert move.shifted_by(SplitParagraph("b6", 2, "b12", "body")) is move
     assert move.shifted_by(InsertText("b7", 0, "x")) is move
+    undo = MoveParagraphs("b5", "b7", "b8", ("b5", "b6", "b7"))
+    assert undo.shifted_by(SplitParagraph("b6", 2, "b12", "body")).paragraphs == ("b5", "b6", "b12", "b7")
+    assert undo.shifted_by(JoinParagraphs("b7", "b6", 5)) == MoveParagraphs("b5", "b6", "b8", ("b5", "b6"))
     assert move.redacted() is move
     assert (move.label, move.summary) == ("Move section", "moved a section")
 

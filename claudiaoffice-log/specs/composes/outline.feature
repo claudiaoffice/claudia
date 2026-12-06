@@ -23,7 +23,6 @@ Feature: I see the sections of my text in the outline and move them there
     And "Sites" and "Interviews" are indented under "Methods"
     And the outline does not show "Field study"
 
-  # Changed with the owner 2026-12-05: a click left the keyboard in the text, so Alt+Shift+arrows did nothing after it.
   @core
   Scenario: Choosing a heading in the outline shows it in the text and keeps the outline at hand
     Given the outline panel is open
