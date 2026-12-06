@@ -5,7 +5,7 @@ import random
 import pytest
 from helpers import histories_of, random_session, try_step
 
-from claudia_core import Batch, CommandLog, Document, UndoConflict, UndoRefused
+from claudia_core import Batch, CommandLog, Document, FollowUp, UndoConflict, UndoRefused
 from claudia_core.testing import Insert, Interval, ListModel, Replace
 
 
@@ -127,3 +127,30 @@ def test_undo_only_removes_what_the_author_inserted(make_doc, seed):
             if try_step(doc.undo if roll < 0.85 else doc.redo, who) is not None:
                 after = set(doc.model.items)
                 assert {owner[v] for v in before ^ after} <= {who}
+
+
+def test_a_follow_up_of_my_last_step_is_undone_and_redone_with_it(doc):
+    """UX-129: a container's picture, drawn after its text was written, is one undo step with that writing."""
+    doc.execute(Insert(0, 4242), author="ana")
+    doc.execute(Replace(0, 5151), author="ana")  # its undo puts 4242 back: the step concerns "4242"
+    doc.execute(FollowUp((Insert(1, 7),), "Follow", of="4242"), author="ana")
+    assert doc.history_for("ana").undo_label == "Set 5151"
+    doc.undo("ana")
+    assert doc.model.items == [4242]
+    doc.redo("ana")
+    assert doc.model.items == [5151, 7]
+
+
+def test_a_follow_up_of_something_else_is_a_step_of_its_own(doc):
+    doc.execute(Insert(0, 4242), author="ana")
+    doc.execute(Replace(0, 5151), author="ana")
+    doc.execute(FollowUp((Insert(1, 7),), "Follow", of="9999"), author="ana")
+    doc.undo("ana")
+    assert doc.model.items == [5151]
+
+
+def test_a_follow_up_round_trips_through_its_data():
+    from claudia_core import encode
+
+    step = FollowUp((Insert(1, 7),), "Follow", of="r1")
+    assert ListModel.registry.decode(encode(step)) == step
