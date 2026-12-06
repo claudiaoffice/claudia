@@ -6,6 +6,8 @@ import argparse
 import os
 import re
 import socket
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -130,3 +132,44 @@ def test_a_skip_is_counted_whatever_place_pytest_names(run_e2e):
         r"SKIPPED [4] C:\a\tests\test_some_skipped.py:5: not automated yet: Given a table",
     ]
     assert run_e2e.skip_reasons(lines) == [(4, "not automated yet: Given a table"), (3, "no TeX")]
+
+
+def _collected(part: str | None) -> list[str]:
+    """The test ids pytest collects in tests/e2e, in ``part`` of them (``CLAUDIA_E2E_PART``) or all."""
+    env = (
+        {**os.environ, "CLAUDIA_E2E_PART": part}
+        if part
+        else {k: v for k, v in os.environ.items() if k != "CLAUDIA_E2E_PART"}
+    )
+    root = Path(__file__).parent.parent
+    listed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "-o",
+            "addopts=",
+            "-p",
+            "no:cacheprovider",
+            "tests/e2e",
+        ],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return [line for line in listed.stdout.splitlines() if line.startswith("tests/e2e/") and "::" in line]
+
+
+def test_the_parts_of_the_end_to_end_tests_are_all_of_them_once_with_every_file_whole():
+    """CI runs tests/e2e in two jobs (``--part``, PROC-83): together they run every test once, a file in one job only
+    (its servers start once), and the halves are about the same size."""
+    whole = _collected(None)
+    first, second = _collected("1/2"), _collected("2/2")
+    assert sorted(first + second) == sorted(whole)
+    files = [{test.split("::")[0] for test in half} for half in (first, second)]
+    assert not files[0] & files[1], f"files cut in two: {sorted(files[0] & files[1])}"
+    assert abs(len(first) - len(second)) < len(whole) / 4, (len(first), len(second))
