@@ -178,7 +178,7 @@ Feature: A slide follows a layout, and changing what belongs to the layout is of
     Then I can reach and choose every button of the offer with the keyboard
     And the preview has "Show as list", which says for each slide what changes in words
 
-  @extended @desktop @app:creates
+  @extended @desktop @app:creates @unit:clients/linux/tests/test_e2e_layouts.py
   Scenario: The same offer in the desktop clients
     Given the Linux, macOS or Windows client
     When I do what the scenarios above do
