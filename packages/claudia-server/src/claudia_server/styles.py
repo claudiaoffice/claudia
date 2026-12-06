@@ -167,16 +167,19 @@ def _add_object_style_methods(table: MethodTable) -> None:
     from that style for the objects a person has selected (D75, D178, D203). Split out of
     :func:`add_style_methods` only to keep each under the statement limit."""
 
-    @table.method("set_object_style", "id:str style:str base:revision?", write=True)
-    def _set_object_style(ctx, *, id, style, base):
+    @table.method("set_object_style", "id:str style:str base:revision? slide:str?", write=True)
+    def _set_object_style(ctx, *, id, style, base, slide=""):
         """Put an object under another style of its own: what its box looks like — `fill`, `stroke` and
         `stroke-width` (D178).
 
         Not what its words look like: those follow the paragraph's own style, which `set_paragraph_style` points
-        elsewhere. An object has the two, and they mean different things (D181). `command_error` if there is no
+        elsewhere. An object has the two, and they mean different things (D181). In a presentation, `slide` names
+        the slide a person changes an object of its layout on, as for `move_object`. `command_error` if there is no
         such object or no such style."""
         try:
-            return _changed(ctx, SetObjectStyle(id, style), base)
+            command = SetObjectStyle(id, style)
+            planned = getattr(ctx.document.model, "planned", None)  # creates: a box of a placeholder (E10.5)
+            return _changed(ctx, planned(command, slide) if planned else command, base)
         except (KeyError, ValueError) as exc:
             raise RequestError("command_error", message_of(exc)) from None
 

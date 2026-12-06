@@ -38,15 +38,15 @@ def test_ci_runs_the_browser_scripts_through_the_one_list():
     assert not by_hand, f"CI runs these browser scripts outside ./run-e2e.sh: {by_hand}"
 
 
-def test_the_chromium_job_runs_every_part_of_the_regression():
-    """CI runs ``./run-e2e.sh regression`` in parts, one job each (PROC-83): a part no job runs is a part not run."""
-    parts = re.search(r"^\s*part: \[([\d, ]+)\]$", CI, re.MULTILINE)
-    assert parts, "the Chromium end-to-end job has no matrix of parts"
-    of = len(parts.group(1).split(","))
-    assert [int(n) for n in parts.group(1).split(",")] == list(range(1, of + 1))
-    assert re.search(
-        rf"^\s*run: \./run-e2e\.sh regression --part \$\{{\{{ matrix\.part \}}\}}/{of}\b", CI, re.MULTILINE
-    )
+def test_the_two_parts_of_the_chromium_job_run_the_whole_list():
+    """PROC-83: the end-to-end job reached its time limit, so it runs in two parts side by side. Together they must
+    run everything ``./run-e2e.sh regression`` runs: tests/e2e in one, every other script in the other."""
+    parts = re.findall(r"^\s*which: (.+)$", _job("e2e"), re.MULTILINE)
+    shards = sorted(part.removeprefix("--only pytest --shard ") for part in parts if part.startswith("--only pytest"))
+    count = len(shards)
+    assert shards == [f"{n}/{count}" for n in range(1, count + 1)] or shards == ["--only pytest"], parts
+    assert [part for part in parts if not part.startswith("--only pytest")] == ["--skip pytest"], parts
+    assert "${{ matrix.which }}" in _job("e2e")
 
 
 def test_every_native_client_with_its_own_tests_is_tested_by_ci():

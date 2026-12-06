@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import socket
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -134,42 +133,26 @@ def test_a_skip_is_counted_whatever_place_pytest_names(run_e2e):
     assert run_e2e.skip_reasons(lines) == [(4, "not automated yet: Given a table"), (3, "no TeX")]
 
 
-def _collected(part: str | None) -> list[str]:
-    """The test ids pytest collects in tests/e2e, in ``part`` of them (``CLAUDIA_E2E_PART``) or all."""
-    env = (
-        {**os.environ, "CLAUDIA_E2E_PART": part}
-        if part
-        else {k: v for k, v in os.environ.items() if k != "CLAUDIA_E2E_PART"}
-    )
-    root = Path(__file__).parent.parent
-    listed = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "--collect-only",
-            "-q",
-            "-o",
-            "addopts=",
-            "-p",
-            "no:cacheprovider",
-            "tests/e2e",
-        ],
-        cwd=root,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [line for line in listed.stdout.splitlines() if line.startswith("tests/e2e/") and "::" in line]
+def _shards():
+    """``tests/e2e/conftest.py``, which is a conftest and no package."""
+    spec = importlib.util.spec_from_file_location("e2e_shards", Path(__file__).parent / "e2e" / "conftest.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def test_the_parts_of_the_end_to_end_tests_are_all_of_them_once_with_every_file_whole():
-    """CI runs tests/e2e in two jobs (``--part``, PROC-83): together they run every test once, a file in one job only
-    (its servers start once), and the halves are about the same size."""
-    whole = _collected(None)
-    first, second = _collected("1/2"), _collected("2/2")
-    assert sorted(first + second) == sorted(whole)
-    files = [{test.split("::")[0] for test in half} for half in (first, second)]
-    assert not files[0] & files[1], f"files cut in two: {sorted(files[0] & files[1])}"
-    assert abs(len(first) - len(second)) < len(whole) / 4, (len(first), len(second))
+def test_the_shards_hold_every_file_once_and_about_as_many_tests_each():
+    """PROC-83: the specs run in shards of whole files side by side; each test runs in exactly one."""
+    shards = _shards()
+    sizes = {"a.py": 40, "b.py": 30, "c.py": 20, "d.py": 10, "e.py": 10}
+    found = shards.shards_of(sizes, 2)
+    assert set().union(*found) == set(sizes) and not found[0] & found[1]
+    assert sorted(sum(sizes[name] for name in shard) for shard in found) == [50, 60]
+    assert shards.shards_of(sizes, 2) == found  # (the same every time, on every machine)
+
+
+@pytest.mark.parametrize("text", ["0/2", "3/2", "a/b", "1"])
+def test_a_shard_that_is_none_is_refused(text):
+    with pytest.raises(ValueError):
+        _shards().shard_spec(text)

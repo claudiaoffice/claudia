@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (120)
+### Open (123)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -47,14 +47,14 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **new, open** (measured) | 2026-11-30 |  |
+| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | in progress (ready for test) | 2026-11-30 |  |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
-| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **new, open** (read) | 2026-11-30 |  |
-| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **new, open** (read; size 2) | 2026-12-01 |  |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | in progress (ready for test) | 2026-11-30 |  |
+| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | in progress (ready for test) | 2026-12-01 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
 | PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
-| CODE-161 | P2 | creates I/O | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | **new, open** (read; size 2) | 2026-12-04 |  |
+| CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
 | UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-05 |  |
 | UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **new, open** (seen in the creates invariant, Chromium and Firefox; size 2) | 2026-12-05 |  |
 | UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **new, open** (seen in the computes invariant; size 2, cause not confirmed) | 2026-12-06 |  |
@@ -102,7 +102,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-102 | P3 | Code / Import | A pptx box with several bulleted paragraphs comes in with one bullet (one paragraph per box), and no loss says so | **new, open** (measured) | 2026-11-25 |  |
 | CODE-103 | P3 | computes I/O | The ods chart patch: a chart in a cell that is moved and described in one export makes overlapping edits, so the kept file is written anew | **new, open** (read) | 2026-11-25 |  |
 | CODE-104 | P3 | computes I/O | The pictures of an xlsx that LibreOffice wrote are not read in, nor the turned ones of such an ods | **new, open** (measured) | 2026-11-25 |  |
-| CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | **new, open** (measured) | 2026-11-25 |  |
+| CODE-105 | P3 | composes I/O | docx: a paragraph mark's own run properties count as a `formatting` loss, though nothing is lost | in progress (ready for test) | 2026-11-25 |  |
 | CODE-110 | P3 | Code / desktop clients | Both desktop shells cut a path longer than 4096 characters without a word; such a picture path would be saved wrong | **new, open** (read) | 2026-11-26 |  |
 | PROC-70 | P3 | Process / tests | `uv run pytest clients/linux/tests` cannot load `test_contract.py`: `jsonschema` is not in the uv environment | **new, open** (measured) | 2026-11-26 |  |
 | SEC-31 | P3 | Security / privacy | A viewer's office export of a document whose imported file was kept still carries that file's own authors and dates (metadata, tracked changes) | **needs decision** (read) | 2026-11-26 |  |
@@ -123,16 +123,17 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-140 | P3 | Code / server | The plain store opens its closed journal again on the next write, so a document used after its release still writes behind the provider's back | **new, open** (read) | 2026-12-01 |  |
 | CODE-141 | P3 | Code / server | `Hub.stop` lets the documents go before it stops the worker pool, so a heavy result that comes in during the stop is committed to a closed store and lost | **new, open** (read) | 2026-12-01 |  |
 | UX-106 | P3 | UX / creates, all apps | The history entry of Bring to front / Send to back names no object ("Brought an object to the front: 3 → 1 of 3"); D1741 asks for "Bring to front: Back, 3 → 1 of 3" | **new, open** (measured; divergence from D1741; size 3) | 2026-12-01 |  |
-| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | **new, open** (measured; size 3; scenario `@pending:UX-107`) | 2026-12-01 |  |
-| CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | **new, open** (read; size 3) | 2026-12-01 |  |
-| CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | **new, open** (read; size 3) | 2026-12-01 |  |
+| UX-107 | P3 | UX / composes I/O | An empty container (nothing written in it yet) is not written to an OpenDocument or Word file: the file read back has no object | in progress (ready for test) | 2026-12-01 |  |
+| CODE-146 | P3 | composes I/O | docx: a file written fresh says English for East Asian and Arabic for complex-script text whatever the document's language (`en-US`, `ar-SA` from the template), and says spelling and grammar were already checked (`w:proofState` clean) | in progress (ready for test) | 2026-12-01 |  |
+| CODE-147 | P3 | composes I/O | docx and odt: changing a style in a kept file replaces the whole style, so the style's own language is lost on export | in progress (ready for test) | 2026-12-01 |  |
 | UX-112 | P3 | UX / creates, computes | Esc that closes a dialog opened on the slide (Name & describe…) also reaches the slide: the selection is let go of, or, inside a group, the group is left | **new, open** (measured; size 3) | 2026-12-01 |  |
 | CODE-149 | P3 | I/O, all apps | A kept docx, xlsx or pptx is patched without the document's own dates and authors (`info`), which odt, ods and odp are given, so the Word, Excel and PowerPoint copies are not re-dated by D411 | **needs decision** (read; size 3; D411 keeps a kept docx's `docProps/core.xml` as the file had it; SEC-31) | 2026-12-01 |  |
 | UX-113 | P3 | UX / all apps | An export to another office format shows no progress: a large file is made for a long while with only a busy button | **new, open** (owner, 2026-12-01; size 2) | 2026-12-01 |  |
 | UX-114 | P3 | UX / all apps | The Export dialog says the file is saved "even if you close this window": true of the dialog, but closing the browser tab or window loses the file | **new, open** (read; size 3) | 2026-12-02 |  |
 | UX-115 | P3 | UX / all apps | A choice that cannot be chosen in Add font… greys only its round button: its label and description stay in full colour ("Add to <server>" when the tab cannot sign in, or for a font that comes with Windows) | **new, open** (seen in the E2E screenshot of CODE-148; size 3) | 2026-12-02 |  |
-| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **new, open** (reported by the owner; cause read) | 2026-12-02 |  |
-| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **new, open** (reported by the owner) | 2026-12-02 |  |
+| UX-121 | P3 | UX / all apps | A refused undo or redo is said in English to every reader: the kernel's `UndoConflict` sentence is not translated | **new, open** (read; size 3) | 2026-12-04 |  |
+| UX-122 | P3 | UX / computes | On a slide, a press on a chart's margin goes through the chart to the slide | **new, open** (read; size 3) | 2026-12-04 |  |
+| UX-123 | P3 | UX / computes | Move to Sheet can leave part of a chart outside the sheet as shown, in its two last-resort places | **needs decision** (read; proposed: pull it in; size 3) | 2026-12-04 |  |
 | CODE-151 | P3 | Code / import | An import refused because the worker pool is full says "… cannot be read" instead of that the server is busy | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-158 | P3 | Code / web | `SlideCanvas.vue` holds the Objects here list besides the slide itself (about 1,300 lines): the list's state and handlers want a component or composable of their own | **new, open** (read; size 3) | 2026-12-02 |  |
 | CODE-153 | P3 | fonts | A document unloaded while a long Get runs never gets its pin step | **new, open** (read; size 3) | 2026-12-02 |  |
@@ -147,9 +148,11 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PERF-24 | P3 | Performance / import | `fonts_in` opens a docx or odt once more on every import, besides the one reading of D2021 | **new, open** (measured; size 3) | 2026-12-04 |  |
 | PERF-25 | P3 | Performance | `original_may_go` (copying a document) reads the kept original on the event loop, as an export did before D2022 | **new, open** (read; size 3) | 2026-12-04 |  |
 | PROC-82 | P3 | Process / tests | The coverage floors of claudia-render (92, measured 96) and claudia-test-documents (89, measured 94) lag behind what the tests reach | **new, open** (measured; size 3) | 2026-12-04 |  |
-| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **new, open** (measured; size 3) | 2026-12-04 |  |
-| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-04 |  |
-| UX-127 | P3 | UX / keyboard | A composes text box or shape reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | **new, open** (seen in the composes invariant; size 1) | 2026-12-04 |  |
+| CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | in progress (ready for test) | 2026-12-04 |  |
+| CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | in progress (ready for test) | 2026-12-04 |  |
+| CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | in progress (ready for test) | 2026-12-04 |  |
+| UX-126 | P3 | UX / a11y | A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description | new, open | 2026-12-04 |  |
+| UX-127 | P3 | UX / keyboard | A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it | new, open | 2026-12-04 |  |
 | UX-130 | P3 | UX / containers | The history names a container by an internal id: "Edited the container ra6ceeb3b" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
 | UX-131 | P3 | UX / containers, a11y | A container's description is written at its first drawing and never again: after "x^2" is changed to "x^2 + 1" a screen reader and the exported file still say "latex: x^2" | **new, open** (seen in the composes invariant; size 1) | 2026-12-05 |  |
 | UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **new, open** (seen in the creates invariant; size 3) | 2026-12-05 |  |
@@ -430,21 +433,6 @@ redaction removes the name, and the scenario "Bring to front puts an object in f
 ## Found while building E3.17 (2026-12-02)
 
 Logged at the owner's word of 2026-12-02, after E3.17 was delivered.
-
-### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · open
-**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
-of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
-headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
-the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
-follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
-cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
-
-### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · open
-**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
-back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
-back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
-way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
-(D1472). Where on which sheet it lands needs the owner's decision.
 
 ### UX-115 · A choice that cannot be chosen in Add font… looks as if it could · P3 · size 3 · open
 **Seen** 2026-12-02 in the E2E screenshot of CODE-148 (branch `font-sources`): in Add font…, "Add to <server>" is disabled
@@ -983,6 +971,10 @@ leaves the group. The dialog is rendered inside the slide's element (`SlideCanva
 bubbles to the slide's `onKey`, whose guard `closest('[role=dialog]')` matches only an explicit role, not a `<dialog>`
 element. `SheetGrid.vue` has the same guard. Also on `main`. **Acceptance:** a scenario: Esc in a dialog opened on the
 slide (and on the grid) closes the dialog and keeps the selection and the place inside a group.
+**Creates, 2026-12-04** (merge of `main` into `e10-4-templates-and-layouts`): the slide's key handler asks
+`keysAreTheirs` (UX-78, D1541), which sees a native `<dialog>`, so Esc in Name & describe… on a slide no longer reaches
+the slide; `test_groups.py`'s paste scenario, which leaned on the old behaviour, was changed. `SheetGrid.vue` still has
+the old guard, and no scenario for Esc is written yet: open until both are done.
 
 ## Found while working the E17 map (2026-12-02; branch `e17-wayfinder`)
 
@@ -995,6 +987,34 @@ swatches); the others cannot follow the dark scheme (UX-05) or the server's them
 glosses look in composes). **Acceptance:** every interface colour outside the deliberate cases comes from a token; a
 test lists the files allowed to hold literal colours and fails on any other.
 
+## Found while building E6.33 (2026-12-04; branches `e6-33-move-to-sheet-build`, `e6-33-channels-build`)
+
+Found by the builds of slices D and A of #606; logged at the owner's word of 2026-12-04.
+
+### UX-121 · A refused undo is said in English to every reader · P3 · size 3 · open
+**Read** 2026-12-04: when an undo or redo would overwrite a colleague's later work, `Document.undo` (`claudia_core/
+document.py`) raises `UndoConflict` with an English sentence made there ("… changed this after you (…). Undoing “…”
+would overwrite their work.", and "“…” can no longer be undone: …"); the server passes it on as it is
+(`protocol.py`), so a German reader gets it in English, in all three apps. The inner reason of a refused command has a
+German text; the sentence around it has none, and the step's label inside it is the English one. **Acceptance:** both
+sentences, with the step's label and the colleague's name, are in the reader's language, in English and German, for an
+undo and a redo.
+
+### UX-122 · On a slide, a press on a chart's margin goes through to the slide · P3 · size 3 · open
+**Read** 2026-12-04 (found by the build of slice D): `SlideCanvas.vue` gives `.chart`, the drawn figure, `pointer-events:
+none`; the object's own box carries the class `chart` too, and since that rule comes after `.obj`, it applies to the box
+as well. A press on a chart's margin, where the figure draws nothing, reaches what lies under it: the slide, or an
+object behind. On a sheet a chart is taken. **Acceptance:** a press anywhere in a chart's frame on a slide selects the
+chart, also on its margin and over an object behind it; the figure itself still takes no presses.
+
+### UX-123 · Move to Sheet can leave part of a chart outside the sheet as shown · P3 · size 3 · needs decision
+**Read** 2026-12-04 (built literally after D1868, question 4 and 5 of slice D): a chart moved to a sheet goes beside its
+source, else below it, wherever all of it can be seen; when neither fits it goes over the source's first cell, and a
+second chart at that cell steps one row down and one column right, stopping at the edge of the sheet as shown
+(`chart_places.py`). Near the last rows or columns shown, for a source in the last rows or a chart at ZV6, part of the
+chart then lies outside the sheet as shown. **Proposed:** pull it in, left and up, so that all of it shows, even where
+it covers cells. **Acceptance** (once decided): after Move to Sheet, a chart lies within the sheet as shown, for a
+source in the last rows, in the last columns, and for a second chart at the same cell.
 ## Found while fixing batch 7 (2026-12-04; branch `batch-7`)
 
 ### CODE-159 · An lxml reader error comes back from the pool as a `TypeError` · P3 · size 3 · open
@@ -1070,51 +1090,66 @@ decrypts the original from the document file, as `export_job` did before D2022. 
 **Measured** (2026-12-04, the gate of batch 8): `check_coverage.py --ratchet` would raise claudia-render from 92 to 96
 and claudia-test-documents from 89 to 94. **Acceptance:** the floors are raised in a patch of their own.
 
-### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · open
-**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
-(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
-same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
-(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
-2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
-slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
-reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
+## Found in batch 9 of the bug eater (2026-12-04; branch `batch-9`)
 
-## Found while proposing the computes and creates invariants (2026-12-04, `main` at `0144fed`)
+### CODE-163 · pptx: a field in a kept box is written as plain words · P3 · size 3 · open
+**Read** (the spec review of batch 9): a field (`a:fld`: a slide number, a date) is read as the words it shows; when
+the words of its box change, the patch writes them again as runs (`_pptx_words.write_words`, and before CODE-134
+`text_frame.text`), so the field is gone: the number no longer follows the slide, and the export's report does not say
+so. **Acceptance (first test):** a kept pptx box "Slide ‹field 3›" whose first word is changed still holds the field,
+with its type and its id, after the patched export.
 
-### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
-**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises `UnsupportedEdit`
-("adding or removing an object cannot be patched onto the original file yet") for any object but a group, and the
-export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or removed in a
-kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and removes objects.
-A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before it). The owner
-asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
-**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file
-once each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there;
-the export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it
-is saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
+### CODE-164 · odt: a heading's own style is dropped without a loss · P3 · size 3 · open
+**Read** (the spec review of batch 9): `_own_style` (`claudia_composes_io/odt.py`) returns no style for a `text:h`
+whose style resolves to none of the text's, so the heading comes in as the text's heading of its outline level and its
+style, with its font, is gone; `_losses_of` reports nothing for it. **Acceptance (first test):** an
+odt heading of level 2 in a common style "Chapter heading" (Garamond, no outline level) imports with a style named
+"Chapter heading", based on Heading 2, with the font Garamond, the paragraph a heading of level 2 and no `style` loss.
 
-## Found while binding the object invariants (2026-12-04; branch `invariants-test-lib`)
+### CODE-165 · odt: a style name that does not round-trip gets a second style · P3 · size 3 · open
+**Read** (batch 9): a style of the file comes in under its decoded name; the patch names a style of the text by
+encoding that name again, so `P_Custom` (no `_5f_` escape, as LibreOffice would write it) becomes `P_5f_Custom` and an
+edited paragraph in it is written with a new style of that name. **Acceptance (first test):** a kept odt with a
+paragraph in the common style `P_Custom`, its words changed and the file patched, has the paragraph in `P_Custom` and
+no other new paragraph style.
 
-### UX-126 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
-**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see
-it" (text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What
-we grow, by crop, Above and below the object" and it has no accessible description. `objectName`
+## Reported in Taiga, 2026-12-04
+
+### CODE-166 · pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) · P2 · new, open
+#### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
+**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises
+`UnsupportedEdit` ("adding or removing an object cannot be patched onto the original file yet") for any object but a
+group, and the export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or
+removed in a kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and
+removes objects. A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before
+it). The owner asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
+**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file once
+each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there; the
+export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
+saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
+
+### UX-126 · A screen reader does not hear an object's own name: the label of a text box, shape, picture or container is its kind and its description (or its words), and in composes its wrap, so the description is said as the name and is not the description · P3 · new, open
+#### UX-124 · A screen reader does not hear an object's own name · P3 · size 2–3 · open
+**Seen** in the composes invariant "A <kind> has a name nobody else has, and a description for people who cannot see it"
+(text box row): after a text box is given a description in Name & describe…, its accessible name is "Text box: What we
+grow, by crop, Above and below the object" and it has no accessible description. `objectName`
 (`web/app/lib/descriptions.ts`) builds the label from the kind and the description (or the words, for a text box or a
 shape), and the composes object layer (`TextObjectLayer.vue`) adds the wrap; the object's own name (D550, the one in
 Name & describe… and the `#` list) is not in it. Creates' slide (`SlideCanvas.vue`) uses the same function; the sheet's
-objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89).
-**Acceptance:** the invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its
-name, and its description as its description (the kind and the wrap may follow the name, as the table does). The rows
-are `@pending:UX-126` until then.
+objects (`SheetGrid.vue`) name them their own way. A table was fixed the same way (UX-89). **Acceptance:** the
+invariant's rows of every pilot kind in the three apps: a screen reader reads the object by its name, and its
+description as its description (the kind and the wrap may follow the name, as the table does). The rows are
+`@pending:UX-124` until then.
 
-### UX-127 · Enter on a composes text box or shape reached with Tab only selects it · P3 · size 1 · open
+### UX-127 · A composes text box reached with Tab is only selected by Enter: a second Enter opens it for writing, though Enter is meant to open it · P3 · new, open
+#### UX-125 · Enter on a composes text box reached with Tab only selects it · P3 · size 1 · open
 **Seen** in the composes invariant "I can work in a new <kind> straight away" (text box row): from the words, Tab puts
 the keyboard on the text box, but Enter only selects it; a second Enter opens it for writing. `onKey` in
 `TextObjectLayer.vue` means Enter (or F2) to open it at once (`beginEdit`). A keyboard user who presses Enter once and
-types writes nowhere.
-A shape does the same (seen in the shape row).
-**Acceptance:** Tab to the text box or the shape, one Enter, and what is typed goes into its words; the invariant's
-text box and shape rows of that scenario are `@pending:UX-127` until then.
+types writes nowhere. **Acceptance:** Tab to the text box, one Enter, and what is typed goes into its words; the
+invariant's text box row of that scenario is `@pending:UX-125` until then.
+
+## Found while binding the object invariants (2026-12-04; branch `invariants-test-lib`)
 
 ### UX-129 · Drawing a container is an undo step of its own · P2 · size 2–3 · open
 **Seen** in the composes invariant (container rows, a server given Latin Modern): a container's formula changed and

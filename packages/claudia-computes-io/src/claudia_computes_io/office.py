@@ -24,6 +24,14 @@ from .xlsx import (
 )
 
 
+def chart_pictures(job: ExportJob) -> dict[str, bytes]:
+    """The pictures the window drew of charts a format holds as pictures, by the object's id (D1942): the export's
+    ``options``, ``{"chart_pictures": {...}}``."""
+    options = job.options if isinstance(job.options, dict) else {}
+    found = options.get("chart_pictures") or {}
+    return {key: value for key, value in found.items() if isinstance(key, str) and isinstance(value, bytes)}
+
+
 class XlsxFormat(FormatTemplate[WorkbookModel]):
     """Excel's workbook, ``.xlsx``. It carries no fonts (not built, E3.13)."""
 
@@ -36,10 +44,10 @@ class XlsxFormat(FormatTemplate[WorkbookModel]):
         return read_xlsx(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:
-        return workbook_to_xlsx(model, info=job.info, rasterise=job.rasterise)
+        return workbook_to_xlsx(model, info=job.info, rasterise=job.rasterise, chart_pictures=chart_pictures(job))
 
     def _export_losses(self, model: WorkbookModel, job: ExportJob) -> tuple[Loss, ...]:
-        return xlsx_export_losses(model, rasterised=job.rasterise is not None)
+        return xlsx_export_losses(model, rasterised=job.rasterise is not None, chart_pictures=chart_pictures(job))
 
     def _patch(
         self, original: bytes, baseline: WorkbookModel, current: WorkbookModel, job: ExportJob, losses: LossLog
@@ -62,10 +70,10 @@ class OdsFormat(OdfFonts, FormatTemplate[WorkbookModel]):
         return read_ods(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:
-        return workbook_to_ods(model, info=job.info, rasterise=job.rasterise)
+        return workbook_to_ods(model, info=job.info, rasterise=job.rasterise, chart_pictures=chart_pictures(job))
 
     def _export_losses(self, model: WorkbookModel, job: ExportJob) -> tuple[Loss, ...]:
-        return ods_export_losses(model, rasterised=job.rasterise is not None)
+        return ods_export_losses(model, rasterised=job.rasterise is not None, chart_pictures=chart_pictures(job))
 
     def _patch(
         self, original: bytes, baseline: WorkbookModel, current: WorkbookModel, job: ExportJob, losses: LossLog

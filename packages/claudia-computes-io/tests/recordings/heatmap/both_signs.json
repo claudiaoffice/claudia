@@ -1,0 +1,76 @@
+{
+ "figure": {
+  "data": [
+   {
+    "colorbar": {
+     "outlinewidth": 0,
+     "thickness": 12
+    },
+    "colorscale": [
+     [
+      0.0,
+      "#1F5FAD"
+     ],
+     [
+      0.5,
+      "#D9D7DE"
+     ],
+     [
+      1.0,
+      "#B03060"
+     ]
+    ],
+    "hoverongaps": false,
+    "texttemplate": "%{z}",
+    "type": "heatmap",
+    "x": [
+     "Morning",
+     "Noon"
+    ],
+    "xgap": 2,
+    "y": [
+     "Mon",
+     "Tue"
+    ],
+    "ygap": 2,
+    "z": [
+     [
+      -4.0,
+      8.0
+     ],
+     [
+      0.0,
+      5.0
+     ]
+    ],
+    "zmid": 0
+   }
+  ],
+  "layout": {
+   "showlegend": false,
+   "title": {
+    "text": ""
+   },
+   "xaxis": {
+    "showgrid": false,
+    "side": "top",
+    "title": {
+     "text": ""
+    },
+    "type": "category"
+   },
+   "yaxis": {
+    "autorange": "reversed",
+    "showgrid": false,
+    "title": {
+     "text": ""
+    },
+    "type": "category"
+   }
+  }
+ },
+ "ods": null,
+ "ods_back": [],
+ "xlsx": null,
+ "xlsx_back": []
+}

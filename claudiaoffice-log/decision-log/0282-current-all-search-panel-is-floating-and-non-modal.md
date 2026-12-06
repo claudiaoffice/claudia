@@ -20,3 +20,5 @@ superseded-by: []
 **Amended 2026-11-14 (D471).** In composes and creates Ctrl+F and Ctrl+H also work from the document itself; only an `INPUT` or `TEXTAREA` keeps the browser's find.
 
 **Amended 2026-11-15 (D520, D521).** The panel can be moved by its title bar (D520); its quick path has one "Look in" button with a checklist, real buttons for Replace and the pattern builder, and says "n matches" (D521). It stays beside the dock, as above.
+
+**Superseded in part, 2026-12-06 (D1120).** The panel opens over the History & Chat dock, at its width, where the scrapbook opens; it stays a floating panel, not a docked pane.

@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (304)
+### Fixed (319)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -60,6 +60,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PERF-05 | P2 | Performance | `sheets` recomputes the extent by scanning every cell | **fixed** (re-measured 2026-11-12) |  |  |
 | PERF-09 | P2 | Performance | Making a webfont (WOFF2) blocked every request of every document for seconds | **fixed** 2026-11-13 |  | 2026-11-13 |
 | PERF-11 | P3 | Performance | Search preview and replace have no time budget at all | **fixed** 2026-11-13 |  | 2026-11-13 |
+| PERF-12 | P3 | Performance / creates | Every command in a presentation looked at every object bound to a placeholder: 62.7 ms a command with 6,000 bound objects | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` (4.3 ms) | 2026-11-23 | 2026-11-23 |
 | PERF-13 | P3 | Performance / computes | Calculating a chain of formulas is quadratic: `Waiting.done` deletes from the front of a sorted list once per formula | **fixed** 2026-11-25 (on `main` ahead of batch 3, `a5f5aa14`) | 2026-11-25 | 2026-11-25 |
 | PERF-14 | P3 | Performance / tests | The performance guards measured wall time: a busy machine reads as super-linear cost | **fixed** 2026-11-25 (`test-quality`, D1661) | 2026-11-25 | 2026-11-25 |
 | PERF-15 | P2 | Performance | Exporting a kept workbook (xlsx, ods) recalculates the whole live model on the event loop | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-11-25 | 2026-12-02 |
@@ -123,6 +124,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-74 | P3 | UX / AI | While the administrator has Claude off, the owners' dialog shows no check box, so an owner cannot withdraw a consent given earlier; it resumes when Claude is switched on again | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-75 | P3 | UX / AI | A window that is open when the administrator changes the provider keeps its old badge until the next consent change or reload | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-76 | P3 | UX / computes | The New sheet dialog proposes no name: the field is empty (placeholder "Forecast") and Add Sheet stays off until one is typed, though a new sheet is to get a name like "Sheet2" (E1.13) | **fixed** 2026-11-25 (batch 2 of the bug eater, `batch-2`) | 2026-11-22 | 2026-11-25 |
+| UX-78 | P1 | UX / creates | Keys typed in Name & describe… on a slide moved and deleted the text box behind the dialog | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` (D1541) | 2026-11-24 | 2026-11-24 |
 | UX-80 | P3 | UX / a11y | The word "hidden" on its pill in the Styles dialog is light on light in dark mode (1.04:1, BITV 1.4.3) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-24 |  |
 | UX-81 | P2 | UX / Windows | The window opens at the configured size in physical pixels, so on a scaled display (200%) it is half the size the page needs | **fixed** 2026-11-24 on `win-installer-fix` (D749; second attempt after the first had no effect; not run on Windows) | 2026-11-24 | 2026-11-24 |
 | UX-82 | P2 | UX / Windows | A console window of node stays open for as long as an app of the Windows client runs, and shows only start-up lines | **fixed** 2026-11-24 on `win-installer-fix` (D750) | 2026-11-24 | 2026-11-24 |
@@ -155,6 +157,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-111 | P3 | UX / composes | Ctrl+Backspace and Ctrl+Delete end a word at ä, ö, ü and ß (the client's word steps know only ASCII letters), so "Grüße" is deleted in pieces | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-12-01 | 2026-12-04 |
 | UX-116 | P2 | UX / creates, BITV | A screen reader read a slide's objects back to front: the page listed them in the order they are painted, while D1740 says front first | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | UX-117 | P3 | UX / creates | Paste of copied objects (not a picture) did nothing where the page may not read the system clipboard: the window's own last copy was looked for among pictures only | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
+| UX-118 | P3 | UX / computes | Retyping a column's header in a named range does not change the axis label of a chart that reads it | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-02 | 2026-12-04 |
+| UX-119 | P3 | UX / computes | A chart on a slide cannot be moved back onto a sheet, while a chart on a sheet has "Move to Slide" | **fixed** 2026-12-03 on `e6-33-move-to-sheet-build`, on `main` 2026-12-05 (D1867 to D1869) | 2026-12-02 | 2026-12-03 |
+| UX-120 | P3 | UX / computes | Removing a sheet that a chart reads is refused with the chart's internal id ("g2") instead of its name | **fixed** 2026-12-04 on `e6-33-channels-build`, on `main` 2026-12-05 (E6.33 slice A) | 2026-12-04 | 2026-12-04 |
 | UX-128 | P2 | UX / composes | A picture that takes room from the lines (above and below, around), dragged sideways, jumped: up by the room it took, or to the left edge, and the words went beside it | **fixed** 2026-12-05 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-04 | 2026-12-05 |
 | UX-134 | P3 | UX / computes | Insert had no Text Box and no Shape: on a slide tab they could be placed only with the tool bar's buttons, though composes and creates have both in Insert and the menu workbook lists them for computes | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | UX-135 | P2 | UX / computes, a11y | Name & Describe… on a slide tab ignored the selected text box, shape or picture and opened for the cells of the sheet ("Cells need a name before they can be described"), so an object on a slide could not be named or described from the menu | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
@@ -223,6 +228,13 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-80 | P2 | Code / AI / privacy | A question to Claude sends, before Claude asks for anything, the sheet list and the top left of the first three sheets (`workbook_lens.orient`; likewise the other two lenses' first look), so a sheet the question has nothing to do with can leave the server; the @core scenario "Claude is sent what the dialog says and nothing else" says it must not | **fixed** 2026-11-23 on `e7-2-skills-and-persona` (D1568) | 2026-11-22 | 2026-11-23 |
 | CODE-81 | P2 | Code / AI | The model was shown doubled braces where a request is explained (`HOW_TO_ASK`, the computes and creates examples), so it did not learn the form of a request: in composes it answered with nothing, in creates it pasted its list into the chat | **fixed** 2026-11-24 on `e7-2-skills-and-persona` (D1566) | 2026-11-23 | 2026-11-24 |
 | CODE-82 | P2 | Code / AI | An empty final answer read "I have nothing to add.", and Claude's answers were cut at the local model's 512 tokens, so a 300-word text failed and a one-sentence text worked | **fixed** 2026-11-24 on `e7-2-skills-and-persona` (D1564, D1565) | 2026-11-23 | 2026-11-24 |
+| CODE-85 | P3 | Code / server | A junk file in `STATE_DIR/templates` stopped the server from starting (the library only caught `ValueError`); a file with the name or id of another template was kept | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-86 | P3 | Code / creates | A crafted template state (a `diagrams` entry) made the admin's check and add answer 500 instead of a sentence | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-87 | P3 | Code / creates | A template name or purpose could hold line breaks, control characters and bidirectional controls, which reach the upload name, the history and the lists | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-88 | P3 | Code / server | Adding a template whose name was taken answered 400 and checking it 409; the new presentation was made before the desk was asked whether it had room | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-89 | P2 | Code / web | A new presentation never started from the template that was chosen: the client read the held upload's token from the wrong key | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
+| CODE-90 | P3 | Code / server | A template's card counted the layouts it hides, and the admin check listed them too | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
+| CODE-91 | P3 | Code / web | Starting a presentation from a template said "… is here. The file was not kept", though nobody gave a file | **fixed** 2026-11-24 on `e10-4-templates-and-layouts` | 2026-11-24 | 2026-11-24 |
 | CODE-93 | P1 | Code / Windows | The installed Windows client opens no window: the launcher looks for its apps in a repository that an installation does not have | **fixed** 2026-11-23 on `win-installer-fix` (D746) | 2026-11-23 | 2026-11-23 |
 | CODE-94 | P2 | Code / Windows | Help ▸ About opens nothing on the start page of the Windows and macOS clients | **fixed** 2026-11-24 on `win-installer-fix` (D748) | 2026-11-24 | 2026-11-24 |
 | CODE-95 | P1 | Code / Windows | Every app of the Windows client stayed on "Starting…": the page waited for the window's resize, which never answered | **fixed** 2026-11-24 on `win-installer-fix` (D749) | 2026-11-24 | 2026-11-24 |
@@ -298,6 +310,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-67 | P3 | Process / AI | A server's shutdown, or a switch of provider, waited for the read timeout (30 s) when Anthropic had sent its headers and then nothing | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-68 | P3 | Process / tests | "Must not break" (coding standards §2) had no form and no check: no test carried it | **fixed** 2026-11-25 (`test-quality`, D1663) | 2026-11-25 | 2026-11-25 |
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
+| PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
 | DOC-01 | P2 | Docs | Decision numbers D70–D82 and D97–D99 are used twice for different decisions | fixed |  |  |
 | DOC-02 | P3 | Docs | `start-client.sh` was renamed; the Linux README and the other launchers still named it | **fixed** 2026-11-13 |  | 2026-11-13 |
 | DOC-03 | P3 | Docs | Current decisions that later ones contradict (D2, D44, D84, D115, D242); a stale row in `ranges.md`; stale lines in two notes | **fixed** 2026-11-17 (log audit: D44, D84, D115 superseded; D2, D242 noted) |  | 2026-11-17 |
@@ -330,6 +343,8 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 | SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
+| CODE-161 | P3 | Code / creates | Undoing a slide's layout change did not give an object that had taken a placeholder's place its own place back | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-162 | P3 | Code / creates | A layout's id could not be named as a part to redact; only the whole document redacted the words on layouts | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
 
 ---
 
@@ -3324,6 +3339,42 @@ loop, several records per fsync, the request acknowledged after its batch is syn
 and on a network volume.
 **Acceptance.** With a store whose `append` sleeps 50 ms, `ping` latency of other users stays under 20 ms.
 
+## UX-119, the way back from a slide (branch `e6-33-move-to-sheet-build`): fixed 2026-12-03, on `main` 2026-12-05
+
+### UX-119 · A chart on a slide cannot be moved back onto a sheet · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart inserted as a slide of its own has no way
+back onto a sheet of cells, while the object menu of a chart on a sheet offers "Move to Slide" (D1475). Only undo puts it
+back. D1471 allows the move from a sheet to a slide only. **Acceptance:** the object menu of a chart on a slide offers the
+way back; it is one undo step, the chart keeps its name and what it reads, and the slide goes when it is left empty
+(D1472).
+**Decided** 2026-12-03: where it lands and what it does at the edges (D1867, D1868, D1869).
+**Fixed** 2026-12-03: `chart_steps.to_sheet` and `chart_places` in computes, the method `move_to_sheet`, the context menu
+"Chart on a Slide". **Tests:** `specs/computes/move-to-sheet.feature` (`tests/e2e/specs/test_move_to_sheet.py`),
+`packages/claudia-computes/tests/test_move_to_sheet.py`, `test_server_computes_chart_steps.py`. **Why it escaped:** spec
+gap: E6.31 specified the move onto a slide and no way back.
+
+## UX-118 and UX-120, with the channels of charts (branch `e6-33-channels-build`): fixed 2026-12-04, on `main` 2026-12-05
+
+### UX-118 · Retyping a column's header does not change the axis label of a chart · P3 · size 2 · fixed
+**Reported** by the owner, 2026-12-02, while accepting #605 (E6.33): a chart reads a named range; she retypes the header
+of one of its columns, and the axis label of the chart keeps the old word. **Read:** the insert-chart panel writes the
+headers into the axis titles as plain words when it opens (`autofillTitles` in `ChartPanel.vue`; the dialog before it did
+the same), so a label that came from the cells is stored like one she typed. The legend is read from the cells and does
+follow. **Acceptance:** a label that came from a header follows the header when it is retyped, for a named range and for
+cells with "First row is a header"; a label she typed herself stays. Belongs with the channels of #606 (D1862).
+**Fixed** 2026-12-04: an axis title is automatic, typed or none (chart format 3, D1875); the automatic one is read off the
+header when the chart is drawn. **Tests:** `packages/claudia-computes/tests/test_chart_binding.py`
+(`test_an_automatic_axis_title_is_the_header_as_it_is_now`), `specs/computes/chart-channels.feature`. **Why it escaped:** spec
+gap: the panel was to save typing, and nobody asked what becomes of a filled-in title when its header changes.
+
+### UX-120 · Removing a sheet that a chart reads is refused with an internal id · P3 · size 3 · fixed
+**Measured** 2026-12-04 at the model (found by the draft of slice A of #606): removing a sheet that a chart reads answers "the
+sheet “Sheet1” still has the data of the chart “g2” on it". "g2" is the id of the chart's definition, which a person never
+sees; she knows the chart by its name. A person cannot reach `RemoveSheet` from the menus today (UX-68), so it shows with
+that fix, or through `apply`. **Acceptance:** the refusal names the chart as Name & Describe… does, in English and German, and
+says so for each chart when several read the sheet; a definition no chart shows is named in words without an id.
+**Fixed** 2026-12-04: the refusal names every chart that reads the sheet by its name, and one that no chart shows in words.
+**Tests:** `packages/claudia-computes/tests/test_charts.py`. **Why it escaped:** missing test: the message was never read.
 ## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 7, and earlier work already on `main`
 
 Batch 7 (SEC-19, SEC-30, UX-91, UX-108, UX-109, UX-111) reached `main` on 2026-12-04 with CI green. The others were fixed
@@ -3610,6 +3661,85 @@ keeps the turn unless the chart is changed. **Acceptance:** an xlsx and an ods w
 on import and keep the turn in the kept file.
 **Fixed** 2026-12-02: fixed 2026-12-02 (E10.32, `rotation-files`, D1720–D1725); see `implementation-notes/turned-objects-in-office-files.md`.
 
+## Round of 2026-11-23 (E10.4 patch 1: layouts in the creates model, branch `e10-4-templates-and-layouts`)
+
+Found while building and reviewing patch 1; the owner asked for all three to be fixed with patch 2 (the first two were
+first filed as CODE-79 and CODE-80 in the report, whose numbers `main` had taken by then, then as CODE-83 and CODE-84,
+which `main` had also taken when the branch was merged with it on 2026-12-04).
+
+### PERF-12 · Settling the bound copies looked at every bound object after every command · P3 · size 3 · fixed 2026-11-23
+**Measured.** 6,000 objects bound to a placeholder: 62.7 ms a command (1.7 ms of 4.7 ms with fewer bound ones, D1531).
+**Fix.** The objects of a presentation are an `_ObjectTable` that records what was written and what follows which
+placeholder; `settle` looks at the objects that were written, the followers of a placeholder that was written and the
+objects of a slide whose layout changed: 4.3 ms. **Test:** `test_bound_copy_work.py` (what was looked at, and that every
+slide that follows a changed placeholder is still repaired, also after undo).
+
+### CODE-161 · Undoing a layout change left a bound object where the placeholder had put it · P3 · size 3 · fixed 2026-11-23
+**Found** in the review of patch 1: `SetSlideLayout` with a `rebind` that binds an object that was free (or bound to an
+inert placeholder) moves it to the placeholder's place; the inverse unbound it but left it there. **Fix.** The inverse
+carries `frames`: the place, size, turn and look the objects had; undoing a change from an inert binding is no longer
+refused. **Test:** `test_layouts.py`, "undoing the binding of a free object…".
+
+### CODE-162 · The words on a layout could not be redacted by naming the layout · P3 · size 3 · fixed 2026-11-23
+**Found** in the review of patch 1: `SlideModel.blank` took slide and object ids only; the full redaction (`parts` none)
+did cover the words on layouts. **Fix.** A layout's id is a part that blanks the objects on the layout. **Test:**
+`test_creates_redacting_an_import.py`.
+
+## Round of 2026-11-23, second list (E10.4 patch 2: templates, branch `e10-4-templates-and-layouts`)
+
+Found in the review of patch 2 (two reviewers, standards and spec), before it was delivered; each was fixed with a test
+that failed first.
+
+### CODE-85 · A junk file in the templates folder stopped the server from starting · P3 · size 2 · fixed 2026-11-23
+**Found.** `TemplateLibrary.reload` caught `ValueError` and `OSError`; `ExportRefused` is neither, so a file that is no
+export raised at start. A second file with the name of an added template, or one called `basic.claudia-export.zip`,
+was kept. **Fix.** `DocumentFileError` is caught too; such files are left out and logged. **Test:**
+`test_server_template_library.py`, "a file that is no export at all…", "…cannot take the name of another template…".
+
+### CODE-86 · A crafted template made the admin routes answer 500 · P3 · size 3 · fixed 2026-11-23
+**Found.** `check_template` caught four kinds of error; restoring a state with a `diagrams` entry raises
+`NotImplementedError`. **Fix.** A state nothing can restore is "this is not a presentation", whatever raised.
+**Test:** `test_templates.py`, "a state that cannot be restored in any way…".
+
+### CODE-87 · A template name could hold line breaks and bidirectional controls · P3 · size 3 · fixed 2026-11-23
+**Fix.** The name and the purpose are plain text in one line (`TemplateInfo`), a translated refusal. **Test:**
+`test_templates.py`, "the name and the purpose of a template are one line of plain text".
+
+### CODE-88 · Check and add disagreed about a taken name; the deck was made before the desk was asked · P3 · size 3 · fixed 2026-11-23
+**Fix.** `TemplateLibrary.check` is what both share (400 with the sentence); the start route asks `room_for` first.
+**Test:** `test_server_templates_api.py`.
+
+### CODE-89 · A new presentation never started from the template that was chosen · P2 · size 1 · fixed 2026-11-24
+**Found** by the E2E scenario "A new presentation starts as a copy of the template", in patch 3 before it was
+delivered. `startFromTemplate` read the token of the held upload from `token`; the server answers `upload`, so the
+document was created without it, as a plain presentation. The unit test had been written with the same wrong key, so it
+agreed with the code and not with the server. **Fix.** The client reads `upload`; the unit test uses the server's real
+answer. **Test:** `web/tests/templates.test.ts` and `tests/e2e/specs/test_templates.py`, "A new presentation starts as a
+copy of the template".
+
+### CODE-90 · A template's card counted the layouts it hides · P3 · size 3 · fixed 2026-11-24
+**Found** looking at the screenshot of the New presentation cards: a template of three layouts that hides Basic said
+"4 layouts"; the admin check listed Basic too. **Fix.** `offered_layouts` names only the layouts a person can choose,
+for the list and the check. **Test:** `test_server_template_library.py`, "a template names the layouts a person can
+choose…".
+
+### CODE-91 · Starting from a template said "… is here. The file was not kept" · P3 · size 3 · fixed 2026-11-24
+**Found** in the screenshot of Change theme: the notice for an imported file came up after a presentation was made from
+a template, though nobody gave a file. **Fix.** `OpenDialog` announces an import only when the person gave a file.
+**Test:** `test_templates.py`, "When I start a new presentation from it" fails when the page says anything about a file.
+
+## Round of 2026-11-24 (reported by the owner on the branch `e10-4-templates-and-layouts`)
+
+### UX-78 · Keys typed in Name & describe… moved and deleted the text box behind the dialog · P1 · size 1 · fixed 2026-11-24
+**Measured** in a real browser, in creates. A text box on a slide, not selected; right click, Name & describe…; with the
+cursor in the Name field the arrow keys moved the text box (about 6 px a key), and Backspace deleted it while the dialog
+stayed open; Apply then said that there was nothing called by the object's internal name. **Cause.** The slide's key
+handler lets keys through only from an element with `role="dialog"`; the dialog is a native `<dialog>` without that
+attribute, drawn inside the slide's element, so every key bubbled up. The same was true of Image properties on a slide.
+**Fix.** `keysAreTheirs` (D1541). The grid of computes was checked and is not affected: its dialogs are outside its
+keyboard area. **Tests:** `key-owner.test.ts`; `describe-creates.cjs` (the scenario "The keys typed in the dialog belong
+to the dialog…" in `names.feature`); `describe.cjs` for computes.
+
 ## Marked fixed 2026-12-04 with the owner's agreement: bug eater batch 8
 
 Batch 8 (PERF-17, PERF-18, PERF-21) reached `main` on 2026-12-04 (`3a6f5f22`) with CI green. The owner widened PERF-21 to
@@ -3636,6 +3766,21 @@ file holds a worker for minutes, and a few hold the whole pool (CODE-151: the ot
 goes was not measured. **Acceptance (first test):** importing a docx of twice as many paragraphs takes at most about
 twice as long; a 1 MiB file of short paragraphs is read in a few seconds.
 **Fixed** 2026-12-04: fixed 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04); see `implementation-notes/bug-eater-batch-8.md`.
+
+## PROC-83, the end-to-end job in two parts (branch `proc-83-split-e2e`): fixed 2026-12-05, on `main` 2026-12-05
+
+### PROC-83 · The Chromium end-to-end job runs at its time limit · P3 · size 3 · fixed
+**Measured** on CI of branch `proc-79-80-e2e-reporting` (2026-12-04): the job "End to end (Chromium)" took 39 minutes
+(run 47290313586), was cancelled at its limit of 45 minutes (run 47297772998: pytest 2,300 s instead of 1,944 s for the
+same 492 passed, 359 skipped and 25 xfailed), passed on a rerun, and took 44.4 minutes on the next commit
+(run 47310613069). The tests did not change between these runs; the runner's speed did. The limit went from 30 to 45 on
+2026-12-01 (PROC-77) and every new scenario adds to the time. **Acceptance:** the job ends well within its limit on a
+slow runner, for instance by splitting `tests/e2e` from the `web/e2e` scripts into two jobs, or a higher limit with the
+reason in `ci.yml`; a run that is cancelled by the limit is no longer a sign that the tests got slower.
+**Fixed** 2026-12-05: CI runs `./run-e2e.sh regression` in two jobs side by side, tests/e2e (`--only pytest`) and the
+scripts of web/e2e (`--skip pytest`), from the one list (D1452); `run-e2e.sh` has `--skip` for it. **Tests:**
+`tests/test_ci_workflow.py` (`test_the_two_parts_of_the_chromium_job_run_the_whole_list`). **Why it escaped:** the job
+grew a scenario at a time; nothing watched its time against its limit.
 
 ## Found and fixed while binding the object invariants (2026-12-05; branch `invariants-test-lib`)
 

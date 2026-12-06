@@ -9,13 +9,14 @@ outline or picture — and a ``SlideAnchor``, the one part that is this app's ow
 Everything else about objects — placing, stacking, moving, resizing, styling — is :class:`~claudia_core.ObjectModel`
 and the core object commands, shared with composes and computes.
 
-What is not here yet: templates and layouts (E10.4), free colours.
+What is not here yet: free colours.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
-from typing import ClassVar, Self, TypeIs
+from dataclasses import replace
+from typing import ClassVar, NamedTuple, Self, TypeIs
 
 from claudia_core import (
     N_,
@@ -27,6 +28,8 @@ from claudia_core import (
     FontRequirement,
     Generated,
     Label,
+    Layout,
+    Layouts,
     ListBook,
     ListItem,
     ObjectBody,
@@ -59,8 +62,11 @@ from claudia_core.turning import nudge_into
 
 from .printing import PrintSetup
 from .styles import builtin_styles
+from .template_info import TemplateInfo
 
 FIRST_SLIDE = "s1"  # the slide of a new presentation
+#: The layout every presentation has (E10.4, D1530): no placeholder, nothing on it. It can be hidden, never removed.
+BASIC_LAYOUT = "basic"
 #: The longest speaker notes of a slide, in characters (D342): a page of text, not a manuscript.
 MAX_NOTES_LENGTH = 20000
 #: The longest planned time of a slide, in seconds: one day (D343).
@@ -98,6 +104,86 @@ def _check_seconds(seconds: object) -> None:
 type SlideObject = VisualObject[SlideAnchor]
 
 
+class _ObjectTable(dict[str, SlideObject]):
+    """The objects by id, which also knows what is bound to which placeholder and what was written since the bound
+    copies were last settled, so that settling looks only at what a command touched (PERF-12). Only item assignment
+    and ``del`` are used on it, and only those keep the two records."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        #: The ids that were written or removed since the last settling.
+        self.touched: set[str] = set()
+        #: The ids of the objects bound to a placeholder, by the id of the placeholder.
+        self.followers: dict[str, set[str]] = {}
+
+    def __setitem__(self, key: str, obj: SlideObject) -> None:
+        self._unbind(key)
+        super().__setitem__(key, obj)
+        self.touched.add(key)
+        if placeholder := binding_of(obj):
+            self.followers.setdefault(placeholder, set()).add(key)
+
+    def __delitem__(self, key: str) -> None:
+        self._unbind(key)
+        super().__delitem__(key)
+        self.touched.add(key)
+
+    def _unbind(self, key: str) -> None:
+        if (old := self.get(key)) is not None and (placeholder := binding_of(old)):
+            self.followers[placeholder].discard(key)
+
+
+def binding_of(obj: SlideObject) -> str:
+    """The id of the placeholder an object takes, or ``""``: only an object that lies on a slide itself takes one; a
+    member of a group lies in its group (D1746) and never does."""
+    return obj.anchor.bound_to_placeholder if isinstance(obj.anchor, SlideAnchor) else ""
+
+
+def purpose_of(obj: SlideObject) -> str:
+    """What a placeholder is for, or ``""`` for any other object (a member of a group is never a placeholder)."""
+    return obj.anchor.purpose if isinstance(obj.anchor, SlideAnchor) else ""
+
+
+def is_empty(obj: SlideObject) -> bool:
+    """Is there nothing in this object that a person put there? A box with no words, or a picture's place without a
+    picture (D1543)."""
+    body = obj.body
+    if body.kind == "image":
+        return body.ref is None
+    return body.paragraph is not None and not body.paragraph.text
+
+
+def _own_place(obj: SlideObject) -> tuple:
+    """What a placeholder gives the objects bound to it: place, size, turn and look."""
+    return (obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h, obj.body.rotation, obj.body.style)
+
+
+def _placed(obj: SlideObject, place: tuple) -> SlideObject:
+    """``obj`` at a place, size, turn and look that :func:`_own_place` gave."""
+    x, y, w, h, rotation, style = place
+    return replace(
+        obj, anchor=replace(obj.anchor, x=x, y=y), body=replace(obj.body, w=w, h=h, rotation=rotation, style=style)
+    )
+
+
+class SlideLayoutWas(NamedTuple):
+    """What undoing ``SlideModel.put_slide_on_layout`` needs (see there)."""
+
+    layout: str
+    bindings: dict[str, str]
+    frames: dict[str, tuple]
+
+
+def _bound_to(obj: SlideObject, placeholder: SlideObject) -> SlideObject:
+    """``obj`` with the place, size, turn and look of ``placeholder`` (the look only if both are of one kind: a picture
+    in a text placeholder keeps its own)."""
+    body = replace(obj.body, w=placeholder.body.w, h=placeholder.body.h, rotation=placeholder.body.rotation)
+    if body.kind == placeholder.body.kind:
+        body = replace(body, style=placeholder.body.style)
+    anchor = replace(obj.anchor, x=placeholder.anchor.x, y=placeholder.anchor.y)
+    return replace(obj, anchor=anchor, body=body)
+
+
 class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     """A presentation: slides, its styles, the shapes and images it knows, and the objects on its slides.
 
@@ -125,7 +211,9 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     # 17: slides may have descriptions, by their id (D1317, D1318)
     # 18: the slides are records (the core's Slide, D1470), in the order of the presentation
     # 19: each slide's objects are stored front first (D1740)
-    state_schema: ClassVar[int] = 19
+    # 20: layouts, and the layout every slide follows (E10.4, D1530)
+    # 21: the note of the template a presentation came from, or that it is one (E10.4)
+    state_schema: ClassVar[int] = 21
     registry: ClassVar[CommandRegistry] = new_registry()
 
     def __init__(
@@ -138,6 +226,18 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         super().__init__()
         #: The ids of the slides in the order of the presentation; what each slide is, is in ``slides``.
         self.order: list[str] = []
+        #: The layouts a slide may follow, in the order a person sees them; the basic one to start with (E10.4).
+        self.layouts: Layouts = Layouts()
+        self.layouts.add(Layout(BASIC_LAYOUT, "Basic", "builtin"))
+        self.open_holder(BASIC_LAYOUT)
+        #: The note of where the presentation came from, or of what it is when it is a template.
+        #: Nothing follows it (E10.4).
+        self.template: TemplateInfo | None = None
+        self.objects: _ObjectTable = _ObjectTable()
+        #: The slides whose layout was changed since the bound copies were last settled (PERF-12).
+        self._slides_on_new_layouts: set[str] = set()
+        #: The layout every slide follows, by slide id.
+        self.slide_layouts: dict[str, str] = {}
         #: The slides as records, with their names (one namespace with the objects, D550) and descriptions (D1317).
         self.slides: Slides = Slides()
         #: The speaker notes of the slides that have any, as written in Markdown (D342).
@@ -184,6 +284,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
     def serialize(self) -> dict:
         return {
             "slides": self.slides.to_data(self.order),
+            "layouts": self.layouts.to_data(),
+            "slide_layouts": dict(self.slide_layouts),
             "notes": dict(self.notes),
             "times": dict(self.times),
             "styles": self.styles.to_data(),
@@ -195,6 +297,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             "language": self.language,
             "lists": self.lists.to_data(),
             "schemes": self.schemes.to_data(),
+            **({"template": self.template.to_data()} if self.template else {}),
         }
 
     @classmethod
@@ -207,23 +310,32 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         model.slides, model.order = Slides.from_data(state["slides"])
         for slide in model.order:
             model.open_holder(slide)
+        # schema 19 and earlier: no layouts, every slide follows the basic one
+        if "layouts" in state:
+            model.layouts = Layouts.from_data(state["layouts"])
+            for layout in model.layouts.ids():
+                model.open_holder(layout)
+        model.slide_layouts = {slide: state.get("slide_layouts", {}).get(slide, BASIC_LAYOUT) for slide in model.order}
         # schema 8 and earlier: no notes and no planned times
         model.notes = {k: v for k, v in state.get("notes", {}).items() if k in model.order and v}
         model.times = {k: v for k, v in state.get("times", {}).items() if k in model.order}
         model.restore_objects(state["objects"], state)
         model.lists = ListBook.from_data(state.get("lists", ()))  # schema 12 and earlier: no lists
         model.schemes = SchemeBook.from_data(state.get("schemes"))  # schema 13 and earlier: the built-in ones
+        model.template = TemplateInfo.from_data(state["template"]) if "template" in state else None  # schema 20: none
         model.font_pins = FontPins.from_state(state)  # none before D1042
         model.structure = TextStructure(model)  # the clients learn the labels with the document
         return model
 
     def blank(self, parts: frozenset[str] | None) -> None:
         """Blank what ``parts`` names, for redacting an import (D723), or everything for ``None``: a slide's id takes
-        its speaker notes and blanks every object on it, an object's id blanks that object. Slides, their names,
-        planned times and every place and size stay. ``ValueError`` for a part the presentation does not have."""
+        its speaker notes and blanks every object on it, a layout's id blanks every object on the layout, an object's id
+        blanks that object. Slides, their names, planned times and every place and size stay. ``ValueError`` for a
+        part the presentation does not have."""
         slides = set(self.order)
-        if parts is not None and (unknown := sorted(parts - slides - set(self.objects))):
-            raise ValueError(f"the presentation has no slide or object {unknown[0]!r}")
+        layouts = set(self.layouts.ids())
+        if parts is not None and (unknown := sorted(parts - slides - layouts - set(self.objects))):
+            raise ValueError(f"the presentation has no slide, layout or object {unknown[0]!r}")
         chosen = slides if parts is None else slides & parts
         self.notes = {slide: text for slide, text in self.notes.items() if slide not in chosen}
         for slide in chosen:
@@ -231,8 +343,8 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         if parts is None:
             self.blank_objects(None)
             return
-        on_slides = {obj.id for slide in chosen for obj in self.all_on(slide)}
-        self.blank_objects(frozenset(on_slides | (parts & set(self.objects))))
+        on_holders = {obj.id for holder in chosen | layouts & parts for obj in self.all_on(holder)}
+        self.blank_objects(frozenset(on_holders | (parts & set(self.objects))))
 
     def region_from_data(self, data: dict) -> Region:
         return ObjectSet.from_data(data)
@@ -242,17 +354,74 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         """The slides objects may sit on, in order."""
         return self.order
 
+    def layout_holders(self) -> list[str]:
+        """The layouts, which hold the placeholders and other objects slides follow (E10.4, D1530)."""
+        return self.layouts.ids()
+
     def anchor_from_data(self, data: dict) -> SlideAnchor:
         """Read a slide anchor; ``ValueError`` if the data is not one."""
         return SlideAnchor.from_data(data)
+
+    def placed_at(self, old: SlideAnchor, new: SlideAnchor) -> SlideAnchor:
+        """A move or resize says where, not what the object is for or what it is bound to (E10.4). A member of a group
+        lies in its group (D1746) and has neither."""
+        if not isinstance(old, SlideAnchor) or not isinstance(new, SlideAnchor) or new.slide != old.slide:
+            return new
+        return replace(
+            new, purpose=old.purpose, bound_to_placeholder=old.bound_to_placeholder, copied_from=old.copied_from
+        )
 
     def room_for_new_object(self, anchor: SlideAnchor | None) -> int | None:
         """The core's rule for every slide (D1470)."""
         return room_on_slide(anchor)
 
     def check_anchor(self, anchor: SlideAnchor, body: ObjectBody) -> None:
-        """An object must stay on its slide (the core's rule for every slide, D1470)."""
+        """An object must stay on its slide (the core's rule for every slide, D1470). A purpose is for a placeholder,
+        which is on a layout, and a layout has each purpose once (E10.4, D1532)."""
         check_on_slide(anchor, body)
+        if anchor.slide in self.layouts:
+            self._refuse_builtin(anchor.slide)
+        if not anchor.purpose:
+            return
+        if anchor.slide not in self.layouts:
+            raise Refusal("only a placeholder on a layout has a purpose")
+        if any(o.anchor.purpose == anchor.purpose and o.id != body.id for o in self.objects_on(anchor.slide)):
+            raise Refusal("a layout has one placeholder for each purpose: {purpose}", purpose=anchor.purpose)
+
+    def remove_command(self, object_id: str) -> Command:
+        """As the kernel's; taking an object of a layout away also frees the slides' boxes bound to it (D1544)."""
+        if self.get_object(object_id).holder in self.layouts:
+            from .layout_plans import remove_from_layout  # noqa: PLC0415 - the plans build on this model
+
+            return remove_from_layout(self, object_id)
+        return super().remove_command(object_id)
+
+    def planned(self, command: Command, slide: str = "") -> Command:
+        """A change on a slide to a box that takes a placeholder, or to an object of the slide's layout seen on
+        ``slide``, belongs to the layout: the slide follows a provisional layout of its own that has the change (D1533,
+        E10.5). Every other change is itself."""
+        from .layout_plans import offered  # noqa: PLC0415 - the plans build on this model
+
+        return offered(self, command, slide)
+
+    def fills_its_frame(self, obj: SlideObject) -> bool:
+        """A picture in a slide's box that takes a picture placeholder fills the placeholder's frame, cut to fill and
+        never stretched (E10.27, ``layout-editor.feature``); every other picture keeps its own proportions."""
+        return obj.body.kind == "image" and obj.body.ref is not None and bool(binding_of(obj))
+
+    def holds_a_place_for_a_picture(self, obj: SlideObject) -> bool:
+        """A picture placeholder of a layout, and the box on a slide that takes its place, stand without a picture
+        until one is put in (D1543); no other image does."""
+        return bool(purpose_of(obj) or binding_of(obj))
+
+    def replace_object(self, obj: SlideObject) -> SlideObject:
+        """As the kernel's, but what only the layout changes of an object bound to a placeholder (its place, size, turn
+        and look) is not changed here: ``Refusal`` (E10.4). Settling does not come this way, and a copy that lags
+        behind its placeholder in the middle of a Batch may still be written in."""
+        old = self.get_object(obj.id)
+        if self.placeholder_of(obj) is not None and _own_place(old) != _own_place(obj):
+            raise Refusal("this object has the place, size and look of its placeholder: change the layout instead")
+        return super().replace_object(obj)
 
     def point_of(self, anchor: SlideAnchor) -> tuple[int, int]:
         """A slide is a plane: the anchor is the corner (D1746)."""
@@ -276,6 +445,129 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         """The object with this id; ``ValueError`` if there is none. (``get_object``'s older name.)"""
         return self.get_object(object_id)
 
+    # -- layouts (E10.4) -------------------------------------------------------
+    def layout_of(self, slide: str) -> str:
+        """The id of the layout a slide follows; ``ValueError`` if there is no such slide."""
+        self._require_slide(slide)
+        return self.slide_layouts[slide]
+
+    def define_layout(self, layout: Layout, at: int | None = None) -> None:
+        """Keep a new layout, at place ``at`` (the end by default); ``ValueError`` if its id is taken."""
+        if layout.id in self.slides:
+            raise ValueError(f"{layout.id!r} is a slide, not a layout")
+        self.layouts.add(layout, at)
+        self.open_holder(layout.id)
+
+    def change_layout(self, layout: str, **changes: object) -> Layout:
+        """Change what a layout says about itself (its name, whether it is hidden, whether it still waits for a
+        name); returns the layout as it was."""
+        return self.layouts.change(layout, **changes)
+
+    def move_layout(self, layout: str, at: int) -> int:
+        """Put a layout at place ``at`` in the list; returns the place it had."""
+        return self.layouts.move(layout, at)
+
+    def set_purpose(self, object_id: str, purpose: str) -> SlideObject:
+        """Make an object of a layout a placeholder for ``purpose``, give it another one, or make it a free object of
+        the layout again (``""``); returns the object as it was. ``Refusal`` where :meth:`check_anchor` refuses."""
+        old = self.get_object(object_id)
+        if not isinstance(old.anchor, SlideAnchor):
+            raise Refusal("a member of a group is never a placeholder")
+        self.replace_object(replace(old, anchor=replace(old.anchor, purpose=purpose)))
+        return old
+
+    def describe_layout(self, layout: str, purpose: str) -> Layout:
+        """Say what a layout is for; returns the layout as it was. A built-in layout is not changed."""
+        self._refuse_builtin(layout)
+        return self.layouts.change(layout, purpose=purpose)
+
+    def _refuse_builtin(self, layout: str) -> None:
+        """``Refusal`` if ``layout`` ships with Claudia (Basic)."""
+        if self.layouts[layout].origin == "builtin":
+            raise Refusal("“{name}” is built in and cannot be changed", name=self.layouts[layout].name)
+
+    def objects_drawn_on(self, slide: str) -> list[SlideObject]:
+        """Everything that is drawn on a slide, back to front: what its layout shows beneath it, then its own objects,
+        except an empty box in a placeholder, which is only a place to fill (E10.4)."""
+        return [
+            obj
+            for holder in (self.layout_of(slide), slide)
+            for obj in self.painting_order(holder)
+            if not self.is_place_only(obj)
+        ]
+
+    def is_place_only(self, obj: SlideObject) -> bool:
+        """Is this object only a place to fill, drawn nowhere a slide is shown or written: a placeholder of a layout, or
+        an empty box on a slide that takes one (E10.4)?"""
+        return bool(purpose_of(obj)) or (self.placeholder_of(obj) is not None and is_empty(obj))
+
+    def layouts_to_choose(self) -> list[Layout]:
+        """The layouts a person chooses a slide's layout from, in order: all but the hidden ones."""
+        return [layout for layout in self.layouts if not layout.hidden]
+
+    def layout_objects_of(self, slide: str) -> list[SlideObject]:
+        """What the layout of a slide shows beneath the slide's own objects, back to front: everything on the layout but
+        its placeholders, which are only places to fill (E10.4)."""
+        return [obj for obj in self.painting_order(self.layout_of(slide)) if not purpose_of(obj)]
+
+    def slides_following(self, layout: str) -> list[str]:
+        """The slides that follow a layout, in the order of the deck."""
+        return [slide for slide in self.order if self.slide_layouts[slide] == layout]
+
+    def remove_layout(self, layout: str) -> tuple[Layout, int]:
+        """Take a layout away that no slide follows; returns it and the place it had. The basic layout stays."""
+        if layout == BASIC_LAYOUT:
+            raise Refusal("the basic layout stays")
+        if layout in self.slide_layouts.values():
+            raise Refusal("a slide still follows this layout")
+        removed = self.layouts[layout]
+        place = self.layouts.ids().index(layout)
+        self.close_holder(layout)
+        self.layouts.remove(layout)
+        return removed, place
+
+    def put_slide_on_layout(
+        self,
+        slide: str,
+        layout: str,
+        rebind: Mapping[str, str] | None = None,
+        frames: Mapping[str, tuple] | None = None,
+    ) -> SlideLayoutWas:
+        """Make a slide follow a layout, bind the objects named in ``rebind`` to the placeholders it names (``""``:
+        to none), and put the objects named in ``frames`` back to the place, size, turn and look they are given there.
+        Returns what undoing it needs: the layout the slide followed, what bound the objects that were bound or are
+        named, and the frames of the objects that now take a placeholder's. A placeholder of another layout is allowed:
+        the binding is then inert (D1531), and it is what undoing a change from such a binding gives back.
+        ``ValueError`` if there is no such slide or layout, an object is not on the slide, or a placeholder is none."""
+        old = self.layout_of(slide)
+        self.layouts.require(layout)
+        rebind = rebind or {}
+        on_slide = {obj.id: obj for obj in self.objects_on(slide)}
+        for object_id, placeholder in rebind.items():
+            if object_id not in on_slide:
+                raise ValueError(f"{object_id!r} is not on slide {slide!r}")
+            if placeholder and (
+                placeholder not in self.objects or self.objects[placeholder].holder not in self.layouts
+            ):
+                raise ValueError(f"{placeholder!r} is not a placeholder of a layout")
+        for object_id in frames or {}:
+            if object_id not in on_slide:
+                raise ValueError(f"{object_id!r} is not on slide {slide!r}")
+        before = {
+            object_id: obj.anchor.bound_to_placeholder
+            for object_id, obj in on_slide.items()
+            if obj.anchor.bound_to_placeholder or object_id in rebind
+        }
+        taken = {object_id: _own_place(on_slide[object_id]) for object_id, placeholder in rebind.items() if placeholder}
+        self.slide_layouts[slide] = layout
+        self._slides_on_new_layouts.add(slide)
+        for object_id, placeholder in rebind.items():
+            obj = on_slide[object_id]
+            self.objects[object_id] = replace(obj, anchor=replace(obj.anchor, bound_to_placeholder=placeholder))
+        for object_id, place in (frames or {}).items():
+            self.objects[object_id] = _placed(self.objects[object_id], place)
+        return SlideLayoutWas(old, before, taken)
+
     # -- slides ----------------------------------------------------------------
     def insert_slide(
         self,
@@ -285,10 +577,14 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         seconds: int | None = None,
         name: str = "",
         description: str = "",
+        layout: str = "",
     ) -> None:
-        """Add a slide at position ``at`` (the end by default), optionally with its notes, planned time, name and
-        description (which is how undoing the removal of a slide gives them back)."""
+        """Add a slide at position ``at`` (the end by default), optionally with its notes, planned time, name,
+        description and layout (which is how undoing the removal of a slide gives them back). Without a layout it
+        follows the one of the slide before it."""
         self.slides.check_new(slide)
+        if slide in self.layouts:
+            raise ValueError(f"{slide!r} is a layout, not a slide")
         if at is not None and not 0 <= at <= len(self.order):
             raise ValueError(f"there is no place {at} among {len(self.order)} slides")
         notes = _checked_notes(notes)
@@ -296,13 +592,22 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
             _check_seconds(seconds)
         self.check_thing_name(slide, name)
         self.slides.add(Slide(slide, name, description))
-        self.order.insert(len(self.order) if at is None else at, slide)
+        place = len(self.order) if at is None else at
+        self.slide_layouts[slide] = self.layout_for_new_slide(layout, place)
+        self.order.insert(place, slide)
         self.open_holder(slide)
         self._slide_order += 1
         if notes:
             self.notes[slide] = notes
         if seconds is not None:
             self.times[slide] = seconds
+
+    def layout_for_new_slide(self, layout: str, place: int) -> str:
+        """The layout a slide added at ``place`` follows: the one asked for, else the one of the slide before it."""
+        if layout:
+            self.layouts.require(layout)
+            return layout
+        return self.slide_layouts[self.order[place - 1]] if place else self.layouts.first_visible().id
 
     def delete_slide(self, slide: str) -> int:
         """Remove an empty slide; returns the place it had."""
@@ -314,6 +619,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         del self.order[place]
         self.close_holder(slide)
         self.slides.remove(slide)
+        del self.slide_layouts[slide]
         self._slide_order += 1
         self.notes.pop(slide, None)
         self.times.pop(slide, None)
@@ -374,8 +680,40 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         return (self.put_object_fields(paragraph_id, fields),)
 
     def settle(self, ctx) -> None:
-        """Tell the clients which labels changed: a text box taken away may renumber every one after it."""
+        """Keep the copies on slides equal to their layouts (E10.4, D1530), and tell the clients which labels changed:
+        a text box taken away may renumber every one after it."""
+        self._settle_bound_copies(ctx)
         self.structure.settle(ctx)
+
+    def _settle_bound_copies(self, ctx) -> None:
+        """An object bound to a placeholder keeps the place, size, turn and look of that placeholder as its own, so that
+        the slide stands alone; the layout is the truth, and what differs here is repaired. A binding to a placeholder
+        that is not on the layout of the slide (gone, or of another layout) does nothing and is not touched, so that
+        undoing what removed the placeholder binds the object again. It never refuses, and it is derived from the state
+        alone, so undo and replay come to the same result."""
+        table = self.objects
+        to_look_at = {key for key in table.touched if key in table and binding_of(table[key])}
+        for key in table.touched:  # a placeholder that was written: whatever follows it
+            to_look_at |= table.followers.get(key, set())
+        for slide in self._slides_on_new_layouts & set(self.order):
+            to_look_at |= {obj.id for obj in self.objects_on(slide) if binding_of(obj)}
+        repaired: dict[str, list[SlideObject]] = {}
+        for key in sorted(to_look_at):
+            obj = table[key]
+            if (placeholder := self.placeholder_of(obj)) is not None and (now := _bound_to(obj, placeholder)) != obj:
+                table[key] = now
+                repaired.setdefault(obj.holder, []).append(now)
+        table.touched.clear()
+        self._slides_on_new_layouts.clear()
+        for slide, objects in repaired.items():
+            ctx.emit(self.objects_changed(slide, changed=tuple(objects)))
+
+    def placeholder_of(self, obj: SlideObject) -> SlideObject | None:
+        """The placeholder an object is bound to, if it is one of the layout the slide of the object follows."""
+        placeholder = self.objects.get(binding_of(obj))
+        if placeholder is None or placeholder.holder != self.slide_layouts.get(obj.holder):
+            return None
+        return placeholder
 
     # -- names (D550) ------------------------------------------------------------
     def named_things(self):

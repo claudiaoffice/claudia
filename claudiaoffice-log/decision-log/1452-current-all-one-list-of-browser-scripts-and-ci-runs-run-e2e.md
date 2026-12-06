@@ -22,8 +22,7 @@ the two client-window scripts ran only in CI, so "use it before delivery" on a c
   servers or all of them, a server of its own, the house-fonts server, or the Windows or macOS client's window, built
   first) and its rough minutes.
 - CI's job "End to end (Chromium)" installs the browser's system libraries (the one step a computer does by hand), then
-  runs `./run-e2e.sh setup` and `./run-e2e.sh regression --no-setup`. It no longer calls any script by itself. Since
-  PROC-83 it is two jobs, `--part 1/2` and `--part 2/2`: each runs half of `tests/e2e`, the second also the scripts.
+  runs `./run-e2e.sh setup` and `./run-e2e.sh regression --no-setup`. It no longer calls any script by itself.
 - `tests/test_ci_workflow.py` fails when `web/package.json` and `SCRIPTS` name different scripts, or when CI calls a
   browser script outside `./run-e2e.sh`.
 - `./run-e2e.sh --list` counts the spec scenarios by collecting them, so its numbers cannot go stale (PROC-46).

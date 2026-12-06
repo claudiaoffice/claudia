@@ -149,15 +149,33 @@ def test_every_cited_decision_exists():
     assert not unresolved, "cited but not in decision-log/:\n" + "\n".join(unresolved)
 
 
+def open_ranges() -> list[tuple[int, int]]:
+    """The ranges under "Handed out" whose state is ``open``: their decisions may still live on a branch."""
+    text = (LOG_DIR / "ranges.md").read_text(encoding="utf-8")
+    section = text.split("## Handed out", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| D(\d+)[–-]D(\d+) \|.*\| open \|$", section, re.M)
+    return [(int(low), int(high)) for low, high in rows]
+
+
 def test_every_backlog_story_cites_decisions_that_exist():
+    """A story's decisions field is written from Taiga, the master (`taiga/README.md`), also while the story's work is
+    on a branch: a decision not on this branch is accepted while its range is open, and refused once it is closed."""
     valid = set(decisions())
+    pending = open_ranges()
     unresolved = [
         f"{path.name}: {cite}"
         for path in sorted(TASKS.glob("*.md"))
         for cite in id_list(front_matter(path).get(DECISIONS_FIELD, ""))
-        if cite not in valid
+        if cite not in valid and not any(low <= int(cite[1:]) <= high for low, high in pending)
     ]
     assert not unresolved, "a story's decisions field names a decision that does not exist:\n" + "\n".join(unresolved)
+
+
+def test_open_ranges_are_read_from_the_handed_out_table():
+    pending = open_ranges()
+    assert (1530, 1559) in pending  # E10.4, its decisions on `e10-4-templates-and-layouts`
+    assert all(low <= high for low, high in pending)
+    assert len(pending) < len(ranges("Handed out"))  # closed ranges are left out
 
 
 def test_supersession_is_named_on_both_sides():

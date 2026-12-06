@@ -80,7 +80,7 @@
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>Home"
+                  "<Primary><Shift>Up"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
@@ -94,7 +94,7 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>End"
+                  "<Primary><Shift>Down"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
@@ -125,7 +125,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>2"
+              "<Primary>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: two or more objects",
@@ -139,7 +139,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>3"
+              "<Primary><Shift>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: an object group",
@@ -148,6 +148,20 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Ungroup",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>9"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+            "id": "format.make-placeholder",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Make Placeholder",
             "role": null,
             "start": false
           }
@@ -812,6 +826,20 @@
           },
           {
             "accelerators": [
+              "<Primary><Alt><Shift>8"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: has more than one slide",
+            "id": "edit.delete-slide",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Delete Slide",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
               "<Primary>a"
             ],
             "checkable": false,
@@ -821,6 +849,36 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Select All Objects",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt>j"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.jot",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Jot to Scrapbook\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>p"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.pin",
+            "key_macos": "<Primary><Control>p",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Pin to Selection",
             "role": null,
             "start": false
           }
@@ -1201,12 +1259,12 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>j"
+                  "<Alt>n"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner",
                 "id": "format.all-numbering",
-                "key_macos": null,
+                "key_macos": "<Primary><Alt><Shift>j",
                 "key_owner": "page",
                 "kind": "page",
                 "label": "All Numbering\u2026",
@@ -1234,7 +1292,7 @@
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>Home"
+                  "<Primary><Shift>Up"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something in front of it",
@@ -1248,7 +1306,7 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>End"
+                  "<Primary><Shift>Down"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: an object with something behind it",
@@ -1279,7 +1337,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>2"
+              "<Primary>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: two or more objects",
@@ -1293,7 +1351,7 @@
           },
           {
             "accelerators": [
-              "<Primary><Alt><Shift>3"
+              "<Primary><Shift>g"
             ],
             "checkable": false,
             "fits": "role: editor or owner \u00b7 selection: an object group",
@@ -1304,6 +1362,114 @@
             "label": "Ungroup",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>u"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.change-theme",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Change Theme\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>v"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.change-template",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Change Template\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Shift>F12"
+                ],
+                "checkable": false,
+                "fits": "role: anyone",
+                "id": "format.save-as-template",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Save as Template\u2026",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Template"
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>7"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.choose-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Choose Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>o"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.edit-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Edit This Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>5"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.new-layout",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "New Layout\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt><Shift>9"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: a free text box or picture of a layout",
+                "id": "format.make-placeholder",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Make Placeholder",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Layout"
           }
         ]
       ],
@@ -1315,12 +1481,12 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>u"
+              "<Alt>w"
             ],
             "checkable": true,
             "fits": "role: editor or owner",
             "id": "view.authors",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>w",
             "key_owner": "page",
             "kind": "page",
             "label": "Who Wrote What",
@@ -1338,6 +1504,20 @@
             "key_owner": "page",
             "kind": "page",
             "label": "History & Chat",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>s"
+            ],
+            "checkable": true,
+            "fits": "role: editor or owner",
+            "id": "view.scrapbook",
+            "key_macos": "<Primary><Control>s",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Scrapbook",
             "role": null,
             "start": false
           },
@@ -1421,12 +1601,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "role: anyone \u00b7 ai: the ai can really answer",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
@@ -1571,12 +1751,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "ai: the ai can really answer \u00b7 preview: also in the print preview",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
@@ -1620,7 +1800,7 @@
             "id": "help.about",
             "key_macos": null,
             "key_owner": "shell",
-            "kind": "shell",
+            "kind": "page",
             "label": "About",
             "role": null,
             "start": true

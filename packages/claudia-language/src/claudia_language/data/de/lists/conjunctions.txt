@@ -1,0 +1,31 @@
+# Claudia's own data (E17.9, D1846): GPL-3.0-or-later, as Claudia. One entry per line; '#' starts a comment.
+# Coordinating and subordinating conjunctions (a closed class, written by hand).
+aber
+als
+bevor
+bis
+da
+damit
+dass
+denn
+doch
+ehe
+falls
+indem
+jedoch
+nachdem
+ob
+obgleich
+obwohl
+oder
+sobald
+sodass
+sofern
+solange
+sondern
+sowie
+und
+weil
+wenn
+während
+wohingegen

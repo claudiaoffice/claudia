@@ -8,6 +8,7 @@ from io import BytesIO
 from claudia_composes_io import docx_export_losses, docx_import_losses, text_to_docx
 from claudia_office_io import Loss
 from docx import Document
+from docx.oxml import OxmlElement
 
 from claudia_composes import PageSetup, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import ListBook, ListDef, ListItem
@@ -28,12 +29,11 @@ def test_a_plain_file_has_nothing_the_model_does_not_show():
 
 def test_what_the_model_does_not_show_is_listed_with_how_many():
     document = Document()
-    document.add_paragraph("words", style="List Bullet")  # a style the model does not have, and a list it draws its own
+    document.add_paragraph("words", style="List Bullet")  # a list the model draws its own way
     bold = document.add_paragraph().add_run("bold")
     bold.bold = True
     document.add_table(rows=1, cols=2)  # a regular table: the text holds it (E9.32)
-    assert docx_import_losses(saved(document)) == (
-        Loss("style", "List Bullet", 1),
+    assert docx_import_losses(saved(document)) == (  # "List Bullet" is a style of the document (CODE-138)
         Loss("list-look", "", 1),
         Loss("formatting", "", 1),
     )
@@ -75,3 +75,14 @@ def test_what_the_converter_writes_is_no_loss_for_a_fresh_file():
     items = [Paragraph("b1", "body", "one", item=ListItem("l1", 0))]
     model = TextModel(items, lists=ListBook([ListDef("l1", "bullets")]), page=PageSetup.preset("letter"))
     assert docx_export_losses(model) == ()  # the page and the list are written
+
+
+def test_the_run_properties_of_a_paragraph_mark_are_not_a_loss():
+    """CODE-105: Word gives nearly every paragraph mark properties of its own (``w:pPr/w:rPr``); they show nothing."""
+    document = Document()
+    paragraph = document.add_paragraph("words")
+    mark = paragraph._p.get_or_add_pPr()
+    properties = OxmlElement("w:rPr")
+    properties.append(OxmlElement("w:b"))
+    mark.append(properties)
+    assert docx_import_losses(saved(document)) == ()

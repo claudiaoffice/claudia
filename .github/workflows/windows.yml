@@ -249,6 +249,18 @@ jobs:
         with:
           name: claudia-office-windows
           path: installer
+      # Playwright for the layout editor's run in a real window (E10.27); it attaches to the window's own WebView2, so no
+      # browser is downloaded
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: The web packages, for Playwright
+        working-directory: web
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci --ignore-scripts
 
       - name: Helpers
         run: |
@@ -507,6 +519,49 @@ jobs:
             Get-Process neutralino-win_x64, claudia-server, claudia-start -ErrorAction SilentlyContinue | Stop-Process -Force
           }
           if ($failures) { throw ($failures -join "`n") }
+
+      # The layout editor in a real window of Creates, driven through its native menu (E10.27, layout-editor.feature, "The
+      # same editor in the desktop clients"): WebView2's remote debugging lets Playwright attach to the window itself
+      # (clients/neutralino/tools/windows-layout-editor-run.mjs says what it checks).
+      - name: The layout editor in a window of Creates, through the native menu
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+          SHOTS: ${{ github.workspace }}\shots
+        run: |
+          . .\helpers.ps1
+          # A WebView2 browser process left from an earlier window would take the new window in, without the debugging
+          # port this step asks for: none may be running when the window opens.
+          Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Select-Object -First 3 ProcessId, CommandLine | Format-List | Out-String -Width 250 | Write-Host
+          Get-Process msedgewebview2, neutralino-win_x64 -ErrorAction SilentlyContinue | Stop-Process -Force
+          for ($i = 0; $i -lt 20 -and (Get-Process msedgewebview2 -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          # The switch also as WebView2's own policy for this program (AdditionalBrowserArguments), which an image that
+          # does not pass the environment variable on still reads
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $policy -Force | Out-Null
+          New-ItemProperty $policy -Name 'neutralino-win_x64.exe' -Value $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -PropertyType String -Force | Out-Null
+          $started = Start-Process "$env:INSTALL_DIR\client\claudia-start.exe" -ArgumentList 'creates' -PassThru
+          try {
+            node clients/neutralino/tools/windows-layout-editor-run.mjs
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host '--- the WebView2 browser process of the window, as it was started'
+              Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -notmatch '--type=' } |
+                Select-Object ProcessId, ParentProcessId, CommandLine | Format-List | Out-String -Width 400 | Write-Host
+              throw 'The layout editor did not work in the window (see FAILED above, and the screenshot)'
+            }
+          } finally {
+            Remove-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2' -Recurse -Force -ErrorAction SilentlyContinue
+            Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object { $_.CommandLine -like '*\Claudia\run\*' } |
+              ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            Get-Process neutralino-win_x64, claudia-server, claudia-start -ErrorAction SilentlyContinue | Stop-Process -Force
+            Get-Content "$env:LOCALAPPDATA\Claudia\creates\state\shell.log" -Tail 30 -ErrorAction SilentlyContinue
+          }
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: windows-layout-editor-${{ matrix.os }}
+          path: shots/
+          if-no-files-found: ignore
 
       - name: Uninstall, standard
         run: |

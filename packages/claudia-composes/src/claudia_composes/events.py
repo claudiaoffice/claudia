@@ -69,6 +69,20 @@ class ParagraphsJoined:
 
 
 @dataclass(frozen=True)
+class ParagraphsMoved:
+    """The paragraphs from ``first`` to ``last`` now stand right before ``before``, or at the end of the text when it is
+    ``None`` (E9.12, a section moved). They keep their ids, words and everything that hangs from them."""
+
+    first: str
+    last: str
+    before: str | None
+
+    def to_data(self) -> dict:
+        """The plain-data form of the event, as sent to clients."""
+        return {"type": "move", "first": self.first, "last": self.last, "before": self.before}
+
+
+@dataclass(frozen=True)
 class StyleChanged:
     """The paragraph ``paragraph`` has another style."""
 

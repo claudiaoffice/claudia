@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from importlib import resources
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -99,12 +98,6 @@ class ClaudiaApp(Adw.Application):
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
         Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(str(self._identity.icon_search_path))
-        provider = Gtk.CssProvider()
-        css = resources.files("claudia_shell_gtk").joinpath("data/style.css").read_text(encoding="utf-8")
-        provider.load_from_string(css)
-        Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-        )
         # Only the keys the shell itself listens for are bound natively; every other key belongs to the page (and to
         # the browser or the document view), and the menu only shows it (``manifest.menu_xml``'s ``accel``, UX-35).
         for action in self._manifest.actions:

@@ -131,6 +131,18 @@
       "sections": [
         [
           {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: a cell whose text names a style",
+            "id": "format.apply-named-style",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Apply Style \u201c\u2026\u201d",
+            "role": null,
+            "start": false
+          },
+          {
             "accelerators": [
               "<Primary><Alt>d"
             ],
@@ -573,11 +585,55 @@
             "accelerators": [],
             "checkable": false,
             "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
             "id": "edit.move-to-slide",
             "key_macos": null,
             "key_owner": "page",
             "kind": "page",
             "label": "Move to Slide",
+            "role": null,
+            "start": false
+          }
+        ]
+      ]
+    },
+    {
+      "id": "chart-on-slide",
+      "label": "Chart on a Slide",
+      "sections": [
+        [
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.change-chart",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Chart\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.move-to-sheet",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move to Sheet",
             "role": null,
             "start": false
           }
@@ -1140,6 +1196,36 @@
         [
           {
             "accelerators": [
+              "<Primary><Alt>j"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.jot",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Jot to Scrapbook\u2026",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>p"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "edit.pin",
+            "key_macos": "<Primary><Control>p",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Pin to Selection",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
               "<Primary><Alt>Page_Down"
             ],
             "checkable": false,
@@ -1572,12 +1658,12 @@
               },
               {
                 "accelerators": [
-                  "<Primary><Alt><Shift>j"
+                  "<Alt>n"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner",
                 "id": "format.all-numbering",
-                "key_macos": null,
+                "key_macos": "<Primary><Alt><Shift>j",
                 "key_owner": "page",
                 "kind": "page",
                 "label": "All Numbering\u2026",
@@ -1611,12 +1697,12 @@
         [
           {
             "accelerators": [
-              "<Primary><Alt>u"
+              "<Alt>w"
             ],
             "checkable": true,
             "fits": "role: editor or owner",
             "id": "view.authors",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>w",
             "key_owner": "page",
             "kind": "page",
             "label": "Who Wrote What",
@@ -1634,6 +1720,20 @@
             "key_owner": "page",
             "kind": "page",
             "label": "History & Chat",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Alt>s"
+            ],
+            "checkable": true,
+            "fits": "role: editor or owner",
+            "id": "view.scrapbook",
+            "key_macos": "<Primary><Control>s",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Scrapbook",
             "role": null,
             "start": false
           },
@@ -1689,12 +1789,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "role: anyone \u00b7 ai: the ai can really answer",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
@@ -1721,12 +1821,12 @@
             "items": [
               {
                 "accelerators": [
-                  "<Primary><Alt>r"
+                  "<Alt>r"
                 ],
                 "checkable": false,
                 "fits": "role: editor or owner \u00b7 selection: a cell or range",
                 "id": "tools.random",
-                "key_macos": null,
+                "key_macos": "<Primary><Control>r",
                 "key_owner": "page",
                 "kind": "page",
                 "label": "Generate\u2026",
@@ -1908,12 +2008,12 @@
         [
           {
             "accelerators": [
-              "<Primary>F1"
+              "<Alt>a"
             ],
             "checkable": false,
             "fits": "ai: the ai can really answer \u00b7 preview: also in the print preview",
             "id": "tools.ask",
-            "key_macos": null,
+            "key_macos": "<Primary><Control>a",
             "key_owner": "page",
             "kind": "page",
             "label": "Ask ai\u2026",
@@ -1957,7 +2057,7 @@
             "id": "help.about",
             "key_macos": null,
             "key_owner": "shell",
-            "kind": "shell",
+            "kind": "page",
             "label": "About",
             "role": null,
             "start": true

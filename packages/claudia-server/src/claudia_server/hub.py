@@ -47,6 +47,7 @@ from claudia_core import (
 from claudia_core.asset_store import CONTAINER
 from claudia_core.clock import utc_now
 from claudia_document_file import Part
+from claudia_document_file.slots import PrivateNotesKey
 from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
@@ -58,6 +59,7 @@ from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .memory_cap import DEFAULT_IMPORT_MEMORY
 from .office_export import Exports
+from .private_notes import PrivateNotesStore
 from .protocol import (
     DEFAULT_LOCALE,
     NOT_SAVED_CLOSE,
@@ -308,6 +310,8 @@ class Connection:
         self.locale = normalize_locale(locale)  # the window's own locale (E5.7); re-normalized, never trusted raw
         self._held: deque[_HeldFrame] = deque()  # frames waiting for their edits to be durable (the gate, D2012)
         self._late: set[asyncio.Task] = set()  # the answers still to come (E3.17, D1823), held so they are not lost
+        # The key to this person's private notes, held by this window alone while it is open (D2122).
+        self.private: PrivateNotesKey | None = None
 
     # -- outgoing -----------------------------------------------------------------------
     def deliver(self, message: dict) -> None:
@@ -459,6 +463,7 @@ class Connection:
                 hosted.original,
                 hosted.render_outcomes,
                 hosted.font_catalogue,
+                hosted.template_library,
                 hosted.consent,
                 hosted.answering,
                 hosted.offers_claude,
@@ -467,6 +472,7 @@ class Connection:
                 hosted.workers,
                 hosted.exports,
                 font_getter=hosted.font_getter,
+                private=self.private,
             )
             hosted.acting_user = self.account.user
             result = hosted.methods.dispatch(context, name, params)
@@ -531,6 +537,7 @@ class Connection:
         if self.closed:
             return
         self.closed = True
+        self.private = None  # the window's copy of the key goes with it (D2122)
         hosted = self.hosted
         hosted.connections.discard(self)
         if not any(c.account.user == self.account.user for c in hosted.connections):
@@ -564,6 +571,7 @@ class HostedDocument:
         uid: Callable[[], str | None] = lambda: None,
         workers: WorkerPool | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
+        template_library: Callable[[], Any] = lambda: None,
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
         keep_fonts: Callable[[list[bytes]], object] = lambda _files: None,
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
@@ -573,6 +581,7 @@ class HostedDocument:
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
+        self.template_library = template_library  # the templates this server offers (E10.4)
         self.document = document
         # The server's fonts and those the document keeps, which also pin the fonts a step first asks for (D1043).
         self._fonts = DocumentFonts(font_catalogue, kept_fonts, keep_fonts)
@@ -694,6 +703,8 @@ class HostedDocument:
                 "unavailable", msg("{id} already has {limit} connections", id=self.id, limit=self.max_connections)
             )
         connection = Connection(self, account, send, locale=locale, hang_up=hang_up)
+        if not account.is_ai and isinstance(self.directory, PrivateNotesStore):
+            connection.private = self.directory.take_private(self.id, account.user)
         self.connections.add(connection)
         if not account.is_ai:
             self.restore.joined(account.user, account.can_write)
@@ -950,9 +961,11 @@ class Hub:
         renderings: RenderDesk | None = None,
         max_waiting: int | None = DEFAULT_MAX_WAITING,
         font_catalogue: Callable[[], Any] = lambda: None,
+        template_library: Callable[[], Any] = lambda: None,
         import_memory: int = DEFAULT_IMPORT_MEMORY,
     ):
         self.font_catalogue = font_catalogue  # what fonts this server has, for the font report (E1.9)
+        self.template_library = template_library  # what templates this server offers (E10.4)
         # Adding fonts to this server from a document (D1057): set by ``create_app`` for a server with its settings.
         self.server_fonts: ServerFonts | None = None
         # Getting open fonts from font sources (D1800): set by ``create_app`` for a server with its settings and fonts.
@@ -1188,6 +1201,7 @@ class Hub:
                 uid=lambda: self.uid_of(doc_id),
                 workers=self.workers,
                 font_catalogue=self.font_catalogue,
+                template_library=self.template_library,
                 kept_fonts=lambda: self.kept_fonts(doc_id),
                 keep_fonts=lambda files: self.keep_fonts(doc_id, files),
                 server_fonts=lambda: self.server_fonts,

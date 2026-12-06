@@ -131,6 +131,7 @@ Text structure
 
 .. autoclass:: claudia_core.ParagraphHost
 .. autoclass:: claudia_core.Placed
+.. autoclass:: claudia_core.Section
 .. autoclass:: claudia_core.TextStructure
 .. autoclass:: claudia_core.LabelsChanged
 .. autoclass:: claudia_core.Emitter
@@ -550,6 +551,22 @@ colour *means*; change the role and everything that meant it follows, across all
 .. autodata:: claudia_core.UI_FLOOR
 .. autodata:: claudia_core.MAX_ROLES
 
+Scrapbook
+---------
+
+A person's notes beside a document, kept in her private notes (E16.8, D2121): notes, her own folders, and pins that
+link a note to a spot in the document. A value: every change returns a new scrapbook.
+
+.. autoclass:: claudia_core.Scrapbook
+   :members:
+.. autoclass:: claudia_core.Note
+   :members:
+.. autoclass:: claudia_core.Folder
+.. autoclass:: claudia_core.Pin
+.. autoclass:: claudia_core.ScrapbookRefusal
+.. autoclass:: claudia_core.UnreadableScrapbook
+.. autodata:: claudia_core.MAX_NOTE_CHARS
+
 Images
 ------
 
@@ -583,6 +600,20 @@ A document's refusal of what a person asked, said in her language by whoever tel
 
 .. autoexception:: claudia_core.Refusal
 .. autofunction:: claudia_core.N_
+
+Layouts and themes
+------------------
+
+.. currentmodule:: claudia_core
+
+The layouts of a presentation, in the order a person sees them (E10.4, D1530), and a theme: styles and colours that can
+exist outside a document, and what giving one to a document comes to (D1539).
+
+.. autoclass:: claudia_core.Layout
+.. autoclass:: claudia_core.Layouts
+.. autodata:: claudia_core.LAYOUT_ORIGINS
+.. autoclass:: claudia_core.Theme
+.. autofunction:: claudia_core.theme_commands
 
 Further names
 -------------

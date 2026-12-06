@@ -1,6 +1,6 @@
 # Slides follow layouts; a change to what belongs to the layout is offered to every slide that follows it
-# (E10.4, E10.5; the design is in notes/creates-templates-architecture.md, questions in layouts.review.md)
-@draft
+# (E10.4, E10.5; the design is in notes/creates-templates-architecture.md). Approved by the owner on 2026-12-05;
+# All layouts… (E10.26) is in all-layouts.feature, pasting between decks is E10.25's.
 Feature: A slide follows a layout, and changing what belongs to the layout is offered to all slides that follow it
 
   # -- the start ---------------------------------------------------------------------------------------------
@@ -128,11 +128,13 @@ Feature: A slide follows a layout, and changing what belongs to the layout is of
     Given a slide on the provisional layout "Two lists 2" that I never named
     When I choose another layout for the slide
     Then "Two lists 2" is no longer in the list of layouts
+    And when I undo, the slide is on "Two lists 2" again, with everything on it
 
   @extended @app:creates
-  Scenario: A layout I named stays when no slide follows it
-    Given a layout "Wide list" that I named and that no slide follows
-    Then it is still in the list of layouts, and I can hide it or delete it
+  Scenario: Deleting the last slide on a layout nobody named takes the layout away
+    Given a slide on the provisional layout "Two lists 2" that I never named, and no other slide follows it
+    When I delete the slide
+    Then "Two lists 2" is no longer in the list of layouts
 
   # -- changing a slide's layout ---------------------------------------------------------------------------------
   @core @app:creates
@@ -150,33 +152,11 @@ Feature: A slide follows a layout, and changing what belongs to the layout is of
     Then I see the layout as a slide, with how many slides follow it
     And all three slides show the left list in the new place when I close it
 
-  @core @app:creates
-  Scenario: All layouts… lists, renames, orders, hides and deletes layouts
-    Given a presentation with several layouts
-    When I choose Format ▸ Layout ▸ All layouts…
-    Then I can rename a layout, move it up or down, hide it and delete it
-    And a hidden layout is no longer offered when I choose a layout for a slide
-    And a layout that comes with Claudia can only be hidden
-
-  @core @app:creates
-  Scenario: Deleting a layout that slides follow asks where they go
-    Given two slides on "Wide list", the first with text in its left list
-    When I delete "Wide list" and choose "Two lists" as the layout for its slides
-    Then both slides follow "Two lists", boxes with the same purpose follow it and the others stay as free boxes where they were
-
   @extended @app:creates
   Scenario: Two layouts of one presentation never have the same name, and the placeholders of a layout never have the same purpose
     Given a layout "Two lists"
     When I try to name another layout "two lists", or to give two placeholders of one layout the purpose "Title"
     Then I am told the name or purpose is taken, and nothing changes
-
-  # -- a presentation without slides ---------------------------------------------------------------------------
-  @extended @app:creates
-  Scenario: A presentation can have no slides, and I can still work on its layouts
-    Given a presentation with one slide
-    When I delete the slide
-    Then Format ▸ Layout ▸ All layouts… still works
-    And Insert ▸ New slide puts a new slide on the first visible layout
 
   # -- several people ------------------------------------------------------------------------------------------------
   @extended @two-users @app:creates
@@ -198,7 +178,7 @@ Feature: A slide follows a layout, and changing what belongs to the layout is of
     Then I can reach and choose every button of the offer with the keyboard
     And the preview has "Show as list", which says for each slide what changes in words
 
-  @extended @desktop @app:creates
+  @extended @desktop @app:creates @unit:clients/linux/tests/test_e2e_layouts.py
   Scenario: The same offer in the desktop clients
     Given the Linux, macOS or Windows client
     When I do what the scenarios above do

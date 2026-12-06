@@ -126,6 +126,8 @@ class ObjectModel[A: Anchor]:
     * ``holders()`` — the ids of the slides, sheets or paragraphs objects may sit on, in order.
     * ``check_anchor(anchor, body)`` — whether an object with this body fits where the anchor says it does (a
       slide's bounds, a cell of the sheet, an offset inside a paragraph). Raise ``ValueError`` with a sentence.
+    * ``holds_a_place_for_a_picture(obj)`` — optionally, whether an image object may stand without a picture
+      (a presentation's picture placeholder, D1543); by default none may.
     * ``anchor_from_data(data)`` — read its own anchor.
     * ``chart_from_data(data)`` — read its own :class:`ChartDefinition`, if this app offers ``"chart"``
       among its ``object_kinds`` (an app that does not need raise the default ``NotImplementedError``).
@@ -230,9 +232,35 @@ class ObjectModel[A: Anchor]:
         """The ids of the holders objects may sit on (slides, sheets, paragraphs), in order."""
         raise NotImplementedError
 
+    def placed_at(self, old: A, new: A) -> A:  # noqa: ARG002 - an app that keeps more in its anchor uses it
+        """The anchor an object gets when a move or resize says ``new``: what ``new`` says about the place, and from
+        ``old`` whatever else an anchor holds (a slide's anchor says what a placeholder is for, E10.4). By default
+        ``new`` as it is."""
+        return new
+
+    def layout_holders(self) -> Iterable[str]:
+        """The ids of the holders that are not content but hold what content follows (a presentation's layouts,
+        E10.4), in order. Their objects are stored with the others; no app but a presentation has any."""
+        return ()
+
+    def all_holders(self) -> list[str]:
+        """The holders of content and then the holders of layouts: every holder that has objects to store."""
+        return [*self.holders(), *self.layout_holders()]
+
     def check_anchor(self, anchor: A, body: ObjectBody) -> None:
         """``ValueError`` with a sentence unless an object with this body may sit at this anchor."""
         raise NotImplementedError
+
+    def holds_a_place_for_a_picture(self, obj: VisualObject[A]) -> bool:
+        """May this image object stand without a picture, as the place a picture goes (a picture placeholder of a
+        presentation, D1543)? No app's object may unless the app says so."""
+        return False
+
+    def fills_its_frame(self, obj: VisualObject[A]) -> bool:  # noqa: ARG002 - an app with picture placeholders uses it
+        """Does this picture fill its frame, cut to fill and never stretched, so that the frame need not keep the
+        picture's proportions (a picture in a presentation's picture box, E10.27)? No app's picture does unless the
+        app says so: a picture is shown whole, at its own proportions."""
+        return False
 
     def anchor_from_data(self, data: dict) -> A:
         """Read this app's anchor from its plain-data form; ``ValueError`` if it is not one."""
@@ -760,7 +788,9 @@ class ObjectModel[A: Anchor]:
             self._check_group(obj)
         elif styles is not None:
             self._check_slot(styles, body.kind, 0, body.style)
-        aspect = self._check_visual(body)
+        aspect = None if self._is_a_place_for_a_picture(obj) else self._check_visual(body)
+        if self.fills_its_frame(obj):  # its picture is cut to fill the frame, so the frame keeps no proportions
+            aspect = None
         self._check_size(body, aspect)
         self._check_words(body, styles)
         if not _is_whole(body.rotation) or not 0 <= body.rotation < 360:
@@ -774,6 +804,16 @@ class ObjectModel[A: Anchor]:
             self._check_member(obj, anchor)
         else:
             self.check_anchor(obj.anchor, body)
+
+    def _is_a_place_for_a_picture(self, obj: VisualObject[A]) -> bool:
+        """Is this an image object without a picture that the app lets stand as the place for one?"""
+        body = obj.body
+        return (
+            body.kind == "image"
+            and body.ref is None
+            and body.imported is None
+            and self.holds_a_place_for_a_picture(obj)
+        )
 
     def _check_words(self, body: ObjectBody, styles: Any) -> None:
         """A text box and a shape carry a paragraph, even an empty one, in a style that fits; nothing else does."""
@@ -1227,6 +1267,12 @@ class ObjectModel[A: Anchor]:
             frames[member] = scaled(self.frame_in_holder(member), sx, sy)
         return self._resize_command(group_id, self._refit(frames))
 
+    def planned(self, command: Command, slide: str = "") -> Command:  # noqa: ARG002 - an app with layouts uses it
+        """What a change of one object that a person asks for comes to in this model: here, the change itself. An app
+        whose objects can belong to something besides their holder says otherwise (creates: a box that takes a
+        placeholder, or an object of a layout changed on ``slide``, the slide it is seen on, E10.5)."""
+        return command
+
     def remove_command(self, object_id: str) -> Command:
         """The command that takes an object away: a group with its members; a member with the refit of its group, and
         when that would leave the group one object, the group goes too (D1746)."""
@@ -1581,7 +1627,7 @@ class ObjectModel[A: Anchor]:
     def objects_to_data(self) -> list[dict]:
         """Every object, layer by layer, each layer's front first: what ``serialize`` stores, and the order
         ``restore_objects`` rebuilds the stacks from."""
-        layers = dict.fromkeys(self.layer_of(holder) for holder in self.holders())
+        layers = dict.fromkeys(self.layer_of(holder) for holder in self.all_holders())
         return [
             self.objects[inner].to_data()
             for layer in layers

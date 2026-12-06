@@ -6,6 +6,30 @@ While the major version is 0, a minor version may break the API; every break is 
 
 ## [Unreleased]
 
+### Added
+- `Scrapbook`, `Note`, `Folder`, `Pin`, `ScrapbookRefusal`, `UnreadableScrapbook` and `MAX_NOTE_CHARS` (E16.8, D2121): a
+  person's scrapbook, its notes (a text, or an image with a text), her own folders and the pins that link a note to a
+  spot in the document. `Scrapbook.to_payloads` and `from_payloads` are its kept form in her private notes: one record,
+  then one block per image; a newer version is refused.
+- `Section` and `TextStructure.sections()` (E9.12, D1980): every heading of the main text with its level, the id of
+  its section's last paragraph and how many paragraphs the section holds, a section before the sections inside it; the
+  title starts none. What the outline panel lists and the corkboard (E16.4) will.
+- `css.COLOR_NAMES`, the 148 colour names of CSS Color 4 with the colour each stands for, and
+  `css.colour_and_alpha`, any literal colour a style may hold (hex, `rgb()`, `hsl()` in their spellings, a name) as
+  `#RRGGBB` and its alpha (E6.33 slice C, D1879).
+- `ObjectModel.fills_its_frame(obj)` (E10.27): a picture that fills its frame, cut to fill and never stretched, so the
+  frame need not keep the picture's proportions; by default none does (creates: a picture in a slide's picture box).
+- `Layout.parent` (E10.5): the layout a provisional one was copied from, so that its changes can be made there
+  instead; `""` for none, not written when empty.
+- `ObjectModel.planned(command, slide="")` (E10.5): what a change of one object a person asks for comes to in a model,
+  `slide` the slide it is seen on when that is not where it lies; by default the change itself. The object methods of
+  the server send their changes through it, so that creates can make a change of a box that takes a placeholder, or of
+  an object of a layout seen on a slide, a deviation of its layout (D1533).
+- `SlideAnchor.copied_from` (E10.5): on a layout copied from another, the object of the other one this one copies;
+  `""` for none, not written when empty, and kept by a move or a resize.
+- `ObjectModel.holds_a_place_for_a_picture(obj)` (E10.27, D1543): an app may let an image object stand without a picture
+  and its import record, as the place a picture goes; by default none may, and such an image is refused as before.
+
 ### Changed
 - `InsertText.keep` and `DeleteText.keep` (UX-108, D2018): what floats and hangs exactly where a person types stays there.
   Not written when false, so older logs read and replay as before.
@@ -43,6 +67,14 @@ While the major version is 0, a minor version may break the API; every break is 
   `ImageImport.from_data` keeps an empty `source_path` as `None`: the person asked not to save it.
 
 ### Added
+- `Command.moved_asset(kind, data)`: the definition of an asset as it must read after the command moved what it points at.
+  `DefineAsset` and `UpdateAsset` ask it when they are undone after a colleague's work, so that a chart's old cells are where
+  they are now (E6.33, D1874).
+- A theme and how it is given to a presentation (E10.4, E10.22, D1539): `Theme(name, styles, palette)` and
+  `theme_commands(styles, palette, theme)`, the commands that give a presentation the styles and the colours of a theme.
+  A built-in style is matched by its id, any other by its name in any letters; a matched style takes the theme's CSS and
+  keeps its parent, headings, numbering and name; the colours of the theme replace those with the same role id, new ones
+  are added, the presentation's own stay. Nothing is deleted. Empty when it looks like that already.
 - `ObjectModel.members_command(places)`: several members of groups moved as one step, their groups refitted once around
   them (D1746, CODE-157).
 - `ARRANGE_TO`: where Arrange puts objects, `"front"` or `"back"` (D1741).
@@ -123,6 +155,13 @@ While the major version is 0, a minor version may break the API; every break is 
 
 
 ### Added
+- Layouts of a presentation (E10.4, D1530): `Layout` (id, name, origin, purpose, hidden, to_name) and `Layouts`, the
+  layouts of a document in the order a person sees them (`first_visible`, `change`, `move`, `check_name`: no two have
+  the same name, whatever the case), `LAYOUT_ORIGINS`. `SlideAnchor.purpose` (what a placeholder is for) and
+  `SlideAnchor.bound_to_placeholder` (the placeholder whose place a slide's object keeps as its own), both written only
+  when set. `ObjectModel.layout_holders()` and `all_holders()`: holders of what content follows, stored with the
+  objects (none by default); `ObjectModel.placed_at(old, new)`: what a move or resize keeps of the anchor besides the
+  place.
 - The slide, shared by creates and computes (E6.31, D1470): `claudia_core.slides` with `SLIDE_WIDTH`, `SLIDE_HEIGHT`
   and `SlideAnchor` (until now creates'), the rule that keeps an object on a slide (`check_on_slide`,
   `turned_on_slide`, `room_on_slide`), `Slide` (id, name, description) and `Slides`, the slides of a document by id,

@@ -30,11 +30,13 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste | Ctrl+V | the document view or the browser |
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Table of Contents | Ctrl+Shift+Alt+I |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
-| Insert | Table… | Ctrl+Shift+Alt+T |  |
+| Insert | Table… | Ctrl+F12 |  |
 | Insert | Image… | Ctrl+Alt+I |  |
 | Insert | Text Box | Ctrl+Alt+B |  |
 | Insert | Shape ▸ Circle | Ctrl+Shift+Alt+C |  |
@@ -54,21 +56,23 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Indent | Tab | the document view or the browser |
 | Format | List ▸ Outdent | Shift+Tab | the document view or the browser |
 | Format | List ▸ Number Headings | Ctrl+Shift+Alt+B |  |
-| Format | List ▸ All Numbering… | Ctrl+Shift+Alt+J |  |
+| Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
-| View | Who Wrote What | Ctrl+Alt+U |  |
+| View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Alt+S |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
 | View | Page View | Ctrl+Alt+P |  |
-| Tools | Ask ai… | Ctrl+F1 |  |
+| View | Document Outline | Ctrl+Alt+O |  |
+| Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
-| Help | Ask ai… | Ctrl+F1 |  |
+| Help | Ask ai… | Alt+A |  |
 | Help | How Do I…? | F1 |  |
 | Help | Documentation | Shift+F1 |  |
 | Help | About | Ctrl+Shift+F1 | the shell |
@@ -100,6 +104,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Rename Sheet… | Ctrl+Shift+F11 |  |
 | Edit | Remove ▸ Row | Ctrl+Alt+- |  |
 | Edit | Remove ▸ Column | Ctrl+Alt+_ |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Image… | Ctrl+Alt+I |  |
@@ -128,16 +134,17 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Indent | Tab | the document view or the browser |
 | Format | List ▸ Outdent | Shift+Tab | the document view or the browser |
 | Format | List ▸ Number Headings | Ctrl+Shift+Alt+B |  |
-| Format | List ▸ All Numbering… | Ctrl+Shift+Alt+J |  |
+| Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
-| View | Who Wrote What | Ctrl+Alt+U |  |
+| View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Alt+S |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
-| Tools | Ask ai… | Ctrl+F1 |  |
+| Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
-| Tools | Random Generator ▸ Generate… | Ctrl+Alt+R |  |
+| Tools | Random Generator ▸ Generate… | Alt+R |  |
 | Tools | Random Generator ▸ Re-sample | F9 |  |
 | Tools | Tracking ▸ Outcomes of This Cell… | Ctrl+Alt+O |  |
 | Tools | Tracking ▸ Follow Computation | Ctrl+Alt+F |  |
@@ -148,7 +155,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
-| Help | Ask ai… | Ctrl+F1 |  |
+| Help | Ask ai… | Alt+A |  |
 | Help | How Do I…? | F1 |  |
 | Help | Documentation | Shift+F1 |  |
 | Help | About | Ctrl+Shift+F1 | the shell |
@@ -178,7 +185,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
+| Edit | Delete Slide | Ctrl+Shift+Alt+8 |  |
 | Edit | Select All Objects | Ctrl+A |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
@@ -203,21 +213,29 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Indent | Tab | the document view or the browser |
 | Format | List ▸ Outdent | Shift+Tab | the document view or the browser |
 | Format | List ▸ Number All Slide Titles | Ctrl+Shift+Alt+B |  |
-| Format | List ▸ All Numbering… | Ctrl+Shift+Alt+J |  |
+| Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
-| Format | Arrange ▸ Bring to Front | Ctrl+Shift+Alt+Home |  |
-| Format | Arrange ▸ Send to Back | Ctrl+Shift+Alt+End |  |
+| Format | Arrange ▸ Bring to Front | Ctrl+Shift+↑ |  |
+| Format | Arrange ▸ Send to Back | Ctrl+Shift+↓ |  |
 | Format | Arrange ▸ Objects Here… | Ctrl+Shift+Alt+4 |  |
-| Format | Group | Ctrl+Shift+Alt+2 |  |
-| Format | Ungroup | Ctrl+Shift+Alt+3 |  |
-| View | Who Wrote What | Ctrl+Alt+U |  |
+| Format | Group | Ctrl+G |  |
+| Format | Ungroup | Ctrl+Shift+G |  |
+| Format | Template ▸ Change Theme… | Ctrl+Shift+Alt+U |  |
+| Format | Template ▸ Change Template… | Ctrl+Shift+Alt+V |  |
+| Format | Template ▸ Save as Template… | Ctrl+Shift+F12 |  |
+| Format | Layout ▸ Choose Layout… | Ctrl+Shift+Alt+7 |  |
+| Format | Layout ▸ Edit This Layout… | Ctrl+Shift+Alt+O |  |
+| Format | Layout ▸ New Layout… | Ctrl+Shift+Alt+5 |  |
+| Format | Layout ▸ Make Placeholder | Ctrl+Shift+Alt+9 |  |
+| View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Alt+S |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
 | View | Grid | Ctrl+Alt+G |  |
 | View | Speaker Notes | Ctrl+Alt+V |  |
-| Tools | Ask ai… | Ctrl+F1 |  |
+| Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
 | Tools | Present ▸ From Slide | Shift+F5 |  |
 | Tools | Present ▸ From Beginning | F5 |  |
@@ -226,7 +244,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
-| Help | Ask ai… | Ctrl+F1 |  |
+| Help | Ask ai… | Alt+A |  |
 | Help | How Do I…? | F1 |  |
 | Help | Documentation | Shift+F1 |  |
 | Help | About | Ctrl+Shift+F1 | the shell |

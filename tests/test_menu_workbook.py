@@ -37,7 +37,7 @@ MAC_LEAVES_FILE = {"file.quit"}
 NOT_BUILT_YET = {
     ("composes", "Insert ▸ New page"),
     ("composes", "Insert ▸ Citation…"),
-    *((app, f"View ▸ {view}") for app in APPS for view in ("Quiet mode (switch)", "Corkboard", "Scrapbook")),
+    *((app, f"View ▸ {view}") for app in APPS for view in ("Quiet mode (switch)", "Corkboard")),
     ("composes", "Tools ▸ Bibliography…"),
     ("composes", "Tools ▸ Names…"),
     ("creates", "Tools ▸ Names…"),
@@ -135,6 +135,7 @@ CONTEXTS = {
     "Row header (computes, and tables in composes)": "row-header",
     "Column header (computes, and tables in composes)": "column-header",
     "Object (chart, on a sheet)": "chart",
+    "Object (chart, on a slide)": "chart-on-slide",
     "Pivot table (computes)": "pivot",
     "Reference (in the text or in a text box)": "reference",
 }

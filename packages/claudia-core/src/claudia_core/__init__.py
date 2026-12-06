@@ -171,6 +171,7 @@ from .generated import (
 )
 from .history import History, UndoUnit
 from .language import LanguageChanged, LanguageError, SetLanguage, normalize_language
+from .layouts import LAYOUT_ORIGINS, Layout, Layouts
 from .lists import (
     ChangeList,
     CreateList,
@@ -289,6 +290,15 @@ from .schemes import (
     builtin_scheme,
     builtin_schemes,
 )
+from .scrapbook import (
+    MAX_NOTE_CHARS,
+    Folder,
+    Note,
+    Pin,
+    Scrapbook,
+    ScrapbookRefusal,
+    UnreadableScrapbook,
+)
 from .shapes import BOX, FORMAT, PRIMITIVES, ShapeDefinition, ShapeError, parse_shape, primitive
 from .sizing import BASE_FONT_PX, font_size_px, new_object_size
 from .slides import (
@@ -302,7 +312,7 @@ from .slides import (
     turned_on_slide,
 )
 from .store import DocumentStore, MemoryStore
-from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, TextStructure
+from .structure import Emitter, LabelsChanged, ParagraphHost, Placed, Section, TextStructure
 from .styles import (
     DELETE_HOWS,
     MAX_HEADING_LEVEL,
@@ -362,6 +372,7 @@ from .tables import (
     parse_entry_id,
     parse_number,
 )
+from .theme import Theme, theme_commands
 from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
 from .what_if import WhatIf, WhatIfProposal
 from .writing import DeleteText, InsertText, Span, TextCommand, TypingHost, word_changes
@@ -383,6 +394,9 @@ __all__ = [
     "SLIDE_WIDTH",
     "Slide",
     "SlideAnchor",
+    "Layout",
+    "Layouts",
+    "LAYOUT_ORIGINS",
     "Slides",
     "check_on_slide",
     "room_on_slide",
@@ -412,6 +426,13 @@ __all__ = [
     "ItemHost",
     "SetListItem",
     "Scheme",
+    "MAX_NOTE_CHARS",
+    "Folder",
+    "Note",
+    "Pin",
+    "Scrapbook",
+    "ScrapbookRefusal",
+    "UnreadableScrapbook",
     "RemoveList",
     "ListsChanged",
     "ListItem",
@@ -530,6 +551,7 @@ __all__ = [
     "Hold",
     "LanguageChanged",
     "LanguageError",
+    "Theme",
     "ImageAsset",
     "ImageError",
     "ImageImport",
@@ -571,6 +593,7 @@ __all__ = [
     "object_texts",
     "replace_spans",
     "normalize_language",
+    "theme_commands",
     "OBJECT_KINDS",
     "ObjectBody",
     "ObjectText",
@@ -709,6 +732,7 @@ __all__ = [
     "LabelsChanged",
     "ParagraphHost",
     "Placed",
+    "Section",
     "TextStructure",
     "StyleDef",
     "StylesChanged",

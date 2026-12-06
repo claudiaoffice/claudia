@@ -3,6 +3,13 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.2.0] - 2026-12-04
+
+### Added
+- `carried_over` and `UNKNOWN` (D2023, CODE-145, CODE-134): what a kept file said of each character of a paragraph's
+  old words (its run, its paragraph), carried over to the new words word by word, so that a format's patch writes
+  changed words with the look the file gave them.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

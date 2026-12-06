@@ -39,6 +39,8 @@ PACKAGES = (
     "claudia_search",
     # since 2026-11-16 (D701)
     "claudia_file_writer",
+    # since 2026-12-06 (E17.9, D1846)
+    "claudia_language",
 )
 
 

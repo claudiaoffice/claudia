@@ -506,6 +506,16 @@ The owner asked how Claudia could support deep work and the organisation and ref
 
 Decisions: D1101–D1116 (D1103, D1104, D1107, D1109 and D1115 are proposals still undecided).
 
+## Workflow: the scrapbook's first version, 2026-12-05 (branch `claude/binder-stories-clarify-2f99da`)
+
+Reading E16.7 and E16.8 in Taiga turned up questions: two names for one thing ("binder" in the Penpot designs,
+"scrapbook" everywhere else), a dock in D1107 and the mocks against a floating panel in the story, and a new wish to send
+notes to another document. The owner answered on 2026-12-05. The name is **scrapbook**, and the Penpot designs were
+renamed. The scrapbook is a movable floating panel like Search & replace, with the folder view only, and its items are
+text and images (D1117, which supersedes D1107). A viewer has no scrapbook (D1118). Open points, sources, sketches,
+@ai on an item, dropping onto the corkboard, the exchange formats and sending a note to another document are later
+stories. Two of D1115's keys were taken; the scrapbook's keys are D1119 (Ctrl+Shift+Alt+6 from D1617, Ctrl+Alt+J, and Alt+P).
+
 
 ## Fonts in the document, 2026-11-30 (branch `fonts-in-document`)
 

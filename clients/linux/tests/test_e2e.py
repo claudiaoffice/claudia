@@ -183,6 +183,47 @@ def test_composes_starts_its_server_shows_the_page_and_the_native_menu_drives_it
     _end_server(origin)
 
 
+# Help ▸ About's section "Data and licences", opened (D1854): what it shows once the server has answered.
+OPEN_DATA_AND_LICENCES = """
+(() => {
+  const section = document.querySelector('details.data')
+  if (!section) return 'waiting'
+  if (!section.open) section.querySelector('summary').click()
+  const said = section.querySelector('h4, p.note:not(:last-child)')
+  return said && !said.textContent.includes('Loading') ? section.textContent.trim() : 'waiting'
+})()
+"""
+
+
+def test_help_about_opens_the_pages_dialog_with_data_and_licences(app) -> None:
+    """D1854: the Linux client has no About dialog of its own; the native Help ▸ About opens the page's, whose Data and
+    licences section is read from the server. Her private server here has no language packages, and says so."""
+    window = app.window
+    pump(lambda: window.visible_page == "web", timeout=60, what="the server to answer")
+    bridge = window._bridge  # noqa: SLF001
+    view = window._page.widget  # noqa: SLF001
+    pump(lambda: bridge.ready and bridge.view == "start", timeout=30, what="the front page to say hello")
+    about = window.lookup_action("help.about")
+    pump(about.get_enabled, timeout=15, what="About to wait for the page")
+    about.activate(None)
+    pump(
+        lambda: evaluate(view, "document.querySelector('details.data') !== null"),
+        timeout=15,
+        what="the page's About dialog to open",
+    )
+    said: list[str] = []
+    pump(
+        lambda: said.append(evaluate(view, OPEN_DATA_AND_LICENCES)) or said[-1] != "waiting",
+        timeout=15,
+        what="Data and licences to read the server",
+    )
+    assert "This server has no language data for the writing tools." in said[-1]
+    assert "Libraries claudia uses" in said[-1]
+    origin = window.book.local_origin
+    app.shutdown_for_test()
+    _end_server(origin)
+
+
 def _end_server(origin: str) -> None:
     """The test's server would idle for ten minutes: end it, by its port."""
     import contextlib

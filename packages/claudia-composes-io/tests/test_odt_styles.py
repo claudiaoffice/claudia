@@ -113,7 +113,9 @@ def test_a_changed_palette_colour_replaces_the_styles_that_use_it_and_leaves_the
 
 
 def test_a_style_the_file_has_under_the_name_of_a_new_style_is_not_written_over():
-    original = text_to_odt(with_style({"color": "@accent"}))  # the file has "Call out", the text read from it does not
+    unused = with_style({"color": "@accent"})
+    unused.paragraphs[0] = Paragraph(unused.paragraphs[0].id, "body", "words")
+    original = text_to_odt(unused)  # the file has "Call out" but no paragraph in it, so the text read from it does not
     baseline, current = odt_to_text(original), odt_to_text(original)
     current.styles.add(StyleDef("callout", "Call out", "", "body", {"font-style": "italic"}))
     current.paragraphs[0] = Paragraph(current.paragraphs[0].id, "callout", "words")

@@ -22,3 +22,6 @@ refactoring, guard it. The visible changes are the panel (D1865) and the colours
 
 **Notes.** Settled by the owner on 2026-12-02 (grilling Q1, Q9). The test that must not break (E6.33): a bar chart draws
 and exports exactly as before.
+
+**Named exception, 2026-12-03, by D1872:** a bar chart over a date column shows dates as the sheet does, with a recording of
+its own.

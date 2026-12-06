@@ -3,7 +3,7 @@ name = "claudia-monorepo"
 version = "0.0.0"
 description = "Claudia: a privacy-first open source office suite (composes, computes, creates)."
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-office-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer"]
+dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-ai", "claudia-server", "claudia-document-file", "claudia-fonts", "claudia-typeset", "claudia-render", "claudia-computes-io", "claudia-composes-io", "claudia-creates-io", "claudia-opc-io", "claudia-office-io", "claudia-odf-io", "claudia-test-documents", "claudia-search", "claudia-file-writer", "claudia-language"]
 
 [tool.uv]
 package = false
@@ -31,6 +31,7 @@ claudia-office-io = { workspace = true }
 claudia-test-documents = { workspace = true }
 claudia-search = { workspace = true }
 claudia-file-writer = { workspace = true }
+claudia-language = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -79,19 +80,23 @@ ignore = [
 "vulture_whitelist.py" = ["B018"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["claudia_core", "claudia_computes", "claudia_composes", "claudia_creates", "claudia_ai", "claudia_server", "claudia_document_file", "claudia_fonts", "claudia_typeset", "claudia_render", "claudia_opc_io", "claudia_odf_io", "claudia_test_documents", "claudia_search", "claudia_file_writer"]
+known-first-party = ["claudia_core", "claudia_computes", "claudia_composes", "claudia_creates", "claudia_ai", "claudia_server", "claudia_document_file", "claudia_fonts", "claudia_typeset", "claudia_render", "claudia_opc_io", "claudia_odf_io", "claudia_test_documents", "claudia_search", "claudia_file_writer", "claudia_language"]
 
 [tool.mypy]
 python_version = "3.14"
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
-mypy_path = ["packages/claudia-core/src", "packages/claudia-computes/src", "packages/claudia-composes/src", "packages/claudia-creates/src", "packages/claudia-ai/src", "packages/claudia-server/src", "packages/claudia-document-file/src", "packages/claudia-fonts/src", "packages/claudia-typeset/src", "packages/claudia-render/src", "packages/claudia-test-documents/src", "packages/claudia-search/src", "packages/claudia-file-writer/src"]
+mypy_path = ["packages/claudia-core/src", "packages/claudia-computes/src", "packages/claudia-composes/src", "packages/claudia-creates/src", "packages/claudia-ai/src", "packages/claudia-server/src", "packages/claudia-document-file/src", "packages/claudia-fonts/src", "packages/claudia-typeset/src", "packages/claudia-render/src", "packages/claudia-test-documents/src", "packages/claudia-search/src", "packages/claudia-file-writer/src", "packages/claudia-language/src"]
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = ["fontTools.*"]
 ignore_missing_imports = true  # fontTools ships no type information
+
+[[tool.mypy.overrides]]
+module = ["spylls.*", "msgpack.*"]
+ignore_missing_imports = true  # neither ships type information (claudia-language: Hunspell, and wordfreq's lists)
 
 [[tool.mypy.overrides]]
 # Each has `type: ignore[attr-defined]` on the attributes of one platform's stdlib that the other does not have
@@ -148,9 +153,10 @@ function"). Remove with the entry above, when a TypeDoc release accepts minimatc
 "claudia-document-file" = 95
 "claudia-core" = 94
 "claudia-creates" = 95
-"claudia-creates-io" = 93
+"claudia-creates-io" = 94
 "claudia-file-writer" = 100
 "claudia-fonts" = 98
+"claudia-language" = 99
 "claudia-odf-io" = 97
 "claudia-office-io" = 100
 "claudia-opc-io" = 100

@@ -18,7 +18,7 @@ custom style. Paragraphs can be changed, added and removed; paragraphs cannot be
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from itertools import count
@@ -52,7 +52,7 @@ from ._boxes import has_references as has_box_references
 from ._docx_boxes import BoxEdits, BoxWriter, FileBox, file_boxes, restyled_words
 from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
-from ._docx_fonts import style_fonts
+from ._docx_fonts import own_fonts, style_fonts
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_paragraphs import hidden_content, place, remove
@@ -73,10 +73,12 @@ from ._docx_references import (
     reference_runs,
     swap_fields,
 )
-from ._docx_setup import Setup, read_setup, write_language, write_page
+from ._docx_runs import add_runs, clear_runs, run_looks
+from ._docx_setup import Setup, forget_the_template, read_setup, write_language, write_page
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
+from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
 from ._references import ReadReference, with_references
@@ -118,7 +120,8 @@ def text_to_docx(
     document = Document()
     write_page(document, None, model.page)
     write_language(document, model.language)
-    names = _word_names(document, model)
+    forget_the_template(document)
+    names = WordNames(model.styles, taken=_structural_styles(document))
     write_styles(document, model.styles, names, model.palette.colours())
     by_paragraph = open_replacements(model, track=track_proposals)
     change_ids, when = count(1), when_made(change_times)
@@ -302,6 +305,7 @@ class _ParagraphWriter:
             docx_paragraph.style = self.names.of(after.style)
         if before.item != after.item:
             self.lists.write(docx_paragraph, after.item)
+        looks = run_looks(docx_paragraph._p, before.text, after.text)
         carried, dropped = carry_links(
             docx_paragraph._p,
             before.text,
@@ -310,11 +314,17 @@ class _ParagraphWriter:
         )
         if dropped and self.losses is not None:
             self.losses.add("removed-link", count=dropped)
-        _clear_runs(docx_paragraph)
-        self._fill(docx_paragraph, after, carried)
+        clear_runs(docx_paragraph)
+        self._fill(docx_paragraph, after, carried, looks)
         return docx_paragraph._p
 
-    def _fill(self, docx_paragraph: DocxParagraph, paragraph: Paragraph, carried: list[Carried] | None = None) -> None:
+    def _fill(
+        self,
+        docx_paragraph: DocxParagraph,
+        paragraph: Paragraph,
+        carried: list[Carried] | None = None,
+        looks: Sequence[Any] | None = None,
+    ) -> None:
         _fill_paragraph(
             docx_paragraph,
             paragraph.text,
@@ -323,24 +333,8 @@ class _ParagraphWriter:
             self.when,
             self.marks.get(paragraph.id, []),
             carried,
+            looks,
         )
-
-
-#: What a run of text holds: the words and the marks between them. A run that holds anything else (a picture, a note's
-#: mark, a field) is not text and stays when the words of its paragraph are written again.
-_TEXT_ONLY = tuple(qn(tag) for tag in ("w:rPr", "w:t", "w:tab", "w:br", "w:cr", "w:noBreakHyphen", "w:softHyphen"))
-
-
-def _clear_runs(paragraph: DocxParagraph) -> None:
-    """Take the runs of words out of ``paragraph``: the new text is written after what stays."""
-    for run in list(paragraph.runs):
-        if any(child.tag not in _TEXT_ONLY for child in run._element):
-            continue
-        # python-docx's own documented way to clear a paragraph; a run's ``w:r`` always has the paragraph's
-        # ``w:p`` as its parent, so this is never actually None -- lxml-stubs just cannot know that.
-        parent = run._element.getparent()
-        assert parent is not None
-        parent.remove(run._element)
 
 
 def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
@@ -348,6 +342,19 @@ def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
         for kind in hidden_content(element):
             losses.add(f"removed-{kind}")
     remove(element)
+
+
+def _structural_styles(document: Any) -> set[str]:  # noqa: ANN401
+    """The names of the styles of a new file that give a paragraph its place in the document (an outline level, a
+    list): a style of the text by such a name would make its paragraphs headings or items. The template's other
+    styles are no one's, so a style of the text with the name of one ("Footer") takes it over (CODE-138)."""
+    structural = (qn("w:outlineLvl"), qn("w:numPr"))
+    return {
+        style.name
+        for style in document.styles
+        if (properties := style.element.find(qn("w:pPr"))) is not None
+        and any(child.tag in structural for child in properties)
+    }
 
 
 def _word_names(document: Any, model: TextModel, baseline: TextModel | None = None) -> WordNames:  # noqa: ANN401
@@ -365,10 +372,13 @@ def _fill_paragraph(
     when: WhenMade,
     marks: list[tuple[int, Any]] | None = None,
     carried: list[Carried] | None = None,
+    looks: Sequence[Any] | None = None,
 ) -> None:
     """Write ``text`` into ``paragraph`` with its proposals as tracked changes and ``marks`` (``(offset, run)``: the
     pictures) after the characters they stand behind; one that stands inside words a tracked change deletes follows the
-    change. A ``carried`` link (IEW-01) stands in the place of its own words, which are not written again."""
+    change. A ``carried`` link (IEW-01) stands in the place of its own words, which are not written again. ``looks``
+    gives each character the run properties it is written with (CODE-145, D2023); without it the words are plain."""
+    looks = looks if looks is not None else [None] * len(text)
     waiting = sorted(
         [(offset, run, 0) for offset, run in marks or []]
         + [(link.start, link.element, link.length) for link in carried or []],
@@ -389,7 +399,7 @@ def _fill_paragraph(
         while position < end:
             release()
             cut = min(end, waiting[0][0]) if waiting else end
-            paragraph.add_run(text[position:cut])
+            add_runs(paragraph, text[position:cut], looks[position:cut])
             position = cut
         release()
 
@@ -437,9 +447,11 @@ def _tracked_change(
 
 def docx_to_text(docx_bytes: bytes) -> TextModel:
     """``docx_bytes`` as a :class:`~claudia_composes.TextModel`: one paragraph of the text per paragraph of the file, in
-    order, Word's built-in styles mapped back to claudia's (anything else -- "Normal", a custom style, no style at all
-    -- becomes body text, the same fallback ``text_to_docx`` uses going the other way), each of those styles with the
-    font the file gives it (E3.13: a style's own, the one it is based on, the document defaults, a theme font). A
+    order, Word's names of claudia's built-in styles mapped back to them ("Normal" and no style at all are body text),
+    each of those styles with the font the file gives it (E3.13: a style's own, the one it is based on, the document
+    defaults, a theme font). Any other paragraph style of the file -- a custom one, or one of Word's own like "Footer"
+    -- is a style of the document of that name, based on the style its Word style is based on, with the font it names
+    itself (CODE-138, D2024). A
     picture the model can show as it is (an image the app decodes, not cropped or flipped, in its own proportions) comes
     in as an image object hanging from its paragraph, with its alt text (D464). A regular table (E9.32, D1214: a
     rectangular grid of cells with at most one paragraph of words each) is an own table that hangs from the paragraph it
@@ -478,6 +490,15 @@ def _open(docx_bytes: bytes) -> _Opened:
     )
 
 
+def _word_bases(document: Any) -> dict[str, str | None]:  # noqa: ANN401
+    """Every paragraph style of ``document`` by its name, with the name of the style it is based on."""
+    return {
+        style.name: style.base_style.name if style.base_style is not None else None
+        for style in document.styles
+        if style.type == WD_STYLE_TYPE.PARAGRAPH
+    }
+
+
 def _text_of(opened: _Opened) -> TextModel:
     document, reading, setup = opened.document, opened.lists, opened.setup
     styles = builtin_styles()
@@ -489,6 +510,7 @@ def _text_of(opened: _Opened) -> TextModel:
     named: dict[str, list[str]] = {}  # the bookmarks around the words of exactly one paragraph, by its id
     referring: list[tuple[int, list[ReadReference]]] = []
     paragraph_styles = ParagraphStyles()
+    own = OwnStyles(styles, _word_bases(document), _CLAUDIA_STYLE.get, str)
     for at, toc in body_order(document):
         if toc is not None:
             paragraphs.append(Paragraph(f"b{next(tables)}", DEFAULT_STYLE, generated=toc))
@@ -496,7 +518,7 @@ def _text_of(opened: _Opened) -> TextModel:
         assert at is not None  # a paragraph of the body
         index, docx_paragraph = at + 1, docx_paragraphs[at]
         style = paragraph_styles.of(docx_paragraph)
-        style_id = _CLAUDIA_STYLE.get(style.name, DEFAULT_STYLE) if style is not None else DEFAULT_STYLE
+        style_id = own.of(style.name) if style is not None else DEFAULT_STYLE
         text, found = (
             read_words(docx_paragraph._p) if has_references(docx_paragraph._p) else (plain(docx_paragraph.text), [])
         )
@@ -524,6 +546,7 @@ def _text_of(opened: _Opened) -> TextModel:
     for style_id, list_id in numbered.items():
         model.styles.set_numbering(style_id, list_id)
     take_fonts(model, style_fonts(document, WORD_NAMES))
+    take_fonts(model, own_fonts(document, own.file_names()))
     floating: list[tuple[int, int, int, FilePicture | FileBox]] = [
         (each.paragraph, each.offset, 0, each) for each in opened.pictures
     ]
@@ -614,11 +637,7 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
 def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
     document, reading, held, boxes = opened.document, opened.lists, opened.pictures, opened.boxes
     body = document.element.body
-    losses, paragraph_styles = LossLog(), ParagraphStyles()
-    for paragraph in document.paragraphs:
-        style = paragraph_styles.of(paragraph)
-        if style is not None and style.name not in _CLAUDIA_STYLE and style.name != "Normal":
-            losses.add("style", style.name)
+    losses = LossLog()  # every paragraph style of the file is one of the text (CODE-138)
     plain = TextModel(None)
     counts = {
         "list-look": reading.odd_looks,
@@ -628,6 +647,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         "frame": _frames(body, boxes),
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),
         "table": _left_tables(document, body),
+        "formatting": _formatted_runs(body),
     }
     for code, tags in _IMPORT_LOSSES:
         number = counts[code] if code in counts else sum(1 for tag in tags for _ in body.iter(qn(tag)))
@@ -658,8 +678,15 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
     return drawings + legacy
 
 
-#: What a docx has that the model does not show, by code in the order it is reported: the elements to count (a
-#: ``w:rPr`` is one run's own formatting; the looks and depths of lists are counted by :func:`read_lists`).
+def _formatted_runs(body: Any) -> int:  # noqa: ANN401
+    """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
+    nothing (CODE-105)."""
+    return sum(1 for properties in body.iter(qn("w:rPr")) if properties.getparent().tag == qn("w:r"))
+
+
+#: What a docx has that the model does not show, by code in the order it is reported: the elements to count (the
+#: runs with a look of their own are counted by :func:`_formatted_runs`, the looks and depths of lists by
+#: :func:`read_lists`).
 _IMPORT_LOSSES = (
     ("table", ("w:tbl",)),
     ("list-look", ()),
@@ -670,7 +697,7 @@ _IMPORT_LOSSES = (
     ("look", ()),
     ("footnote", ("w:footnoteReference", "w:endnoteReference")),
     ("comment", ("w:commentReference",)),
-    ("formatting", ("w:rPr",)),
+    ("formatting", ()),
     ("link", ("w:hyperlink",)),
     ("tracked-change", ("w:ins", "w:del")),
 )

@@ -1,0 +1,2 @@
+# Claudia's own data (E17.9, D1846): GPL-3.0-or-later, as Claudia. One entry per line; '#' starts a comment.
+# Words never taken as right, whatever the base dictionary says. None yet.

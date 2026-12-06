@@ -8,7 +8,8 @@
     ./run-e2e.sh core --browser both    # in Chromium and in Firefox
     ./run-e2e.sh core --feature tables  # only the spec files with "tables" in their name
     ./run-e2e.sh regression --only composes --only lists    # only these scripts
-    ./run-e2e.sh regression --part 1/2  # the first of two halves of tests/e2e (CI runs both, in two jobs; PROC-83)
+    ./run-e2e.sh regression --skip pytest                   # all but tests/e2e (CI's second part, PROC-83)
+    ./run-e2e.sh regression --only pytest --shard 1/2       # the first half of tests/e2e, by whole files
     ./run-e2e.sh --list                 # what there is, and how long each part usually takes
     ./run-e2e.sh setup --dry-run        # say what setup would do, change nothing
 
@@ -454,18 +455,16 @@ class Runner:
             self.say(f"   | {count:3}  {reason}")
 
     def regression(self) -> None:
-        only = set(self.args.only or [])
-        unknown = only - {script.name for script in SCRIPTS} - {"pytest"}
+        only, skip = set(self.args.only or []), set(self.args.skip or [])
+        unknown = (only | skip) - {script.name for script in SCRIPTS} - {"pytest"}
         if unknown:
             known = sorted(script.name for script in SCRIPTS)
             raise Failure(f"no such script: {', '.join(sorted(unknown))}. Known: pytest, {', '.join(known)}")
-        chosen = [script for script in SCRIPTS if not only or script.name in only]
-        part = self.args.part
-        if part and part[0] != part[1]:
-            chosen = []  # the scripts run with the last part, so that the parts together are the whole regression
+        chosen = [script for script in SCRIPTS if (not only or script.name in only) and script.name not in skip]
 
-        if not only or "pytest" in only:
-            self._pytest(part)
+        if (not only or "pytest" in only) and "pytest" not in skip:
+            self.head("tests/e2e, with the specs (real servers, one Chromium)")
+            self._record("pytest-e2e", pytest_command("tests/e2e"))
 
         shared = [script for script in chosen if script.runs in SHARED]
         if shared:
@@ -491,15 +490,6 @@ class Runner:
             elif script.runs in CLIENT_WINDOWS:
                 self.head(f"{WHERE[script.runs]} (shell page, core, server and web app; Neutralino faked)")
                 self._client_window(script)
-
-    def _pytest(self, part: tuple[int, int] | None) -> None:
-        """pytest on tests/e2e, or on the part of it ``--part`` asks for (tests/conftest.py deals the parts)."""
-        if not part:
-            self.head("tests/e2e, with the specs (real servers, one Chromium)")
-            self._record("pytest-e2e", pytest_command("tests/e2e"))
-            return
-        self.head(f"tests/e2e, with the specs: part {part[0]} of {part[1]} (real servers, one Chromium)")
-        self._record("pytest-e2e", pytest_command("tests/e2e"), env={"CLAUDIA_E2E_PART": f"{part[0]}/{part[1]}"})
 
     def _npm(self, script: Script, env: dict[str, str] | None = None) -> None:
         self._record(f"e2e-{script.name}", ["npm", "run", "--silent", script.npm], cwd=WEB, env=env)
@@ -639,14 +629,6 @@ def listing() -> None:
     print("  Spec files no test runs yet are listed in tests/test_specs_are_bound.py (NOT_BOUND_YET).")
 
 
-def _part(text: str) -> tuple[int, int]:
-    """``K/N`` of ``--part``: the K-th of N parts, 1 <= K <= N."""
-    found = re.fullmatch(r"(\d+)/(\d+)", text)
-    if not found or not 1 <= int(found.group(1)) <= int(found.group(2)):
-        raise argparse.ArgumentTypeError(f"{text!r} is not K/N with 1 <= K <= N, for instance 1/2")
-    return int(found.group(1)), int(found.group(2))
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="./run-e2e.sh",
@@ -672,10 +654,15 @@ def main() -> int:
         "--only", action="append", metavar="NAME", help="regression only: run only this script (repeatable)"
     )
     parser.add_argument(
-        "--part",
-        type=_part,
-        metavar="K/N",
-        help="regression only: the K-th of N parts of tests/e2e; the scripts run with the last part (CI, PROC-83)",
+        "--skip",
+        action="append",
+        metavar="NAME",
+        help="regression only: leave this script out (repeatable); CI runs pytest and the rest apart (PROC-83)",
+    )
+    parser.add_argument(
+        "--shard",
+        metavar="K/M",
+        help="pytest only: run the K-th of M shards of tests/e2e, by whole files (PROC-83)",
     )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")
@@ -685,6 +672,11 @@ def main() -> int:
     parser.add_argument("--list", action="store_true", help="list what there is to run and exit")
     args = parser.parse_args()
 
+    if args.shard:  # (tests/e2e/conftest.py keeps the shard; a wrong one fails before anything starts)
+        os.environ["CLAUDIA_E2E_SHARD"] = args.shard
+        number, _, of = args.shard.partition("/")
+        if not (number.isdigit() and of.isdigit() and 1 <= int(number) <= int(of)):
+            parser.error("--shard is K/M with 1 <= K <= M, for example 1/2")
     if args.list:
         listing()
         return 0
