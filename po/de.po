@@ -6049,6 +6049,10 @@ msgstr "Vorheriges Objekt auswählen"
 msgid "Select a cell first."
 msgstr "Wählen Sie zuerst eine Zelle aus."
 
+#: web/app/lib/scrapbook-sheets.ts
+msgid "Select a cell to share the note into."
+msgstr "Wählen Sie eine Zelle, in die die Notiz übernommen werden soll."
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a group first."
 msgstr "Wählen Sie zuerst eine Gruppe aus."
@@ -6289,6 +6293,10 @@ msgstr "Zeigen Sie zuerst ein Blatt an."
 msgid "Show a slide first."
 msgstr "Zeigen Sie zuerst eine Folie an."
 
+#: web/app/lib/scrapbook-slides.ts
+msgid "Show a slide to share the note onto."
+msgstr "Zeigen Sie eine Folie, auf die die Notiz übernommen werden soll."
+
 #: web/app/components/NumberingDialog.vue
 msgid "Show all levels"
 msgstr "Alle Ebenen zeigen"
@@ -6417,7 +6425,7 @@ msgstr "Vorerst überspringen"
 msgid "Skipped {where}"
 msgstr "{where} übersprungen"
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/scrapbook-sheets.ts
 msgid "Slide"
 msgstr "Folie"
 
@@ -6433,7 +6441,7 @@ msgstr "Folienmenü"
 msgid "Slide numbers"
 msgstr "Foliennummern"
 
-#: web/app/components/PresentShow.vue web/app/lib/slide-session.ts
+#: web/app/components/PresentShow.vue web/app/lib/scrapbook-slides.ts web/app/lib/slide-session.ts
 msgid "Slide {n}"
 msgstr "Folie {n}"
 
@@ -11145,7 +11153,7 @@ msgstr "Zahlenformate"
 msgid "numbers"
 msgstr "Nummern"
 
-#: web/app/components/SearchPanel.vue web/app/lib/noun-phrases.ts
+#: web/app/components/SearchPanel.vue web/app/lib/noun-phrases.ts web/app/lib/scrapbook-slides.ts
 msgid "object"
 msgstr "Objekt"
 

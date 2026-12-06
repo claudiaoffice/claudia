@@ -6049,6 +6049,10 @@ msgstr ""
 msgid "Select a cell first."
 msgstr ""
 
+#: web/app/lib/scrapbook-sheets.ts
+msgid "Select a cell to share the note into."
+msgstr ""
+
 #: web/app/lib/fits/conditions.ts
 msgid "Select a group first."
 msgstr ""
@@ -6289,6 +6293,10 @@ msgstr ""
 msgid "Show a slide first."
 msgstr ""
 
+#: web/app/lib/scrapbook-slides.ts
+msgid "Show a slide to share the note onto."
+msgstr ""
+
 #: web/app/components/NumberingDialog.vue
 msgid "Show all levels"
 msgstr ""
@@ -6417,7 +6425,7 @@ msgstr ""
 msgid "Skipped {where}"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts
+#: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/components/SlideCanvas.vue web/app/lib/chat-references.ts web/app/lib/scrapbook-sheets.ts
 msgid "Slide"
 msgstr ""
 
@@ -6433,7 +6441,7 @@ msgstr ""
 msgid "Slide numbers"
 msgstr ""
 
-#: web/app/components/PresentShow.vue web/app/lib/slide-session.ts
+#: web/app/components/PresentShow.vue web/app/lib/scrapbook-slides.ts web/app/lib/slide-session.ts
 msgid "Slide {n}"
 msgstr ""
 
@@ -11145,7 +11153,7 @@ msgstr ""
 msgid "numbers"
 msgstr ""
 
-#: web/app/components/SearchPanel.vue web/app/lib/noun-phrases.ts
+#: web/app/components/SearchPanel.vue web/app/lib/noun-phrases.ts web/app/lib/scrapbook-slides.ts
 msgid "object"
 msgstr ""
 
