@@ -568,9 +568,9 @@ export function scrapbookRightScreens(lib, f, d, bar, w) {
   const over = (name, panel, o = {}) => screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true }), footerKids: footer1, dockHandle: false, over: [panel], ...o })
   return [
     withNotes(w, over('R1 · Scrapbook panel over History & Chat', rightPanel(rightHeader(d, { waitingN: 1 }), here())), [
-      'The scrapbook opens where Search & replace opens: on the right, over History & Chat, at the dock\'s width (340). The page and its pin flags are never covered.',
+      'The scrapbook opens on the right, over History & Chat, at the dock\'s width (340). The page and its pin flags are never covered. (D1120)',
       'Closing it shows History & Chat as it was. What arrives there for you meanwhile (an @mention, an ai answer to you) is counted in the panel\'s header ("1 in chat"); clicking it closes the panel.',
-      'It can still be moved, like Search & replace, and remembers where it was put. (D1117)',
+      'It can still be moved, like Search & replace, and remembers where it was put. Search & replace itself opens 16 px left of the dock today. (D1117, D1120)',
     ]),
     withNotes(w, over('R2 · Scrapbook panel over History & Chat, folders', rightPanel(rightHeader(d, { waitingN: 1 }), folders())), [
       'The folder view, the one the first version has (D1117), in the same place.',
