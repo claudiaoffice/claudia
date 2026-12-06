@@ -73,6 +73,15 @@ def test_a_layout_is_read_like_a_slide_with_its_placeholders(deck):
         call(doc, "layout", {"layout": "s1"})
 
 
+def test_a_layout_is_read_front_first_as_a_slide_is_and_under_is_back_to_front(deck):
+    """A band and a mark on it: the client takes `layout` as front first (D1740) and `under` as back to front."""
+    doc, layout = deck
+    band = add_text(doc, slide=layout, x=0, y=0, w=500, h=900)
+    mark = add_text(doc, slide=layout, x=96, y=120, w=96, h=20)  # added later: in front of the band
+    assert [obj["id"] for obj in call(doc, "layout", {"layout": layout})["objects"]] == [mark, band]
+    assert [obj["id"] for obj in call(doc, "slide", {"slide": "s1"})["under"]] == [band, mark]
+
+
 def test_new_layout_refuses_a_taken_name_in_words(deck):
     doc, _ = deck
     with pytest.raises(RequestError) as refused:

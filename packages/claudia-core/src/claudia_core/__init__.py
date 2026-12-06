@@ -299,6 +299,7 @@ from .scrapbook import (
     Scrapbook,
     ScrapbookRefusal,
     UnreadableScrapbook,
+    WornGlasses,
 )
 from .shapes import BOX, FORMAT, PRIMITIVES, ShapeDefinition, ShapeError, parse_shape, primitive
 from .sizing import BASE_FONT_PX, font_size_px, new_object_size
@@ -434,6 +435,7 @@ __all__ = [
     "Scrapbook",
     "ScrapbookRefusal",
     "UnreadableScrapbook",
+    "WornGlasses",
     "RemoveList",
     "ListsChanged",
     "ListItem",

@@ -3,9 +3,46 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.48.0] - 2026-12-06
 
 ### Added
+- What a method answers and what an event carries, declared on the server (E3.2, D2161): a handler's return annotation
+  names a closed shape of `claudia_server.wire_shapes` (`Method.answers`, `MethodTable.answers_of`), and the
+  description gives it as a method's `result` and as `event_data` (JSON Schema). Declared so far: `ping`, `log`,
+  `chat_log`, `history`, `checkpoints`, `branches` and the events `command`, `history`, `chat`. The server's tests check
+  every answer and event that declares its shape against it.
+- **Breaking** — the protocol version at the door (D2162, D2163): `hello` must name the `protocol` the client speaks. A hello
+  without it, or with a version the server does not support, is refused with the error `unsupported_protocol` and the
+  close code 4426, before the password is looked at. There is no backward compatibility yet. The description names the
+  supported versions (`supported`).
+- Glasses in composes (E17.6, E17.3; D1840, D1841, D1857): `glasses.py` with the contract (`Gloss`, `Glasses`), the
+  spelling glasses (each word checked in its detected language, alternatives worked out on request) and
+  `GlassesDesk`, one per hosted text, which reads the paragraphs again once an edit pauses (`GLASSES_DELAY`), reads a
+  paragraph's text once per pair of glasses whoever wears them, drops a reading whose paragraph changed meanwhile, and
+  sends each wearer a `glosses` event for a paragraph whose glosses changed for her, filtered by her dismissals, to
+  her window only (a viewer's too). The methods `glasses`, `glasses_wear`, `gloss_alternatives` and `gloss_dismiss`
+  (composes). The hub hands its texts the language service (`Hub.languages`, set by `create_app`); `Context.glasses`
+  and `Context.window`. Which glasses an owner or editor wears and what she dismissed are kept in her private notes
+  (D1857): `glasses` answers them with `"kept": "document"`; a viewer or a store without private notes answers
+  `"kept": "browser"`, and the window keeps them. A dismissal whose words changed has lapsed; taking glasses off drops
+  their dismissals. A word the detector was not sure of that another installed language has is not glossed (the
+  spelling glasses' version 2).
+- The language detector (E17.2, D1856): `LanguageService.read_words(text, stated)` gives each word of a text a language
+  and a confidence with the detector the server settings name (`WritingSettings.detector`, `claudia` by default; a
+  name the server does not have means `claudia`), looked up at every call, so a change applies without a restart.
+  The detectors are Claudia's own and those of the `.py` files in `STATE_DIR/detectors`, loaded at start; the banner
+  names them, the one in use, and every file left out with why.
+- Server settings ▸ Writing tools (E17.2, D1856): `GET /api/admin/settings` says `detectors` (every detector with its
+  version, the one in use, the files left out) and `PUT /api/admin/settings/writing` (`{"detector": name}`) switches
+  it; a name the server does not have is refused (400). `AdminContext.languages`.
+- The language packages' folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (which the Docker image, the Debian
+  package and the Windows installer set to the German and English packages they bring), else `STATE_DIR/languages`
+  (D1855). A folder named in the variable that does not exist stops the start, as one given with `--languages` does.
+
+### Changed
+- The server checks its language packages at start and reads their dictionaries, thesauri and frequencies the first
+  time each is asked (D1855): a start takes about 0.2 s for both, not about 14 s. A damaged file in a package is named
+  on that first question (`PackageError`), no longer in the start-up banner; a missing one still is.
 - A person's scrapbook (E16.8, D2122): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
   `scrapbook_add_image`, `scrapbook_edit`, `scrapbook_remove`, `scrapbook_make_folder`, `scrapbook_rename_folder`,
   `scrapbook_remove_folder`, `scrapbook_file`, `scrapbook_pin` and `scrapbook_unpin` (owners and editors, never the ai;

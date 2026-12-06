@@ -17,6 +17,7 @@ from claudia_server.admin_start import ResetNote, load_reset_note
 from claudia_server.app import create_app
 from claudia_server.auth import ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.server_settings import ServerSettings, load_settings
 from claudia_server.setup_code import SetupCode, read_code, write_code
 
@@ -41,7 +42,7 @@ def serve(*, exposed=True, ai_enabled=True, admins=None, settings=None, state_di
 
 
 def hello(user="ann", password=PASSWORD, create=True, **extra):
-    params = {"user": user, "password": password, "create": create, **extra}
+    params = {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra}
     return json.dumps({"id": 1, "method": "hello", "params": params})
 
 

@@ -13,8 +13,11 @@ belong to it.
 WebSocket handshake: the client connects, then sends ``hello`` as its first frame (credentials travel in a frame, not in
 the URL, so they do not end up in logs):
 
-    {"id": 1, "method": "hello", "params": {"user": "ann", "password": "...", "create": false, "locale": "de"}}
+    {"id": 1, "method": "hello",
+     "params": {"user": "ann", "password": "...", "create": false, "locale": "de", "protocol": 3}}
 
+``protocol`` is required: the version of the protocol the client speaks. A hello without it, or with one the server does
+not support, is refused with the close code 4426 before the password is looked at (D2162, D2163).
 ``locale`` is optional and always the client's own setting (E5.7, D31): there is no account profile to keep it on
 (a document's users are scoped to that document, D35), so the client sends whatever it is showing itself with —
 usually the OS or browser locale, or whatever the person picked in their own client. Anything that is not a short
@@ -91,14 +94,14 @@ from .hosts import AllowedHosts, HostGuard
 from .http_refusal import install as install_refusals
 from .hub import SERVER_FONTS_CHANGED, Hub, HubError, same_document_message
 from .hyphenation import HyphenationService, hyphenation_router
-from .i18n import localized, message_of, msg, translate
+from .i18n import Message, localized, message_of, msg, translate
 from .idle import IdleMiddleware, IdleWatch
 from .languages import LanguageService, languages_router
 from .login_throttle import LoginThrottle
 from .memory_cap import TooMuchMemory, within_memory
 from .original_history import original_lines
 from .owner_proof import owner_router
-from .protocol import DEFAULT_LOCALE, RequestError, normalize_locale, parse_request
+from .protocol import DEFAULT_LOCALE, SUPPORTED_PROTOCOLS, RequestError, normalize_locale, parse_request
 from .security_headers import SecurityHeaders, WebScriptHashes
 from .suite import Module, Suite
 from .template_library import TemplateLibrary
@@ -523,6 +526,9 @@ class Gateway:
             return None
         request_id, params = hello
         locale = normalize_locale(params.get("locale"))
+        if (refused := _protocol_refusal(params.get("protocol"))) is not None:
+            await _refuse(websocket, request_id, *refused, locale)  # not a failed login: the throttle is not told
+            return None
         if (wait := self.login_throttle.check(address, doc_id, params.get("user"))) > 0:
             await _refuse_for_now(websocket, request_id, wait, locale)  # before any hashing: it costs nothing (D1266)
             return None
@@ -605,6 +611,36 @@ def _set_up(document, author: str, locale: str) -> None:
     commands = [*setup, *naming_steps(document.model, locale)]
     if commands:
         document.execute(Setup(tuple(commands)), author=author)
+
+
+def _protocol_refusal(version: object) -> tuple[str, Message, int] | None:
+    """Why a hello's ``protocol`` keeps the client out (D2162), as ``(error code, message, close code)``; ``None`` lets
+    it in. There is no backward compatibility yet: a hello that names no version is refused like an old one
+    (D2163)."""
+    if version is None:
+        supported = ", ".join(map(str, SUPPORTED_PROTOCOLS))
+        return (
+            "unsupported_protocol",
+            msg(
+                "This server speaks version {supported} of the protocol, and the hello names none.",
+                supported=supported,
+            ),
+            4426,
+        )
+    if type(version) is not int:
+        return "bad_request", msg("protocol must be a whole number"), 4400
+    if version not in SUPPORTED_PROTOCOLS:
+        supported = ", ".join(map(str, SUPPORTED_PROTOCOLS))
+        return (
+            "unsupported_protocol",
+            msg(
+                "This server speaks version {supported} of the protocol, not {version}.",
+                supported=supported,
+                version=version,
+            ),
+            4426,
+        )
+    return None
 
 
 async def _refuse(
@@ -742,6 +778,14 @@ def _bearer_token(authorization: str | None) -> str | None:
     """The token of an ``Authorization: Bearer <token>`` header, or ``None`` for any other header."""
     scheme, _, token = (authorization or "").partition(" ")
     return token.strip() if scheme.lower() == "bearer" else None
+
+
+def _serve_languages(app: FastAPI, suite: Suite, languages: LanguageService) -> None:
+    """``GET /api/languages`` (E17.9), and every app's hub given the language service: what the glasses of its texts
+    read with (E17.6)."""
+    app.include_router(languages_router(languages))
+    for module in suite:
+        module.hub.languages = languages
 
 
 def create_app(
@@ -888,7 +932,7 @@ def create_app(
     if hyphenation is not None:
         app.include_router(hyphenation_router(hyphenation))
     if languages is not None:
-        app.include_router(languages_router(languages))
+        _serve_languages(app, suite, languages)
     # The addresses with the app (D431) come after every fixed /api/<word>/... route, so that none of those is read as
     # the name of an app.
     _app_routes(app, suite, gateway, list_documents)

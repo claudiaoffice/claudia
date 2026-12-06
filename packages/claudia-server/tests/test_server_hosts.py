@@ -15,6 +15,7 @@ from starlette.websockets import WebSocketDisconnect
 from claudia_core.testing import ListModel
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app
 from claudia_server.hosts import AllowedHosts, HostGuard
+from claudia_server.protocol import PROTOCOL_VERSION
 
 PASSWORD = "correct horse battery"
 REBOUND = "http://evil.example:8765"
@@ -26,7 +27,11 @@ def served(provider=None, **options):
 
 
 def hello(create=True):
-    return {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": create}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": create},
+    }
 
 
 # ------------------------------------------------------------------------------------ the rule itself

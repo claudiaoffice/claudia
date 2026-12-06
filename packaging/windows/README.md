@@ -11,6 +11,7 @@ optional Windows service. Decisions: D740-D745; notes: `claudiaoffice-log/implem
 |---|---|---|
 | `claudia-server.exe` (Python and libraries inside) | PyInstaller, `claudia-server.spec` | `{app}\server` |
 | web frontend | `npm run build` in `web/` | `{app}\web` |
+| German and English language packages (D1855) | `python -m claudia_language build build/languages` | `{app}\languages` |
 | the three clients and `packaged.json` | `clients/neutralino` | `{app}\client` |
 | `claudia-start.exe`, what the shortcuts start: node without a console window, its output in a log | MinGW `gcc`, `launcher/claudia-start.c` | `{app}\client` |
 | Node.js | the version CI uses | `{app}\node` |
@@ -27,7 +28,9 @@ there, D1624), logs in `%ProgramData%\Claudia\state\service`. It is a place of i
 (E8.5, D1622): the installer writes `%ProgramData%\Claudia\service.json` with its address and state folder, every
 person's apps list it after her own server ("Private on this computer", `%LOCALAPPDATA%\Claudia\documents`), and the
 uninstaller removes the marker. To serve other computers, edit `{app}\service\claudia-service.xml` (`--host`, a
-certificate); an update keeps your copy.
+certificate); an update keeps your copy. The service reads the language packages from `{app}\languages`
+(`--languages`); a copy of the file from before they came along lacks that option, so add it to have the writing tools
+in the service's documents.
 
 ## Building by hand (on Windows)
 
@@ -35,6 +38,7 @@ certificate); an update keeps your copy.
 cd web; npm ci; npm run build; cd ..
 cd clients/neutralino; npm ci; npm run build:windows; cd ../..      # and `neu update` in each apps/<app>, as CI does
 uv run --locked --no-dev --with pyinstaller==6.21.0 pyinstaller --noconfirm --distpath dist --workpath build/pyinstaller packaging/windows/claudia-server.spec
+uv run --locked --no-dev python -m claudia_language build build/languages --sources build/language-sources
 python packaging/windows/build.py fetch-winsw build/WinSW-x64.exe
 python packaging/windows/build.py fetch-webview2 build/MicrosoftEdgeWebview2Setup.exe
 python packaging/windows/build.py launcher --out build/claudia-start.exe        # needs MinGW-w64's gcc (choco install mingw)

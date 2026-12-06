@@ -2413,7 +2413,7 @@
   "class": [
    "object"
   ],
-  "init": "(notes: 'tuple[Note, ...]' = (), folders: 'tuple[Folder, ...]' = (), images: 'Mapping[str, bytes]' = <factory>) -> None",
+  "init": "(notes: 'tuple[Note, ...]' = (), folders: 'tuple[Folder, ...]' = (), images: 'Mapping[str, bytes]' = <factory>, glasses: 'WornGlasses' = <factory>) -> None",
   "methods": {
    "add_image": "(self, note_id: 'str', data: 'bytes', *, made: 'str', text: 'str' = '') -> 'Scrapbook'",
    "edit": "(self, note_id: 'str', text: 'str') -> 'Scrapbook'",
@@ -2431,7 +2431,8 @@
    "rename_folder": "(self, folder_id: 'str', name: 'str') -> 'Scrapbook'",
    "search": "(self, words: 'str') -> 'tuple[Note, ...]'",
    "to_payloads": "(self) -> 'list[bytes]'",
-   "unpin": "(self, note_id: 'str', pin: 'Pin') -> 'Scrapbook'"
+   "unpin": "(self, note_id: 'str', pin: 'Pin') -> 'Scrapbook'",
+   "wearing": "(self, glasses: 'WornGlasses') -> 'Scrapbook'"
   },
   "properties": [
    "inbox",
@@ -3342,6 +3343,17 @@
    "summary",
    "undoable"
   ]
+ },
+ "WornGlasses": {
+  "class": [
+   "object"
+  ],
+  "init": "(on: 'tuple[str, ...]' = (), dismissed: 'tuple[Dismissal, ...]' = ()) -> None",
+  "methods": {
+   "from_data": "(data: 'object') -> 'WornGlasses'",
+   "to_data": "(self) -> 'dict[str, Any]'"
+  },
+  "properties": []
  },
  "asset_kind": {
   "function": "(name: 'str') -> 'AssetKind'"

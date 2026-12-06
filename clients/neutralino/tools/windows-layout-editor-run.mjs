@@ -13,7 +13,7 @@
 //
 // Playwright comes from web/node_modules (npm ci there); no browser is downloaded, the window is the browser.
 
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
@@ -24,6 +24,38 @@ const CDP = `http://127.0.0.1:${process.env.CDP_PORT ?? '9222'}`
 const SHOTS = process.env.SHOTS ?? 'shots'
 const PASSWORD = 'Ann has a password 1'
 const log = (...words) => console.log(new Date().toISOString(), ...words)
+
+/** The key of each entry of Creates' menus as Windows shows it (`Ctrl+Shift+Alt+9`), read from the generated menu
+ * definition the window's menu is built from (src/generated/menu.creates.json, D1643): what this run expects follows
+ * the definition, so a key moved there (D2141) needs no change here. Written like `gtkAccelToWindowsShortcut` in
+ * src/platform/windows-menu.ts for the shapes the entries checked here use (modifiers and a letter or digit). */
+const KEYS = (() => {
+  const definition = JSON.parse(readFileSync(new URL('../src/generated/menu.creates.json', import.meta.url), 'utf8'))
+  const keys = {}
+  const walk = (node) => {
+    if (Array.isArray(node)) node.forEach(walk)
+    else if (node && typeof node === 'object') {
+      if (typeof node.id === 'string' && Array.isArray(node.accelerators) && node.accelerators.length) {
+        const accelerator = node.accelerators[0]
+        const name = accelerator.replace(/<(Primary|Shift|Alt)>/g, '')
+        const parts = [['Primary', 'Ctrl'], ['Shift', 'Shift'], ['Alt', 'Alt']]
+          .filter(([gtk]) => accelerator.includes(`<${gtk}>`))
+          .map(([, windows]) => windows)
+        if (/^[A-Za-z0-9]$/.test(name)) keys[node.id] = [...parts, name.toUpperCase()].join('+')
+      }
+      Object.values(node).forEach(walk)
+    }
+  }
+  walk(definition)
+  return keys
+})()
+
+/** The key of `id` in the menu definition; a failure when the definition gives it none this run can write. */
+function keyOf(id) {
+  const key = KEYS[id]
+  if (!key) throw new Error(`the menu definition gives ${id} no key of letter or digit`)
+  return key
+}
 
 /** Ask `check` until it gives something truthy, for at most `seconds`; its last answer, or a failure naming `what`. */
 async function until(check, seconds, what) {
@@ -95,12 +127,13 @@ try {
     const entries = await drawn()
     return entries['format.edit-layout'] ? entries : null
   }, 30, 'the document menu with Format ▸ Layout')
-  const same = (id, words, key) => {
+  const same = (id, words) => {
     const [text, shortcut] = menu[id] ?? []
-    if (text !== words || !key.test(shortcut ?? '')) throw new Error(`${id} shows ${JSON.stringify([text, shortcut])}, not ${words} ${key}`)
+    const key = keyOf(id)
+    if (text !== words || shortcut !== key) throw new Error(`${id} shows ${JSON.stringify([text, shortcut])}, not ${words} ${key}`)
   }
-  same('format.edit-layout', 'Edit This Layout…', /^Ctrl\+Shift\+Alt\+O$|^Ctrl\+Alt\+Shift\+O$/)
-  same('format.new-layout', 'New Layout…', /^Ctrl\+Shift\+Alt\+5$|^Ctrl\+Alt\+Shift\+5$/)
+  same('format.edit-layout', 'Edit This Layout…')
+  same('format.new-layout', 'New Layout…')
   if (menu['format.make-placeholder']) throw new Error('Make Placeholder is shown on a slide, where it does not fit (D1645)')
   log('Format ▸ Layout shows', JSON.stringify([menu['format.edit-layout'], menu['format.new-layout']]))
 
@@ -118,7 +151,9 @@ try {
   await choose('edit.text-box')
   await frame.waitForSelector('.objects .obj.selected', { timeout: 15000 })
   const fits = await until(async () => (await drawn())['format.make-placeholder'], 15, 'Make Placeholder in the native menu')
-  if (fits[0] !== 'Make Placeholder' || !/Alt\+6$|Shift\+6$/.test(fits[1] ?? '')) throw new Error(`Make Placeholder shows ${JSON.stringify(fits)}`)
+  if (fits[0] !== 'Make Placeholder' || fits[1] !== keyOf('format.make-placeholder')) {
+    throw new Error(`Make Placeholder shows ${JSON.stringify(fits)}, not ${keyOf('format.make-placeholder')}`)
+  }
   await choose('format.make-placeholder')
   const label = await until(async () => {
     const said = await frame.locator('.objects .obj.placeholder .purpose').first().textContent({ timeout: 1000 })

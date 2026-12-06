@@ -401,6 +401,10 @@ msgstr ""
 msgid "A decoration has no description."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "A detector of your own is a Python file in the detectors folder of the server’s state folder; the server reads it when it starts."
+msgstr ""
+
 #: web/app/lib/open.ts
 msgid "A document has at most {count} tags."
 msgstr ""
@@ -2049,7 +2053,7 @@ msgstr ""
 msgid "Could not draw it: {message}"
 msgstr ""
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr ""
 
@@ -2305,6 +2309,10 @@ msgstr ""
 msgid "Detected on this machine"
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "Detector files left out"
+msgstr ""
+
 #: web/app/components/AdminAi.vue
 msgid "Device"
 msgstr ""
@@ -2323,6 +2331,10 @@ msgstr ""
 
 #: web/app/components/AdminAccessDocuments.vue web/app/components/FontNotice.vue web/app/components/ProposalPopover.vue
 msgid "Dismiss"
+msgstr ""
+
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Dismiss here"
 msgstr ""
 
 #: web/app/components/RandomDialog.vue
@@ -2551,6 +2563,10 @@ msgstr ""
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Enter saves · Esc cancels"
+msgstr ""
+
+#: web/app/components/GlossPopover.vue
+msgid "Enter takes · Esc closes · Alt+F7 next"
 msgstr ""
 
 #: web/app/components/SearchPanel.vue
@@ -3137,6 +3153,10 @@ msgstr ""
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr ""
 
+#: web/app/components/GlossPopover.vue
+msgid "Gloss"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr ""
@@ -3169,6 +3189,10 @@ msgstr ""
 msgid "Go to the chart where your cursor is to change this chart only"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the next word your glasses left a gloss at, and open it"
+msgstr ""
+
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the object where your cursor is to change this object only"
 msgstr ""
@@ -3187,6 +3211,10 @@ msgstr ""
 
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the text box where your cursor is to change this text box only"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the word before with a gloss of your glasses, and open it"
 msgstr ""
 
 #: web/app/components/SidePanel.vue
@@ -3461,6 +3489,10 @@ msgstr ""
 msgid "How the values of a pivot table field are put together"
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "How the writing tools read the documents on this server."
+msgstr ""
+
 #: web/app/components/StyleBar.vue
 msgid "How this style looks: font, size, colour, CSS (right-click in the text does the same)"
 msgstr ""
@@ -3697,6 +3729,10 @@ msgstr ""
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
+msgstr ""
+
 #: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr ""
@@ -3839,6 +3875,10 @@ msgstr ""
 
 #: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
+msgstr ""
+
+#: web/app/components/AdminWriting.vue
+msgid "Language detector"
 msgstr ""
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
@@ -4051,6 +4091,10 @@ msgstr ""
 
 #: web/app/components/FontsDialog.vue
 msgid "Looking at the fonts…"
+msgstr ""
+
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Looking for alternatives…"
 msgstr ""
 
 #: web/app/components/DeleteStyleDialog.vue
@@ -4553,6 +4597,10 @@ msgstr ""
 msgid "Next ({others})"
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Next Gloss"
+msgstr ""
+
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr ""
@@ -4567,6 +4615,10 @@ msgstr ""
 
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
+msgstr ""
+
+#: web/app/components/GlossPopover.vue
+msgid "No alternatives found."
 msgstr ""
 
 #: web/app/components/ChartPanel.vue
@@ -5693,6 +5745,10 @@ msgstr ""
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Previous Gloss"
+msgstr ""
+
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr ""
@@ -5811,6 +5867,10 @@ msgstr ""
 
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -7199,6 +7259,14 @@ msgstr ""
 
 #: web/app/lib/slide-search-host.ts
 msgid "Speaker notes of slide {n}"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/GlossPopover.vue
+msgid "Spelling"
+msgstr ""
+
+#: web/app/components/GlossMargin.vue
+msgid "Spelling gloss: {note}"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/table-menu.ts
@@ -9377,6 +9445,10 @@ msgstr ""
 msgid "This page is not allowed to use that server."
 msgstr ""
 
+#: web/app/lib/protocol.ts
+msgid "This page is too old or too new for the server. Reload it."
+msgstr ""
+
 #: web/app/lib/text-session.ts
 msgid "This paragraph"
 msgstr ""
@@ -9477,6 +9549,10 @@ msgstr ""
 msgid "This server has no language data for the writing tools."
 msgstr ""
 
+#: web/app/components/AdminWriting.vue
+msgid "This server has no language detectors."
+msgstr ""
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr ""
@@ -9499,6 +9575,14 @@ msgstr ""
 
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, and the hello names none."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, not {version}."
 msgstr ""
 
 #: web/app/lib/noun-phrases.ts
@@ -10273,6 +10357,14 @@ msgstr ""
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Writing"
+msgstr ""
+
+#: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
+msgid "Writing tools"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X"
 msgstr ""
@@ -10399,6 +10491,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/office_export.py
 msgid "Your export is still being made."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Your glasses have left no glosses here."
 msgstr ""
 
 #: web/app/lib/protocol.ts
@@ -11561,6 +11657,10 @@ msgstr ""
 msgid "give the table's rows and cols, or the words as cells"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr ""
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr ""
@@ -12007,6 +12107,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
@@ -12515,6 +12619,10 @@ msgstr ""
 
 #: web/app/components/SidePanel.vue
 msgid "propose switching here"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "protocol must be a whole number"
 msgstr ""
 
 #: web/app/components/TableMenu.vue
@@ -13453,6 +13561,10 @@ msgstr ""
 msgid "these cells’ own style"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this Claudia export is damaged or from a newer version"
 msgstr ""
@@ -13657,6 +13769,10 @@ msgstr ""
 msgid "this server has no folder to add fonts to"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "this server has no language detector named “{name}”"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
 msgstr ""
@@ -13811,6 +13927,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "variable · {n}"
+msgstr ""
+
+#: web/app/components/AdminWriting.vue
+msgid "version {version}"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/what_if.py
@@ -15423,6 +15543,10 @@ msgstr ""
 
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
 msgstr ""
 
 #: web/app/components/BackChip.vue

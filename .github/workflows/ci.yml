@@ -102,6 +102,29 @@ jobs:
           --allow-skip "layout types" --allow-skip "layout tests" --allow-skip "linux client tests"
           ${{ runner.os != 'Linux' && '--allow-skip coverage' || '' }}
 
+  # The test bench of the language detectors (E17.2, D1856) on the real German and English packages: built here from
+  # the sources the lock pins (kept between runs, keyed by the lock; OpenThesaurus fetched anew as every build does,
+  # D1853), then every built-in detector scored. Red when the first detector gets a word of E17.2's examples wrong.
+  language-bench:
+    name: Language detector bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/language-sources
+          key: language-sources-${{ hashFiles('packages/claudia-language/src/claudia_language/languages.lock.json') }}
+      - run: uv sync --locked
+      - name: The German and English packages
+        run: uv run python -m claudia_language build build/languages --sources build/language-sources
+      - name: Every detector on the bench's sentences
+        run: uv run python -m claudia_language bench build/languages --misses
+
   web:
     name: Web
     runs-on: ubuntu-latest

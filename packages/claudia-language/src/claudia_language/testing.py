@@ -13,10 +13,13 @@ import io
 import json
 import tarfile
 import zipfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import msgpack
+
+from ._letters import LETTERS_FILE, count_letters, write_letters
 
 __all__ = ["source_files", "source_lock", "write_package", "write_packages", "write_sources"]
 
@@ -86,8 +89,10 @@ def _wn_lmf(tag: str, synsets: dict[str, tuple[str, list[str]]]) -> str:
     )
 
 
-def write_package(root: str | Path, tag: str) -> Path:
-    """Write the test package ``tag`` (``de`` or ``en``) into ``root/<tag>`` and return its folder."""
+def write_package(root: str | Path, tag: str, more: Mapping[str, Sequence[str]] | None = None) -> Path:
+    """Write the test package ``tag`` (``de`` or ``en``) into ``root/<tag>`` and return its folder. ``more`` adds words
+    to dictionaries by their tag (``{"de-DE": ["dann"]}``): what the browser tests' sentences need."""
+    words_of = {variant: [*words, *(more or {}).get(variant, ())] for variant, words in _WORDS.items()}
     spec = _PACKAGES[tag]
     folder = Path(root) / tag
     (folder / "dictionary").mkdir(parents=True, exist_ok=True)
@@ -100,16 +105,20 @@ def write_package(root: str | Path, tag: str) -> Path:
         "version": "test",
         "dictionaries": spec["dictionaries"],
         "hyphenation": spec["hyphenation"],
+        "scripts": ["Latn"],
     }
     (folder / "package.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     for variant in spec["dictionaries"]:
-        words = _WORDS[variant]
+        words = words_of[variant]
         (folder / "dictionary" / f"{variant}.aff").write_text(_AFF, encoding="utf-8")
         (folder / "dictionary" / f"{variant}.dic").write_text(f"{len(words)}\n" + "\n".join(words) + "\n", "utf-8")
     if spec["additions"]:
         (folder / "dictionary" / "additions.dic").write_text("\n".join(spec["additions"]) + "\n", encoding="utf-8")
     if spec["forbidden"]:
         (folder / "dictionary" / "forbidden.txt").write_text("\n".join(spec["forbidden"]) + "\n", encoding="utf-8")
+    stems = [w.split("/")[0] for variant in spec["dictionaries"] for w in words_of[variant]]
+    added = [w.split("/")[0] for w in spec["additions"]]
+    write_letters(folder / LETTERS_FILE, count_letters(dict.fromkeys([*stems, *added])))
     (folder / "thesaurus.xml").write_text(_wn_lmf(tag, spec["synsets"]), encoding="utf-8")
     lines = [f"{word}\t{zipf}" for word, zipf in spec["frequencies"].items()]
     (folder / "frequencies.tsv").write_text("# word<TAB>zipf\n" + "\n".join(lines) + "\n", encoding="utf-8")
@@ -121,10 +130,11 @@ def write_package(root: str | Path, tag: str) -> Path:
     return folder
 
 
-def write_packages(root: str | Path) -> Path:
-    """Write the German and the English test package into ``root`` and return it."""
+def write_packages(root: str | Path, more: Mapping[str, Sequence[str]] | None = None) -> Path:
+    """Write the German and the English test package into ``root`` and return it; ``more`` as for
+    :func:`write_package`."""
     for tag in _PACKAGES:
-        write_package(root, tag)
+        write_package(root, tag, more)
     return Path(root)
 
 

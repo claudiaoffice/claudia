@@ -11,6 +11,7 @@ from claudia_document_file import KdfParams, parse_recovery_key, unlock_with_rec
 from claudia_server.app import create_app
 from claudia_server.auth import Credentials, ScryptDirectory
 from claudia_server.hub import Hub, MemoryProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 
 CHEAP = KdfParams(iterations=1, memory_kib=64, lanes=1)
@@ -174,7 +175,13 @@ def hello_with_key(client, key, user, password, doc="plan"):
     peer = Peer.__new__(Peer)
     peer.socket = client.websocket_connect(f"/api/docs/{doc}/ws").__enter__()
     peer.socket.send_text(
-        json.dumps({"id": 1, "method": "hello", "params": {"user": user, "password": password, "recovery_key": key}})
+        json.dumps(
+            {
+                "id": 1,
+                "method": "hello",
+                "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "recovery_key": key},
+            }
+        )
     )
     peer.hello = peer.socket.receive_json()
     peer._next, peer.pushed = 1, []

@@ -65,6 +65,7 @@ from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
 from claudia_fonts import builtin_folder
+from claudia_language import load_detectors
 from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
@@ -200,8 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--languages",
         metavar="DIR",
         default=None,
-        help="the folder of language packages for the writing tools, one subfolder per language (de, en), read at "
-        "start (D1852). Default: STATE_DIR/languages",
+        help="the folder of language packages for the writing tools, one subfolder per language (de, en), checked at "
+        "start and read when first asked (D1852, D1855). Default: $CLAUDIA_LANGUAGES_DIR, which an installer sets to "
+        "the packages it brings, else STATE_DIR/languages",
     )
     parser.add_argument("--no-ai", action="store_true", help="do not give workbooks the scripted stand-in for the ai")
     ai_group = parser.add_argument_group("ai")
@@ -505,13 +507,23 @@ def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationServic
     return HyphenationService.from_folder(Path(args.hyphenation) if args.hyphenation else state_dir / "hyphenation")
 
 
-def _languages(args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService) -> LanguageService:
-    """The language packages of the writing tools: from ``--languages``, else ``STATE_DIR/languages``. ``UsageError``
-    for a folder given on the command line that does not exist."""
-    if args.languages and not Path(args.languages).is_dir():
-        raise UsageError(f"--languages: {args.languages} is not a folder")
-    folder = Path(args.languages) if args.languages else state_dir / "languages"
-    return LanguageService.from_folder(folder, hyphenation)
+def _languages(
+    args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService, settings: ServerSettings
+) -> LanguageService:
+    """The language packages of the writing tools: from ``--languages``, else ``$CLAUDIA_LANGUAGES_DIR`` (where an
+    installer put the packages it brings, D1855), else ``STATE_DIR/languages``. ``UsageError`` for a folder given on
+    the command line or in the environment that does not exist."""
+    if args.languages:
+        given, origin = args.languages, "--languages"
+    else:
+        given, origin = os.environ.get("CLAUDIA_LANGUAGES_DIR", ""), "CLAUDIA_LANGUAGES_DIR"
+    if given and not Path(given).expanduser().is_dir():
+        raise UsageError(f"{origin}: {given} is not a folder")
+    folder = Path(given).expanduser() if given else state_dir / "languages"
+    detectors, left_out = load_detectors(state_dir / "detectors")  # D1856: loaded at start, trusted as the server
+    return LanguageService.from_folder(
+        folder, hyphenation, detectors=detectors, left_out=left_out, settings=lambda: settings.writing
+    )
 
 
 def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[str]:
@@ -809,7 +821,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     fonts = _fonts(args, state_dir)
     templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
-    languages = _languages(args, state_dir, hyphenation)
+    languages = _languages(args, state_dir, hyphenation, settings)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
     renderings, rendering_lines = _renderings(settings, state_dir, fonts)
     lock = _lock_folder(args)  # before any store touches the folder
@@ -841,6 +853,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
+        languages=languages,
     )
     app = create_app(
         suite,

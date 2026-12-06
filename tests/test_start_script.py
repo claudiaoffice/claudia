@@ -220,3 +220,22 @@ def test_the_starter_fonts_are_fetched_once_and_a_failure_does_not_stop_the_star
 
     assert start.ensure_fonts(tmp_path / "other", fetch=offline) is False
     assert "Could not fetch the fonts" in capsys.readouterr().out
+
+
+def test_the_checkouts_own_templates_are_in_the_servers_library_on_every_start(tmp_path):
+    """The proposal template is made by a script, so a start puts the current file where the server finds it, and puts
+    it back when it was removed or is out of date."""
+    from claudia_server.template_library import TemplateLibrary
+
+    state = tmp_path / "state"
+    assert start.ensure_templates(state) == ["project-proposal"]
+    library = TemplateLibrary(state / "templates")
+    assert [entry.template.info.name for entry in library.entries()] == ["Basic", "Project proposal"]
+
+    stored = state / "templates" / "project-proposal.claudia-export.zip"
+    assert start.ensure_templates(state) == [], "the same file is not written again"
+    stored.write_bytes(b"an older one")
+    assert start.ensure_templates(state) == ["project-proposal"]
+    stored.unlink()
+    assert start.ensure_templates(state) == ["project-proposal"]
+    assert TemplateLibrary(state / "templates").get("project-proposal") is not None
