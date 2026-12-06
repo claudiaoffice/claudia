@@ -113,9 +113,9 @@
   "properties": []
  },
  "read_languages": {
-  "function": "(folder: 'str | Path') -> 'Languages'"
+  "function": "(folder: 'str | Path', *, on_first_use: 'bool' = False) -> 'Languages'"
  },
  "read_package": {
-  "function": "(folder: 'str | Path') -> 'LanguagePackage'"
+  "function": "(folder: 'str | Path', *, on_first_use: 'bool' = False) -> 'LanguagePackage'"
  }
 }

@@ -1,4 +1,4 @@
-# German and English language packages (E17.9, D1846, D1852, D1853)
+# German and English language packages (E17.9, D1846, D1852, D1853, D1855)
 # Architecture: notes/e17-9-architecture.md. Approved by the owner on 2026-12-06; the review's answers are D1852.
 #
 # A language package is a folder on the server that holds everything the glasses need for one language. Nothing in
@@ -86,10 +86,35 @@ Feature: A server has German and English language packages, built from open sour
 
   @extended @unit:packages/claudia-server/tests/test_server_languages.py::test_a_broken_package_is_left_out_and_named
   Scenario: A broken package is left out and named
-    Given a server with the German package and an English package whose dictionary file is damaged
+    Given a server with the German package and an English package whose dictionary file is missing
     When it starts
     Then its start-up banner says the English package could not be read, and why
     And the server has German as its only language for the writing tools
+
+  @core @unit:packages/claudia-language/tests/test_language_package.py::test_a_server_reads_a_packages_data_the_first_time_it_is_asked
+  Scenario: The server reads a package's data the first time it is asked, not at start
+    Given a server with the German and the English package
+    When it starts
+    Then it has not read the German dictionary yet
+    When it is asked whether "Adresse" is right
+    Then it reads the German dictionary, and answers that it is
+    And it does not read the dictionary again for the next question
+
+  @extended @unit:packages/claudia-server/tests/test_server_languages.py::test_the_server_reads_a_dictionary_when_first_asked_and_names_a_damaged_one_then
+  Scenario: A damaged dictionary is named the first time it is asked
+    Given a server with the German package and an English package whose dictionary file is damaged
+    When it starts
+    Then it has German and English as languages for the writing tools
+    When it is asked whether "colour" is right in British English
+    Then the answer is an error that says the English dictionary could not be read
+    And German spelling questions are answered as before
+
+  @core @unit:packages/claudia-server/tests/test_server_languages.py::test_an_installation_names_its_packages_in_the_environment @unit:tests/test_windows_packaging.py::test_the_installation_brings_the_german_and_english_language_packages_and_not_their_sources
+  Scenario: An installed server has the German and the English package
+    Given Claudia installed from its Docker image, its Debian package or its Windows installer
+    When its server starts
+    Then its start-up banner names German and English as languages for the writing tools, from the installation
+    And a folder given with --languages is read instead
 
   @extended @unit:packages/claudia-language/tests/test_language_package.py::test_a_third_language_is_a_folder_not_code
   Scenario: A third language is a folder, not code

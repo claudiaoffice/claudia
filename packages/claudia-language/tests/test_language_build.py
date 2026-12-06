@@ -292,6 +292,18 @@ def test_a_conversion_wn_cannot_load_is_not_built():
     assert wn.config.data_directory == before  # wn's own folder is left alone
 
 
+def test_the_check_with_wn_leaves_no_database_open_so_windows_can_remove_it():
+    """On Windows a file that is open cannot be removed: the scratch folder of the check failed to go away (D1855's
+    Windows build) while ``wn`` held its database open."""
+    from wn import _db
+
+    open_before = set(_db.pool)
+    _wn_loads(_openthesaurus.to_wn_lmf("Auto;Wagen\n", version="test"))
+    with pytest.raises(BuildError):
+        _wn_loads(b'<?xml version="1.0"?><LexicalResource/>')
+    assert set(_db.pool) == open_before
+
+
 def test_a_thesaurus_published_plain_is_stored_gzipped():
     lock = read_lock(source_lock(source_files()))
     plain = b"<LexicalResource/>"

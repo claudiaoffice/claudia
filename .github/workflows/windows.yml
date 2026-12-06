@@ -153,6 +153,11 @@ jobs:
           }
           if (-not (Test-Path "$state\launcher.log.old")) { throw 'The log of the run before was not kept as launcher.log.old' }
 
+      # The German and English language packages the installer brings (D1855), built from the sources the lock pins;
+      # OpenThesaurus as it is today (D1853). The downloads stay in build/language-sources, out of the stage.
+      - name: Language packages
+        run: uv run --locked --no-dev python -m claudia_language build build/languages --sources build/language-sources
+
       - name: Stage the files of the installation
         shell: pwsh
         run: |
@@ -306,7 +311,8 @@ jobs:
           . .\helpers.ps1
           Install-Claudia 'client,service'
           foreach ($file in 'node\node.exe', 'server\claudia-server.exe', 'client\dist\launch.js', 'client\packaged.json', 'client\claudia-start.exe',
-                   'client\apps\composes\bin\neutralino-win_x64.exe', 'web\index.html', 'service\claudia-service.exe', 'icons\computes.ico', 'icons\claudia.ico') {
+                   'client\apps\composes\bin\neutralino-win_x64.exe', 'web\index.html', 'service\claudia-service.exe', 'icons\computes.ico', 'icons\claudia.ico',
+                   'languages\de\package.json', 'languages\en\package.json') {
             if (-not (Test-Path (Join-Path $env:INSTALL_DIR $file))) { throw "The installation lacks $file" }
           }
           $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
@@ -325,6 +331,9 @@ jobs:
           if ($config -notmatch 'AUTO_START') { throw "The service does not start with Windows:`n$config" }
           Wait-Health 'http://127.0.0.1:8765' | Out-Null
           Invoke-Smoke 'http://127.0.0.1:8765'
+          # it has the German and English packages the installer brought (D1855)
+          $tags = (Invoke-RestMethod 'http://127.0.0.1:8765/api/languages').languages.tag -join ','
+          if ($tags -ne 'de,en') { throw "The service has the language packages '$tags', not 'de,en'" }
           if (-not (Get-ChildItem "$env:ProgramData\Claudia\documents" -Recurse -ErrorAction SilentlyContinue)) {
             throw 'The service wrote no documents into %ProgramData%\Claudia\documents: it cannot write there'
           }

@@ -17,8 +17,8 @@ for About and the licence test are the next slices. Where the build differs from
   `lists/`). A package with another kind of part (a dictionary splitter) brings that back when it is needed.
 * The thesaurus is read at runtime with the standard library's expat parser, not with `wn`: `wn` keeps one database
   per process and needs an import step. `wn` stays the build's check that a WN-LMF file is valid.
-* Every part is read at start, so a damaged file is named in the banner. How long German and the English thesaurus
-  take to load, and how much memory they hold, is measured in the build slice with the real data.
+* Every part was read at start, so a damaged file was named in the banner. Since D1855 a server checks a package at
+  start and reads its dictionaries, thesaurus and frequencies on first use (see "the installers" below).
 * `LanguageService.listing()` and `GET /api/languages` came with the About slice (below).
 
 **Built in the slice "packages build from pinned sources" (2026-12-06):** `claudia_language/build.py`,
@@ -187,8 +187,8 @@ commercial use or that is one of the named lists (DeReWo, SUBTLEX-DE, Leipzig Wo
 ## Not in this story
 
 The glasses and their contract (E17.6), the detector (E17.2), the update pipeline from corpus counts (E17.12), packages
-installed by an administrator through a page (later; a folder now), and which installer carries which package (asked in
-Taiga).
+installed by an administrator through a page (later; a folder now). Which installer carries which package was asked
+in Taiga and answered with D1855: every installer brings German and English.
 
 **Built in the slice "the thesauri" (2026-12-06):**
 
@@ -209,3 +209,13 @@ is opened (`web/app/lib/language-data.ts`), each language named by the browser i
 each source linked with its licence; `docs/third-party.md`, the libraries of the server and the web app with their
 licences, made by `scripts/third_party.py` from the lock files and checked by `tests/test_third_party.py`. The Linux
 client shows this dialog too and has none of its own (D1854). Checked in the browser, in English and German.
+
+**Built in the slice "the installers carry the packages" (2026-12-06, D1855):** the Docker image builds the packages
+in its Python stage into `/app/languages` and sets `CLAUDIA_LANGUAGES_DIR`; `packaging/debian/build-deb.sh` builds them
+into `/opt/claudia/languages` and the launchers export the variable; the Windows workflow builds them into
+`build/languages`, `build.py stage` copies `de` and `en` (not the downloads) to `{app}\languages`, `packaged.json` names
+the folder for the client, which sets the variable, and the service gets `--languages`. Each workflow checks that the
+installed server lists `de` and `en` at `/api/languages`. The server reads the packages `on_first_use`
+(`claudia_language/_later.py`): measured on this laptop with the real packages, checking both at start takes 0.24 s
+(reading them in full had taken about 14 s and 360 MB at peak), and the first German spelling question 0.4 s.
+

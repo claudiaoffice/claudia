@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The language packages' folder is `--languages`, else `$CLAUDIA_LANGUAGES_DIR` (which the Docker image, the Debian
+  package and the Windows installer set to the German and English packages they bring), else `STATE_DIR/languages`
+  (D1855). A folder named in the variable that does not exist stops the start, as one given with `--languages` does.
+
+### Changed
+- The server checks its language packages at start and reads their dictionaries, thesauri and frequencies the first
+  time each is asked (D1855): a start takes about 0.2 s for both, not about 14 s. A damaged file in a package is named
+  on that first question (`PackageError`), no longer in the start-up banner; a missing one still is.
 - A person's scrapbook (E16.8, D2122): the methods `scrapbook`, `scrapbook_image`, `scrapbook_jot`,
   `scrapbook_add_image`, `scrapbook_edit`, `scrapbook_remove`, `scrapbook_make_folder`, `scrapbook_rename_folder`,
   `scrapbook_remove_folder`, `scrapbook_file`, `scrapbook_pin` and `scrapbook_unpin` (owners and editors, never the ai;

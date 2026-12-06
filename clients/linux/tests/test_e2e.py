@@ -212,11 +212,12 @@ def test_help_about_opens_the_pages_dialog_with_data_and_licences(app) -> None:
         what="the page's About dialog to open",
     )
     said: list[str] = []
-    pump(
-        lambda: said.append(evaluate(view, OPEN_DATA_AND_LICENCES)) or said[-1] != "waiting",
-        timeout=15,
-        what="Data and licences to read the server",
-    )
+
+    def read_data_and_licences() -> bool:
+        said.append(evaluate(view, OPEN_DATA_AND_LICENCES))
+        return said[-1] != "waiting"
+
+    pump(read_data_and_licences, timeout=15, what="Data and licences to read the server")
     assert "This server has no language data for the writing tools." in said[-1]
     assert "Libraries claudia uses" in said[-1]
     origin = window.book.local_origin

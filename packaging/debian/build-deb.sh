@@ -8,6 +8,7 @@
 #   /opt/claudia/python    the Python 3.14 that runs the server (uv-managed, so it does not depend on the distro)
 #   /opt/claudia/venv      the server and its locked dependencies
 #   /opt/claudia/web       the built web frontend
+#   /opt/claudia/languages the German and English language packages of the writing tools (D1855)
 #   /opt/claudia/shell     the GTK shell, a pure Python package that runs on the distro's own Python and PyGObject
 #   /usr/bin/claudia-composes, claudia-computes, claudia-creates, and for each the .desktop file, the AppStream metadata
 #   and the icon
@@ -47,6 +48,11 @@ mkdir -p "$prefix"
 export UV_PYTHON_INSTALL_DIR="$prefix/python" UV_PROJECT_ENVIRONMENT="$prefix/venv" UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
 (cd "$root" && uv python install 3.14 && uv sync --locked --no-dev --no-editable --package claudia-server --python 3.14)
 cp -r "$root/web/.output/public" "$prefix/web"
+
+echo "==> language packages in $prefix/languages"
+# Built from the sources the lock pins, OpenThesaurus as it is today (D1853); the downloads are kept in build/ for the
+# next build, not in the package.
+"$prefix/venv/bin/python" -m claudia_language build "$prefix/languages" --sources "$root/build/language-sources"
 mkdir -p "$prefix/shell"
 cp -r "$root/clients/linux/src/claudia_shell_gtk" "$prefix/shell/"
 cp -r "$root/clients/contract/src/claudia_menus" "$prefix/shell/"  # the menu definition (D1643)
@@ -64,6 +70,7 @@ for name in $apps; do
 # Starts Claudia ${name}: the GTK shell on the system Python, its server on the Python 3.14 that comes with the package.
 export CLAUDIA_SERVER_PYTHON="\${CLAUDIA_SERVER_PYTHON:-$prefix/venv/bin/python}"
 export CLAUDIA_WEB_DIR="\${CLAUDIA_WEB_DIR:-$prefix/web}"
+export CLAUDIA_LANGUAGES_DIR="\${CLAUDIA_LANGUAGES_DIR:-$prefix/languages}"
 export PYTHONPATH="$prefix/shell\${PYTHONPATH:+:\$PYTHONPATH}"
 exec /usr/bin/python3 -m claudia_shell_gtk $name "\$@"
 LAUNCH
