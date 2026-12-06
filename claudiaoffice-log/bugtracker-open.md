@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (119)
+### Open (120)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -56,7 +56,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | CODE-161 | P2 | creates I/O | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | **new, open** (read; size 2) | 2026-12-04 |  |
 | UX-129 | P2 | UX / containers | Drawing a container is an undo step of its own ("Render"): one Undo after writing a formula takes back only its drawing, and a drawing that ends after the container was removed is recorded after the removal, so Undo takes back the drawing instead of bringing the container back | **new, open** (seen in the composes invariant; size 2–3) | 2026-12-05 |  |
-| UX-133 | P2 | UX / creates | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **new, open** (seen in the creates invariant, Chromium and Firefox; size 2) | 2026-12-05 |  |
+| UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **new, open** (seen in the creates invariant, Chromium and Firefox; size 2) | 2026-12-05 |  |
+| UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **new, open** (seen in the computes invariant; size 2, cause not confirmed) | 2026-12-06 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -1157,6 +1158,20 @@ in Firefox: a text box with the words "Kale 12", opened again for writing (Tab t
 typed key by key, then Enter: the box reads "Kale 12Crop Kilos". The space typed after the last word is not in what is
 taken. The slide's words are written in `ParagraphEditor.vue` (a `contenteditable="plaintext-only"` field, read back by
 `editedWords`, `lib/edited-words.ts`); where the space goes is not read yet. A person adding words to a box runs them
-into the words that were there.
-**Acceptance:** the words typed are taken as typed, spaces included; the creates text box and shape rows of that
-scenario pass (`@pending:UX-133` until then).
+into the words that were there. A slide tab of computes is written in the same editor.
+**Acceptance:** the words typed are taken as typed, spaces included; the creates and computes text box and shape rows
+of that scenario pass (`@pending:UX-133` until then).
+
+### UX-136 · A container saved from computes as ods or xlsx is not shown when the file is opened again · P2 · size 2 · open
+**Seen** in the computes invariant "A <kind> survives saving as <format> and opening that file as a new workbook"
+(container rows, 2026-12-06, a server with Latin Modern and without `rsvg-convert`): a container at B5 of "Sheet1" with
+"x^2 + 1" drawn, named "Mine", downloaded as ods and as xlsx and opened as a new workbook: the new workbook shows no object
+on "Sheet1" and says "1 things it holds are not shown, and stay in the kept file". A picture at the same place comes back
+in both formats.
+**Read, not confirmed:** a container is written as the picture last drawn from it (D1233, D390), as SVG where the server
+has no rasteriser (ods: the SVG itself; xlsx: a blank PNG with the SVG beside it). The reader takes the SVG
+(`shown_part`) but drops a picture smaller than `MIN_OBJECT_SIZE` (20 units) or whose size is off its picture's
+proportions by more than `ASPECT_TOLERANCE` (1 unit; `held_picture`, `xlsx_pictures.py`, and its ods counterpart); the
+drawn container is small (about 30 × 20 px on the screen), so either may drop it. Also: "1 things" is not counted right.
+**Acceptance:** the container rows of that scenario pass (`@pending:UX-136` until then): the opened copy shows the
+picture once at B5, as it was left, called "Mine".
