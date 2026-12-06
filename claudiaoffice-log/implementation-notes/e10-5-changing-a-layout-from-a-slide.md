@@ -149,10 +149,28 @@ tasks #774 to #780. Design: `notes/creates-templates-architecture.md`; mocks A a
 
 ## Assumptions
 
-1. The words of a layout object (the footer) are not written on a slide yet: a double click does nothing there. The
-   footer scenario (offered when the person leaves the box) is the rest of task #779.
+1. The words of a layout object (the footer) came with the second part of this slice, below.
 2. The Style menu's look (`apply_style`) of a logo or a placeholder's box is not offered yet; it changes the layout
    for every slide (a logo) or is refused (a bound box), as before. Arranging a logo (to front, to back) on a slide
    still arranges it on its layout.
 3. `set_object_style` takes `slide` in every app's table, since the style methods are one table; only a presentation
    uses it.
+
+# Slice 5, second part — the words of a footer, written on a slide (task #779)
+
+## What was built
+
+* **Creates**: a change that only writes the words of one object (`write_words`: a delete and an insert in its
+  paragraph) of a layout seen on `slide` is offered like a move; typing in a slide's own box is still never offered.
+  `update_layout_instead` gives the original the words of its copy, changing only what differs (`word_changes`).
+* **Server**: `write_words` takes `slide` (creates' `Placement.seen_on`); the preview's `changed` says `text` when the
+  words change. `object_methods.planned` is the one place that turns a refused plan into `command_error`.
+* **Web**: a footer of the layout is edited on a slide like any text box; the canvas writes the words when the person
+  leaves the box, and `SlideSession.writeWords` sends `slide` then, so nothing is offered while typing. The preview
+  draws the new words on the slides after.
+* **Specs**: "Text of a layout object is offered for update when I leave the box" is bound.
+
+## Assumptions
+
+1. The words are compared as plain text: Update layout keeps who wrote the words that stay, and the words that come
+   in are the updater's. Formatting of single words in a footer (runs) is not carried by the offer.

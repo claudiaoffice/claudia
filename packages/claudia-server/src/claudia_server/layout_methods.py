@@ -149,7 +149,8 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         `{layout, slides}`, `layout` the name of the layout that would be updated, and for each slide it reaches, in
         the order of the slides, `{slide, here, changed, freed, removed, taken_off}`: `here` for the slide the change
         was made on, `changed` the boxes and the objects its layout draws on it (a logo) that get another place, size,
-        turn or look (`{id, x, y, w, h, rotation, style}`, as they would be), `freed` the boxes that would stay as free
+        turn, look or words (`{id, x, y, w, h, rotation, style}` as they would be, with `text` when the words
+        change), `freed` the boxes that would stay as free
         boxes, `removed` those that would go, `taken_off` the objects of the layout that would no longer be drawn on
         it. `command_error` if the slide follows no provisional layout."""
         deck: SlideModel = model_of(ctx)
@@ -199,12 +200,16 @@ def _reached(before: SlideModel, after: SlideModel, slide: str, here: bool) -> d
 
 
 def _change(old: SlideObject, new: SlideObject) -> list[dict]:
-    """The frame, turn and look ``old`` takes from ``new``, by ``old``'s id, if any of them changes."""
+    """The frame, turn and look ``old`` takes from ``new``, by ``old``'s id, if any of them changes, and its words
+    (``text``) when they change too (a footer, E10.5)."""
     place = (new.anchor.x, new.anchor.y, new.body.w, new.body.h, new.body.rotation, new.body.style)
-    if place == (old.anchor.x, old.anchor.y, old.body.w, old.body.h, old.body.rotation, old.body.style):
+    text = new.body.paragraph.text if new.body.paragraph else None
+    worded = text is not None and old.body.paragraph is not None and text != old.body.paragraph.text
+    if not worded and place == (old.anchor.x, old.anchor.y, old.body.w, old.body.h, old.body.rotation, old.body.style):
         return []
     x, y, w, h, rotation, style = place
-    return [{"id": old.id, "x": x, "y": y, "w": w, "h": h, "rotation": rotation, "style": style}]
+    said = {"id": old.id, "x": x, "y": y, "w": w, "h": h, "rotation": rotation, "style": style}
+    return [{**said, "text": text} if worded else said]
 
 
 def _summary(deck: SlideModel, layout_id: str) -> dict:

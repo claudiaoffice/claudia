@@ -13,8 +13,9 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   what was changed on a slide's provisional layout on the layout it came from (`DefineLayout.parent`, set by
   `deviate_layout`), for every slide that follows it, in one step.
 - The offer for the other objects of a layout (E10.5): `SlideModel.planned(command, slide)` makes a change of an object
-  of a layout (a logo, a footer) seen on `slide` a deviation the same way; a copy on a provisional layout says what it
-  was `copied_from`, and `update_layout_instead` matches the objects that are not placeholders by it, and takes away
+  of a layout (a logo, a footer) seen on `slide`, its words included, a deviation the same way; a copy on a provisional layout says what it
+  was `copied_from`, and `update_layout_instead` matches the objects that are not placeholders by it, gives the original the copy's place,
+  look and words, and takes away
   those the provisional layout no longer has.
 - A slide's boxes (E10.5): `add_slide_command` and `empty_boxes` in `layout_plans` add a slide on a layout, or the one
   of the slide before it (`SlideModel.layout_for_new_slide`), with an empty box in each placeholder, in one step;

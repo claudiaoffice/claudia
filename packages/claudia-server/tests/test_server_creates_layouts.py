@@ -421,3 +421,16 @@ def test_the_preview_of_a_logo_update_says_where_it_goes_and_that_a_deleted_one_
     call(doc, "remove_object", {"id": logo, "slide": second})
     by_slide = {entry["slide"]: entry for entry in call(doc, "update_layout_preview", {"slide": second})["slides"]}
     assert by_slide[first]["taken_off"] == [logo] and by_slide[first]["removed"] == []
+
+
+def test_the_words_of_a_footer_written_on_a_slide_are_offered_and_the_preview_says_them(deck):
+    doc, layout, footer, (first, second, third) = a_deck_with_a_logo(deck)  # its words are "ACME"
+    call(doc, "write_words", {"id": footer, "text": "ACME 2027", "slide": second})
+    assert doc.model.layouts[doc.model.layout_of(second)].to_name
+    assert doc.model.get(footer).body.paragraph.text == "ACME"
+    by_slide = {entry["slide"]: entry for entry in call(doc, "update_layout_preview", {"slide": second})["slides"]}
+    assert by_slide[first]["changed"][0]["text"] == "ACME 2027"
+    call(doc, "update_layout_instead", {"slide": second})
+    assert doc.model.get(footer).body.paragraph.text == "ACME 2027"
+    call(doc, "write_words", {"id": footer, "text": "ACME 2028"})  # the layout editor: no slide
+    assert doc.model.layout_of(second) == layout

@@ -193,7 +193,7 @@ def add_object_methods(
         if isinstance(held, GroupAnchor):  # a member: its place in its group, which is refitted (D1746)
             anchor = placement.anchor(model, held, **where)
             return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
-        return done(ctx, _planned(model, MoveObject(id, placement.anchor(model, held, **where)), slide), base)
+        return done(ctx, planned(model, MoveObject(id, placement.anchor(model, held, **where)), slide), base)
 
     table.method("move_object", spec("id:str", placement.move, "base:revision?", placement.seen_on), write=True)(
         _documented(move_object, say("move_object", "Move an object; its size stays."))
@@ -208,7 +208,7 @@ def add_object_methods(
         if model.is_group(id):  # a group: its members scale with it (D1746)
             x, y = model.corner_of(VisualObject(model.get_object(id).body, model.read_anchor(anchor)))
             return done(ctx, model.scale_command(id, x, y, w, h), base)
-        return done(ctx, _planned(model, ResizeObject(id, anchor, w, h), slide), base)
+        return done(ctx, planned(model, ResizeObject(id, anchor, w, h), slide), base)
 
     table.method(
         "resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?", placement.seen_on), write=True
@@ -224,7 +224,7 @@ def add_object_methods(
 
     def rotate_object(ctx: Context, *, id, rotation, base, slide="") -> dict:  # noqa: A002
         model = model_of(ctx)
-        return done(ctx, _planned(model, model.turn_command(id, rotation), slide), base)
+        return done(ctx, planned(model, model.turn_command(id, rotation), slide), base)
 
     table.method("rotate_object", spec("id:str rotation:int base:revision?", placement.seen_on), write=True)(
         _documented(
@@ -273,7 +273,7 @@ def add_object_methods(
     _add_paste_method(table, model_of=model_of, placement=placement)
 
 
-def _planned(model: ObjectModel, command: Command, slide: str) -> Command:
+def planned(model: ObjectModel, command: Command, slide: str) -> Command:
     """``command`` as the model plans it when a person makes it, seen on ``slide`` (``""``: where it is), E10.5;
     ``command_error`` in words for a slide it cannot be seen on."""
     try:
@@ -287,9 +287,9 @@ def _removal(model: ObjectModel, object_id: str, slide: str) -> Command:
     when the plan makes something else of it (E10.5); anything else is the model's removal."""
     if slide:
         plain = RemoveObject(object_id)
-        if (planned := _planned(model, plain, slide)) is not plain:
-            return planned
-    return _planned(model, model.remove_command(object_id), "")
+        if (offer := planned(model, plain, slide)) is not plain:
+            return offer
+    return planned(model, model.remove_command(object_id), "")
 
 
 def _unchanged(ctx: Context) -> dict:

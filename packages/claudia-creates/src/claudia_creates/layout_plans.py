@@ -13,6 +13,8 @@ from claudia_core import (
     AddObject,
     Batch,
     Command,
+    DeleteText,
+    InsertText,
     MoveObject,
     ObjectBody,
     Refusal,
@@ -23,6 +25,7 @@ from claudia_core import (
     SlideAnchor,
     VisualObject,
     paragraph_for,
+    word_changes,
 )
 
 from .commands import AddSlide, RemoveSlide
@@ -33,8 +36,25 @@ from .model import SlideModel, SlideObject, binding_of, is_empty, purpose_of
 PLACEHOLDER_KINDS = ("text", "image")
 
 #: The changes to an object that belong to the layout when the object does (E10.5): its place and size, its look, its
-#: turn, and taking it away. What is written in it is not among them.
+#: turn, and taking it away. What is written in a box is not among them; what is written in an object of the layout seen
+#: on a slide (a footer) is (see :func:`_written`).
 _DEVIATIONS = (MoveObject, ResizeObject, RotateObject, SetObjectStyle, RemoveObject)
+
+
+def _written(change: Command) -> str:
+    """The object whose words ``change`` writes, when it does nothing else (``write_words``: a delete and an insert in
+    one paragraph, whose id is the object's); ``""`` otherwise."""
+    steps = change.commands if isinstance(change, Batch) else (change,)
+    if not steps or not all(isinstance(step, InsertText | DeleteText) for step in steps):
+        return ""
+    paragraphs = {step.paragraph for step in steps}  # type: ignore[attr-defined]  # each is a text command
+    return paragraphs.pop() if len(paragraphs) == 1 else ""
+
+
+def _changed_id(change: Command) -> str:
+    """The object a change of one object is about: what it moves, turns, restyles or takes away, or whose words it
+    writes; ``""`` for any other change."""
+    return change.id if isinstance(change, _DEVIATIONS) else _written(change)
 
 
 def set_layout_command(model: SlideModel, slide: str, layout: str) -> Command:
@@ -96,13 +116,14 @@ def offered(model: SlideModel, change: Command, slide: str = "") -> Command:
     change made on that layout (the offer is still open, Q35). Any other change is itself, and so is a change to an
     object of a layout named on no slide: the layout being edited. ``ValueError`` for an object of a layout changed on a
     slide that does not follow it."""
-    if not isinstance(change, _DEVIATIONS) or change.id not in model.objects:
+    changed = _changed_id(change)
+    if changed not in model.objects:
         return change
-    obj = model.objects[change.id]
+    obj = model.objects[changed]
     if obj.holder in model.layouts and slide and slide != obj.holder:
         if slide not in model.slides or model.layout_of(slide) != obj.holder:
             raise ValueError(f"the slide {slide!r} does not follow the layout of {obj.id!r}")
-    elif obj.holder in model.slides and model.placeholder_of(obj) is not None:
+    elif obj.holder in model.slides and model.placeholder_of(obj) is not None and isinstance(change, _DEVIATIONS):
         slide = obj.holder
     else:
         return change
@@ -181,6 +202,7 @@ def update_layout_instead(model: SlideModel, slide: str) -> Command:
         if not purpose:  # a logo, a footer: matched by what it was copied from
             if original.id in copies:
                 steps += _made_like(original, copies[original.id], parent)
+                steps += _worded_like(original, copies[original.id])
             else:
                 taken_off.append(original.id)
             continue
@@ -193,6 +215,13 @@ def update_layout_instead(model: SlideModel, slide: str) -> Command:
     steps += [RemoveObject(object_id) for object_id in (*gone, *taken_off)]
     steps += _forgotten(model, provisional.id, {slide})
     return Batch(tuple(steps), "Update layout")
+
+
+def _worded_like(original: SlideObject, like: SlideObject) -> list[Command]:
+    """The steps that give ``original`` the words of ``like``, changing only what differs (a footer, E10.5)."""
+    if original.body.paragraph is None or like.body.paragraph is None:
+        return []
+    return list(word_changes(original.body.paragraph.id, original.body.paragraph.text, like.body.paragraph.text))
 
 
 def _made_like(placeholder: SlideObject, like: SlideObject, layout: str) -> list[Command]:
@@ -392,10 +421,10 @@ def _belonging(model: SlideModel, slide: str, change: Command) -> _Belonging:
     own object that is bound to the layout (not an object of the layout seen on the slide), and the object of the
     layout it belongs to. ``ValueError`` if the change is not one that belongs to a layout, or the object is not the
     layout's."""
-    if not isinstance(change, _DEVIATIONS):
+    if not _changed_id(change):
         raise ValueError("this change does not belong to a layout")
     parent = model.layout_of(slide)
-    target = model.get_object(change.id)
+    target = model.get_object(_changed_id(change))
     on_slide = target.holder == slide and target.anchor.bound_to_placeholder in model.stack_of(parent)
     if not on_slide and target.holder != parent:
         raise ValueError("this object does not belong to the layout of its slide")
@@ -404,6 +433,9 @@ def _belonging(model: SlideModel, slide: str, change: Command) -> _Belonging:
 
 def _retargeted(change: Command, object_id: str, layout_id: str) -> Command:
     """``change`` as made to the object ``object_id`` of the layout ``layout_id``."""
+    if not isinstance(change, _DEVIATIONS):  # its words (see _written)
+        steps = change.commands if isinstance(change, Batch) else (change,)
+        return Batch(tuple(replace(step, paragraph=object_id) for step in steps), "Edit text")  # type: ignore[type-var]
     if isinstance(change, MoveObject | ResizeObject):
         return replace(change, id=object_id, anchor={**change.anchor, "holder": layout_id})
     if isinstance(change, RotateObject) and change.anchor is not None:

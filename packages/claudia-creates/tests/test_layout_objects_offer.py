@@ -5,7 +5,7 @@ box: the slide follows a provisional layout of its own at once, and Update layou
 import pytest
 from conftest import add, frame, move, reopen, text_box
 
-from claudia_core import RemoveObject, SetObjectStyle
+from claudia_core import Batch, RemoveObject, SetObjectStyle, word_changes
 from claudia_creates import AddSlide, DefineLayout, SetSlideLayout
 from claudia_creates.layout_plans import update_layout_instead
 
@@ -106,3 +106,37 @@ def test_a_later_change_to_the_logo_on_the_same_slide_goes_into_its_provisional_
     deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
     assert deck.model.get("logo").body.style == "plain-box"
     assert frame(deck, "logo") == (1300, 60, 160, 80)
+
+
+def words(doc, obj) -> str:
+    return obj.body.paragraph.text
+
+
+def footer_of(doc, slide: str):
+    """The footer the layout of ``slide`` draws on it."""
+    return next(o for o in doc.model.objects_drawn_on(slide) if o.body.paragraph and "Acme" in o.body.paragraph.text)
+
+
+def typed(doc, object_id: str, text: str):
+    """The words of an object written as a person types them: only what differs (as ``write_words`` does)."""
+    return Batch(word_changes(object_id, doc.model.get(object_id).body.paragraph.text, text), "Edit text")
+
+
+@pytest.mark.must_not_break("E10.5")
+def test_new_words_of_the_footer_on_one_slide_are_only_there_and_update_puts_them_on_every_slide(deck):
+    """The key risk: the footer typed on one slide changes every slide, with no offer."""
+    on(deck, "s2", typed(deck, "footer", "Acme 2027"))
+    assert words(deck, footer_of(deck, "s2")) == "Acme 2027"
+    assert deck.model.layouts[deck.model.layout_of("s2")].to_name
+    assert words(deck, footer_of(deck, "s1")) == "Acme 2026" == words(deck, deck.model.get("footer"))
+    assert reopen(deck).model.serialize() == deck.model.serialize()
+    deck.execute(update_layout_instead(deck.model, "s2"), author="ana")
+    assert {words(deck, footer_of(deck, s)) for s in ("s1", "s2", "s3")} == {"Acme 2027"}
+    assert footer_of(deck, "s3").id == "footer"
+
+
+def test_typing_in_a_box_of_the_slide_and_in_the_footer_of_a_layout_being_edited_is_itself(deck):
+    change = typed(deck, "title-s2", "Results")
+    assert deck.model.planned(change, "s2") == change
+    change = typed(deck, "footer", "Acme 2027")
+    assert deck.model.planned(change) == change
