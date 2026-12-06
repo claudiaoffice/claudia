@@ -478,3 +478,51 @@ export function workflowPages(lib, f, w) {
   ]
   return { cork, quiet, scrapbook }
 }
+
+// --- the scrapbook as a floating panel (D1117) -------------------------------------------------------------------
+// Built after everything else in the file (build.mjs), so the ids above do not move. The panel is the Search & replace
+// panel (dialogs.mjs): the same header, border, radius and shadow. It opens on the left edge of the window, from under
+// the menu bar (or, to compare, under the toolbar) to the bottom of the window, over the document; its width is
+// being tried out. The contents are those of the dock (screen 1 of "E16 Scrapbook") without the dock's own heading.
+
+const TOP_UNDER_MENU = 52 + 32 // size.top-bar + size.menu-bar
+const TOP_UNDER_TOOLBAR = TOP_UNDER_MENU + 42 // and the insert bar
+
+function scrapbookPanel(d, width, top, contents) {
+  return board(
+    'Scrapbook panel',
+    { abs: true, x: 0, y: top, w: width, h: H - top, layout: 'column', radius: [0, 'radius.panel', 'radius.panel', 0], fill: 'color.surface', stroke: { color: 'color.line', width: 'border.1' }, shadow: 'shadow.panel', clip: true },
+    instance(d.panelHeader, { w: 'fill', edit: { title: { content: 'Scrapbook' } } }),
+    board('body', { w: 'fill', h: 'fill', layout: 'column', gap: 'space.6', pad: ['space.10', 'space.12'] }, ...contents),
+  )
+}
+
+/** The screens of the floating scrapbook panel, at the widths being tried. */
+export function scrapbookPanelScreens(lib, f, d, bar, w) {
+  const base = { lib, f, toolbar: bar, dockItems: dockComposes, app: 'composes', doc: 'Energy savings in schools — report' }
+  const footer1 = () => status(['4 Findings', '2 304 words', '4 open points'])
+  const here = () => scrapbookHereComposes(f).slice(1) // without the dock's heading: the panel's header says it
+  const folders = () => scrapbookFolders(f).slice(1)
+  const at = (name, width, top, contents) =>
+    screen(name, { ...base, content: pageOfComposes(W - DOCK, { selection: true }), footerKids: footer1, over: [scrapbookPanel(d, width, top, contents)] })
+  return [
+    withNotes(w, at('P1 · Scrapbook panel, 260 wide (the dock\'s width)', 260, TOP_UNDER_MENU, here()), [
+      'The dock\'s contents in the Search & replace panel: same header (grip, title, more, close), border, radius and shadow. It opens on the left edge of the window, from under the menu bar to the bottom of the window.',
+      'At the dock\'s width it just clears the page of the document, which is centred in the room History & Chat leaves.',
+      'It covers the left end of the toolbar and of the status bar. (D1117)',
+    ]),
+    withNotes(w, at('P2 · Scrapbook panel, 320 wide', 320, TOP_UNDER_MENU, here()), [
+      'Sixty pixels wider: titles of notes and of places fit on one line more often.',
+      'It now overlaps the left edge of the page; moving the panel, or a narrower window, decides how much.',
+    ]),
+    withNotes(w, at('P3 · Scrapbook panel, 380 wide (Search & replace\'s width)', 380, TOP_UNDER_MENU, here()), [
+      'As wide as Search & replace: the card has room, and the panel covers about a quarter of the page.',
+    ]),
+    withNotes(w, at('P4 · Scrapbook panel, 320 wide, folders', 320, TOP_UNDER_MENU, folders()), [
+      'The folder view of the dock (screen 2 of "E16 Scrapbook") in the same panel: the view the first version has (D1117).',
+    ]),
+    withNotes(w, at('P5 · Scrapbook panel, 320 wide, from under the toolbar', 320, TOP_UNDER_TOOLBAR, here()), [
+      'To compare: the same panel starting under the toolbar instead of under the menu bar, so the insert tools stay in reach.',
+    ]),
+  ]
+}
