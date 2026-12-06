@@ -41,6 +41,10 @@ msgstr "(leer)"
 msgid "(delete)"
 msgstr "(löschen)"
 
+#: web/app/components/ScrapbookRow.vue
+msgid "(empty)"
+msgstr "(leer)"
+
 #: web/app/components/AdminAi.vue
 msgid "(none — @ai gets the scripted stand-in)"
 msgstr "(keines – @ai nutzt den Skript-Ersatz)"
@@ -68,6 +72,10 @@ msgstr "+ Mit einem Server verbinden…"
 #: web/app/components/OpenDialog.vue
 msgid "+ New collection"
 msgstr "+ Neue Sammlung"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "+ New folder"
+msgstr "+ Neuer Ordner"
 
 #: web/app/components/NumberingDialog.vue
 msgid "+ New scheme"
@@ -312,6 +320,10 @@ msgstr "Eine Farbe hat hier eine Bedeutung. Ändern Sie sie, und alles mit derse
 #: web/app/components/PivotSqlDialog.vue
 msgid "A column for each member of the column field; a new member adds a column."
 msgstr "Eine Spalte für jedes Element des Spaltenfelds; ein neues Element fügt eine Spalte hinzu."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "A copy is in the document."
+msgstr "Eine Kopie steht jetzt im Dokument."
 
 #: web/app/lib/name-and-describe.ts
 msgid "A decoration has no description."
@@ -716,6 +728,10 @@ msgstr "Weitere Dateien …"
 #: web/app/components/ShareDialog.vue
 msgid "Add person"
 msgstr "Person hinzufügen"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Add picture…"
+msgstr "Bild hinzufügen …"
 
 #: web/app/components/DetailsFields.vue
 msgid "Add tags, e.g. finance, 2027"
@@ -1565,7 +1581,7 @@ msgstr "Klicke etwas im Dokument an, um einen Verweis darauf zu schreiben."
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "Klicken Sie {what} im Dokument an, um sie auszuwählen · {n} ausgewählt"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "Schließen"
 
@@ -2233,6 +2249,10 @@ msgstr "Vergangen"
 msgid "Embedded in {file}; licence not stated"
 msgstr "Eingebettet in {file}; Lizenz nicht angegeben"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Empty"
+msgstr "Leer"
+
 #: web/app/lib/containers.ts
 msgid "Empty {type} container: double-click to write"
 msgstr "Leerer {type}-Container: Doppelklicken, um zu schreiben"
@@ -2357,7 +2377,7 @@ msgstr "Exponential"
 msgid "Export"
 msgstr "Exportieren"
 
-#: web/app/components/LeaveDocumentDialog.vue
+#: web/app/components/LeaveDocumentDialog.vue web/app/components/ScrapbookPanel.vue
 msgid "Export my private notes…"
 msgstr "Meine privaten Notizen exportieren…"
 
@@ -2549,6 +2569,22 @@ msgstr "Fließtext"
 msgid "Flow: the text runs to the width of the window"
 msgstr "Fließtext: Der Text läuft bis zur Fensterbreite"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Folder"
+msgstr "Ordner"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Folder removed; its notes are in the Inbox."
+msgstr "Ordner entfernt; seine Notizen liegen im Posteingang."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Folder {name}"
+msgstr "Ordner {name}"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Folder {name} made."
+msgstr "Ordner {name} angelegt."
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
 msgid "Follow Computation"
 msgstr "Berechnung verfolgen"
@@ -2660,6 +2696,10 @@ msgstr "Formeln"
 #: web/app/lib/export-losses.ts
 msgid "Formulas written as their values"
 msgstr "Formeln, die als ihre Werte geschrieben werden"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Found"
+msgstr "Gefunden"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Friday 13 Nov 2026 + 1 = Monday 16 Nov"
@@ -2781,7 +2821,7 @@ msgstr "Gibt der aktuellen Folie einen anderen Namen; ein Verweis im Chat zeigt 
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr "Dem ausgewählten Objekt einen Namen geben und sagen, was es jemandem zeigt, der es nicht sehen kann"
 
-#: web/app/components/OpenDialog.vue
+#: web/app/components/OpenDialog.vue web/app/components/ScrapbookPanel.vue
 msgid "Go"
 msgstr "Los"
 
@@ -3185,7 +3225,7 @@ msgstr "Jetzt in diesem Dokument:"
 msgid "In {name}"
 msgstr "In {name}"
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
 msgid "Inbox"
 msgstr "Posteingang"
 
@@ -3352,6 +3392,18 @@ msgstr "Verbindet den Text aller Werte und Bereiche (Bereiche Zeile für Zeile, 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Joins values and ranges with a delimiter between them; empty ones are left out if the second argument is TRUE."
 msgstr "Verbindet Werte und Bereiche mit einem Trennzeichen dazwischen; leere werden weggelassen, wenn das zweite Argument TRUE ist."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Jot something"
+msgstr "Etwas notieren"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Jot something …"
+msgstr "Etwas notieren …"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Jot to Scrapbook…"
+msgstr "In die Sammelmappe notieren …"
 
 #: web/app/components/StyleSpec.vue
 msgid "Justify"
@@ -3641,7 +3693,7 @@ msgstr "Aus den Feldern der Leiste gebildet."
 msgid "Made from what you typed. Your own pattern replaces it."
 msgstr "Aus Ihrer Eingabe erstellt. Ihr eigenes Muster ersetzt sie."
 
-#: packages/claudia-server/src/claudia_server/scrapbook_page.py
+#: packages/claudia-server/src/claudia_server/scrapbook_page.py web/app/components/ScrapbookPanel.vue
 msgid "Made {time}"
 msgstr "Angelegt {time}"
 
@@ -3761,6 +3813,10 @@ msgstr "Mittelwert"
 msgid "Measuring this machine… New documents use {memory} MiB and {passes} passes until then."
 msgstr "Dieser Rechner wird vermessen … Neue Dokumente verwenden bis dahin {memory} MiB und {passes} Durchläufe."
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Media"
+msgstr "Medien"
+
 #: web/app/components/PivotMembersDialog.vue
 msgid "Members of {field}"
 msgstr "Elemente von {field}"
@@ -3813,7 +3869,7 @@ msgstr "Modell"
 msgid "Model folder"
 msgstr "Modellordner"
 
-#: web/app/components/SearchPanel.vue
+#: web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue
 msgid "More"
 msgstr "Mehr"
 
@@ -3856,6 +3912,10 @@ msgstr "Auf Folie verschieben"
 #: web/app/components/PivotPanel.vue
 msgid "Move to {box}"
 msgstr "Verschieben nach {box}"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Move to…"
+msgstr "Verschieben nach …"
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Move “{name}” here"
@@ -3920,6 +3980,10 @@ msgstr "Name des Diagramms"
 #: web/app/components/AddFontsDialog.vue web/app/components/OpenDialog.vue
 msgid "Name of the collection"
 msgstr "Name der Sammlung"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Name of the folder"
+msgstr "Name des Ordners"
 
 #: web/app/components/NumberingDialog.vue
 msgid "Name of the new scheme"
@@ -4000,6 +4064,10 @@ msgstr "Neue Sammlung…"
 #: web/app/lib/security-settings.ts
 msgid "New documents use {memory} MiB and {passes} passes."
 msgstr "Neue Dokumente verwenden {memory} MiB und {passes} Durchläufe."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "New folder…"
+msgstr "Neuer Ordner …"
 
 #: web/app/components/SlideCanvas.vue
 msgid "New group of both"
@@ -4096,6 +4164,10 @@ msgstr "Noch keine Namen. Wählen Sie Zellen aus und tippen Sie ein Wort in das 
 #: web/app/components/NamesDialog.vue
 msgid "No names yet. Select cells, type a word in the box left of the formula bar and press Enter — then {formula} and {query} work."
 msgstr "Noch keine Namen. Wählen Sie Zellen aus, tippen Sie ein Wort in das Feld links der Formelleiste und drücken Sie die Eingabetaste – dann funktionieren {formula} und {query}."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "No note has these words."
+msgstr "Keine Notiz enthält diese Wörter."
 
 #: web/app/components/PresentShow.vue
 msgid "No notes for this slide."
@@ -4213,6 +4285,26 @@ msgstr "Nicht nutzbar {n}"
 msgid "Not while the print preview is open."
 msgstr "Nicht, solange die Druckvorschau geöffnet ist."
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Note added to the Inbox."
+msgstr "Notiz in den Posteingang gelegt."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Note pinned."
+msgstr "Notiz angepinnt."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Note put back."
+msgstr "Notiz zurückgeholt."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Note removed"
+msgstr "Notiz entfernt"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Note removed."
+msgstr "Notiz entfernt."
+
 #: web/app/components/PresentShow.vue
 msgid "Notes"
 msgstr "Notizen"
@@ -4240,6 +4332,10 @@ msgstr "Nichts hat dieses Format und nichts baut darauf auf; es wird einfach gel
 #: web/app/lib/style-deletion.ts
 msgid "Nothing has this style."
 msgstr "Nichts hat dieses Format."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Nothing here yet. Jot a note below."
+msgstr "Noch nichts hier. Notieren Sie unten etwas."
 
 #: web/app/lib/menus/assemble.ts
 msgid "Nothing here: {why}"
@@ -4484,6 +4580,10 @@ msgstr "Nur ein Objekt einer Gruppe kann aus ihr herausgenommen werden."
 #: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "Nur ein Bild kann ausgeschnitten oder kopiert werden."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Only a picture can become a note."
+msgstr "Nur ein Bild kann eine Notiz werden."
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Only an administrator of this computer can name this server's first administrator. Ask one."
@@ -4737,6 +4837,10 @@ msgstr "Nur für Eigentümer. Ausgeblendete Zeilen sind enthalten. Ohne diese Op
 msgid "PERT"
 msgstr "PERT"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "PLACES"
+msgstr "STELLEN"
+
 #: web/app/components/ImagePropertiesDialog.vue
 msgid "PNG (animated)"
 msgstr "PNG (animiert)"
@@ -4885,9 +4989,17 @@ msgstr "Auswählen, was geschwärzt wird"
 msgid "Picked to redact: {n}"
 msgstr "Zum Schwärzen ausgewählt: {n}"
 
-#: packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
+#: packages/claudia-server/src/claudia_server/thing_names.py web/app/components/ScrapbookRow.vue web/app/lib/chat-references.ts web/app/lib/descriptions.ts web/app/lib/object-clipboard.ts
 msgid "Picture"
 msgstr "Bild"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Picture added to the Inbox."
+msgstr "Bild in den Posteingang gelegt."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Picture note"
+msgstr "Bildnotiz"
 
 #: web/app/components/StyleMenu.vue
 msgid "Picture properties…"
@@ -4905,9 +5017,21 @@ msgstr "Als Dekoration markierte Bilder"
 msgid "Pictures without their image"
 msgstr "Bilder ohne ihre Bilddatei"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Pin the note selected in your scrapbook to the words you selected"
+msgstr "Die in Ihrer Sammelmappe gewählte Notiz an die markierten Wörter anpinnen"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Pin to Selection"
+msgstr "An Markierung anpinnen"
+
 #: packages/claudia-server/src/claudia_server/scrapbook_page.py
 msgid "Pinned to"
 msgstr "Angeheftet an"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Pinning is not here yet in this app."
+msgstr "Anpinnen gibt es in dieser App noch nicht."
 
 #: web/app/components/PivotCreateDialog.vue web/app/lib/pivots.ts
 msgid "Pivot"
@@ -5369,7 +5493,7 @@ msgstr "Bemerkungen"
 msgid "Remarks are not in the file"
 msgstr "Bemerkungen sind nicht in der Datei"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/NumberingDialog.vue web/app/components/PivotPanel.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShareDialog.vue
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -5396,6 +5520,10 @@ msgstr "Sammlung {name} entfernen"
 #: web/app/components/AdminFonts.vue
 msgid "Remove collection…"
 msgstr "Sammlung entfernen …"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Remove folder"
+msgstr "Ordner entfernen"
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "Remove table"
@@ -5489,7 +5617,7 @@ msgstr "{name} umbenennen"
 msgid "Rename {server}"
 msgstr "{server} umbenennen"
 
-#: web/app/components/AdminFonts.vue
+#: web/app/components/AdminFonts.vue web/app/components/ScrapbookPanel.vue
 msgid "Rename…"
 msgstr "Umbenennen …"
 
@@ -5829,6 +5957,10 @@ msgstr "Skalierung"
 msgid "Schemes"
 msgstr "Schemata"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ScrapbookPanel.vue
+msgid "Scrapbook"
+msgstr "Sammelmappe"
+
 #: web/app/components/AdminAi.vue
 msgid "Scripted stand-in"
 msgstr "Skriptgesteuerter Platzhalter"
@@ -5873,6 +6005,14 @@ msgstr "Überschriften, Einträge und benannte Dinge suchen"
 msgid "Search help…"
 msgstr "Hilfe durchsuchen…"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Search the scrapbook"
+msgstr "Sammelmappe durchsuchen"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Search the scrapbook …"
+msgstr "Sammelmappe durchsuchen …"
+
 #: web/app/components/ReplaceFontDialog.vue
 msgid "Search, or type a name that is not here"
 msgstr "Suchen, oder einen Namen eingeben, den es hier nicht gibt"
@@ -5916,6 +6056,10 @@ msgstr "Wählen Sie zuerst eine Gruppe aus."
 #: web/app/lib/fits/conditions.ts
 msgid "Select a merged cell first."
 msgstr "Wählen Sie zuerst eine verbundene Zelle aus."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Select a note to pin it to the words you selected."
+msgstr "Wählen Sie eine Notiz, um sie an die markierten Wörter anzupinnen."
 
 #: web/app/components/SlideWorkspace.vue
 msgid "Select a text box or a shape with words to put a reference into."
@@ -5980,6 +6124,10 @@ msgstr "Das Objekt hinter dem ausgewählten auswählen; ist keines ausgewählt, 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Select the object in front of the one selected; with none selected, the one at the back"
 msgstr "Das Objekt vor dem ausgewählten auswählen; ist keines ausgewählt, das hinterste"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Select the words to pin the note to first."
+msgstr "Markieren Sie zuerst die Wörter, an die die Notiz soll."
 
 #: web/app/lib/fits/conditions.ts
 msgid "Select two or more objects first."
@@ -6061,6 +6209,10 @@ msgstr "Beschriftungen von Formen"
 msgid "Shapes"
 msgstr "Formen"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Share into document"
+msgstr "Ins Dokument übernehmen"
+
 #: web/app/components/ShareDialog.vue
 msgid "Share this document"
 msgstr "Dieses Dokument teilen"
@@ -6072,6 +6224,10 @@ msgstr "Geteilt auf diesem Computer"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Share…"
 msgstr "Teilen…"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Sharing is not here yet in this app."
+msgstr "Übernehmen gibt es in dieser App noch nicht."
 
 #: packages/claudia-computes/src/claudia_computes/model.py web/app/components/Workspace.vue web/app/lib/chat-references.ts web/app/lib/session.ts
 msgid "Sheet"
@@ -6168,6 +6324,10 @@ msgstr "Die Notizen unter der Folie ein- oder ausblenden"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Show or hide the panel with the fields of the pivot table"
 msgstr "Die Leiste mit den Feldern der PivotTable ein- oder ausblenden"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Show or hide your scrapbook: your private notes in this document"
+msgstr "Ihre Sammelmappe zeigen oder ausblenden: Ihre privaten Notizen in diesem Dokument"
 
 #: web/app/components/PasswordInput.vue
 msgid "Show password"
@@ -6645,6 +6805,10 @@ msgstr "Den Verweis aus dem Text nehmen"
 msgid "Take the selected cells' own style off, back to the table's"
 msgstr "Das eigene Format der ausgewählten Zellen entfernen, zurück zu dem der Tabelle"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "Take this pin off"
+msgstr "Diesen Pin entfernen"
+
 #: web/app/components/OpenDialog.vue
 msgid "Take {id} off Mine"
 msgstr "{id} aus Meine entfernen"
@@ -6696,6 +6860,10 @@ msgstr "Textfeld"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Text in a base (2 to 36) as a number."
 msgstr "Ein Text in einer Basis (2 bis 36) als Zahl."
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "Text of the note"
+msgstr "Text der Notiz"
 
 #: web/app/components/SearchPanel.vue
 msgid "Text of the replacement"
@@ -8673,7 +8841,7 @@ msgstr "Darunter: {list}"
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ScrapbookPanel.vue web/app/components/SlideCanvas.vue web/app/components/StylesDialog.vue web/app/lib/menus/window-handlers.ts
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -9120,6 +9288,10 @@ msgstr "Schreiben"
 #: web/app/components/PivotCreateDialog.vue
 msgid "Write a cell of this sheet, like {example}."
 msgstr "Schreiben Sie eine Zelle dieses Blatts, etwa {example}."
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Write a note into your scrapbook; only you see it"
+msgstr "Eine Notiz in Ihre Sammelmappe schreiben; nur Sie sehen sie"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Write a range like A1:B5."
@@ -9836,6 +10008,10 @@ msgstr "Publikumsansicht"
 #: web/app/components/StyleBar.vue
 msgid "authorship colours"
 msgstr "Autorenfarben"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "auto"
+msgstr "automatisch"
 
 #: web/app/components/ObjectsList.vue
 msgid "back"
@@ -11245,6 +11421,10 @@ msgstr "PivotTable-Summe"
 msgid "pivot table value"
 msgstr "PivotTable-Wert"
 
+#: web/app/components/ScrapbookPanel.vue
+msgid "place lost"
+msgstr "Stelle verloren"
+
 #: web/app/lib/print/setup.ts web/app/lib/print/sheet.ts
 msgid "portrait"
 msgstr "hoch"
@@ -11468,6 +11648,10 @@ msgstr "mehrere Werte für eine Eingabe. Die Zelle zeigt den ersten; alles, was 
 #: web/app/components/RandomDialog.vue web/app/lib/noun-phrases.ts
 msgid "shape"
 msgstr "Form"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "shared on {time}"
+msgstr "übernommen am {time}"
 
 #: web/app/components/FooterBar.vue
 msgid "sheets and slides"
@@ -13397,6 +13581,10 @@ msgstr "{n} Ergebnisse"
 msgid "{n} pages"
 msgstr "{n} Seiten"
 
+#: web/app/components/ScrapbookRow.vue
+msgid "{n} places"
+msgstr "{n} Stellen"
+
 #: web/app/components/FollowPill.vue
 msgid "{n} result"
 msgstr "{n} Ergebnis"
@@ -13916,3 +14104,7 @@ msgstr "✓ darf mitgeführt werden"
 #: web/app/lib/add-font.ts
 msgid "✗ is {other}, not {family}"
 msgstr "✗ ist {other}, nicht {family}"
+
+#: web/app/components/ScrapbookPanel.vue
+msgid "＋ Place"
+msgstr "＋ Stelle"

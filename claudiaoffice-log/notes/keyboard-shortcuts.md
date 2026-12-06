@@ -30,6 +30,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Paste | Ctrl+V | the document view or the browser |
 | Edit | Paste As ▸ Plain Text | Ctrl+Shift+V | the document view or the browser |
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Table of Contents | Ctrl+Shift+Alt+I |  |
@@ -58,6 +60,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Palette… | Ctrl+Alt+K |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Ctrl+Shift+Alt+6 |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
@@ -100,6 +103,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Rename Sheet… | Ctrl+Shift+F11 |  |
 | Edit | Remove ▸ Row | Ctrl+Alt+- |  |
 | Edit | Remove ▸ Column | Ctrl+Alt+_ |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Image… | Ctrl+Alt+I |  |
@@ -128,6 +133,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Palette… | Ctrl+Alt+K |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Ctrl+Shift+Alt+6 |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |
@@ -175,6 +181,8 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
 | Edit | Select All Objects | Ctrl+A |  |
+| Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
+| Edit | Pin to Selection | Alt+P |  |
 | Edit | Select Next Object | Ctrl+Alt+PageDown |  |
 | Edit | Select Previous Object | Ctrl+Alt+PageUp |  |
 | Insert | Cross Reference… | Ctrl+F2 |  |
@@ -208,6 +216,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | Ungroup | Ctrl+Shift+Alt+3 |  |
 | View | Who Wrote What | Ctrl+Alt+U |  |
 | View | History & Chat | Ctrl+Alt+H |  |
+| View | Scrapbook | Ctrl+Shift+Alt+6 |  |
 | View | Replay… | Ctrl+Alt+Z |  |
 | View | Back Where I Was | Ctrl+Shift+B |  |
 | View | Dark Mode | Ctrl+Shift+Alt+D |  |

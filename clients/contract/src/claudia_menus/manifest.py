@@ -674,9 +674,36 @@ SELECT_PREVIOUS_OBJECT = _page(
 )
 
 
+# The scrapbook (E16.7): a person's private notes in a floating panel, the same entries and keys in every app (D1119,
+# D2101). Only owners and editors have one (D1118), so a viewer sees none of them.
+JOT = _page(
+    "edit.jot",
+    "Jot to Scrapbook…",
+    "Write a note into your scrapbook; only you see it",
+    key="<Primary><Alt>j",
+    fits=EDITORS,
+)
+PIN = _page(
+    "edit.pin",
+    "Pin to Selection",
+    "Pin the note selected in your scrapbook to the words you selected",
+    key="<Alt>p",
+    mac="<Primary><Control>p",  # Option+P types "π"; Control+Option+P is Present from the beginning (D2101)
+    fits=EDITORS,
+)
+SCRAPBOOK = _page(
+    "view.scrapbook",
+    "Scrapbook",
+    "Show or hide your scrapbook: your private notes in this document",
+    key="<Primary><Alt><Shift>6",
+    checkable=True,
+    fits=EDITORS,
+)
+
+
 def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
-    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``) · Select Next and
-    Previous Object. What adds something went to Insert; Search and Replace… to Tools; Reference in Chat and Go to
+    """Undo, Redo · Copy, Cut, Paste, Paste As ▸ · Name & Describe… and the app's own (``own``) · Jot to Scrapbook…,
+    Pin to Selection · Select Next and Previous Object. What adds something went to Insert; Search and Replace… to Tools; Reference in Chat and Go to
     Target to the context menus (D1607)."""
     copy, cut, paste, plain = _clipboard(native=native)
     return Menu(
@@ -685,6 +712,7 @@ def _edit_menu(*, native: bool, own: tuple[MenuEntry, ...] = ()) -> Menu:
             (UNDO, REDO),
             (copy, cut, paste, Submenu("Paste As", (plain,))),
             (DESCRIBE, *own),
+            (JOT, PIN),
             (SELECT_NEXT_OBJECT, SELECT_PREVIOUS_OBJECT),
         ),
     )
@@ -873,7 +901,8 @@ SLIDE_TITLES = (
 
 
 def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
-    """Who Wrote What, History & Chat, Replay…, Back Where I Was, Dark Mode and the app's own views, one group.
+    """Who Wrote What, History & Chat, Scrapbook, Replay…, Back Where I Was, Dark Mode and the app's own views, one
+    group.
     ``authors=False`` for computes and creates, which track no authorship yet: the page reports it disabled (D125)."""
     return Menu(
         "View",
@@ -896,6 +925,7 @@ def _view_menu(*, authors: bool, own: tuple[Action, ...] = ()) -> Menu:
                     checkable=True,
                     fits=ANYONE,
                 ),
+                SCRAPBOOK,
                 _page(
                     "view.replay",
                     "Replay…",

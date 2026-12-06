@@ -23,7 +23,8 @@ superseded-by: []
    the person's. A picture note can show in both.
 6. **Alt+P with no note selected** opens the panel and says "Select a note to pin it to the words you selected"; it
    never makes a note by itself.
-7. **Pin to selection on the Mac** is Control+Option+P (⌃⌥P), because Option+P types "π" (D1119).
+7. **Pin to selection on the Mac** is Cmd+Control+P (⌘⌃P), because Option+P types "π" (D1119). ⌃⌥P, first agreed,
+   is Present ▸ From Beginning in creates on the Mac; ⌘⌃ is the pattern of the other Mac keys (⌘⌃N, ⌘⌃H).
 8. **Esc** closes the panel when the focus is in it, as with Search & replace.
 9. **A moved panel** opens again where it was last put, in that window, until the window closes; a new window opens it
    over History & Chat (D1120).
