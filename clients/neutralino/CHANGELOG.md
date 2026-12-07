@@ -5,6 +5,10 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Changed (E3.15, D1965, #747)
+- The local server runs each open document in a process of its own, as every server with a folder does: a document
+  that crashes takes no other with it, and its windows connect again by themselves.
+
 ### Added (E17.9, D1855): the language packages of the Windows installer
 - The installer brings the German and English language packages in `{app}\languages`; `packaged.json` says where
   (`"languages"`), and the launcher hands the folder to the server it starts as `CLAUDIA_LANGUAGES_DIR`, unless the

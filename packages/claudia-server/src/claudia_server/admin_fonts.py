@@ -38,7 +38,6 @@ import asyncio
 import contextlib
 import hashlib
 import secrets
-import threading
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
@@ -53,7 +52,6 @@ from claudia_fonts import (
     Collection,
     FontFile,
     Problem,
-    SourceFamily,
     add_collection,
     check_files,
     remove_collection,
@@ -62,6 +60,7 @@ from claudia_fonts import rename_collection as rename_in_record
 from claudia_fonts.adding import MAX_BYTES, MAX_FILES
 
 from .admin_sessions import AdminSessions
+from .font_changes import change_fonts
 from .fonts import FontService, Origin, font_files_of
 from .http_refusal import Refused
 from .i18n import message_of, msg
@@ -76,47 +75,6 @@ SHIPPED_ID = "shipped"
 SHIPPED_NAME = "Shipped with Claudia"
 JsonBody = Annotated[dict, Body()]
 #: One change of a catalogue at a time (a server has one), from the settings or from a document.
-_CHANGING = threading.Lock()
-
-
-def _change(service: FontService, change: Callable[[], object]) -> None:
-    """Make one change of the server's fonts, while no other is made, and read the catalogue again."""
-    with _CHANGING:
-        change()
-        service.reload()
-
-
-def add_got(
-    service: FontService,
-    family: SourceFamily,
-    files: Sequence[tuple[str, bytes]],
-    licence_file: tuple[str, bytes] | None,
-) -> None:
-    """Add ``files`` of ``family``, got from its font source, as a font collection of its own (D1804): "Lato · Google
-    Fonts", its licence from the list, *Anywhere*, the source and its pinned version, got on request today; it names no
-    person and no document. One change of the catalogue at a time, as the settings' own.
-    :class:`~claudia_fonts.AddRefused` when the catalogue takes none of the files, or the server has no folder to add
-    fonts to."""
-    root = service.added_root
-    if root is None:
-        raise AddRefused("this server has no folder to add fonts to")
-    _change(
-        service,
-        lambda: add_collection(
-            root,
-            files,
-            service.catalogue,
-            name=f"{family.family} · {family.source.name}",
-            licence=family.licence,
-            redistributable=True,
-            added_by="",
-            added=utc_now()[:10],
-            source=family.source.url,
-            version=family.source.version,
-            got=True,
-            licence_file=licence_file,
-        ),
-    )
 
 
 class ServerFonts:
@@ -145,7 +103,7 @@ class ServerFonts:
         root = self._service.added_root
         if root is None:
             raise AddRefused("this server has no folder to add fonts to")
-        _change(
+        change_fonts(
             self._service,
             lambda: add_collection(
                 root,
@@ -369,7 +327,7 @@ class FontsPageServer:
 
     settings: Callable[[], ServerSettings]
     save_settings: Callable[[], None]
-    open_documents_asking_for: Callable[[set[str]], int]
+    open_documents_asking_for: Callable[[set[str]], Awaitable[int]]
     removing: Callable[[set[str]], contextlib.AbstractAsyncContextManager[None]] = _nothing_to_hold
 
 
@@ -482,7 +440,7 @@ def _adding_routes(
             )
 
         try:
-            await asyncio.to_thread(_change, service, added)
+            await asyncio.to_thread(change_fonts, service, added)
         except AddRefused as exc:
             raise HTTPException(400, message_of(exc)) from exc
         uploads.drop(admin, tokens)
@@ -515,7 +473,7 @@ def _collection_routes(
         if not isinstance(name, str):
             raise HTTPException(400, msg("a collection needs a name"))
         try:
-            await asyncio.to_thread(_change, service, lambda: rename_in_record(editable(card).folder, name))
+            await asyncio.to_thread(change_fonts, service, lambda: rename_in_record(editable(card).folder, name))
         except AddRefused as exc:
             raise HTTPException(400, message_of(exc)) from exc
         service.changed()
@@ -528,7 +486,7 @@ def _collection_routes(
         """What removing ``collection`` deletes and whom it touches: ``{files, bytes, open_documents}``."""
         files = await asyncio.to_thread(font_files_of, collection)
         size = await asyncio.to_thread(lambda: sum(path.stat().st_size for path in files))
-        documents = server.open_documents_asking_for(families_in(collection))
+        documents = await server.open_documents_asking_for(families_in(collection))
         return {"files": len(files), "bytes": size, "open_documents": documents}
 
     @router.get("/fonts/collections/{card}/removal")
@@ -553,7 +511,7 @@ def _collection_routes(
                 hashes.extend(hashlib.sha256(path.read_bytes()).hexdigest() for path in font_files_of(collection))
                 remove_collection(service.added_root, collection.folder)
 
-            await asyncio.to_thread(_change, service, removed)
+            await asyncio.to_thread(change_fonts, service, removed)
         await asyncio.to_thread(service.forget_copies, hashes)  # D1805
         service.changed()
         return await page()

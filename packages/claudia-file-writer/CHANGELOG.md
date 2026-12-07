@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Removed
+- The scan of every object of the process for its own handles on a file whose replacement was refused (CODE-34's
+  diagnostic from the Windows CI hunt; CODE-19, E3.15 S5): the last refusal is raised as it is.
+
 ### Added
 - `download(url, max_bytes=, hosts=)`: with `hosts`, only those hosts are reached, a redirect included (a font source
   names the hosts a server may reach for it, D1803).

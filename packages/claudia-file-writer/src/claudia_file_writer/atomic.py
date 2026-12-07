@@ -8,8 +8,6 @@ results, hyphenation patterns). Before, each did it its own way and only two ret
 from __future__ import annotations
 
 import contextlib
-import gc
-import io
 import os
 import sys
 import tempfile
@@ -65,37 +63,7 @@ class Replacer:
             except PermissionError:
                 sleep(wait)
                 wait = min(wait * 2, self.longest_wait)
-        try:
-            replace(temp, path)
-        except PermissionError as error:
-            ours = _held_by_us(path, temp) if retries else []
-            if ours:
-                raise PermissionError(f"{error}; still open in this process: {ours}") from error
-            raise
-
-
-def _held_by_us(*paths: Path) -> list[str]:
-    """The file objects of this process that still hold one of ``paths`` open. Best effort: whatever goes wrong while
-    looking must not hide the refusal it is looked for."""
-    try:
-        return [handle for path in paths for handle in _open_in_this_process(path)]
-    except Exception:
-        return []
-
-
-def _open_in_this_process(path: Path) -> list[str]:
-    found = []
-    for obj in gc.get_objects():
-        if not isinstance(obj, (io.RawIOBase, io.BufferedIOBase)) or obj.closed:
-            continue
-        name = getattr(obj, "name", None)
-        # A file opened from a bare descriptor (``os.fdopen``) reports the descriptor's number as its name, not a path.
-        if not isinstance(name, (str, os.PathLike)):
-            continue
-        with contextlib.suppress(OSError):
-            if Path(name).resolve() == path.resolve():
-                found.append(repr(obj))
-    return found
+        replace(temp, path)  # the last try: its refusal is the caller's (the scan for our own handles went, CODE-19)
 
 
 #: What moves a file just written into its place: a :class:`Replacer`, or any function of (temporary file, place).

@@ -30,9 +30,8 @@ from fastapi import HTTPException, Request
 
 from claudia_document_file import DocumentFileError, read_manifest
 
-from .formats import CLAUDIA, CLAUDIA_EXPORT, export_made, file_details, sniff
+from .formats import CLAUDIA, CLAUDIA_EXPORT, FORMAT_APPS, export_made, file_details, sniff
 from .i18n import msg
-from .office_formats import FORMATS
 
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 DEFAULT_MOST = 16
@@ -67,7 +66,7 @@ class Upload:
     token: str
     name: str  # the file's own name, as the person's computer called it
     data: bytes = field(repr=False)
-    fmt: str  # a key of ``office_formats.FORMATS``, or ``"claudia"``
+    fmt: str  # a key of ``formats.FORMAT_APPS``, or ``"claudia"``
     app: str  # the app its document belongs to
     address: str
     expires: float
@@ -178,7 +177,7 @@ class UploadDesk:
                 raise UploadRefused(415, msg("this Claudia export is damaged or from a newer version"))
             app, doc_id = kind.app, id_from_name(name.removesuffix(".zip").removesuffix(".claudia-export"))
         else:
-            app, doc_id, details = FORMATS[kind.fmt].app, id_from_name(name), file_details(kind.fmt, data)
+            app, doc_id, details = FORMAT_APPS[kind.fmt], id_from_name(name), file_details(kind.fmt, data)
         upload = Upload(
             secrets.token_urlsafe(24), name, data, kind.fmt, app, address, self._clock() + self._ttl, doc_id
         )

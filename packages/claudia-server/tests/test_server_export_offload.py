@@ -52,6 +52,14 @@ class GatedPool:
         self.made += 1
         return fn(*args, **kwargs)
 
+    max_workers = 1
+
+    def kill(self) -> None:
+        pass
+
+    def pids(self) -> list[int]:
+        return []
+
     async def stop(self) -> None:
         pass
 
@@ -59,7 +67,7 @@ class GatedPool:
 def _text_server(pool=None):
     hub = Hub(MemoryProvider(TextModel), methods=methods_for(TextModel))
     if pool is not None:
-        hub.workers = pool
+        hub.make_pool = lambda: pool
     return TestClient(create_app(Suite([Module(hub, ScryptDirectory(cost=2**4))])))
 
 
@@ -238,7 +246,7 @@ def test_the_kept_original_is_read_off_the_event_loop_when_it_is_exported():
     """PERF-17: the store reads (and decrypts) the original while nobody else is answered, for as long as it takes."""
     provider = ReadWhere(TextModel)
     hub = Hub(provider, methods=methods_for(TextModel))
-    hub.workers = GatedPool()
+    hub.make_pool = GatedPool
     with TestClient(create_app(Suite([Module(hub, ScryptDirectory(cost=2**4))]))) as client:
         token = upload(client, text_to_docx(TextModel([Paragraph("b1", "body", "kept")])), name="plan.docx")
         ws, ann = _joined(client, "plan", upload=token.json()["upload"])

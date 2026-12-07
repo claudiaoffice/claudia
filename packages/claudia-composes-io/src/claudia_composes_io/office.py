@@ -3,16 +3,13 @@ filled into ``claudia_office_io.FormatTemplate``, which holds the rules every fo
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
-
 from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
 
 from claudia_composes import TextModel
 from claudia_odf_io import OdfFonts
 from claudia_opc_io import EmbeddedFont, docx_fonts, with_docx_fonts
 
-from ._annotations import Annotations
+from ._options import TextOptions
 from .docx import (
     apply_edits_to_docx,
     docx_export_losses,
@@ -27,16 +24,6 @@ from .odt import (
     read_odt,
     text_to_odt,
 )
-
-
-@dataclass(frozen=True)
-class TextOptions:
-    """What a text's export is asked for besides the text: its open proposals as tracked changes, dated with
-    ``change_times`` (D411), and the names and descriptions written as bookmarks and comments (``annotations``)."""
-
-    track_proposals: bool = False
-    change_times: Mapping[str, str] = field(default_factory=dict)
-    annotations: Annotations | None = None
 
 
 def _options(job: ExportJob) -> TextOptions:

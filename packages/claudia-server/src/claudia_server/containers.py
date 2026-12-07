@@ -17,15 +17,14 @@ from __future__ import annotations
 
 import weakref
 from collections.abc import Callable
-from typing import Any
-
-from claudia_creates_io import Rasterise
+from typing import TYPE_CHECKING, Any
 
 from claudia_core import (
     AddObject,
     Batch,
     DefineAsset,
     DescribeObject,
+    FollowUp,
     ForgetAsset,
     ObjectBody,
     ObjectModel,
@@ -36,13 +35,17 @@ from claudia_core import (
 )
 from claudia_core.asset_store import CONTAINER, IMAGE
 from claudia_core.containers import ContainerDefinition
-from claudia_render import RenderService, UnknownType, default_alt
 
 from .i18n import msg
 from .object_methods import IMAGE_STYLE, Placement
 from .protocol import Context, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import fresh_id
+
+if TYPE_CHECKING:
+    from claudia_creates_io import Rasterise
+
+    from claudia_render import RenderService
 
 MAX_ALT = 500
 
@@ -84,12 +87,16 @@ class RenderDesk:
         while the tool ran (a newer job will make the picture of the newer text), or the container is gone. Nothing is
         changed then. An unchanged picture changes nothing. The picture it replaces is let go of if nobody else holds
         it, so that editing a diagram twenty times does not leave twenty pictures in the file."""
+        from claudia_render import default_alt  # loaded with the service that made the picture (#705)
+
         model: ObjectModel = document.model
         definition = model.containers[container_id]
         rendered = await self.service.render(definition.type, definition.source, dict(definition.params))
         current = model.containers.get(container_id)
         if current is None or (current.source, dict(current.params)) != (definition.source, dict(definition.params)):
             return None
+        if not model.containers.users(container_id):
+            return None  # taken away while the tool ran: its picture would be an undo step of nothing (UX-129)
         asset = decode_image(rendered.svg.encode("utf-8"), checked_drawing=True)
         if (current.image, current.renderer) == (asset.id, rendered.renderer):
             return rendered
@@ -101,10 +108,14 @@ class RenderDesk:
         if old and old != asset.id and not self._held_elsewhere(model, old, container_id):
             steps.append(ForgetAsset(IMAGE.name, old))
         first = current.image is None
+        before = model.images.get(old) if old else None
+        alt = default_alt(current.type, current.source, rendered.svg)
         for object_id in model.containers.users(container_id):
             shown = model.get_object(object_id)
-            if not shown.body.description and not shown.body.decorative:
-                steps.append(DescribeObject(object_id, default_alt(current.type, current.source, rendered.svg), False))
+            said = shown.body.description
+            ours = not said or _said_by_renderer(said, current.type, before)
+            if not shown.body.decorative and said != alt and ours:
+                steps.append(DescribeObject(object_id, alt, False))
             w, h = shown.body.w, shown.body.h
             if first and object_id in self._capped.get(document, ()):
                 # a new container: its picture's own size within the frame it was given, at least as tall as the body
@@ -119,16 +130,34 @@ class RenderDesk:
                     smallest=model.min_object_size,
                 )
             else:
-                fitted = max(model.min_object_size, round(w * asset.height / asset.width))  # the width stays
+                fitted = round(w * asset.height / asset.width)  # the width stays
+                if fitted < model.min_object_size:
+                    # raised to the smallest height, it widens with it: a frame out of the picture's proportions is
+                    # written into a file that no app then shows the picture of (UX-136)
+                    fitted = model.min_object_size
+                    w = max(w, round(fitted * asset.width / asset.height))
             self._capped.get(document, set()).discard(object_id)
             if (w, fitted) != (shown.body.w, shown.body.h):
                 steps.append(ResizeObject(object_id, shown.anchor.to_data(), w, fitted))
-        document.execute(Batch(tuple(steps), name="Render"), author=user)
+        # the picture belongs to the step that wrote the text: one undo takes both away (UX-129)
+        document.execute(FollowUp(tuple(steps), name="Render", of=container_id), author=user)
         return rendered
 
     @staticmethod
     def _held_elsewhere(model: ObjectModel, image_id: str, container_id: str) -> bool:
         return any(user != container_id for user in model.images.users(image_id))
+
+
+def _said_by_renderer(said: str, kind: str, before) -> bool:  # noqa: ANN001 - the ImageAsset of the earlier picture
+    """Did the renderer write this description, so that it follows the text (UX-131)? It writes the picture's own title
+    or "<kind>: <its text>" (``default_alt``); what a person wrote is neither, and is kept."""
+    if said.startswith(f"{kind}: "):
+        return True
+    if before is None or before.format != "svg":
+        return False
+    from claudia_render import default_alt  # noqa: PLC0415 - loaded with the service that made the picture (#705)
+
+    return said == default_alt(kind, "", before.data.decode("utf-8", "replace"))
 
 
 def _desk(ctx: Context) -> RenderDesk:
@@ -245,4 +274,4 @@ def add_container_methods(
     )
 
 
-__all__ = ["RenderDesk", "UnknownType", "add_container_methods"]
+__all__ = ["RenderDesk", "add_container_methods"]

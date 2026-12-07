@@ -78,7 +78,7 @@
   "class": [
    "Command"
   ],
-  "init": "(sheet: 'SheetId', row: 'int', col: 'int', value: 'Value') -> None",
+  "init": "(sheet: 'SheetId', row: 'int', col: 'int', value: 'Value | Matrix') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[WorkbookModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'ApplyCalculated'",

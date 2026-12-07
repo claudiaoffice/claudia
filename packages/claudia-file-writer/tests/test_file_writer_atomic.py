@@ -138,14 +138,15 @@ def test_a_replace_that_fails_for_another_reason_is_not_tried_again(tmp_path):
         write_atomically(tmp_path / "a", b"x", replacer=Replacer(windows=True, replace=missing, sleep=pytest.fail))
 
 
-def test_the_last_refusal_names_a_handle_of_this_process_that_holds_the_file(tmp_path):
-    """Retrying cannot help when the handle is our own; the error says so instead of leaving a guess (CODE-34)."""
+def test_the_last_refusal_is_the_callers_and_the_old_file_stays(tmp_path):
+    """No scan of the process's objects for who holds the file (CODE-34's diagnostic, removed with CODE-19 in E3.15
+    S5): the refusal itself is raised, and the old file is untouched."""
     target = tmp_path / "a"
     target.write_bytes(b"old")
-    with target.open("rb"):
-        replacer = Replacer(windows=True, attempts=2, replace=Flaky(100), sleep=lambda _s: None)
-        with pytest.raises(PermissionError, match="still open in this process"):
-            write_atomically(target, b"x", replacer=replacer)
+    replacer = Replacer(windows=True, attempts=2, replace=Flaky(100), sleep=lambda _s: None)
+    with pytest.raises(PermissionError):
+        write_atomically(target, b"x", replacer=replacer)
+    assert target.read_bytes() == b"old"
 
 
 def test_write_once_writes_a_file_that_is_not_there_yet(tmp_path):
@@ -180,13 +181,3 @@ def test_write_once_waits_like_any_write_when_the_file_is_still_not_there(tmp_pa
     assert write_once(tmp_path / "a", b"x", replacer=Replacer(windows=True, replace=flaky, sleep=waits.append))
     assert (tmp_path / "a").read_bytes() == b"x"
     assert waits == [0.05]
-
-
-def test_looking_for_our_handles_never_hides_the_refusal(tmp_path, monkeypatch):
-    def broken():
-        raise RuntimeError("the garbage collector is not available")
-
-    monkeypatch.setattr("claudia_file_writer.atomic.gc.get_objects", broken)
-    replacer = Replacer(windows=True, attempts=1, replace=Flaky(1), sleep=pytest.fail)
-    with pytest.raises(PermissionError, match="Access is denied$"):
-        write_atomically(tmp_path / "a", b"x", replacer=replacer)

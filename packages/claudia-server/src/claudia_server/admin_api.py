@@ -19,7 +19,7 @@ import logging
 import math
 import secrets
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Annotated
 
@@ -53,6 +53,8 @@ from .server_settings import (
     AiSettings,
     Changed,
     ClaudeSettings,
+    JobSettings,
+    ProcessSettings,
     ServerSettings,
     TypesetSettings,
     save_admins,
@@ -171,10 +173,10 @@ class AiRuntime:
         for app, factory in ai_factories_for(self.models, self.desk).items():
             module = suite.module(app)
             if module is not None:
-                module.hub.ai_factory = factory
+                module.use_ai(factory)
         for module in suite:
             # who answers `@ai` changed: an open window asks again, as when the owners' consent changes (UX-75)
-            module.hub.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
+            module.tell_open_documents("ai_consent_changed", {"provider": settings.provider})
         for runner in replaced:
             await asyncio.to_thread(runner.close)
 
@@ -491,6 +493,106 @@ def _name_route(router: APIRouter, context: AdminContext, require_admin: Callabl
         return settings_view(context)
 
 
+def _document_limit_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
+    """The limits of documents: the most the server holds, and the most open at once (D1888)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    def _dict() -> dict:
+        return settings_view(context)
+
+    def _save() -> None:
+        save_settings(context.state_dir, context.settings)
+
+    @router.put("/settings/max-documents")
+    async def set_max_documents(admin: Signedin, body: JsonBody):
+        value = body.get("max_documents")
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
+            raise HTTPException(400, msg("max_documents must be a whole number of at least 1"))
+        suite.max_documents = value
+        context.settings.max_documents = value
+        context.settings.note_changed("max_documents", admin)
+        _save()
+        return _dict()
+
+    @router.put("/settings/most-open-documents")
+    async def set_most_open_documents(admin: Signedin, body: JsonBody):
+        value = body.get("most_open_documents")
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
+            raise HTTPException(400, msg("most_open_documents must be a whole number of at least 1"))
+        suite.most_open_documents = value
+        context.settings.most_open_documents = value
+        context.settings.note_changed("most_open_documents", admin)
+        _save()
+        return _dict()
+
+    @router.put("/settings/processes")
+    async def set_processes(admin: Signedin, body: JsonBody):
+        """How the supervisor watches the document processes (D1886): any of ``stall_log_seconds``,
+        ``stall_kill_seconds`` and ``memory_mib``; what is not sent stays as it is."""
+        known = asdict(context.settings.processes)
+        unknown = set(body) - set(known)
+        if unknown:
+            raise HTTPException(400, msg("unknown settings: {names}", names=", ".join(sorted(unknown))))
+        try:
+            chosen = ProcessSettings(**{**known, **body}).checked()
+        except ValueError as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        suite.watch(chosen)
+        context.settings.processes = chosen
+        context.settings.note_changed("processes", admin)
+        _save()
+        return _dict()
+
+
+def _job_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
+    """How the heavy jobs of the documents run (D1882, E3.15 S5)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.put("/settings/jobs")
+    async def set_jobs(admin: Signedin, body: JsonBody):
+        """How the heavy jobs of the documents run (D1882, E3.15 S5): any of ``heavy_jobs`` (how many at once on the
+        server), ``wait_seconds``, ``idle_seconds`` and ``limits`` (seconds by kind of job: ``formula``, ``import``,
+        ``export``); what is not sent stays as it is."""
+        known = asdict(context.settings.jobs)
+        unknown = set(body) - set(known)
+        if unknown:
+            raise HTTPException(400, msg("unknown settings: {names}", names=", ".join(sorted(unknown))))
+        limits = body.get("limits", {})
+        if not isinstance(limits, dict) or set(limits) - set(known["limits"]):
+            raise HTTPException(400, msg("a time limit is for a formula, an import or an export"))
+        try:
+            chosen = JobSettings(**{**known, **body, "limits": {**known["limits"], **limits}}).checked()
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(400, message_of(exc)) from exc
+        suite.use_jobs(chosen)
+        context.settings.jobs = chosen
+        context.settings.note_changed("jobs", admin)
+        save_settings(context.state_dir, context.settings)
+        return settings_view(context)
+
+
+def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> None:
+    """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
+    A server whose documents run in its own process has no supervisor: it holds none."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.get("/documents/held")
+    async def held_documents(admin: Signedin):
+        supervisor = suite.supervisor
+        found = [] if supervisor is None else supervisor.held()
+        return {
+            "held": [
+                {"app": held.app, "id": held.doc_id, "since": held.since, "last_end": held.last_end} for held in found
+            ]
+        }
+
+    @router.post("/documents/held/{app}/{doc_id}/reopen", status_code=204)
+    async def reopen_document(app: str, doc_id: str, admin: Signedin):
+        supervisor = suite.supervisor
+        if supervisor is None or not supervisor.reopen(app, doc_id, admin):
+            raise HTTPException(404, msg("{app}/{id} is not held closed", app=app, id=doc_id))
+
+
 def _settings_routes(
     router: APIRouter,
     suite: Suite,
@@ -509,17 +611,6 @@ def _settings_routes(
 
     @router.get("/settings")
     async def get_settings(admin: Signedin):
-        return _dict()
-
-    @router.put("/settings/max-documents")
-    async def set_max_documents(admin: Signedin, body: JsonBody):
-        value = body.get("max_documents")
-        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 1):
-            raise HTTPException(400, msg("max_documents must be a whole number of at least 1"))
-        suite.max_documents = value
-        context.settings.max_documents = value
-        context.settings.note_changed("max_documents", admin)
-        _save()
         return _dict()
 
     @router.get("/settings/access-secret")
@@ -638,7 +729,12 @@ def _security_routes(router: APIRouter, context: AdminContext, require_admin: Ca
         return settings_view(context)
 
 
-def _writing_routes(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+async def _asking_for(suite: Suite, families: set[str]) -> int:
+    """How many documents open now, in every app, ask for one of ``families`` (D1805)."""
+    return sum([await module.open_documents_asking_for(families) for module in suite])
+
+
+def _writing_routes(router: APIRouter, suite: Suite, context: AdminContext, require_admin: Callable) -> None:
     """Server settings ▸ Writing tools (E17.2, D1856): which language detector the glasses read words with. The change
     applies to the next text read, with no restart (``LanguageService`` asks the settings at every call)."""
     Signedin = Annotated[str, Depends(require_admin)]
@@ -652,23 +748,22 @@ def _writing_routes(router: APIRouter, context: AdminContext, require_admin: Cal
         context.settings.writing.detector = name
         context.settings.note_changed("writing", admin)
         save_settings(context.state_dir, context.settings)
+        suite.share_settings()  # texts open in processes of their own read with it from their next reading too
         return settings_view(context)
 
 
 def _fonts_page_server(suite: Suite, context: AdminContext) -> FontsPageServer:
     """The server as Server settings ▸ Fonts needs it: its settings, the documents open now in every app, and its Gets
-    of fonts from font sources (one getter for every app, ``Hub.font_getter``)."""
+    of fonts from font sources (one getter for every app, ``Suite.font_getter``)."""
 
     def removing(families: set[str]) -> contextlib.AbstractAsyncContextManager[None]:
-        getter = suite.first.hub.font_getter
+        getter = suite.font_getter
         return getter.removing(families) if getter is not None else contextlib.nullcontext()
 
     return FontsPageServer(
         settings=lambda: context.settings,
         save_settings=lambda: save_settings(context.state_dir, context.settings),
-        open_documents_asking_for=lambda families: sum(
-            module.hub.open_documents_asking_for(families) for module in suite
-        ),
+        open_documents_asking_for=lambda families: _asking_for(suite, families),
         removing=removing,
     )
 
@@ -697,9 +792,12 @@ def admin_router(
     _identity_routes(router, context, require_admin, throttle, address_of)
     _admin_routes(router, context, require_admin)
     _settings_routes(router, suite, set_access_secret, context, require_admin)
+    _document_limit_routes(router, suite, context, require_admin)
+    _job_routes(router, suite, context, require_admin)
+    _held_routes(router, suite, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
-    _writing_routes(router, context, require_admin)
+    _writing_routes(router, suite, context, require_admin)
     if context.fonts is not None:
         font_admin_routes(router, context.fonts, require_admin, _fonts_page_server(suite, context))
     if context.templates is not None:

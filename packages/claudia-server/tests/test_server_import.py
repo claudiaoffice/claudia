@@ -21,6 +21,7 @@ from claudia_computes import (
     parse_input,
 )
 from claudia_server import Hub, MemoryProvider, create_app, methods_for
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 from claudia_server.suite import Module, Suite
 
@@ -59,7 +60,11 @@ def upload(client, data, name="Budget 2026.xlsx", **headers):
 
 
 def hello(user="ann", password=PASSWORD, **extra):
-    return {"id": 1, "method": "hello", "params": {"user": user, "password": password, **extra}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, **extra},
+    }
 
 
 def request(ws, method, params, request_id=2):
@@ -582,7 +587,7 @@ def test_a_file_that_needs_too_much_memory_is_refused_and_the_server_goes_on():
     """SEC-19: a small file may build a model of gigabytes. It is refused in words, nothing is made of it, and the
     same worker reads the next file."""
     methods = methods_for(WorkbookModel)
-    hub = Hub(MemoryProvider(WorkbookModel), methods=methods, max_workers=1, import_memory=MEMORY)
+    hub = Hub(MemoryProvider(WorkbookModel), methods=methods, import_memory=MEMORY)
     with TestClient(create_app(Suite([Module(hub, _directory())]))) as client:
         token = upload(client, hungry_workbook(), "hungry.xlsx").json()["upload"]
         with client.websocket_connect("/api/computes/docs/hungry/ws") as ws:

@@ -3,9 +3,134 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.48.0] - 2026-12-06
+
+### Fixed
+- The glasses of a text read in its own process too (E17.6 merged into E3.15, D1965; the owner, 2026-12-06): the
+  language service reached only the hubs of the main process (`module.hub.languages`), so a text in a process of its
+  own had none. `Suite.use_languages()` and each module's `use_languages()`; `Shared` carries the packages' folder,
+  the detectors' folder and the writing settings, sent again when Server settings ▸ Writing tools change. Where
+  processes are forked the forkserver reads the packages once (`_shared_languages`, before it freezes) and every text
+  shares them: a text's first reading takes 10 ms and 2 MB of its own instead of 1.3 s and 140 MB (measured with the
+  German and English packages). On Windows a text's process reads them itself when its glasses first read.
+  `glasses` and `languages` load `claudia_language` and FastAPI only when they are used, so a document process loads
+  neither until a text is read.
+- A document process no longer loads every app's readers and writers when it has a file made: the export runs in its
+  worker, which alone loads them (`office_export.export_in_worker`), and the media types are `formats.CONTENT_TYPES`.
+  A document process kept 26-33 MB more after its first export; now 2-4 MB (E3.15, #747).
+- A presentation open in its own process changes to the server's templates again: Change theme and Change template
+  found no template there, because the templates are the main process's. A document process now asks for the one
+  chosen (`document_calls.LinkedTemplates`, E3.15, #746).
+- A process that ends without ending the document processes it started ends them, instead of waiting for them for
+  ever: `multiprocessing` waits for its children at exit, and a document process waits for its link to close. Seen
+  on Windows, where a test's server whose lifespan never ran hung the run (E3.15, #746, D1963).
+- The watchdog also asks each document's process whether it still runs: one that ended without its link closing
+  (a copy of its end of the pipe outlived it, seen on Windows) was never found dead, and a hello waited forever
+  (E3.15, #746).
+- The server starts on Windows again: `document_process` imported `ForkServerContext`, which Windows does not have
+  (E3.15, #746). `document_processes()` gives a `BaseContext`.
+- An import's memory cap (D2017) holds what reading the file takes, not loading the readers: `formats.import_within()`
+  loads them first, in a document's fresh worker (E3.15 S5).
 
 ### Added
+- What-if outcomes too large for an edit are computed in the document's worker (E3.15 S6, #616, D1967, PERF-10): an
+  edit is answered at once, and the outcomes follow as an ordinary `cells` event, which enters neither the log nor the
+  history. In PERF-10's model (three inputs of 30 alternatives, 1,000 formulas reading them) an edit took 9 s on the
+  loop. `HeavyDispatcher` sends them (kind `outcomes`, time limit 60 s in `JobSettings.limits`); `outcome_table` is
+  computed in the worker too and answered later (`late`). A `JobSettings` saved before a kind had a limit uses that
+  kind's default.
+- A document's worker is started by the main process from the server's forkserver where document processes are
+  forked (Linux, macOS; E3.15 S6, #744, D1966): about 10 ms to start instead of 0.3 s, and no forkserver per
+  document. `document_worker` (`LinkedWorkerPool` in the document process, `run` in the worker),
+  `document_process.start_worker`, `RunningDocument.workers` and `worker_pids()`, the link's `worker` call and
+  `worker_end` message, `DocumentPlan.workers_from_server`. The worker holds the document's memory cap and ends with its
+  document process, even in the middle of a job; before, a worker running a job outlived a killed document process.
+- `WorkerPool`'s workers end as soon as the process that started them is gone, even in the middle of a job
+  (`workers.end_with_parent`, E3.15 S6, #744): on Windows, where a document process spawns its own worker, a worker
+  running a job outlived a killed document process.
+- `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` (`cli.REQUIRE_DOCUMENT_PROCESSES`, D1965): a server that would keep its
+  documents in its own process does not start; `./run-e2e.sh` sets it for every server of the browser tests.
+- Every document runs its heavy jobs in a worker of its own (E3.15 S5, #709, D1882-D1884): `DocumentExecutor`
+  (`document_executor`), one per document (`Hub.executor_for()`, `HostedDocument.executor`, `Context.executor`), around
+  a `WorkerPool` of one worker. `snapshot(kind, fn, ...)` for a job whose result always lands (an export, an import),
+  `view(kind, fn, ..., inputs=, of=)` for one that lands only if what it read is unchanged (a heavy formula), with only
+  the newest request of a kind running after a short wait, and a running one stopped with its worker when what it read
+  changes (`changed()`, `Stale`). A job of a kind runs at most its time limit; a worker without work ends. Tokens bound
+  the heavy jobs of the whole server (`Tokens`, `LocalTokens`; `HeldTokens` in the main process for each document
+  process, `document_calls.LinkedTokens` in one): a job without one is refused at once (`PoolBusy`, `busy`).
+  `server_settings.JobSettings` (`heavy_jobs`: the CPUs, at least 2; `wait_seconds` 0.3; `idle_seconds` 60; `limits`:
+  formula 30 s, import and export 120 s), `JobSettings.checked()`, `default_heavy_jobs()`, `ServerSettings.jobs`,
+  `PUT /api/admin/settings/jobs`, `--heavy-jobs N`, `Suite.use_jobs()`, `DocumentProcesses.jobs`,
+  `DocumentProcesses.tokens`, `Shared.jobs` (sent to every document process),
+  `Hub(tokens=, jobs=)`, `Hub.use_jobs()`, `Hub.forget_executor()`, `Hub.make_pool`, `WorkerPool.kill()`,
+  `WorkerPool.pids()`.
+- A heavy formula is computed whole in the document's worker (D1884): `=HEAVY(A1:A5)+1` and a formula with two heavy
+  calls land too (`claudia_computes.heavy`). `HeavyDispatcher(document, executor)`, `heavy_dispatch.Viewing`.
+- The supervisor of document processes (E3.15 S4, D1886, D1895-D1898): a document whose process dies closes its
+  windows with `protocol.RESTARTED_CLOSE` (4512, the apps connect again) and comes back with the next hello; three deaths
+  in five minutes hold it closed, kept on disk, and a hello is refused with `held` and `protocol.HELD_CLOSE` (4513)
+  until an administrator opens it again (`GET /api/admin/documents/held`, `POST /api/admin/documents/held/{app}/{id}/reopen`).
+  A hello that meets a death is refused with `restarted` (4512). `supervisor.Supervisor`, `supervisor.Held`,
+  `Suite.supervisor`, `DocumentProcesses.supervisor`, `refuse_if_held()`, `RunningDocument.died`, `kill()`, `how()`.
+- The watchdog and the memory cap of a document process (D1897): `ServerSettings.processes`
+  (`server_settings.ProcessSettings`: `stall_log_seconds` 5, `stall_kill_seconds` 120, `memory_mib` 4096),
+  `PUT /api/admin/settings/processes`, `--watchdog-log`, `--watchdog-kill`, `--document-memory`, `Suite.watch()`,
+  `DocumentProcesses.watch`, `RunningDocument.watch()`, `memory_cap.cap_process()`, `DocumentPlan.memory`. A document
+  process writes every thread's stack to the log when it crashes or its loop is stuck.
+- Document processes (E3.15 S3, D1880, D1887, D1888, D1891-D1894): `--document-processes` runs every open document of
+  a server in a process of its own, so that one that crashes takes no other with it; `--in-process-documents` (the
+  default of a server in memory, the desktop apps and the Windows service) keeps them in the server's process. Only
+  for a server with `--dir` or `--plain-dir`, where it is the default since S4 (D1898).
+  `document_host.ProcessHost` (the `AppHost` of such an app) and `DocumentProcesses` (a server's document processes,
+  with `most_open`, `keeps_spare`, `start()`); `document_side` (a document process), `document_link` (the one
+  socket pair: frames unread, small messages and calls; the main process never unpickles), `document_plan`
+  (`DocumentPlan`, `RenderPlan`, `Shared`: what a document process starts from), `document_calls` (the AI's model and
+  the server's fonts, asked of the main process); `document_process.start_method()`, `context_for()`, `describe()`,
+  `modules_of()`, `start()`.
+- The most documents open at once (D1888): `ServerSettings.most_open_documents` (default 50),
+  `PUT /api/admin/settings/most-open-documents`, `--most-open-documents N`, `Suite.most_open_documents`. Past it the idle
+  document unused longest is unloaded first; if every one is in use, the next is refused for now (1013).
+- On a server that spawns its document processes (Windows) one is kept started ahead (D1890).
+- On a server of document processes every change on the settings pages (`/api/admin`, anything but a read) sends every
+  document process what it holds of the server's own again before it is answered (`Suite.share_settings()`,
+  `ProcessHost.share()`): the server's name in a history line, the tools of containers.
+- `app_host.Session.greet()` and `app_host.greeting()`: a window's welcome in one step. `Module.in_this_process`,
+  `Module.start()`, `Module.stop()`, `Suite.in_this_process`, `Hub.note_made()`.
+
+### Changed
+- No document process can hold up the main process any more (E3.15 S5, #709): the main process writes to a document's
+  link from a thread of its own through a queue of at most `document_link.MOST_QUEUED` bytes, and a link whose queue is
+  full refuses with `document_link.LinkFull` (a kind of `LinkClosed`), so the window that sent is closed; making room
+  for a document stops an idle one that has not ended within `document_host.END_WAIT` (10 s); the fonts a document
+  adds to the server are written in a thread. `Link(most_queued=...)`; `document_calls.answer_font_add()` is a
+  coroutine.
+- `WorkerPool.submit()` hands a job to its pool in a thread: a pool starts its processes there, which held up the event
+  loop of a document process for 80-150 ms on its first heavy job (E3.15 S5).
+- A server with `--dir` or `--plain-dir` runs document processes unless told `--in-process-documents` (D1898), the
+  desktop apps' server and the Windows service too (D1965, #747).
+- `AppHost.open_documents_asking_for()` and `Module.open_documents_asking_for()` are coroutines (a server of document
+  processes asks each one); `FontsPageServer.open_documents_asking_for` gives an awaitable.
+- `app_host.Session` has `greet()` instead of `welcome()` and `deliver()` (`LocalSession` keeps both).
+- `Suite.hub_in_this_process` raises `RuntimeError` on a server of document processes, and `app.state.hub` is `None`
+  there. `Suite` asks its modules through `AppHost` only (`exists`, `find`, `listing`, `start`, `stop`).
+- The seam between the main process and an app's documents (E3.15 S2, D1887): `app_host.AppHost` (what the gateway
+  and the settings pages may ask of an app), `app_host.Session` (a window, as the socket sees it), `app_host.Hello`,
+  `app_host.Entered` and `app_host.Guards`. `Module` answers it in this process: `Module.exists()`, `find()`,
+  `listing()`, `describe_methods()`, `place()`, `enter()`, `admit()`, `tell_open_documents()`, `use_ai()`,
+  `use_server_fonts()`, `open_documents_asking_for()`. `Suite.limits`, `Suite.use_server_fonts()`,
+  `Suite.font_getter` and `Suite.hub_in_this_process`. A `Suite` now tells every hub where its documents' people are
+  kept (before: `create_app`).
+- `document_process.document_processes()` (E3.15 S1, D1880): a forkserver that has loaded the hub and every app, then
+  frozen the garbage collector, for document processes (8-12 MB and 11-44 ms each on Linux).
+- What a method answers and what an event carries, declared on the server (E3.2, D2161): a handler's return annotation
+  names a closed shape of `claudia_server.wire_shapes` (`Method.answers`, `MethodTable.answers_of`), and the
+  description gives it as a method's `result` and as `event_data` (JSON Schema). Declared so far: `ping`, `log`,
+  `chat_log`, `history`, `checkpoints`, `branches` and the events `command`, `history`, `chat`. The server's tests check
+  every answer and event that declares its shape against it.
+- **Breaking** — the protocol version at the door (D2162, D2163): `hello` must name the `protocol` the client speaks. A hello
+  without it, or with a version the server does not support, is refused with the error `unsupported_protocol` and the
+  close code 4426, before the password is looked at. There is no backward compatibility yet. The description names the
+  supported versions (`supported`).
 - Glasses in composes (E17.6, E17.3; D1840, D1841, D1857): `glasses.py` with the contract (`Gloss`, `Glasses`), the
   spelling glasses (each word checked in its detected language, alternatives worked out on request) and
   `GlassesDesk`, one per hosted text, which reads the paragraphs again once an edit pauses (`GLASSES_DELAY`), reads a
@@ -119,6 +244,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   them; the page, the removal's walk and forgetting copies run in a thread; `fonts_in_document`'s `getting.at_once`.
 
 ### Changed
+- The import diet (E3.15 S1, D1890): `claudia_server`'s names load when they are first used (PEP 562), and a document
+  process loads neither the web server nor the readers and writers of office files nor the other apps nor
+  `claudia_render` until something asks for them. The server starts in about 1.0 s and 88 MB instead of 1.55 s and
+  119 MB. `formats.FORMAT_APPS`; font changes go through `font_changes` (`change_fonts`, `add_got`, moved from
+  `admin_fonts`).
 - Removing a font collection in Server settings ▸ Fonts also deletes the WOFF2 copies made of its files for browsers,
   each only if no font the server still has is the same file (D1805). `font_admin_routes` takes a
   `FontsPageServer` (the settings, how to save them, the documents open now) instead of `access_secret_set`.
@@ -133,6 +263,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   rule for what a file changed in place and a file written anew say they do not hold (CODE-107, CODE-109).
 
 ### Removed
+- **Breaking.** The worker pool every document of a server shared (E3.15 S5, #709, D1882): `Hub(max_workers=,
+  max_waiting=)`, `Hub.workers`, `HostedDocument(workers=)`, `HostedDocument.workers`, `Context.workers`;
+  `HeavyDispatcher(workers=, timeout=)`, `heavy_dispatch.DEFAULT_TIMEOUT` and `heavy_dispatch.Submittable`. Each document
+  has its own executor instead, and the server's tokens bound them all. `WorkerPool` and `PoolBusy` stay.
+- **Breaking.** `Gateway.prepare()`: hashing ahead of a request is the session's now (`app_host.LocalSession.handle`).
+  `Gateway.module_for()` answers an `app_host.AppHost`.
 - **Breaking.** The method `font_report` (E1.9, D1306) and `claudia_server.font_report`: the notice on opening reads
   `fonts_in_document` (E3.13 slice i, D1051).
 

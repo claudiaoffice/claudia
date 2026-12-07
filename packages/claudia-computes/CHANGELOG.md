@@ -6,6 +6,19 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- What-if outcomes too large to compute with an edit can be computed off the document (E3.15 S6, #616, D1967):
+  `Outcomes.defer_above` (unset: everything is computed with the edit, as before), `Outcomes.deferred`,
+  `Outcomes.job()`, `Outcomes.job_inputs()`, `Outcomes.land()`, `Outcomes.components()`, `Outcomes.component_of()`,
+  `Outcomes.compute()`, `Outcomes.table_of()`, `outcomes.INLINE_WORK`, `outcomes.SLOW_AFTER`, and the module
+  `claudia_computes.outcome_jobs` (`outcome_job()`, `outcome_inputs()`, `compute_outcomes()`,
+  `compute_outcome_table()`, `OutcomeJob`, `OutcomeInputs`). A deferred component keeps its last summaries until the
+  answer lands; a component that once took longer than 50 ms with an edit is deferred from then on.
+- A heavy formula is computed whole off the document (E3.15 S5, D1884): `claudia_computes.heavy` (`heavy_job()`,
+  `heavy_inputs()`, `compute_heavy()`, `HeavyFormula`, `HeavyInputs`, `FrozenSheet`), `Calculator.heavy_job()`,
+  `Calculator.heavy_inputs()`, `Calculator.landed_answer()`, `Calculator.landed`, `Bound.inline()`,
+  `FunctionRegistry.of()`, `Compiler.compile_bound()`, `formula.compiler.evaluate_formula()`. A heavy call inside a larger
+  formula (`=HEAVY(A1:A5)+1`) is resolved too; the formula's inputs are frozen by value, and its answer lands only while
+  they are unchanged. A landed answer is kept and used again while the inputs are equal.
 - Pie, histogram, box and heatmap charts in the catalogue (E6.33 #607, D1940 to D1944): `chart_kinds.PIE`,
   `HISTOGRAM`, `BOX`, `HEATMAP`. An option may be a number (`type="number"`, `None` worked out by the kind) or one of its
   `choices` (`OptionValue`); a channel may take at most so many columns (`ChannelDef.most`, `too_many`); a kind may not
@@ -52,6 +65,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   comes from the server's own worker, so a person cannot send one through `apply`.
 
 ### Changed
+- `ApplyCalculated.value` may be a `Matrix` (a heavy formula that spills, D1884); the log writes it as
+  `{"t": "matrix", "v": [[...], ...]}` and still reads what it wrote before.
 - Undoing a step that would put a chart back on a slide that is gone says so in words (D1869).
 - **Breaking** — a `ChartSpec` is a title, a legend and a list of subplots (`Subplot`, `ChartSource`; format 2, state schema
   20; E6.33, D1861). A document with charts of format 1 does not open, without an upgrade (pre-release).

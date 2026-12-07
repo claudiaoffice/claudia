@@ -55,13 +55,9 @@ from __future__ import annotations
 
 import time
 from collections import Counter
+from concurrent.futures.process import BrokenProcessPool
 from functools import lru_cache
 from typing import cast
-
-from claudia_computes_io import (
-    Untranslatable,
-)
-from claudia_computes_io.extensions import to_excel
 
 from claudia_computes import (
     CELL_SLOTS,
@@ -145,7 +141,7 @@ from .images import image_bytes
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
-from .protocol import Context, Limits, MethodTable, RequestError, core_methods
+from .protocol import Context, Later, Limits, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
 from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import add_shape_methods
@@ -436,6 +432,9 @@ def _random_preview(ctx, *, distribution, params, low, high, draws):
     if low is not None or high is not None:
         arguments += ["" if low is None else _number_text(low), "" if high is None else _number_text(high)]
     formula = f'=RANDOM("{known.name}",{",".join(arguments)})'
+    from claudia_computes_io import Untranslatable  # the workbook formats: loaded when asked for only (#705)
+    from claudia_computes_io.extensions import to_excel
+
     try:
         excel = to_excel(formula)
     except Untranslatable:
@@ -443,21 +442,54 @@ def _random_preview(ctx, *, distribution, params, low, high, draws):
     return {"formula": formula, "excel": excel, "continuous": known.continuous, "draws": points}
 
 
-@computes_methods.method("outcome_table", 'sheet:str row:int col:int combine:str="all"')
+@computes_methods.method("outcome_table", 'sheet:str row:int col:int combine:str="all"', late=True)
 def _outcome_table(ctx, *, sheet, row, col, combine):
     """Every outcome of a cell that depends on alternatives (`{a, b, c}` in input cells), as `{revision, table}`:
     the alternatives that make each outcome (`inputs`, `rows` with their `choice`), the `sensitivity` of the
     outcome to each input, and whether the outcomes were `sampled` (very many combinations). `combine` is `"all"`
     (every combination) or `"pair"` (the first alternatives together, the second ones, ...; command_error when the
-    inputs have different numbers of alternatives). `table` is null for a cell that depends on none."""
+    inputs have different numbers of alternatives). `table` is null for a cell that depends on none. Computed in the
+    document's worker from the cell's component alone, as it is when asked for (#616, D1967): `busy` when the server
+    runs as many heavy jobs as it may."""
     row, col = _index(row, MAX_ROWS, "row"), _index(col, MAX_COLS, "col")
     if combine not in ("all", "pair"):
         raise RequestError("bad_request", msg('outcome_table: combine must be "all" or "pair"'))
+    workbook = _workbook(ctx)
+    workbook.sheet(SheetId(sheet))  # an unknown sheet is a command_error at once
+    revision = current_revision(ctx)
+    key = (SheetId(sheet), row, col)
+    outcomes = workbook.calc.outcomes
+    found = outcomes.component_of(key)
+    if ctx.executor is None or found is None:  # nothing to compute, or no worker (a context built by hand)
+        try:
+            table = workbook.outcome_table(SheetId(sheet), row, col, combine=combine)
+        except (KeyError, ValueError) as exc:
+            raise RequestError("command_error", message_of(exc)) from None
+        return Later(_ready({"revision": revision, "table": None if table is None else table.to_data()}))
+    job = outcomes.job(found.inputs)
+    return Later(_outcome_table_later(ctx.executor, outcomes, job, key, combine, revision))
+
+
+async def _ready(answer: dict) -> dict:
+    return answer
+
+
+async def _outcome_table_later(executor, outcomes, job, key, combine, revision) -> dict:  # noqa: ANN001, PLR0913
+    from claudia_computes.outcome_jobs import compute_outcome_table  # noqa: PLC0415
+
+    from .office_export import POOL_BUSY  # noqa: PLC0415
+    from .workers import PoolBusy  # noqa: PLC0415
+
     try:
-        table = _workbook(ctx).outcome_table(SheetId(sheet), row, col, combine=combine)
-    except (KeyError, ValueError) as exc:
+        found = await executor.snapshot("outcomes", compute_outcome_table, job, key, combine)
+    except PoolBusy as exc:
+        raise RequestError("busy", POOL_BUSY) from exc
+    except (KeyError, ValueError) as exc:  # a pairing of inputs with different numbers of alternatives
         raise RequestError("command_error", message_of(exc)) from None
-    return {"revision": current_revision(ctx), "table": None if table is None else table.to_data()}
+    except (BrokenProcessPool, TimeoutError) as exc:
+        raise RequestError("internal", msg("The outcomes could not be computed. Try again.")) from exc
+    table = None if found is None else outcomes.table_of(key, *found)
+    return {"revision": revision, "table": None if table is None else table.to_data()}
 
 
 @computes_methods.method("trace", 'sheet:str row:int col:int reach:str="group" window:list?')

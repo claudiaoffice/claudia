@@ -31,7 +31,6 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
-from claudia_computes import WorkbookModel
 from claudia_core import (
     AssetsChanged,
     ChatPosted,
@@ -49,14 +48,13 @@ from claudia_core.clock import utc_now
 from claudia_core.events import BranchSwitched, CommandApplied, Rebuilt, Redacted
 from claudia_document_file import Part
 from claudia_document_file.slots import PrivateNotesKey
-from claudia_render import RenderFailed, ToolUnavailable
 
 from .ai_consent import ConsentBook
 from .audience import Reader, may_read, shape_for
 from .auth import AI_COLOR, ROLES, Account, UserDirectory
+from .document_executor import DocumentExecutor, LocalTokens, Tokens
 from .document_fonts import DocumentFonts
 from .glasses import GlassesDesk
-from .heavy_dispatch import HeavyDispatcher
 from .i18n import message_of, msg
 from .journal_queue import JournalQueue, NotSaved, journal_threads
 from .memory_cap import DEFAULT_IMPORT_MEMORY
@@ -78,8 +76,9 @@ from .protocol import (
     refusal_of,
 )
 from .restore import Resolution, RestoreCoordinator
+from .server_settings import JobSettings, default_heavy_jobs
 from .what_if import drop_person
-from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, WorkerPool
+from .workers import WorkerPool
 
 if TYPE_CHECKING:
     from claudia_core import ContainerDefinition
@@ -88,6 +87,7 @@ if TYPE_CHECKING:
     from .ai import Ai
     from .containers import RenderDesk
     from .font_getting import FontGetter
+    from .heavy_dispatch import HeavyDispatcher
     from .languages import LanguageService
 
 log = logging.getLogger("claudia_server")
@@ -472,7 +472,7 @@ class Connection:
                 hosted.offers_claude,
                 hosted.document_fonts,
                 hosted.server_fonts,
-                hosted.workers,
+                hosted.executor,
                 hosted.exports,
                 font_getter=hosted.font_getter,
                 private=self.private,
@@ -559,6 +559,16 @@ class Connection:
         hosted.touch()
 
 
+def _heavy_dispatch_for(document: Document, executor: DocumentExecutor | None) -> HeavyDispatcher | None:
+    """Who runs a document's heavy formulas in its worker: only a workbook has any (D37, D1314, D1884). The dispatcher,
+    and the workbook's model with it, is loaded for a workbook only: a text's process does not load computes (#705)."""
+    if executor is None or document.model.app != "computes":
+        return None
+    from .heavy_dispatch import HeavyDispatcher  # loads claudia_computes
+
+    return HeavyDispatcher(document, executor)
+
+
 class HostedDocument:
     """A kernel ``Document`` with the people connected to it."""
 
@@ -576,7 +586,7 @@ class HostedDocument:
         renderings: RenderDesk | None = None,
         original: Callable[[], bytes | None] = lambda: None,
         uid: Callable[[], str | None] = lambda: None,
-        workers: WorkerPool | None = None,
+        executor: DocumentExecutor | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
         template_library: Callable[[], Any] = lambda: None,
         kept_fonts: Callable[[], Mapping[str, bytes]] = dict,
@@ -615,14 +625,9 @@ class HostedDocument:
         self._locked: set[str] = set()  # who held a lock at the last look, to tell the others when one lapses
         self.restore = RestoreCoordinator(self._apply_proposal, clock=clock)
         self._ai_modes: dict[str, str] = {}  # the mode of a person's next request to the ai (D262), until it is heard
-        self.workers = workers  # the server's pool, for work off the event loop: an export (E3.17)
+        self.executor = executor  # its heavy jobs, in a worker of its own (D1882): an export, an import, a formula
         self.exports = Exports()  # who is having a file of this document made now (one at a time each, D1824)
-        # Only a workbook has heavy formula calls to dispatch (D37, D1314); any other app's document gets none.
-        self.heavy_dispatch = (
-            HeavyDispatcher(document, workers)
-            if workers is not None and isinstance(document.model, WorkbookModel)
-            else None
-        )
+        self.heavy_dispatch = _heavy_dispatch_for(document, executor)
         # A text's glasses (E17.6, D1841): who wears which, and the reading after an edit pauses. Only composes reads.
         model = document.model
         self.glasses: GlassesDesk | None = (
@@ -846,6 +851,8 @@ class HostedDocument:
         return self._rendered.get(container_id) == (definition.source, tuple(definition.params.items()))
 
     async def _render_job(self, container_id: str, author: str) -> None:
+        from claudia_render import RenderFailed, ToolUnavailable  # loads every font tool: for a picture only (#705)
+
         assert self.renderings is not None
         result: dict = {"id": container_id, "ok": False, "diagnostics": [], "message": "", "unavailable": None}
         try:
@@ -952,12 +959,10 @@ class Hub:
 
     ``max_documents`` is the most documents the server holds: past it nobody can make another (``ensure_room``), so that
     whoever can reach the server cannot fill its disk; on a server with several apps it counts them all (``Room``).
-    ``workers`` is the pool slow or CPU-bound request handling can offload to, off the one thread every document here
-    is otherwise served from (D134); it starts no process until something is first submitted to it. ``max_waiting``
-    bounds that pool's own queue (``WorkerPool``, D37): every document this server holds shares the one pool, so past
-    that many submissions in flight the pool refuses the next one at once (``PoolBusy``) rather than queuing behind
-    it, the same way ``Ai.max_waiting`` bounds its own queue of questions. ``import_memory``
-    is how many bytes reading one file may take in a worker (D2017)."""
+    Each document runs its heavy jobs (an export, an import, a heavy formula) in a worker of its own, through its
+    :class:`~claudia_server.document_executor.DocumentExecutor` (D1882, E3.15 S5): ``tokens`` bound how many run at
+    once on the whole server (every hub of a server shares them), ``jobs`` says how they run. ``import_memory`` is how
+    many bytes reading one file may take in a worker (D2017)."""
 
     def __init__(
         self,
@@ -974,9 +979,9 @@ class Hub:
         ai_factory: Callable[[], Ai] | None = None,
         directory: UserDirectory | None = None,
         clock: Callable[[], float] = time.monotonic,
-        max_workers: int = DEFAULT_WORKERS,
         renderings: RenderDesk | None = None,
-        max_waiting: int | None = DEFAULT_MAX_WAITING,
+        tokens: Tokens | None = None,
+        jobs: JobSettings | None = None,
         font_catalogue: Callable[[], Any] = lambda: None,
         template_library: Callable[[], Any] = lambda: None,
         import_memory: int = DEFAULT_IMPORT_MEMORY,
@@ -995,7 +1000,10 @@ class Hub:
         self.limits = limits or Limits()
         self.allow_create = allow_create
         self.import_memory = import_memory
-        self.workers = WorkerPool(max_workers=max_workers, max_waiting=max_waiting)
+        self.tokens: Tokens = tokens or LocalTokens(default_heavy_jobs())
+        self.jobs = jobs or JobSettings()
+        self._executors: dict[str, DocumentExecutor] = {}  # by document, from its first heavy job on
+        self.make_pool: Callable[[], WorkerPool] = lambda: WorkerPool(max_workers=1, max_waiting=None)  # a test's own
         self.journal_threads = journal_threads()  # write the journals of every document here (PERF-02, D2011)
         self._known: set[str] = (
             set()
@@ -1175,6 +1183,10 @@ class Hub:
             self._counted = True
         return len(self._known)
 
+    def note_made(self, doc_id: str) -> None:
+        """A document was made elsewhere (in its own process, E3.15 S3): count it, as one made here is counted."""
+        self._known.add(doc_id)
+
     async def ensure_room(self) -> None:
         """``HubError('unavailable')`` if the server already holds as many documents as it may (see :class:`Room`)."""
         await self.room.ensure()
@@ -1218,7 +1230,7 @@ class Hub:
                 renderings=self.renderings,
                 original=lambda: self.original(doc_id),
                 uid=lambda: self.uid_of(doc_id),
-                workers=self.workers,
+                executor=self.executor_for(doc_id),
                 font_catalogue=self.font_catalogue,
                 template_library=self.template_library,
                 kept_fonts=lambda: self.kept_fonts(doc_id),
@@ -1245,12 +1257,36 @@ class Hub:
         if self._documents.get(doc_id) is not hosted:
             return  # it was let go of already (its release met the failure); what is open now is another one
         del self._documents[doc_id]
+        self.forget_executor(doc_id)
         try:
             self.provider.release(doc_id)  # its barrier finds the failed queue and packs nothing
         except NotSaved:
             log.info("let go of %s without packing: its journal could not be written", doc_id)  # expected (D2013)
         except Exception:
             log.exception("cannot let go of %s after its journal failed", doc_id)
+
+    # -- heavy jobs (D1882) ------------------------------------------------------------------
+    def executor_for(self, doc_id: str) -> DocumentExecutor:
+        """The executor of the heavy jobs of ``doc_id``: made for its first job (an import's, before the document)."""
+        executor = self._executors.get(doc_id)
+        if executor is None:
+            executor = self._executors[doc_id] = DocumentExecutor(self.tokens, self.jobs, pool=self.make_pool)
+        return executor
+
+    def forget_executor(self, doc_id: str) -> None:
+        """The document is let go of, or never came to be: its worker ends."""
+        executor = self._executors.pop(doc_id, None)
+        if executor is not None:
+            with contextlib.suppress(RuntimeError):  # no loop running: nothing was ever started on one
+                asyncio.get_running_loop().create_task(executor.stop())
+
+    def use_jobs(self, jobs: JobSettings) -> None:
+        """New settings for heavy jobs (the settings pages): every executor runs its next job by them."""
+        self.jobs = jobs
+        for executor in self._executors.values():
+            executor.settings = jobs
+        if isinstance(self.tokens, LocalTokens):
+            self.tokens.count = jobs.heavy_jobs
 
     # -- housekeeping ------------------------------------------------------------------------
     def _unload_idle(self) -> list[str]:
@@ -1263,6 +1299,7 @@ class Hub:
             if now - hosted.last_active > self.idle_unload and not hosted.humans():
                 hosted.stop_rendering()
                 del self._documents[doc_id]  # nothing is lost: its release writes what is queued first (D2015)
+                self.forget_executor(doc_id)
                 gone.append(doc_id)
         return gone
 
@@ -1297,7 +1334,7 @@ class Hub:
 
     async def stop(self) -> None:
         """Stop the housekeeping, let go of every open document (a sealed store packs them into their files), and
-        let go of the worker pool's processes."""
+        end every document's worker."""
         if self._task is not None:
             self._task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -1310,5 +1347,7 @@ class Hub:
                     await asyncio.to_thread(self.provider.release, doc_id)
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
-        await self.workers.stop()
+        executors, self._executors = list(self._executors.values()), {}
+        for executor in executors:
+            await executor.stop()
         await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went

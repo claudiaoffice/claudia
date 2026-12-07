@@ -230,10 +230,16 @@ jobs:
   # Firefox is the main browser people test the web app in (PROC-59): every `@core` scenario runs there, and the
   # `@extended` ones tagged `@firefox` (D2020).
   e2e-firefox:
-    name: End to end (Firefox)
+    name: End to end (Firefox, ${{ matrix.shard }} of 2)
     runs-on: ubuntu-24.04
-    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020)
+    # 16 minutes for 166 scenarios on 2026-12-03; every @core one in Firefox about doubles that (PROC-80, D2020). With
+    # the object invariants of all three apps the specs passed 60 minutes on 2026-12-06 and were cancelled (PROC-84), so
+    # they run in two shards of whole files side by side, as the Chromium specs do (tests/e2e/conftest.py).
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       SHOTS: ${{ github.workspace }}/shots
     steps:
@@ -258,11 +264,11 @@ jobs:
       - name: Get ready as on a computer, with Firefox
         run: ./run-e2e.sh setup --browser firefox
       - name: The specs in Firefox
-        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS"
+        run: ./run-e2e.sh specs --browser firefox --no-setup --shots "$SHOTS" --shard ${{ matrix.shard }}/2
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: e2e-firefox-screenshots-and-logs
+          name: e2e-firefox-screenshots-and-logs-${{ matrix.shard }}
           path: |
             shots/
             .claudia/e2e/logs/
@@ -292,6 +298,52 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libreoffice-writer libreoffice-impress libreoffice-calc
       - run: uv sync --locked
       - run: uv run python scripts/odf_libreoffice_check.py
+
+  # Document processes on Windows (E3.15, D1965, #746): there a document process is spawned, not forked, with one started
+  # ahead, and killed, stopped and found without signals or /proc. These are the tests that must prove it before the
+  # Windows service and the Windows desktop run document processes. Each test is named as it runs, and a test that
+  # hangs dumps every thread's stack after two minutes, so that a hang says where it is (the gate above shows a
+  # check's output only once the check is done).
+  document-processes-windows:
+    name: Document processes on Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Exclude the work and temp directories from Windows Defender
+        shell: pwsh
+        run: |
+          Add-MpPreference -ExclusionPath "${{ github.workspace }}"
+          Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP"
+          Add-MpPreference -ExclusionPath "$env:TEMP"
+      - name: Disable Controlled Folder Access
+        shell: pwsh
+        run: Set-MpPreference -EnableControlledFolderAccess Disabled
+      - run: uv sync --locked
+      - name: The tests of document processes
+        shell: bash
+        # One run per file: a test that hangs ends its file's run after two minutes, with every thread's stack, and the
+        # other files still run and say what failed.
+        run: |
+          status=0
+          for name in link link_full process executor tokens job_settings calls side edges templates host crash heavy_jobs; do
+            uv run python -m pytest -vv -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+              -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/test_document_${name}.py" || status=1
+          done
+          for file in test_supervisor test_server_heavy_dispatch; do
+            uv run python -m pytest -vv -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=120 \
+              -o faulthandler_exit_on_timeout=true "packages/claudia-server/tests/${file}.py" || status=1
+          done
+          exit $status
+      # What a document process costs here (#747): the numbers of the implementation note, not a check.
+      - name: What document processes cost on Windows
+        if: always()
+        timeout-minutes: 10
+        run: uv run python scripts/measure_document_processes.py
 
   # The macOS and Windows client is one TypeScript package around Neutralino (D660). Its unit tests, which test both
   # platforms' code wherever they run, its types, its builds and its generated menu (made from the Linux client's

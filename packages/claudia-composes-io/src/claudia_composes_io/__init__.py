@@ -19,27 +19,76 @@ The names, by kind::
    log    export_info -- the dates and people of a document, and when each proposal was made, from its log (D411)
 """
 
-from ._annotations import Annotations
-from ._history import export_info
+from __future__ import annotations
+
+import importlib
+from typing import TYPE_CHECKING, Any
+
 from ._version import __version__
-from .docx import (
-    UnsupportedEdit,
-    apply_edits_to_docx,
-    docx_export_losses,
-    docx_import_losses,
-    docx_to_text,
-    docx_unwritten_changes,
-    text_to_docx,
-)
-from .odt import (
-    apply_edits_to_odt,
-    odt_export_losses,
-    odt_import_losses,
-    odt_to_text,
-    odt_unwritten_changes,
-    text_to_odt,
-)
-from .office import DOCX, ODT, DocxFormat, OdtFormat, TextOptions
+
+if TYPE_CHECKING:
+    from ._annotations import Annotations
+    from ._history import export_info
+    from ._options import TextOptions
+    from .docx import (
+        UnsupportedEdit,
+        apply_edits_to_docx,
+        docx_export_losses,
+        docx_import_losses,
+        docx_to_text,
+        docx_unwritten_changes,
+        text_to_docx,
+    )
+    from .odt import (
+        apply_edits_to_odt,
+        odt_export_losses,
+        odt_import_losses,
+        odt_to_text,
+        odt_unwritten_changes,
+        text_to_odt,
+    )
+    from .office import DOCX, ODT, DocxFormat, OdtFormat
+
+#: Where each name of the package lives: the module it is loaded from when it is first asked for. What describes an
+#: export (``Annotations``, ``export_info``, ``TextOptions``) loads without the formats: the server describes one in a
+#: document process, and only the worker that writes the file loads python-docx and the OpenDocument writer (#747).
+_WHERE: dict[str, str] = {
+    "Annotations": "_annotations",
+    "export_info": "_history",
+    "TextOptions": "_options",
+    "UnsupportedEdit": "docx",
+    "apply_edits_to_docx": "docx",
+    "docx_export_losses": "docx",
+    "docx_import_losses": "docx",
+    "docx_to_text": "docx",
+    "docx_unwritten_changes": "docx",
+    "text_to_docx": "docx",
+    "apply_edits_to_odt": "odt",
+    "odt_export_losses": "odt",
+    "odt_import_losses": "odt",
+    "odt_to_text": "odt",
+    "odt_unwritten_changes": "odt",
+    "text_to_odt": "odt",
+    "DOCX": "office",
+    "ODT": "office",
+    "DocxFormat": "office",
+    "OdtFormat": "office",
+}
+
+
+def __getattr__(name: str) -> Any:  # noqa: ANN401 - whatever the name is
+    """``name`` from the module it lives in, loaded now: the first use of a name of the package."""
+    where = _WHERE.get(name)
+    if where is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(importlib.import_module(f".{where}", __name__), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted({*globals(), *_WHERE})
+
 
 __all__ = [
     "DOCX",

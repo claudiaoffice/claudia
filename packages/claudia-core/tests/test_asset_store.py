@@ -248,3 +248,9 @@ def test_a_redacted_definition_keeps_no_words_but_the_kind_and_the_id():
     assert defined.data["source"] == "" and defined.data["id"] == "r1"
     assert chart.data == {"id": "pie1", "label": ""}
     assert shape.redacted_in(PageModel) == shape
+
+
+def test_the_history_of_an_edited_asset_does_not_say_its_internal_id():
+    """UX-130: changing a container's formula read "Edited the container ra6ceeb3b" in the history; a person knows the
+    container by what it is (or its name), not by the id of its record."""
+    assert UpdateAsset("container", "ra6ceeb3b", {}).summary == "Edited the container"

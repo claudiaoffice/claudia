@@ -24,7 +24,6 @@ from claudia_opc_io import EmbeddedFont, check_package
 
 from .i18n import DEFAULT_LOCALE
 from .memory_cap import package_limits
-from .office_formats import FORMATS
 from .thing_names import name_unnamed_things
 
 #: The formats an import reads, the app each becomes, and its own words for people.
@@ -37,6 +36,26 @@ _ODF = {
     "application/vnd.oasis.opendocument.presentation": "odp",
 }
 _OOXML = {"word/document.xml": "docx", "xl/workbook.xml": "xlsx", "ppt/presentation.xml": "pptx"}
+#: The app whose documents each office format makes: what ``office_formats.FORMATS`` says too (a test holds them
+#: together), known here without loading every app's readers and writers, which only reading a file needs (#705).
+FORMAT_APPS = {
+    "docx": "composes",
+    "odt": "composes",
+    "xlsx": "computes",
+    "ods": "computes",
+    "pptx": "creates",
+    "odp": "creates",
+}
+#: The media type of each office format, as ``FORMAT_APPS``: what a document process wraps a file for the wire with,
+#: while the worker that made it is the only one to load the format's writer (#747).
+CONTENT_TYPES = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ods": "application/vnd.oasis.opendocument.spreadsheet",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "odp": "application/vnd.oasis.opendocument.presentation",
+}
 _MAX_SMALL_ENTRY = 4096  # ``mimetype`` and ``format`` are a few dozen bytes
 _MAX_EXPORT_INFO = 64 * 1024
 
@@ -80,12 +99,12 @@ def sniff(data: bytes) -> Sniffed:
             mimetype = (_small(archive, "mimetype") or b"").decode("ascii", "replace").strip()
             if mimetype in _ODF:
                 fmt = _ODF[mimetype]
-                return Sniffed(fmt, FORMATS[fmt].app)
+                return Sniffed(fmt, FORMAT_APPS[fmt])
             names = {info.filename for info in infos}
             if "[Content_Types].xml" in names:
                 for part, fmt in _OOXML.items():
                     if part in names:
-                        return Sniffed(fmt, FORMATS[fmt].app)
+                        return Sniffed(fmt, FORMAT_APPS[fmt])
     except (zipfile.BadZipFile, OSError, ValueError, EOFError) as error:
         raise UnknownFormat("not a document Claudia can open") from error
     raise UnknownFormat("not a document Claudia can open")
@@ -106,7 +125,7 @@ def _export_header(archive: zipfile.ZipFile) -> dict | None:
 def _export_app(archive: zipfile.ZipFile) -> str | None:
     """The app an export says it is of, read from ``export.json`` alone."""
     app = (_export_header(archive) or {}).get("app")
-    return app if isinstance(app, str) and app in {fmt.app for fmt in FORMATS.values()} else None
+    return app if isinstance(app, str) and app in FORMAT_APPS.values() else None
 
 
 def export_made(data: bytes) -> tuple[str, str, bool]:
@@ -155,13 +174,29 @@ def import_state(fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_s
         if state_schema is not None and exported.state_schema != state_schema:
             raise ValueError("the export was made by another version of Claudia and has another shape of state")
         return Imported(exported.state, [], exported.history, exported.chat, kept_fonts=tuple(exported.fonts.values()))
-    if fmt not in FORMATS:
+    if fmt not in FORMAT_APPS:
         raise UnknownFormat(f"{fmt} cannot be imported")
+    from .office_formats import FORMATS  # every app's readers: loaded when a file is read only (#705)
+
     check_package(data, package_limits())
     reading = FORMATS[fmt].read(data)
     name_unnamed_things(reading.model, locale)
     losses = [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in reading.losses]
     return Imported(reading.model.serialize(), losses, carried=reading.fonts)
+
+
+def import_within(
+    memory: int, fmt: str, data: bytes, locale: str = DEFAULT_LOCALE, *, state_schema: int | None = None
+) -> Imported:
+    """:func:`import_state` held to ``memory`` bytes more than the worker has (``memory_cap.within_memory``, D2017).
+    The readers are loaded first, outside the cap, so that it holds what reading the file takes and not what loading
+    the code that reads it takes: each document has a fresh worker of its own (E3.15 S5), which has loaded nothing."""
+    from .memory_cap import within_memory  # noqa: PLC0415 - in the worker only
+
+    if fmt in FORMAT_APPS:
+        from .office_formats import FORMATS  # noqa: F401, PLC0415 - loaded before the cap, see above
+
+    return within_memory(memory, import_state, fmt, data, locale, state_schema=state_schema)
 
 
 # -- what a file says about itself ------------------------------------------------------------------------------------

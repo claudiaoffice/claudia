@@ -26,6 +26,98 @@ Apps on one server
 .. autoclass:: claudia_server.FolderLock
 .. autoclass:: claudia_server.FolderLocked
 
+Document processes (E3.15)
+--------------------------
+
+The seam between the main process and an app's documents (S2, D1887): what the gateway and the settings pages may ask
+of an app, answered by :class:`claudia_server.Module` in the server's own process and by
+:class:`~claudia_server.document_host.ProcessHost` with a process per document.
+
+.. autoclass:: claudia_server.app_host.AppHost
+   :members: app, exists, find, listing, place, enter, tell_open_documents, open_documents_asking_for
+.. autoclass:: claudia_server.app_host.Session
+   :members:
+.. autoclass:: claudia_server.app_host.Hello(doc_id, params, locale, may_create=False, upload=None, details=("", ()))
+   :no-members:
+.. autoclass:: claudia_server.app_host.Entered(account, created, imported, connect)
+   :no-members:
+.. autoclass:: claudia_server.app_host.Guards(hashing, creating, take_upload)
+   :no-members:
+
+A server that keeps its documents in a folder runs each open document in a process of its own (D1880, D1898); see
+:doc:`../server`. Where the systems part ways (D1894):
+
+.. autofunction:: claudia_server.document_process.start_method
+.. autodata:: claudia_server.document_process.FORKSERVER
+.. autodata:: claudia_server.document_process.SPAWN
+.. autofunction:: claudia_server.document_process.context_for
+.. autofunction:: claudia_server.document_process.document_processes
+.. autofunction:: claudia_server.document_process.preload_for
+
+The main process's side:
+
+.. autoclass:: claudia_server.document_host.ProcessHost(hub, directory, *, processes, plan, kdf, desk, tools)
+   :no-members:
+
+   .. automethod:: shared
+   .. automethod:: exists
+   .. automethod:: listing
+   .. automethod:: enter
+   .. automethod:: stop
+.. autoclass:: claudia_server.document_host.DocumentProcesses(models, *, method=None, most_open=50, clock=time.monotonic, spare=None, supervisor=None, watch=None)
+   :members: process_for, running, of, count, start, refuse_if_held, stop
+.. autoclass:: claudia_server.document_host.RunningDocument(processes, app, doc_id, process, connection)
+   :no-members:
+
+   .. automethod:: enter
+   .. automethod:: tell
+   .. automethod:: touch
+   .. automethod:: watch
+   .. automethod:: kill
+   .. automethod:: how
+.. autoclass:: claudia_server.document_host.RemoteSession(running, sid, ticket, user, locale, send, hang_up)
+   :members: greet, handle, close
+
+The supervisor (S4, D1886, D1895-D1897): which documents died, and which it holds closed. A document whose process
+ended unasked comes back when its windows connect again; after three deaths in five minutes it is held closed, also
+across a restart of the server, until an administrator opens it again.
+
+.. autoclass:: claudia_server.supervisor.Supervisor
+   :members: died, is_held, held, reopen
+.. autoclass:: claudia_server.supervisor.Held
+   :no-members:
+.. autodata:: claudia_server.protocol.RESTARTED_CLOSE
+.. autodata:: claudia_server.protocol.HELD_CLOSE
+.. autoclass:: claudia_server.server_settings.ProcessSettings
+   :members: checked
+.. autofunction:: claudia_server.memory_cap.cap_process
+
+What a document process starts from, and the link:
+
+.. autoclass:: claudia_server.document_plan.DocumentPlan(app, model, store, folder, **options)
+   :no-members:
+
+   .. automethod:: storage
+.. autodata:: claudia_server.document_plan.SEALED
+.. autodata:: claudia_server.document_plan.PLAIN
+.. autoclass:: claudia_server.document_plan.RenderPlan(state_dir, plugins_dir, tools)
+   :no-members:
+.. autoclass:: claudia_server.document_plan.Shared()
+   :no-members:
+.. autoclass:: claudia_server.document_link.Link(connection, *, trusted_peer, **callbacks)
+   :members: send_frame, send, call, call_blocking, close
+.. autoclass:: claudia_server.document_link.Frame(sid, data)
+   :no-members:
+.. autoclass:: claudia_server.document_link.LinkClosed
+.. autoclass:: claudia_server.document_link.CallFailed
+.. autoclass:: claudia_server.document_side.DocumentSide(connection)
+
+Fonts got from font sources
+---------------------------
+
+.. autoclass:: claudia_server.font_getting.FontGetter(fonts, settings, *, sources, download)
+   :no-members:
+
 Hub
 ---
 
@@ -41,8 +133,23 @@ Hub
 .. autoclass:: claudia_server.HubError
 .. autoclass:: claudia_server.Room
 
-Worker pool
------------
+Heavy jobs
+----------
+
+Every document runs its heavy jobs (an export, an import, a heavy formula) in a worker of its own, through its
+executor; tokens bound how many run at once on the whole server (E3.15 S5, D1882, D1883).
+
+.. autoclass:: claudia_server.DocumentExecutor
+   :members: snapshot, view, changed, worker_pids, stop
+.. autoclass:: claudia_server.Tokens
+   :members:
+.. autoclass:: claudia_server.LocalTokens
+   :members: take, take_now, give_back
+.. autoexception:: claudia_server.Stale
+.. autoclass:: claudia_server.server_settings.JobSettings
+   :members: limit, checked
+
+The worker pool each executor runs its jobs in:
 
 .. autoclass:: claudia_server.WorkerPool
 .. autodata:: claudia_server.DEFAULT_WORKERS
@@ -62,15 +169,15 @@ for the setup code and the start options ``--reset-administrators`` and ``--admi
    :members: AdminOptions, AdminStart, ResetNote, prepare_administrators, read_password_file, load_reset_note,
       dismiss_reset_note
 
-Heavy-call dispatch
---------------------
+Heavy formulas
+--------------
 
-Resolves a document's deferred heavy formula calls (``Calculator.pending_heavy``) on the worker pool above
-(decisions D37, D1314).
+Computes a document's deferred heavy formulas (``Calculator.pending_heavy``), whole, in the document's worker above
+(decisions D37, D1314, D1884).
 
 .. autoclass:: claudia_server.HeavyDispatcher
-.. autoclass:: claudia_server.Submittable
-.. autodata:: claudia_server.DEFAULT_TIMEOUT
+.. autoclass:: claudia_server.Viewing
+   :members:
 
 Protocol
 --------

@@ -214,7 +214,8 @@ class Runner:
         self.say("$ " + " ".join(command) + (f"   (in {cwd.relative_to(ROOT)})" if cwd != ROOT else ""))
         if self.args.dry_run:
             return 0
-        merged = {**os.environ, **(env or {})}
+        # every server these tests start runs its documents in processes of their own, as the products do (D1965)
+        merged = {**os.environ, "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES": "1", **(env or {})}
         if log is None:
             return subprocess.call(command, cwd=cwd, env=merged)
         with log.open("w") as out:
@@ -662,7 +663,7 @@ def main() -> int:
     parser.add_argument(
         "--shard",
         metavar="K/M",
-        help="pytest only: run the K-th of M shards of tests/e2e, by whole files (PROC-83)",
+        help="pytest and the specs: run the K-th of M shards of tests/e2e, by whole files (PROC-83, PROC-84)",
     )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")

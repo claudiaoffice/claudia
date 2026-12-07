@@ -845,6 +845,20 @@
   "methods": {},
   "properties": []
  },
+ "FollowUp": {
+  "class": [
+   "Batch"
+  ],
+  "init": "(commands: 'tuple[Command, ...]', name: 'str | None' = None, of: 'str' = '') -> None",
+  "methods": {
+   "from_data": "(data: 'dict', registry: 'CommandRegistry') -> 'FollowUp'",
+   "redacted": "(self) -> 'Command'",
+   "redacted_in": "(self, model: 'type[DocumentModel]') -> 'Command'",
+   "shifted_by": "(self, other: 'Command') -> 'Command | None'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "FontPin": {
   "class": [
    "object"

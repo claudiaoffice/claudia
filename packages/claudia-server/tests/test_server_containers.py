@@ -261,8 +261,10 @@ def test_a_picture_is_taken_into_the_document_with_what_made_it_and_a_descriptio
     assert done is not None and definition.image in deck.model.images and definition.renderer.startswith("boxer 1.0")
     assert deck.model.images[definition.image].format == "svg" and b"<use" in deck.model.images[definition.image].data
     assert deck.model.get_object(added["object"]).body.description.startswith("boxer: hello")
-    deck.undo("ann")
-    assert deck.model.containers[added["container"]].image is None and deck.model.images == {}
+    deck.undo("ann")  # the picture belongs to the step that made the container: one undo takes both (UX-129)
+    assert added["container"] not in deck.model.containers and deck.model.images == {}
+    deck.redo("ann")
+    assert deck.model.containers[added["container"]].image == definition.image
 
 
 def test_a_description_a_person_wrote_is_not_replaced(deck, desk):
@@ -271,16 +273,48 @@ def test_a_description_a_person_wrote_is_not_replaced(deck, desk):
     assert deck.model.get_object(added["object"]).body.description == "Flow of orders"
 
 
+def test_the_description_the_renderer_wrote_follows_the_text(deck, desk, service):
+    """UX-131: "x^2" drawn and changed to "x^2 + 1" was still described as "latex: x^2", on screen and in its files."""
+    added = put_on_slide(deck, desk)
+    render(desk, deck, added["container"])
+    call(deck, creates_methods, "set_container_source", {"id": added["container"], "source": "goodbye"}, desk=desk)
+    service.svg = GLYPHS.replace('width="30"', 'width="31"')
+    render(desk, deck, added["container"])
+    assert deck.model.get_object(added["object"]).body.description.startswith("boxer: goodbye")
+
+
+def test_a_description_a_person_wrote_stays_when_the_text_changes(deck, desk, service):
+    added = put_on_slide(deck, desk, alt="Flow of orders")
+    render(desk, deck, added["container"])
+    call(deck, creates_methods, "set_container_source", {"id": added["container"], "source": "goodbye"}, desk=desk)
+    service.svg = GLYPHS.replace('width="30"', 'width="31"')
+    render(desk, deck, added["container"])
+    assert deck.model.get_object(added["object"]).body.description == "Flow of orders"
+
+
 def test_a_later_picture_replaces_the_earlier_one_and_the_old_one_does_not_pile_up(deck, desk, service):
     added = put_on_slide(deck, desk)
     render(desk, deck, added["container"])
     first = deck.model.containers[added["container"]].image
+    call(deck, creates_methods, "set_container_source", {"id": added["container"], "source": "goodbye"}, desk=desk)
     service.svg = GLYPHS.replace('width="30"', 'width="31"')
     render(desk, deck, added["container"])
     second = deck.model.containers[added["container"]].image
     assert second != first and set(deck.model.images) == {second}
+    deck.undo("ann")  # the new text and its picture, as one step (UX-129)
+    container = deck.model.containers[added["container"]]
+    assert (container.source, container.image) == ("hello", first) and set(deck.model.images) == {first}
+
+
+def test_a_picture_that_comes_after_the_container_was_removed_records_nothing(deck, desk):
+    """UX-129: the drawing came after "Removed an object" as an undo step of its own, and Undo took back that drawing
+    instead of bringing the container back."""
+    added = put_on_slide(deck, desk)
+    call(deck, creates_methods, "remove_object", {"id": added["object"]}, desk=desk)
+    before = deck.revision
+    assert render(desk, deck, added["container"]) is None and deck.revision == before
     deck.undo("ann")
-    assert deck.model.containers[added["container"]].image == first and set(deck.model.images) == {first}
+    assert added["object"] in deck.model.objects
 
 
 def test_the_same_picture_again_changes_nothing(deck, desk):
@@ -334,8 +368,21 @@ def test_the_frame_keeps_its_width_and_takes_the_proportions_of_the_picture(deck
     render(desk, deck, added["container"])
     body = deck.model.get_object(added["object"]).body
     assert (body.w, body.h) == (300, 100), "the picture is three times as wide as it is high"
-    deck.undo("ann")
-    assert deck.model.get_object(added["object"]).body.h == 200
+    deck.undo("ann")  # the container goes with its frame, in one step (UX-129); redo brings back the picture's frame
+    assert added["object"] not in deck.model.objects
+    deck.redo("ann")
+    body = deck.model.get_object(added["object"]).body
+    assert (body.w, body.h) == (300, 100)
+
+
+def test_a_frame_raised_to_the_smallest_height_widens_with_it_and_keeps_the_proportions(deck, desk):
+    """UX-136: a formula drawn small (x^2 + 1, 31 × 13) in a narrow frame was raised to the smallest height and kept its
+    width: 23 × 20, so its file held a picture out of its proportions, which no app shows when the file is opened."""
+    added = put_on_slide(deck, desk, w=30, h=30)
+    render(desk, deck, added["container"])  # 30 × 10: three times as wide as it is high
+    body = deck.model.get_object(added["object"]).body
+    smallest = deck.model.min_object_size
+    assert body.h == smallest and abs(body.w - 3 * body.h) <= 1, (body.w, body.h)
 
 
 # -- a new container is no bigger than its picture (the owner, 2026-11-19: the smaller of 420 × 240 and the picture)
