@@ -544,8 +544,12 @@ The owner's answers are on #710 (D1970-D1973). What is built, in order:
   started with `--ai-model-dir`. The desk holds an `ai_desk.Runner`. The frozen `claudia-server.exe` is an AI server
   when its first argument is `--ai-server`. Deaths are found when a question fails to reach the AI server or when the
   next question finds its process ended; each is told to the AI page in its own sentence (`_ai_state` shows a local
-  failure's detail, not Anthropic's words). The main process does not yet know which document asks: the question
-  carries an empty document id until S7.3.
+  failure's detail, not Anthropic's words).
+- **S7.3 (#888):** a cancelled `Link.call` sends `cancel`; the answering end stops the calls it names `cancellable`
+  (the main process: `ai_answer`), on that message or when the link ends, so a dead document process stops its
+  questions too. Other calls (adding a font, a token) still run to their end and their answer is dropped: stopping
+  them half done would be worse than the wasted work. `answer_ai` tells the AI server's runner which document asks
+  (`app/doc`, a context variable read in `AiServerRunner.answer`).
 
 **Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
 documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).

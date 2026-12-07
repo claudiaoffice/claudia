@@ -295,14 +295,19 @@ def refuse_model_error(error: ModelError) -> CallRefused:
     return CallRefused("model", "error", str(error))
 
 
-async def answer_ai(host: ProcessHost, args: dict) -> Turn:
-    """``ai_answer``: the answer of the desk's runner of ``slot``, if it is still the one ``key`` names."""
+async def answer_ai(host: ProcessHost, args: dict, *, document: str = "") -> Turn:
+    """``ai_answer``: the answer of the desk's runner of ``slot``, if it is still the one ``key`` names. ``document``
+    is who asks (``app/doc``), for the AI server's fairness and log (D1971). Cancelled when the document process gives
+    the question up or goes away (D1972): the runner then stops the model."""
     desk = host.desk
     runner = None if desk is None else (desk.local if args.get("slot") == LOCAL else desk.claude)
     if runner is None or id(runner) != args.get("key"):
         raise CallRefused("model", "error", "this model was switched off")
     try:
-        return await runner.answer(request_from_json(args["request"]))
+        from .ai_server_runner import asking_for  # noqa: PLC0415 - the main process's: httpx stays out of documents
+
+        with asking_for(document):
+            return await runner.answer(request_from_json(args["request"]))
     except ModelError as error:
         raise refuse_model_error(error) from error
 

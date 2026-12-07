@@ -148,3 +148,89 @@ def test_text_keeps_its_template():
     said = decode_text(encode_text(msg("{n} documents", n=3)))
     assert isinstance(said, Message)
     assert (said.template, said.params) == ("{n} documents", {"n": 3})
+
+
+def _answered_by_main(answer, cancellable):
+    """A pair whose main end answers the document's calls with ``answer``, cancelling those named ``cancellable``."""
+    main_end, document_end = multiprocessing.Pipe()
+    main = Link(main_end, trusted_peer=False, answer=answer, cancellable=frozenset(cancellable))
+    return main, Link(document_end, trusted_peer=True)
+
+
+@run
+async def test_a_call_given_up_is_stopped_where_it_is_answered():
+    """D1972: a question the document process gives up is not answered on for nobody."""
+    started, stopped = asyncio.Event(), []
+
+    async def answer(name, args):
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            stopped.append(name)
+            raise
+
+    main, document = _answered_by_main(answer, {"ai_answer"})
+    main.start()
+    document.start()
+    asking = asyncio.create_task(document.call("ai_answer"))
+    await started.wait()
+    asking.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asking
+    await _until(lambda: stopped)
+    assert stopped == ["ai_answer"]
+    main.close()
+    document.close()
+
+
+@run
+async def test_only_the_calls_named_cancellable_are_stopped():
+    """Other calls run to their end (a font being added is not left half done); their answer is dropped."""
+    started, finished, go_on = asyncio.Event(), [], asyncio.Event()
+
+    async def answer(name, args):
+        started.set()
+        await go_on.wait()
+        finished.append(name)
+        return "done"
+
+    main, document = _answered_by_main(answer, {"ai_answer"})
+    main.start()
+    document.start()
+    asking = asyncio.create_task(document.call("font_add"))
+    await started.wait()
+    asking.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await asking
+    go_on.set()
+    await _until(lambda: finished)
+    assert finished == ["font_add"]
+    main.close()
+    document.close()
+
+
+@run
+async def test_a_document_process_that_goes_away_stops_its_calls():
+    """Its link closes: what it asked is not answered on for nobody."""
+    started, stopped = asyncio.Event(), []
+
+    async def answer(name, args):
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            stopped.append(name)
+            raise
+
+    main, document = _answered_by_main(answer, {"ai_answer"})
+    main.start()
+    document.start()
+    asking = asyncio.create_task(document.call("ai_answer"))
+    await started.wait()
+    document.close()
+    await _until(lambda: stopped)
+    assert stopped == ["ai_answer"]
+    with pytest.raises(LinkClosed):
+        await asking
+    main.close()

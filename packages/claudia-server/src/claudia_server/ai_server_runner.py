@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import contextvars
 import logging
 import secrets
 import subprocess
@@ -25,7 +26,7 @@ import sys
 import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,6 +52,20 @@ HEALTH_PATIENCE = 10.0
 START_PATIENCE = 60.0
 LOAD_PATIENCE = 1800.0
 """Seconds a model may take to load before the administrator is told it did not."""
+
+
+# which document asks the question being answered (``app/doc``), for the AI server's fairness and log (D1971)
+_ASKING: contextvars.ContextVar[str] = contextvars.ContextVar("asking_document", default="")
+
+
+@contextlib.contextmanager
+def asking_for(document: str) -> Iterator[None]:
+    """Within: the questions asked are ``document``'s."""
+    token = _ASKING.set(document)
+    try:
+        yield
+    finally:
+        _ASKING.reset(token)
 
 
 @dataclass(frozen=True)
@@ -232,7 +247,7 @@ class AiServerRunner:
             async with httpx.AsyncClient(timeout=httpx.Timeout(None, connect=HEALTH_PATIENCE)) as client:
                 response = await client.put(
                     f"{process.base}/v1/questions/{question}",
-                    json={"document": "", "request": request_to_json(request)},  # which document: S7.3 (#888)
+                    json={"document": _ASKING.get(), "request": request_to_json(request)},
                     headers=process.headers,
                 )
         except asyncio.CancelledError:

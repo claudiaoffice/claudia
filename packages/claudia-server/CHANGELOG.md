@@ -14,6 +14,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   until the AI page is saved again; an answer 30 s past its time limit has it killed. A question given up here stops
   the model there. `AiRuntime(ai_server=)` and `AiRuntime.local_runner`; `ai_desk.Runner`, what the desk holds.
 - The AI page shows the local model's own sentence for what went wrong with it (it showed Anthropic's words only).
+- A question to the model that a document process gives up (the person stops it, its time limit, the document
+  closing), or whose document process dies, stops the model (E3.15 S7.3, D1972): the main process cancelled nothing
+  before, and the model answered on for nobody while every other document waited. `document_link.Link(cancellable=)`
+  names the calls whose answering a `cancel` message or the end of the link stops; the main process names
+  `ai_answer`. The AI server is told which document asks (`app/doc`), for its log and, later, its fairness.
 
 ### Changed
 - The JSON of a request to the model is `claudia_ai`'s (`request_to_json`, `request_from_json`);
