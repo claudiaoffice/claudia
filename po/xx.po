@@ -1773,6 +1773,18 @@ msgstr "[Chôôsé thé làyôût thîs slîdé fôllôws: îts bôxés gô tô 
 msgid "Circle"
 msgstr "[Cîrclé~~]"
 
+#: web/app/components/CitationPicker.vue
+msgid "Citation"
+msgstr "[Cîtàtîôn~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Citation…"
+msgstr "[Cîtàtîôn…~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Cite an entry of the bibliography at the caret; it reads as the text's citation style says"
+msgstr "[Cîté àn éntry ôf thé bîblîôgràphy àt thé càrét; ît réàds às thé téxt's cîtàtîôn stylé sàys~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/AdminAi.vue
 msgid "Claude"
 msgstr "[Clàûdé~~]"
@@ -2629,7 +2641,7 @@ msgstr "[Éntér tàkés · Ésc clôsés · Àlt+F7 néxt~~~~~~~~~~~~~~~]"
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
 msgstr "[Éntér: néxt màtch · Shîft+Éntér: prévîôûs · Ésc: clôsé~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/BibliographyPanel.vue
+#: web/app/components/BibliographyPanel.vue web/app/components/CitationPicker.vue
 msgid "Entries"
 msgstr "[Éntrîés~~~]"
 
@@ -3625,6 +3637,10 @@ msgstr "[În àn Éxcél fîlé~~~~~~]"
 msgid "In collections"
 msgstr "[În côlléctîôns~~~~~~]"
 
+#: web/app/components/CitationPicker.vue
+msgid "In parentheses"
+msgstr "[În pàrénthésés~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "In the file they no longer follow the slides."
 msgstr "[În thé fîlé théy nô lôngér fôllôw thé slîdés.~~~~~~~~~~~~~~~~~~]"
@@ -3636,6 +3652,10 @@ msgstr "[În thé fîlé théy nô lôngér fôllôw whàt théy pôînt àt.~~~
 #: web/app/components/TableOptionsDialog.vue
 msgid "In the flow: the table takes its own place after its paragraph and breaks between rows across pages."
 msgstr "[În thé flôw: thé tàblé tàkés îts ôwn plàcé àftér îts pàràgràph ànd bréàks bétwéén rôws àcrôss pàgés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/CitationPicker.vue
+msgid "In the sentence"
+msgstr "[În thé sénténcé~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "In the server's log where it started, or in admin/setup-code in its state folder. A restart of the server makes a new code."
@@ -4696,6 +4716,10 @@ msgstr "[Nô déscrîptîôn yét~~~~~~~]"
 #: web/app/lib/admin-fonts.ts
 msgid "No document open now asks for its fonts."
 msgstr "[Nô dôcûmént ôpén nôw àsks fôr îts fônts.~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/CitationPicker.vue
+msgid "No entry of the bibliography has these words."
+msgstr "[Nô éntry ôf thé bîblîôgràphy hàs thésé wôrds.~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue
 msgid "No family matches."
@@ -6749,6 +6773,10 @@ msgstr "[Séàrch héàdîngs, îtéms ànd nàméd thîngs~~~~~~~~~~~~~~~~]"
 msgid "Search help…"
 msgstr "[Séàrch hélp…~~~~~]"
 
+#: web/app/components/CitationPicker.vue
+msgid "Search the bibliography"
+msgstr "[Séàrch thé bîblîôgràphy~~~~~~~~~]"
+
 #: web/app/components/ScrapbookPanel.vue
 msgid "Search the scrapbook"
 msgstr "[Séàrch thé scràpbôôk~~~~~~~~]"
@@ -7388,6 +7416,10 @@ msgstr "[Stànd-în~~~]"
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
 msgstr "[Stànd-îns {n}~~~~~]"
+
+#: web/app/components/CitationPicker.vue
+msgid "Stands"
+msgstr "[Stànds~~]"
 
 #: web/app/components/AdminFonts.vue
 msgid "Stands in for"
@@ -9769,6 +9801,10 @@ msgstr "[Thîs téxt bôx ônly~~~~~~~]"
 msgid "This text has no bibliography entries yet."
 msgstr "[Thîs téxt hàs nô bîblîôgràphy éntrîés yét.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/CitationPicker.vue
+msgid "This text has no bibliography entries yet: add them with Tools ▸ Bibliography…"
+msgstr "[Thîs téxt hàs nô bîblîôgràphy éntrîés yét: àdd thém wîth Tôôls ▸ Bîblîôgràphy…~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/OutlinePanel.vue
 msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
 msgstr "[Thîs téxt hàs nô héàdîngs yét. Gîvé à pàràgràph à héàdîng stylé tô séé ît héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -10700,6 +10736,10 @@ msgstr "[à céll référéncé~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "a chart's range must be inside the sheet"
 msgstr "[à chàrt's ràngé mûst bé însîdé thé shéét~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "a citation cites one or more bibliography entries, each once"
+msgstr "[à cîtàtîôn cîtés ôné ôr môré bîblîôgràphy éntrîés, éàch ôncé~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "a collection needs a name"
@@ -12180,6 +12220,10 @@ msgstr "[mîxéd~~]"
 #: web/app/components/PrintPreview.vue
 msgid "mm"
 msgstr "[mm~]"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "mode must be one of {modes}"
+msgstr "[môdé mûst bé ôné ôf {modes}~~~~~~~~~~~]"
 
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
@@ -15792,6 +15836,10 @@ msgstr "[← Stylés~~~]"
 #: web/app/components/ReferencePicker.vue
 msgid "↑↓ choose · Tab to “Show as” · Enter puts it in · Esc closes"
 msgstr "[↑↓ chôôsé · Tàb tô “Shôw às” · Éntér pûts ît în · Ésc clôsés~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/CitationPicker.vue
+msgid "↑↓ choose · Tab to “Stands” · Enter puts it in · Esc closes"
+msgstr "[↑↓ chôôsé · Tàb tô “Stànds” · Éntér pûts ît în · Ésc clôsés~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/SidePanel.vue
 msgid "↺ restore"

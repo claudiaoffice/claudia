@@ -73,8 +73,9 @@ GTK client registers it once and the bridge knows the ids of the context menus.
 
 **Not built yet.** Entries whose feature does not exist yet are listed in the test and stay out of the definition.
 Both lists only shrink:
-- `NOT_BUILT_YET`: My Role…, Select Next/Previous Object, the shapes and the text box in computes, New Page, Citation…,
-  Quiet Mode, Corkboard, Scrapbook, Names… in composes and creates (Tools ▸ Bibliography… is built: E9.15, D2181);
+- `NOT_BUILT_YET`: My Role…, Select Next/Previous Object, the shapes and the text box in computes, New Page,
+  Quiet Mode, Corkboard, Scrapbook, Names… in composes and creates (Tools ▸ Bibliography… is built: E9.15, D2181;
+  Insert ▸ Citation… too: E9.16, D2186);
 - `CONTEXT_NOT_BUILT_YET`: Edit Text in computes and composes.
 
 **Follow-ups to keep the branch working until slice 4:**
@@ -224,7 +225,7 @@ condition):
 - computes: Rename Sheet… with no sheet shown; Style ▸ Apply… and Edit… with neither cells nor an object; List ▸ (cells
   hold no lists); Go to Target (no references on a sheet);
 - composes: Go to Target with no reference at the caret, or one whose target is gone; the non-breaking hyphen,
-  Table of Contents, Cross Reference…, Table…, Image… and Text Box with no caret, Table… in a table; a shape the server
+  Table of Contents, Cross Reference…, Citation…, Table…, Image… and Text Box with no caret, Table… in a table; a shape the server
   does not offer; Continue Previous List with no list before; Number Headings with no heading style; a table's
   entries where they have nothing to do or no box has the caret; Row Height… and Column Width… of a table (not built);
 - creates: Rename Slide…, Agenda and Plan Time for Slide… with no slide shown; Go to Target; a shape the server does not

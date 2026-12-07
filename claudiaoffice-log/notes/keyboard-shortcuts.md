@@ -45,6 +45,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Insert | Container ▸ LaTeX | Ctrl+Shift+Alt+F |  |
 | Insert | Container ▸ Mermaid | Ctrl+Shift+Alt+G |  |
 | Insert | Container ▸ Typst | Ctrl+Shift+Alt+Y |  |
+| Insert | Citation… | Ctrl+Shift+Alt+K |  |
 | Format | Style ▸ Apply… | Ctrl+Alt+A |  |
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |

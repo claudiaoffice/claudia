@@ -1773,6 +1773,18 @@ msgstr "Das Layout wählen, dem diese Folie folgt: Ihre Felder gehen an die Plä
 msgid "Circle"
 msgstr "Kreis"
 
+#: web/app/components/CitationPicker.vue
+msgid "Citation"
+msgstr "Zitat"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Citation…"
+msgstr "Zitat…"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Cite an entry of the bibliography at the caret; it reads as the text's citation style says"
+msgstr "Einen Eintrag des Literaturverzeichnisses an der Schreibmarke zitieren; er erscheint so, wie es der Zitierstil des Textes sagt"
+
 #: web/app/components/AdminAi.vue
 msgid "Claude"
 msgstr "Claude"
@@ -2629,7 +2641,7 @@ msgstr "Eingabe übernimmt · Esc schließt · Alt+F7 nächste"
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
 msgstr "Eingabe: nächster Treffer · Umschalt+Eingabe: vorheriger · Esc: schließen"
 
-#: web/app/components/BibliographyPanel.vue
+#: web/app/components/BibliographyPanel.vue web/app/components/CitationPicker.vue
 msgid "Entries"
 msgstr "Einträge"
 
@@ -3625,6 +3637,10 @@ msgstr "In einer Excel-Datei"
 msgid "In collections"
 msgstr "In Sammlungen"
 
+#: web/app/components/CitationPicker.vue
+msgid "In parentheses"
+msgstr "In Klammern"
+
 #: web/app/lib/export-losses.ts
 msgid "In the file they no longer follow the slides."
 msgstr "In der Datei folgen sie den Folien nicht mehr."
@@ -3636,6 +3652,10 @@ msgstr "In der Datei folgen sie nicht mehr dem, worauf sie zeigen."
 #: web/app/components/TableOptionsDialog.vue
 msgid "In the flow: the table takes its own place after its paragraph and breaks between rows across pages."
 msgstr "Im Textfluss: Die Tabelle steht nach ihrem Absatz und wird zwischen den Zeilen auf die Seiten verteilt."
+
+#: web/app/components/CitationPicker.vue
+msgid "In the sentence"
+msgstr "Im Satz"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "In the server's log where it started, or in admin/setup-code in its state folder. A restart of the server makes a new code."
@@ -4696,6 +4716,10 @@ msgstr "Noch keine Beschreibung"
 #: web/app/lib/admin-fonts.ts
 msgid "No document open now asks for its fonts."
 msgstr "Kein gerade geöffnetes Dokument verlangt ihre Schriften."
+
+#: web/app/components/CitationPicker.vue
+msgid "No entry of the bibliography has these words."
+msgstr "Kein Eintrag des Literaturverzeichnisses enthält diese Wörter."
 
 #: web/app/components/AdminFonts.vue
 msgid "No family matches."
@@ -6749,6 +6773,10 @@ msgstr "Überschriften, Einträge und benannte Dinge suchen"
 msgid "Search help…"
 msgstr "Hilfe durchsuchen…"
 
+#: web/app/components/CitationPicker.vue
+msgid "Search the bibliography"
+msgstr "Im Literaturverzeichnis suchen"
+
 #: web/app/components/ScrapbookPanel.vue
 msgid "Search the scrapbook"
 msgstr "Sammelmappe durchsuchen"
@@ -7388,6 +7416,10 @@ msgstr "Ersatz"
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
 msgstr "Ersatz {n}"
+
+#: web/app/components/CitationPicker.vue
+msgid "Stands"
+msgstr "Steht"
 
 #: web/app/components/AdminFonts.vue
 msgid "Stands in for"
@@ -9769,6 +9801,10 @@ msgstr "Nur dieses Textfeld"
 msgid "This text has no bibliography entries yet."
 msgstr "Dieser Text hat noch keine Literatureinträge."
 
+#: web/app/components/CitationPicker.vue
+msgid "This text has no bibliography entries yet: add them with Tools ▸ Bibliography…"
+msgstr "Dieser Text hat noch keine Literatureinträge: Fügen Sie sie mit Werkzeuge ▸ Literaturverzeichnis … hinzu"
+
 #: web/app/components/OutlinePanel.vue
 msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
 msgstr "Dieser Text hat noch keine Überschriften. Geben Sie einem Absatz eine Überschriften-Formatvorlage, um ihn hier zu sehen."
@@ -10700,6 +10736,10 @@ msgstr "ein Zellbezug"
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "a chart's range must be inside the sheet"
 msgstr "Der Bereich eines Diagramms muss im Tabellenblatt liegen"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "a citation cites one or more bibliography entries, each once"
+msgstr "Ein Zitat zitiert einen oder mehrere Literatureinträge, jeden einmal"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "a collection needs a name"
@@ -12180,6 +12220,10 @@ msgstr "gemischt"
 #: web/app/components/PrintPreview.vue
 msgid "mm"
 msgstr "mm"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "mode must be one of {modes}"
+msgstr "mode muss eines von {modes} sein"
 
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
@@ -15792,6 +15836,10 @@ msgstr "← Formate"
 #: web/app/components/ReferencePicker.vue
 msgid "↑↓ choose · Tab to “Show as” · Enter puts it in · Esc closes"
 msgstr "↑↓ auswählen · Tab zu „Anzeigen als“ · Eingabe setzt ein · Esc schließt"
+
+#: web/app/components/CitationPicker.vue
+msgid "↑↓ choose · Tab to “Stands” · Enter puts it in · Esc closes"
+msgstr "↑↓ wählen · Tab zu „Steht“ · Eingabe fügt es ein · Esc schließt"
 
 #: web/app/components/SidePanel.vue
 msgid "↺ restore"

@@ -38,6 +38,7 @@ from ._version import __version__
 from .anchors import DEFAULT_WRAP_GAP, MAX_ANCHOR_OFFSET, MAX_WRAP_GAP, WRAPS, ParagraphAnchor
 from .bibliography import Bibliography, BibliographyChanged, KeptEntry, NamedEntry, worked_out_name
 from .bibtex import MAX_ENTRY_CHARS, BibEntry, read_entry
+from .citations import CITATION_STYLES, DEFAULT_CITATION_STYLE, AuthorYear, CitationStyle, citation_style
 from .commands import (
     AcceptProposal,
     AddBibliographyEntry,
@@ -79,6 +80,11 @@ from .region import TextRange, word_window
 from .spans import TextCommand
 
 __all__ = [
+    "AuthorYear",
+    "CITATION_STYLES",
+    "CitationStyle",
+    "DEFAULT_CITATION_STYLE",
+    "citation_style",
     "__version__",
     "AddBibliographyEntry",
     "BibEntry",

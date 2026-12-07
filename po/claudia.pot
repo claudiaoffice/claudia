@@ -1773,6 +1773,18 @@ msgstr ""
 msgid "Circle"
 msgstr ""
 
+#: web/app/components/CitationPicker.vue
+msgid "Citation"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Citation…"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Cite an entry of the bibliography at the caret; it reads as the text's citation style says"
+msgstr ""
+
 #: web/app/components/AdminAi.vue
 msgid "Claude"
 msgstr ""
@@ -2629,7 +2641,7 @@ msgstr ""
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
 msgstr ""
 
-#: web/app/components/BibliographyPanel.vue
+#: web/app/components/BibliographyPanel.vue web/app/components/CitationPicker.vue
 msgid "Entries"
 msgstr ""
 
@@ -3625,6 +3637,10 @@ msgstr ""
 msgid "In collections"
 msgstr ""
 
+#: web/app/components/CitationPicker.vue
+msgid "In parentheses"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "In the file they no longer follow the slides."
 msgstr ""
@@ -3635,6 +3651,10 @@ msgstr ""
 
 #: web/app/components/TableOptionsDialog.vue
 msgid "In the flow: the table takes its own place after its paragraph and breaks between rows across pages."
+msgstr ""
+
+#: web/app/components/CitationPicker.vue
+msgid "In the sentence"
 msgstr ""
 
 #: web/app/components/FirstAdminSetup.vue
@@ -4695,6 +4715,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "No document open now asks for its fonts."
+msgstr ""
+
+#: web/app/components/CitationPicker.vue
+msgid "No entry of the bibliography has these words."
 msgstr ""
 
 #: web/app/components/AdminFonts.vue
@@ -6749,6 +6773,10 @@ msgstr ""
 msgid "Search help…"
 msgstr ""
 
+#: web/app/components/CitationPicker.vue
+msgid "Search the bibliography"
+msgstr ""
+
 #: web/app/components/ScrapbookPanel.vue
 msgid "Search the scrapbook"
 msgstr ""
@@ -7387,6 +7415,10 @@ msgstr ""
 
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
+msgstr ""
+
+#: web/app/components/CitationPicker.vue
+msgid "Stands"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue
@@ -9769,6 +9801,10 @@ msgstr ""
 msgid "This text has no bibliography entries yet."
 msgstr ""
 
+#: web/app/components/CitationPicker.vue
+msgid "This text has no bibliography entries yet: add them with Tools ▸ Bibliography…"
+msgstr ""
+
 #: web/app/components/OutlinePanel.vue
 msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
 msgstr ""
@@ -10699,6 +10735,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "a chart's range must be inside the sheet"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "a citation cites one or more bibliography entries, each once"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
@@ -12179,6 +12219,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "mm"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "mode must be one of {modes}"
 msgstr ""
 
 #: web/app/components/RandomDialog.vue
@@ -15791,6 +15835,10 @@ msgstr ""
 
 #: web/app/components/ReferencePicker.vue
 msgid "↑↓ choose · Tab to “Show as” · Enter puts it in · Esc closes"
+msgstr ""
+
+#: web/app/components/CitationPicker.vue
+msgid "↑↓ choose · Tab to “Stands” · Enter puts it in · Esc closes"
 msgstr ""
 
 #: web/app/components/SidePanel.vue

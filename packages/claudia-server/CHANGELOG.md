@@ -6,6 +6,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- composes: `insert_citation` (`paragraph`, `offset`, `entries`, `mode`, `base`; E9.16, D2186) cites bibliography
+  entries by their ids at a place in the text, one U+FFFC that `fields` reads as the text's citation style says, in
+  parentheses (`paren`, the default) or in the sentence (`text`). One step, "Insert a citation". An entry the
+  bibliography does not have is a `command_error`. Citations are written to `.odt` and `.docx` as their words.
 - composes: the bibliography of a text (E9.15 slice 1, D2181–D2185). `bibliography` answers its entries
   (`BibliographyView`: id, name and whether a person chose it, key, type, family names, whether there are more
   authors, year, title and the BibTeX text as it was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as

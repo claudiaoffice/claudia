@@ -16,8 +16,18 @@ from claudia_composes_io import (
     text_to_odt,
 )
 
-from claudia_composes import Paragraph, TextModel
-from claudia_core import FIELD_CHAR, CreateList, Document, ListDef, ListItem, MemoryStore, RefField, SetListItem
+from claudia_composes import AddBibliographyEntry, Paragraph, TextModel
+from claudia_core import (
+    FIELD_CHAR,
+    CiteField,
+    CreateList,
+    Document,
+    ListDef,
+    ListItem,
+    MemoryStore,
+    RefField,
+    SetListItem,
+)
 
 
 def referring() -> TextModel:
@@ -133,3 +143,12 @@ def test_a_reference_in_the_words_of_a_text_box_is_written_as_what_it_reads_as(w
     model.insert_object(VisualObject(ObjectBody("o1", "text", 200, 80, "plain-box", words), ParagraphAnchor("b1", 0)))
     xml = part(write(model), name)
     assert "see 1" in xml and FIELD_CHAR not in xml
+
+
+@pytest.mark.parametrize(("write", "read"), [(text_to_docx, docx_to_text), (text_to_odt, odt_to_text)])
+def test_a_citation_is_written_as_what_it_reads_as_until_bibliographies_are_written_out(write, read):
+    """E9.16 slice 1: the words of the citation, so a reader of the file sees "(Meadows, 1999)", not a gap."""
+    d = Document(TextModel([Paragraph("b1", "body", f"as shown {FIELD_CHAR}.", fields=(CiteField(("e1",)),))]))
+    d.execute(AddBibliographyEntry("e1", "@book{m, author = {Meadows, Donella}, year = 1999}"), author="ann")
+    back = read(write(d.model))
+    assert [p.text for p in back.paragraphs if p.text] == ["as shown (Meadows, 1999)."]

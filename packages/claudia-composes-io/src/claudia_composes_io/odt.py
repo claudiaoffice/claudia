@@ -43,7 +43,17 @@ from claudia_composes import (
     TextModel,
     builtin_styles,
 )
-from claudia_core import SHAPE_LABEL_STYLE, PageSetup, Rasterise, TableDef, Toc, VisualObject, plain, primitive
+from claudia_core import (
+    SHAPE_LABEL_STYLE,
+    PageSetup,
+    Rasterise,
+    RefField,
+    TableDef,
+    Toc,
+    VisualObject,
+    plain,
+    primitive,
+)
 from claudia_odf_io import (
     MIME,
     NS,
@@ -794,7 +804,12 @@ def text_to_odt(
     pictures = PictureWriter(rasterise)
     entries, shown = model.structure.all_entries(), model.structure.shown()
     paragraphs = {paragraph.id for paragraph in model.paragraphs}
-    targets = {f.target for paragraph in model.paragraphs for f in paragraph.fields if f.target in paragraphs}
+    targets = {
+        f.target
+        for paragraph in model.paragraphs
+        for f in paragraph.fields
+        if isinstance(f, RefField) and f.target in paragraphs
+    }
     box_styles = BoxStyles()
     boxes = BoxWriter(
         model, box_styles, lambda style_id, words: _new_paragraph(style_id, words, [], ids, when, styles)[0]

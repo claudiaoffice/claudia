@@ -18,6 +18,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `worked_out_name` says what an entry is called until then, and `Bibliography.named()` gives every entry as a
   `NamedEntry` with the name it has now, entries that would share one told apart by the longest word of their title.
   The event `BibliographyChanged` (type `bibliography`) carries every entry with its id and name.
+- Citations (E9.16 slice 1, D2186). `TextModel.citation_style` (written only when it is not
+  `DEFAULT_CITATION_STYLE`) and `TextModel.field_resolver()`, which reads every `CiteField` of the text as its style
+  says. `CitationStyle` is what a style is; `AuthorYear` the first ("(Victor et al., 2019)", "Victor et al. (2019)",
+  letters after the year for works it cannot otherwise tell apart); `CITATION_STYLES` and `citation_style(id)` find
+  one, the default for an id this installation does not know.
 - `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1980, D1981): a section
   moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
   proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it. The undo

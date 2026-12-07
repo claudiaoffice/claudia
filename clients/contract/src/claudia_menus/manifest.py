@@ -1337,6 +1337,15 @@ def composes() -> Manifest:
                 ),
             ),
             (_image("in the text"), _text_box("to the text"), _shapes(), _containers()),
+            (
+                _page(
+                    "insert.citation",
+                    "Citation…",
+                    "Cite an entry of the bibliography at the caret; it reads as the text's citation style says",
+                    key="<Primary><Alt><Shift>k",  # D1617; Style ▸ Clear in computes has it too
+                    fits=EDITORS,
+                ),
+            ),
         ),
     )
     view = _view_menu(

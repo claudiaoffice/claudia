@@ -67,7 +67,10 @@ from claudia_composes import (
     word_window,
 )
 from claudia_core import (
+    CITE_MODES,
+    FIELD_CHAR,
     Batch,
+    CiteField,
     Command,
     CreateStyle,
     StyleDef,
@@ -447,6 +450,27 @@ def _rename_bibliography_entry(ctx, *, entry, name, base):
     if _text(ctx).bibliography.get(entry) is None:
         raise RequestError("command_error", msg("there is no bibliography entry {entry!r}", entry=entry))
     return done(ctx, RenameBibliographyEntry(entry, name), base)
+
+
+@composes_methods.method(
+    "insert_citation", "paragraph:str offset:int entries:list mode:str? base:revision?", write=True
+)
+def _insert_citation(ctx, *, paragraph, offset, entries, mode, base):
+    """Cite the bibliography entries `entries` (their ids, in order, each once) in `paragraph` at `offset`: one U+FFFC
+    in the text that reads as the text's citation style says (E9.16, D2186), in parentheses (`mode` `paren`, the
+    default) or as part of the sentence (`text`). One step. `command_error` names an entry the bibliography does not
+    have."""
+    wanted = mode if mode is not None else "paren"
+    if wanted not in CITE_MODES:
+        raise RequestError("bad_request", msg("mode must be one of {modes}", modes=", ".join(CITE_MODES)))
+    if not entries or not all(isinstance(entry, str) for entry in entries) or len(set(entries)) != len(entries):
+        raise RequestError("bad_request", msg("a citation cites one or more bibliography entries, each once"))
+    bibliography = _text(ctx).bibliography
+    for entry in entries:
+        if bibliography.get(entry) is None:
+            raise RequestError("command_error", msg("there is no bibliography entry {entry!r}", entry=entry))
+    citation = CiteField(tuple(entries), wanted)
+    return done(ctx, Batch((InsertText(paragraph, offset, FIELD_CHAR, fields=(citation,)),), "Insert a citation"), base)
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)

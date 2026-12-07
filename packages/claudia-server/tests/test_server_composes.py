@@ -7,7 +7,7 @@ from itertools import chain, repeat
 import pytest
 
 from claudia_composes import TextModel
-from claudia_core import DefineAsset, Document, MemoryStore
+from claudia_core import CiteField, DefineAsset, Document, MemoryStore
 from claudia_opc_io import read_parts
 from claudia_server.apps import MODEL_METHODS
 from claudia_server.auth import Account
@@ -270,6 +270,38 @@ def test_viewers_and_the_ai_do_not_add_to_the_bibliography(paper):
             call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, account)
         assert caught.value.code == "forbidden"
     assert call(paper, "bibliography") == {"entries": []}
+
+
+# ----------------------------------------------------------------------------- citations (E9.16, D2186)
+def test_a_citation_is_inserted_in_one_step_and_reads_as_the_style_says(paper):
+    entry = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    first = paper.model.paragraphs[0].id
+    call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry]}, BEN)
+    assert paper.model.paragraphs[0].fields == (CiteField((entry,)),)
+    assert call(paper, "fields")["fields"] == {first: [{"text": "(Victor & Geels, 2019)", "state": "ok"}]}
+    assert list(paper.log)[-1].command.label == "Insert a citation"
+    call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry], "mode": "text"})
+    assert call(paper, "fields")["fields"][first][0]["text"] == "Victor and Geels (2019)"
+    call(paper, "undo", account=BEN)
+    assert paper.model.paragraphs[0].fields == (CiteField((entry,), "text"),)
+
+
+def test_a_citation_of_entries_the_bibliography_lacks_or_in_no_mode_is_refused(paper):
+    entry = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    first = paper.model.paragraphs[0].id
+    for params in (
+        {"entries": ["e-none"]},
+        {"entries": []},
+        {"entries": [entry, entry]},
+        {"entries": [entry], "mode": "x"},
+    ):
+        with pytest.raises(RequestError) as caught:
+            call(paper, "insert_citation", {"paragraph": first, "offset": 0, **params})
+        assert caught.value.code in ("command_error", "bad_request")
+    with pytest.raises(RequestError) as caught:
+        call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry]}, VERA)
+    assert caught.value.code == "forbidden"
+    assert paper.model.paragraphs[0].fields == ()
 
 
 def test_the_language_is_read_and_set_in_one_step_for_everybody(paper):
