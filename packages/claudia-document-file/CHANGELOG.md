@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Fixed
+- `read_private` unpacks only the entries of the private notes it opens, not the kept original, the fonts and other
+  people's notes, and `write_private` reads the file once instead of twice (PERF-29).
+
 ### Added
 - **Unencrypted export version 3** (`claudia-export 3`, D1050): `write_export(..., fonts=...)` writes the font files a
   copy carries as `fonts/<sha256>` parts, listed in `export.json`; `ExportFile.fonts` gives them back by hash. Version 2

@@ -138,7 +138,8 @@ class DocumentPlan:
         work = self.render.state_dir / "render"
         registry = builtin_registry(lambda: shared.catalogue, work / "plugins")
         registry.load_directory(self.render.plugins_dir, work / "plugins")
-        service = RenderService(registry, ToolRegistry(lambda: shared.tools), work)
+        # A sealed document's pictures show what it says: none is kept on disk (SEC-42).
+        service = RenderService(registry, ToolRegistry(lambda: shared.tools), work, keep_results=self.store != SEALED)
         draw = shared.tools.get("rsvg_convert")
         program = draw.get("path") if isinstance(draw, dict) else draw
         return RenderDesk(service, svg_rasteriser(program))  # type: ignore[arg-type]

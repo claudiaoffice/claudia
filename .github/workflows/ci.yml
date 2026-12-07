@@ -177,7 +177,7 @@ jobs:
     name: End to end (Chromium, ${{ matrix.part }})
     runs-on: ubuntu-24.04
     # One job ran tests/e2e and the scripts of web/e2e one after the other and reached its 45 minutes (PROC-77, PROC-83);
-    # then two shards of whole files did, at 45 and 31 minutes, with nothing in the log of where the time went (PROC-85).
+    # then two shards of whole files did, at 45 and 31 minutes, with nothing in the log of where the time went (PROC-92).
     # tests/e2e now runs in blocks of about ten minutes, grouped by risk (tests/e2e/blocks.py), one job each beside the
     # scripts: high-risk blocks first in this list. Setup takes about two minutes; a block that runs past 20 minutes is
     # stopped by its step, so its logs and timings are still uploaded and the other blocks are not held up.
@@ -249,11 +249,11 @@ jobs:
       - name: Get ready as on a computer
         run: ./run-e2e.sh setup
       # A line per test as it ends (time of day, minutes since the start, seconds, outcome), folded per file; the
-      # times of the files on the job's summary page (tests/e2e/conftest.py, PROC-85).
+      # times of the files on the job's summary page (tests/e2e/conftest.py, PROC-92).
       - name: Its part of what ./run-e2e.sh regression runs
         timeout-minutes: 20
         run: ./run-e2e.sh regression --no-setup --shots "$SHOTS" ${{ matrix.which }}
-      # The logs and timings-*.jsonl of every job, green, red or stopped: what to move blocks by (PROC-85)
+      # The logs and timings-*.jsonl of every job, green, red or stopped: what to move blocks by (PROC-92)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -273,7 +273,7 @@ jobs:
     name: "End to end (Firefox, ${{ matrix.risk }}: ${{ matrix.block }})"
     runs-on: ubuntu-24.04
     # 16 minutes for 166 scenarios on 2026-12-03; with the object invariants of all three apps one job passed 60 minutes
-    # (PROC-84), and of two shards one still did (PROC-85). The same blocks as Chromium's (tests/e2e/blocks.py), each
+    # (PROC-84), and of two shards one still did (PROC-92). The same blocks as Chromium's (tests/e2e/blocks.py), each
     # its own job; Firefox runs fewer of each block's tests, but each more slowly.
     timeout-minutes: 30
     strategy:

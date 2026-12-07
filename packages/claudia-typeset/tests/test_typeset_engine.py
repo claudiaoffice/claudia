@@ -198,6 +198,15 @@ def test_the_same_job_is_not_set_twice(typesetter, fake):
     assert fake.run_count == 1
 
 
+def test_a_typesetter_that_keeps_no_results_sets_the_job_again_and_leaves_no_picture_on_disk(tmp_path, catalogue, fake):
+    # SEC-42: what a sealed document typesets must not lie on disk unencrypted; the render service decides what is kept
+    typesetter = make_typesetter(tmp_path / "work", catalogue, fake, keep_results=False)
+    typeset(typesetter, Job(Mode.MATH, "x"))
+    again = typeset(typesetter, Job(Mode.MATH, "x"))
+    assert (again.cached, fake.run_count) == (False, 2)
+    assert not (tmp_path / "work" / "results").exists()
+
+
 def test_a_cache_hit_survives_a_new_typesetter_on_the_same_folder(tmp_path, catalogue, fake):
     typeset(make_typesetter(tmp_path / "work", catalogue, fake), Job(Mode.MATH, "x"))
     again = typeset(make_typesetter(tmp_path / "work", catalogue, fake), Job(Mode.MATH, "x"))

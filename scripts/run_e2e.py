@@ -40,7 +40,7 @@ What setup does (every run does it first, and skips what is already done; --no-s
        (needs the internet; without them the print tests are the only ones that suffer, and it says so).
 Nothing outside this checkout is touched, except Playwright's own browser cache in your home folder.
 
-Blocks (PROC-85)
+Blocks (PROC-92)
     CI runs tests/e2e in blocks of about ten minutes each, grouped by risk, one job per block and browser
     (tests/e2e/blocks.py; `--list` shows them). A pytest run shows a line per test as it ends: the time of day, the
     minutes since the start, the seconds it took and how it ended; then the time of every file and the slowest tests.
@@ -194,7 +194,7 @@ def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
 
 def pytest_command(path: str) -> list[str]:
     """pytest on ``path``, its summary naming what failed or broke and what it skipped and why (PROC-52); without the
-    percentages of its progress, which the clock of tests/e2e/conftest.py would only break up (PROC-85)."""
+    percentages of its progress, which the clock of tests/e2e/conftest.py would only break up (PROC-92)."""
     return [sys.executable, "-m", "pytest", "-rfEs", "-o", "console_output_style=classic", path]
 
 
@@ -235,7 +235,7 @@ class Runner:
     ) -> int:
         """Run a command, showing it; in --dry-run only show it. With ``log`` the output goes there, not on screen; with
         ``live`` as well, line by line as it comes, so that a job cancelled at its time limit has shown how far it got
-        (PROC-85)."""
+        (PROC-92)."""
         self.say("$ " + " ".join(command) + (f"   (in {cwd.relative_to(ROOT)})" if cwd != ROOT else ""))
         if self.args.dry_run:
             return 0
@@ -461,7 +461,7 @@ class Runner:
         started = time.monotonic()
         env = {"SHOTS": str(self.shots), **(env or {})}
         pytest_run = "pytest" in command[:3]
-        if pytest_run:  # the clock of tests/e2e/conftest.py, and its timings kept beside the log (PROC-85)
+        if pytest_run:  # the clock of tests/e2e/conftest.py, and its timings kept beside the log (PROC-92)
             env |= {"CLAUDIA_E2E_CLOCK": "1", "CLAUDIA_E2E_TIMINGS": str(self.logs / f"timings-{name}.jsonl")}
         self.say(f"   started {time.strftime('%H:%M:%S')}")
         code = self.do(command, cwd=cwd, env=env, log=log, live=pytest_run)
@@ -725,7 +725,7 @@ def main() -> int:
     parser.add_argument(
         "--block",
         metavar="NAME",
-        help="pytest and the specs: run one block of tests/e2e (tests/e2e/blocks.py, --list), as CI does (PROC-85)",
+        help="pytest and the specs: run one block of tests/e2e (tests/e2e/blocks.py, --list), as CI does (PROC-92)",
     )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")

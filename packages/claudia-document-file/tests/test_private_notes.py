@@ -151,3 +151,30 @@ def test_a_handover_of_ownership_keeps_both_peoples_private_notes(path, owner):
     )
     assert read_private(path, unlock(path, *BERT).private) == [b"b"]
     assert read_private(path, unlock(path, *ANNA).private) == [b"a"]
+
+
+def _peak_while(work) -> int:
+    import tracemalloc
+
+    tracemalloc.start()
+    try:
+        work()
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
+def test_reading_and_writing_private_notes_does_not_unpack_the_original_and_the_fonts(path, owner):
+    """PERF-29: every scrapbook action unpacked every entry of the file (the kept original, the fonts, other people's
+    notes). Reading takes this person's entries only. (Writing rewrites the file, so it reads all of it, once.)"""
+    import os
+
+    from claudia_document_file.file import keep_fonts, write_original
+
+    write_original(path, owner.keys, os.urandom(4 << 20))
+    keep_fonts(path, owner.keys, [os.urandom(4 << 20) for _ in range(4)])
+    write_private(path, owner.private, [b"a picture"])
+    read_peak = _peak_while(lambda: read_private(path, owner.private))
+    assert read_peak < 2 << 20, f"reading one note took {read_peak >> 20} MiB"
+    write_private(path, owner.private, [b"another picture"])
+    assert read_private(path, owner.private) == [b"another picture"]

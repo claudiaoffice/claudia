@@ -162,7 +162,7 @@ def test_a_shard_that_is_none_is_refused(text):
 
 
 def test_every_end_to_end_test_file_is_in_exactly_one_block(run_e2e):
-    """PROC-85: CI runs tests/e2e block by block; a file in no block would run nowhere, one in two would run twice."""
+    """PROC-92: CI runs tests/e2e block by block; a file in no block would run nowhere, one in two would run twice."""
     here = Path(__file__).parent / "e2e"
     files = sorted(path.relative_to(here).as_posix() for path in here.rglob("test_*.py"))
     named = [file for block in run_e2e.blocks().BLOCKS for file in block.files]
@@ -197,7 +197,7 @@ def test_a_block_keeps_its_files_and_refuses_a_file_in_none(run_e2e, tmp_path):
 
 
 def test_the_clock_names_each_test_with_its_time_and_keeps_the_timings(tmp_path):
-    """PROC-85: a line per test as it ends, and a JSON line per test in the timings file, written as it goes."""
+    """PROC-92: a line per test as it ends, and a JSON line per test in the timings file, written as it goes."""
     folder = tmp_path / "e2e"
     folder.mkdir()
     here = Path(__file__).parent / "e2e"

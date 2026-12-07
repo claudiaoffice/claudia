@@ -39,7 +39,7 @@ def test_ci_runs_the_browser_scripts_through_the_one_list():
 
 
 def test_the_parts_of_the_chromium_job_run_the_whole_list(run_e2e):
-    """PROC-83, PROC-85: the end-to-end job reached its time limit, so it runs in parts side by side. Together they
+    """PROC-83, PROC-92: the end-to-end job reached its time limit, so it runs in parts side by side. Together they
     must run everything ``./run-e2e.sh regression`` runs: every block of tests/e2e in one each, every other script in
     another."""
     parts = re.findall(r"^\s*which: (.+)$", _job("e2e"), re.MULTILINE)
@@ -180,7 +180,7 @@ def test_ci_runs_the_firefox_specs_in_firefox():
 
 
 def test_the_firefox_blocks_run_all_the_firefox_specs(run_e2e):
-    """PROC-84, PROC-85: the Firefox specs passed their 60 minutes, then one of two shards did; they run in the blocks
+    """PROC-84, PROC-92: the Firefox specs passed their 60 minutes, then one of two shards did; they run in the blocks
     of tests/e2e/blocks.py side by side, and a block no job runs is specs not run."""
     job = _job("e2e-firefox")
     blocks = re.findall(r"^\s*block: (\S+)$", job, re.MULTILINE)
@@ -189,7 +189,7 @@ def test_the_firefox_blocks_run_all_the_firefox_specs(run_e2e):
 
 
 def test_a_stopped_end_to_end_job_still_leaves_its_logs():
-    """PROC-85: the cancelled jobs said nothing of where their time went. The test step stops before the job does, and
+    """PROC-92: the cancelled jobs said nothing of where their time went. The test step stops before the job does, and
     the logs with the timings are uploaded whatever happened."""
     for name in ("e2e", "e2e-firefox"):
         job = _job(name)
