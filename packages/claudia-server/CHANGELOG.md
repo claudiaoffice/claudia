@@ -3,6 +3,29 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.49.0] - 2026-12-07
+
+### Added
+- `UploadDesk.probe()` (what a file is, slow, run beside the event loop) and `UploadDesk.hold()` (keep it under a
+  token); `put()` is the two in one. `Connection.gone()` closes a window of a deleted document; `HostedDocument` takes
+  `on_deleted`.
+
+### Fixed
+- A server that does not list its documents no longer tells whether a name is taken (SEC-40): a hello that brought a
+  file for a name in use said "is here already" before any password was checked and counted no failed login. Only a
+  person of that document is told now; anyone else is refused as a wrong password is, and counted. `POST /api/uploads`
+  answers `exists` and `same_document` only where the documents are listed, and placing a Claudia file the server
+  has already does not name the document there.
+- A server of sealed documents keeps no picture of a container on disk (SEC-42): a formula or a diagram lay as plain
+  SVG in `<state>/render/results`, beside the sealed file. The main process and every document process render with
+  `keep_results=False` there, and a sealed server removes the pictures an earlier version kept when it starts.
+- Deleting a document closes every window of it (CODE-177): a colleague's window stayed open and an edit sent after
+  the delete was taken. Every window now stops taking requests, is closed with 4404 once the owner's answer is out,
+  and the hub lets go of the document.
+- Uploads, a presentation made from a template, and the base64 of an export are no longer made on the event loop
+  (PERF-27), so other documents are answered meanwhile.
+- A scrapbook change no longer keeps a lock per person for as long as the server runs (PERF-29).
+
 ## [0.48.0] - 2026-12-06
 
 ### Fixed
