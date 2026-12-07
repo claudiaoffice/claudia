@@ -46,6 +46,16 @@ class FunctionRegistry:
         self.version += 1
         return bound
 
+    @classmethod
+    def of(cls, functions: Iterable[Bound]) -> FunctionRegistry:
+        """A registry of functions already bound elsewhere, as they are (they passed the checks when they were
+        registered there): what a worker computes a heavy formula with (D1884)."""
+        registry = cls()
+        for bound in functions:
+            registry._functions[bound.name] = bound
+        registry.version += 1
+        return registry
+
     def get(self, name: str) -> Bound | None:
         return self._functions.get(name)
 

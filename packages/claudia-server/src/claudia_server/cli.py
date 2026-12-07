@@ -54,9 +54,10 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import shutil
 import sys
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,7 @@ from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
 from claudia_fonts import builtin_folder
+from claudia_language import load_detectors
 from claudia_render import RenderService, ToolRegistry, builtin_registry
 
 from . import __version__, redirect
@@ -79,6 +81,9 @@ from .apps import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
 from .containers import RenderDesk
+from .document_host import DocumentProcesses, ProcessHost
+from .document_plan import PLAIN, SEALED, DocumentPlan, RenderPlan, model_spec
+from .document_process import describe as describe_start
 from .filestore import FileDirectory, FileProvider
 from .folder_lock import FolderLock, FolderLocked
 from .fonts import FontService
@@ -92,9 +97,20 @@ from .owner_proof import load_key
 from .protocol import Limits
 from .rasterise import svg_rasteriser
 from .sealed import SealedDocuments
-from .server_settings import CLAUDE, LOCAL, STAND_IN, AiSettings, ServerSettings, load_admins, load_settings
+from .server_settings import (
+    CLAUDE,
+    LOCAL,
+    STAND_IN,
+    AiSettings,
+    JobSettings,
+    ProcessSettings,
+    ServerSettings,
+    load_admins,
+    load_settings,
+)
 from .state import default_state_dir
 from .suite import APP_MODELS, Module, Suite
+from .supervisor import Supervisor
 from .template_library import TemplateLibrary
 
 
@@ -126,6 +142,67 @@ class Plan:
             close()
 
 
+def _add_document_process_options(parser: argparse.ArgumentParser) -> None:
+    """``--document-processes`` and ``--in-process-documents`` (D1888). Neither: document processes for a server that
+    keeps its documents in a folder, since the supervisor restarts one that dies (D1891, S4 of #708)."""
+    documents = parser.add_mutually_exclusive_group()
+    documents.add_argument(
+        "--document-processes",
+        dest="document_processes",
+        action="store_true",
+        default=None,
+        help="run every open document in a process of its own, so that one that crashes takes no other with it "
+        "(D1880; needs --dir or --plain-dir; the default with either of them)",
+    )
+    documents.add_argument(
+        "--in-process-documents",
+        dest="document_processes",
+        action="store_false",
+        help="run every document in the server's own process (the default for documents kept in memory, and the "
+        "desktop apps' choice, D1888)",
+    )
+    parser.add_argument(
+        "--most-open-documents",
+        type=int,
+        default=None,
+        metavar="N",
+        help="with --document-processes, the most documents open at once; past it the idle one unused longest is "
+        "unloaded first (default: 50, or whatever an administrator last set on the settings pages)",
+    )
+    parser.add_argument(
+        "--heavy-jobs",
+        type=int,
+        default=None,
+        metavar="N",
+        help="the most heavy jobs (an export, an import, a heavy formula) that run at once on the server, each in the "
+        "worker of its document (default: one for each CPU, at least 2, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--watchdog-log",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, log a document whose loop has not answered for SECONDS, with where it is "
+        "stuck (default: 5, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--watchdog-kill",
+        type=float,
+        default=None,
+        metavar="SECONDS",
+        help="with --document-processes, stop the process of a document whose loop has not answered for SECONDS; it "
+        "starts again when its windows come back (default: 120, or whatever an administrator last set)",
+    )
+    parser.add_argument(
+        "--document-memory",
+        type=int,
+        default=None,
+        metavar="MIB",
+        help="with --document-processes, the most memory (address space) a document process may take, in MiB; 0 for "
+        "no limit; Linux only (default: 4096, or whatever an administrator last set)",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The options of the command line."""
     parser = argparse.ArgumentParser(prog="python3 -m claudia_server", description="Run a Claudia server.")
@@ -153,6 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="keep documents and users in DIR as plain files, NOT encrypted (the store of the early demos)",
     )
+    _add_document_process_options(parser)
     parser.add_argument(
         "--exit-when-idle",
         type=float,
@@ -469,6 +547,12 @@ def _program_of(entry: object) -> str | None:
     return entry.get("path") if isinstance(entry, dict) else entry  # type: ignore[return-value]
 
 
+def _forget_kept_pictures(work: Path) -> None:
+    """Remove the pictures of containers kept under ``work``: the service's and each plugin's ``results`` folder."""
+    for folder in [work / "results", *work.glob("plugins/*/results")]:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def _tool_table(settings: ServerSettings) -> dict[str, object]:
     """The tools of the settings *as they are now*: the LaTeX programs of ``typeset`` and the ``render`` tools. Asked
     for again on every use, so what an administrator changes in Server settings takes effect without a restart."""
@@ -477,16 +561,21 @@ def _tool_table(settings: ServerSettings) -> dict[str, object]:
     return {name: path for name, path in tools.items() if path is not None}
 
 
-def _renderings(settings: ServerSettings, state_dir: Path, fonts: FontService) -> tuple[RenderDesk, list[str]]:
+def _renderings(
+    settings: ServerSettings, state_dir: Path, fonts: FontService, *, sealed: bool = False
+) -> tuple[RenderDesk, list[str]]:
     """What makes containers (D395): the built-in types, the manifests of the plugins folder and the tools the
     administrator registered (the LaTeX programs are those of the typeset settings). The lines are for the start-up
-    report: what is offered, and each manifest that could not be taken, with the reason."""
+    report: what is offered, and each manifest that could not be taken, with the reason. A server whose documents are
+    ``sealed`` keeps none of their pictures on disk, and lets go of those an earlier version kept (SEC-42)."""
     work = state_dir / "render"
+    if sealed:
+        _forget_kept_pictures(work)
     registry = builtin_registry(lambda: fonts.catalogue, work / "plugins")
     folder = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
     reports = registry.load_directory(folder, work / "plugins")
     tools = _tool_table(settings)
-    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work)
+    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work, keep_results=not sealed)
     lines = ["containers: " + ", ".join(plugin.manifest.type for plugin in registry.plugins())]
     lines += [f"  not used, {folder.name}/{r.file}: {r.error}" for r in reports if r.error]
     draw = svg_rasteriser(_program_of(tools.get("rsvg_convert")))
@@ -506,7 +595,9 @@ def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationServic
     return HyphenationService.from_folder(Path(args.hyphenation) if args.hyphenation else state_dir / "hyphenation")
 
 
-def _languages(args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService) -> LanguageService:
+def _languages(
+    args: argparse.Namespace, state_dir: Path, hyphenation: HyphenationService, settings: ServerSettings
+) -> LanguageService:
     """The language packages of the writing tools: from ``--languages``, else ``$CLAUDIA_LANGUAGES_DIR`` (where an
     installer put the packages it brings, D1855), else ``STATE_DIR/languages``. ``UsageError`` for a folder given on
     the command line or in the environment that does not exist."""
@@ -517,7 +608,15 @@ def _languages(args: argparse.Namespace, state_dir: Path, hyphenation: Hyphenati
     if given and not Path(given).expanduser().is_dir():
         raise UsageError(f"{origin}: {given} is not a folder")
     folder = Path(given).expanduser() if given else state_dir / "languages"
-    return LanguageService.from_folder(folder, hyphenation)
+    detectors, left_out = load_detectors(state_dir / "detectors")  # D1856: loaded at start, trusted as the server
+    return LanguageService.from_folder(
+        folder,
+        hyphenation,
+        detectors=detectors,
+        left_out=left_out,
+        settings=lambda: settings.writing,
+        detectors_folder=state_dir / "detectors",
+    )
 
 
 def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[str]:
@@ -742,12 +841,28 @@ def _tls_banner_lines(certificate: Certificate | None, *, behind_proxy: bool) ->
     return [f"connections are encrypted (TLS), certificate {origin}", f"  fingerprint {certificate.fingerprint}"]
 
 
+REQUIRE_DOCUMENT_PROCESSES = "CLAUDIA_REQUIRE_DOCUMENT_PROCESSES"
+"""Set to ``1``, a server that would keep its documents in its own process does not start (D1965): ``./run-e2e.sh`` sets
+it, so that the browser tests prove the path the products run."""
+
+
 def _check_places(args: argparse.Namespace) -> None:
     """The folders and files the options name must fit together and exist."""
     if args.web and not (Path(args.web) / "index.html").is_file():
         raise UsageError(f"{args.web} does not contain a built web app (index.html); run `npm run build` in web/")
     if args.dir and args.plain_dir:
         raise UsageError("--dir (sealed documents) and --plain-dir (plain files) cannot be used together")
+    if args.document_processes is None:
+        args.document_processes = bool(args.dir or args.plain_dir)
+    if args.document_processes and not (args.dir or args.plain_dir):
+        # a server whose documents are in memory loses them all with any crash: it keeps one process (Q1 of #707)
+        raise UsageError("--document-processes needs --dir or --plain-dir: documents in memory stay in one process")
+    if os.environ.get(REQUIRE_DOCUMENT_PROCESSES) == "1" and not args.document_processes:
+        # the browser tests prove the path the products run (D1965): ./run-e2e.sh sets it for every server it starts
+        raise UsageError(
+            f"{REQUIRE_DOCUMENT_PROCESSES}=1: this server must run its documents in processes of their own (D1965); "
+            "give it --dir or --plain-dir, and not --in-process-documents"
+        )
 
 
 def _suite(
@@ -759,15 +874,122 @@ def _suite(
     ai_factory_by_app: dict[str, Callable[[], Ai] | None],
     hub_options: dict[str, Any],
     kdf: KdfPolicy | None = None,
+    processes: _ProcessOptions | None = None,
+    jobs: JobSettings | None = None,
 ) -> Suite:
-    """The server's apps (D430): for each document model its store, its methods, its ai and its hub."""
-    modules = []
+    """The server's apps (D430): for each document model its store, its methods, its ai and its hub; with
+    ``processes``, a host that runs each open document in a process of its own instead (E3.15 S3)."""
+    modules: list[Module] = []
     for model in models:
         provider, directory = _storage(args, model, one_app, kdf)
         methods = methods_for(model, shapes=library)
-        hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
-        modules.append(Module(hub, directory))
-    return Suite(modules, max_documents=hub_options["max_documents"])
+        if processes is None:
+            hub = Hub(provider, methods=methods, ai_factory=ai_factory_by_app[model.app], **hub_options)
+            modules.append(Module(hub, directory))
+            continue
+        store = Hub(provider, methods=methods, **hub_options)  # what is stored; it opens no document
+        host = ProcessHost(
+            store,
+            directory,
+            processes=processes.processes,
+            plan=_document_plan(args, model, one_app, library, hub_options, processes.render),
+            kdf=kdf.current if kdf is not None else lambda: None,
+            desk=processes.desk,
+            tools=processes.tools,
+        )
+        host.use_ai(ai_factory_by_app[model.app])
+        modules.append(host)
+    suite = Suite(modules, max_documents=hub_options["max_documents"])
+    if jobs is not None:
+        suite.use_jobs(jobs)
+    return suite
+
+
+@dataclass(frozen=True)
+class _ProcessOptions:
+    """What the hosts of a server with document processes share: the processes, how containers are made, the AI's
+    providers and the tools registered now."""
+
+    processes: DocumentProcesses
+    render: RenderPlan
+    desk: ProviderDesk
+    tools: Callable[[], dict[str, object]]
+
+
+def _process_options(
+    args: argparse.Namespace,
+    models: list[type[DocumentModel]],
+    settings: ServerSettings,
+    state_dir: Path,
+    desk: ProviderDesk,
+) -> _ProcessOptions | None:
+    """With ``--document-processes``, what :func:`_suite` needs for them; made before anything starts a process
+    (the forkserver's preload counts only then, ``document_process``)."""
+    if not args.document_processes:
+        return None
+    plugins = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
+    most = args.most_open_documents if args.most_open_documents is not None else settings.most_open_documents
+    if most < 1:
+        raise UsageError("--most-open-documents must be at least 1")
+    return _ProcessOptions(
+        DocumentProcesses(
+            [model_spec(model) for model in models],
+            most_open=most,
+            supervisor=Supervisor(state_dir),
+            watch=_watch(args, settings),
+        ),
+        RenderPlan(state_dir, plugins),
+        desk,
+        lambda: _tool_table(settings),
+    )
+
+
+def _jobs(args: argparse.Namespace, settings: ServerSettings) -> JobSettings:
+    """How the heavy jobs of the documents run: the settings pages' choice, unless ``--heavy-jobs`` says otherwise."""
+    chosen = settings.jobs if args.heavy_jobs is None else replace(settings.jobs, heavy_jobs=args.heavy_jobs)
+    try:
+        return chosen.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
+
+
+def _watch(args: argparse.Namespace, settings: ServerSettings) -> ProcessSettings:
+    """How the supervisor watches the document processes: the settings pages' choice, unless the command line says
+    otherwise (D1886)."""
+    chosen = settings.processes
+    watch = ProcessSettings(
+        chosen.stall_log_seconds if args.watchdog_log is None else args.watchdog_log,
+        chosen.stall_kill_seconds if args.watchdog_kill is None else args.watchdog_kill,
+        chosen.memory_mib if args.document_memory is None else args.document_memory,
+    )
+    try:
+        return watch.checked()
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
+
+
+def _document_plan(
+    args: argparse.Namespace,
+    model: type[DocumentModel],
+    one_app: bool,
+    library: ShapeLibrary | None,
+    hub_options: dict[str, Any],
+    render: RenderPlan,
+) -> DocumentPlan:
+    """What a document process of ``model``'s app starts from (``document_plan``): its store as :func:`_storage`
+    makes it, the hub's options as the main process has them."""
+    root = Path(args.dir or args.plain_dir)
+    return DocumentPlan(
+        model.app,
+        model_spec(model),
+        SEALED if args.dir else PLAIN,
+        root if one_app else root / model.app,
+        limits=hub_options["limits"],
+        allow_create=hub_options["allow_create"],
+        max_connections=hub_options["max_connections"],
+        shapes=library,
+        render=render,
+    )
 
 
 def _kdf_policy(args: argparse.Namespace, settings: ServerSettings) -> KdfPolicy | None:
@@ -797,6 +1019,31 @@ def _storage_banner_line(args: argparse.Namespace, one_app: bool) -> str:
     return "documents are kept in memory and are gone when the server stops (use --dir DIR to keep them)"
 
 
+def _reach_banner_lines(
+    args: argparse.Namespace,
+    apps: Iterable[str],
+    certificate: Certificate | None,
+    names: Iterable[str],
+    secret: str | None,
+    administrators: Iterable[str],
+) -> list[str]:
+    """The lines of the start-up report that say where the server is reached, by whom, and its web app."""
+    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
+    banner = [f"serving {', '.join(apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws"]
+    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
+    banner += _proxy_banner_lines(args)
+    banner.append(f"answers to {', '.join(names)} and IP addresses; more names with --allow-host NAME")
+    if secret:
+        banner.append("access secret set: making documents and reading the list need it")
+    banner += list(administrators)
+    banner.append(
+        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
+        if args.web
+        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
+    )
+    return banner
+
+
 def make_plan(argv: list[str] | None = None) -> Plan:
     """Read the command line and prepare the server; ``UsageError`` if it cannot be started as asked."""
     args = build_parser().parse_args(argv)
@@ -815,9 +1062,9 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     fonts = _fonts(args, state_dir)
     templates = TemplateLibrary(state_dir / "templates")
     hyphenation = _hyphenation(args, state_dir)
-    languages = _languages(args, state_dir, hyphenation)
+    languages = _languages(args, state_dir, hyphenation, settings)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
-    renderings, rendering_lines = _renderings(settings, state_dir, fonts)
+    renderings, rendering_lines = _renderings(settings, state_dir, fonts, sealed=bool(args.dir))
     lock = _lock_folder(args)  # before any store touches the folder
     administrators = _administrators(args, state_dir, admins, certificate)  # before anybody can reach the server
     hub_options = {
@@ -830,8 +1077,17 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         "template_library": lambda: templates,
     }
     kdf = _kdf_policy(args, settings)
+    processes = _process_options(args, models, settings, state_dir, ai_runtime.desk)
     suite = _suite(
-        args, models, one_app, library=library, ai_factory_by_app=ai_factory_by_app, hub_options=hub_options, kdf=kdf
+        args,
+        models,
+        one_app,
+        library=library,
+        ai_factory_by_app=ai_factory_by_app,
+        hub_options=hub_options,
+        kdf=kdf,
+        processes=processes,
+        jobs=_jobs(args, settings),
     )
     idle = IdleWatch(args.exit_when_idle) if args.exit_when_idle else None
     exposed = is_exposed(args.host, behind_proxy=args.behind_proxy)
@@ -847,6 +1103,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         kdf=kdf,
         setup_code=administrators.code,
         reset_note=administrators.reset,
+        languages=languages,
     )
     app = create_app(
         suite,
@@ -867,22 +1124,9 @@ def make_plan(argv: list[str] | None = None) -> Plan:
         idle=idle,
         owner_key=owner_key,
     )
-    scheme, ws_scheme = ("http", "ws") if certificate is None else ("https", "wss")
-    banner = [
-        f"serving {', '.join(suite.apps)} on {ws_scheme}://{args.host}:{args.port}/api/<app>/docs/<id>/ws",
-    ]
-    banner += _tls_banner_lines(certificate, behind_proxy=args.behind_proxy)
-    banner += _proxy_banner_lines(args)
-    banner.append(f"answers to {', '.join(hosts.names)} and IP addresses; more names with --allow-host NAME")
-    if secret:
-        banner.append("access secret set: making documents and reading the list need it")
-    banner += administrators.banner
-    banner.append(
-        f"web app: {scheme}://{args.host}:{args.port}/ (from {args.web})"
-        if args.web
-        else f"no web app: {scheme}://{args.host}:{args.port}/ explains how to build and serve it"
-    )
+    banner = _reach_banner_lines(args, suite.apps, certificate, hosts.names, secret, administrators.banner)
     banner.append(_storage_banner_line(args, one_app))
+    banner += [] if processes is None else [describe_start(processes.processes.method)]
     banner += _kdf_banner_lines(kdf)
     banner.append(fonts.summary())
     banner += [f"  not used, {problem.path}: {problem.reason}" for problem in fonts.catalogue.problems]

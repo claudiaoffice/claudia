@@ -7,6 +7,12 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `FollowUp` (UX-129): a `Batch` the server runs as a consequence of a person's step, for that step, with `of` the id of
+  the thing it follows (a container's picture, drawn after its text was written). When that person's last undo step
+  concerns the thing, the two are one undo step; else the follow-up is a step of its own, as a batch is.
+- `WornGlasses` and `Scrapbook.glasses` / `Scrapbook.wearing` (E17.6, D1857): which glasses a person wears in a
+  document and the glosses she dismissed there, kept in the same record of her private notes as her scrapbook (the
+  key `glasses`, only when she wears any; the format's version is unchanged, and an older record wears none).
 - `Scrapbook`, `Note`, `Folder`, `Pin`, `ScrapbookRefusal`, `UnreadableScrapbook` and `MAX_NOTE_CHARS` (E16.8, D2121): a
   person's scrapbook, its notes (a text, or an image with a text), her own folders and the pins that link a note to a
   spot in the document. `Scrapbook.to_payloads` and `from_payloads` are its kept form in her private notes: one record,

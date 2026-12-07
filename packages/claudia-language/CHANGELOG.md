@@ -6,6 +6,20 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The language detector (E17.2, D1848, D1856): `read_words(text, stated, languages, detector)` gives each word of a
+  text a language and a confidence (`Detection`, `WordLanguage`, `Stated` with `NO_LANGUAGE`); every detector is held
+  to the same rules there (one answer per word, none for a word stated as no language, none outside the installed
+  packages). `ClaudiaDetector` (`claudia`) weighs script, dictionary and letter patterns, starts from the stated
+  language and pays for switching language (Viterbi, forward-backward for the confidence); all its numbers are in
+  `Weights`, so a variant to compare is a subclass. `stated`, `dictionary` and `letters` are simple detectors to
+  measure it against (`builtin_detectors()`); `load_detectors(folder)` adds the classes of the `.py` files in a
+  folder and names those left out.
+- `python -m claudia_language bench LANGUAGES [--detectors DIR] [--only NAMES] [--sentences FILE…] [--misses]`: the
+  test bench scores every detector on the same mixed-language sentences (`bench/*.txt`), and exits 1 when `claudia`
+  gets a word of E17.2's examples wrong.
+- A package's letter patterns (`letters.tsv`, counted by the build from its dictionaries' words) and its scripts
+  (`package.json`'s `scripts`, `Latn` when not given): `LanguagePackage.letters` and `.scripts`, the part `Letters`.
+- The German additions take "na" ("Na dann"), which igerman98 lacks.
 - `read_package(folder, on_first_use=True)` and `read_languages(folder, on_first_use=True)` (D1855): the package is
   checked now (its description, notices and that its dictionary files are there) and its dictionaries, thesaurus and
   frequencies are read the first time each is asked, once, also from two threads at once. A file that turns out

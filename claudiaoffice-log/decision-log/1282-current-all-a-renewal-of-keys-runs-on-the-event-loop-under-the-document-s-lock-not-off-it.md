@@ -21,3 +21,6 @@ renewal would run off the event loop so that others could keep working.
 
 **What it costs.** A very large document stops the server's other documents for that time. If that shows in practice the
 way out is a per-document queue in front of the lock and a worker thread behind it; nothing in the file format changes.
+
+Superseded in part, 2026-12-06, by D1969: renewal runs in a thread of the document's process, behind the queue of its
+writes; what stands is the rest of this decision.

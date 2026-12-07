@@ -463,7 +463,7 @@ def _retargeted(change: Command, object_id: str, layout_id: str) -> Command:
         return replace(change, id=object_id, anchor={**change.anchor, "holder": layout_id})
     if isinstance(change, RotateObject) and change.anchor is not None:
         return replace(change, id=object_id, anchor={**change.anchor, "holder": layout_id})
-    return replace(change, id=object_id)  # type: ignore[type-var]  # every change here is a dataclass with an id
+    return replace(change, id=object_id)
 
 
 def _next_layout(model: SlideModel, parent: str) -> tuple[str, str]:

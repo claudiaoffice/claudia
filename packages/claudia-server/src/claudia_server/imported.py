@@ -7,8 +7,6 @@ import hashlib
 
 from claudia_core import CommandLog, Import
 
-from .office_formats import FORMATS
-
 
 def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
     """The ``core.Import`` this document was made with, on the line ``branch`` (the active one when none); ``None``
@@ -28,5 +26,7 @@ def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
     original, fonts = ctx.original(), ctx.document_fonts()
     if original is None or fonts is None:
         return True
+    from .office_formats import FORMATS  # every app's readers: loaded for an imported document only (#705)
+
     here = fonts.staying_here()
     return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[imported.fmt].fonts_in(original))

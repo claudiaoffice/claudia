@@ -4,6 +4,10 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Changed (E3.15, D1965, #747)
+- The local server runs each open document in a process of its own, as every server with a folder does: a document
+  that crashes takes no other with it, and its windows connect again by themselves.
+
 ### Changed (E17.9, D1854): one About dialog
 - Help ▸ About opens the page's About dialog, as on Windows and macOS, with its Data and licences section; the
   shell's own GTK dialog, `claudia_menus.manifest.about_links()` and `data/style.css` are gone.

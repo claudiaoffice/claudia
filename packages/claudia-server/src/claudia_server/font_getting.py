@@ -14,7 +14,7 @@ hosts the font source names (D1803).
 * **Limits (D1803).** 64 MB a family and 16 MB a download (not offered beyond them), and the server's total for fonts
   got from font sources: a Get that would pass it is refused ``space-full`` before anything is downloaded.
 * **Into place whole.** The files are checked as the list says (size and hash), then by the catalogue's own check, and
-  only then written as a font collection (``admin_fonts.add_got``, one change of the catalogue at a time with the
+  only then written as a font collection (``font_changes.add_got``, one change of the catalogue at a time with the
   settings'); ``add_collection`` writes it in a temporary folder that becomes the collection in one move. Files another
   collection holds already (the same bytes) are not added twice.
 * **A removal (edge case 22)** of a collection holds its families (:meth:`FontGetter.removing`): it waits for their Gets
@@ -29,7 +29,7 @@ import hashlib
 import logging
 from collections.abc import AsyncIterator, Callable, Collection
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from claudia_file_writer import download as https_download
 from claudia_fonts import (
@@ -44,9 +44,11 @@ from claudia_fonts import (
     get_family,
 )
 
-from .admin_fonts import add_got
-from .fonts import FontService
+from .font_changes import add_got
 from .server_settings import FontSettings
+
+if TYPE_CHECKING:
+    from .fonts import FontService
 
 log = logging.getLogger("claudia_server")
 

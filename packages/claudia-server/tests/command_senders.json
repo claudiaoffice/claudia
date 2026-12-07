@@ -46,6 +46,7 @@
  "core.DeleteText": "person",
  "core.DescribeObject": "person",
  "core.DescribeThing": "person",
+ "core.FollowUp": "server",
  "core.ForgetAsset": "person",
  "core.ForgetTable": "person",
  "core.GroupObjects": "person",

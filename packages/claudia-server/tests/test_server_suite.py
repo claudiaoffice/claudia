@@ -10,6 +10,7 @@ from starlette.websockets import WebSocketDisconnect
 from claudia_core.testing import FakeClock, ListModel
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app
 from claudia_server.hub import HubError
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.suite import Module, Suite
 
 PASSWORD = "correct horse battery"
@@ -30,7 +31,11 @@ def two_apps(**options):
 
 
 def hello(user="ann", password=PASSWORD, create=True, **extra):
-    return {"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": create, **extra}}
+    return {
+        "id": 1,
+        "method": "hello",
+        "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": create, **extra},
+    }
 
 
 def make(client, url, **extra):

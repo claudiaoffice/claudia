@@ -317,7 +317,7 @@ defineExpose({ focusBox, enter })
               :value="shown(box)"
               :readonly="readonly"
               :aria-label="label(box)"
-              spellcheck="true"
+              spellcheck="false"
               @focus="onFocus(box)"
               @input="onInput(box, $event)"
               @blur="onBlur(box, $event)"
@@ -336,7 +336,7 @@ defineExpose({ focusBox, enter })
               :value="shown(box)"
               :readonly="readonly"
               :aria-label="label(box)"
-              spellcheck="true"
+              spellcheck="false"
               @focus="onFocus(box)"
               @input="onInput(box, $event)"
               @blur="onBlur(box, $event)"
@@ -409,7 +409,7 @@ caption {
 }
 .chip {
   border: 1px solid var(--line);
-  background: var(--panel, transparent);
+  background: transparent;
   border-radius: 999px;
   padding: 1px 8px;
   font-size: 0.85em;

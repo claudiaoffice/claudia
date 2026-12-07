@@ -322,10 +322,11 @@ def _check_name(name: str) -> str:
 # --- reading ------------------------------------------------------------------------------------------------------
 
 
-def _read_entries(path: Path, wanted: Collection[str] | None = None) -> dict[str, bytes]:
-    """Every entry of the zip, or only the ``wanted`` ones besides the format and the manifest, after all the checks
-    of a file that may come from outside. Reading one entry need not unpack the others: a kept original next to the
-    document's fonts, say (PERF-17)."""
+def _read_entries(path: Path, wanted: Collection[str] | Callable[[str], bool] | None = None) -> dict[str, bytes]:
+    """Every entry of the zip, or only the ``wanted`` ones (names, or a test of a name) besides the format and the
+    manifest, after all the checks of a file that may come from outside. Reading one entry need not unpack the others:
+    a kept original next to the document's fonts, say (PERF-17), or one person's private notes (PERF-29)."""
+    takes = wanted if callable(wanted) or wanted is None else wanted.__contains__
     try:
         archive = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError, ValueError) as error:
@@ -338,7 +339,7 @@ def _read_entries(path: Path, wanted: Collection[str] | None = None) -> dict[str
         try:
             entries = {}
             for info in infos:
-                if wanted is not None and info.filename not in wanted and info.filename not in _ALWAYS_READ:
+                if takes is not None and not takes(info.filename) and info.filename not in _ALWAYS_READ:
                     continue
                 with archive.open(info) as handle:
                     data = handle.read(info.file_size + 1)  # a lie about the size must not make us read on
@@ -879,7 +880,11 @@ def read_private(path: Path, private: PrivateNotesKey) -> list[bytes]:
     """What is in these private notes, in order. Whoever holds their key may read them, and nobody else: no role and no
     recovery key opens another person's private notes (D1265). :class:`TamperedDocument` if they are not in the file or
     a block or the head does not fit."""
-    entries = _read_entries(path)
+    folder = f"{blocks.PRIVATE}/{private.id}/"
+    return _private_payloads(path, private, _read_entries(path, lambda name: name.startswith(folder)))
+
+
+def _private_payloads(path: Path, private: PrivateNotesKey, entries: dict[str, bytes]) -> list[bytes]:
     binding = _manifest_of(entries, path).binding
     payloads = _open_folder_chain(private.key, binding, f"{blocks.PRIVATE}/{private.id}", entries)
     if payloads is None:
@@ -893,8 +898,8 @@ def write_private(path: Path, private: PrivateNotesKey, payloads: Sequence[bytes
     business of E16.8; this round has the mechanism. :class:`TamperedDocument` if they are not in the file (private
     notes that were deleted cannot be written to again)."""
     with _WRITE_LOCK:
-        read_private(path, private)  # it must be there, and must open
-        entries = _read_entries(path)
+        entries = _read_entries(path)  # once (PERF-29): the whole file is written again
+        _private_payloads(path, private, entries)  # they must be there, and must open
         manifest = _manifest_of(entries, path)
         others = {
             **_without_private(_carried(entries), private.id),

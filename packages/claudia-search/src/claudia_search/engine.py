@@ -27,9 +27,11 @@ import re
 import time
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
-import regex
+if TYPE_CHECKING:
+    import regex
+
 
 MAX_PATTERN_CHARS = 2000  # a typed pattern, or the one the builder made
 MAX_PARTS = 30
@@ -488,6 +490,8 @@ class CompiledSearch:
         reasons: tuple[Condition, ...],
         from_builder: bool,
     ) -> CompiledSearch:
+        import regex  # 40 ms of a document process's start, needed when somebody searches only (E3.15, #705)
+
         flags = regex.VERSION0 | regex.DOTALL | (0 if match_case else regex.IGNORECASE)
         found = _compile(find, "find", flags) if find else None
         filtered = _compile(filter_source, "filter", flags) if filter_source else None
@@ -526,6 +530,8 @@ class CompiledSearch:
             m.end() > m.start() for m in _run(lambda timeout: list(find.finditer(text, timeout=timeout)), deadline)
         ):
             return None
+        import regex
+
         for condition in self._reasons:
             test = regex.compile(condition.source(), self._flags())
             if _run(lambda timeout, test=test: test.match(text, timeout=timeout), deadline) is None:
@@ -598,6 +604,8 @@ def _compile(source: str, field: str, flags: int) -> regex.Pattern:
     ``re`` reads it first: the syntax a person is told is Python's, and ``re`` names a mistake where it is (the
     ``(`` that is never closed, not the end of the pattern) in the words the clients explain (``explainError``). A
     pattern ``re`` reads, ``regex`` reads the same way in its version 0."""
+    import regex
+
     if len(source) > MAX_PATTERN_CHARS:
         raise SearchError(f"a pattern has at most {MAX_PATTERN_CHARS} characters", field)
     try:

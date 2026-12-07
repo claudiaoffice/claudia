@@ -13,6 +13,8 @@
     writes %ProgramData%\Claudia\service.json with its address and its state folder, and every person's apps list it
     beside her own server. Its port is in that file too (claudia.iss, ServiceFile; test_windows_packaging.py holds them together).
   * No exit-when-idle option: a service stays until it is stopped.
+  * Each open document in a process of its own, as on every server with a folder (D1965): one that crashes takes no other
+    with it. On Windows each is spawned, with one started ahead (D1890).
   * The language packages are those the installer brought (D1855), in its languages folder.
 -->
 <service>

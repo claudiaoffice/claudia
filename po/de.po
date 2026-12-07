@@ -401,6 +401,10 @@ msgstr "Eine Kopie steht jetzt im Dokument."
 msgid "A decoration has no description."
 msgstr "Eine reine Dekoration hat keine Beschreibung."
 
+#: web/app/components/AdminWriting.vue
+msgid "A detector of your own is a Python file in the detectors folder of the server’s state folder; the server reads it when it starts."
+msgstr "Ein eigener Erkenner ist eine Python-Datei im Ordner „detectors“ des Zustandsordners des Servers; der Server liest sie beim Start."
+
 #: web/app/lib/open.ts
 msgid "A document has at most {count} tags."
 msgstr "Ein Dokument hat höchstens {count} Schlagwörter."
@@ -1954,8 +1958,16 @@ msgid "Connection details"
 msgstr "Verbindungsdetails"
 
 #: web/app/lib/connection.ts
-msgid "Connection to {label}: {word}. Show details."
-msgstr "Verbindung zu {label}: {word}. Details anzeigen."
+msgid "Connection to {label}: healthy. Show details."
+msgstr "Verbindung zu {label}: in Ordnung. Details anzeigen."
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: offline. Show details."
+msgstr "Verbindung zu {label}: getrennt. Details anzeigen."
+
+#: web/app/lib/connection.ts
+msgid "Connection to {label}: reconnecting. Show details."
+msgstr "Verbindung zu {label}: wird wiederhergestellt. Details anzeigen."
 
 #: clients/contract/src/claudia_menus/manifest.py packages/claudia-server/src/claudia_server/thing_names.py web/app/lib/chat-references.ts
 msgid "Container"
@@ -2049,7 +2061,7 @@ msgstr "Verbindung nicht möglich."
 msgid "Could not draw it: {message}"
 msgstr "Konnte nicht gezeichnet werden: {message}"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr "Der Server ist nicht erreichbar."
 
@@ -2305,6 +2317,10 @@ msgstr "Details von {id} …"
 msgid "Detected on this machine"
 msgstr "Auf diesem Rechner erkannt"
 
+#: web/app/components/AdminWriting.vue
+msgid "Detector files left out"
+msgstr "Nicht verwendete Erkenner-Dateien"
+
 #: web/app/components/AdminAi.vue
 msgid "Device"
 msgstr "Gerät"
@@ -2324,6 +2340,10 @@ msgstr "Diskret (Werte und Gewichte)"
 #: web/app/components/AdminAccessDocuments.vue web/app/components/FontNotice.vue web/app/components/ProposalPopover.vue
 msgid "Dismiss"
 msgstr "Verwerfen"
+
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Dismiss here"
+msgstr "Hier verwerfen"
 
 #: web/app/components/RandomDialog.vue
 msgid "Distribution"
@@ -2552,6 +2572,10 @@ msgstr "Geben Sie eine Anzahl Sekunden von {min} bis {max} ein."
 #: web/app/components/AiConsentDialog.vue
 msgid "Enter saves · Esc cancels"
 msgstr "Eingabe speichert · Esc bricht ab"
+
+#: web/app/components/GlossPopover.vue
+msgid "Enter takes · Esc closes · Alt+F7 next"
+msgstr "Eingabe übernimmt · Esc schließt · Alt+F7 nächste"
 
 #: web/app/components/SearchPanel.vue
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
@@ -3137,6 +3161,10 @@ msgstr "Geben Sie der Vorlage einen Namen."
 msgid "Give the thing you have selected a name, and say what it shows to someone who cannot see it"
 msgstr "Dem ausgewählten Objekt einen Namen geben und sagen, was es jemandem zeigt, der es nicht sehen kann"
 
+#: web/app/components/GlossPopover.vue
+msgid "Gloss"
+msgstr "Randglosse"
+
 #: web/app/components/OpenDialog.vue web/app/components/ScrapbookCard.vue
 msgid "Go"
 msgstr "Los"
@@ -3169,6 +3197,10 @@ msgstr "Gehen Sie zur Zelle, in der Ihr Cursor steht, um nur diese Zelle zu änd
 msgid "Go to the chart where your cursor is to change this chart only"
 msgstr "Gehen Sie zum Diagramm, in dem Ihr Cursor steht, um nur dieses Diagramm zu ändern"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the next word your glasses left a gloss at, and open it"
+msgstr "Zum nächsten Wort mit einer Randglosse Ihrer Brille gehen und sie öffnen"
+
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the object where your cursor is to change this object only"
 msgstr "Gehen Sie zum Objekt, in dem Ihr Cursor steht, um nur dieses Objekt zu ändern"
@@ -3188,6 +3220,10 @@ msgstr "Gehen Sie zur Form, in der Ihr Cursor steht, um nur diese Form zu änder
 #: web/app/lib/noun-phrases.ts
 msgid "Go to the text box where your cursor is to change this text box only"
 msgstr "Gehen Sie zum Textfeld, in dem Ihr Cursor steht, um nur dieses Textfeld zu ändern"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Go to the word before with a gloss of your glasses, and open it"
+msgstr "Zum vorigen Wort mit einer Randglosse Ihrer Brille gehen und sie öffnen"
 
 #: web/app/components/SidePanel.vue
 msgid "Go to this"
@@ -3461,6 +3497,10 @@ msgstr "Wie der Text um das ausgewählte Objekt fließt"
 msgid "How the values of a pivot table field are put together"
 msgstr "Wie die Werte eines PivotTable-Felds zusammengefasst werden"
 
+#: web/app/components/AdminWriting.vue
+msgid "How the writing tools read the documents on this server."
+msgstr "Wie die Schreibwerkzeuge die Dokumente auf diesem Server lesen."
+
 #: web/app/components/StyleBar.vue
 msgid "How this style looks: font, size, colour, CSS (right-click in the text does the same)"
 msgstr "So sieht dieses Format aus: Schrift, Größe, Farbe, CSS (ein Rechtsklick im Text bewirkt dasselbe)"
@@ -3697,6 +3737,10 @@ msgstr "Sie zeigt {code}: {detail}"
 msgid "It stops by itself ten minutes after its last window has closed. Or end its python process (System Monitor). Then start again."
 msgstr "Er beendet sich zehn Minuten, nachdem sein letztes Fenster geschlossen wurde, von selbst. Oder beenden Sie seinen Python-Prozess (Systemüberwachung). Starten Sie dann erneut."
 
+#: web/app/components/AdminWriting.vue
+msgid "It tells the writing tools which language each word is in, so that an English word in a German text is not marked as a mistake. Apply takes effect for the next text the server reads."
+msgstr "Er sagt den Schreibwerkzeugen, in welcher Sprache jedes Wort ist, damit ein englisches Wort in einem deutschen Text nicht als Fehler markiert wird. „Anwenden“ gilt ab dem nächsten Text, den der Server liest."
+
 #: web/app/components/StyleSpec.vue web/app/lib/add-font.ts
 msgid "Italic"
 msgstr "Kursiv"
@@ -3840,6 +3884,10 @@ msgstr "Querformat"
 #: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr "Sprache"
+
+#: web/app/components/AdminWriting.vue
+msgid "Language detector"
+msgstr "Spracherkenner"
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
 msgid "Larger"
@@ -4052,6 +4100,10 @@ msgstr "Suchen in"
 #: web/app/components/FontsDialog.vue
 msgid "Looking at the fonts…"
 msgstr "Die Schriften werden angesehen…"
+
+#: web/app/components/GlossPopover.vue web/app/components/TextWorkspace.vue
+msgid "Looking for alternatives…"
+msgstr "Alternativen werden gesucht…"
 
 #: web/app/components/DeleteStyleDialog.vue
 msgid "Looking up what deleting it does…"
@@ -4553,6 +4605,10 @@ msgstr "Neues Blatt"
 msgid "Next ({others})"
 msgstr "Weiter ({others})"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Next Gloss"
+msgstr "Nächste Randglosse"
+
 #: web/app/lib/shortcuts.ts
 msgid "Next Part of the Window"
 msgstr "Nächster Teil des Fensters"
@@ -4568,6 +4624,10 @@ msgstr "Nächste Folie"
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
 msgstr "Keine Aktion enthält diese Wörter."
+
+#: web/app/components/GlossPopover.vue
+msgid "No alternatives found."
+msgstr "Keine Alternativen gefunden."
 
 #: web/app/components/ChartPanel.vue
 msgid "No column"
@@ -5401,6 +5461,10 @@ msgstr "Ein Teil des Verlaufs wurde geschwärzt. Das Dokument wurde neu geladen.
 msgid "Part of the result of the query in {cell}"
 msgstr "Teil des Ergebnisses der Abfrage in {cell}"
 
+#: web/app/lib/session.ts
+msgid "Part of the sheet could not be loaded. Scroll to try again."
+msgstr "Ein Teil der Tabelle konnte nicht geladen werden. Scrollen Sie, um es erneut zu versuchen."
+
 #: web/app/lib/export-losses.ts
 msgid "Parts of charts"
 msgstr "Teile von Diagrammen"
@@ -5693,6 +5757,10 @@ msgstr "Vorschau des Diagramms"
 msgid "Preview of the redaction: the marked places as they would be. Nothing has changed yet."
 msgstr "Vorschau der Schwärzung: die markierten Stellen, wie sie danach wären. Noch hat sich nichts geändert."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Previous Gloss"
+msgstr "Vorige Randglosse"
+
 #: web/app/lib/shortcuts.ts
 msgid "Previous Part of the Window"
 msgstr "Vorheriger Teil des Fensters"
@@ -5812,6 +5880,10 @@ msgstr "In {cell} einsetzen"
 #: web/app/components/ImportDialog.vue
 msgid "Put it in"
 msgstr "Ablegen in"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put spelling glasses on or take them off: misspelled words get a wavy underline, only for you"
+msgstr "Die Rechtschreibbrille auf- oder absetzen: falsch geschriebene Wörter werden wellig unterstrichen, nur für Sie"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the chart back on a sheet, beside the cells it reads"
@@ -7201,6 +7273,14 @@ msgstr "Referentennotizen"
 msgid "Speaker notes of slide {n}"
 msgstr "Referentennotizen von Folie {n}"
 
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/GlossPopover.vue
+msgid "Spelling"
+msgstr "Rechtschreibung"
+
+#: web/app/components/GlossMargin.vue
+msgid "Spelling gloss: {note}"
+msgstr "Randglosse der Rechtschreibung: {note}"
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/table-menu.ts
 msgid "Split Cell"
 msgstr "Zelle teilen"
@@ -7569,6 +7649,10 @@ msgstr "Text vor Ebene {level}"
 msgid "Text box"
 msgstr "Textfeld"
 
+#: web/app/components/Workspace.vue
+msgid "Text boxes and shapes go on a slide: show a slide tab first."
+msgstr "Textfelder und Formen gehören auf eine Folie: Zeigen Sie zuerst eine Folie an."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Text in a base (2 to 36) as a number."
 msgstr "Ein Text in einer Basis (2 bis 36) als Zahl."
@@ -7896,6 +7980,10 @@ msgstr "Das Dokument hat sich geändert, seit Sie diese Vorschau geöffnet haben
 #: web/app/lib/protocol.ts
 msgid "The document is full, or the connection was too slow."
 msgstr "Das Dokument ist voll, oder die Verbindung war zu langsam."
+
+#: web/app/lib/protocol.ts
+msgid "The document was restarted on the server. Everything that was saved is there; your last change may not have been."
+msgstr "Das Dokument wurde auf dem Server neu gestartet. Alles Gespeicherte ist da; Ihre letzte Änderung vielleicht nicht."
 
 #: web/app/components/OpenDialog.vue
 msgid "The documents you put into this collection, on any place."
@@ -8385,6 +8473,10 @@ msgstr "Die Reihenfolge der Registerkarten"
 msgid "The outcomes"
 msgstr "Die Ergebnisse"
 
+#: packages/claudia-server/src/claudia_server/computes.py
+msgid "The outcomes could not be computed. Try again."
+msgstr "Die Ergebnisse konnten nicht berechnet werden. Versuchen Sie es noch einmal."
+
 #: clients/linux/src/claudia_shell_gtk/webpage.py
 msgid "The page could not be loaded"
 msgstr "Die Seite konnte nicht geladen werden"
@@ -8637,7 +8729,7 @@ msgstr "Der Server hat die Anfrage nicht verstanden."
 msgid "The server does not keep it and will {never}: write it down or put it in your password manager, and keep it away from the document."
 msgstr "Der Server bewahrt ihn nicht auf und wird ihn {never}: Schreiben Sie ihn auf oder legen Sie ihn in Ihrem Passwortmanager ab, und halten Sie ihn vom Dokument fern."
 
-#: packages/claudia-server/src/claudia_server/office_export.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/office_export.py
 msgid "The server is busy, try again in a moment."
 msgstr "Der Server ist ausgelastet, versuchen Sie es gleich noch einmal."
 
@@ -9273,6 +9365,10 @@ msgstr "Diese Farbe ist nicht in der Palette, eine Palettenänderung lässt sie 
 msgid "This document"
 msgstr "Dieses Dokument"
 
+#: web/app/lib/protocol.ts
+msgid "This document cannot be opened right now; the administrator has been told."
+msgstr "Dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid."
+
 #: web/app/components/DeleteStyleDialog.vue
 msgid "This document cannot say what deleting the style would do."
 msgstr "Dieses Dokument kann nicht sagen, was das Löschen des Formats bewirken würde."
@@ -9372,6 +9468,10 @@ msgstr "Diese Seite kann sich nicht bei {server} anmelden: Öffnen Sie dessen Ei
 #: web/app/lib/protocol.ts
 msgid "This page is not allowed to use that server."
 msgstr "Diese Seite darf diesen Server nicht verwenden."
+
+#: web/app/lib/protocol.ts
+msgid "This page is too old or too new for the server. Reload it."
+msgstr "Diese Seite ist zu alt oder zu neu für den Server. Laden Sie sie neu."
 
 #: web/app/lib/text-session.ts
 msgid "This paragraph"
@@ -9473,6 +9573,10 @@ msgstr "Dieser Server hat keinen Ordner, in den Schriften kommen könnten."
 msgid "This server has no language data for the writing tools."
 msgstr "Dieser Server hat keine Sprachdaten für die Schreibwerkzeuge."
 
+#: web/app/components/AdminWriting.vue
+msgid "This server has no language detectors."
+msgstr "Dieser Server hat keine Spracherkenner."
+
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
 msgstr "Dieser Server hat noch keinen Namen. Der Verlauf eines Dokuments nennt ihn „this server“, bis ein Administrator ihm einen Namen gibt."
@@ -9493,9 +9597,17 @@ msgstr "Auf diesem Server ist kein {tool} eingerichtet."
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr "Dieser Server verwaltet keine versiegelten Dokumente, daher gibt es hier nichts einzustellen."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
 msgstr "Dieser Server bietet diese Form nicht an."
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, and the hello names none."
+msgstr "Dieser Server spricht Version {supported} des Protokolls, und das Hello nennt keine."
+
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This server speaks version {supported} of the protocol, not {version}."
+msgstr "Dieser Server spricht Version {supported} des Protokolls, nicht {version}."
 
 #: web/app/lib/noun-phrases.ts
 msgid "This shape only"
@@ -10269,6 +10381,14 @@ msgstr "Schreiben Sie gemeinsam."
 msgid "Writes a Claudia export of this presentation without its slides: its layouts and its theme, the styles and the palette."
 msgstr "Schreibt einen Claudia-Export dieser Präsentation ohne ihre Folien: ihre Layouts und ihr Design, die Formate und die Palette."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Writing"
+msgstr "Schreiben"
+
+#: web/app/components/AdminShell.vue web/app/components/AdminWriting.vue
+msgid "Writing tools"
+msgstr "Schreibwerkzeuge"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/scatter.py
 msgid "X"
 msgstr "X"
@@ -10397,6 +10517,10 @@ msgstr "Ihre Dokumente werden von einem anderen Claudia-Server auf diesem Comput
 msgid "Your export is still being made."
 msgstr "Ihr Export wird noch erstellt."
 
+#: web/app/components/TextWorkspace.vue
+msgid "Your glasses have left no glosses here."
+msgstr "Ihre Brille hat hier keine Randglossen hinterlassen."
+
 #: web/app/lib/protocol.ts
 msgid "Your last edit was not saved: the server could not write it to its disk. This window connects again."
 msgstr "Ihre letzte Änderung wurde nicht gespeichert: Der Server konnte sie nicht auf seine Festplatte schreiben. Dieses Fenster verbindet sich neu."
@@ -10476,6 +10600,10 @@ msgstr "Eine Spalte ist {lo} bis {hi} breit, nicht {size}"
 #: web/app/components/SearchPanel.vue web/app/lib/search.ts
 msgid "a digit"
 msgstr "eine Ziffer"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "a document's worker must be kept for some time without work"
+msgstr "der Arbeitsprozess eines Dokuments muss eine Weile ohne Arbeit erhalten bleiben"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "a file becomes a new document: hello needs create"
@@ -10665,7 +10793,7 @@ msgstr "eine Zufallszahl aus der genannten Verteilung, zum Beispiel RANDOM(\"nor
 msgid "a range stays inside one box of a table"
 msgstr "Ein Bereich bleibt innerhalb eines Tabellenfelds"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "a recovery key, a name and a new password are needed"
 msgstr "Ein Wiederherstellungsschlüssel, ein Name und ein neues Passwort sind nötig"
 
@@ -10808,6 +10936,10 @@ msgstr "Eine Vorlage braucht einen Namen"
 #: web/app/components/ImportDialog.vue
 msgid "a text"
 msgstr "einen Text"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "a time limit is for a formula, an import or an export"
+msgstr "eine Zeitgrenze gilt für eine Formel, einen Import oder einen Export"
 
 #: packages/claudia-computes/src/claudia_computes/charts.py
 msgid "a title of a chart has at most {limit} characters"
@@ -11008,6 +11140,10 @@ msgstr "genau „{text}“ lauten"
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
 msgstr "nicht genau „{text}“ lauten"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "at least one heavy job must be able to run at once"
+msgstr "mindestens eine aufwendige Aufgabe muss gleichzeitig laufen können"
 
 #: packages/claudia-server/src/claudia_server/document_fonts/methods.py
 msgid "at most {n} fonts can be got at once"
@@ -11557,6 +11693,10 @@ msgstr "Geben Sie das CSS als gesetzte Eigenschaften oder als Text an, nicht bei
 msgid "give the table's rows and cols, or the words as cells"
 msgstr "Geben Sie die Zeilen und Spalten (rows, cols) der Tabelle an oder die Texte als cells"
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "glasses are for people, not the ai"
+msgstr "Brillen sind für Menschen, nicht für die KI"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "got from {source} just now"
 msgstr "soeben von {source} geholt"
@@ -11677,7 +11817,7 @@ msgstr "insert_chart: show_as ist eines von {kinds}"
 msgid "insert_chart: the place of a chart shown as {how} is {keys}"
 msgstr "insert_chart: Der Ort eines Diagramms, das als {how} gezeigt wird, ist {keys}"
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "internal server error"
 msgstr "Interner Serverfehler"
 
@@ -11921,6 +12061,10 @@ msgstr "mm"
 msgid "most likely"
 msgstr "wahrscheinlichster Wert"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "most_open_documents must be a whole number of at least 1"
+msgstr "most_open_documents muss eine ganze Zahl von mindestens 1 sein"
+
 #: web/app/components/SlideWorkspace.vue
 msgid "move it by 10 units; with Shift by 1"
 msgstr "um 10 Einheiten verschieben; mit Umschalt um 1"
@@ -12004,6 +12148,10 @@ msgstr "keine Schriftquelle hat „{family}“"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "no function named {name!r}"
 msgstr "Keine Funktion namens {name!r}"
+
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "no glasses read this document"
+msgstr "dieses Dokument liest keine Brille"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "no help topic {id!r}"
@@ -12513,6 +12661,10 @@ msgstr "Vorschläge"
 msgid "propose switching here"
 msgstr "Wechsel hierher vorschlagen"
 
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "protocol must be a whole number"
+msgstr "protocol muss eine ganze Zahl sein"
+
 #: web/app/components/TableMenu.vue
 msgid "purpose of {name}"
 msgstr "Zweck von {name}"
@@ -13009,6 +13161,10 @@ msgstr "Die Festplatte ist ausgelastet, versuchen Sie es gleich noch einmal"
 msgid "the document has changed where this preview acts since it was made"
 msgstr "Das Dokument hat sich dort, wo diese Vorschau wirkt, seit ihrer Erstellung geändert"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the document is not open any more: connect again"
+msgstr "Das Dokument ist nicht mehr geöffnet: Verbinden Sie sich erneut"
+
 #: web/app/lib/fonts-in-document.ts
 msgid "the document keeps {size} of fonts already"
 msgstr "das Dokument führt schon {size} Schriften mit"
@@ -13108,6 +13264,10 @@ msgstr "Die Ränder lassen weniger als 10 mm für den Inhalt"
 #: web/app/lib/pivots.ts
 msgid "the mean of the values"
 msgstr "der Mittelwert der Werte"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the memory of a document process must be 0 (no limit) or at least 512 MiB"
+msgstr "der Speicher eines Dokumentprozesses muss 0 (keine Grenze) oder mindestens 512 MiB sein"
 
 #: packages/claudia-creates/src/claudia_creates/template_info.py
 msgid "the name and the purpose of a template are plain text in one line"
@@ -13225,6 +13385,10 @@ msgstr "Die Skalierung liegt zwischen {min_percent} % und {max_percent} %"
 msgid "the server has no fonts to lay out with; its administrator can add some (python -m claudia_fonts fetch)"
 msgstr "der Server hat keine Schriften zum Setzen; sein Administrator kann welche hinzufügen (python -m claudia_fonts fetch)"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "the server is stopping"
+msgstr "Der Server wird beendet"
+
 #: web/app/lib/print/assets.ts
 msgid "the server lists no fonts ({status})"
 msgstr "der Server listet keine Schriften auf ({status})"
@@ -13321,6 +13485,18 @@ msgstr "der Text um die Objekte stand nach sechs Durchgängen nicht fest; eine Z
 msgid "the text “{text}”"
 msgstr "den Text „{text}“"
 
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is logged must be at least 1 second"
+msgstr "die Zeit, bis ein hängendes Dokument protokolliert wird, muss mindestens 1 Sekunde sein"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time before a stalled document is stopped must be longer than the time before it is logged"
+msgstr "die Zeit, bis ein hängendes Dokument beendet wird, muss länger sein als die Zeit, bis es protokolliert wird"
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the time limit of a heavy job must be more than 0 seconds"
+msgstr "die Zeitgrenze einer aufwendigen Aufgabe muss mehr als 0 Sekunden betragen"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value at position ``index`` (counting from 1); only that one is evaluated."
 msgstr "der Wert an der Position ``index`` (ab 1 gezählt); nur dieser wird ausgewertet."
@@ -13336,6 +13512,10 @@ msgstr "der Wert oder die Alternative, wenn der Wert #N/A ist (andere Fehler ble
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "the value, or the alternative when the value is an error of any kind."
 msgstr "der Wert oder die Alternative, wenn der Wert ein Fehler irgendeiner Art ist."
+
+#: packages/claudia-server/src/claudia_server/server_settings.py
+msgid "the wait before a computation starts cannot be negative"
+msgstr "die Wartezeit vor dem Start einer Berechnung darf nicht negativ sein"
 
 #: web/app/lib/names.ts
 msgid "the whole table, header included"
@@ -13449,6 +13629,10 @@ msgstr "es gibt nichts zu drucken"
 msgid "these cells’ own style"
 msgstr "das eigene Format dieser Zellen"
 
+#: packages/claudia-server/src/claudia_server/glasses_methods.py
+msgid "these glasses are not known here: {names}"
+msgstr "diese Brillen gibt es hier nicht: {names}"
+
 #: packages/claudia-server/src/claudia_server/uploads.py
 msgid "this Claudia export is damaged or from a newer version"
 msgstr "Dieser Claudia-Export ist beschädigt oder stammt aus einer neueren Version"
@@ -13460,6 +13644,10 @@ msgstr "Diese Claudia-Datei ist beschädigt oder stammt aus einer neueren Versio
 #: web/app/components/RedactionDialog.vue
 msgid "this computer"
 msgstr "diesem Computer"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this document cannot be opened right now; the administrator has been told"
+msgstr "dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid"
 
 #: packages/claudia-server/src/claudia_server/containers.py
 msgid "this document has no container with the id {id!r}"
@@ -13613,7 +13801,7 @@ msgstr "Dieser Server speichert keine Beschreibung und Schlagwörter."
 msgid "this server does not keep documents as files you can download"
 msgstr "Dieser Server hält Dokumente nicht als Dateien vor, die Sie herunterladen können"
 
-#: packages/claudia-server/src/claudia_server/app.py packages/claudia-server/src/claudia_server/protocol.py
+#: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "Dieser Server bewahrt keine Wiederherstellungsschlüssel auf"
 
@@ -13652,6 +13840,14 @@ msgstr "Dieser Server unterstützt das Verlassen eines Dokuments nicht"
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "this server has no folder to add fonts to"
 msgstr "Dieser Server hat keinen Ordner, in den sich Schriften hinzufügen lassen"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "this server has no language detector named “{name}”"
+msgstr "dieser Server hat keinen Spracherkenner namens „{name}“"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "this server has {limit} documents open, the most it may at once"
+msgstr "Auf diesem Server sind {limit} Dokumente geöffnet, mehr sind gleichzeitig nicht erlaubt"
 
 #: packages/claudia-server/src/claudia_server/hub.py
 msgid "this server holds {limit} documents, the most it may hold"
@@ -13781,6 +13977,10 @@ msgstr "Unbekanntes Layout {layout!r}"
 msgid "unknown parameter {parameter!r} for {name}"
 msgstr "Unbekannter Parameter {parameter!r} für {name}"
 
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "unknown settings: {names}"
+msgstr "unbekannte Einstellungen: {names}"
+
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "unknown sheet {sheet!r}"
 msgstr "Unbekanntes Blatt {sheet!r}"
@@ -13808,6 +14008,10 @@ msgstr "Wert"
 #: web/app/lib/admin-fonts.ts
 msgid "variable · {n}"
 msgstr "variabel · {n}"
+
+#: web/app/components/AdminWriting.vue
+msgid "version {version}"
+msgstr "Version {version}"
 
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"
@@ -14024,6 +14228,10 @@ msgstr "{app} konnte seinen Server nicht starten"
 #: clients/linux/src/claudia_shell_gtk/cli.py
 msgid "{app} for the Linux desktop"
 msgstr "{app} für den Linux-Desktop"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "{app}/{id} is not held closed"
+msgstr "{app}/{id} ist nicht gesperrt"
 
 #: web/app/components/TextEditor.vue
 msgid "{author} is writing here"
@@ -14381,15 +14589,23 @@ msgstr "{id} lässt sich nicht lesen"
 msgid "{id} cannot be taken in: {reason}"
 msgstr "{id} kann nicht aufgenommen werden: {reason}"
 
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} had to be started again: connect again"
+msgstr "{id} musste neu gestartet werden: verbinden Sie sich erneut"
+
+#: packages/claudia-server/src/claudia_server/document_host.py
+msgid "{id} is being closed: try again in a moment"
+msgstr "{id} wird gerade geschlossen: Versuchen Sie es gleich noch einmal"
+
 #: web/app/components/OpenDialog.vue
 msgid "{id} is deleted from the server."
 msgstr "{id} ist vom Server gelöscht."
 
-#: packages/claudia-server/src/claudia_server/hub.py
+#: packages/claudia-server/src/claudia_server/document_host.py packages/claudia-server/src/claudia_server/hub.py
 msgid "{id} is here already"
 msgstr "{id} ist schon hier"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{id} is here already: give the new document another name"
 msgstr "{id} ist schon hier: bitte dem neuen Dokument einen anderen Namen geben"
 
@@ -14521,11 +14737,11 @@ msgstr "{names}: Ich habe einen Teil Ihrer Arbeit im Verlauf dieses Dokuments ge
 msgid "{name} as hex"
 msgstr "{name} als Hex"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot be read"
 msgstr "{name} kann nicht gelesen werden"
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} cannot become a document of {app}"
 msgstr "aus {name} kann kein Dokument von {app} werden"
 
@@ -14536,6 +14752,10 @@ msgstr "{name} hat dieses Diagramm geändert."
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "{name} could not be read: {reason}"
 msgstr "{name} konnte nicht gelesen werden: {reason}"
+
+#: web/app/components/OpenDialog.vue
+msgid "{name} did not arrive whole. Drop it again."
+msgstr "{name} ist nicht vollständig angekommen. Legen Sie die Datei noch einmal ab."
 
 #: web/app/lib/names.ts
 msgid "{name} has no cells right now"
@@ -14578,6 +14798,10 @@ msgid "{name} is here, and kept inside the document for Download."
 msgstr "{name} ist da und für Herunterladen im Dokument aufbewahrt."
 
 #: web/app/components/OpenDialog.vue
+msgid "{name} is here. One thing it holds is not shown, and stays in the kept file."
+msgstr "{name} ist da. Eine Sache darin wird nicht gezeigt und bleibt in der aufbewahrten Datei."
+
+#: web/app/components/OpenDialog.vue
 msgid "{name} is here. The file was not kept: Download writes a new one."
 msgstr "{name} ist da. Die Datei wurde nicht aufbewahrt: Herunterladen schreibt eine neue."
 
@@ -14593,6 +14817,10 @@ msgstr "{name} ist größer als {mb} MB."
 msgid "{name} is not one of the methods this account may call"
 msgstr "{name} gehört nicht zu den Methoden, die dieses Konto aufrufen darf"
 
+#: web/app/components/OpenDialog.vue
+msgid "{name} is too large to be dropped here."
+msgstr "{name} ist zu groß, um hier abgelegt zu werden."
+
 #: web/app/components/OutlinePanel.vue
 msgid "{name} is writing here"
 msgstr "{name} schreibt hier"
@@ -14601,7 +14829,7 @@ msgstr "{name} schreibt hier"
 msgid "{name} is writing right here. Drop elsewhere, or wait a moment."
 msgstr "{name} schreibt gerade genau hier. Woanders ablegen oder kurz warten."
 
-#: packages/claudia-server/src/claudia_server/app.py
+#: packages/claudia-server/src/claudia_server/app_host.py
 msgid "{name} needs more memory to read than one file may take on this server"
 msgstr "{name} braucht zum Lesen mehr Arbeitsspeicher, als eine Datei auf diesem Server belegen darf"
 
@@ -15416,6 +15644,10 @@ msgstr "„{table}“ hat kein Ergebnis"
 #: web/app/lib/layout-editor.ts
 msgid "“{words}” is its hint now."
 msgstr "„{words}“ ist jetzt sein Hinweis."
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "“{word}” is not a {language} word"
+msgstr "„{word}“ gibt es auf {language} nicht"
 
 #: web/app/components/BackChip.vue
 msgid "← Back where I was"

@@ -7,12 +7,14 @@ for it (A4), as that person, dated the day of the export (A6)."""
 from __future__ import annotations
 
 from datetime import UTC, datetime
-
-from claudia_composes_io import Annotations
+from typing import TYPE_CHECKING
 
 from claudia_composes import TextModel
 
 from .thing_names import is_generic_name
+
+if TYPE_CHECKING:
+    from claudia_composes_io import Annotations
 
 
 def export_annotations(model: TextModel, author: str, *, comments: bool, now: datetime | None = None) -> Annotations:
@@ -36,4 +38,6 @@ def export_annotations(model: TextModel, author: str, *, comments: bool, now: da
         else {}
     )
     when = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    from claudia_composes_io import Annotations  # the text formats: loaded when asked for only (#705)
+
     return Annotations(names=names, comments=notes, author=author, when=when)

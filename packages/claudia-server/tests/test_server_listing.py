@@ -11,6 +11,7 @@ from claudia_creates import SlideModel
 from claudia_document_file import KdfParams
 from claudia_server import Hub, MemoryProvider, ScryptDirectory, create_app
 from claudia_server.filestore import FileProvider
+from claudia_server.protocol import PROTOCOL_VERSION
 from claudia_server.sealed import SealedDocuments
 
 PASSWORD = "correct horse battery"
@@ -32,7 +33,11 @@ def test_documents_are_listed_with_app_time_and_people_online():
         for doc_id in ("alpha", "beta"):
             with client.websocket_connect(f"/api/docs/{doc_id}/ws") as ws:
                 ws.send_json(
-                    {"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": True}}
+                    {
+                        "id": 1,
+                        "method": "hello",
+                        "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": True},
+                    }
                 )
                 assert ws.receive_json()["ok"]
                 if doc_id == "beta":
@@ -51,7 +56,13 @@ def test_the_list_shows_no_names_and_no_content():
     provider = MemoryProvider(ListModel)
     with serve(provider) as client:
         with client.websocket_connect("/api/docs/alpha/ws") as ws:
-            ws.send_json({"id": 1, "method": "hello", "params": {"user": "ann", "password": PASSWORD, "create": True}})
+            ws.send_json(
+                {
+                    "id": 1,
+                    "method": "hello",
+                    "params": {"protocol": PROTOCOL_VERSION, "user": "ann", "password": PASSWORD, "create": True},
+                }
+            )
             ws.receive_json()
         text = client.get("/api/docs").text
         assert "ann" not in text and PASSWORD not in text
@@ -106,7 +117,13 @@ def sealed_server(tmp_path):
 def made(client, doc_id, user="ann", password=SEALED_PASSWORD):
     """A person who made the document ``doc_id`` and is connected to it."""
     with client.websocket_connect(f"/api/docs/{doc_id}/ws") as sock:
-        sock.send_json({"id": 1, "method": "hello", "params": {"user": user, "password": password, "create": True}})
+        sock.send_json(
+            {
+                "id": 1,
+                "method": "hello",
+                "params": {"protocol": PROTOCOL_VERSION, "user": user, "password": password, "create": True},
+            }
+        )
         assert sock.receive_json()["ok"]
         yield sock
 
@@ -170,7 +187,13 @@ def test_an_editor_may_change_the_details_with_their_own_password(tmp_path):
         with made(client, "alpha"):
             provider.add_user("alpha", "bob", "Another-Pass-77", "editor")
         with client.websocket_connect("/api/docs/alpha/ws") as other:
-            other.send_json({"id": 1, "method": "hello", "params": {"user": "bob", "password": "Another-Pass-77"}})
+            other.send_json(
+                {
+                    "id": 1,
+                    "method": "hello",
+                    "params": {"protocol": PROTOCOL_VERSION, "user": "bob", "password": "Another-Pass-77"},
+                }
+            )
             assert other.receive_json()["ok"]
             done = call(other, "set_details", {"password": "Another-Pass-77", "description": "by bob", "tags": ["B"]})
             assert done["ok"] and done["result"] == {"description": "by bob", "tags": ["b"]}
@@ -186,7 +209,13 @@ def test_a_viewer_cannot_change_the_details(tmp_path):
         with made(client, "alpha"):
             provider.add_user("alpha", "vera", "Another-Pass-77", "viewer")
         with client.websocket_connect("/api/docs/alpha/ws") as other:
-            other.send_json({"id": 1, "method": "hello", "params": {"user": "vera", "password": "Another-Pass-77"}})
+            other.send_json(
+                {
+                    "id": 1,
+                    "method": "hello",
+                    "params": {"protocol": PROTOCOL_VERSION, "user": "vera", "password": "Another-Pass-77"},
+                }
+            )
             assert other.receive_json()["ok"]
             refused = call(other, "set_details", {"password": "Another-Pass-77", "description": "x", "tags": []})
             assert not refused["ok"] and refused["error"]["code"] == "forbidden"

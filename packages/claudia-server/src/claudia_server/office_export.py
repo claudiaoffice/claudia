@@ -24,9 +24,9 @@ from claudia_office_io import DocumentInfo, Exported, ExportJob, Kept
 
 from claudia_core import CommandLog
 
+from .formats import CONTENT_TYPES
 from .i18n import msg
 from .imported import import_of
-from .office_formats import FORMATS, export_file
 from .protocol import Later, RequestError
 from .workers import PoolBusy
 
@@ -100,7 +100,7 @@ def answer_of(fmt: str, exported: Exported) -> dict:
     file is the kept original with the edits changed in place."""
     answer: dict = {
         "format": fmt,
-        "content_type": FORMATS[fmt].content_type,
+        "content_type": CONTENT_TYPES[fmt],
         "data": base64.b64encode(exported.data).decode("ascii"),
         "losses": [{"kind": loss.kind, "detail": loss.detail, "count": loss.count} for loss in exported.losses],
         "revision": exported.revision,
@@ -154,19 +154,28 @@ def export_later(
     except BaseException:
         slots.give_back(user)
         raise
-    return Later(_made(ctx.workers, fmt, job, kept), settle=lambda: slots.give_back(user))
+    return Later(_made(ctx.executor, fmt, job, kept), settle=lambda: slots.give_back(user))
 
 
-async def _made(workers, fmt: str, job: ExportJob, kept: KeptToRead | None) -> dict:  # noqa: ANN001 - WorkerPool
+def export_in_worker(fmt: str, job: ExportJob) -> Exported:
+    """The file of format ``fmt`` that ``job`` asks for, made where this runs: the worker, which alone loads every
+    app's writers (#705). The document process names this function and never loads them itself; it grew by 26-33 MB
+    after its first export when it did (#747)."""
+    from .office_formats import export_file  # noqa: PLC0415
+
+    return export_file(fmt, job)
+
+
+async def _made(executor, fmt: str, job: ExportJob, kept: KeptToRead | None) -> dict:  # noqa: ANN001 - DocumentExecutor
     if kept is not None:
         job = replace(job, kept=await kept.kept())
     try:
-        if workers is None:  # a document hosted without the server's pool (built by hand): a thread, not the loop
-            exported = await asyncio.to_thread(export_file, fmt, job)
+        if executor is None:  # a document hosted without a hub (built by hand): a thread, not the loop
+            exported = await asyncio.to_thread(export_in_worker, fmt, job)
         else:
-            exported = await workers.submit(export_file, fmt, job)
+            exported = await executor.snapshot("export", export_in_worker, fmt, job)
     except PoolBusy as exc:
         raise RequestError("busy", POOL_BUSY) from exc
-    except BrokenProcessPool as exc:
+    except (BrokenProcessPool, TimeoutError) as exc:  # its worker died, or was stopped past its time limit
         raise RequestError("internal", NOT_MADE) from exc
-    return answer_of(fmt, exported)
+    return await asyncio.to_thread(answer_of, fmt, exported)  # the base64 of a large file, beside the loop (PERF-27)

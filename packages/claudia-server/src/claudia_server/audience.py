@@ -53,6 +53,7 @@ EVENT_RULES: dict[str, Rule] = {
     **dict.fromkeys(
         (
             "paragraph_fields",
+            "glosses",  # a window's own glasses read the content (E17.6): sent only to it, a viewer's too (D1840)
             "paragraph_generated",
             "cell_styles",
             "cells",

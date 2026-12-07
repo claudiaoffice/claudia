@@ -11,6 +11,7 @@ A package is a folder named by its language tag::
       thesaurus.xml.gz     WN-LMF, gzipped (or thesaurus.xml; optional)
       frequencies.tsv      word<TAB>Zipf frequency (optional)
       lists/<name>.txt     word lists, one entry per line (optional)
+      letters.tsv          the letter triples of the dictionary's words and their counts (optional, D1856)
       notices/<source>.json  one per source: source, url, licence, commercial_use, text
 
 A package that cannot be read is left out with the reason, and the others are used: a server never fails to start
@@ -33,9 +34,10 @@ from claudia_core.language import LanguageError, normalize_language
 
 from ._hunspell import HunspellDictionary
 from ._later import DictionaryOnFirstUse, FrequenciesOnFirstUse, OnFirstUse, ThesaurusOnFirstUse
+from ._letters import LETTERS_FILE, LetterModel
 from ._plain import FolderWordLists, NoFrequencies, NoThesaurus, UnicodeSplitter, ZipfFrequencies, _entries
 from ._wordnet import WordNetThesaurus
-from .parts import Dictionary, Frequencies, Notice, Splitter, Thesaurus, WordLists
+from .parts import Dictionary, Frequencies, Letters, Notice, Splitter, Thesaurus, WordLists
 
 __all__ = ["PACKAGE_FORMAT", "LanguagePackage", "Languages", "PackageError", "read_languages", "read_package"]
 
@@ -64,6 +66,10 @@ class LanguagePackage:
     word_lists: WordLists
     notices: tuple[Notice, ...]
     folder: Path = field(repr=False)
+    #: the scripts the language is written in, as ISO 15924 codes (``Latn``); ``package.json``'s ``scripts``
+    scripts: tuple[str, ...] = ("Latn",)
+    #: the letter patterns of its words (``letters.tsv``), or ``None`` for a package built without them (D1856)
+    letters: Letters | None = None
 
     def dictionary(self, tag: str | None = None) -> Dictionary:
         """The dictionary for ``tag`` (``en-GB``); the package's first one for its plain tag, or a region it has no
@@ -204,6 +210,11 @@ def read_package(folder: str | Path, *, on_first_use: bool = False) -> LanguageP
         frequencies = _read_part(
             on_first_use, FrequenciesOnFirstUse, "frequencies.tsv", ZipfFrequencies, frequencies_path
         )
+    scripts = meta.get("scripts", ["Latn"])
+    if not isinstance(scripts, list) or not scripts or not all(isinstance(s, str) and s for s in scripts):
+        raise PackageError("package.json: 'scripts' must name the scripts it is written in, like [\"Latn\"]")
+    letters_path = root / LETTERS_FILE
+    letters = _part(LETTERS_FILE, LetterModel.read, letters_path) if letters_path.is_file() else None
     return LanguagePackage(
         tag=tag,
         name=_text(meta, "name", "package.json"),
@@ -216,6 +227,8 @@ def read_package(folder: str | Path, *, on_first_use: bool = False) -> LanguageP
         word_lists=_part("lists/", FolderWordLists, root / "lists"),
         notices=notices,
         folder=root,
+        scripts=tuple(scripts),
+        letters=letters,
     )
 
 

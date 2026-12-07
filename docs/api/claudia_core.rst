@@ -49,6 +49,7 @@ Commands
 .. autoclass:: claudia_core.Command
 .. autoclass:: claudia_core.Batch
 .. autoclass:: claudia_core.Setup
+.. autoclass:: claudia_core.FollowUp
 .. autoclass:: claudia_core.CommandRegistry
 .. autofunction:: claudia_core.encode
 .. autofunction:: claudia_core.new_registry
@@ -564,6 +565,8 @@ link a note to a spot in the document. A value: every change returns a new scrap
 .. autoclass:: claudia_core.Folder
 .. autoclass:: claudia_core.Pin
 .. autoclass:: claudia_core.ScrapbookRefusal
+.. autoclass:: claudia_core.WornGlasses
+   :members:
 .. autoclass:: claudia_core.UnreadableScrapbook
 .. autodata:: claudia_core.MAX_NOTE_CHARS
 
