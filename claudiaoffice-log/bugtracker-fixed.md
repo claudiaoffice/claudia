@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (338)
+### Fixed (343)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -69,7 +69,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PERF-17 | P3 | Performance | An export still reads the kept original from the sealed store on the event loop before its file is made in the pool | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2022; widened: `read_original` unpacked every entry; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
 | PERF-18 | P3 | Performance | An import is not one pass: each format's `read` parses the file twice (the model, then what it does not show) | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`, D2021; all six formats; on `main` 2026-12-04) | 2026-12-02 | 2026-12-04 |
 | PERF-21 | P2 | Performance / import | Importing a docx takes time that grows much faster than its length: 1 MiB of short paragraphs takes 62 s, 3 MiB more than 110 s, and holds a worker the whole time | **fixed** 2026-12-04 (bug eater batch 8, `batch-8`; widened to odt, same cause; on `main` 2026-12-04) | 2026-12-04 | 2026-12-04 |
+| PERF-27 | P2 | Performance / performance / server | The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | PERF-28 | P2 | Performance / computes / performance | A heavy formula's result is thrown away whenever the document's revision moves, not when its inputs change: in a workbook people keep typing in, it never lands | fixed 2026-12-07 | 2026-12-06 | 2026-12-07 |
+| PERF-29 | P2 | Performance / performance / server | Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | UX-01 | P2 | UX | Menus cannot be operated with the keyboard | fixed (read 2026-11-12, not screen-reader tested) |  |  |
 | UX-02 | P2 | UX | The grid has no accessible structure | fixed, merged at `cfa2d91` (`grid-a11y.cjs` passes; no screen reader run yet) |  |  |
 | UX-03 | P2 | UX | Dialogs do not manage focus | fixed (native `<dialog>`, read 2026-11-12) |  |  |
@@ -361,9 +363,12 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | SEC-32 | P2 | Security / supply chain | `npm audit` fails the gate for the web: cross-spawn (critical, GHSA-ghv9-86vm-4v8m) through eslint and nuxt's devtools, glob (moderate, GHSA-qxr8-q827-836c) through nitropack | **fixed** 2026-12-01 | 2026-12-01 | 2026-12-01 |
 | SEC-33 | P2 | Security / supply chain | `npm audit` fails the gate on `main`: ws (high, GHSA-37g9-w4hg-h9qr) in `web` and `clients/neutralino`, minimatch (moderate, GHSA-c859-jr93-m5j4) through TypeDoc in `layout`, then terser (moderate) in `web` | **fixed** 2026-12-01 (ws 8.23.1, terser 5.51.4; minimatch allowed, not reachable) | 2026-12-01 | 2026-12-01 |
 | SEC-34 | P2 | Security / dependencies | `npm audit` of the web app fails on many advisories of `tar` (high and moderate), so the debt gate is red on `main` | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-02 | 2026-12-02 |
+| SEC-40 | P3 | Security / privacy / security / server | With the list of documents switched off, someone who may not make documents can find out whether a name is taken: a hello with an upload says "is here already" before credentials | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| SEC-42 | P2 | Security / containers / security | A sealed document's rendered containers lie unencrypted in the server's render cache | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
 | CODE-161 | P3 | Code / creates | Undoing a slide's layout change did not give an object that had taken a placeholder's place its own place back | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
 | CODE-162 | P3 | Code / creates | A layout's id could not be named as a part to redact; only the whole document redacted the words on layouts | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-177 | P2 | Code / collaboration / server | Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 
 ---
 
@@ -4096,3 +4101,86 @@ put them in a nightly run that was never built. **Escaped:** spec gap: nothing c
 and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
 `tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
 downloaded in this workspace).
+
+### SEC-40 · With the list of documents switched off, someone who may not make documents can find out whether a name is taken: a hello with an upload says "is here already" before credentials · P3 · new, open
+#### Document existence leaks with listing off · P3 · open (read)
+**Read:** `app.py:534` `_hello` calls `_read_upload` before `_admit` (:539); `_read_upload` (:447) raises `bad_request`
+"<id> is here already" for an existing id. That refusal is a `HubError`, so `login_throttle.failed` is not called, and
+`uploads.peek` does not spend the token: one small upload allows unthrottled guessing. `POST /api/uploads` (:1011–1014)
+returns `exists` and `same_document` for a `.claudia` file whatever `list_documents` says, while `/api/docs/lookup` is
+gated on it. This undoes SEC-04's intent for a server that switches listing off.
+
+**Scope:** whoever may make documents can always tell a taken name from a free one (a free name becomes their
+document), with or without a file, and `POST /api/uploads` needs that right too, so its `exists` and `same_document`
+tell them nothing new. The leak is only for someone who may not make documents (no access secret) on a server that
+does not list its documents.
+
+**Fix:** where the documents are not listed (`Hello.names_hidden`), a hello with a file for a taken name verifies the
+credentials first: a person of that document is told the name is taken, anyone else is refused as a wrong password is
+and counted. A server that lists its documents answers "is here already" as before. `test_server_existence_hidden.py`.
+
+**Acceptance:** with `list_documents=False`, a stranger's hello with an upload for an existing name gets the refusal of a
+wrong password and counts against the throttle.
+
+### PERF-27 · The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice · P2 · new, open
+#### File work on the event loop · P2 · open (read)
+**Read:**
+- `app.py:1005` calls `UploadDesk.put` synchronously; for a `.claudia` file `_claudia_manifest` (`uploads.py:208-212`)
+  writes up to 64 MB to a temporary folder; other formats open the zip three times (`formats.py:72/116/188`).
+  `template_routes.py:62-68` builds, serialises and exports a deck on the loop.
+- `office_export.py:96-109` (`answer_of`) makes the base64 of a file of up to ~50 MB on the loop; `hub.py:513`
+  `_finish_late` runs `json.dumps` on the frame only to see that it can be sent, then `deliver` (`hub.py:331`) encodes
+  it again.
+- While any of this runs, every document on the server waits.
+
+**Fix:** `await asyncio.to_thread(desk.put, …)` (with `_held` changed back on the loop); open the zip once and pass the
+`ZipFile` to the probes; base64 inside `export_file`'s worker; let `deliver` take text already encoded.
+
+**Acceptance:** like `test_server_export_offload.py`: another document is answered within 50 ms while a 50 MB upload is
+probed and while a large export is answered.
+
+### PERF-29 · Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included · P2 · new, open
+#### Scrapbook I/O reads the whole file · P2 · open (read)
+**Read:** `sealed.py:337-351` and `claudia-document-file/.../file.py:878-901`: `read_private` calls
+`_read_entries(path)` without `wanted`, so every entry is unpacked and decrypted (fonts, the kept original, other
+people's notes); `scrapbook_image` does all of it to return one picture. One change costs three full reads and one full
+rewrite under the global `_WRITE_LOCK`, each in the default thread pool with no bound, so memory spikes when several
+windows act at once. PERF-17 fixed the same pattern for kept originals. Also `_scrapbook_locks` (`sealed.py:274`) is
+never pruned.
+
+**Fix:** `wanted=` with the `private/<id>/` prefix; open the zip once in `write_private`; cache the decrypted
+`Scrapbook` per `(doc_id, private.id)`, dropped on write; a semaphore as `prepare` has; a `WeakValueDictionary` for the
+locks.
+
+**Acceptance:** a test that counts entries read: showing one scrapbook picture of a document with a 10 MB kept original
+reads only that person's entries.
+
+### CODE-177 · Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk · P2 · new, open
+#### Delete while a colleague has it open · P2 · open (read)
+**Read:** `protocol.py:1331-1344` publishes `document_deleted`; only the web client closes itself on it
+(`web/app/lib/base-session.ts:751`). The hub does not drop the other connections or the live document.
+`sealed.py:589-599` releases the document, then deletes the journal and the file; a commit in flight, or from a client
+that ignores the event, can reopen the journal and write it back (same shape as CODE-140).
+`test_server_membership.py:238` covers one person only.
+
+**Fix:** the hub closes the document and its connections first (close code with a reason), then the files go; commits
+for a closed document are refused.
+
+**Acceptance:** Ann deletes, Ben commits right after: Ben gets a refusal, and nothing of the document is on disk.
+
+### SEC-42 · A sealed document's rendered containers lie unencrypted in the server's render cache · P2 · new, open
+**Read** (2026-12-06, while preparing the S6 questions of #857): `RenderService.render`
+(`packages/claudia-render/src/claudia_render/service.py`) keeps every rendered picture as
+`<state>/render/results/<sha256>.svg`, plain SVG, whatever the document. The key covers the container's source, so equal
+sources share one file. The SVG of a LaTeX formula, a Mermaid diagram or a Typst picture shows the document's content.
+For a sealed document that content is thus readable on disk without its key, although everything else of it is encrypted
+(D1881: the key never leaves its document process).
+
+**Proposed:** a sealed document caches no rendered result on disk, or caches it inside its own sealed file. A plain
+document may keep the shared cache.
+
+**Acceptance (the test first):** a sealed document with a LaTeX container leaves no file under `<state>/render/results/`
+that contains its source or its picture, and it still renders.
+
+Proposed priority P2: before the first release. The owner agreed on #857 (Q8) that it is recorded and fixed apart from
+S6.
