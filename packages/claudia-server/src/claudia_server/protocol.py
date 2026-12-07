@@ -1266,7 +1266,7 @@ def _add_user(ctx, name, password, role):
     return {"user": account.user, "role": account.role}
 
 
-@core_methods.method("change_role", "name:str role:str")
+@core_methods.method("change_role", "name:str role:str", late=True)
 def _change_role(ctx, name, role):
     """Owners only: give `name` the role `editor` or `viewer` (D1263). Lowering an editor to viewer renews the history
     and chat keys of the document, which takes about as long as writing its file once; raising one renews nothing.
@@ -1279,10 +1279,13 @@ def _change_role(ctx, name, role):
         raise RequestError("unavailable", msg("this server does not change roles"))
     if role not in ("editor", "viewer"):
         raise RequestError("bad_request", msg("change_role: role must be editor or viewer"))
-    return _people_change(ctx, name, lambda: ctx.directory.set_role(ctx.doc_id, name, role), "role_changed")
+    in_turn = getattr(ctx.directory, "set_role_in_turn", None)  # a sealed store renews in a thread (D1969)
+    if in_turn is not None:
+        return _people_change(ctx, name, lambda: in_turn(ctx.doc_id, name, role), "role_changed")
+    return _people_change(ctx, name, lambda: (ctx.directory.set_role(ctx.doc_id, name, role), None), "role_changed")
 
 
-@core_methods.method("remove_person", "name:str")
+@core_methods.method("remove_person", "name:str", late=True)
 def _remove_person(ctx, name):
     """Owners only: take `name` out of this document and renew the keys she held (D1263). She keeps what she has already
     seen and any copy of the file she holds; the new keys protect what is written from now on. Her private notes are
@@ -1293,14 +1296,19 @@ def _remove_person(ctx, name):
         raise RequestError("forbidden", msg("only the owner of a document removes people from it"))
     if not isinstance(ctx.directory, PeopleDirectory):
         raise RequestError("unavailable", msg("this server does not remove people"))
-    return _people_change(ctx, name, lambda: ctx.directory.remove_person(ctx.doc_id, name), "person_removed")
+    in_turn = getattr(ctx.directory, "remove_person_in_turn", None)  # a sealed store renews in a thread (D1969)
+    if in_turn is not None:
+        return _people_change(ctx, name, lambda: in_turn(ctx.doc_id, name), "person_removed")
+    return _people_change(ctx, name, lambda: (ctx.directory.remove_person(ctx.doc_id, name), None), "person_removed")
 
 
-def _people_change(ctx, name, act, kind):
-    """Run a change of the people and tell the document's windows; the answer is what the caller returns."""
+def _people_change(ctx, name, act, kind) -> Later:
+    """Run a change of the people and tell the document's windows at once; the answer comes once the renewal of the
+    keys it may need is done (``act`` returns the account and that renewal's future, or ``None``): it waits for the
+    changes before it and runs in a thread (D1969)."""
     before = {a.user: a.role for a in ctx.directory.list_people(ctx.doc_id)} if kind == "role_changed" else {}
     try:
-        account = act()
+        account, renewal = act()
     except KeyError:
         raise RequestError("command_error", msg("there is nobody called {name} in this document", name=name)) from None
     except ValueError as error:
@@ -1310,9 +1318,17 @@ def _people_change(ctx, name, act, kind):
         data["role"] = account.role
     ctx.document.publish(kind, ctx.user, data)
     if kind == "person_removed":
-        return {"user": account.user}
-    lowered = before.get(account.user) in ("owner", "editor") and account.role == "viewer"
-    return {"user": account.user, "role": account.role, "renewed": lowered}
+        answer = {"user": account.user}
+    else:
+        lowered = before.get(account.user) in ("owner", "editor") and account.role == "viewer"
+        answer = {"user": account.user, "role": account.role, "renewed": lowered}
+
+    async def work() -> dict:
+        if renewal is not None:
+            await asyncio.wrap_future(renewal)
+        return answer
+
+    return Later(work())
 
 
 @core_methods.method("new_recovery_key")
@@ -1608,7 +1624,7 @@ def _owners(ctx) -> list[str]:
     return [account.user for account in ctx.directory.list_people(ctx.doc_id) if account.role == "owner"]
 
 
-@core_methods.method("download_claudia", "password:str", hashes=(("@user", "password"),))
+@core_methods.method("download_claudia", "password:str", hashes=(("@user", "password"),), late=True)
 def _download_claudia(ctx, password):
     """File ▸ Download (D110, D1270): the document as Claudia's own sealed file, to keep on your computer. An owner
     gets the whole file; an editor gets it with only her own key slot; a viewer gets only what the content key opens
@@ -1625,20 +1641,29 @@ def _download_claudia(ctx, password):
     if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
         viewer = ctx.account.role == "viewer"
         carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
-    try:
-        data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original_may_go(ctx))
-    except ValueError as error:
-        raise RequestError("command_error", message_of(error)) from error
-    if data is None:
-        raise RequestError("unauthorized", msg("that is not your current password"))
-    parts = ["content"] if ctx.account.role == "viewer" else ["content", "history", "chat"]
-    return {
-        "format": "claudia",
-        "filename": f"{ctx.doc_id}.claudia",
-        "content_type": "application/x-claudia-document",
-        "data": base64.b64encode(data).decode("ascii"),
-        "parts": parts,
-    }
+    original = original_may_go(ctx)
+    later = getattr(ctx.directory, "sealed_copy_later", None)  # a sealed store packs in a thread first (D1969)
+
+    async def work() -> dict:
+        try:
+            if later is not None:
+                data = await later(ctx.doc_id, ctx.user, password, fonts=carried, original=original)
+            else:
+                data = ctx.directory.sealed_copy(ctx.doc_id, ctx.user, password, fonts=carried, original=original)
+        except ValueError as error:
+            raise RequestError("command_error", message_of(error)) from error
+        if data is None:
+            raise RequestError("unauthorized", msg("that is not your current password"))
+        parts = ["content"] if ctx.account.role == "viewer" else ["content", "history", "chat"]
+        return {
+            "format": "claudia",
+            "filename": f"{ctx.doc_id}.claudia",
+            "content_type": "application/x-claudia-document",
+            "data": base64.b64encode(data).decode("ascii"),
+            "parts": parts,
+        }
+
+    return Later(work())
 
 
 # -- chat

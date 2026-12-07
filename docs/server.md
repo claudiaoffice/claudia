@@ -371,7 +371,9 @@ document processes: one per open document, each started from nothing (this syste
   blocks with a head record, and a snapshot is left, so that opening replays only what came after it. Somebody who
   holds the file but no key can still delete the newest blocks and the head together, or put back an older copy of the
   whole file; neither can be told from the file alone. Undo steps made before the snapshot are not restored when a
-  document is opened.
+  document is opened. Packing, the pack before a download of the Claudia file and the renewal of the keys when a
+  person is removed or lowered to viewer run in a thread of the document's process (D1969): the document goes on
+  answering reads, cursors and presence, and changes made meanwhile are saved, and answered, once it is done.
 * **Recovery key.** The owner of a new document is shown a recovery key (13 groups of 4 letters and digits) once, in the
   web app, before the document opens. It is the only way back in for somebody who forgot their password ("I forgot my
   password" on the start page: document, name, recovery key and a new password); that person keeps their role, and
