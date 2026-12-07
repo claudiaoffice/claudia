@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (343)
+### Fixed (354)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -122,6 +122,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-63 | P3 | UX / all apps | The print preview says printing and saving a PDF are "recorded in the document's history"; they go into the exit record, which is not part of the history (glossary) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-21 |  |
 | UX-66 | P3 | UX / composes | `StylesDialog.vue` hard-codes `#7a4710` for the text of its `.flag` pill instead of a colour token (`--apricot-dark`), so it does not follow the themes | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
 | UX-67 | P3 | UX / a11y | The Heading and Numbering selects in the Styles dialog are unstyled native `<select>`s: they look unlike every other field and may diverge from BITV (focus, contrast, target size not tested) | **fixed** 2026-11-25 (batch 1 of the bug eater, `batch-1`) | 2026-11-22 |  |
+| UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | fixed 2026-12-07 (closed in Taiga) | 2026-11-22 | 2026-12-07 |
 | UX-70 | P2 | UX / all apps | What an export could not keep is never shown: the losses come back with the file and no client says them | **fixed** 2026-11-25 (batch 4 of the bug eater, `batch-4`) | 2026-11-22 | 2026-11-25 |
 | UX-72 | P2 | UX / computes | Search in a workbook does not look at the words on its slides, and "This sheet" searches the sheet behind a slide | **fixed** 2026-11-22 on `e6-31-slides-in-computes` | 2026-11-22 | 2026-11-22 |
 | UX-73 | P2 | UX / computes | While a slide is shown, the print bar offers "This sheet" and counts the slide as a sheet | **fixed** 2026-11-22 on `e6-31-slides-in-computes` | 2026-11-22 | 2026-11-22 |
@@ -152,6 +153,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-71 | P2 | Process | The Linux client's GTK tests had not run on `menus` since slice 2: seven of them still asked for File ▸ Save and Shift+F10 | **fixed** on `menus` (brought to the definition; run under Xvfb) | 2026-11-26 | 2026-11-26 |
 | PROC-73 | P2 | Process / tests | The scenario "A reference has a context menu of its own" failed on CI: it pressed Enter in the reference picker before the heading was in its list | **fixed** on `menus` (the step waits for the heading to be chosen) | 2026-11-26 | 2026-11-26 |
 | UX-94 | P3 | UX / desktop clients | The list of a place's documents is headed "On {place}", which reads "On Shared on this computer" with the new place names | **fixed** 2026-11-26 (`mac-installer`, E8.5 parts 1 and 2, merged into `main` with the owner's agreement) | 2026-11-25 | 2026-11-26 |
+| UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-07 |
 | CODE-108 | P2 | Code / desktop clients | A desktop window cannot connect to a server of all three apps (`"app": null`), so "Shared on this computer" cannot be opened | **fixed** 2026-11-29 (`code-108-multi-app-connect`, E3.12 closing, D1680; merged into `main` with the owner's acceptance) | 2026-11-25 | 2026-11-29 |
 | UX-103 | P2 | UX / print, all apps | In the print preview the menus still offered every action, also those that change the document ("Insert text box"), and choosing one ran it | **fixed** 2026-12-01 (`ux-103-print-preview-menus`, accepted by the owner) (D1760–D1762) | 2026-12-01 | 2026-12-01 |
 | UX-104 | P2 | UX / composes | A container at the very end of a text leaves no way to put the caret after it and go on writing; the same may hold for every other kind of object (D1331 only settled tables) | **fixed** 2026-12-01 (`ux-104-end-of-text`, D1780–D1785; merged into `main` with the owner's acceptance) | 2026-12-01 | 2026-12-01 |
@@ -177,6 +179,12 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-132 | P3 | UX / creates | The creates editor shows no thumbnails of its slides: the slides are tabs with their names only, so what is on a slide is seen only on the slide itself (small pictures of the slides are only in the show's overview) | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-05 | 2026-12-06 |
 | UX-133 | P2 | UX / creates, computes | A space typed after the words a slide's text box or shape already has is lost: "Kale 12", then End and " Crop Kilos", gives "Kale 12Crop Kilos" | **closed** 2026-12-06 on `invariants-test-lib`: not a bug of the app, a mistake of the test | 2026-12-05 | 2026-12-06 |
 | UX-136 | P2 | UX / computes I/O, containers | A container saved as ods or xlsx and opened again is not shown: "1 things it holds are not shown, and stay in the kept file" | **fixed** 2026-12-06 on `invariants-test-lib`, waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
+| UX-138 | P2 | UX / a11y / all apps / bitv / keyboard | Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-139 | P2 | UX / all apps / keyboard / objects | Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-140 | P2 | UX / a11y / bitv / creates | The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-141 | P2 | UX / a11y / admin | Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-142 | P2 | UX / all apps | Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| UX-145 | P2 | UX / chat | The send button of the chat does nothing on a click: only Enter sends | fixed 2026-12-07 | 2026-12-07 | 2026-12-07 |
 | CODE-01 | P2 | Code | No coverage, no web lint; Playwright not declared | **fixed** |  |  |
 | CODE-02 | P3 | Code | 26 build files tracked in `web/dist` | fixed |  |  |
 | CODE-05 | P3 | Code | Dead branch in `Gateway.admit`; stale docstring in `state.py` | **fixed** (the branch was not dead: comment corrected) |  |  |
@@ -368,6 +376,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-148 | P2 | fonts | A Microsoft font kept in a document can be added to the server (Add font… ▸ Add to <server>, Add to server… on a Kept row, Server settings ▸ Fonts ▸ Add fonts…) | **fixed** 2026-12-02 (`font-sources`, E3.13 slice d, D1806; accepted by the owner) | 2026-12-01 | 2026-12-02 |
 | CODE-161 | P3 | Code / creates | Undoing a slide's layout change did not give an object that had taken a placeholder's place its own place back | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
 | CODE-162 | P3 | Code / creates | A layout's id could not be named as a part to redact; only the whole document redacted the words on layouts | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` | 2026-11-23 | 2026-11-23 |
+| CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | fixed 2026-12-07 (closed in Taiga) | 2026-12-04 | 2026-12-07 |
+| CODE-175 | P2 | Code / composes i / import | A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
+| CODE-176 | P2 | Code / computes i / export / print | A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 | CODE-177 | P2 | Code / collaboration / server | Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk | fixed 2026-12-07 (closed in Taiga) | 2026-12-06 | 2026-12-07 |
 
 ---
@@ -4184,3 +4195,144 @@ that contains its source or its picture, and it still renders.
 
 Proposed priority P2: before the first release. The owner agreed on #857 (Q8) that it is recorded and fixed apart from
 S6.
+
+### UX-69 · A viewer is not told that she can only look · P2 · size 2 · open
+**Measured** with the new step code of `specs/objects/the-same-in-all-three-apps.feature` (all three apps, a server
+of all apps, Chromium): for a viewer, Edit ▸ Image… and Insert ▸ Container ▸ … are greyed, the Rename links of
+Format ▸ All Styles… are not shown, the controls of Format ▸ Colours… are off, and dragging, scaling, turning or deleting
+an object does nothing; in none of these is she told "You can only look at this document." Only Delete on an object
+of a sheet says it. What D1432 promises (nothing is sent, the document and the colleague's page stay as they were)
+holds everywhere. **Fix.** Tell her once when she tries: a greyed entry, a gesture on an object, the dialogs.
+**Test:** the viewer scenario of that file, `@pending:UX-69` (strict: the day it passes, the tag has to go).
+
+### UX-101 · While I edit a text box, its words are drawn smaller and paler · P2 · size 2 · open
+**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium): a text box shows "Turned text box words"
+in its paragraph style (12 pt in composes, the slide's scaled size in creates); a double press opens the editor in
+place, and the same words are drawn at about half the size in creates and smaller in composes, in a grey; Enter
+shows them at their size again. The same upright and turned, so not about turning. **Read:** the editor is
+`ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
+paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
+and of a shape have the same size, face and colour while they are edited as when they are shown.
+
+### CODE-166 · pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) · P2 · new, open
+#### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
+**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises
+`UnsupportedEdit` ("adding or removing an object cannot be patched onto the original file yet") for any object but a
+group, and the export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or
+removed in a kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and
+removes objects. A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before
+it). The owner asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
+**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file once
+each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there; the
+export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
+saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
+
+### UX-138 · Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close · P2 · new, open
+#### Menus that are not the menu bar are not menus for the keyboard · P2 · open (read)
+**Read:** `ContextMenu.vue:33-60` is `role="menu"` with no key handling (no Up/Down/Home/End) and does not take focus
+itself; callers do it by hand (`SheetGrid.vue:676`, `SlideCanvas.vue:985`). The same in `ScrapbookPanel.vue:411-423`,
+`SearchPanel.vue:492`, `OpenDialog.vue:1031/1095`, `AdminFonts.vue`. `Popover.vue:43-57` never returns focus to its
+opener. A screen reader announces a menu whose arrows do nothing; after Esc, Tab starts from the top of the page (WCAG
+2.1.1, 2.4.3).
+
+**Fix:** one `MenuList` component: roving tabindex, arrows, Home/End, first item focused on open, focus back to the
+opener on close; use it in all of the above and drop the `querySelector('[role=menu] button')` calls. `Popover`
+remembers `document.activeElement` on open and restores it.
+
+**Acceptance:** a vitest of `MenuList` (arrows, Home/End, Esc returns focus) and a web e2e step: open a context menu on
+the grid with Shift+F10, ArrowDown twice, Enter runs the third item; Esc returns focus to the cell.
+
+### UX-139 · Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object · P2 · new, open
+#### Alt after an Alt-drag opens the menu bar · P2 · open (read)
+**Read:** `MenuBar.vue:262-266` takes a lone Alt press and release as "go to the menu bar"; pointer events between Alt
+down and Alt up do not cancel it. Turning or moving with Alt held is how snapping is switched off (`lib/turning.ts:79`,
+`lib/object-interaction.ts:47`), so every such drag ends in the menu bar.
+
+**Fix:** set `altAlone = false` on window `pointerdown`, on `pointermove` with a button held, and on `wheel`.
+
+**Acceptance:** a vitest of the menu bar's key handling: Alt down, pointerdown, Alt up leaves the focus where it was;
+Alt down, Alt up still goes to the menu bar.
+
+### UX-140 · The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see · P2 · new, open
+#### Presentation: no focus trap · P2 · open (read)
+**Read:** `PresentShow.vue:135` sets `aria-modal`, but the page behind is not `inert` and Tab is not wrapped. A keyboard
+or screen-reader user presenting tabs into the hidden editor (WCAG 2.4.3, 2.4.7).
+
+**Fix:** render the show as a `<dialog>` opened with `showModal()` (as `Modal.vue` does), or make the app root `inert`
+while presenting.
+
+**Acceptance:** a web e2e step: start the show, press Tab ten times: the focus stays inside the show.
+
+### UX-141 · Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() · P2 · new, open
+#### Server settings pages: blank on error, removal without asking · P2 · open (read)
+**Read:**
+- `AdminTypesetting.vue:57`, `AdminSecurity.vue:88`, `AdminAi.vue:129` wrap everything in `v-if="!loading && settings"`;
+  the error lives in `AdminPageFooter` inside that block, so a failed load shows an empty page. `AdminFonts.vue:286` and
+  `AdminTemplates.vue:167` do it right (`v-else-if="error"`).
+- `AdminAccessDocuments.vue:107, 267`: "Remove" takes an administrator away at once, and every button says only
+  "Remove". `:190` uses `window.confirm()`, unlike the rest of the app. Errors at `:263, 270, 279, 300` have no
+  `role="alert"`.
+- `AdminTypesetting.vue:63`: found / not found is a coloured dot only (1.4.1).
+
+**Fix:** one pattern for every admin page: busy line while loading, `<p v-else-if="error" role="alert">`; a confirming
+`Modal` (as `AdminTemplates.vue:159`) with `aria-label="Remove {name}"`; hidden text for the dot.
+
+**Acceptance:** vitest per page with a failing fetch: the error text is shown with `role=alert`; removing an
+administrator asks first and names them.
+
+### UX-142 · Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception · P2 · new, open
+#### Silent failures in the web app · P2 · open (read)
+**Read:**
+- `TextWorkspace.vue:220-231` and `Workspace.vue:546-555` each copy `lib/clipboard.ts:67` and return silently when
+  `navigator.clipboard.readText` is missing or refused (every plain-HTTP server on a LAN).
+- `OutcomePopover.vue:73-75` shows "Copied" without awaiting or catching the write.
+- `SheetGrid.vue:763-765`: `ensure`, `ensureSizes`, `ensureCellStyles` end in `.catch(() => undefined)`.
+- `PrintPreview.vue:78` shows `(e as Error).message`.
+
+**Fix:** one `readClipboardText()` in `lib/clipboard.ts` returning a reason, and a notice "Your browser lets only Ctrl+V
+paste here."; "Copied" only after the write resolves; the grid sends its fetch errors to `session.notice` once per
+sheet; the preview shows a translated sentence and logs the detail.
+
+**Acceptance:** vitests for `readClipboardText` (missing API, refusal) and for the notice; a grid test with a failing
+`ensure` shows one notice.
+
+### CODE-175 · A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported · P2 · new, open
+#### docx: paragraph properties lost silently · P2 · open (read)
+**Read:** `claudia-composes-io/src/claudia_composes_io/docx.py:637-684` counts only run-level `w:rPr` as formatting. A
+paragraph's own `w:jc`, `w:ind`, `w:spacing` and `w:bidi` are dropped and no loss is said. odt automatic paragraph
+styles likely behave the same (not checked).
+
+**Fix:** count `w:pPr` children other than `pStyle`, `numPr` and `rPr` as a loss ("paragraph formatting"), and the same
+for odt; or, better where the model has a place, carry alignment and indent over.
+
+**Acceptance:** a `test_docx_losses.py` case with one centred, one indented paragraph: a loss is reported (or they come
+back centred and indented).
+
+### CODE-176 · A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so · P2 · new, open
+#### computes: print setup not exported, not reported · P2 · open (read)
+**Read:** `SheetPrintSetup` (D1004) has no reader or writer in claudia-computes-io, and `_unwritten.py:25` has no
+`sheet_print` facet, so an export says nothing about it. creates does report its print setup
+(`claudia-creates-io/.../_unwritten.py:45`).
+
+**Fix:** write xlsx `pageSetup`/`printOptions`/print titles and ods page layout; until then, a `sheet_print` facet that
+reports the loss.
+
+**Acceptance:** an export round trip in which a landscape, 80 %, row-1-repeated setup comes back (or is reported).
+
+## Reported in Taiga, 2026-12-07
+
+### UX-145 · The send button of the chat does nothing on a click: only Enter sends · P2 · fixed 2026-12-07
+**Reported** by the owner, 2026-12-07: in the History & Chat panel, the message box sends on Enter, but a click on the
+send button next to it does nothing.
+
+**Measured** in Chromium on `main` (composes, a server on localhost): while the chat box has the caret, the hint "Click
+something in the document to write a reference to it." is shown below the form. Pressing the mouse on the send button
+takes the caret out of the box, the hint goes (`v-if="chatFocused"` in `SidePanel.vue`), and the form moves down by 39
+px, more than the button's 34 px. The button comes up somewhere else than it went down, so there is no click, and the
+message stays in the box.
+
+**Fix:** the send button keeps the caret in the box on `mousedown` (as the reference list's options do), so nothing
+moves; the next message can be written at once.
+
+**Acceptance:** a click on send sends the message and empties the box (seen in Chromium);
+`web/tests/chat-send-button.test.ts`.
