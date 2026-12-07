@@ -74,6 +74,7 @@ from claudia_opc_io import (
     set_turn,
     turning_angle,
     unflip,
+    write_parts,
 )
 
 from ._file_looks import LookBook
@@ -102,6 +103,7 @@ from ._pptx_groups import (
     shape_children,
 )
 from ._pptx_looks import Theme, read_look
+from ._pptx_parts import TYPES, drop_unused, package_parts, relationships_in, rels_part_of, with_new_types
 from ._pptx_placeholders import for_words, inherited_list_styles
 from ._pptx_words import write_words
 from ._styling import colour_of, is_bold, look, page_colour, points_of, style_for_font, take_body_font
@@ -140,10 +142,10 @@ _SPEEDS = ("fast", "med", "slow")
 
 class UnsupportedEdit(Exception):
     """Raised by :func:`apply_edits_to_pptx` (and :func:`~claudia_creates_io.apply_edits_to_odp`) for an edit it cannot
-    patch onto the original file yet: adding, removing or reordering a slide, adding or removing an object other than
-    a group, or changing which kind of object (text/shape) or which shape outline an existing object uses. Moving,
-    resizing, turning, restyling or retexting an existing object is supported, and so are the order of a slide's
-    objects and their groups (D1755); see the implementation note for what is still missing."""
+    patch onto the original file yet: adding, removing or reordering a slide, or changing which kind of object
+    (text/shape) or which shape outline an existing object uses. Moving, resizing, turning, restyling or retexting an
+    existing object is supported, and so are the order of a slide's objects and their groups (D1755) and, in a pptx,
+    objects added and removed (CODE-166); see the implementation note for what is still missing."""
 
 
 def _pt(css: dict[str, str], prop: str, pt_per_unit: float) -> Pt | None:
@@ -942,26 +944,30 @@ def _place_of(model: SlideModel, object_id: str) -> tuple:
 
 
 class _SlidePatch:
-    """What changed on one slide since ``baseline``, made in its shapes: the order of the objects, the groups made and
-    taken apart (D1755), where each object lies, and what it says."""
+    """What changed on one slide since ``baseline``, made in its shapes: the objects added and removed (CODE-166), the
+    order of the objects, the groups made and taken apart (D1755), where each object lies, and what it says."""
 
-    def __init__(
-        self, edit: tuple[SlideModel, SlideModel], scale: tuple[float, float], pt_per_unit: float, losses: LossLog
-    ) -> None:
+    def __init__(self, edit: tuple[SlideModel, SlideModel], writer: _ShapeWriter, losses: LossLog) -> None:
         self.baseline, self.current = edit
-        self.scale, self.pt_per_unit, self.losses = scale, pt_per_unit, losses
+        self.writer, self.scale, self.pt_per_unit, self.losses = writer, writer.scale, writer.pt_per_unit, losses
         self.shapes: dict[str, object] = {}
         self.elements: dict[str, etree._Element] = {}
+        #: Whether the slide's relationships changed (a picture added or the last use of one removed).
+        self.related = False
 
     def patch(self, pptx_slide, slide_id: str, plane: Plane) -> bool:  # noqa: ANN001
         """Patch ``pptx_slide``, which holds ``slide_id``; whether anything of it changed."""
         self._find(_placed_on(pptx_slide, plane), self.baseline.painting_order(slide_id))
         tree = pptx_slide.shapes._spTree  # noqa: SLF001 (python-pptx moves no shape)
-        changed = restacked(self.baseline, self.current, slide_id)
+        relationships = set(pptx_slide.part.rels.keys())
+        added, removed = self._add(pptx_slide, slide_id), self._removed(slide_id)
+        changed = bool(added or removed) or restacked(self.baseline, self.current, slide_id)
         if changed:
             self._rebuild(tree, slide_id)
+        drop_unused(pptx_slide.part, {rid for each in removed for rid in relationships_in(each)})
+        self.related = set(pptx_slide.part.rels.keys()) != relationships
         for obj in self.current.painting_order(slide_id):
-            if not self._moved(obj.id):
+            if obj.id not in self.elements or not self._moved(obj.id):
                 continue
             before = self.baseline.objects.get(obj.id)
             if obj.body.kind != GROUP and before is not None and before.holder == obj.holder:
@@ -969,9 +975,34 @@ class _SlidePatch:
             else:
                 self.place(obj, (0, 0))  # a group, or one that came out of a group: as the model has it
             changed = True
-        for object_id in (o.id for o in self.current.all_on(slide_id) if o.id in self.baseline.objects):
+        for object_id in (o.id for o in self.current.all_on(slide_id) if o.id in self.shapes):
             changed |= self._say(object_id)
         return changed
+
+    def _add(self, pptx_slide, slide_id: str) -> list[str]:  # noqa: ANN001
+        """Write the objects on the slide that the file does not have yet (a group is made by :meth:`_rebuild`) as a
+        new file writes them, at the end of the slide's shapes; the ids of those written (a container nothing has been
+        drawn for is left out, as a new file leaves it out)."""
+        written = []
+        tree = pptx_slide.shapes._spTree  # noqa: SLF001 (as above)
+        for obj in self.current.all_on(slide_id):
+            if obj.id in self.elements or obj.body.kind == GROUP:
+                continue
+            before = len(shape_children(tree))
+            self.writer.write(pptx_slide.shapes, pptx_slide.part, obj, (0, 0))
+            if len(shape_children(tree)) > before:
+                self.elements[obj.id] = shape_children(tree)[-1]
+                written.append(obj.id)
+        return written
+
+    def _removed(self, slide_id: str) -> list[etree._Element]:
+        """The shapes of the objects of the slide that are gone (:meth:`_rebuild` takes them out), and what of the file
+        went with their words (``removed-link``)."""
+        here = {o.id for o in self.current.all_on(slide_id)}
+        gone = [o.id for o in self.baseline.all_on(slide_id) if o.id not in here]
+        if links := sum(_links_in(self.shapes[object_id]) for object_id in gone):
+            self.losses.add("removed-link", count=links)
+        return [self.elements[object_id] for object_id in gone]
 
     def _find(self, found: list[Placed], objects: list[VisualObject]) -> None:
         """Pair the shapes of the file with the objects of the baseline, as :func:`pptx_to_slides` read them."""
@@ -988,13 +1019,13 @@ class _SlidePatch:
         shape, a group taken apart is gone, and what the model does not show keeps its neighbour."""
         next_id = free_shape_id(tree)
         for obj in self.current.all_on(slide_id):
-            if obj.id not in self.elements:
+            if obj.id not in self.elements and obj.body.kind == GROUP:
                 self.elements[obj.id] = new_group(next_id, obj.body.name)
                 next_id += 1
         found = {element: object_id for object_id, element in self.elements.items()}
 
         def build(container: etree._Element, holder: str) -> None:
-            wanted = [o.id for o in self.current.painting_order(holder)]
+            wanted = [o.id for o in self.current.painting_order(holder) if o.id in self.elements]
             put_children(
                 container,
                 reordered(shape_children(container), found.get, wanted, self.elements.__getitem__, self._host_now),
@@ -1023,7 +1054,8 @@ class _SlidePatch:
         box = _emu_box(obj.anchor.x, obj.anchor.y, obj.body.w, obj.body.h, self.scale, origin)
         put_frame(self.elements[obj.id], box, obj.body.rotation)
         for member in self.current.painting_order(obj.id) if obj.body.kind == GROUP else ():
-            self.place(member, box[:2])
+            if member.id in self.elements:  # (a container nothing was drawn for is not written)
+                self.place(member, box[:2])
 
     def _say(self, object_id: str) -> bool:
         """Patch what the object says if it changed; whether it did."""
@@ -1044,12 +1076,11 @@ class _SlidePatch:
         return True
 
 
-def _check_added_and_removed(baseline: SlideModel, current: SlideModel) -> None:
-    """Only groups are made and taken apart in a patched file: an object of any other kind added or removed is not."""
-    added = current.objects.keys() - baseline.objects.keys()
-    removed = baseline.objects.keys() - current.objects.keys()
-    if any(not current.is_group(i) for i in added) or any(not baseline.is_group(i) for i in removed):
-        raise UnsupportedEdit("adding or removing an object cannot be patched onto the original file yet")
+def _links_in(shape) -> int:  # noqa: ANN001 (python-pptx's own shape classes are not one type)
+    """How many runs of the words of ``shape`` are links (none for a picture or a group)."""
+    if not getattr(shape, "has_text_frame", False):
+        return 0
+    return sum(1 for paragraph in shape.text_frame.paragraphs for run in paragraph.runs if run.hyperlink.address)
 
 
 def apply_edits_to_pptx(
@@ -1066,41 +1097,67 @@ def apply_edits_to_pptx(
 
     Moving, resizing, turning, retexting or restyling an existing object is supported, and so are the order of the
     objects and their groups (D1755): a group made is a group shape, one taken apart is gone, and what the model does
-    not show keeps lying in front of the shape it lay in front of. So are the notes of a slide: they are written to its
-    notes page (a slide's first notes make one), and the notes page is the only part that changes -- unless the file's
-    notes were too long for the model to read, which are not replaced. An object's place, size and turn are written only
-    where the person changed them (D1720); what the file loses by it goes to ``losses`` (``turn``, ``flip``). Raises
-    :class:`UnsupportedEdit` if a slide was added, removed or reordered since ``baseline``, an object other than a group
-    was added or removed, or an object's kind or shape outline changed."""
+    not show keeps lying in front of the shape it lay in front of. An object added is written as a new file writes it,
+    where the model stacks it, with the picture it shows as a new part (an SVG with an empty picture beside it, as
+    :func:`slides_to_pptx` writes one with no rasteriser); an object removed is taken out, with the relationship of a
+    picture nothing else on the slide shows (CODE-166; ``losses`` gets ``removed-link`` for a link that went with its
+    words). So are the notes of a slide: they are written to its notes page (a slide's first notes make one), and the
+    notes page is the only part that changes -- unless the file's notes were too long for the model to read, which are
+    not replaced. An object's place, size and turn are written only where the person changed them (D1720); what the
+    file loses by it goes to ``losses`` (``turn``, ``flip``). Raises :class:`UnsupportedEdit` if a slide was added,
+    removed or reordered since ``baseline``, or an object's kind or shape outline changed."""
+    return patch_pptx(original_bytes, (baseline, current), losses=losses)
+
+
+def patch_pptx(
+    original_bytes: bytes,
+    edit: tuple[SlideModel, SlideModel],
+    *,
+    losses: LossLog | None = None,
+    rasterise: Rasterise | None = None,
+) -> bytes:
+    """:func:`apply_edits_to_pptx` of the ``edit`` from its baseline to its current model, with ``rasterise`` to draw
+    the SVG of an added picture as a PNG (the export of a kept file has one where a new file would)."""
+    baseline, current = edit
     if baseline.order != current.order:
         raise UnsupportedEdit("adding, removing or reordering a slide cannot be patched onto the original file yet")
-    _check_added_and_removed(baseline, current)
 
     prs = Presentation(BytesIO(original_bytes))
     members = read_parts(original_bytes)
     slide_height = prs.slide_height
     assert slide_height is not None
     pt_per_unit = (slide_height / 914_400 * 72) / SLIDE_HEIGHT
-    plane, scale = _plane(prs), _slide_scale(prs)
+    plane, writer = _plane(prs), _ShapeWriter(current, _slide_scale(prs), pt_per_unit, rasterise)
+    loaded = package_parts(prs)
 
     touched_parts: set[str] = set()
     lost = losses if losses is not None else LossLog()
     for slide_number, slide_id in enumerate(baseline.order):
         touched_parts |= _patch_notes(prs, members, slide_number, baseline, current, slide_id)
+        part = _slide_part(members, slide_number)
         if baseline.thing_name(slide_id) != current.thing_name(slide_id):
             _call_slide(prs.slides[slide_number], current.thing_name(slide_id))
-            touched_parts.add(_slide_part(members, slide_number))
-        if _SlidePatch((baseline, current), scale, pt_per_unit, lost).patch(prs.slides[slide_number], slide_id, plane):
-            touched_parts.add(_slide_part(members, slide_number))
+            touched_parts.add(part)
+        slide_patch = _SlidePatch((baseline, current), writer, lost)
+        if slide_patch.patch(prs.slides[slide_number], slide_id, plane):
+            touched_parts.add(part)
+        if slide_patch.related:
+            touched_parts.add(rels_part_of(part))
 
     if baseline.print_setup != current.print_setup:
         if not write_print_setup(prs, current.print_setup):
             raise UnsupportedEdit("this file has no place to say how it is printed")
         touched_parts |= part_names(prs)
 
+    new_parts = package_parts(prs) - loaded
     patched = BytesIO()
     prs.save(patched)
-    return reconcile(original_bytes, patched.getvalue(), owns(touched_parts))
+    result = reconcile(original_bytes, patched.getvalue(), owns(touched_parts | new_parts))
+    if not new_parts:
+        return result
+    parts = read_parts(result)
+    parts[TYPES] = with_new_types(members[TYPES], read_parts(patched.getvalue())[TYPES])
+    return write_parts(parts)
 
 
 def add_transition(
