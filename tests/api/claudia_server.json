@@ -1,5 +1,5 @@
 {
- "version": "0.49.0",
+ "version": "0.50.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -716,11 +716,14 @@
    "recover": "(self, doc_id: 'str', recovery_key: 'str', name: 'str', new_password: 'str') -> 'Account | None'",
    "release": "(self, doc_id: 'str') -> 'None'",
    "remove_person": "(self, doc_id: 'str', name: 'str') -> 'Account'",
+   "remove_person_in_turn": "(self, doc_id: 'str', name: 'str') -> 'tuple[Account, Future]'",
    "remove_user": "(self, doc_id: 'str', name: 'str') -> 'None'",
    "scrapbook": "(self, doc_id: 'str', private: 'PrivateNotesKey') -> 'Scrapbook'",
    "sealed_copy": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None, original: 'bool' = True) -> 'bytes | None'",
+   "sealed_copy_later": "(self, doc_id: 'str', name: 'str', password: 'str', *, fonts: 'Collection[str] | None' = None, original: 'bool' = True) -> 'bytes | None'",
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
+   "set_role_in_turn": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'tuple[Account, Future]'",
    "take_private": "(self, doc_id: 'str', name: 'str') -> 'PrivateNotesKey | None'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",
    "verify": "(self, doc_id: 'str', credentials: 'Credentials') -> 'Account | None'",

@@ -487,6 +487,67 @@ The owner's answers are on #857.
   (the edit answered at once and the outcomes landing as a `cells` event without a step; PERF-10's model with the real
   worker, an edit under 200 ms); `test_server_computes.py` (the table from the worker, a refusal from there too).
 
+## S6 #614: a container's picture in the worker (2026-12-07, D1968)
+
+The owner's answers are on #857 (Q6, Q7).
+
+- **What moved.** `RenderDesk.render_into` asks the document's executor for the picture as a view of kind `render`
+  (time limit 120 s; each tool keeps its own 60 s cap from `RenderPolicy`). `render_in_worker` runs the whole render
+  in the worker: `RenderService.render` (the tool, the cache) and `decode_image` (checking and measuring the SVG). The
+  worker builds the service from a `RenderRecipe` once and keeps it with an event loop of its own, so a tool is looked
+  for and tried once; the tools and the font catalogue travel with every render, so a change on the settings pages
+  reaches the next one. On the loop stay the "Render" step and the description and size of the frame, as before.
+- **Tokens.** A render takes one of `heavy_jobs`; `RenderPolicy.concurrency` (two per document, no bound across the
+  server) no longer bounds anything in practice, since a document's worker runs one job at a time. With no token free
+  the render tries again every `RENDER_RETRY` (1 s) until one is free or a newer change of the container cancels it.
+- **Where.** `cli._renderings` gives the one-process server its recipe; `DocumentPlan.renderings` gives a document
+  process one from its `RenderPlan` and `Shared`. A desk without a recipe (a stand-in service in the tests) renders
+  on the loop.
+- **Pictures on disk (SEC-42, merged from main 2026-12-07).** A server of sealed documents keeps no picture on disk:
+  `RenderRecipe.keep_results` carries that to the worker's service (`cli._renderings`: not sealed;
+  `DocumentPlan.renderings`: as the process's own service). Without it the merge would have brought the pictures back.
+- **Rasterising and PDF.** Rasterising SVG to PNG runs inside an export, which already runs in the worker; the server
+  makes no PDF (D901). Nothing else of #614 was left on the loop.
+- **Seen, not changed.** A document process holds its memory cap as a hard limit (`cap_process`), and so does its
+  worker; a tool's own limit (`Limits.memory_mb`, 2 GiB for xelatex) above it could not be set and the tool would not
+  start. With the default cap (4 GiB) this does not happen; it did not change with this move.
+- **Tests.** `claudia-server/tests/test_server_render_off_loop.py` (the real service with a fake tool: the picture
+  made by the worker and landed, waiting for a token, a newer change replacing a waiting render, the time limit);
+  `test_document_heavy_jobs.py` (a presentation in its own process: the tool started by its worker);
+  `claudia-render/tests/test_render_service.py` (the two failures survive pickling).
+
+## S6 #615: packing in a thread behind the queue of the writes (2026-12-07, D1969)
+
+The owner's answers are on #857 (Q9 "Thread", Q10-Q12).
+
+- **Turns.** `JournalQueue.in_turn(job)` runs a job on the queue's writing thread (the journal pool), after every
+  record queued before it; records queued meanwhile wait and are written after it, in order. It answers with a
+  `concurrent.futures.Future`. Inline (no pool or no running loop) it runs where it is asked for, as the queue's only
+  writer, so `release` from `housekeeping`'s thread, a store used on its own and the tests behave as before. A failed
+  sync refuses the turns that wait behind it (`NotSaved`), as it refuses the records.
+- **Sealed when written.** A journal record is sealed with the journal's generation and number, and a pack starts a
+  journal of the next generation. So `SealedStore` queues `_Unsealed(part, payload)` and seals in `write_synced`, on
+  the journal thread, with the writer as it is then; the keys stay in the process (D2011's point). The size limit of a
+  record (`MAX_RECORD_BYTES`) is checked when the change is queued, so a record too large is refused with its change
+  and does not fail the queue.
+- **What runs in a turn.** The pack every `pack_every` changes (`_after_change` does not wait for it), the pack before
+  a sealed copy (`sealed_copy_later`, the copy itself in a thread of its own) and the renewal of the keys
+  (`set_role_in_turn`, `remove_person_in_turn`). The snapshot is taken on the loop, when the turn is asked for: the
+  document is not read from another thread. A turn's writes of the file hold `SealedDocuments._lock` ("the one lock
+  of that process"). The synchronous `_pack`, `sealed_copy`, `set_role` and `remove_person` wait for their turn.
+- **The protocol.** `download_claudia`, `change_role` and `remove_person` answer late (`Later`). A change of the people
+  is checked and published at once, so a person removed or lowered is cut off at once as before; the answer comes once
+  the renewal is done. If the renewal fails, the person was cut off but stays in the file, and the owner is refused
+  and can try again.
+- **What it costs.** A change that comes while a pack runs is answered when the pack is done, and so is a read by
+  anybody after that change (the gate, D2012). D1969's limit stands: should that wait reach about a second for
+  documents of a realistic size, changes going on into a journal of the next generation become a task of their own.
+  The snapshot is still serialised on the loop.
+- **Tests.** `claudia-server/tests/test_server_pack_in_thread.py` (a turn in order on a journal thread, inline, refused
+  after a failed sync; the pack every few changes, the pack of a sealed copy and a renewal in a journal thread while
+  another person's ping is answered, with what came meanwhile opening again from disk). The barriers of
+  `test_server_journal_writer.py` (pack, redaction, renewal) and its removed person, cut off at once, pass unchanged.
+
 ## Merging main: the glasses in document processes (2026-12-06, the owner's choice of option a)
 
 Main brought E17.6's glasses, built for one process: `create_app` gave each app's hub the language service

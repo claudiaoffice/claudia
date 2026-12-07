@@ -3,9 +3,28 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.50.0] - 2026-12-07
 
 ### Added
+- A container's picture is made in the document's worker (E3.15 S6, #614, D1968): the tool, checking and measuring
+  the SVG and the render cache no longer run on the loop that answers the document's people. `RenderDesk` takes a
+  `recipe` (`RenderRecipe`: the state folder, the plugins folder, the tools and the font catalogue as they are now, and
+  whether pictures are kept on disk, which a server of sealed documents does not, SEC-42),
+  from which the worker builds the render service once and keeps it (`render_in_worker`). A render is a view of kind
+  `render` (time limit 120 s in `JobSettings.limits`): it lands only if the container's type, source and settings are
+  unchanged. It takes a token of `heavy_jobs`, so renders count toward the server's limit instead of two per
+  document; one that finds none free is tried again every second until one is, or until a newer change replaces it,
+  and is never dropped. A render past its limit says "the picture took too long to make".
+- Packing a sealed document runs in a thread of its process, behind the queue of its writes (E3.15 S6, #615, D1969,
+  PERF-06): the pack every 500 changes, the pack before a sealed copy and the renewal of the keys are a *turn* of the
+  document's journal queue (`JournalQueue.in_turn`), run on a thread of the journal pool after every change queued
+  before them. Changes that come meanwhile wait in the queue and are answered once they are on disk; the document
+  goes on answering reads, cursors and presence. A sealed store's records are sealed when they are written
+  (`SealedStore.write_synced`), so that they belong to the journal the turn left behind; a record over the journal's
+  limit is still refused with its change. `SealedDocuments.sealed_copy_later`, `set_role_in_turn` and
+  `remove_person_in_turn`; `download_claudia`, `change_role` and `remove_person` answer late (a person removed or
+  lowered is cut off at once, and the answer comes once the keys are renewed). Every write of the file by a turn
+  holds the store's lock.
 - composes: `insert_citation` (`paragraph`, `offset`, `entries`, `mode`, `base`; E9.16, D2186) cites bibliography
   entries by their ids at a place in the text, one U+FFFC that `fields` reads as the text's citation style says, in
   parentheses (`paren`, the default) or in the sentence (`text`). One step, "Insert a citation". An entry the

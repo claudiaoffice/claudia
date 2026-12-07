@@ -80,7 +80,7 @@ from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCES
 from .apps import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
-from .containers import RenderDesk
+from .containers import RenderDesk, RenderRecipe
 from .document_host import DocumentProcesses, ProcessHost
 from .document_plan import PLAIN, SEALED, DocumentPlan, RenderPlan, model_spec
 from .document_process import describe as describe_start
@@ -584,7 +584,11 @@ def _renderings(
         if draw
         else "office files get containers as SVG only (no rsvg-convert; help topic render.configure-tools)"
     )
-    return RenderDesk(service, draw), lines
+
+    def recipe() -> RenderRecipe:  # how the document's worker makes the pictures (D1968): the tools as they are now
+        return RenderRecipe(state_dir, folder, _tool_table(settings), fonts.catalogue, keep_results=not sealed)
+
+    return RenderDesk(service, draw, recipe=recipe), lines
 
 
 def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationService:

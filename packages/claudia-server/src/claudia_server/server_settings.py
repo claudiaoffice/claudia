@@ -194,8 +194,15 @@ def default_heavy_jobs() -> int:
     return max(2, os.cpu_count() or 2)
 
 
-DEFAULT_JOB_LIMITS: dict[str, float] = {"formula": 30.0, "import": 120.0, "export": 120.0, "outcomes": 60.0}
-"""The longest one heavy job of each kind may run, in seconds (#709, round 1 Q7; what-if outcomes: #616, D1967): past it
+DEFAULT_JOB_LIMITS: dict[str, float] = {
+    "formula": 30.0,
+    "import": 120.0,
+    "export": 120.0,
+    "outcomes": 60.0,
+    "render": 120.0,
+}
+"""The longest one heavy job of each kind may run, in seconds (#709, round 1 Q7; what-if outcomes: #616, D1967;
+the render of a container, whose every tool also stops itself after a minute: #614, D1968): past it
 its worker is stopped."""
 
 

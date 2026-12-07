@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Fixed
+- `RenderFailed` keeps its diagnostics and `ToolUnavailable` its tool when pickled: a render made in a document's
+  worker (claudia-server, D1968) raised them back without them, and `ToolUnavailable` not at all.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added

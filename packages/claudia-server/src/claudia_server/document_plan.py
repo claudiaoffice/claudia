@@ -132,7 +132,7 @@ class DocumentPlan:
         assert self.render is not None
         from claudia_render import RenderService, ToolRegistry, builtin_registry  # noqa: PLC0415 - loads renderers
 
-        from .containers import RenderDesk  # noqa: PLC0415
+        from .containers import RenderDesk, RenderRecipe  # noqa: PLC0415
         from .rasterise import svg_rasteriser  # noqa: PLC0415
 
         work = self.render.state_dir / "render"
@@ -142,7 +142,18 @@ class DocumentPlan:
         service = RenderService(registry, ToolRegistry(lambda: shared.tools), work, keep_results=self.store != SEALED)
         draw = shared.tools.get("rsvg_convert")
         program = draw.get("path") if isinstance(draw, dict) else draw
-        return RenderDesk(service, svg_rasteriser(program))  # type: ignore[arg-type]
+        plan = self.render
+
+        def recipe() -> RenderRecipe:  # how the document's worker makes the pictures (D1968), as shared is now
+            return RenderRecipe(
+                plan.state_dir,
+                plan.plugins_dir,
+                dict(shared.tools),
+                shared.catalogue,
+                keep_results=service.keeps_results,
+            )
+
+        return RenderDesk(service, svg_rasteriser(program), recipe=recipe)  # type: ignore[arg-type]
 
 
 class _Later:

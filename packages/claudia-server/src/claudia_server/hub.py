@@ -894,7 +894,7 @@ class HostedDocument:
             definition = model.containers[container_id]
             if self._made_from(container_id, definition):
                 return
-            made = await self.renderings.render_into(self.document, author, container_id)
+            made = await self.renderings.render_into(self.document, author, container_id, self.executor)
             if made is None:
                 return  # the text changed while the tool ran: the job of the newer text speaks for it
             self._rendered[container_id] = (definition.source, tuple(definition.params.items()))
@@ -905,6 +905,8 @@ class HostedDocument:
             result.update(message=str(error), diagnostics=[d.to_data() for d in error.diagnostics])
         except ToolUnavailable as error:
             result.update(message=str(error), unavailable=error.tool)
+        except TimeoutError:
+            result.update(message="the picture took too long to make")  # its worker was stopped (D1968)
         except Exception:
             log.exception("rendering %s failed in %s", container_id, self.id)
             result.update(message="the picture could not be made")
