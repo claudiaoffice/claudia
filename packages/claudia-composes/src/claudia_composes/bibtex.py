@@ -106,7 +106,7 @@ class BibEntry:
         return next((value for field_name, value in self.fields if field_name == wanted), None)
 
     def field(self, name: str) -> str | None:
-        """The value of the field ``name`` as it reads (:func:`decode`), or ``None`` when the entry has none."""
+        """The value of the field ``name`` as it reads (decoded), or ``None`` when the entry has none."""
         value = self.written(name)
         return None if value is None else decode(value)
 

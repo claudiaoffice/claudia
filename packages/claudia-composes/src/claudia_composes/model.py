@@ -488,7 +488,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         self.paragraph_descriptions: dict[str, str] = {}
         #: The BibTeX entries of the text, in the order they were added (E9.15, D2183).
         self.bibliography: Bibliography = Bibliography()
-        #: The citation style of the text (E9.16, D2186): what its citations read as.
+        #: The citation style of the text, which says what its citations read as (E9.16, D2186).
         self.citation_style: str = DEFAULT_CITATION_STYLE
         #: ``name_key`` of every stored name of a paragraph that is in the text, worked out when first needed and kept
         #: up as paragraphs are made: a paste of two thousand lines would otherwise read every name for each.
