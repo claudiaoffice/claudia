@@ -18,6 +18,7 @@ custom style. Paragraphs can be changed, added and removed; paragraphs cannot be
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
@@ -38,7 +39,6 @@ from claudia_composes import (
     Paragraph,
     ParagraphAnchor,
     Proposal,
-    Run,
     TextModel,
     builtin_styles,
 )
@@ -53,6 +53,7 @@ from ._docx_boxes import BoxEdits, BoxWriter, FileBox, file_boxes, restyled_word
 from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
 from ._docx_fonts import own_fonts, style_fonts
+from ._docx_languages import LanguageReader, language_only, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_paragraphs import hidden_content, place, remove
@@ -78,6 +79,7 @@ from ._docx_setup import Setup, forget_the_template, read_setup, write_language,
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
+from ._languages import ReadLanguages, languages_of, restated, stated
 from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
@@ -145,7 +147,15 @@ def text_to_docx(
         if paragraph.item is not None:
             lists.write(docx_paragraph, paragraph.item)
         marks = _floating_runs(model, paragraph.id, pictures, boxes)
-        _fill_paragraph(docx_paragraph, paragraph.text, by_paragraph.get(paragraph.id, []), change_ids, when, marks)
+        _fill_paragraph(
+            docx_paragraph,
+            paragraph.text,
+            by_paragraph.get(paragraph.id, []),
+            change_ids,
+            when,
+            marks,
+            looks=_stated(paragraph),
+        )
         if paragraph.fields:
             said = shown.get(paragraph.id, ())
             swap_fields(
@@ -314,6 +324,8 @@ class _ParagraphWriter:
         )
         if dropped and self.losses is not None:
             self.losses.add("removed-link", count=dropped)
+        if restated(before, after):
+            looks = stated_looks(after.text, languages_of(after), looks)  # the languages as the text states them now
         clear_runs(docx_paragraph)
         self._fill(docx_paragraph, after, carried, looks)
         return docx_paragraph._p
@@ -333,8 +345,15 @@ class _ParagraphWriter:
             self.when,
             self.marks.get(paragraph.id, []),
             carried,
-            looks,
+            looks if looks is not None else _stated(paragraph),
         )
+
+
+def _stated(paragraph: Paragraph) -> list[Any] | None:
+    """The run properties of each character of a paragraph written anew: the languages it states (E17.7, D1844);
+    ``None`` when it states none, so that its words are written plain."""
+    languages = languages_of(paragraph)
+    return stated_looks(paragraph.text, languages) if any(languages) else None
 
 
 def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
@@ -477,17 +496,34 @@ class _Opened:
     setup: Setup
     pictures: list[FilePicture]
     boxes: list[FileBox]
+    #: what the file says of the language of each character of each paragraph of the body, by its ``w:p`` (E17.7)
+    languages: dict[Any, ReadLanguages]
 
 
 def _open(docx_bytes: bytes) -> _Opened:
     document = Document(BytesIO(docx_bytes))
+    reader = LanguageReader(document)
     return _Opened(
         document,
         read_lists(document.paragraphs, numbering_in(document)),
         read_setup(document),
         file_pictures(document),
         file_boxes(document),
+        {each._p: reader.read(each) for each in document.paragraphs},
     )
+
+
+def _style_languages(opened: _Opened) -> Counter[str]:
+    """How many paragraphs state a language that came from each style of the file (D1844: the one loss)."""
+    found: Counter[str] = Counter()
+    for paragraph in opened.document.paragraphs:
+        read = opened.languages[paragraph._p]
+        if not read.styles:
+            continue
+        language, runs = stated(read, plain(paragraph.text), opened.setup.language)
+        if language is not None or any(run.language is not None for run in runs):
+            found.update(read.styles)
+    return found
 
 
 def _word_bases(document: Any) -> dict[str, str | None]:  # noqa: ANN401
@@ -528,11 +564,11 @@ def _text_of(opened: _Opened) -> TextModel:
             named[f"b{index}"] = around
         if found:
             referring.append((len(paragraphs), found))
-        runs = (Run(len(text), None),) if text else ()
+        language, runs = stated(opened.languages[docx_paragraph._p], text, setup.language)
         item = reading.items.get(docx_paragraph._p)
         if _style_numbers(docx_paragraph._p in reading.styled, styles, style_id, item, numbered):
             item = None  # the style numbers it: Word's numbered headings
-        paragraphs.append(Paragraph(f"b{index}", style_id, text, runs, item))
+        paragraphs.append(Paragraph(f"b{index}", style_id, text, runs, item, language=language))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
     model = TextModel(
@@ -653,6 +689,8 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         number = counts[code] if code in counts else sum(1 for tag in tags for _ in body.iter(qn(tag)))
         if number:
             losses.add(code, count=number)
+    for style, paragraphs in _style_languages(opened).items():
+        losses.add("style-language", style, count=paragraphs)
     return losses.result()
 
 
@@ -680,8 +718,12 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
 
 def _formatted_runs(body: Any) -> int:  # noqa: ANN401
     """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
-    nothing (CODE-105)."""
-    return sum(1 for properties in body.iter(qn("w:rPr")) if properties.getparent().tag == qn("w:r"))
+    nothing (CODE-105), nor one that says only the words' language, which the text holds (E17.7)."""
+    return sum(
+        1
+        for properties in body.iter(qn("w:rPr"))
+        if properties.getparent().tag == qn("w:r") and not language_only(properties)
+    )
 
 
 #: What a docx has that the model does not show, by code in the order it is reported: the elements to count (the

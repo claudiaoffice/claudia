@@ -104,8 +104,17 @@ gloss that D1857 left to this story is built here (D1858).
   script; "no language" is `w:noProof`. The document language stays the default (`w:docDefaults`), so an untouched
   paragraph states nothing. **Export, odt:** an automatic paragraph or text style with `fo:language`/`fo:country` (or
   the Asian or complex attributes by script); "no language" is `zxx`.
-* **Kept files:** an untouched paragraph and its runs are written as they were (CODE-145, D2023); a paragraph whose
-  stated language changed gets `w:lang` / automatic styles on its runs.
+* **Kept files:** an untouched paragraph and its runs are written as they were (CODE-145, D2023). In a docx, a
+  paragraph whose statement changed (its own language, or which languages its words state in which order) gets
+  `w:lang` / `w:noProof` on its runs, over the looks they keep; words typed inside stated words take the run they were
+  typed into. An odt whose stated languages changed is written anew (`UnsupportedEdit`, as for references and tables):
+  wrapping words of a kept paragraph in new spans is not built.
+* **Code:** `_languages.py` (what both share: the kind of script, `stated()` from what the file says per character,
+  `restated()`), `_docx_languages.py` (`w:lang` through defaults, paragraph style, character style and run;
+  `stated_looks` for writing), `_odt_languages.py` (text properties through span styles, paragraph style and the
+  default style; `write_stated` for a new paragraph), `claudia_odf_io.text_holders` (the element each character of an
+  ODF paragraph stands in). Exports report a `languages` facet as not written for a format that leaves it out; both
+  write it now.
 * D454's `zxx` for "unknown" document language: "not stated" writes no language at all; `zxx` means "no language"
   only (D1843). Old files that say `zxx` as the default read as "no language" for the document, as Word reads them.
 

@@ -13,6 +13,7 @@ from claudia_office_io import Loss, unwritten_changes
 
 from claudia_composes import Paragraph, TextModel
 from claudia_core import PRIMITIVES
+from claudia_core.paragraphs import stated_spans
 
 from ._boxes import all_boxes
 from ._pictures import PICTURE_KINDS
@@ -25,6 +26,7 @@ _WRITTEN_BY_BOTH = {
     "schemes",
     "page",
     "language",
+    "languages",
     "styles",
     "palette",
     "pictures",
@@ -38,8 +40,9 @@ DOCX_WRITTEN: frozenset[str] = frozenset(_WRITTEN_BY_BOTH)
 
 def facets(model: TextModel) -> dict[str, object]:
     """A text as the facets a converter writes or leaves out, in the order losses are reported. The paragraphs count by
-    their id, style and words (who wrote which run has its own loss code), the lists by their definitions and the
-    list each paragraph is an item of; the rest is the model's own serialization."""
+    their id, style and words (who wrote which run has its own loss code), the languages by what each paragraph and its
+    words state (E17.7), the lists by their definitions and the list each paragraph is an item of; the rest is the
+    model's own serialization."""
     data = model.serialize()
     return {
         "paragraphs": [(b.id, b.style, b.text) for b in model.paragraphs],
@@ -47,6 +50,7 @@ def facets(model: TextModel) -> dict[str, object]:
         "palette": data["palette"],
         "page": tuple(sorted(data["page"].items())),  # one setting, however many of its numbers differ
         "language": data["language"],
+        "languages": {b.id: (b.language, stated_spans(b)) for b in model.paragraphs if b.language or stated_spans(b)},
         "lists": _lists(data["lists"], model.paragraphs),
         "proposals": data["proposals"],
         **_objects(model),
