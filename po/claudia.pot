@@ -9385,6 +9385,10 @@ msgstr ""
 msgid "This document is on this server already, as “{id}”. It cannot be added a second time."
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/app.py
+msgid "This document is on this server already. It cannot be added a second time."
+msgstr ""
+
 #: web/app/lib/fonts-in-document.ts
 msgid "This document may break differently: {fonts}."
 msgstr ""

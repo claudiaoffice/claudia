@@ -228,6 +228,8 @@ async def enter_here(
     on_admitted: Callable[[], object] = lambda: None,
 ) -> Entered | None:
     """:meth:`AppHost.enter` for an app whose documents are hosted in this process."""
+    if hello.upload is not None and hub.exists(hello.doc_id):
+        return await _file_for_a_taken_name(directory, hello, guards)
     imported = None if hello.upload is None else await _read_upload(hub, hello.doc_id, hello.upload, hello.locale)
     params = hello.params
     if params.get("recovery_key") is not None:
@@ -308,13 +310,22 @@ async def _recover(directory: UserDirectory, doc_id: str, params: dict, guards: 
         return await asyncio.to_thread(directory.recover, doc_id, key, user, password)
 
 
+async def _file_for_a_taken_name(directory: UserDirectory, hello: Hello, guards: Guards) -> None:
+    """A file brought to make a document whose name is taken. Only a person of that document is told so; anyone else
+    is refused as a wrong password is, and counted as one, so that a server that does not list its documents does not
+    tell them whether the name is in use (SEC-40, as SEC-04 for a hello without a file)."""
+    credentials = Credentials(hello.params.get("user"), hello.params.get("password"))
+    if await _verify(directory, hello.doc_id, credentials, guards) is None:
+        return
+    message = msg("{id} is here already: give the new document another name", id=hello.doc_id)
+    raise HubError("bad_request", message)
+
+
 async def _read_upload(hub: Hub, doc_id: str, upload: Upload, locale: str) -> tuple[Upload, Imported]:
     """What the import makes, read in the worker pool before anything is created (D436): a file that cannot be read
     costs nobody a half-made document. Its things are named in ``locale``, the language of the importer."""
     if hub.app != upload.app:
         raise HubError("bad_request", msg("{name} cannot become a document of {app}", name=upload.name, app=hub.app))
-    if hub.exists(doc_id):
-        raise HubError("bad_request", msg("{id} is here already: give the new document another name", id=doc_id))
     executor = hub.executor_for(doc_id)  # the document's own worker, before the document exists (D1882)
     try:
         imported = await executor.snapshot(

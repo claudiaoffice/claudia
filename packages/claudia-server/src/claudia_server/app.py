@@ -126,6 +126,9 @@ DEFAULT_MAX_WAITING_PER_ADDRESS = 64  # ... and from one address (a whole school
 MIN_ACCESS_SECRET = 16
 CLOSE_TRY_LATER = 1013
 """Too many connections or waiting people, a full server or a client too slow for its frames: final for the apps."""
+# What a server that does not list its documents says of a Claudia file it has already: not under which name (SEC-40).
+_NOT_TWICE = msg("This document is on this server already. It cannot be added a second time.")
+
 _CLOSE = {
     "not_found": 4404,
     "bad_request": 4400,
@@ -875,7 +878,7 @@ def _fixed_routes(app: FastAPI, suite: Suite, gateway: Gateway, presence: _Prese
     async def present(websocket: WebSocket):
         await presence.serve(websocket)
 
-    _upload_routes(app, suite, gateway)
+    _upload_routes(app, suite, gateway, list_documents)
 
 
 def _people_of(gateway: Gateway, admin: AdminContext | None) -> Callable[[Request], bool]:
@@ -891,10 +894,11 @@ def _people_of(gateway: Gateway, admin: AdminContext | None) -> Callable[[Reques
     return local
 
 
-def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
+def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents: bool) -> None:
     """``POST /api/uploads`` holds a file a person brings, and ``POST /api/uploads/{token}/place`` takes a Claudia
     file in as it is (D440, D442). Whoever may make documents may upload: with an access secret, only those who know
-    it."""
+    it. Whether the document of a Claudia file is here already, and under which name, is told only by a server that
+    lists its documents (SEC-40): one that does not would otherwise answer what its list keeps to itself."""
 
     def may_make(request: Request) -> None:
         if not gateway.accepts_secret(_bearer_token(request.headers.get("authorization"))):
@@ -913,7 +917,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
         answer = held.describe()
         module = suite.module(held.app)
         answer["hosted"] = module is not None
-        if held.fmt == CLAUDIA:
+        if held.fmt == CLAUDIA and list_documents:
             answer["exists"] = module is not None and module.exists(held.doc_id)
             twin = await suite.find(held.uid)
             answer["same_document"] = None if twin is None else twin[1].id  # a name, for the person; never the uid
@@ -930,7 +934,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
             raise HTTPException(422, f"this server does not host {held.app}")
         twin = await suite.find(held.uid)
         if twin is not None:  # the same document is here, under whatever name and in whatever app (D533)
-            raise HTTPException(409, str(same_document_message(twin[1].id)))
+            raise HTTPException(409, str(same_document_message(twin[1].id) if list_documents else _NOT_TWICE))
         try:
             await module.place(held.doc_id, held.data)
         except HubError as exc:
