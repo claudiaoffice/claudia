@@ -50,8 +50,9 @@ class LatexPlugin(Plugin):
             self._set_with = catalogue
         key = (tools["xelatex"].program, tools["pdftocairo"].program, limits)
         if key not in self._typesetters:
+            # The service keeps the pictures, when it may (SEC-42); a second copy here would ignore its choice.
             self._typesetters[key] = Typesetter(
-                catalogue, self._directory, limits=limits, xelatex=key[0], pdftocairo=key[1]
+                catalogue, self._directory, limits=limits, xelatex=key[0], pdftocairo=key[1], keep_results=False
             )
         return self._typesetters[key]
 
