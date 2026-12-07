@@ -205,6 +205,51 @@ def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_ai(paper):
     assert caught.value.code == "forbidden"
 
 
+# ----------------------------------------------------------------------------- the bibliography (E9.15, D2183)
+VICTOR = (
+    "@misc{victor2019accelerating, title = {Accelerating the Low Carbon Transition}, year = 2019,\n"
+    " author = {Victor, D. and Geels, F.}}"
+)
+
+
+def test_an_entry_is_added_to_the_bibliography_in_one_step_and_read_by_everybody(paper):
+    assert call(paper, "bibliography") == {"entries": []}
+    answer = call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, BEN)
+    assert "revision" in answer
+    [entry] = call(paper, "bibliography", account=VERA)["entries"]
+    assert entry == {
+        "key": "victor2019accelerating",
+        "type": "misc",
+        "authors": ["Victor", "Geels"],
+        "more_authors": False,
+        "year": "2019",
+        "title": "Accelerating the Low Carbon Transition",
+        "text": VICTOR,
+    }
+    assert list(paper.log)[-1].command.summary == "added victor2019accelerating to the bibliography"
+    call(paper, "undo", account=BEN)
+    assert call(paper, "bibliography") == {"entries": []}
+
+
+def test_what_is_not_an_entry_and_a_key_taken_are_refused_with_a_sentence(paper):
+    with pytest.raises(RequestError) as caught:
+        call(paper, "add_bibliography_entry", {"bibtex": "@misc{k, title = {T}"})
+    assert caught.value.code == "command_error"
+    call(paper, "add_bibliography_entry", {"bibtex": VICTOR})
+    with pytest.raises(RequestError) as caught:
+        call(paper, "add_bibliography_entry", {"bibtex": "@book{Victor2019Accelerating}"})
+    assert caught.value.code == "command_error"
+    assert "victor2019accelerating" in str(caught.value)
+
+
+def test_viewers_and_the_ai_do_not_add_to_the_bibliography(paper):
+    for account in (VERA, AI):
+        with pytest.raises(RequestError) as caught:
+            call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, account)
+        assert caught.value.code == "forbidden"
+    assert call(paper, "bibliography") == {"entries": []}
+
+
 def test_the_language_is_read_and_set_in_one_step_for_everybody(paper):
     assert call(paper, "language") == {"language": None}
     call(paper, "set_language", {"language": "de-at"}, BEN)

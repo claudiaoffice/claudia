@@ -71,6 +71,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | View | Writing ▸ Previous Gloss | Shift+Alt+F7 |  |
 | Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
+| Tools | Bibliography… | Ctrl+Shift+Alt+O |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
 | Preferences | App Language ▸ English | — |  |

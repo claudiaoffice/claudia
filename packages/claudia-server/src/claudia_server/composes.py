@@ -47,6 +47,7 @@ from claudia_composes import (
     DEFAULT_STYLE,
     TEXT_LAYER,
     AcceptProposal,
+    AddBibliographyEntry,
     DeleteText,
     InsertText,
     JoinParagraphs,
@@ -99,6 +100,7 @@ from .tables import add_table_methods, one_line
 from .thing_names import add_name_methods, paragraph_label
 from .what_if import add_what_if_methods
 from .wire import current_revision, done
+from .wire_shapes import BibliographyView
 
 MAX_ZONE_WORDS = 10  # the widest ± n words zone a cursor may ask for
 ZONE_SECONDS = 15.0  # a held zone lapses this long after its owner was last active
@@ -414,6 +416,24 @@ def _set_page(ctx, *, setup, base):
     except PageSetupError as exc:
         raise RequestError("command_error", message_of(exc)) from None
     return done(ctx, SetPageSetup(page), base)
+
+
+# ------------------------------------------------------------------------------ the bibliography (E9.15, D2183)
+@composes_methods.method("bibliography")
+def _bibliography(ctx) -> BibliographyView:
+    """The bibliography of the text: its entries in the order they were added, each with its citation key and type,
+    the family names of its authors, its year and title as they read, and its BibTeX `text` as it was given."""
+    return {"entries": _text(ctx).bibliography.to_summaries()}  # type: ignore[typeddict-item]  # BibEntry.to_summary
+
+
+@composes_methods.method("add_bibliography_entry", "bibtex:str base:revision?", write=True)
+def _add_bibliography_entry(ctx, *, bibtex, base):
+    """Add one BibTeX entry (`bibtex`, kept exactly as it is given) to the bibliography, as one step in the history.
+    `command_error` says, in a sentence, what is wrong with what is not exactly one entry, or which entry has its
+    citation key already. People add entries; the ai does not (its citations are proposals, E9.16)."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("people add entries to the bibliography, not the ai"))
+    return done(ctx, AddBibliographyEntry(bibtex), base)
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)

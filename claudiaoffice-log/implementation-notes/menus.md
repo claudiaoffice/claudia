@@ -74,7 +74,7 @@ GTK client registers it once and the bridge knows the ids of the context menus.
 **Not built yet.** Entries whose feature does not exist yet are listed in the test and stay out of the definition.
 Both lists only shrink:
 - `NOT_BUILT_YET`: My Role…, Select Next/Previous Object, the shapes and the text box in computes, New Page, Citation…,
-  Quiet Mode, Corkboard, Scrapbook, Bibliography…, Names… in composes and creates;
+  Quiet Mode, Corkboard, Scrapbook, Names… in composes and creates (Tools ▸ Bibliography… is built: E9.15, D2181);
 - `CONTEXT_NOT_BUILT_YET`: Edit Text in computes and composes.
 
 **Follow-ups to keep the branch working until slice 4:**

@@ -3,6 +3,16 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- composes: the bibliography of a text (E9.15 slice 1, D2181–D2184). `bibliography` answers its entries
+  (`BibliographyView`: key, type, family names, whether there are more authors, year, title and the BibTeX text as it
+  was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as a step in the history, for owners and editors,
+  not for the ai, and `command_error` says in a sentence what is not one entry or which citation key is taken. The
+  event `bibliography` (`BibliographyEvent`, declared in `EVENT_DATA`) carries every entry; it is content
+  (`EVENT_RULES`), and `bibliography` is answered for a past revision too (`replay`).
+
 ## [0.48.0] - 2026-12-06
 
 ### Fixed

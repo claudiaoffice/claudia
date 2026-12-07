@@ -16,6 +16,9 @@ from typing import Any, Literal, NotRequired, TypedDict
 from pydantic import ConfigDict, TypeAdapter, ValidationError, with_config
 
 __all__ = [
+    "BibliographyEntry",
+    "BibliographyEvent",
+    "BibliographyView",
     "BranchView",
     "ChatEvent",
     "ChatMessage",
@@ -84,6 +87,36 @@ class Revisioned(TypedDict):
 
     revision: str | None
     branch: str
+
+
+@closed
+class BibliographyEntry(TypedDict):
+    """One entry of a text's bibliography (E9.15, D2183): its citation key and type, the family names of its authors
+    (or editors) and whether there are more than it names, its year and title decoded for display, and its BibTeX
+    text exactly as it was given."""
+
+    key: str
+    type: str
+    authors: list[str]
+    more_authors: bool
+    year: str
+    title: str
+    text: str
+
+
+@closed
+class BibliographyView(TypedDict):
+    """The bibliography of a text: its entries in the order they were added."""
+
+    entries: list[BibliographyEntry]
+
+
+@closed
+class BibliographyEvent(TypedDict):
+    """The bibliography of the text changed: all its entries, as ``bibliography`` answers them."""
+
+    type: Literal["bibliography"]
+    entries: list[BibliographyEntry]
 
 
 @closed

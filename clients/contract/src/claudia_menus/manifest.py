@@ -1390,7 +1390,19 @@ def composes() -> Manifest:
         ),
     )
     tools = Menu(
-        "Tools", ((ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),)
+        "Tools",
+        (
+            (ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),
+            (
+                _page(
+                    "tools.bibliography",
+                    "Bibliography…",
+                    "Show the bibliography of this text: its BibTeX entries, and add one",
+                    key="<Primary><Alt><Shift>o",  # D1617
+                    fits=ANYONE,
+                ),
+            ),
+        ),
     )
     table = ContextMenu(
         "table",

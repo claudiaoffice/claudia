@@ -38,7 +38,6 @@ NOT_BUILT_YET = {
     ("composes", "Insert ▸ New page"),
     ("composes", "Insert ▸ Citation…"),
     *((app, f"View ▸ {view}") for app in APPS for view in ("Quiet mode (switch)", "Corkboard")),
-    ("composes", "Tools ▸ Bibliography…"),
     ("composes", "Tools ▸ Names…"),
     ("creates", "Tools ▸ Names…"),
 }

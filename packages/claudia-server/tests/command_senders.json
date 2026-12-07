@@ -1,8 +1,10 @@
 {
  "composes.AcceptProposal": "person",
+ "composes.AddBibliographyEntry": "person",
  "composes.JoinParagraphs": "person",
  "composes.MoveParagraphs": "person",
  "composes.Propose": "person",
+ "composes.RemoveBibliographyEntry": "person",
  "composes.ResolveProposal": "person",
  "composes.SetLanguage": "person",
  "composes.SetObjectWrap": "person",

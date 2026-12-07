@@ -564,3 +564,9 @@ D1823 (a method may answer late), D1824 (one export at a time per person and doc
 Grilled with the owner on 2026-12-02: D1860 (the catalogue of chart kinds), D1861 (format 2, a list of subplots), D1862
 (what a channel points to, and which concepts may own a colour), D1863 (the figure of a draft), D1864 (colours do not
 repeat; D206 in part), D1865 (the panel), D1866 (the conformance suite and the recordings).
+
+## The bibliography of a composes text, slice 1 (E9.15, branch claude/dazzling-faraday-kjn3cx)
+
+Agreed with the owner in the chat of 2026-12-07 that planned the first slice: D2181 (Tools ▸ Bibliography… opens a
+floating panel with Add Entry…, composes only), D2182 (Claudia's own BibTeX reader), D2183 (an entry is kept as the
+text it was given). D2184 (a citation key once, a clash refused) is Claude's proposal, waiting for the owner.
