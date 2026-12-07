@@ -79,7 +79,8 @@ reload it. The welcome says the server's own version as `protocol`.
 When the handshake fails the server answers and closes the socket with a code: 4400 bad request, 4401 unauthorized,
 4403 foreign origin or host, 4404 no such document, 4408 no hello in time, 4426 a protocol version the server does not
 support, 4429 too many tries, 1013 too many connections,
-too many people waiting to be let in, a full server or a client that is too slow.
+too many people waiting to be let in, a full server or a client that is too slow. An open window is closed with 4404
+too when an owner deletes its document, after `document_deleted` reached it (CODE-177).
 
 **Wrong passwords make the next try wait** (D1266, `login_throttle.py`). Three tries are free; after that each wrong
 password makes the next try wait 1, 2, 4, 8 … seconds, at most 30 per address and 10 per document and name, and the wait is

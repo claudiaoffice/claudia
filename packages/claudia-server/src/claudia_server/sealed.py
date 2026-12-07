@@ -39,6 +39,7 @@ import re
 import threading
 import time
 import unicodedata
+import weakref
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -271,7 +272,8 @@ class SealedDocuments:
         self._pending: dict[str, tuple[dict[Part, bytes], float]] = {}
         # The keys to people's private notes, from a login to the window it opens (D2122), by document and name.
         self._private: dict[tuple[str, str], tuple[PrivateNotesKey, float]] = {}
-        self._scrapbook_locks: dict[str, threading.Lock] = {}  # one person's changes one after the other
+        # One person's changes one after the other; a lock goes once no change holds it (PERF-29).
+        self._scrapbook_locks: weakref.WeakValueDictionary[str, threading.Lock] = weakref.WeakValueDictionary()
         self._open: dict[str, _Held] = {}
         self._transfers: dict[str, tuple[str, str, str, float]] = {}  # doc_id -> (old, old_pw, new, expires)
         private_dir(self.root / "docs")
