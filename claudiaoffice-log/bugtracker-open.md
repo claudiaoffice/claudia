@@ -27,32 +27,26 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (138)
+### Open (132)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
 | ID | Pri | Category | Title | Status | Opened | Fixed |
 |---|---|---|---|---|---|---|
 | SEC-28 | P2 | Security / desktop clients | On Windows anyone can make everyone's apps list her own server as "Shared on this computer" (the service file in `%ProgramData%` is writable by every account) | **new, open** (read) | 2026-11-25 |  |
-| PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | **fixed** 2026-12-06 on `main` (E3.15 S6, D1967: the outcomes are computed in the document's worker, an edit is answered in 15–65 ms); accepted by the owner 2026-12-07 |  | 2026-12-06 |
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-68 | P2 | UX / computes | A sheet or a chart tab (after E6.31: a slide) cannot be deleted: nothing in the menus or the tab strip reaches `RemoveSheet` or `remove_chart` | **new, open** (read; size 2) | 2026-11-22 |  |
 | UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | open (scenario `@pending:UX-69`) | 2026-11-22 |  |
 | UX-71 | P2 | UX / computes | Text on a workbook's slide is drawn in the workbook's Body text (13 px), tiny on a 1600-unit slide | **needs decision** (measured; size 2) | 2026-11-22 |  |
-| UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | **fixed** 2026-12-07 on `bug-eater-round-two` (the banner became FontNotice in E3.13; its words now use `--text`: 8.1:1 in the dark scheme, 13.7:1 in the light; `web/tests/tokens.test.ts`); accepted by the owner 2026-12-07 | 2026-11-25 | 2026-12-07 |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
 | UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
-| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | **fixed** 2026-12-04 on `main` (D2023); accepted by the owner 2026-12-07 | 2026-11-30 | 2026-12-04 |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
-| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | **fixed** 2026-12-04 on `main` (D2024); accepted by the owner 2026-12-07 | 2026-11-30 | 2026-12-04 |
-| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | **fixed** 2026-12-04 on `main` (D2023); accepted by the owner 2026-12-07 | 2026-12-01 | 2026-12-04 |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
-| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **fixed** 2026-12-04 on `main` (`proc-79-80-e2e-reporting`, D2020: every `@core` scenario runs in Firefox); accepted by the owner 2026-12-07 | 2026-12-04 | 2026-12-04 |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
 | PROC-90 | P2 | Process / ci / tests | The gate's browser step was skipped on every machine: spylls installs a package named "tests" into site-packages, which hid tests/e2e | in progress (ready for test) | 2026-12-06 |  |
@@ -353,12 +347,6 @@ a new docx opens in LibreOffice 24.2 with the box turned and its words upright. 
 same, so the branch did not cause it; not investigated (Word not tried). **Acceptance:** the words of a turned text
 box in a fresh docx turn with it in LibreOffice and in Word.
 
-### CODE-134 · A pptx patch rewrites the look of words the person did not restyle · P2 · size 2 · open
-**Measured** 2026-11-30 by workstream B (pictures of its "use it before delivery"): when the words of an object of a
-kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words' look anew, so the file's font size
-changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
-look the file gave the words around them, unless the person changed it.
-
 ### CODE-137 · `ObjectModel` holds the names of things and the words of an object · P3 · size 3 · open
 **Read** 2026-12-01 while deepening `ObjectModel` for E10.33 to E10.35 (`notes/e10-1-architecture.md`, *Deepening
 ObjectModel*). Two parts of the mixin in `claudia_core/objects.py` are modules of their own that live inside it:
@@ -410,19 +398,6 @@ their journals closed) before `workers.stop()`, so a heavy formula result that f
 a closed store; the write fails, nothing was acknowledged, and the result is recalculated after the restart (before
 PERF-02 too). **Acceptance:** the hub stops taking heavy results, then stops the pool, then lets the documents go; a
 test with a heavy job that ends during the stop.
-
-### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
-**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
-Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
-Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
-`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
-built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
-The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
-WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
-it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
-"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
-Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
-Segoe UI used by Footer.
 
 ### CODE-139 · Add to server… reloads the whole font catalogue on the request path · P3 · size 3 · open
 **Read** 2026-11-30 on `fonts-in-document` at `da3c360` (technical debt of E3.13 slice k). `add_font_to_server`
@@ -500,16 +475,6 @@ is ready. The dialog needs a progress bar. Not part of E3.17. Open for the desig
 and a screen reader is told without being flooded.
 
 ## Round of 2026-11-13 at `cfa2d91`
-
-### PERF-10 · What-if outcomes are recalculated on the event loop · P2 · new, open
-**Evidence (measured).** Three inputs with 30 alternatives each and 1,000 formulas reading them: every edit of an input
-*or of any of the 1,000 dependent cells* takes 9.0–9.5 s (`outcomes.py`: 27,000 combinations, sampled to 2,000 ×
-1,000 cells, `MAX_WORK = 2_000_000`). An edit elsewhere costs 1 ms. The calculation is synchronous inside the command, so
-the server answers nobody for those seconds.
-**Fix.** Apply the edit and answer at once with the first alternatives' values; compute the summaries in the worker
-pool (CODE-13) and send them as their own event (`outcomes` with the revision they belong to; a newer revision cancels an
-older run). Then lower `MAX_WORK` for the synchronous path to what fits in ~50 ms, or drop it. **Test:** a server test
-with the model above that an edit is answered in < 200 ms and the outcomes event follows.
 
 ### UX-34 · In computes and creates the AI refuses every change by default · P3 · deferred
 **Evidence (read and measured).** D262 makes *suggest* the default in all three apps and says proposals (D263) must come
@@ -853,17 +818,6 @@ keeping it). **Acceptance:** a core test where the code changes between two hell
 Logged by the owner's word of 2026-11-25. "Helper" means a helper of batch 4 found it while fixing CODE-66, CODE-70 or
 PROC-37; the evidence label says how far it was checked.
 
-### UX-93 · The font banner cannot be read · P2 · size 2 · open
-**Re-checked** (triage of 2026-11-25, computed from the CSS): 1.13:1. The same slip elsewhere: `--ink-soft` is used
-without a fallback and defined nowhere (`NumberingDialog.vue`, `ContentsDialog.vue`), and `--panel` and `--border` are
-not defined either. The fix should come with a guard: every `var(--x)` the web uses is defined in the tokens or set at
-run time.
-**Measured** in Chromium (batch 4, opening a pptx in creates): `[data-testid=font-banner]` has the background
-`rgb(42, 35, 66)` (the fallback of `--panel-2`, which is not defined) and the text `rgb(31, 26, 51)` (`--ink`): a
-contrast of about 1.1:1. BITV 1.4.3 asks 4.5:1, so this is a divergence from the standard. `FontReportBanner.vue` was
-not changed by batch 4 (its wrapper for UX-90 has no style). **Acceptance:** the banner's text and its links and
-buttons reach 4.5:1 in light and dark mode, checked by a test of the computed colours.
-
 ### UX-92 · History & Chat says "undo" and "redo" in English · P3 · size 3 · open
 **Read:** `SidePanel.vue` shows `{{ row.entry.origin }} ·` before an undone or redone step, the raw `undo` or `redo`;
 the "History of the original" (D2005) copies the same words into its lines on the server. Close to CODE-31 (the
@@ -956,15 +910,6 @@ report says so.
 ## Found while charting E17 Writing tools (2026-12-01; branch `e17-wayfinder`)
 
 Found by the research tickets of the E17 map (`notes/e17-wayfinder/`), from reading the code; nothing was run.
-
-### CODE-145 · docx: editing a paragraph of a kept file drops its language and no-check marks · P2 · size 2 · open
-**Read:** when a kept docx is patched (D217, D456), an edited paragraph goes through `_clear_runs`
-(`claudia_composes_io/docx.py:311, 332`), which removes every text run with its `w:rPr`; the words are written back
-without them. A run's `w:lang` (an English quotation in a German text) and `w:noProof` (names, code or citations the
-author silenced) are lost, and the export's report of losses does not say so. The odt path changes only the characters
-that differ and keeps its spans. **Acceptance:** a kept docx whose paragraph has an English run and a `w:noProof` run,
-one other word of it edited and the file exported, still has both runs' `w:lang` and `w:noProof`; or, where a run
-cannot be kept, the report of losses names it.
 
 ### CODE-146 · docx: a fresh file claims English and Arabic and a finished spell check · P3 · size 3 · open
 **Read:** `write_language` (`claudia_composes_io/_docx_setup.py:168`) sets only `w:lang w:val`; a file written fresh
@@ -1060,16 +1005,6 @@ wrong: `test_on_a_computer_a_run_that_only_skipped_is_not_a_failure` checked the
 **Fix** on `proc-79-80-e2e-reporting` (D2019): after a pytest run that passed, the runner shows every reason it skipped
 for, with how many, most first; the specs run uses the same pytest options as the regression run.
 **Test:** `tests/test_run_e2e.py::test_a_green_run_shows_what_it_skipped_and_why`.
-
-### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
-**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
-Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
-desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
-put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
-**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
-and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
-`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
-downloaded in this workspace).
 
 ## Found in batch 8 of the bug eater (2026-12-04; branch `batch-8`)
 

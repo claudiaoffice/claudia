@@ -20,7 +20,7 @@ PROC-24 to PROC-27, CODE-58 to CODE-61, SEC-19, UX-44; SEC-15 fixed (see "Round 
 
 ## Index
 
-### Fixed (332)
+### Fixed (338)
 
 By ID. Items closed without a fix (superseded, wontfix) are here too.
 
@@ -59,6 +59,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PERF-04 | P3 | Performance | `GET /api/docs` scans the disk on every request | fixed (listing cache) |  |  |
 | PERF-05 | P2 | Performance | `sheets` recomputes the extent by scanning every cell | **fixed** (re-measured 2026-11-12) |  |  |
 | PERF-09 | P2 | Performance | Making a webfont (WOFF2) blocked every request of every document for seconds | **fixed** 2026-11-13 |  | 2026-11-13 |
+| PERF-10 | P2 | Performance | What-if outcomes are recalculated on the event loop: 9 s per edit in a 1,000-cell model | fixed 2026-12-07 (closed in Taiga) |  | 2026-12-06 |
 | PERF-11 | P3 | Performance | Search preview and replace have no time budget at all | **fixed** 2026-11-13 |  | 2026-11-13 |
 | PERF-12 | P3 | Performance / creates | Every command in a presentation looked at every object bound to a placeholder: 62.7 ms a command with 6,000 bound objects | **fixed** 2026-11-23 on `e10-4-templates-and-layouts` (4.3 ms) | 2026-11-23 | 2026-11-23 |
 | PERF-13 | P3 | Performance / computes | Calculating a chain of formulas is quadratic: `Waiting.done` deletes from the front of a sorted list once per formula | **fixed** 2026-11-25 (on `main` ahead of batch 3, `a5f5aa14`) | 2026-11-25 | 2026-11-25 |
@@ -138,6 +139,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | UX-89 | P3 | UX / a11y | A table's accessible name is "Table 1 Options…": the Options… button is inside its caption | **fixed** 2026-11-25 (batch 3 of the bug eater, `batch-3`) | 2026-11-25 | 2026-11-25 |
 | UX-90 | P2 | UX / a11y | About 25 other `role="status"` elements appear with their text already in them (`v-if`), so screen readers may not announce them (BITV 4.1.3), as the notice did (UX-88) | **fixed** 2026-11-25 (batch 4 of the bug eater, `batch-4`) | 2026-11-25 | 2026-11-25 |
 | UX-91 | P2 | UX / composes / Firefox | In Firefox the down arrow from the paragraph above a new table does not put the caret in its first box (Chromium does) | **fixed** 2026-12-04 (bug eater batch 7, `batch-7`; on `main` 2026-12-04) | 2026-11-25 | 2026-12-04 |
+| UX-93 | P2 | UX / a11y | The font banner ("This document uses fonts this server does not have …") is dark text on a dark ground, about 1.1:1 (BITV 1.4.3 asks 4.5:1) | fixed 2026-12-07 (closed in Taiga) | 2026-11-25 | 2026-12-07 |
 | UX-97 | P3 | UX / clients | The web menus and the desktop menus disagree in six places: the About entry's words, where Clear Cell Style sits, Flow and Page in composes' View, and the order of two pivot entries | **fixed** on `menus` (slice 4 of the menu work: the web assembles its menus from the one definition, D1644) | 2026-11-25 | 2026-11-25 |
 | UX-98 | P2 | UX / clients | Assign New Owner…, Accept Ownership…, Leave Document… and Delete From Server… are in no menu of any client: their places, File ▸ Manage ▸ My Role… and the front page (D1608), are not built | **fixed** on `menus` (File ▸ Manage ▸ My Role…, and Delete in the list of the front page; D1656) | 2026-11-25 | 2026-11-26 |
 | UX-99 | P3 | UX / menus | The workbook's context menus lack what the web's have: a reference's Show As and Remove Reference, an object's wrap Gap…, computes' purpose of a table's column | **fixed** on `menus` (a reference's Show As ▸ and Remove Reference in the workbook and the definition; D1655, for the owner to confirm) | 2026-11-25 | 2026-11-26 |
@@ -320,6 +322,7 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | PROC-67 | P3 | Process / AI | A server's shutdown, or a switch of provider, waited for the read timeout (30 s) when Anthropic had sent its headers and then nothing | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
 | PROC-68 | P3 | Process / tests | "Must not break" (coding standards §2) had no form and no check: no test carried it | **fixed** 2026-11-25 (`test-quality`, D1663) | 2026-11-25 | 2026-11-25 |
 | PROC-69 | P3 | Process / tests | The heavy-dispatch tests stepped the event loop by counted `sleep(0)`s: bound to how many `await`s the dispatcher has | **fixed** 2026-11-25 (`test-quality`) | 2026-11-25 | 2026-11-25 |
+| PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | fixed 2026-12-07 (closed in Taiga) | 2026-12-04 | 2026-12-04 |
 | PROC-83 | P3 | Process / CI | The Chromium end-to-end job runs at its 45-minute limit: 39 to 44 minutes for the same tests, and one run was cancelled by the limit on a slow runner | **fixed** 2026-12-05 (the Chromium end-to-end job runs in two parts, `--only pytest` and `--skip pytest`; branch `proc-83-split-e2e`; on `main` 2026-12-05) | 2026-12-04 | 2026-12-05 |
 | PROC-84 | P2 | Process / CI | The Firefox end-to-end job ran past its 60-minute limit and was cancelled once the object invariants of all three apps joined the specs | **fixed** 2026-12-06 on `invariants-test-lib` (two shards side by side, as for Chromium; size 1), waiting for the owner's acceptance | 2026-12-06 | 2026-12-06 |
 | PROC-89 | P1 | Process / ci | main's CI was red for 23 of its last 40 runs: an unused type: ignore, four protocol methods vulture did not know, stale .mo files, a story citing decisions of an unmerged branch, creates-io under its floor, and two e2e tests pressing keys E5.31 moved | fixed 2026-12-07 | 2026-12-06 | 2026-12-07 |
@@ -349,6 +352,9 @@ By ID. Items closed without a fix (superseded, wontfix) are here too.
 | CODE-130 | P3 | composes / print | Print hung an object at the top of its line, 3 pt above where the editor shows it (the top of its character's letters) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
 | CODE-131 | P2 | composes / wrap | An editor float's top margin pushed the lines before it down (D1068's second limit) | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
 | CODE-132 | P2 | composes / print | A paragraph that an object pushes off a page was printed under the object, and the text never settled | **fixed** 2026-12-02 (E10.31, `rotation-drawn`, D1700–D1708) | 2026-11-30 | 2026-12-02 |
+| CODE-134 | P2 | creates I/O | pptx: when an object's words change, the patch of the kept file also rewrites the words' look (font size), though the person did not change it | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
+| CODE-138 | P2 | composes I/O | docx: importing drops the file's own paragraph styles (e.g. "Footer" in Segoe UI): their paragraphs become Body text and their fonts never reach Fonts… | fixed 2026-12-07 (closed in Taiga) | 2026-11-30 | 2026-12-04 |
+| CODE-145 | P2 | composes I/O | docx: editing one word of a paragraph in a kept file rewrites all its runs and drops their language (`w:lang`) and "don't check" (`w:noProof`) marks without reporting a loss; the odt path keeps them | fixed 2026-12-07 (closed in Taiga) | 2026-12-01 | 2026-12-04 |
 | CODE-150 | P3 | composes / export | An export can be asked for before the words typed last are sent (`exportOffice` goes through `attempt`, not the typing queue), so the file may miss them | **fixed** 2026-12-02 (`e3-17-office-formats`, E3.17, D1820–D1824) | 2026-12-01 | 2026-12-02 |
 | CODE-156 | P3 | core / objects | Undoing Bring to front after a colleague added an object to the slide put it one place off, and after a colleague removed one was refused | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
 | CODE-157 | P3 | server / objects | `move_objects` moved members of a group without refitting the group | **fixed** 2026-12-02 on `e10-1-order-and-groups`, waiting for the owner's acceptance | 2026-12-02 | 2026-12-02 |
@@ -4029,3 +4035,64 @@ stops at 20 minutes, before its job (30), and the logs are uploaded always. `--s
 the clock), `tests/test_ci_workflow.py` (both jobs run every block, a stopped job still uploads its logs).
 **Acceptance:** every end-to-end job ends within its limit; a job that does not still leaves its log and timings, which
 say which test it was in. The block minutes are estimates until the first run's timings replace them.
+
+## Synced from Taiga, 2026-12-07
+
+### PERF-10 · What-if outcomes are recalculated on the event loop · P2 · new, open
+**Evidence (measured).** Three inputs with 30 alternatives each and 1,000 formulas reading them: every edit of an input
+*or of any of the 1,000 dependent cells* takes 9.0–9.5 s (`outcomes.py`: 27,000 combinations, sampled to 2,000 ×
+1,000 cells, `MAX_WORK = 2_000_000`). An edit elsewhere costs 1 ms. The calculation is synchronous inside the command, so
+the server answers nobody for those seconds.
+**Fix.** Apply the edit and answer at once with the first alternatives' values; compute the summaries in the worker
+pool (CODE-13) and send them as their own event (`outcomes` with the revision they belong to; a newer revision cancels an
+older run). Then lower `MAX_WORK` for the synchronous path to what fits in ~50 ms, or drop it. **Test:** a server test
+with the model above that an edit is answered in < 200 ms and the outcomes event follows.
+
+### UX-93 · The font banner cannot be read · P2 · size 2 · open
+**Re-checked** (triage of 2026-11-25, computed from the CSS): 1.13:1. The same slip elsewhere: `--ink-soft` is used
+without a fallback and defined nowhere (`NumberingDialog.vue`, `ContentsDialog.vue`), and `--panel` and `--border` are
+not defined either. The fix should come with a guard: every `var(--x)` the web uses is defined in the tokens or set at
+run time.
+**Measured** in Chromium (batch 4, opening a pptx in creates): `[data-testid=font-banner]` has the background
+`rgb(42, 35, 66)` (the fallback of `--panel-2`, which is not defined) and the text `rgb(31, 26, 51)` (`--ink`): a
+contrast of about 1.1:1. BITV 1.4.3 asks 4.5:1, so this is a divergence from the standard. `FontReportBanner.vue` was
+not changed by batch 4 (its wrapper for UX-90 has no style). **Acceptance:** the banner's text and its links and
+buttons reach 4.5:1 in light and dark mode, checked by a test of the computed colours.
+
+### CODE-134 · A pptx patch rewrites the look of words the person did not restyle · P2 · size 2 · open
+**Measured** 2026-11-30 by workstream B (pictures of its "use it before delivery"): when the words of an object of a
+kept pptx change, `_patch_shape` (`claudia_creates_io/pptx.py`) writes the words' look anew, so the file's font size
+changes though the person only typed. Older than the rotation work. **Acceptance:** new words in a kept pptx keep the
+look the file gave the words around them, unless the person changed it.
+
+### CODE-138 · docx: importing drops the file's own paragraph styles, and their fonts never reach Fonts… · P2 · size 2 · open
+**Read** 2026-11-30 on `fonts-in-document` at `da3c360` (found while building E3.13 slice i: the E2E world had to add the
+Footer style through the document's connection). `docx_to_text` (`claudia_composes_io/docx.py`) maps a paragraph's
+Word style through `_CLAUDIA_STYLE`, which knows only Word's names of claudia's built-in styles (`WORD_NAMES`,
+`_docx_styles.py`: Normal, Title, Heading 1–6, Quote, TOC Heading, toc 1–9); every other style, a custom one or a Word
+built-in like "Footer", becomes `DEFAULT_STYLE` (Body text), and `docx_import_losses` only counts it as a `style` loss.
+The fonts of the file's styles are read for the built-in styles only (`take_fonts(model, style_fonts(document,
+WORD_NAMES))`), so a font set by such a style (Footer in Segoe UI) is in no style of the document and Fonts… never lists
+it. The file keeps the style (a patched export writes it back). **Acceptance:** a generated .docx with a paragraph style
+"Footer" based on "Normal" in Segoe UI, and a paragraph in it, imports with a paragraph style named "Footer", based on
+Body text, with the font Segoe UI, the paragraph in that style and no `style` loss for it; `fonts_in_document` lists
+Segoe UI used by Footer.
+
+### CODE-145 · docx: editing a paragraph of a kept file drops its language and no-check marks · P2 · size 2 · open
+**Read:** when a kept docx is patched (D217, D456), an edited paragraph goes through `_clear_runs`
+(`claudia_composes_io/docx.py:311, 332`), which removes every text run with its `w:rPr`; the words are written back
+without them. A run's `w:lang` (an English quotation in a German text) and `w:noProof` (names, code or citations the
+author silenced) are lost, and the export's report of losses does not say so. The odt path changes only the characters
+that differ and keeps its spans. **Acceptance:** a kept docx whose paragraph has an English run and a `w:noProof` run,
+one other word of it edited and the file exported, still has both runs' `w:lang` and `w:noProof`; or, where a run
+cannot be kept, the report of losses names it.
+
+### PROC-80 · Most @core scenarios never ran in Firefox · P2 · size 2 · in progress
+**Measured:** the Firefox job takes the scenarios tagged `@firefox` only: 187 of 430 `@core` ones (and 46 `@extended`).
+Whole files never ran there: document-file, server, objects/names, objects/the-same-in-all-three-apps,
+desktop/shared-place. The specs README asks for every `@core` scenario in Firefox; `notes/e2e-rework-plan.md` (O6) had
+put them in a nightly run that was never built. **Escaped:** spec gap: nothing checked the README's rule.
+**Fix** on `proc-79-80-e2e-reporting` (D2020, the owner's choice of 2026-12-04): in Firefox every `@core` scenario runs,
+and `@firefox` adds an `@extended` one; the Firefox job gets poppler and 60 minutes. **Test:**
+`tests/test_specs_in_firefox.py`. Which `@core` scenarios fail in Firefox is shown by the branch's CI (Firefox cannot be
+downloaded in this workspace).
