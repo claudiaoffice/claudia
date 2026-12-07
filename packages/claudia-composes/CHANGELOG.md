@@ -3,7 +3,7 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.20.0] - 2026-12-07
 
 ### Added
 - The bibliography of a text (E9.15 slice 1, D2182–D2184). `read_entry(text)` is Claudia's own reader of one BibTeX
