@@ -159,6 +159,8 @@ used._set_wrap  # composes_methods.method("set_wrap") (D1061)
 used._sections  # composes_methods.method("sections") (E9.12, composes_sections.py)
 used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
+used._set_paragraph_language  # composes_methods.method("set_paragraph_language"), E17.7
+used._set_words_language  # composes_methods.method("set_words_language"), E17.7
 used._set_page  # composes_methods.method("set_page")
 used._bibliography  # composes_methods.method("bibliography")
 used._add_bibliography_entry  # composes_methods.method("add_bibliography_entry")

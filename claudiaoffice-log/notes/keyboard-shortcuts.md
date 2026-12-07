@@ -59,6 +59,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Number Headings | Ctrl+Shift+Alt+B |  |
 | Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
+| Format | Language ▸ Document… | Shift+Alt+D |  |
+| Format | Language ▸ This Paragraph… | Shift+Alt+L |  |
+| Format | Language ▸ These Words… | Alt+L |  |
+| Format | Language ▸ No Language | Ctrl+Alt+U |  |
 | View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Scrapbook | Alt+S |  |

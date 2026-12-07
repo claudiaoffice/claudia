@@ -7,6 +7,8 @@
   break in the text starts a new paragraph. A single request is a single step to undo. With the id of a box of a
   table (``<table>/<row>/<column>``) it types in the box, which is one paragraph: a line break is a space (D1212);
 * ``set_style``: give a paragraph a named style (D62);
+* ``set_paragraph_language`` and ``set_words_language``: the language a paragraph or a few words are in, or that
+  they are never checked (E17.7, D1843);
 * ``page`` and ``set_page``: the page the text is printed on (paper, orientation, margins, page numbers; D904). The
   pages themselves are laid out in the client (D901);
 * ``objects``, ``images`` and ``shapes``: the floating objects of the text and what they are drawn with, for the
@@ -59,7 +61,9 @@ from claudia_composes import (
     ResolveProposal,
     SetObjectWrap,
     SetPageSetup,
+    SetParagraphLanguage,
     SetStyle,
+    SetWordsLanguage,
     SplitParagraph,
     TextModel,
     TextRange,
@@ -400,6 +404,45 @@ def _add_paragraph_after(ctx, *, paragraph, base):
 def _set_style(ctx, *, paragraph, style, base):
     """Give the paragraph `paragraph` the style named `style` (one of the ids `paragraphs` lists)."""
     return done(ctx, SetStyle(paragraph, style), base)
+
+
+# ------------------------------------------------------------------------------ stated languages (E17.7, D1843)
+def _language_or_refusal(language):
+    try:
+        return SetParagraphLanguage((), language or None).language
+    except ValueError as exc:
+        raise RequestError("command_error", message_of(exc)) from None
+
+
+@composes_methods.method("set_paragraph_language", "paragraphs:list language:str? base:revision?", write=True)
+def _set_paragraph_language(ctx, *, paragraphs, language, base):
+    """State the language of the paragraphs `paragraphs` (ids): a BCP 47 tag, `zxx` for no language (never checked),
+    or `null` for the document's. One step for everybody, in the history. `command_error` for a value that is not a
+    language tag."""
+    people_only(ctx)
+    if not paragraphs or not all(isinstance(p, str) for p in paragraphs):
+        raise RequestError("invalid", msg("name at least one paragraph"))
+    return done(ctx, SetParagraphLanguage(tuple(paragraphs), _language_or_refusal(language)), base)
+
+
+@composes_methods.method("set_words_language", "ranges:list language:str? base:revision?", write=True)
+def _set_words_language(ctx, *, ranges, language, base):
+    """State the language of words: `ranges` are `{paragraph, start, end}`, one per paragraph a selection touches
+    (characters of the paragraph's text); `language` a BCP 47 tag, `zxx` for no language, or `null` for their
+    paragraph's. One step for everybody."""
+    people_only(ctx)
+    tag = _language_or_refusal(language)
+    try:
+        parts = [
+            SetWordsLanguage.of(r["paragraph"], int(r["start"]), int(r["end"]), tag)
+            for r in ranges
+            if int(r["end"]) > int(r["start"])
+        ]
+    except (KeyError, TypeError, ValueError):
+        raise RequestError("invalid", msg("each range is a paragraph with a start before its end")) from None
+    if not parts:
+        raise RequestError("invalid", msg("name at least one word"))
+    return done(ctx, parts[0] if len(parts) == 1 else Batch(tuple(parts)), base)
 
 
 # ------------------------------------------------------------------------------ the page (D904)
