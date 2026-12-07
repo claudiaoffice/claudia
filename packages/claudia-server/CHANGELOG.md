@@ -6,10 +6,13 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
-- composes: the bibliography of a text (E9.15 slice 1, D2181–D2184). `bibliography` answers its entries
-  (`BibliographyView`: key, type, family names, whether there are more authors, year, title and the BibTeX text as it
-  was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as a step in the history, for owners and editors,
-  not for the ai, and `command_error` says in a sentence what is not one entry or which citation key is taken. The
+- composes: the bibliography of a text (E9.15 slice 1, D2181–D2185). `bibliography` answers its entries
+  (`BibliographyView`: id, name and whether a person chose it, key, type, family names, whether there are more
+  authors, year, title and the BibTeX text as it was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as
+  a step in the history and answers its new `entry` id, for owners and editors, not for the ai, and `command_error`
+  says in a sentence what is not one entry or which citation key is taken. `rename_bibliography_entry` (`entry`,
+  `name`, `base`) gives an entry a name, or back its worked-out one for an empty name; a name another entry has is
+  refused. The
   event `bibliography` (`BibliographyEvent`, declared in `EVENT_DATA`) carries every entry; it is content
   (`EVENT_RULES`), and `bibliography` is answered for a past revision too (`replay`).
 

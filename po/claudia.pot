@@ -4489,6 +4489,10 @@ msgstr ""
 msgid "Name & describe…"
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "Name (leave it empty for the one worked out from the entry)"
+msgstr ""
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "Name (what a reference in the chat points at)"
 msgstr ""
@@ -6273,7 +6277,7 @@ msgstr ""
 msgid "Removing the key switches this server to the local model, because nothing else could answer."
 msgstr ""
 
-#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/Workspace.vue
+#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "Rename"
 msgstr ""
 
@@ -6287,6 +6291,10 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Rename a style to Body text, a heading or Quote to keep it."
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Rename bibliography entry"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue
@@ -6305,11 +6313,15 @@ msgstr ""
 msgid "Rename {name}"
 msgstr ""
 
+#: web/app/components/BibliographyPanel.vue
+msgid "Rename {name}…"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "Rename {server}"
 msgstr ""
 
-#: web/app/components/AdminFonts.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/AdminFonts.vue web/app/components/BibliographyPanel.vue web/app/components/ScrapbookPanel.vue
 msgid "Rename…"
 msgstr ""
 
@@ -7871,6 +7883,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The base 10 logarithm of a positive number."
+msgstr ""
+
+#: packages/claudia-composes/src/claudia_composes/bibliography.py
+msgid "The bibliography has an entry called “{name}” already"
 msgstr ""
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
@@ -13669,6 +13685,10 @@ msgstr ""
 msgid "there is an open proposal; answer or withdraw it first"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "there is no bibliography entry {entry!r}"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "there is no branch called {branch!r}"
 msgstr ""
@@ -14833,10 +14853,6 @@ msgstr ""
 msgid "{method}: {why}"
 msgstr ""
 
-#: web/app/lib/bibliography.ts
-msgid "{names} & {last}"
-msgstr ""
-
 #: web/app/lib/search.ts
 msgid "{names} ({count})"
 msgstr ""
@@ -14871,10 +14887,6 @@ msgstr ""
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} did not arrive whole. Drop it again."
-msgstr ""
-
-#: web/app/lib/bibliography.ts
-msgid "{name} et al."
 msgstr ""
 
 #: web/app/lib/names.ts

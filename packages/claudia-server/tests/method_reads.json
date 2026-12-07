@@ -151,6 +151,7 @@
  "put_picture": "content",
  "rename_name": "content",
  "rename_style": "content",
+ "rename_bibliography_entry": "content",
  "rename_thing": "content",
  "container_types": "content",
  "containers": "content",

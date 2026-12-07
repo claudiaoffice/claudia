@@ -24,7 +24,7 @@
   "class": [
    "Command"
   ],
-  "init": "(text: 'str', at: 'int | None' = None) -> None",
+  "init": "(id: 'str', text: 'str', at: 'int | None' = None, name: 'str' = '') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'AddBibliographyEntry'",
@@ -78,14 +78,17 @@
   "class": [
    "object"
   ],
-  "init": "(entries: 'Iterable[BibEntry]' = ())",
+  "init": "(entries: 'Iterable[KeptEntry]' = ())",
   "methods": {
-   "add": "(self, entry: 'BibEntry', at: 'int | None' = None) -> 'None'",
+   "add": "(self, kept: 'KeptEntry', at: 'int | None' = None) -> 'None'",
+   "choose_name": "(self, entry_id: 'str', name: 'str') -> 'str'",
    "from_state": "(state: 'Mapping[str, Any]') -> 'Bibliography'",
-   "get": "(self, key: 'str') -> 'BibEntry | None'",
-   "remove": "(self, key: 'str') -> 'tuple[BibEntry, int]'",
+   "get": "(self, entry_id: 'str') -> 'KeptEntry | None'",
+   "named": "(self) -> 'list[NamedEntry]'",
+   "remove": "(self, entry_id: 'str') -> 'tuple[KeptEntry, int]'",
    "state": "(self) -> 'dict'",
-   "to_summaries": "(self) -> 'list[dict]'"
+   "to_summaries": "(self) -> 'list[dict]'",
+   "with_key": "(self, key: 'str') -> 'KeptEntry | None'"
   },
   "properties": []
  },
@@ -206,6 +209,17 @@
    "summary"
   ]
  },
+ "KeptEntry": {
+  "class": [
+   "object"
+  ],
+  "init": "(id: 'str', entry: 'BibEntry', chosen: 'str' = '') -> None",
+  "methods": {
+   "from_data": "(data: 'Mapping[str, Any]') -> 'KeptEntry'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "LabelsChanged": {
   "class": [
    "object"
@@ -267,6 +281,18 @@
   "properties": [
    "label",
    "summary"
+  ]
+ },
+ "NamedEntry": {
+  "class": [
+   "object"
+  ],
+  "init": "(kept: 'KeptEntry', name: 'str') -> None",
+  "methods": {
+   "to_summary": "(self) -> 'dict'"
+  },
+  "properties": [
+   "id"
   ]
  },
  "ObjectBody": {
@@ -410,7 +436,7 @@
   "class": [
    "Command"
   ],
-  "init": "(key: 'str') -> None",
+  "init": "(id: 'str') -> None",
   "methods": {
    "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
    "from_data": "(data, registry) -> 'RemoveBibliographyEntry'",
@@ -434,6 +460,21 @@
    "regions": "(self, model: 'object') -> 'tuple[ObjectSet, ...]'",
    "shifted_by": "(self, other: 'Command') -> 'Command | None'",
    "stub": "(self) -> 'dict'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": [
+   "label",
+   "summary"
+  ]
+ },
+ "RenameBibliographyEntry": {
+  "class": [
+   "Command"
+  ],
+  "init": "(id: 'str', name: 'str') -> None",
+  "methods": {
+   "apply": "(self, ctx: 'Context[TextModel]') -> 'Command'",
+   "from_data": "(data, registry) -> 'RenameBibliographyEntry'",
    "to_data": "(self) -> 'dict'"
   },
   "properties": [
@@ -803,5 +844,8 @@
  },
  "word_window": {
   "function": "(text: 'str', cursor: 'int', n: 'int', paragraph: 'str' = 'b1') -> 'TextRange'"
+ },
+ "worked_out_name": {
+  "function": "(entry: 'BibEntry') -> 'str'"
  }
 }

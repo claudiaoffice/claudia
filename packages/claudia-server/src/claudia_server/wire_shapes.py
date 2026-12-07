@@ -91,10 +91,14 @@ class Revisioned(TypedDict):
 
 @closed
 class BibliographyEntry(TypedDict):
-    """One entry of a text's bibliography (E9.15, D2183): its citation key and type, the family names of its authors
-    (or editors) and whether there are more than it names, its year and title decoded for display, and its BibTeX
-    text exactly as it was given."""
+    """One entry of a text's bibliography (E9.15, D2183, D2185): its id, its name and whether a person chose it (else
+    it is worked out from the entry), its citation key and type, the family names of its authors (or editors) and
+    whether there are more than it names, its year and title decoded for display, and its BibTeX text exactly as it
+    was given."""
 
+    id: str
+    name: str
+    named: bool
     key: str
     type: str
     authors: list[str]

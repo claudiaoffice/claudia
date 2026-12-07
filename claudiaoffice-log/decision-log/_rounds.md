@@ -569,4 +569,4 @@ repeat; D206 in part), D1865 (the panel), D1866 (the conformance suite and the r
 
 Agreed with the owner in the chat of 2026-12-07 that planned the first slice: D2181 (Tools ▸ Bibliography… opens a
 floating panel with Add Entry…, composes only), D2182 (Claudia's own BibTeX reader), D2183 (an entry is kept as the
-text it was given). D2184 (a citation key once, a clash refused) is Claude's proposal, waiting for the owner.
+text it was given). D2184 (a citation key once, a clash refused) is Claude's proposal, waiting for the owner. D2185 (an entry has an id the server makes and a name worked out from it until somebody chooses one; no letters after the year) is the owner's, from the same chat.

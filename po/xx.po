@@ -4489,6 +4489,10 @@ msgstr "[Nàmé & déscrîbé~~~~~~]"
 msgid "Name & describe…"
 msgstr "[Nàmé & déscrîbé…~~~~~~]"
 
+#: web/app/components/TextWorkspace.vue
+msgid "Name (leave it empty for the one worked out from the entry)"
+msgstr "[Nàmé (léàvé ît émpty fôr thé ôné wôrkéd ôût frôm thé éntry)~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "Name (what a reference in the chat points at)"
 msgstr "[Nàmé (whàt à référéncé în thé chàt pôînts àt)~~~~~~~~~~~~~~~~~~]"
@@ -6273,7 +6277,7 @@ msgstr "[Rémôvés “{name}” frôm thîs sérvér. Préséntàtîôns màdé
 msgid "Removing the key switches this server to the local model, because nothing else could answer."
 msgstr "[Rémôvîng thé kéy swîtchés thîs sérvér tô thé lôcàl môdél, bécàûsé nôthîng élsé côûld ànswér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/Workspace.vue
+#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "Rename"
 msgstr "[Rénàmé~~]"
 
@@ -6288,6 +6292,10 @@ msgstr "[Rénàmé Slîdé…~~~~~]"
 #: web/app/lib/export-losses.ts
 msgid "Rename a style to Body text, a heading or Quote to keep it."
 msgstr "[Rénàmé à stylé tô Bôdy téxt, à héàdîng ôr Qûôté tô kéép ît.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Rename bibliography entry"
+msgstr "[Rénàmé bîblîôgràphy éntry~~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue
 msgid "Rename collection"
@@ -6305,11 +6313,15 @@ msgstr "[Rénàmé slîdé~~~~~]"
 msgid "Rename {name}"
 msgstr "[Rénàmé {name}~~~~~]"
 
+#: web/app/components/BibliographyPanel.vue
+msgid "Rename {name}…"
+msgstr "[Rénàmé {name}…~~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "Rename {server}"
 msgstr "[Rénàmé {server}~~~~~~]"
 
-#: web/app/components/AdminFonts.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/AdminFonts.vue web/app/components/BibliographyPanel.vue web/app/components/ScrapbookPanel.vue
 msgid "Rename…"
 msgstr "[Rénàmé…~~~]"
 
@@ -7872,6 +7884,10 @@ msgstr "[Thé àvéràgé ôf thé dîstàncés ôf thé nûmbérs frôm théîr
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The base 10 logarithm of a positive number."
 msgstr "[Thé bàsé 10 lôgàrîthm ôf à pôsîtîvé nûmbér.~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-composes/src/claudia_composes/bibliography.py
+msgid "The bibliography has an entry called “{name}” already"
+msgstr "[Thé bîblîôgràphy hàs àn éntry càlléd “{name}” àlréàdy~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-composes/src/claudia_composes/commands.py
 msgid "The bibliography has an entry with the citation key “{key}” already"
@@ -13669,6 +13685,10 @@ msgstr "[théré îs àlréàdy à nûmbér fôrmàt càlléd “{name}”~~~~~~
 msgid "there is an open proposal; answer or withdraw it first"
 msgstr "[théré îs àn ôpén prôpôsàl; ànswér ôr wîthdràw ît fîrst~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "there is no bibliography entry {entry!r}"
+msgstr "[théré îs nô bîblîôgràphy éntry {éntry!r}~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "there is no branch called {branch!r}"
 msgstr "[théré îs nô brànch càlléd {brànch!r}~~~~~~~~~~~~~~]"
@@ -14833,10 +14853,6 @@ msgstr "[{method}: {parameter} {reason}~~~~~~~~~~~~]"
 msgid "{method}: {why}"
 msgstr "[{method}: {why}~~~~~~]"
 
-#: web/app/lib/bibliography.ts
-msgid "{names} & {last}"
-msgstr "[{names} & {last}~~~~~~]"
-
 #: web/app/lib/search.ts
 msgid "{names} ({count})"
 msgstr "[{names} ({count})~~~~~~~]"
@@ -14872,10 +14888,6 @@ msgstr "[{name} côûld nôt bé réàd: {reason}~~~~~~~~~~~~~~]"
 #: web/app/components/OpenDialog.vue
 msgid "{name} did not arrive whole. Drop it again."
 msgstr "[{name} dîd nôt àrrîvé whôlé. Drôp ît àgàîn.~~~~~~~~~~~~~~~~~]"
-
-#: web/app/lib/bibliography.ts
-msgid "{name} et al."
-msgstr "[{name} ét àl.~~~~~]"
 
 #: web/app/lib/names.ts
 msgid "{name} has no cells right now"

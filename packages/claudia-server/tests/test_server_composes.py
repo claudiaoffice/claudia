@@ -216,8 +216,12 @@ def test_an_entry_is_added_to_the_bibliography_in_one_step_and_read_by_everybody
     assert call(paper, "bibliography") == {"entries": []}
     answer = call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, BEN)
     assert "revision" in answer
+    assert answer["entry"].startswith("e")
     [entry] = call(paper, "bibliography", account=VERA)["entries"]
     assert entry == {
+        "id": answer["entry"],
+        "name": "Victor & Geels 2019",
+        "named": False,
         "key": "victor2019accelerating",
         "type": "misc",
         "authors": ["Victor", "Geels"],
@@ -240,6 +244,24 @@ def test_what_is_not_an_entry_and_a_key_taken_are_refused_with_a_sentence(paper)
         call(paper, "add_bibliography_entry", {"bibtex": "@book{Victor2019Accelerating}"})
     assert caught.value.code == "command_error"
     assert "victor2019accelerating" in str(caught.value)
+
+
+def test_an_entry_is_renamed_in_one_step_and_a_name_taken_is_refused(paper):
+    victor = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    meadows = call(paper, "add_bibliography_entry", {"bibtex": "@book{meadows, author = {Meadows, D.}, year = 1999}"})
+    call(paper, "rename_bibliography_entry", {"entry": victor, "name": "Low carbon"}, BEN)
+    assert [e["name"] for e in call(paper, "bibliography")["entries"]] == ["Low carbon", "Meadows 1999"]
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": meadows["entry"], "name": "low CARBON"})
+    assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": "e-none", "name": "x"})
+    assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": victor, "name": "x"}, VERA)
+    assert caught.value.code == "forbidden"
+    call(paper, "undo", account=BEN)
+    assert [e["name"] for e in call(paper, "bibliography")["entries"]] == ["Victor & Geels 2019", "Meadows 1999"]
 
 
 def test_viewers_and_the_ai_do_not_add_to_the_bibliography(paper):

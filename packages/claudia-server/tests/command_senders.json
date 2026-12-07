@@ -5,6 +5,7 @@
  "composes.MoveParagraphs": "person",
  "composes.Propose": "person",
  "composes.RemoveBibliographyEntry": "person",
+ "composes.RenameBibliographyEntry": "person",
  "composes.ResolveProposal": "person",
  "composes.SetLanguage": "person",
  "composes.SetObjectWrap": "person",

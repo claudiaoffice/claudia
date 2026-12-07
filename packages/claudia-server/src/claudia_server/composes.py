@@ -55,6 +55,7 @@ from claudia_composes import (
     PageSetupError,
     ParagraphAnchor,
     Propose,
+    RenameBibliographyEntry,
     ResolveProposal,
     SetObjectWrap,
     SetPageSetup,
@@ -99,7 +100,7 @@ from .styles import add_style_methods, own_css
 from .tables import add_table_methods, one_line
 from .thing_names import add_name_methods, paragraph_label
 from .what_if import add_what_if_methods
-from .wire import current_revision, done
+from .wire import current_revision, done, fresh_id
 from .wire_shapes import BibliographyView
 
 MAX_ZONE_WORDS = 10  # the widest ± n words zone a cursor may ask for
@@ -428,12 +429,24 @@ def _bibliography(ctx) -> BibliographyView:
 
 @composes_methods.method("add_bibliography_entry", "bibtex:str base:revision?", write=True)
 def _add_bibliography_entry(ctx, *, bibtex, base):
-    """Add one BibTeX entry (`bibtex`, kept exactly as it is given) to the bibliography, as one step in the history.
-    `command_error` says, in a sentence, what is wrong with what is not exactly one entry, or which entry has its
-    citation key already. People add entries; the ai does not (its citations are proposals, E9.16)."""
+    """Add one BibTeX entry (`bibtex`, kept exactly as it is given) to the bibliography, as one step in the history;
+    answers `{revision, entry}`, `entry` being the id it got. `command_error` says, in a sentence, what is wrong with
+    what is not exactly one entry, or which entry has its citation key already. People add entries; the ai does not
+    (its citations are proposals, E9.16)."""
     if ctx.account.is_ai:
         raise RequestError("forbidden", msg("people add entries to the bibliography, not the ai"))
-    return done(ctx, AddBibliographyEntry(bibtex), base)
+    entry_id = fresh_id("e", {kept.id for kept in _text(ctx).bibliography})
+    return done(ctx, AddBibliographyEntry(entry_id, bibtex), base, entry=entry_id)
+
+
+@composes_methods.method("rename_bibliography_entry", "entry:str name:str base:revision?", write=True)
+def _rename_bibliography_entry(ctx, *, entry, name, base):
+    """Give the bibliography entry `entry` the name `name`, or back the name worked out from its authors, year and
+    title for `""` (D2185). One step. `command_error` says which entry is called so already, or why `name` cannot be
+    a name."""
+    if _text(ctx).bibliography.get(entry) is None:
+        raise RequestError("command_error", msg("there is no bibliography entry {entry!r}", entry=entry))
+    return done(ctx, RenameBibliographyEntry(entry, name), base)
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)
