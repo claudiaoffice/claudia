@@ -61,6 +61,7 @@ VIEW_READS = frozenset(
         # composes
         "paragraphs",
         "page",
+        "bibliography",
         "look",
         "proposals",
     }

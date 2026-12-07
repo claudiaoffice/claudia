@@ -28,7 +28,7 @@ from collections.abc import Callable, Hashable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import NamedTuple, Protocol
 
-from .fields import Field, FieldsChanged, Shown, plain
+from .fields import Field, FieldResolver, FieldsChanged, RefField, Shown, plain
 from .generated import CONTENTS_STYLE, ContentsEntry, Generated, GeneratedChanged
 from .lists import Label, ListBook, numbering_labels
 from .paragraphs import MAX_LIST_LEVEL, ListItem, Paragraph
@@ -256,7 +256,8 @@ class TextStructure:
         """What the fields of every paragraph that has any read as now, by paragraph id. A reference to a paragraph
         shows its number (the label's, or its words when it has none), its words, both, its place (a slide's number;
         a page is the layout's) or its name; a reference to anything else (a picture) shows its name. One whose
-        target is gone is ``broken``. A document without fields costs one look at each paragraph."""
+        target is gone is ``broken``. Any other field (a citation) reads as the model's ``field_resolver`` says, or
+        ``broken`` in a model without one. A document without fields costs one look at each paragraph."""
         placed_all = list(self.reading_order())
         holders = [placed for placed in placed_all if placed.paragraph.fields]
         if not holders:
@@ -266,9 +267,14 @@ class TextStructure:
         named = getattr(self.host, "named_things", None)
         names = {thing: name for _kind, thing, name in named()} if named is not None else {}
         exists = getattr(self.host, "has_thing", lambda _thing: False)
+        made = getattr(self.host, "field_resolver", None)
+        other: FieldResolver = made() if made is not None else _unknown
         return {
             placed.paragraph.id: tuple(
-                _resolve(field, by_id.get(field.target), labels, names, exists) for field in placed.paragraph.fields
+                _resolve(field, by_id.get(field.target), labels, names, exists)
+                if isinstance(field, RefField)
+                else other(field)
+                for field in placed.paragraph.fields
             )
             for placed in holders
         }
@@ -318,8 +324,17 @@ class TextStructure:
         self._told_entries = now
 
 
+def _unknown(_field: Field) -> Shown:
+    """What a field reads as in a model that does not work out its kind: nothing that could be mistaken for words."""
+    return Shown("", "broken")
+
+
 def _resolve(
-    found: Field, target: Placed | None, labels: dict[str, Label], names: dict[str, str], exists: Callable[[str], bool]
+    found: RefField,
+    target: Placed | None,
+    labels: dict[str, Label],
+    names: dict[str, str],
+    exists: Callable[[str], bool],
 ) -> Shown:
     """What one field reads as (see :meth:`TextStructure.shown`)."""
     if target is None:

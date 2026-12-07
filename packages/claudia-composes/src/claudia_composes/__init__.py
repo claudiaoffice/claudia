@@ -7,6 +7,8 @@ page       PageSetup (the kernel's, D917): the paper, orientation, margins and p
 language   normalize_language, SetLanguage (the kernel's, D917): the language a text is written in (D915)
 region     TextRange, and ``word_window``: the ± n words zone around a cursor (D11)
 runs       authorship runs (E9.10), kept by the commands so that the log alone rebuilds them
+bibtex     read_entry, BibEntry: Claudia's own reader of one BibTeX entry (E9.15, D2182)
+bibliography  Bibliography: the entries a text holds, each with an id, a name and a citation key (E9.15, D2183–D2185)
 events     what a client that holds the paragraphs needs to follow them
 """
 
@@ -34,13 +36,19 @@ from claudia_core import (  # noqa: F401
 from . import commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .anchors import DEFAULT_WRAP_GAP, MAX_ANCHOR_OFFSET, MAX_WRAP_GAP, WRAPS, ParagraphAnchor
+from .bibliography import Bibliography, BibliographyChanged, KeptEntry, NamedEntry, worked_out_name
+from .bibtex import MAX_ENTRY_CHARS, BibEntry, read_entry
+from .citations import CITATION_STYLES, DEFAULT_CITATION_STYLE, AuthorYear, CitationStyle, citation_style
 from .commands import (
     AcceptProposal,
+    AddBibliographyEntry,
     DeleteText,
     InsertText,
     JoinParagraphs,
     MoveParagraphs,
     Propose,
+    RemoveBibliographyEntry,
+    RenameBibliographyEntry,
     ResolveProposal,
     SetLanguage,
     SetObjectWrap,
@@ -72,7 +80,23 @@ from .region import TextRange, word_window
 from .spans import TextCommand
 
 __all__ = [
+    "AuthorYear",
+    "CITATION_STYLES",
+    "CitationStyle",
+    "DEFAULT_CITATION_STYLE",
+    "citation_style",
     "__version__",
+    "AddBibliographyEntry",
+    "BibEntry",
+    "Bibliography",
+    "BibliographyChanged",
+    "KeptEntry",
+    "NamedEntry",
+    "RemoveBibliographyEntry",
+    "RenameBibliographyEntry",
+    "worked_out_name",
+    "MAX_ENTRY_CHARS",
+    "read_entry",
     "AcceptProposal",
     "AddObject",
     "ParagraphAnchor",

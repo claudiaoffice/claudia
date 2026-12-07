@@ -42,7 +42,17 @@ from claudia_composes import (
     TextModel,
     builtin_styles,
 )
-from claudia_core import MAX_LIST_LEVEL, ListItem, Rasterise, StyleBook, TableDef, VisualObject, plain, primitive
+from claudia_core import (
+    MAX_LIST_LEVEL,
+    ListItem,
+    Rasterise,
+    RefField,
+    StyleBook,
+    TableDef,
+    VisualObject,
+    plain,
+    primitive,
+)
 from claudia_odf_io import is_written, look_of, stamp_office_meta
 from claudia_opc_io import owns, reconcile
 
@@ -213,7 +223,12 @@ def _patch_lists(
 def _targets(model: TextModel) -> set[str]:
     """The paragraphs of the text that a reference points at: they get a bookmark."""
     paragraphs = {paragraph.id for paragraph in model.paragraphs}
-    return {f.target for paragraph in model.paragraphs for f in paragraph.fields if f.target in paragraphs}
+    return {
+        f.target
+        for paragraph in model.paragraphs
+        for f in paragraph.fields
+        if isinstance(f, RefField) and f.target in paragraphs
+    }
 
 
 def _patch_setup(document: Any, baseline: TextModel, current: TextModel) -> tuple[WordNames, set[str]]:

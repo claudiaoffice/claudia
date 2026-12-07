@@ -251,7 +251,9 @@ def _odf_end(label: str) -> str:
 
 
 _ODF_REF = re.compile(rf"^{_odf_end('first')}(?::{_odf_end('second')})?$")
-_ODF_BRACKET = re.compile(r"\[(?:[^\]'\"]|'(?:[^']|'')*')*\]")
+#: A quoted sheet name ends at a quote that no second quote follows: ``''`` inside it has one reading only, so a
+#: reference full of quotes is matched in linear time, not in exponential (SEC-43).
+_ODF_BRACKET = re.compile(r"\[(?:[^\]'\"]|'(?:[^']|'')*'(?!'))*\]")
 _PLAIN_CELL = re.compile(r"\$?[A-Za-z]{1,3}\$?\d+")
 _COLUMN_ONLY = re.compile(r"\$?[A-Za-z]{1,3}")
 

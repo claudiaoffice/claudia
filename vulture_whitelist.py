@@ -160,6 +160,10 @@ used._sections  # composes_methods.method("sections") (E9.12, composes_sections.
 used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
 used._set_page  # composes_methods.method("set_page")
+used._bibliography  # composes_methods.method("bibliography")
+used._add_bibliography_entry  # composes_methods.method("add_bibliography_entry")
+used._rename_bibliography_entry  # composes_methods.method("rename_bibliography_entry")
+used._insert_citation  # composes_methods.method("insert_citation")
 used._language  # table.method("language") in printing.add_language_methods
 used._set_language  # table.method("set_language") in printing.add_language_methods
 used._print_setup  # table.method("print_setup") in creates_methods_with
