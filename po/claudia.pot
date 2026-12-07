@@ -6865,6 +6865,10 @@ msgstr ""
 msgid "Set height"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "Set its language to {language}"
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Set seed"
 msgstr ""
@@ -9479,6 +9483,10 @@ msgstr ""
 
 #: web/app/lib/noun-phrases.ts
 msgid "This paragraph only"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "This paragraph seems to be {language}"
 msgstr ""
 
 #: web/app/lib/search.ts

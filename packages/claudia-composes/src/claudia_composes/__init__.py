@@ -50,7 +50,7 @@ from .commands import (
     SetWordsLanguage,
     SplitParagraph,
 )
-from .events import FieldsPut, ItemChanged, ParagraphGenerated, ParagraphsMoved
+from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ParagraphsMoved
 from .language import LanguageError, normalize_language
 from .model import (
     BUILTIN_STYLES,
@@ -97,6 +97,7 @@ __all__ = [
     "JoinParagraphs",
     "MoveParagraphs",
     "LanguageError",
+    "LanguagesChanged",
     "LabelsChanged",
     "DEFAULT_WRAP_GAP",
     "MAX_ANCHOR_OFFSET",

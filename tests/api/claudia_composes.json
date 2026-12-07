@@ -168,6 +168,16 @@
   "methods": {},
   "properties": []
  },
+ "LanguagesChanged": {
+  "class": [
+   "object"
+  ],
+  "init": "(paragraph: 'str', language: 'str | None', runs: 'tuple[Run, ...]' = ()) -> None",
+  "methods": {
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
  "MAX_ANCHOR_OFFSET": {
   "value": "10000"
  },

@@ -33,9 +33,9 @@ gloss that D1857 left to this story is built here (D1858).
   insertions, deletions, splits, joins, paste within the document and undo with no new machinery. `normalized` joins
   neighbours only when author, via and language are equal. Plain data: `[length, author, via, language]`; old data
   (three items) reads as `None`. "Who Wrote What" draws by author only and is unchanged.
-* **Which wins:** words, then paragraph, then document (D1843). `claudia_core.stated_at(paragraph, document)` gives
-  the `Stated(base, spans)` of a paragraph for the detector: base is the paragraph's language or the document's,
-  spans the runs whose language differs from it.
+* **Which wins:** words, then paragraph, then document (D1843). `claudia_server.glasses.statement_of(paragraph, document)`
+  gives the `Stated(base, spans)` of a paragraph for the detector: base is the paragraph's language or the document's,
+  spans the runs whose language differs from it (`claudia_core.paragraphs.stated_spans`).
 * **Typing inside stated words keeps their language:** `InsertText` from a person takes the language of the character
   before the caret (the one after it at a paragraph's start) when that character's run states one. Text that undo or
   a proposal puts back carries its own runs and is not changed.
@@ -55,19 +55,20 @@ gloss that D1857 left to this story is built here (D1858).
 
 ## The glasses and the paragraph gloss
 
-* The glasses read each paragraph with `stated_at(paragraph, model.language)`; the cache key holds the paragraph's
-  stated languages, so stating a language reads the paragraph again. A paragraph language event queues the paragraph
-  like a text change.
+* The glasses read each paragraph with `statement_of(paragraph, model.language)`; the cache key and what each wearer
+  was last sent hold that statement beside the text, so stating a language reads the paragraph again on the pass any
+  step starts. The region of a word's dictionary is the statement over that word (`en-US` words in a German text).
 * Words of "no language" are never glossed (the detector already gives them none, D1848).
 * **The paragraph gloss** is left by the spelling glasses on a paragraph the detector is sure is in another language
   than stated: at least 5 words with a language, at least 80 % of them in one language L other than the paragraph's,
   their mean confidence at least `SURE` (0.9), and L installed. Then the paragraph gets one gloss of kind `language`
-  covering the paragraph, "This paragraph seems to be {language}", its one alternative "Set its language to
-  {language}", and its words in L are not glossed as misspelled in the stated language (they are read in L, as today).
+  covering the paragraph, "This paragraph seems to be {language}", whose action is "Set its language to {language}";
+  its words read in the stated language are then not glossed (they are not in it), its words in L are checked in L.
+  Words stated on their own are not counted.
   The thresholds sit in `SpellingGlasses` beside `SURE`, to be tuned on the bench's sentences.
 * **Taking it** sends `set_paragraph_language`, an ordinary step; the gloss is gone on the next reading. "Dismiss here"
   works as for any gloss (D1842). The popover and the context menu show it like a word's gloss; its "alternative" is
-  an action, so the gloss wire gets `action: {method, params}` beside `alternatives`.
+  an action, so the gloss wire gets `action: {label, method, params}` beside `alternatives` (`null` for the others).
 
 ## The layout, the print preview and the PDF (D1858)
 

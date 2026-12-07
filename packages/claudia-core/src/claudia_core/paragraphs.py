@@ -176,7 +176,7 @@ class Paragraph:
     generated: Generated | None = None
     #: The fields in the words, in order. The *k*-th U+FFFC of ``text`` is the *k*-th field (step H).
     fields: tuple[Field, ...] = ()
-    #: The language stated for the paragraph, a BCP 47 tag or :data:`NO_LANGUAGE`; ``None``: the document's (E17.7,
+    #: The language stated for the paragraph, a BCP 47 tag or ``"zxx"`` (no language); ``None``: the document's (E17.7,
     #: D1843). A few words' own is on their runs.
     language: str | None = None
 

@@ -263,7 +263,7 @@ class SetParagraphLanguage(Command):
     kind: ClassVar[str] = "composes.SetParagraphLanguage"
     paragraphs: tuple[str, ...]
     language: str | None
-    #: On an undo: what each paragraph had, in the order of ``paragraphs`` (``language`` is then not used).
+    #: What each paragraph had, in the order of ``paragraphs``, given back by an undo (``language`` is unused then).
     each: tuple[str | None, ...] = ()
 
     def __post_init__(self) -> None:

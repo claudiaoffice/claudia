@@ -6865,6 +6865,10 @@ msgstr "[Sérvér séttîngs pàgés~~~~~~~~]"
 msgid "Set height"
 msgstr "[Sét héîght~~~~]"
 
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "Set its language to {language}"
+msgstr "[Sét îts làngûàgé tô {language}~~~~~~~~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Set seed"
 msgstr "[Sét sééd~~~]"
@@ -9480,6 +9484,10 @@ msgstr "[Thîs pàràgràph~~~~~~]"
 #: web/app/lib/noun-phrases.ts
 msgid "This paragraph only"
 msgstr "[Thîs pàràgràph ônly~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "This paragraph seems to be {language}"
+msgstr "[Thîs pàràgràph sééms tô bé {language}~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/search.ts
 msgid "This pattern has too many brackets inside each other."

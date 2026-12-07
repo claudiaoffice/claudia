@@ -6865,6 +6865,10 @@ msgstr "Seiten der Servereinstellungen"
 msgid "Set height"
 msgstr "Höhe festlegen"
 
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "Set its language to {language}"
+msgstr "Sprache auf {language} setzen"
+
 #: web/app/components/RandomDialog.vue
 msgid "Set seed"
 msgstr "Startwert setzen"
@@ -9480,6 +9484,10 @@ msgstr "Dieser Absatz"
 #: web/app/lib/noun-phrases.ts
 msgid "This paragraph only"
 msgstr "Nur dieser Absatz"
+
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "This paragraph seems to be {language}"
+msgstr "Dieser Absatz scheint {language} zu sein"
 
 #: web/app/lib/search.ts
 msgid "This pattern has too many brackets inside each other."
