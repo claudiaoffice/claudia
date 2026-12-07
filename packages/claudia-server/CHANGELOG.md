@@ -3,12 +3,13 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [0.49.0] - 2026-12-07
+## [0.50.0] - 2026-12-07
 
 ### Added
 - A container's picture is made in the document's worker (E3.15 S6, #614, D1968): the tool, checking and measuring
   the SVG and the render cache no longer run on the loop that answers the document's people. `RenderDesk` takes a
-  `recipe` (`RenderRecipe`: the state folder, the plugins folder, the tools and the font catalogue as they are now),
+  `recipe` (`RenderRecipe`: the state folder, the plugins folder, the tools and the font catalogue as they are now, and
+  whether pictures are kept on disk, which a server of sealed documents does not, SEC-42),
   from which the worker builds the render service once and keeps it (`render_in_worker`). A render is a view of kind
   `render` (time limit 120 s in `JobSettings.limits`): it lands only if the container's type, source and settings are
   unchanged. It takes a token of `heavy_jobs`, so renders count toward the server's limit instead of two per
@@ -24,6 +25,29 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `remove_person_in_turn`; `download_claudia`, `change_role` and `remove_person` answer late (a person removed or
   lowered is cut off at once, and the answer comes once the keys are renewed). Every write of the file by a turn
   holds the store's lock.
+
+## [0.49.0] - 2026-12-07
+
+### Added
+- `UploadDesk.probe()` (what a file is, slow, run beside the event loop) and `UploadDesk.hold()` (keep it under a
+  token); `put()` is the two in one. `Connection.gone()` closes a window of a deleted document; `HostedDocument` takes
+  `on_deleted`. `Hello.names_hidden` and `Gateway(list_documents=)`: whether the server keeps its names to itself.
+
+### Fixed
+- A server that does not list its documents no longer tells a stranger whether a name is taken (SEC-40): a hello
+  that brought a file for a name in use said "is here already" before any password was checked and counted no failed
+  login, so that even someone without the access secret could try names. There, only a person of that document is
+  told now; anyone else is refused as a wrong password is, and counted. A server that lists its documents answers as
+  before.
+- A server of sealed documents keeps no picture of a container on disk (SEC-42): a formula or a diagram lay as plain
+  SVG in `<state>/render/results`, beside the sealed file. The main process and every document process render with
+  `keep_results=False` there, and a sealed server removes the pictures an earlier version kept when it starts.
+- Deleting a document closes every window of it (CODE-177): a colleague's window stayed open and an edit sent after
+  the delete was taken. Every window now stops taking requests, is closed with 4404 once the owner's answer is out,
+  and the hub lets go of the document.
+- Uploads, a presentation made from a template, and the base64 of an export are no longer made on the event loop
+  (PERF-27), so other documents are answered meanwhile.
+- A scrapbook change no longer keeps a lock per person for as long as the server runs (PERF-29).
 
 ## [0.48.0] - 2026-12-06
 

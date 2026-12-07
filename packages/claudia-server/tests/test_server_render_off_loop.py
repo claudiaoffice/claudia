@@ -199,3 +199,18 @@ def test_a_render_past_its_time_limit_stops_its_worker_and_says_so(setup, monkey
         assert told["ok"] is False and "too long" in told["message"]
 
     scenario(desk, body)
+
+
+@pytest.mark.parametrize("keep", [True, False])
+def test_a_worker_keeps_pictures_on_disk_only_where_the_server_may(tmp_path, monkeypatch, keep):
+    """A server of sealed documents keeps no picture on disk (SEC-42): the recipe carries that to the worker."""
+    plugins = tmp_path / "plugins"
+    plugins.mkdir()
+    (plugins / "boxer.json").write_text(json.dumps(MANIFEST))
+    tool = boxer(tmp_path, tmp_path / "drawn.txt")
+    monkeypatch.setattr(containers_module, "_RENDERS", None)
+    recipe = RenderRecipe(tmp_path / "state", plugins, {"boxer": str(tool)}, keep_results=keep)
+    containers_module.render_in_worker(recipe, "boxer", "hello", {})
+    results = tmp_path / "state" / "render" / "results"
+    kept = [p for p in results.rglob("*") if p.is_file()] if results.exists() else []
+    assert bool(kept) is keep

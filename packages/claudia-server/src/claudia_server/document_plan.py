@@ -138,13 +138,20 @@ class DocumentPlan:
         work = self.render.state_dir / "render"
         registry = builtin_registry(lambda: shared.catalogue, work / "plugins")
         registry.load_directory(self.render.plugins_dir, work / "plugins")
-        service = RenderService(registry, ToolRegistry(lambda: shared.tools), work)
+        # A sealed document's pictures show what it says: none is kept on disk (SEC-42).
+        service = RenderService(registry, ToolRegistry(lambda: shared.tools), work, keep_results=self.store != SEALED)
         draw = shared.tools.get("rsvg_convert")
         program = draw.get("path") if isinstance(draw, dict) else draw
         plan = self.render
 
         def recipe() -> RenderRecipe:  # how the document's worker makes the pictures (D1968), as shared is now
-            return RenderRecipe(plan.state_dir, plan.plugins_dir, dict(shared.tools), shared.catalogue)
+            return RenderRecipe(
+                plan.state_dir,
+                plan.plugins_dir,
+                dict(shared.tools),
+                shared.catalogue,
+                keep_results=service.keeps_results,
+            )
 
         return RenderDesk(service, svg_rasteriser(program), recipe=recipe)  # type: ignore[arg-type]
 

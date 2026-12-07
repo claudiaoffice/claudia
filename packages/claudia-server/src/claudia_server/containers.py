@@ -70,12 +70,14 @@ class RenderRecipe:
     """How a worker makes the render service the server has (``cli._renderings``): the server's state folder (the
     service works and keeps its pictures under ``render/`` there), the folder of plugin manifests, the programs
     registered as tools now and the font catalogue LaTeX sets with. Pickled with each render, so a tool or a font an
-    administrator changes is used by the next one."""
+    administrator changes is used by the next one. Without ``keep_results`` the worker keeps no picture on disk, as a
+    server of sealed documents must not (SEC-42)."""
 
     state_dir: Path
     plugins_dir: Path
     tools: dict[str, object] = field(default_factory=dict)
     catalogue: Any = None
+    keep_results: bool = True
 
 
 class _WorkerRenders:
@@ -85,12 +87,14 @@ class _WorkerRenders:
     def __init__(self, recipe: RenderRecipe):
         from claudia_render import RenderService, ToolRegistry, builtin_registry  # noqa: PLC0415 - loads renderers
 
-        self.folders = (recipe.state_dir, recipe.plugins_dir)
+        self.made_as = (recipe.state_dir, recipe.plugins_dir, recipe.keep_results)
         self.recipe = recipe
         work = recipe.state_dir / "render"
         registry = builtin_registry(lambda: self.recipe.catalogue, work / "plugins")
         registry.load_directory(recipe.plugins_dir, work / "plugins")
-        self.service = RenderService(registry, ToolRegistry(lambda: self.recipe.tools), work)
+        self.service = RenderService(
+            registry, ToolRegistry(lambda: self.recipe.tools), work, keep_results=recipe.keep_results
+        )
         self.loop = asyncio.new_event_loop()
 
 
@@ -103,7 +107,7 @@ def render_in_worker(
     """Make the picture of a container in a document's worker (D1968): what the service made, and the picture as the
     document keeps it, checked and measured (``decode_image``). Raises what :meth:`RenderService.render` raises."""
     global _RENDERS  # noqa: PLW0603 - the worker's own service, kept between its jobs
-    if _RENDERS is None or _RENDERS.folders != (recipe.state_dir, recipe.plugins_dir):
+    if _RENDERS is None or _RENDERS.made_as != (recipe.state_dir, recipe.plugins_dir, recipe.keep_results):
         _RENDERS = _WorkerRenders(recipe)
     _RENDERS.recipe = recipe
     rendered = _RENDERS.loop.run_until_complete(_RENDERS.service.render(kind, source, params))

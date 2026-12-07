@@ -503,6 +503,9 @@ The owner's answers are on #857 (Q6, Q7).
 - **Where.** `cli._renderings` gives the one-process server its recipe; `DocumentPlan.renderings` gives a document
   process one from its `RenderPlan` and `Shared`. A desk without a recipe (a stand-in service in the tests) renders
   on the loop.
+- **Pictures on disk (SEC-42, merged from main 2026-12-07).** A server of sealed documents keeps no picture on disk:
+  `RenderRecipe.keep_results` carries that to the worker's service (`cli._renderings`: not sealed;
+  `DocumentPlan.renderings`: as the process's own service). Without it the merge would have brought the pictures back.
 - **Rasterising and PDF.** Rasterising SVG to PNG runs inside an export, which already runs in the worker; the server
   makes no PDF (D901). Nothing else of #614 was left on the loop.
 - **Seen, not changed.** A document process holds its memory cap as a hard limit (`cap_process`), and so does its
