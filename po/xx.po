@@ -3881,13 +3881,29 @@ msgstr "[Làîd ôût wîth~~~~~]"
 msgid "Landscape"
 msgstr "[Làndscàpé~~~~]"
 
-#: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr "[Làngûàgé~~~]"
 
 #: web/app/components/AdminWriting.vue
 msgid "Language detector"
 msgstr "[Làngûàgé détéctôr~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Language of These Words…"
+msgstr "[Làngûàgé ôf Thésé Wôrds…~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of the document"
+msgstr "[Làngûàgé ôf thé dôcûmént~~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of these words"
+msgstr "[Làngûàgé ôf thésé wôrds~~~~~~~~~]"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of this paragraph"
+msgstr "[Làngûàgé ôf thîs pàràgràph~~~~~~~~~~]"
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
 msgid "Larger"
@@ -4526,6 +4542,10 @@ msgid "Names…"
 msgstr "[Nàmés…~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Never check the words selected, or the word at the cursor: a name, code, a made-up word"
+msgstr "[Névér chéck thé wôrds séléctéd, ôr thé wôrd àt thé cûrsôr: à nàmé, côdé, à màdé-ûp wôrd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "New"
 msgstr "[Néw~]"
 
@@ -4620,6 +4640,10 @@ msgstr "[Néxt màtch~~~~]"
 #: web/app/components/PresentShow.vue
 msgid "Next slide"
 msgstr "[Néxt slîdé~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/lib/language-menu.ts
+msgid "No Language"
+msgstr "[Nô Làngûàgé~~~~]"
 
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
@@ -4748,6 +4772,10 @@ msgstr "[Nôné ôf thésé fîlés îs à fônt thîs sérvér càn ûsé.~~~~~
 #: web/app/components/RandomDialog.vue
 msgid "Normal"
 msgstr "[Nôrmàl~~]"
+
+#: web/app/lib/language-menu.ts
+msgid "Not Set"
+msgstr "[Nôt Sét~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "Not a font file: TrueType or OpenType (.ttf, .otf), or a .zip of them."
@@ -7353,6 +7381,14 @@ msgstr "[Stàrtîng {app}…~~~~~~]"
 msgid "Starts as a copy of “{name}”: its placeholders and the objects on it."
 msgstr "[Stàrts às à côpy ôf “{name}”: îts plàcéhôldérs ànd thé ôbjécts ôn ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the paragraphs selected, or of the one the cursor is in"
+msgstr "[Stàté thé làngûàgé ôf thé pàràgràphs séléctéd, ôr ôf thé ôné thé cûrsôr îs în~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the words selected: they are checked and hyphenated by it"
+msgstr "[Stàté thé làngûàgé ôf thé wôrds séléctéd: théy àré chéckéd ànd hyphénàtéd by ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/FontsDialog.vue
 msgid "Status"
 msgstr "[Stàtûs~~]"
@@ -7737,6 +7773,10 @@ msgstr "[Thàt sérvér rûns {other}. Thîs wîndôw îs {this} — ôpén ît 
 msgid "That was deleted. This is the last moment it was there."
 msgstr "[Thàt wàs délétéd. Thîs îs thé làst mômént ît wàs théré.~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/language-menu.ts
+msgid "The Document's"
+msgstr "[Thé Dôcûmént's~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The ISO week number of a date: weeks start on Monday and week 1 is the one with the first Thursday."
 msgstr "[Thé ÎSÔ wéék nûmbér ôf à dàté: wééks stàrt ôn Môndày ànd wéék 1 îs thé ôné wîth thé fîrst Thûrsdày.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -7744,6 +7784,10 @@ msgstr "[Thé ÎSÔ wéék nûmbér ôf à dàté: wééks stàrt ôn Môndày �
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The Open dialog could not be shown: {reason}"
 msgstr "[Thé Ôpén dîàlôg côûld nôt bé shôwn: {reason}~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/language-menu.ts
+msgid "The Paragraph's"
+msgstr "[Thé Pàràgràph's~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The Pearson correlation of two ranges (the same as CORREL)."
@@ -8244,6 +8288,10 @@ msgstr "[Thé làngûàgé ôf thé dôcûmént~~~~~~~~~~~]"
 #: web/app/components/PrintPreview.vue
 msgid "The language of the document: its words are hyphenated by it"
 msgstr "[Thé làngûàgé ôf thé dôcûmént: îts wôrds àré hyphénàtéd by ît~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "The language the whole document is written in, unless a paragraph or a few words say otherwise"
+msgstr "[Thé làngûàgé thé whôlé dôcûmént îs wrîttén în, ûnléss à pàràgràph ôr à féw wôrds sày ôthérwîsé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "The largest areas keep their look; the rest look plain."
@@ -9049,6 +9097,10 @@ msgstr "[Thé whôlé téxt~~~~~~]"
 msgid "The width of the column whose header you pressed"
 msgstr "[Thé wîdth ôf thé côlûmn whôsé héàdér yôû présséd~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/TextWorkspace.vue
+msgid "The words in a table take the language of the document."
+msgstr "[Thé wôrds în à tàblé tàké thé làngûàgé ôf thé dôcûmént.~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/StyleSpec.vue
 msgid "The words will be hard to read on this background."
 msgstr "[Thé wôrds wîll bé hàrd tô réàd ôn thîs bàckgrôûnd.~~~~~~~~~~~~~~~~~~~~]"
@@ -9237,6 +9289,10 @@ msgstr "[Théré îs nôthîng tô ûndô.~~~~~~~~~~]"
 msgid "There is only one slide."
 msgstr "[Théré îs ônly ôné slîdé.~~~~~~~~~~]"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "These Words…"
+msgstr "[Thésé Wôrds…~~~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "These are slides. Open them with Claudia Creates."
 msgstr "[Thésé àré slîdés. Ôpén thém wîth Clàûdîà Créàtés.~~~~~~~~~~~~~~~~~~~~]"
@@ -9320,6 +9376,10 @@ msgstr "[Thînnér bôrdér~~~~~~]"
 #: web/app/lib/admin-fonts.ts
 msgid "This .zip cannot be opened."
 msgstr "[Thîs .zîp cànnôt bé ôpénéd.~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "This Paragraph…"
+msgstr "[Thîs Pàràgràph…~~~~~~]"
 
 #: web/app/components/SearchPanel.vue
 msgid "This also appears in {count} formulas, which are left alone."
@@ -9584,6 +9644,10 @@ msgstr "[Thîs sérvér hàs nô làngûàgé dàtà fôr thé wrîtîng tôôls
 #: web/app/components/AdminWriting.vue
 msgid "This server has no language detectors."
 msgstr "[Thîs sérvér hàs nô làngûàgé détéctôrs.~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/language-menu.ts
+msgid "This server has no language packages."
+msgstr "[Thîs sérvér hàs nô làngûàgé pàckàgés.~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."

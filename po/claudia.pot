@@ -3881,12 +3881,28 @@ msgstr ""
 msgid "Landscape"
 msgstr ""
 
-#: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr ""
 
 #: web/app/components/AdminWriting.vue
 msgid "Language detector"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Language of These Words…"
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of the document"
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of these words"
+msgstr ""
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of this paragraph"
 msgstr ""
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
@@ -4526,6 +4542,10 @@ msgid "Names…"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Never check the words selected, or the word at the cursor: a name, code, a made-up word"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "New"
 msgstr ""
 
@@ -4619,6 +4639,10 @@ msgstr ""
 
 #: web/app/components/PresentShow.vue
 msgid "Next slide"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/lib/language-menu.ts
+msgid "No Language"
 msgstr ""
 
 #: web/app/components/ShortcutsDialog.vue
@@ -4747,6 +4771,10 @@ msgstr ""
 
 #: web/app/components/RandomDialog.vue
 msgid "Normal"
+msgstr ""
+
+#: web/app/lib/language-menu.ts
+msgid "Not Set"
 msgstr ""
 
 #: web/app/lib/admin-fonts.ts
@@ -7353,6 +7381,14 @@ msgstr ""
 msgid "Starts as a copy of “{name}”: its placeholders and the objects on it."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the paragraphs selected, or of the one the cursor is in"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the words selected: they are checked and hyphenated by it"
+msgstr ""
+
 #: web/app/components/FontsDialog.vue
 msgid "Status"
 msgstr ""
@@ -7737,12 +7773,20 @@ msgstr ""
 msgid "That was deleted. This is the last moment it was there."
 msgstr ""
 
+#: web/app/lib/language-menu.ts
+msgid "The Document's"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The ISO week number of a date: weeks start on Monday and week 1 is the one with the first Thursday."
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The Open dialog could not be shown: {reason}"
+msgstr ""
+
+#: web/app/lib/language-menu.ts
+msgid "The Paragraph's"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -8243,6 +8287,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "The language of the document: its words are hyphenated by it"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "The language the whole document is written in, unless a paragraph or a few words say otherwise"
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -9049,6 +9097,10 @@ msgstr ""
 msgid "The width of the column whose header you pressed"
 msgstr ""
 
+#: web/app/components/TextWorkspace.vue
+msgid "The words in a table take the language of the document."
+msgstr ""
+
 #: web/app/components/StyleSpec.vue
 msgid "The words will be hard to read on this background."
 msgstr ""
@@ -9237,6 +9289,10 @@ msgstr ""
 msgid "There is only one slide."
 msgstr ""
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "These Words…"
+msgstr ""
+
 #: web/app/components/OpenDialog.vue
 msgid "These are slides. Open them with Claudia Creates."
 msgstr ""
@@ -9319,6 +9375,10 @@ msgstr ""
 
 #: web/app/lib/admin-fonts.ts
 msgid "This .zip cannot be opened."
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "This Paragraph…"
 msgstr ""
 
 #: web/app/components/SearchPanel.vue
@@ -9583,6 +9643,10 @@ msgstr ""
 
 #: web/app/components/AdminWriting.vue
 msgid "This server has no language detectors."
+msgstr ""
+
+#: web/app/lib/language-menu.ts
+msgid "This server has no language packages."
 msgstr ""
 
 #: web/app/lib/server-name.ts

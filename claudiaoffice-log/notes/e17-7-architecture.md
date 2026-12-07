@@ -104,12 +104,18 @@ gloss that D1857 left to this story is built here (D1858).
 
 * **Format ▸ Language ▸** `Document…` (the document language, every language as the print preview offers),
   `This Paragraph…` and `These Words…` (each opens a short popover: the languages the server has a package for, then
-  No Language; the current one marked), `No Language` (the selected words, or the caret's word). The menu definition
+  No Language; the current one marked), `No Language` (the selected words, or the caret's word). Each list starts
+  with stating nothing ("The Document's", "The Paragraph's", "Not Set"), so the next one out decides again. The
+  popover is the page's `ContextMenu` with the items of `web/app/lib/language-menu.ts`. The menu definition
   has no data-driven entries (`manifest.py`'s note: style names, shape library): a list that differs from server to
   server is a page popover opened by one entry, like Apply Style… (D300, D301).
 * Context menu of the text: `Language of These Words…`.
 * Editors only (`fits=EDITORS`); a viewer sees them greyed out with the reason.
-* The workbook (`claudia-menus.xlsx`) gets the four rows and the context menu row; keys: none proposed.
+* The workbook (`claudia-menus.xlsx`) gets the four rows and the context menu rows. Every menu entry has a key (UX-35),
+  so keys are proposed for the owner to confirm: These Words… Alt+L, This Paragraph… Alt+Shift+L, Document…
+  Alt+Shift+D, No Language Ctrl+Alt+U; on a Mac Cmd+Ctrl (+Shift) and the letter, and Cmd+Option+U.
+* The paragraph gloss has no underline (its words' glosses stay visible) but a tick along the paragraph; the popover and
+  the context menu offer its step ("Set its language to English") where a word's gloss offers alternatives.
 
 ## Slices
 
