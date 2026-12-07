@@ -155,6 +155,10 @@ NOT_SAVED_CLOSE = 4507
 """The close code of a window whose document could not be written (D2013): the apps connect again, and say that the
 last edit was not saved. (1013, which also asks to come back later, is final for the apps: a full document.)"""
 
+DELETED_CLOSE = 4404
+"""The close code of every window of a document its owner deleted (CODE-177): it is gone, as an address that names no
+document is, and the apps take it as final."""
+
 RESTARTED_CLOSE = 4512
 """The close code of a window whose document's process died (D1886), which the apps do not take as final. They connect
 again and say that the document was restarted; it comes back from its journal, with every acknowledged edit."""

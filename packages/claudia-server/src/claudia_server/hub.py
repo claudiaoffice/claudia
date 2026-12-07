@@ -62,6 +62,7 @@ from .office_export import Exports
 from .private_notes import PrivateNotesStore
 from .protocol import (
     DEFAULT_LOCALE,
+    DELETED_CLOSE,
     NOT_SAVED_CLOSE,
     PROTOCOL_VERSION,
     Context,
@@ -357,6 +358,16 @@ class Connection:
         self._held.clear()
         self._hang_up(NOT_SAVED_CLOSE)
 
+    def gone(self) -> None:
+        """The document was deleted (CODE-177): the window answers nothing more, takes no edit, and is closed with the
+        code the apps take as final."""
+        self.removed = True
+        for held in self._held:  # the answers still go out (the owner's delete is one); the events of a document that
+            if held.answers is not None:  # is no more do not
+                self._send_now(held.text)
+        self._held.clear()
+        self._hang_up(DELETED_CLOSE)
+
     def _refusal(self, request_id: int | str | None, error: RequestError) -> dict:
         """The answer that refuses a request, in this window's language."""
         return {"id": request_id, "ok": False, "error": error.to_dict(self.locale)}
@@ -594,8 +605,10 @@ class HostedDocument:
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
         font_getter: Callable[[], FontGetter | None] = lambda: None,
         languages: Callable[[], LanguageService | None] = lambda: None,
+        on_deleted: Callable[[], None] = lambda: None,
     ):
         self.id = doc_id
+        self._on_deleted = on_deleted  # the hub lets go of a document its owner deleted (CODE-177)
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
@@ -784,6 +797,25 @@ class HostedDocument:
             connection.deliver({"event": event_type, "data": data})
         if isinstance(event, EphemeralPublished) and event.message.kind == "person_removed":
             self._apply_people_change("person_removed", event.message.data)  # after: she is told, then cut off
+        if isinstance(event, EphemeralPublished) and event.message.kind == "document_deleted":
+            self._deleted()  # after: everybody is told, then every window is closed
+
+    def _deleted(self) -> None:
+        """Its owner deleted the document (CODE-177): no window takes another request, so that no edit sent after the
+        delete is written to disk again, and every window is closed once the owner's answer is out (the delete is
+        answered after this event); the hub lets go of the document."""
+        for connection in self.connections:
+            connection.removed = True
+        self.stop_rendering()
+        self._on_deleted()
+        try:
+            asyncio.get_running_loop().call_soon(self._close_windows)
+        except RuntimeError:  # not served by an event loop (a test of the model): nothing is waiting for an answer
+            self._close_windows()
+
+    def _close_windows(self) -> None:
+        for connection in list(self.connections):
+            connection.gone()
 
     def _apply_people_change(self, kind: str, data: dict) -> None:
         """A person's role was changed or she was removed (D1263): her open windows get the new role at once, before the
@@ -1238,6 +1270,7 @@ class Hub:
                 server_fonts=lambda: self.server_fonts,
                 font_getter=lambda: self.font_getter,
                 languages=lambda: self.languages,
+                on_deleted=lambda: self._forget_deleted(doc_id),
             )
             journal = journal_of(document)
             if journal is not None:
@@ -1287,6 +1320,11 @@ class Hub:
             executor.settings = jobs
         if isinstance(self.tokens, LocalTokens):
             self.tokens.count = jobs.heavy_jobs
+
+    def _forget_deleted(self, doc_id: str) -> None:
+        """Let go of a document its owner deleted: its name is free again at once, and its worker ends."""
+        self._documents.pop(doc_id, None)
+        self.forget_executor(doc_id)
 
     # -- housekeeping ------------------------------------------------------------------------
     def _unload_idle(self) -> list[str]:
