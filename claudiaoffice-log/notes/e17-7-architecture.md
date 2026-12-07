@@ -72,15 +72,24 @@ gloss that D1857 left to this story is built here (D1858).
 
 ## The layout, the print preview and the PDF (D1858)
 
-* `layoutText` takes a hyphenator per paragraph: the paragraph's stated language, else the document's; `PrintAssets`
-  loads each language's patterns once. A paragraph of "no language" is not hyphenated.
-* Words stated in a language other than their paragraph's are not hyphenated: the paragraph's layout gets the ranges
-  not to hyphenate (`noHyphenation: [start, end][]`), which `layoutParagraph` honours when it breaks a word. Hyphenating
-  each stretch by its own patterns is a later story.
-* Shaping takes the paragraph's language (`TextStyle.language` per paragraph).
+* `layoutText` hyphenates each paragraph by its stated language, else the document's: `TextParagraph.language`, and
+  `TextLayoutOptions.hyphenators` (by the tag as stated) beside `hyphenator` (the document's). The print source loads
+  each stated language's patterns once (`PrintAssets.hyphenator`). A paragraph of "no language" is not hyphenated, and
+  no note is made of it.
+* Words stated in a language other than their paragraph's are not hyphenated: the print document gives each paragraph
+  `wordLanguages` (its runs that state a language, at their printed offsets: references read as their words), the
+  layout keeps those whose primary language differs from the paragraph's (`de-CH` words in a `de` paragraph are broken
+  as it is) and moves them past page numbers it fills in, and `layoutParagraph` takes them as `noHyphenation`
+  ranges, where the patterns do not break a word. A soft hyphen typed into one still breaks it. Hyphenating each
+  stretch by its own patterns is a later story.
+* Shaping takes the paragraph's language (`ParagraphStyle.language`); "no language" is shaped by none.
+* The display list names every set of patterns used (`hyphenation`: their ids, the document's first). Layout rules
+  version 9.
 * The PDF's `/Lang` stays the document's (D1858); per-paragraph `/Lang` comes with tagged PDF.
-* The print preview's notes say when a paragraph's language has no patterns ("English: no hyphenation patterns on
-  this server"), as they do for the document's today.
+* The print preview's notes say, once per language, when a stated language has no patterns ("Not hyphenated: there
+  are no hyphenation patterns for French"), naming it in the reader's language, as they do for the document's.
+* The editor on screen states no `lang` on its paragraphs (nor the document's); the browser's own hyphenation and
+  spelling there are not this story's.
 
 ## docx and odt (D1844)
 
