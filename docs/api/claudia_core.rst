@@ -160,6 +160,7 @@ References
 .. currentmodule:: claudia_core
 
 .. autoclass:: claudia_core.RefField
+.. autoclass:: claudia_core.CiteField
 .. autoclass:: claudia_core.Shown
 .. autoclass:: claudia_core.FieldsChanged
 .. autoclass:: claudia_core.FieldHost
@@ -169,6 +170,7 @@ References
 .. autofunction:: claudia_core.plain
 .. autodata:: claudia_core.FIELD_CHAR
 .. autodata:: claudia_core.SHOWS
+.. autodata:: claudia_core.CITE_MODES
 
 Tables of contents
 ------------------
@@ -641,6 +643,8 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 
 .. autodata:: claudia_core.Field
 .. autodata:: claudia_core.Show
+.. autodata:: claudia_core.CiteMode
+.. autodata:: claudia_core.FieldResolver
 
 .. rubric:: ``claudia_core.file_boxes``
 

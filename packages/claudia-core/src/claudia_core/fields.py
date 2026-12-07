@@ -11,11 +11,15 @@ command that makes one.
 * :class:`RefField` (kind ``ref``) is a reference: the id of the thing it points at (a paragraph, an object) and what
   it shows, its number, its words, both, its page or its name. What it shows is derived
   (:meth:`~claudia_core.TextStructure.shown`), so it never goes stale.
+* :class:`CiteField` (kind ``cite``) is a citation (E9.16, D2186): the ids of the bibliography entries it cites, in
+  order, and its ``mode``. It holds no words: what it reads as is the document's citation style's to work out, so the
+  core asks the model (``field_resolver``) rather than knowing bibliographies.
 * :class:`SetField` changes what a field shows.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
 
@@ -72,9 +76,49 @@ class RefField:
         return cls(data["target"], data.get("show", "number"))
 
 
-type Field = RefField
-#: The kinds of field, by their ``kind``: the place a new kind (a citation, a page count) registers.
-FIELD_KINDS: dict[str, type[RefField]] = {RefField.kind: RefField}
+type CiteMode = Literal["paren", "text"]
+#: How a citation stands in a sentence: in parentheses, "(Victor et al., 2019)", or as part of it, "Victor et al.
+#: (2019)". What either looks like is the citation style's.
+CITE_MODES: tuple[CiteMode, ...] = ("paren", "text")
+
+
+@dataclass(frozen=True)
+class CiteField:
+    """A citation (E9.16, D2186): ``entries``, the ids of the bibliography entries it cites, in order (one or more,
+    each once), and its ``mode``. Ids, not citation keys or names: renaming an entry or changing its key leaves every
+    citation of it as it was (D2185)."""
+
+    kind: ClassVar[str] = "cite"
+    entries: tuple[str, ...]
+    mode: CiteMode = "paren"
+
+    def check(self) -> None:
+        """``ValueError`` with a sentence if the field makes no sense."""
+        if not isinstance(self.entries, tuple) or not self.entries:
+            raise ValueError("a citation cites at least one bibliography entry")
+        if not all(isinstance(entry, str) and entry for entry in self.entries):
+            raise ValueError("a citation holds the ids of the entries it cites")
+        if len(set(self.entries)) != len(self.entries):
+            raise ValueError("a citation cites an entry once")
+        if self.mode not in CITE_MODES:
+            raise ValueError(f"a citation stands {' or '.join(CITE_MODES)}, not {self.mode!r}")
+
+    def to_data(self) -> dict:
+        """The plain-data form that goes into snapshots, commands and events."""
+        return {"kind": self.kind, "entries": list(self.entries), "mode": self.mode}
+
+    @classmethod
+    def from_data(cls, data: dict) -> CiteField:
+        """Inverse of :meth:`to_data`."""
+        return cls(tuple(data["entries"]), data.get("mode", "paren"))
+
+
+type Field = RefField | CiteField
+#: The kinds of field, by their ``kind``: the place a new kind (a page count) registers.
+FIELD_KINDS: dict[str, type[RefField] | type[CiteField]] = {RefField.kind: RefField, CiteField.kind: CiteField}
+#: What a model gives :class:`~claudia_core.TextStructure` for the fields it works out itself (a citation): what one
+#: reads as. Made once for every reading of all the fields, so that it can look at the whole document first.
+type FieldResolver = Callable[[Field], "Shown"]
 
 
 def field_from_data(data: dict) -> Field:
@@ -148,10 +192,12 @@ class SetField(Command):
 
     @property
     def label(self) -> str:
-        return "Change a reference"
+        return "Change a citation" if isinstance(self.field, CiteField) else "Change a reference"
 
     @property
     def summary(self) -> str:
+        if isinstance(self.field, CiteField):
+            return "Changed a citation"
         return f"Made a reference show its {self.field.show.replace('-', ' and ')}"
 
     def apply(self, ctx: Context) -> Command:

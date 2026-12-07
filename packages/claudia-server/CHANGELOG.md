@@ -3,6 +3,23 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+- composes: `insert_citation` (`paragraph`, `offset`, `entries`, `mode`, `base`; E9.16, D2186) cites bibliography
+  entries by their ids at a place in the text, one U+FFFC that `fields` reads as the text's citation style says, in
+  parentheses (`paren`, the default) or in the sentence (`text`). One step, "Insert a citation". An entry the
+  bibliography does not have is a `command_error`. Citations are written to `.odt` and `.docx` as their words.
+- composes: the bibliography of a text (E9.15 slice 1, D2181–D2185). `bibliography` answers its entries
+  (`BibliographyView`: id, name and whether a person chose it, key, type, family names, whether there are more
+  authors, year, title and the BibTeX text as it was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as
+  a step in the history and answers its new `entry` id, for owners and editors, not for the ai, and `command_error`
+  says in a sentence what is not one entry or which citation key is taken. `rename_bibliography_entry` (`entry`,
+  `name`, `base`) gives an entry a name, or back its worked-out one for an empty name; a name another entry has is
+  refused. The
+  event `bibliography` (`BibliographyEvent`, declared in `EVENT_DATA`) carries every entry; it is content
+  (`EVENT_RULES`), and `bibliography` is answered for a past revision too (`replay`).
+
 ## [0.49.0] - 2026-12-07
 
 ### Added
