@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (115)
+### Open (138)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -55,6 +55,22 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | PROC-80 | P2 | Process / CI | 243 of 430 `@core` scenarios never ran in Firefox, though the specs README says every `@core` one should: only the scenarios tagged `@firefox` were taken | **in progress** (measured; size 2; fixed on `proc-79-80-e2e-reporting`, D2020; CI shows which core scenarios fail in Firefox) | 2026-12-04 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
 | CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
+| PROC-90 | P2 | Process / ci / tests | The gate's browser step was skipped on every machine: spylls installs a package named "tests" into site-packages, which hid tests/e2e | in progress (ready for test) | 2026-12-06 |  |
+| CODE-173 | P2 | Code / collaboration / composes / computes / creates | Undoing an inserted table, an added slide or an added sheet took a colleague's work with it (E1.4: an undo never destroys a colleague's work) | in progress (ready for test) | 2026-12-06 |  |
+| SEC-40 | P2 | Security / privacy / security / server | Anyone can find out whether a document of a given name exists, even with the list of documents switched off: hello with an upload says "is here already" before credentials, and POST /api/uploads answers exists and same_document | new, open | 2026-12-06 |  |
+| PERF-27 | P2 | Performance / performance / server | The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice | new, open | 2026-12-06 |  |
+| PERF-29 | P2 | Performance / performance / server | Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included | new, open | 2026-12-06 |  |
+| UX-138 | P2 | UX / a11y / all apps / bitv / keyboard | Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close | new, open | 2026-12-06 |  |
+| UX-139 | P2 | UX / all apps / keyboard / objects | Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object | new, open | 2026-12-06 |  |
+| UX-140 | P2 | UX / a11y / bitv / creates | The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see | new, open | 2026-12-06 |  |
+| UX-141 | P2 | UX / a11y / admin | Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() | new, open | 2026-12-06 |  |
+| UX-142 | P2 | UX / all apps | Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception | new, open | 2026-12-06 |  |
+| CODE-175 | P2 | Code / composes i / import | A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported | new, open | 2026-12-06 |  |
+| UX-144 | P2 | UX / computes / computes i / import | Rows past 10,000 and columns past ZZ of an imported workbook are calculated but can never be seen, reached or edited, and nobody is told | new, open | 2026-12-06 |  |
+| CODE-176 | P2 | Code / computes i / export / print | A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so | new, open | 2026-12-06 |  |
+| CODE-177 | P2 | Code / collaboration / server | Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk | new, open | 2026-12-06 |  |
+| PROC-91 | P2 | Process / composes / creates / e2e / tests | 279 bound browser scenarios are "not automated yet": composes 92 of 159 (tables 87 of 112, E9.32 is done), creates 50 of 159 (templates 21 of 27), the AI specs ~60; E9.30 Cross-Reference has no browser test at all | new, open | 2026-12-06 |  |
+| SEC-42 | P2 | Security / containers / security | A sealed document's rendered containers lie unencrypted in the server's render cache | new, open | 2026-12-06 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -148,6 +164,13 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-163 | P3 | creates I/O | pptx: typing in a kept file's box that holds a field (a slide number, a date) writes the field as plain words, without a loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-164 | P3 | composes I/O | odt: a heading (`text:h`) with a paragraph style of the file's own that sets no outline level stays a heading of its level and drops its style without a `style` loss | in progress (ready for test) | 2026-12-04 |  |
 | CODE-165 | P3 | composes I/O | odt: a file style whose internal name does not survive decoding and encoding again (`P_Custom`) gets a second style when a paragraph in it is patched | in progress (ready for test) | 2026-12-04 |  |
+| SEC-39 | P3 | Security / import / security | Four readers parsed a file's XML with lxml's default parser, against SEC-15's rule (pptx presProps on every import, xlsx worksheet parts on export) | in progress (ready for test) | 2026-12-06 |  |
+| SEC-41 | P3 | Security / desktop clients / linux client / security | The Linux client takes a native message from any frame of a server's page: it checks the main view's address, not the sender's frame | new, open | 2026-12-06 |  |
+| PERF-26 | P3 | Performance / computes / performance / server | A heavy formula that always overruns its 30 s is sent again on every later change to the document, and holds the document's turn and a server token each time | new, open | 2026-12-06 |  |
+| PERF-30 | P3 | Performance / performance / server | A language package is read on first use under a lock, for seconds, and a passing OSError is kept for ever: the first writing-tools method called from the loop will stall the server | new, open | 2026-12-06 |  |
+| UX-143 | P3 | UX / a11y | Tag suggestions in Name & Describe can only be picked with the mouse: no arrow keys, Tab hides the list, no combobox role | new, open | 2026-12-06 |  |
+| CODE-174 | P3 | Code / tests | The web app's coverage thresholds are global, so modules with no test hide behind well-tested ones: slide-host, use-draggable (every Modal), text-style-host, use-search, font-faces, switch-session | new, open | 2026-12-06 |  |
+| CODE-178 | P3 | Code / computes | Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken | new, open | 2026-12-06 |  |
 
 ## Security
 
@@ -1120,3 +1143,314 @@ each, and what the file had beyond claudia's model (a custom XML part, the layou
 export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
 saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
 
+## Reported in Taiga, 2026-12-07
+
+### PROC-90 · The gate's browser step was skipped on every machine: spylls installs a package named "tests" into site-packages, which hid tests/e2e · P2 · in progress (ready for test)
+#### The gate's "e2e greeting" step never ran · P2 · fixed on qa-round-2026-12
+**Measured:** `check_debt.py` asked `from tests.e2e.test_greeting import SKIP`; since spylls 0.1.7 (E17 language
+packages) ships a top-level `tests` package, that import found site-packages' `tests`, and the step was skipped
+everywhere with "the browser test cannot load (No module named 'tests.e2e')" — on CI too, where the skip is allowed, so
+nobody noticed. It also ran all of `tests/e2e` (the specs, 45 minutes) rather than the two quick tests its docstring
+names.
+
+**Fix:** the module is loaded from its file (`_module_of`), and the step runs `test_greeting.py` and
+`test_computes_grid.py`. Tests in `tests/test_check_debt.py`.
+
+**Follow-up worth considering:** add `tests/__init__.py`-free imports elsewhere? `grep -rn "from tests\." scripts` finds
+no other.
+
+### CODE-173 · Undoing an inserted table, an added slide or an added sheet took a colleague's work with it (E1.4: an undo never destroys a colleague's work) · P2 · in progress (ready for test)
+#### Undo of a new table, slide or sheet deleted a colleague's work · P2 · fixed on qa-round-2026-12
+**Measured** (kernel tests, failing before the fix): Ann inserts a table, Ben types into a box, Ann presses Ctrl+Z: the
+table and Ben's words were gone (`ForgetTable` kept `TableCommand`'s default `overwrites()`, nothing). Ann adds a slide,
+Ben gives it notes, a time or a description: Ann's undo removed it (`RemoveSlide.shifted_by` refused only after
+`AddObject`). Ann adds a sheet, Ben types into it: Ann's undo removed it (`computes.RemoveSheet` had no `shifted_by`).
+
+**Fix:** `ForgetTable.overwrites()` is every box; `RemoveSlide` refuses after anything about the slide (`slide` field,
+rename, describe, an object on it); `RemoveSheet` likewise (its cells, looks, lines, print setup, a structural edit, an
+object, rename or describe; the engine's `ApplyCalculated` is nobody's work). Tests: `test_text_tables.py`,
+`test_notes_and_times.py`, `test_computes.py`.
+
+**Not done:** computes' own `RemoveSlide`/`TakeBackSlide` (E6.31 slides) were not checked the same way.
+
+### SEC-39 · Four readers parsed a file's XML with lxml's default parser, against SEC-15's rule (pptx presProps on every import, xlsx worksheet parts on export) · P3 · in progress (ready for test)
+#### SEC-15's rule broken again: four default-parser reads · P3 · fixed on qa-round-2026-12
+**Read and measured:** `pptx_setup.py:71/90` (`presProps.xml`, read on every pptx import) and `xlsx_names.py:247/267`
+(kept worksheet parts, on export) used `etree.fromstring` without a parser. lxml 6.0 / libxml2 2.14 already refuse
+external entities and cap amplification, so the effect is defence in depth, not an open hole.
+
+Also measured: `parse_xml`'s docstring promised entities are "never expanded"; libxml2 always puts an internal entity's
+text into an attribute value. Its amplification limit still refuses a billion laughs. The docstring now says so.
+
+**Fix:** the four calls use `claudia_opc_io.parse_xml`. `tests/test_xml_read_safely.py` reads the sources of every
+`*-io` package and fails on a parser-less `etree.fromstring` whose argument is not XML our own code built, so the rule
+is now checked, not only written down. `test_pptx_setup_edges.py` sends an external entity and a billion laughs through
+`read_print_setup`.
+
+### SEC-40 · Anyone can find out whether a document of a given name exists, even with the list of documents switched off: hello with an upload says "is here already" before credentials, and POST /api/uploads answers exists and same_document · P2 · new, open
+#### Document existence leaks with listing off · P2 · open (read)
+**Read:** `app.py:534` `_hello` calls `_read_upload` before `_admit` (:539); `_read_upload` (:447) raises `bad_request`
+"<id> is here already" for an existing id. That refusal is a `HubError`, so `login_throttle.failed` is not called, and
+`uploads.peek` does not spend the token: one small upload allows unthrottled guessing. `POST /api/uploads` (:1011–1014)
+returns `exists` and `same_document` for a `.claudia` file whatever `list_documents` says, while `/api/docs/lookup` is
+gated on it. This undoes SEC-04's intent for a server that switches listing off.
+
+**Fix:** in `_hello`, `_admit` before `_read_upload` (existence is checked again under `_creating`); or answer the
+generic `unauthorized` and count a failure. Pass `list_documents` into the upload routes and leave out
+`exists`/`same_document` when it is off.
+
+**Acceptance:** with `list_documents=False`, a hello with an upload for an existing and for a missing name gets the same
+refusal, and each counts against the throttle; the upload answer has neither key.
+
+### SEC-41 · The Linux client takes a native message from any frame of a server's page: it checks the main view's address, not the sender's frame · P3 · new, open
+#### Linux shell: messages from sub-frames accepted · P3 · open (read; unsure whether WebKitGTK exposes the handler to sub-frames)
+**Read:** `clients/linux/src/claudia_shell_gtk/webpage.py:165-169` checks `self._view.get_uri()`, not the frame that
+posted the message; the handler is in the main world (:84). A cross-origin iframe in a server's page could call
+`window.webkit.messageHandlers.claudia.postMessage`. Mitigated today by our CSP `frame-src 'self' blob:`
+(`security_headers.py:131`), but the client connects to any server a person adds, whose CSP is not ours.
+
+**Fix:** accept only messages from the main frame (WebKitGTK 6: check the frame of the
+`ScriptMessageReply`/`script-message-with-reply-received`), or inject the entry point as a `TOP_FRAME` user script.
+
+**Acceptance:** a client test (GTK, under xvfb) with a page holding a cross-origin iframe that posts: the shell ignores
+it.
+
+### PERF-26 · A heavy formula that always overruns its 30 s is sent again on every later change to the document, and holds the document's turn and a server token each time · P3 · new, open
+#### Timed-out heavy formulas fill the worker pool · P1 · open (read; to be measured first)
+**Read:** `heavy_dispatch.py:122-131` waits with `asyncio.wait_for(workers.submit(...), 30)`. A `ProcessPoolExecutor`
+cannot stop a job that has started, so the process keeps computing, while the `finally` lowers `_waiting` and
+`max_waiting` no longer counts it. `discard_heavy` puts the key into `forced`; the next settle defers it again and
+`_on_event` sends it again (`calc.py:807-816`). One formula of more than 30 s thus occupies every worker in turn;
+exports (`office_export.py:167`) and imports (`app.py:450`) then queue with no timeout of their own.
+
+**Fix:** keep the slot counted until the concurrent future really ends (`add_done_callback` lowers `_waiting`); mark the
+key as given up (`#TIMEOUT` as its value) instead of forcing it again; optionally recycle the worker that overran
+(shutdown with `cancel_futures`, then `_discard`). E3.15 (one process per document) may replace this path: decide
+whether to fix it here or there.
+
+**Acceptance:** a test with a stand-in heavy function that sleeps past a short deadline: it is sent once, the cell shows
+the timeout, and an export submitted meanwhile finishes.
+
+### PERF-27 · The server still does file work on its event loop: an upload is probed (a .claudia file unpacked to disk, other zips opened three times), a template is exported, and an export's base64 and JSON are made twice · P2 · new, open
+#### File work on the event loop · P2 · open (read)
+**Read:**
+- `app.py:1005` calls `UploadDesk.put` synchronously; for a `.claudia` file `_claudia_manifest` (`uploads.py:208-212`)
+  writes up to 64 MB to a temporary folder; other formats open the zip three times (`formats.py:72/116/188`).
+  `template_routes.py:62-68` builds, serialises and exports a deck on the loop.
+- `office_export.py:96-109` (`answer_of`) makes the base64 of a file of up to ~50 MB on the loop; `hub.py:513`
+  `_finish_late` runs `json.dumps` on the frame only to see that it can be sent, then `deliver` (`hub.py:331`) encodes
+  it again.
+- While any of this runs, every document on the server waits.
+
+**Fix:** `await asyncio.to_thread(desk.put, …)` (with `_held` changed back on the loop); open the zip once and pass the
+`ZipFile` to the probes; base64 inside `export_file`'s worker; let `deliver` take text already encoded.
+
+**Acceptance:** like `test_server_export_offload.py`: another document is answered within 50 ms while a 50 MB upload is
+probed and while a large export is answered.
+
+### PERF-29 · Every scrapbook action reads and decrypts the whole document file three times and rewrites it once, fonts and kept originals included · P2 · new, open
+#### Scrapbook I/O reads the whole file · P2 · open (read)
+**Read:** `sealed.py:337-351` and `claudia-document-file/.../file.py:878-901`: `read_private` calls
+`_read_entries(path)` without `wanted`, so every entry is unpacked and decrypted (fonts, the kept original, other
+people's notes); `scrapbook_image` does all of it to return one picture. One change costs three full reads and one full
+rewrite under the global `_WRITE_LOCK`, each in the default thread pool with no bound, so memory spikes when several
+windows act at once. PERF-17 fixed the same pattern for kept originals. Also `_scrapbook_locks` (`sealed.py:274`) is
+never pruned.
+
+**Fix:** `wanted=` with the `private/<id>/` prefix; open the zip once in `write_private`; cache the decrypted
+`Scrapbook` per `(doc_id, private.id)`, dropped on write; a semaphore as `prepare` has; a `WeakValueDictionary` for the
+locks.
+
+**Acceptance:** a test that counts entries read: showing one scrapbook picture of a document with a 10 MB kept original
+reads only that person's entries.
+
+### PERF-30 · A language package is read on first use under a lock, for seconds, and a passing OSError is kept for ever: the first writing-tools method called from the loop will stall the server · P3 · new, open
+#### Language packages: lazy blocking read · P3 · open (read; latent)
+**Read:** `claudia-language/src/claudia_language/_later.py:28-38`: the first `is_right`, `senses` or `zipf` reads
+hundreds of MB while holding a lock; any other thread asking meanwhile waits. A temporary `OSError` is stored and raised
+for every later call. Today no server method calls them (`languages.py` only lists packages), so nothing stalls yet.
+
+**Fix:** before E17.2–E17.5 call them: an `async` facade in the language service that runs them in `asyncio.to_thread`
+(or warms them in a thread after start); store only `PackageError`, let an `OSError` be tried again.
+
+**Acceptance:** a test in which the first read raises `OSError` and the second succeeds; and a server test that another
+document answers within 50 ms while a package is read.
+
+### UX-138 · Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close · P2 · new, open
+#### Menus that are not the menu bar are not menus for the keyboard · P2 · open (read)
+**Read:** `ContextMenu.vue:33-60` is `role="menu"` with no key handling (no Up/Down/Home/End) and does not take focus
+itself; callers do it by hand (`SheetGrid.vue:676`, `SlideCanvas.vue:985`). The same in `ScrapbookPanel.vue:411-423`,
+`SearchPanel.vue:492`, `OpenDialog.vue:1031/1095`, `AdminFonts.vue`. `Popover.vue:43-57` never returns focus to its
+opener. A screen reader announces a menu whose arrows do nothing; after Esc, Tab starts from the top of the page (WCAG
+2.1.1, 2.4.3).
+
+**Fix:** one `MenuList` component: roving tabindex, arrows, Home/End, first item focused on open, focus back to the
+opener on close; use it in all of the above and drop the `querySelector('[role=menu] button')` calls. `Popover`
+remembers `document.activeElement` on open and restores it.
+
+**Acceptance:** a vitest of `MenuList` (arrows, Home/End, Esc returns focus) and a web e2e step: open a context menu on
+the grid with Shift+F10, ArrowDown twice, Enter runs the third item; Esc returns focus to the cell.
+
+### UX-139 · Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object · P2 · new, open
+#### Alt after an Alt-drag opens the menu bar · P2 · open (read)
+**Read:** `MenuBar.vue:262-266` takes a lone Alt press and release as "go to the menu bar"; pointer events between Alt
+down and Alt up do not cancel it. Turning or moving with Alt held is how snapping is switched off (`lib/turning.ts:79`,
+`lib/object-interaction.ts:47`), so every such drag ends in the menu bar.
+
+**Fix:** set `altAlone = false` on window `pointerdown`, on `pointermove` with a button held, and on `wheel`.
+
+**Acceptance:** a vitest of the menu bar's key handling: Alt down, pointerdown, Alt up leaves the focus where it was;
+Alt down, Alt up still goes to the menu bar.
+
+### UX-140 · The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see · P2 · new, open
+#### Presentation: no focus trap · P2 · open (read)
+**Read:** `PresentShow.vue:135` sets `aria-modal`, but the page behind is not `inert` and Tab is not wrapped. A keyboard
+or screen-reader user presenting tabs into the hidden editor (WCAG 2.4.3, 2.4.7).
+
+**Fix:** render the show as a `<dialog>` opened with `showModal()` (as `Modal.vue` does), or make the app root `inert`
+while presenting.
+
+**Acceptance:** a web e2e step: start the show, press Tab ten times: the focus stays inside the show.
+
+### UX-141 · Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() · P2 · new, open
+#### Server settings pages: blank on error, removal without asking · P2 · open (read)
+**Read:**
+- `AdminTypesetting.vue:57`, `AdminSecurity.vue:88`, `AdminAi.vue:129` wrap everything in `v-if="!loading && settings"`;
+  the error lives in `AdminPageFooter` inside that block, so a failed load shows an empty page. `AdminFonts.vue:286` and
+  `AdminTemplates.vue:167` do it right (`v-else-if="error"`).
+- `AdminAccessDocuments.vue:107, 267`: "Remove" takes an administrator away at once, and every button says only
+  "Remove". `:190` uses `window.confirm()`, unlike the rest of the app. Errors at `:263, 270, 279, 300` have no
+  `role="alert"`.
+- `AdminTypesetting.vue:63`: found / not found is a coloured dot only (1.4.1).
+
+**Fix:** one pattern for every admin page: busy line while loading, `<p v-else-if="error" role="alert">`; a confirming
+`Modal` (as `AdminTemplates.vue:159`) with `aria-label="Remove {name}"`; hidden text for the dot.
+
+**Acceptance:** vitest per page with a failing fetch: the error text is shown with `role=alert`; removing an
+administrator asks first and names them.
+
+### UX-142 · Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception · P2 · new, open
+#### Silent failures in the web app · P2 · open (read)
+**Read:**
+- `TextWorkspace.vue:220-231` and `Workspace.vue:546-555` each copy `lib/clipboard.ts:67` and return silently when
+  `navigator.clipboard.readText` is missing or refused (every plain-HTTP server on a LAN).
+- `OutcomePopover.vue:73-75` shows "Copied" without awaiting or catching the write.
+- `SheetGrid.vue:763-765`: `ensure`, `ensureSizes`, `ensureCellStyles` end in `.catch(() => undefined)`.
+- `PrintPreview.vue:78` shows `(e as Error).message`.
+
+**Fix:** one `readClipboardText()` in `lib/clipboard.ts` returning a reason, and a notice "Your browser lets only Ctrl+V
+paste here."; "Copied" only after the write resolves; the grid sends its fetch errors to `session.notice` once per
+sheet; the preview shows a translated sentence and logs the detail.
+
+**Acceptance:** vitests for `readClipboardText` (missing API, refusal) and for the notice; a grid test with a failing
+`ensure` shows one notice.
+
+### UX-143 · Tag suggestions in Name & Describe can only be picked with the mouse: no arrow keys, Tab hides the list, no combobox role · P3 · new, open
+#### Tag suggestions mouse-only · P3 · open (read)
+**Read:** `DetailsFields.vue:52-60, 108-114`: `onKey` handles no arrows; Tab blurs the field, which hides the list; the
+field has no `combobox` role, `aria-expanded` or `aria-controls` (WCAG 2.1.1, 4.1.2).
+
+**Fix:** the combobox pattern with `aria-activedescendant`; ArrowDown/Up move, Enter picks, Esc closes.
+
+**Acceptance:** a vitest: type "fi", ArrowDown, Enter adds the first suggestion.
+
+### CODE-174 · The web app's coverage thresholds are global, so modules with no test hide behind well-tested ones: slide-host, use-draggable (every Modal), text-style-host, use-search, font-faces, switch-session · P3 · new, open
+#### Web coverage: no per-file floor · P3 · open (read)
+**Read:** `web/vitest.config.ts` holds app/lib to 90/87/86/91 overall. No test file names `lib/slide-host.ts` (247
+lines), `lib/use-draggable.ts` (76; used by every Modal and floating panel), `lib/text-style-host.ts`,
+`lib/use-search.ts`, `lib/font-faces.ts`, `lib/switch-session.ts` (some may be reached indirectly).
+
+**Fix:** tests for `slide-host` and `use-draggable` (including listener teardown); then turn on vitest's `perFile`
+thresholds at a floor the files reach today (ratchet, as `check_coverage.py` does for the Python packages).
+
+**Acceptance:** `npm run coverage` fails when a file in app/lib drops below its floor.
+
+### CODE-175 · A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported · P2 · new, open
+#### docx: paragraph properties lost silently · P2 · open (read)
+**Read:** `claudia-composes-io/src/claudia_composes_io/docx.py:637-684` counts only run-level `w:rPr` as formatting. A
+paragraph's own `w:jc`, `w:ind`, `w:spacing` and `w:bidi` are dropped and no loss is said. odt automatic paragraph
+styles likely behave the same (not checked).
+
+**Fix:** count `w:pPr` children other than `pStyle`, `numPr` and `rPr` as a loss ("paragraph formatting"), and the same
+for odt; or, better where the model has a place, carry alignment and indent over.
+
+**Acceptance:** a `test_docx_losses.py` case with one centred, one indented paragraph: a loss is reported (or they come
+back centred and indented).
+
+### UX-144 · Rows past 10,000 and columns past ZZ of an imported workbook are calculated but can never be seen, reached or edited, and nobody is told · P2 · new, open
+#### Grid limits hide data silently · P2 · open (read)
+**Read:** `claudia-computes/src/claudia_computes/limits.py:8-9` and `web/app/lib/cells.ts:107` cap the grid at 10,000
+rows and ZZ. An xlsx of 50,000 rows calculates every row, but rows beyond 10,000 cannot be shown, scrolled to or edited;
+there is no import loss and no notice.
+
+**Fix (decide):** either raise the limits to what the grid can draw virtually, or say it: an import loss "rows
+10,001–50,000 are kept and calculated but not shown" and let Go To reach them.
+
+**Acceptance:** import a sheet of 10,001 rows: the person is told, in the import notice.
+
+### CODE-176 · A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so · P2 · new, open
+#### computes: print setup not exported, not reported · P2 · open (read)
+**Read:** `SheetPrintSetup` (D1004) has no reader or writer in claudia-computes-io, and `_unwritten.py:25` has no
+`sheet_print` facet, so an export says nothing about it. creates does report its print setup
+(`claudia-creates-io/.../_unwritten.py:45`).
+
+**Fix:** write xlsx `pageSetup`/`printOptions`/print titles and ods page layout; until then, a `sheet_print` facet that
+reports the loss.
+
+**Acceptance:** an export round trip in which a landscape, 80 %, row-1-repeated setup comes back (or is reported).
+
+### CODE-177 · Deleting a document a colleague has open only sends an event: the server keeps the colleague connected, and a commit already on its way can write the deleted document back to disk · P2 · new, open
+#### Delete while a colleague has it open · P2 · open (read)
+**Read:** `protocol.py:1331-1344` publishes `document_deleted`; only the web client closes itself on it
+(`web/app/lib/base-session.ts:751`). The hub does not drop the other connections or the live document.
+`sealed.py:589-599` releases the document, then deletes the journal and the file; a commit in flight, or from a client
+that ignores the event, can reopen the journal and write it back (same shape as CODE-140).
+`test_server_membership.py:238` covers one person only.
+
+**Fix:** the hub closes the document and its connections first (close code with a reason), then the files go; commits
+for a closed document are refused.
+
+**Acceptance:** Ann deletes, Ben commits right after: Ben gets a refusal, and nothing of the document is on disk.
+
+### CODE-178 · Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken · P3 · new, open
+#### Pivot left behind by a removed sheet · P3 · open (read; to confirm)
+**Read:** `claudia-computes/src/claudia_computes/model.py:1466` (`drop_sheet`) removes the `PIVOT()` cell and the names
+on the sheet, but not the entry in `model.pivots`; it is then shown nowhere and blocks its name. Undo of the removal
+must bring it back.
+
+**Fix:** `drop_sheet` returns the pivots it drops as part of the restore; undo puts them back.
+
+**Acceptance:** add a pivot on Sheet2, remove Sheet2: `model.pivots` has none and the name is free; undo: the pivot is
+back.
+
+### PROC-91 · 279 bound browser scenarios are "not automated yet": composes 92 of 159 (tables 87 of 112, E9.32 is done), creates 50 of 159 (templates 21 of 27), the AI specs ~60; E9.30 Cross-Reference has no browser test at all · P2 · new, open
+#### Spec scenarios not automated · P2 · open (measured statically)
+**Measured** (pytest-bdd step definitions matched against every feature step; an outline row counted once): composes
+92/159 not automated, worst `composes/tables.feature` 87/112 — including the `@core @two-users` block (locked box, rows
+not removed from under somebody, "Undo is my own") although E9.32 is done; computes 31/210 (plus 185 checked by tagged
+unit tests), worst `computes/slides.feature` 19/29; creates 50/159, worst `templates.feature` 21/27,
+`layout-editor.feature` 13/35, `groups.feature` 8/36; platform 106, worst `server/claude-as-ai-provider.feature` 26/34,
+`claude-answers.feature` 22/30, `document-file/ai-consent.feature` 15/30. The steps blocking most: "I have inserted a
+table of 2 columns and 2 rows" (10), "the header is …" (9), "Claude is the server's AI provider…" (9). E9.30
+Cross-Reference has no feature file and no test of `ReferencePicker.vue`.
+
+**Fix:** write the table steps first (they unlock ~25 composes scenarios, the two-user ones among them), then the
+template and AI-provider steps; a spec for E9.30. Consider a gate rule: a story is not `done` while its `@core`
+scenarios are "not automated".
+
+### SEC-42 · A sealed document's rendered containers lie unencrypted in the server's render cache · P2 · new, open
+**Read** (2026-12-06, while preparing the S6 questions of #857): `RenderService.render`
+(`packages/claudia-render/src/claudia_render/service.py`) keeps every rendered picture as
+`<state>/render/results/<sha256>.svg`, plain SVG, whatever the document. The key covers the container's source, so equal
+sources share one file. The SVG of a LaTeX formula, a Mermaid diagram or a Typst picture shows the document's content.
+For a sealed document that content is thus readable on disk without its key, although everything else of it is encrypted
+(D1881: the key never leaves its document process).
+
+**Proposed:** a sealed document caches no rendered result on disk, or caches it inside its own sealed file. A plain
+document may keep the shared cache.
+
+**Acceptance (the test first):** a sealed document with a LaTeX container leaves no file under `<state>/render/results/`
+that contains its source or its picture, and it still renders.
+
+Proposed priority P2: before the first release. The owner agreed on #857 (Q8) that it is recorded and fixed apart from
+S6.
