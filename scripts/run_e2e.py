@@ -44,11 +44,13 @@ Blocks (PROC-92)
     CI runs tests/e2e in blocks of about ten minutes each, grouped by risk, one job per block and browser
     (tests/e2e/blocks.py; `--list` shows them). A pytest run shows a line per test as it ends: the time of day, the
     minutes since the start, the seconds it took and how it ended; then the time of every file and the slowest tests.
+    A test that has not ended after five minutes is stuck: the run prints where every thread is and ends as failed.
 
 Where things go
     .claudia/e2e/shots/     a screenshot per script or scenario (--shots DIR to change)
     .claudia/e2e/logs/      the full output of every script; the last lines are shown when one fails;
-                            timings-*.jsonl: one line per test of a pytest run, written as each test ends
+                            timings-*.jsonl: one line per test of a pytest run, written as each test ends;
+                            servers/<run>/: the output of every server a pytest run started, one file each
     .claudia/e2e/           fonts, hyphenation patterns, the servers' temporary folders
 It runs servers on ports 8765-8768, so stop a ./start.sh that is running first; the script checks and tells you.
 
@@ -92,6 +94,10 @@ def app_url(app: str) -> str:
 
 
 START_SECONDS = 90
+#: A test that has not ended after this long is stuck: pytest prints every thread's stack and the run ends as failed.
+#: Without it a local run that hangs waits for good and says nothing; CI only stops at its step's limit (PROC-93). The
+#: slowest test measured took 12 s in Chromium (2026-12-07), so this leaves Firefox and a busy computer room.
+HANG_SECONDS = 300
 
 # Where a script of web/e2e runs: against one app of the shared server of all three apps on 8765 (or "all" of them),
 # against a server it starts itself ("own"), against a server with house fonts on 8768 ("fonts"), or in the window of
@@ -194,8 +200,21 @@ def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
 
 def pytest_command(path: str) -> list[str]:
     """pytest on ``path``, its summary naming what failed or broke and what it skipped and why (PROC-52); without the
-    percentages of its progress, which the clock of tests/e2e/conftest.py would only break up (PROC-92)."""
-    return [sys.executable, "-m", "pytest", "-rfEs", "-o", "console_output_style=classic", path]
+    percentages of its progress, which the clock of tests/e2e/conftest.py would only break up (PROC-92); and a test
+    stuck for ``HANG_SECONDS`` ends the run with the stacks of every thread (PROC-93)."""
+    return [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-rfEs",
+        "-o",
+        "console_output_style=classic",
+        "-o",
+        f"faulthandler_timeout={HANG_SECONDS}",
+        "-o",
+        "faulthandler_exit_on_timeout=true",
+        path,
+    ]
 
 
 def blocks():
@@ -463,6 +482,11 @@ class Runner:
         pytest_run = "pytest" in command[:3]
         if pytest_run:  # the clock of tests/e2e/conftest.py, and its timings kept beside the log (PROC-92)
             env |= {"CLAUDIA_E2E_CLOCK": "1", "CLAUDIA_E2E_TIMINGS": str(self.logs / f"timings-{name}.jsonl")}
+            # the output of every server the tests start, kept after the run however it ended (tests/e2e/live.py)
+            servers = self.logs / "servers" / name
+            if not self.args.dry_run:
+                shutil.rmtree(servers, ignore_errors=True)
+            env["CLAUDIA_E2E_SERVER_LOGS"] = str(servers)
         self.say(f"   started {time.strftime('%H:%M:%S')}")
         code = self.do(command, cwd=cwd, env=env, log=log, live=pytest_run)
         seconds = time.monotonic() - started
@@ -593,7 +617,6 @@ class Runner:
             shutil.rmtree(work, ignore_errors=True)
 
     def specs(self, level: str) -> None:
-        self.head(f"specs ({level})")
         marker = "core" if level == "core" else "core or extended"
         command = [*pytest_command("tests/e2e/specs"), "-m", marker]
         if self.args.feature:
@@ -605,7 +628,9 @@ class Runner:
         }
         if self.args.headed:
             env["CLAUDIA_E2E_HEADED"] = "1"
-        self._record(f"specs-{level}-{self.args.browser}{self._part()}", command, env=env)
+        for browser in self.browsers():  # --browser both: once in each, each with its own log and result (PROC-93)
+            self.head(f"specs ({level}, {browser})")
+            self._record(f"specs-{level}-{browser}{self._part()}", command, env={**env, "CLAUDIA_E2E_BROWSER": browser})
 
     def _part(self) -> str:
         """The block and shard of the run in the name of its log, so the logs of CI's jobs do not overwrite each

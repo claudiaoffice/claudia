@@ -10,6 +10,7 @@ import re
 import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -230,3 +231,73 @@ def test_the_clock_names_each_test_with_its_time_and_keeps_the_timings(tmp_path)
         ("test_runs", "passed"),
         ("test_skips", "skipped"),
     ]
+
+
+def test_a_stuck_test_ends_the_run_and_says_where_it_was(run_e2e, tmp_path, monkeypatch, capsys):
+    """PROC-93: a local run that hung waited for good and said nothing; now a test stuck for ``HANG_SECONDS`` ends the
+    run as failed, with the stack of where it was waiting."""
+    monkeypatch.setattr(run_e2e, "HANG_SECONDS", 2)
+    (tmp_path / "test_stuck.py").write_text(
+        "import time\n\ndef test_waits_for_an_answer_that_never_comes():\n    time.sleep(60)\n", encoding="utf-8"
+    )
+    started = time.monotonic()
+    assert not _record(run_e2e, "proc-93-stuck", str(tmp_path / "test_stuck.py"))
+    assert time.monotonic() - started < 40, "the run waited for the stuck test instead of ending it"
+    shown = capsys.readouterr().out
+    assert "Timeout" in shown and "test_waits_for_an_answer_that_never_comes" in shown, shown
+
+
+def test_both_browsers_run_the_specs_once_each(run_e2e, monkeypatch):
+    """PROC-93: ``--browser both`` passed "both" to the specs, which took it for Chromium: Firefox never ran."""
+    runner = run_e2e.Runner(
+        argparse.Namespace(shots=None, dry_run=True, browser="both", feature=None, headed=False, block=None, shard=None)
+    )
+    ran: list[tuple[str, str]] = []
+    monkeypatch.setattr(runner, "_record", lambda name, _command, env: ran.append((name, env["CLAUDIA_E2E_BROWSER"])))
+    runner.specs("extended")
+    assert ran == [("specs-extended-chromium", "chromium"), ("specs-extended-firefox", "firefox")]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="only Linux lets a process ask to end with its parent")
+def test_a_test_server_ends_when_the_run_that_started_it_is_killed(tmp_path):
+    """PROC-93: a pytest that was killed, or ended with ``os._exit`` after a stack dump, left its servers running for
+    days. A process started through ``tests/e2e/ends_with_parent.py`` ends with the one that started it."""
+    guard = Path(__file__).parent / "e2e" / "ends_with_parent.py"
+    started = tmp_path / "pid"
+    run = (
+        "import os, subprocess, sys, time\n"
+        f"child = subprocess.Popen([sys.executable, {str(guard)!r}, str(os.getpid()), sys.executable, '-c',"
+        " 'import time; time.sleep(120)'], start_new_session=True)\n"
+        f"open({str(started)!r}, 'w').write(str(child.pid))\n"
+        "time.sleep(1)\n"
+        "os._exit(1)  # as faulthandler ends a stuck run: no finally, no clean-up\n"
+    )
+    subprocess.run([sys.executable, "-c", run], check=False, timeout=60)
+    pid = int(started.read_text())
+    deadline = time.monotonic() + 10
+    while _alive(pid):
+        assert time.monotonic() < deadline, f"the process {pid} outlived the run that started it"
+        time.sleep(0.1)
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    status = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    return status != "Z"  # ended, waiting only for its new parent to collect it
+
+
+def test_a_server_log_is_kept_under_the_name_of_its_test(monkeypatch, tmp_path):
+    """PROC-93: a server's output was in a temporary folder, gone with the run; ``./run-e2e.sh`` keeps it."""
+    monkeypatch.syspath_prepend(str(Path(__file__).parent / "e2e"))
+    import live  # noqa: PLC0415 - tests/e2e is on the path only here
+
+    monkeypatch.setenv(live.SERVER_LOGS, str(tmp_path / "servers"))
+    monkeypatch.setenv("PYTEST_CURRENT_TEST", "tests/e2e/specs/test_people.py::test_ann_shares[editor] (setup)")
+    log = live.server_log(tmp_path / "folder", 4321)
+    assert log.parent == tmp_path / "servers"
+    assert re.fullmatch(r"\d{6}-4321-specs-test_people--test_ann_shares-editor\.log", log.name), log.name
+    monkeypatch.delenv(live.SERVER_LOGS)
+    assert live.server_log(tmp_path / "folder", 4321) == tmp_path / "folder" / "server.log"
