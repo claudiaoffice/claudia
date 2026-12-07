@@ -8,14 +8,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Added
 - `UploadDesk.probe()` (what a file is, slow, run beside the event loop) and `UploadDesk.hold()` (keep it under a
   token); `put()` is the two in one. `Connection.gone()` closes a window of a deleted document; `HostedDocument` takes
-  `on_deleted`.
+  `on_deleted`. `Hello.names_hidden` and `Gateway(list_documents=)`: whether the server keeps its names to itself.
 
 ### Fixed
-- A server that does not list its documents no longer tells whether a name is taken (SEC-40): a hello that brought a
-  file for a name in use said "is here already" before any password was checked and counted no failed login. Only a
-  person of that document is told now; anyone else is refused as a wrong password is, and counted. `POST /api/uploads`
-  answers `exists` and `same_document` only where the documents are listed, and placing a Claudia file the server
-  has already does not name the document there.
+- A server that does not list its documents no longer tells a stranger whether a name is taken (SEC-40): a hello
+  that brought a file for a name in use said "is here already" before any password was checked and counted no failed
+  login, so that even someone without the access secret could try names. There, only a person of that document is
+  told now; anyone else is refused as a wrong password is, and counted. A server that lists its documents answers as
+  before.
 - A server of sealed documents keeps no picture of a container on disk (SEC-42): a formula or a diagram lay as plain
   SVG in `<state>/render/results`, beside the sealed file. The main process and every document process render with
   `keep_results=False` there, and a sealed server removes the pictures an earlier version kept when it starts.

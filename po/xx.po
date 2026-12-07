@@ -9385,10 +9385,6 @@ msgstr "[Thîs dôcûmént hàs nô shéét yét.~~~~~~~~~~~~]"
 msgid "This document is on this server already, as “{id}”. It cannot be added a second time."
 msgstr "[Thîs dôcûmént îs ôn thîs sérvér àlréàdy, às “{id}”. Ît cànnôt bé àddéd à sécônd tîmé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-server/src/claudia_server/app.py
-msgid "This document is on this server already. It cannot be added a second time."
-msgstr "[Thîs dôcûmént îs ôn thîs sérvér àlréàdy. Ît cànnôt bé àddéd à sécônd tîmé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: web/app/lib/fonts-in-document.ts
 msgid "This document may break differently: {fonts}."
 msgstr "[Thîs dôcûmént mày bréàk dîfféréntly: {fonts}.~~~~~~~~~~~~~~~~~~]"

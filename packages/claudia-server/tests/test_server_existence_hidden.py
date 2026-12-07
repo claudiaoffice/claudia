@@ -1,19 +1,15 @@
-"""SEC-40: a server that does not list its documents tells nobody whether a document of a given name is here. Not a
-hello that brings a file (which answered "is here already" before any password was checked, and counted no failed
-login), and not the answer to an upload of a Claudia file (which said ``exists`` and named the document it is).
+"""SEC-40: a server that does not list its documents does not tell a hello that brings a file whether its name is
+taken, unless it comes from a person of that document. It answered "is here already" before any password was checked
+and counted no failed login, so that even someone who may not make documents could try names. A server that lists its
+documents shows the names anyway, and still tells everyone.
 """
 
 import pytest
-from starlette.testclient import TestClient
 from test_server_formats import made
-from test_server_import import app_hub, hello, upload, workbook_server
+from test_server_import import hello, upload, workbook_server
 
-from claudia_computes import WorkbookModel
 from claudia_core.testing import FakeClock
-from claudia_server import create_app
 from claudia_server.login_throttle import LoginThrottle
-from claudia_server.sealed import SealedDocuments
-from claudia_server.suite import Module, Suite
 
 ADDRESS = "/api/computes/docs/budget/ws"
 
@@ -52,17 +48,11 @@ def test_the_owner_who_brings_a_file_for_her_own_document_is_told_the_name_is_ta
     assert "here already" in answer["error"]["message"]
 
 
-@pytest.mark.parametrize("list_documents", [True, False])
-def test_the_answer_to_an_upload_says_whether_the_document_is_here_only_where_the_documents_are_listed(
-    tmp_path, list_documents
-):
-    store = SealedDocuments(tmp_path, WorkbookModel)
-    with TestClient(create_app(Suite([Module(app_hub(store), store)]), list_documents=list_documents)) as client:
-        assert first_answer(client, "/api/computes/docs/plan/ws", hello(create=True))["ok"]
-        data = (tmp_path / "docs" / "plan.claudia").read_bytes()
-        answer = upload(client, data, name="plan.claudia").json()
-        placed = client.post(f"/api/uploads/{answer['upload']}/place")
-    told = {key: answer[key] for key in ("exists", "same_document") if key in answer}
-    assert told == ({"exists": True, "same_document": "plan"} if list_documents else {})
-    assert placed.status_code == 409
-    assert ("plan" in placed.json()["detail"]) is list_documents
+def test_a_server_that_lists_its_documents_tells_anyone_the_name_is_taken_and_counts_no_failed_login():
+    throttle = LoginThrottle(clock=FakeClock().lock_time)
+    with workbook_server(login_throttle=throttle) as client:
+        assert first_answer(client, ADDRESS, hello(create=True))["ok"]
+        token = upload(client, made("xlsx")).json()["upload"]
+        stranger = hello(user="eve", password="a guess", create=True, upload=token)
+        answers = [first_answer(client, ADDRESS, stranger)["error"] for _ in range(5)]
+    assert all("here already" in answer["message"] for answer in answers)

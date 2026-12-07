@@ -126,9 +126,6 @@ DEFAULT_MAX_WAITING_PER_ADDRESS = 64  # ... and from one address (a whole school
 MIN_ACCESS_SECRET = 16
 CLOSE_TRY_LATER = 1013
 """Too many connections or waiting people, a full server or a client too slow for its frames: final for the apps."""
-# What a server that does not list its documents says of a Claudia file it has already: not under which name (SEC-40).
-_NOT_TWICE = msg("This document is on this server already. It cannot be added a second time.")
-
 _CLOSE = {
     "not_found": 4404,
     "bad_request": 4400,
@@ -276,7 +273,8 @@ class Gateway:
     Nobody costs the server anything before they are let in beyond a place in the queue: at most ``max_waiting``
     connections (``max_waiting_per_address`` from one address) wait to be let in, and the others are turned away with
     1013 (SEC-02). With an ``access_secret`` only those who know it can make documents. It has at least
-    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk."""
+    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk. Without
+    ``list_documents`` the names of the documents are kept from those who are not of them (SEC-40)."""
 
     def __init__(
         self,
@@ -289,6 +287,7 @@ class Gateway:
         max_waiting_per_address: int = DEFAULT_MAX_WAITING_PER_ADDRESS,
         proxy_hops: int = 0,
         login_throttle: LoginThrottle | None = None,
+        list_documents: bool = True,
     ):
         if access_secret is not None and len(access_secret) < MIN_ACCESS_SECRET:
             raise ValueError(msg("the access secret needs at least {count} characters", count=MIN_ACCESS_SECRET))
@@ -301,6 +300,7 @@ class Gateway:
         self._waiting = _Waiting(max_waiting, max_waiting_per_address)
         self.client_address = ClientAddress(proxy_hops)  # who a connection is, behind a proxy too (D1275)
         self.login_throttle = login_throttle or LoginThrottle()  # failed logins wait longer each time (D1266)
+        self.list_documents = list_documents
 
     def accepts_secret(self, candidate: object) -> bool:
         """Did the person give the server's access secret? Always ``True`` for a server that has none."""
@@ -430,7 +430,9 @@ class Gateway:
             upload = self._upload_for(params)
             details = self._details_for(params) if upload is not None else ("", ())
             module = self.module_for(doc_id, app, params.get("app") or (upload.app if upload else None))
-            asked = Hello(doc_id, params, locale, self.accepts_secret(params.get("access")), upload, details)
+            may_create = self.accepts_secret(params.get("access"))
+            hidden = not self.list_documents
+            asked = Hello(doc_id, params, locale, may_create, upload, details, names_hidden=hidden)
             entered = await module.enter(asked, self._guards, lambda: self.login_throttle.succeeded(address))
             if entered is None:
                 self.login_throttle.failed(address, doc_id, params.get("user"))
@@ -722,6 +724,7 @@ def create_app(
         max_waiting_per_address=max_waiting_per_address,
         proxy_hops=proxy_hops,
         login_throttle=login_throttle,
+        list_documents=list_documents,
     )
 
     presence = _Presence(gateway, max_waiting)
@@ -878,7 +881,7 @@ def _fixed_routes(app: FastAPI, suite: Suite, gateway: Gateway, presence: _Prese
     async def present(websocket: WebSocket):
         await presence.serve(websocket)
 
-    _upload_routes(app, suite, gateway, list_documents)
+    _upload_routes(app, suite, gateway)
 
 
 def _people_of(gateway: Gateway, admin: AdminContext | None) -> Callable[[Request], bool]:
@@ -894,11 +897,10 @@ def _people_of(gateway: Gateway, admin: AdminContext | None) -> Callable[[Reques
     return local
 
 
-def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents: bool) -> None:
+def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
     """``POST /api/uploads`` holds a file a person brings, and ``POST /api/uploads/{token}/place`` takes a Claudia
     file in as it is (D440, D442). Whoever may make documents may upload: with an access secret, only those who know
-    it. Whether the document of a Claudia file is here already, and under which name, is told only by a server that
-    lists its documents (SEC-40): one that does not would otherwise answer what its list keeps to itself."""
+    it."""
 
     def may_make(request: Request) -> None:
         if not gateway.accepts_secret(_bearer_token(request.headers.get("authorization"))):
@@ -919,7 +921,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents:
         answer = held.describe()
         module = suite.module(held.app)
         answer["hosted"] = module is not None
-        if held.fmt == CLAUDIA and list_documents:
+        if held.fmt == CLAUDIA:
             answer["exists"] = module is not None and module.exists(held.doc_id)
             twin = await suite.find(held.uid)
             answer["same_document"] = None if twin is None else twin[1].id  # a name, for the person; never the uid
@@ -936,7 +938,7 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents:
             raise HTTPException(422, f"this server does not host {held.app}")
         twin = await suite.find(held.uid)
         if twin is not None:  # the same document is here, under whatever name and in whatever app (D533)
-            raise HTTPException(409, str(same_document_message(twin[1].id) if list_documents else _NOT_TWICE))
+            raise HTTPException(409, str(same_document_message(twin[1].id)))
         try:
             await module.place(held.doc_id, held.data)
         except HubError as exc:

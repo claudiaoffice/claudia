@@ -9385,10 +9385,6 @@ msgstr "Dieses Dokument hat noch kein Blatt."
 msgid "This document is on this server already, as “{id}”. It cannot be added a second time."
 msgstr "Dieses Dokument ist auf diesem Server bereits vorhanden, als „{id}“. Es kann nicht ein zweites Mal hinzugefügt werden."
 
-#: packages/claudia-server/src/claudia_server/app.py
-msgid "This document is on this server already. It cannot be added a second time."
-msgstr "Dieses Dokument ist auf diesem Server bereits vorhanden. Es kann nicht ein zweites Mal hinzugefügt werden."
-
 #: web/app/lib/fonts-in-document.ts
 msgid "This document may break differently: {fonts}."
 msgstr "Dieses Dokument kann anders umbrechen: {fonts}."

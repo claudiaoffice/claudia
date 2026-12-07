@@ -49,7 +49,8 @@ class Hello:
     """A person's first frame, as the gateway read and checked it: the document, the frame's ``params`` (the name and
     password, a recovery key, ``create``, ``keep_original``), the language of the person, whether this server makes a
     document for them (it makes documents, and they gave its access secret if it has one), and the file they bring,
-    with the description and tags they gave it, already tidied."""
+    with the description and tags they gave it, already tidied; and whether the server keeps the names of its
+    documents from those who are not of them, because it does not list them (SEC-40)."""
 
     doc_id: str
     params: dict
@@ -57,6 +58,7 @@ class Hello:
     may_create: bool = False
     upload: Upload | None = None
     details: tuple[str, tuple[str, ...]] = ("", ())
+    names_hidden: bool = False
 
 
 @dataclass
@@ -229,16 +231,16 @@ async def enter_here(
 ) -> Entered | None:
     """:meth:`AppHost.enter` for an app whose documents are hosted in this process."""
     if hello.upload is not None and hub.exists(hello.doc_id):
-        await _file_for_a_taken_name(directory, hello, guards)
-        return None  # not a person of that document: refused as a wrong password is
+        if hello.names_hidden and await _verify(directory, hello.doc_id, _credentials(hello), guards) is None:
+            return None  # a server that does not list its documents: refused as a wrong password is (SEC-40)
+        raise HubError("bad_request", msg("{id} is here already: give the new document another name", id=hello.doc_id))
     imported = None if hello.upload is None else await _read_upload(hub, hello.doc_id, hello.upload, hello.locale)
     params = hello.params
     if params.get("recovery_key") is not None:
         account, created = await _recover(directory, hello.doc_id, params, guards), False
     else:
-        credentials = Credentials(params.get("user"), params.get("password"))
         account, created = await admit_here(
-            hub, directory, hello.doc_id, credentials, params.get("create") is True, hello.may_create, guards
+            hub, directory, hello.doc_id, _credentials(hello), params.get("create") is True, hello.may_create, guards
         )
     if account is None:
         return None
@@ -311,16 +313,8 @@ async def _recover(directory: UserDirectory, doc_id: str, params: dict, guards: 
         return await asyncio.to_thread(directory.recover, doc_id, key, user, password)
 
 
-async def _file_for_a_taken_name(directory: UserDirectory, hello: Hello, guards: Guards) -> None:
-    """A file brought to make a document whose name is taken: ``HubError`` for a person of that document, who is told
-    so. Anyone else is let return, to be refused as a wrong password is and counted as one, so that a server that does
-    not list its documents does not tell them whether the name is in use (SEC-40, as SEC-04 for a hello without a
-    file)."""
-    credentials = Credentials(hello.params.get("user"), hello.params.get("password"))
-    if await _verify(directory, hello.doc_id, credentials, guards) is None:
-        return
-    message = msg("{id} is here already: give the new document another name", id=hello.doc_id)
-    raise HubError("bad_request", message)
+def _credentials(hello: Hello) -> Credentials:
+    return Credentials(hello.params.get("user"), hello.params.get("password"))
 
 
 async def _read_upload(hub: Hub, doc_id: str, upload: Upload, locale: str) -> tuple[Upload, Imported]:
