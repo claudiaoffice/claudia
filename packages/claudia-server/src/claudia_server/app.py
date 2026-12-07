@@ -911,7 +911,9 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway, list_documents:
         try:
             gateway.uploads.room_for(address)
             data = await read_body(request, gateway.uploads.max_bytes)
-            held = gateway.uploads.put(address, file_name(request.headers.get("x-claudia-name")), data)
+            name = file_name(request.headers.get("x-claudia-name"))
+            probed = await asyncio.to_thread(gateway.uploads.probe, name, data)  # beside the loop (PERF-27)
+            held = gateway.uploads.hold(address, probed)
         except UploadRefused as exc:
             raise HTTPException(exc.status, exc.message) from exc
         answer = held.describe()
