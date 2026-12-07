@@ -229,7 +229,8 @@ async def enter_here(
 ) -> Entered | None:
     """:meth:`AppHost.enter` for an app whose documents are hosted in this process."""
     if hello.upload is not None and hub.exists(hello.doc_id):
-        return await _file_for_a_taken_name(directory, hello, guards)
+        await _file_for_a_taken_name(directory, hello, guards)
+        return None  # not a person of that document: refused as a wrong password is
     imported = None if hello.upload is None else await _read_upload(hub, hello.doc_id, hello.upload, hello.locale)
     params = hello.params
     if params.get("recovery_key") is not None:
@@ -311,9 +312,10 @@ async def _recover(directory: UserDirectory, doc_id: str, params: dict, guards: 
 
 
 async def _file_for_a_taken_name(directory: UserDirectory, hello: Hello, guards: Guards) -> None:
-    """A file brought to make a document whose name is taken. Only a person of that document is told so; anyone else
-    is refused as a wrong password is, and counted as one, so that a server that does not list its documents does not
-    tell them whether the name is in use (SEC-40, as SEC-04 for a hello without a file)."""
+    """A file brought to make a document whose name is taken: ``HubError`` for a person of that document, who is told
+    so. Anyone else is let return, to be refused as a wrong password is and counted as one, so that a server that does
+    not list its documents does not tell them whether the name is in use (SEC-40, as SEC-04 for a hello without a
+    file)."""
     credentials = Credentials(hello.params.get("user"), hello.params.get("password"))
     if await _verify(directory, hello.doc_id, credentials, guards) is None:
         return
