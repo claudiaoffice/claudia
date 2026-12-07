@@ -141,10 +141,31 @@ class FakeModel(Hold):
         return True
 
 
-def echo_model() -> FakeModel:
-    """A fake that answers with what it was last told: for an AI server started as a program in a test
-    (``python -m claudia_ai.server --model-factory claudia_ai.testing:echo_model``)."""
-    return FakeModel(lambda messages: messages[-1]["content"])
+class EchoModel(FakeModel):
+    """A fake that answers with what it was last told, for an AI server started as a program in a test
+    (``python -m claudia_ai.server --model-factory claudia_ai.testing:echo_model``).
+
+    Two words make it behave as a test across the process boundary needs: told ``wait``, it works until it is asked to
+    stop and then answers ``stopped``; told ``hang``, it never comes back, as a model stuck in its library would not."""
+
+    def __init__(self) -> None:
+        super().__init__(lambda messages: messages[-1]["content"])
+
+    def generate(self, messages: list[Message], *, max_new_tokens: int, stop: Callable[[], bool]) -> str:
+        """Like ``FakeModel.generate``, with the two words."""
+        match messages[-1]["content"]:
+            case "wait":
+                while not stop():
+                    time.sleep(0.01)
+                return "stopped"
+            case "hang":
+                threading.Event().wait()
+        return super().generate(messages, max_new_tokens=max_new_tokens, stop=stop)
+
+
+def echo_model() -> EchoModel:
+    """An :class:`EchoModel`: the factory an AI server started in a test names."""
+    return EchoModel()
 
 
 @dataclass(frozen=True)

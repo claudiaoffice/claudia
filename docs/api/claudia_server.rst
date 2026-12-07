@@ -324,6 +324,14 @@ configured it to do.
 .. autoclass:: claudia_server.AiRuntime
 .. autoclass:: claudia_server.ai_desk.ProviderDesk
 .. autoclass:: claudia_server.ai_desk.Decision
+.. autoclass:: claudia_server.ai_desk.Runner
+
+The local model in an AI server of its own (E3.15 S7, D1970, D1973):
+
+.. automodule:: claudia_server.ai_server_runner
+   :no-index:
+.. autoclass:: claudia_server.ai_server_runner.AiServerRunner
+.. autoclass:: claudia_server.ai_server_runner.AiServerStart
 .. autoclass:: claudia_server.ai_consent.AiConsent
 .. autoclass:: claudia_server.ai_consent.ConsentBook
 .. autofunction:: claudia_server.admin_router

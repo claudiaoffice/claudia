@@ -8,9 +8,11 @@ nothing without the key, and ends when its input ends (whoever started it is gon
 Version 1 of the API, every call with ``Authorization: Bearer <key>``:
 
 * ``PUT /v1/questions/{id}`` with ``{"document": ..., "request": ...}``: the model's ``{"turn": ...}``, once it is
-  done. ``{id}`` is the asker's, so that it can cancel the question while it waits.
+  done. ``{id}`` is the asker's, so that it can cancel the question while it waits; an asker that goes away (closes
+  its connection) cancels it too.
 * ``DELETE /v1/questions/{id}``: stop that question; the model stops at its next token (204, or 404 when it is over).
-* ``GET /v1/health``: ``{"state": "loading" | "ready" | "failed", "sentence": ...}``.
+* ``GET /v1/health``: ``{"state": "loading" | "ready" | "failed", "sentence": ..., "answering": seconds | null}``,
+  ``answering`` being how long the model has worked on its present answer.
 * ``GET /v1/model``: its name, its window in tokens (``null`` if not known), the longest answer and the time limit.
 * ``POST /v1/tokens`` with ``{"request": ...}``: ``{"tokens": n}``, the request as the model would read it.
 
@@ -117,8 +119,11 @@ class ModelService:
             self._loaded.set()
 
     def health(self) -> dict:
-        """Whether the model is loading, ready or failed, with a sentence for the administrator."""
-        return {"state": self.state, "sentence": self.sentence}
+        """Whether the model is loading, ready or failed, with a sentence for the administrator, and for how many
+        seconds the model has been working on its answer (``None`` while it works on none): a watchdog of the AI
+        server reads that (D1973)."""
+        answering = None if self._runner is None else self._runner.answering_for()
+        return {"state": self.state, "sentence": self.sentence, "answering": answering}
 
     def about(self) -> dict:
         """The model's name, its window in tokens (``None`` if it does not say), the longest answer and the time
@@ -205,8 +210,19 @@ def create_app(service: ModelService, key: str) -> FastAPI:
     @app.put("/v1/questions/{question}")
     async def ask(question: str, request: HttpRequest) -> Response:
         document, asked = _question_of(await _json_of(request))
+        answering = asyncio.ensure_future(service.ask(question, document, asked))
+        gone = asyncio.ensure_future(_gone(request))
         try:
-            turn = await service.ask(question, document, asked)
+            await asyncio.wait({answering, gone}, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            gone.cancel()
+        if not answering.done():  # the asker went away (D1972): the model stops at its next token
+            answering.cancel()
+            with contextlib.suppress(asyncio.CancelledError, ModelError, Refused):
+                await answering
+            return Response(status_code=499)
+        try:
+            turn = answering.result()
         except ModelError as error:
             data = error_to_json(error)
             return JSONResponse({"error": data}, status_code=_ERROR_STATUS.get(data["kind"], 500))
@@ -236,6 +252,12 @@ def create_app(service: ModelService, key: str) -> FastAPI:
         return {"tokens": await service.count(asked)}
 
     return app
+
+
+async def _gone(request: HttpRequest) -> None:
+    """Return when the asker has gone away (its connection closed), after the body was read."""
+    while (await request.receive())["type"] != "http.disconnect":
+        pass
 
 
 async def _json_of(request: HttpRequest) -> object:

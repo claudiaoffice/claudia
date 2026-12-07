@@ -63,6 +63,7 @@ class ModelRunner:
         self.max_new_tokens = max_new_tokens
         self.timeout = timeout
         self._clock = clock
+        self._began: float | None = None
         self._closing = threading.Event()
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="claudia-ai")
 
@@ -94,6 +95,12 @@ class ModelRunner:
             raise ModelError("the server is shutting down")
         return turn
 
+    def answering_for(self) -> float | None:
+        """Seconds on the runner's clock since the model began the answer it is working on; ``None`` while it works on
+        none. A watchdog reads it: an answer far past ``timeout`` means a model that no longer asks whether to stop."""
+        began = self._began
+        return None if began is None else self._clock() - began
+
     def close(self) -> None:
         """Stop the running generation, drop what waits and end the worker. Returns when the worker is done."""
         self._closing.set()
@@ -101,8 +108,13 @@ class ModelRunner:
 
     def _generate(self, job: _Job, request: Request) -> Turn:
         """On the worker thread."""
-        deadline = self._clock() + self.timeout
+        self._began = self._clock()
+        try:
+            return self._generate_until(self._began + self.timeout, job, request)
+        finally:
+            self._began = None
 
+    def _generate_until(self, deadline: float, job: _Job, request: Request) -> Turn:
         def stop() -> bool:
             if self._clock() > deadline:
                 job.timed_out = True

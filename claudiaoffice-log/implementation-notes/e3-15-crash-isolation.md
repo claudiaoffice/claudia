@@ -532,6 +532,21 @@ The owner's answers are on #710 (D1970-D1973). What is built, in order:
 4. **Tests**: the protocol against a real AI server with `FakeModel` (answer, error kinds, cancel, busy, health while
    loading); the test that must not break (D1973); the one-process mode unchanged.
 
+**Built so far.**
+
+- **S7.1 (#886):** `claudia_ai.server` and `claudia_ai.wire`, `Counting` (claudia-ai 0.6.0). A question is `PUT`
+  under an id the asker chooses, so that it can be cancelled while it waits; an asker that closes its connection
+  cancels it too. The health tells how long the model has worked on its present answer (`answering`), which the
+  watchdog reads.
+- **S7.2 (#887):** `claudia_server.ai_server_runner.AiServerRunner` (claudia-server 0.49.0). `AiRuntime(ai_server=)`
+  is set from `--document-processes`; `AiRuntime.local_runner` makes either kind of runner and waits until the model
+  is loaded, so a wrong folder is still refused where the administrator saves the AI page, and still stops a server
+  started with `--ai-model-dir`. The desk holds an `ai_desk.Runner`. The frozen `claudia-server.exe` is an AI server
+  when its first argument is `--ai-server`. Deaths are found when a question fails to reach the AI server or when the
+  next question finds its process ended; each is told to the AI page in its own sentence (`_ai_state` shows a local
+  failure's detail, not Anthropic's words). The main process does not yet know which document asks: the question
+  carries an empty document id until S7.3.
+
 **Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
 documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).
 

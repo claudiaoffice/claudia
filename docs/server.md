@@ -238,7 +238,15 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `--ai-max-tokens` (512) limits an answer and `--ai-timeout` (180 s) the time it may take. The model is loaded before
   the server listens, so a wrong folder, a missing library or a device that is not there stops the server with a
   message that says what to do. Nothing leaves the machine. The questions of all documents wait in one queue and are
-  answered one at a time, in order (`ModelRunner`); a document refuses more than four waiting questions. While the model
+  answered one at a time, in order (`ModelRunner`); a document refuses more than four waiting questions.
+  When documents run in processes of their own, the model runs in the **AI server** (D1970-D1973), a process the
+  main process starts (`python -m claudia_ai.server`, or `claudia-server.exe --ai-server`) and asks over REST on
+  127.0.0.1 with a key (API v1: see `claudia_ai.server`). A crash or an out-of-memory kill of the model then takes
+  nothing else with it: the question that was running is answered "The model stopped; try again.", the AI page says
+  why, and the next question starts a new AI server. After three deaths in five minutes it stays down until the AI
+  page is saved again. An answer 30 s past its time limit has the AI server killed (the model no longer asks whether
+  to stop). A question given up in a document stops the model, and more than eight waiting questions are refused at
+  once. With `--in-process-documents` the model stays in the server's process. While the model
   works the event loop serves everybody else and the others see "ai is typing". A failure is answered in the chat
   ("I could not answer: ..."), never silently. In a workbook the model may ask for `set_cells`, `add_sheet`,
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
@@ -269,7 +277,7 @@ python3 -m claudia_server --dir ~/claudia-docs --in-process-documents
 ```
 
 The main process keeps the sockets, the web app, the settings pages and the server's shared things (fonts,
-hyphenation, the AI's model). Each document's process keeps the document, its key (the password is checked there,
+hyphenation, the runner of the AI server). Each document's process keeps the document, its key (the password is checked there,
 D1881), its journal and its ai's engine (D1892). They talk over one socket pair, and the main process passes a window's
 frames through without reading them (D1887). The list of documents, a lookup by uid and a file placed as it is are
 answered from the folder, without opening anything (D1893).

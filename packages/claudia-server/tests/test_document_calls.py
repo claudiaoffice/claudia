@@ -24,6 +24,7 @@ from claudia_ai import (
 )
 from claudia_ai.testing import FakeModel
 from claudia_server.ai_consent import AiConsent
+from claudia_server.ai_server_runner import AiServerRunner, AiServerStart
 from claudia_server.cli import make_plan
 from claudia_server.document_calls import (
     LinkedDesk,
@@ -259,3 +260,28 @@ def test_adding_a_documents_fonts_runs_off_the_main_loop():
     args = {"files": [], "family": "Sans", "licence": "OFL", "admin": "root"}
     assert asyncio.run(document_calls.answer_font_add(host, args)) == "catalogue"
     assert seen["thread"] != main_thread
+
+
+def test_the_ai_of_a_document_in_its_own_process_is_answered_by_the_ai_server(tmp_path):
+    """D1970: document process, main process, AI server, and back: three processes, one answer."""
+    with server(tmp_path) as client:
+        suite = client.app.state.suite
+        desk = suite.first.desk
+        start = AiServerStart("echo", ("--model-factory", "claudia_ai.testing:echo_model"), 50, 30.0)
+        runner = AiServerRunner(start, health=desk.health, now=desk.now)
+        runner.start()
+        desk.install(provider="local", local=runner)
+        for module in suite:
+            module.use_ai(lambda: None)
+        try:
+            with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+                ws.send_json(hello())
+                assert ws.receive_json()["ok"]
+                ws.send_json({"id": 2, "method": "chat", "params": {"text": "@ai through three processes"}})
+                said = until_frame(
+                    ws, lambda frame: frame.get("event") == "chat" and frame["data"].get("author") == "ai"
+                )
+                assert said["data"]["text"] == "through three processes"
+                assert said["data"]["via"] == {"provider": "local", "label": "echo", "remote": False, "note": ""}
+        finally:
+            runner.close()

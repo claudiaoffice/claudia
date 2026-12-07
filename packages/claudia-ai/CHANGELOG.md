@@ -19,7 +19,11 @@ The AI server: the local model in a program of its own, behind a REST API (E3.15
   request, a turn and a model's error as JSON, checked as they are read (they were `claudia_server`'s own).
 - `Counting`: a model that tells its `window` and counts a conversation (`count_tokens`). `OpenVinoModel` does, its
   window from the model's `config.json`; so does `testing.FakeModel(window=)`, a word to a token.
-- For tests: `testing.echo_model`, a fake that answers with what it was last told.
+- `ModelRunner.answering_for()`: how long the model has worked on its present answer. The AI server's health tells
+  it (`answering`), and a watchdog kills an AI server whose model is far past its time limit (D1973).
+- An asker that goes away (closes its connection) stops its question in the AI server (D1972).
+- For tests: `testing.EchoModel` and `testing.echo_model`, a fake that answers with what it was last told; told
+  `wait` it works until stopped, told `hang` it never comes back.
 - `ModelRunner(clock=)`: the clock the time limit of an answer is read on (default `time.monotonic`), so a test needs
   no stopwatch (D1662, PROC-66).
 - For tests (`claudia_ai.testing`): `Hold` (work that waits until the test lets it go: `hold`, `begun`, `let_go`),

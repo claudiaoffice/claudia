@@ -60,7 +60,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from claudia_ai import DEFAULT_DEVICE, ModelError, ModelRunner, OpenVinoModel
+from claudia_ai import DEFAULT_DEVICE, ModelError
 from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
@@ -74,7 +74,7 @@ from .admin_api import AdminContext, AiRuntime, ai_factories_for, any_lens
 from .admin_sessions import AdminSessions
 from .admin_start import AdminOptions, AdminStart, prepare_administrators
 from .ai import Ai
-from .ai_desk import ProviderDesk
+from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
 from .apps import methods_for
 from .auth import ScryptDirectory, UserDirectory
@@ -620,11 +620,12 @@ def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[st
     return lines
 
 
-def _load_runner(model_dir: str, device: str, max_tokens: int, timeout: float) -> ModelRunner:
-    """Load the model of ``model_dir`` onto ``device``. ``UsageError`` if it cannot be loaded."""
+def _load_runner(ai_runtime: AiRuntime, model_dir: str, device: str, max_tokens: int, timeout: float) -> Runner:
+    """Load the model of ``model_dir`` onto ``device``, in an AI server of its own when documents run in processes
+    (D1970). ``UsageError`` if it cannot be loaded."""
     print(f"loading the AI model from {model_dir} on {device} (this can take a while) ...", flush=True)
     try:
-        return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
+        return ai_runtime.local_runner(model_dir, device, max_tokens, timeout)
     except ModelError as exc:
         raise UsageError(f"--ai-model-dir: {exc}") from exc
 
@@ -665,13 +666,14 @@ def _build_ai(
         enabled=enabled,
         anthropic_key=_operator_anthropic_key(args),
         anthropic_url=args.anthropic_base_url,
+        ai_server=bool(getattr(args, "document_processes", False)),
     )
     if args.ai_model_dir:
         if args.no_ai:
             raise UsageError("--ai-model-dir and --no-ai contradict each other")
         if args.ai_max_tokens < 1 or args.ai_timeout <= 0:
             raise UsageError("--ai-max-tokens and --ai-timeout must be positive")
-        runner = _load_runner(args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
+        runner = _load_runner(ai_runtime, args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
         if not any_lens(models):
             runner.close()
             raise UsageError("--ai-model-dir: the ai does not know documents of this kind yet")
@@ -690,7 +692,7 @@ def _start_saved_provider(ai_runtime: AiRuntime, saved: AiSettings) -> None:
     local = None
     if saved.model_dir:
         try:
-            local = _load_runner(saved.model_dir, saved.device, saved.max_tokens, saved.timeout)
+            local = _load_runner(ai_runtime, saved.model_dir, saved.device, saved.max_tokens, saved.timeout)
         except UsageError as exc:
             print(f"warning: the AI model saved in the server settings could not be loaded: {exc}", file=sys.stderr)
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)

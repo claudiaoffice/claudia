@@ -107,10 +107,10 @@ def test_health_says_loading_then_ready():
         return before, model_before, answer, after
 
     before, model_before, answer, after = run(main())
-    assert before == {"state": "loading", "sentence": "The model is loading."}
+    assert before == {"state": "loading", "sentence": "The model is loading.", "answering": None}
     assert model_before.status_code == 503 and model_before.json()["error"]["kind"] == "loading"
     assert answer.status_code == 200, "a question asked while the model loads waits for it"
-    assert after == {"state": "ready", "sentence": "fake model is ready."}
+    assert after == {"state": "ready", "sentence": "fake model is ready.", "answering": None}
 
 
 def test_a_model_that_fails_to_load_says_why_to_health_and_to_every_question():
@@ -127,7 +127,7 @@ def test_a_model_that_fails_to_load_says_why_to_health_and_to_every_question():
         return health, answer
 
     health, answer = run(main())
-    assert health == {"state": "failed", "sentence": "qwen-ov holds no OpenVINO model"}
+    assert health == {"state": "failed", "sentence": "qwen-ov holds no OpenVINO model", "answering": None}
     assert answer.status_code == 503
     assert answer.json()["error"] == {"kind": "error", "sentence": "qwen-ov holds no OpenVINO model"}
 
@@ -331,7 +331,7 @@ def test_a_model_that_breaks_while_loading_is_told_in_words():
         return health, about
 
     health, about = run(main())
-    assert health == {"state": "failed", "sentence": "The model cannot be loaded: no GPU"}
+    assert health == {"state": "failed", "sentence": "The model cannot be loaded: no GPU", "answering": None}
     assert about.status_code == 503 and about.json()["error"]["kind"] == "error"
 
 
@@ -387,3 +387,33 @@ def test_the_program_loads_an_openvino_model_from_its_folder(tmp_path):
     load = _loader(_arguments(["--model", str(tmp_path / "nowhere"), "--device", "CPU"]))
     with pytest.raises(ModelError, match="is not a folder"):
         load()
+
+
+def test_an_asker_that_goes_away_stops_its_question(monkeypatch):
+    """The asker's connection closes (the main process gave the question up): the model stops, and the next question
+    is not stuck behind it."""
+    key_in, key_out = os.pipe()
+    port_in, port_out = os.pipe()
+    monkeypatch.setattr(sys, "stdin", os.fdopen(key_in, "r"))
+    monkeypatch.setattr(sys, "stdout", os.fdopen(port_out, "w"))
+    running = threading.Thread(target=lambda: main(["--model-factory", "claudia_ai.testing:echo_model"]))
+    running.start()
+    with os.fdopen(key_out, "w") as feed, os.fdopen(port_in, "r") as told:
+        feed.write(KEY + "\n")
+        feed.flush()
+        base = f"http://127.0.0.1:{json.loads(told.readline())['port']}"
+
+        async def ask_and_go():
+            async with httpx.AsyncClient(base_url=base, headers=AUTH, timeout=30) as client:
+                waiting = asyncio.create_task(client.put("/v1/questions/q1", json=question("wait")))
+                while (await client.get("/v1/health")).json()["answering"] is None:
+                    pass
+                waiting.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await waiting
+            async with httpx.AsyncClient(base_url=base, headers=AUTH, timeout=30) as client:
+                return await client.put("/v1/questions/q2", json=question("next"))
+
+        answer = run(ask_and_go())
+    running.join(timeout=30)
+    assert answer.json()["turn"]["say"] == "next"

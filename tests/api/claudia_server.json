@@ -1,5 +1,5 @@
 {
- "version": "0.48.0",
+ "version": "0.49.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -92,12 +92,13 @@
   "class": [
    "object"
   ],
-  "init": "(models: tuple[type[claudia_core.model.DocumentModel], ...], enabled: bool, desk: claudia_server.ai_desk.ProviderDesk = <factory>, anthropic_key: str | None = None, anthropic_url: str | None = None) -> None",
+  "init": "(models: tuple[type[claudia_core.model.DocumentModel], ...], enabled: bool, desk: claudia_server.ai_desk.ProviderDesk = <factory>, anthropic_key: str | None = None, anthropic_url: str | None = None, ai_server: bool = False) -> None",
   "methods": {
    "apply": "(self, suite: claudia_server.suite.Suite, settings: claudia_server.server_settings.AiSettings) -> None",
    "claude_model": "(self, settings: claudia_server.server_settings.AiSettings) -> claudia_ai.claude.ClaudeModel",
    "claude_runner": "(self, settings: claudia_server.server_settings.AiSettings) -> claudia_ai.runner.ModelRunner",
-   "key_in_use": "(self, settings: claudia_server.server_settings.AiSettings) -> str | None"
+   "key_in_use": "(self, settings: claudia_server.server_settings.AiSettings) -> str | None",
+   "local_runner": "(self, model_dir: str, device: str, max_tokens: int, timeout: float) -> claudia_server.ai_desk.Runner"
   },
   "properties": [
    "runner"
