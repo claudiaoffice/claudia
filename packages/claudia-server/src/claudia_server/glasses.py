@@ -15,6 +15,11 @@ read yet; a paragraph's text is read once per pair of glasses, whoever wears the
 reading whose paragraph changed meanwhile is not sent; the next pass reads it again. Each wearer gets the glosses of a
 paragraph whose glosses changed for her, filtered by what she dismissed, with the paragraph's text, so a window whose
 text has moved on drops them. Table cells and text boxes are not read yet.
+
+**Stated languages (E17.7, D1843, D1858).** Each paragraph is read in what is stated for it: its own language, else
+the document's, and the few words stated in another one; stating a language reads the paragraph again (the cache and
+what was sent are keyed by the statement too). Words of no language are never glossed. A paragraph the detector is
+sure is in another language than stated gets one gloss over all of it whose :class:`GlossAction` states that language.
 """
 
 from __future__ import annotations
@@ -22,17 +27,17 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
-from claudia_core.paragraphs import Paragraph
+from claudia_core.paragraphs import Paragraph, stated_spans
 
 from .i18n import Message, msg
 
 if TYPE_CHECKING:  # pragma: no cover
-    from claudia_language import Detection, Languages
+    from claudia_language import Detection, Languages, Stated
 
     from .hub import Connection
     from .languages import LanguageService
@@ -41,10 +46,12 @@ __all__ = [
     "GLASSES_DELAY",
     "KNOWN_GLASSES",
     "Gloss",
+    "GlossAction",
     "Glasses",
     "GlassesDesk",
     "SpellingGlasses",
     "dismissal_of",
+    "statement_of",
 ]
 
 log = logging.getLogger(__name__)
@@ -53,6 +60,33 @@ log = logging.getLogger(__name__)
 GLASSES_DELAY = 0.25
 #: How many paragraph readings the desk keeps (per pair of glasses and paragraph text).
 CACHE_SIZE = 4000
+
+
+#: What is stated for a paragraph's words, as the cache keys it: the paragraph's language (else the document's), and the
+#: stretches stated in another one (``claudia_language.Stated``'s ``base`` and ``spans``).
+Statement = tuple[str | None, tuple[tuple[int, int, str], ...]]
+
+
+def statement_of(paragraph: Paragraph, document: str | None) -> Statement:
+    """What is stated for ``paragraph`` in a text stated as ``document`` (E17.7): the most specific wins."""
+    return (paragraph.language or document, stated_spans(paragraph))
+
+
+@dataclass(frozen=True)
+class GlossAction:
+    """What taking a gloss does when it is a step rather than a word (E17.7): "Set its language to English" sends
+    ``method`` with ``params``, as the menu would; an ordinary step in the history."""
+
+    label: Message
+    method: str
+    params: tuple[tuple[str, Any], ...]
+
+    def to_data(self) -> dict:
+        return {
+            "label": {"template": self.label.template, "params": dict(self.label.params)},
+            "method": self.method,
+            "params": {name: list(v) if isinstance(v, tuple) else v for name, v in self.params},
+        }
 
 
 @dataclass(frozen=True)
@@ -74,6 +108,8 @@ class Gloss:
     degree: float | None = None
     #: whether alternatives can be asked for (``gloss_alternatives``)
     alternatives: bool = False
+    #: the step taking it is, for a gloss whose remedy is no other word (the paragraph gloss, E17.7)
+    action: GlossAction | None = None
 
     @property
     def key(self) -> tuple[str, str, int, int, str]:
@@ -92,6 +128,7 @@ class Gloss:
             "language": self.language,
             "degree": self.degree,
             "alternatives": self.alternatives,
+            "action": self.action.to_data() if self.action is not None else None,
         }
 
 
@@ -115,8 +152,9 @@ class Glasses(Protocol):
     #: rises whenever the same text may get other glosses
     version: str
 
-    def read(self, paragraph: Paragraph, words: Detection, languages: Languages, stated: str | None) -> list[Gloss]:
-        """The glosses of ``paragraph``, whose words and their languages are ``words``."""
+    def read(self, paragraph: Paragraph, words: Detection, languages: Languages, stated: Stated) -> list[Gloss]:
+        """The glosses of ``paragraph``, whose words and their languages are ``words``; ``stated`` is what the
+        document, the paragraph and a few words state they are in (E17.7)."""
         ...
 
 
@@ -138,23 +176,56 @@ def _dictionary(languages: Languages, language: str, stated: str | None):
 #: Below this confidence the detector is not sure of a word's language: a word another installed language has is then
 #: taken as right, not glossed (E17.3: correct words of another language are never marked).
 SURE = 0.9
+#: The paragraph gloss (E17.7): a paragraph is taken to be in another language than stated when at least this many of
+#: its words have a language, at least :data:`PARAGRAPH_SHARE` of them are in that one, and the detector is
+#: :data:`SURE` of them on average. Words stated on their own are not counted. To be tuned on the bench's sentences.
+PARAGRAPH_WORDS = 5
+PARAGRAPH_SHARE = 0.8
+
+
+def _seems(words: Detection, stated: Stated) -> str | None:
+    """The installed language the paragraph is in, when the detector is sure it is not the one stated; else ``None``.
+    Nothing is said of a paragraph with nothing stated, or stated as no language."""
+    from claudia_language.detect import primary  # noqa: PLC0415 - read off the event loop (the import diet, #705)
+
+    own = primary(stated.base)
+    if own is None:
+        return None
+    counted = [w for w in words.words if w.language is not None and stated.at(w.start, w.end) == stated.base]
+    if len(counted) < PARAGRAPH_WORDS:
+        return None
+    language, many = Counter(w.language for w in counted).most_common(1)[0]
+    if language == own or many < PARAGRAPH_SHARE * len(counted):
+        return None
+    sureness = [w.confidence for w in counted if w.language == language]
+    return language if sum(sureness) / len(sureness) >= SURE else None
 
 
 class SpellingGlasses:
     """Spelling glasses (E17.3): a word that has a language and is not right in it gets a gloss. A word with no
     language (none stated or detected, or one no installed package writes) is left alone, and so is a word the
     detector was not sure of (:data:`SURE`) that another installed language has: "dann" in a German sentence of a text
-    stated as English is German, whatever the detector leaned to."""
+    stated as English is German, whatever the detector leaned to.
+
+    A paragraph that seems to be in another language than stated (:func:`_seems`) gets one gloss of kind
+    ``language`` over all of it, which states that language when taken; its words read in the stated language are
+    then not glossed, since they are not in it (E17.7)."""
 
     name = "spelling"
-    version = "2"
+    version = "3"
 
-    def read(self, paragraph: Paragraph, words: Detection, languages: Languages, stated: str | None) -> list[Gloss]:
+    def read(self, paragraph: Paragraph, words: Detection, languages: Languages, stated: Stated) -> list[Gloss]:
         found = []
+        seems = _seems(words, stated)
+        if seems is not None:
+            found.append(self._paragraph_gloss(paragraph, seems))
         for word in words.words:
             if word.language is None:
                 continue
-            dictionary = _dictionary(languages, word.language, stated)
+            region = stated.at(word.start, word.end)
+            if seems is not None and region == stated.base and word.language != seems:
+                continue
+            dictionary = _dictionary(languages, word.language, region)
             text = paragraph.text[word.start : word.end]
             if dictionary is None or dictionary.is_right(text):
                 continue
@@ -176,6 +247,16 @@ class SpellingGlasses:
             )
         return found
 
+    def _paragraph_gloss(self, paragraph: Paragraph, language: str) -> Gloss:
+        action = GlossAction(
+            msg("Set its language to {language}", language=language),
+            "set_paragraph_language",
+            (("paragraphs", (paragraph.id,)), ("language", language)),
+        )
+        note = msg("This paragraph seems to be {language}", language=language)
+        text = paragraph.text
+        return Gloss(self.name, paragraph.id, 0, len(text), text, "language", note, language=language, action=action)
+
     def alternatives(self, word: str, language: str, languages: Languages, stated: str | None) -> list[str]:
         """The words she may have meant, best first (slow: asked when she opens the gloss)."""
         dictionary = _dictionary(languages, language, stated)
@@ -192,8 +273,8 @@ class _Wearer:
 
     on: set[str] = field(default_factory=set)
     dismissed: set[tuple[str, str, int, int, str]] = field(default_factory=set)
-    #: per paragraph, the text it was last sent glosses of (``None``: to be sent again) and their keys
-    sent: dict[str, tuple[str | None, tuple]] = field(default_factory=dict)
+    #: per paragraph, the text and statement it was last sent glosses of (``None``: to be sent again) and their keys
+    sent: dict[str, tuple[tuple[str, Statement] | None, tuple]] = field(default_factory=dict)
 
 
 class GlassesDesk:
@@ -220,7 +301,7 @@ class GlassesDesk:
         self.delay = delay
         self._run = run or asyncio.to_thread
         self._wearers: dict[Connection, _Wearer] = {}
-        self._cache: OrderedDict[tuple[str, str, str, str, str | None], tuple[Gloss, ...]] = OrderedDict()
+        self._cache: OrderedDict[tuple[str, str, str, str, Statement], tuple[Gloss, ...]] = OrderedDict()
         self._task: asyncio.Task | None = None
 
     # -- who wears what ----------------------------------------------------------------------
@@ -246,7 +327,7 @@ class GlassesDesk:
             if glosses is None:  # changed while it was read: the next pass sends it
                 continue
             mine = self._for(wearer, glosses)
-            wearer.sent[paragraph.id] = (paragraph.text, tuple(g.key for g in mine))
+            wearer.sent[paragraph.id] = (self._read_as(paragraph), tuple(g.key for g in mine))
             if mine:
                 answer.append(_frame(paragraph, mine))
         return answer
@@ -307,7 +388,7 @@ class GlassesDesk:
                 del wearer.sent[paragraph_id]
             for paragraph in paragraphs:
                 sent = wearer.sent.get(paragraph.id)
-                if sent is not None and sent[0] == paragraph.text:
+                if sent is not None and sent[0] == self._read_as(paragraph):
                     continue
                 glosses = await self._glosses_of(paragraph, wearer.on)
                 if glosses is None or self._wearers.get(connection) is not wearer:
@@ -315,7 +396,7 @@ class GlassesDesk:
                 mine = self._for(wearer, glosses)
                 keys = tuple(g.key for g in mine)
                 before = wearer.sent.get(paragraph.id)
-                wearer.sent[paragraph.id] = (paragraph.text, keys)
+                wearer.sent[paragraph.id] = (self._read_as(paragraph), keys)
                 if not keys and (before is None or not before[1]):
                     continue  # nothing was glossed there and nothing is: nothing to say
                 connection.deliver({"event": "glosses", "data": _frame(paragraph, mine)})
@@ -329,17 +410,17 @@ class GlassesDesk:
         service = self._languages()
         if service is None or paragraph.generated is not None:
             return []
-        stated = self._stated()
+        read_as = self._read_as(paragraph)
         found: list[Gloss] = []
         for name in sorted(names):
             glasses = self.glasses[name]
-            key = (name, glasses.version, paragraph.id, paragraph.text, stated)
+            key = (name, glasses.version, paragraph.id, paragraph.text, read_as[1])
             cached = self._cache.get(key)
             if cached is None:
-                cached = tuple(await self._run(_reading(glasses, paragraph, service, stated)))
+                cached = tuple(await self._run(_reading(glasses, paragraph, service, read_as[1])))
                 self._remember(key, cached)
             found.extend(cached)
-        if self._text_now(paragraph.id) != paragraph.text:
+        if self._now(paragraph.id) != read_as:
             return None
         return found
 
@@ -349,8 +430,12 @@ class GlassesDesk:
         while len(self._cache) > CACHE_SIZE:
             self._cache.popitem(last=False)
 
-    def _text_now(self, paragraph_id: str) -> str | None:
-        return next((p.text for p in self._paragraphs() if p.id == paragraph_id), None)
+    def _read_as(self, paragraph: Paragraph) -> tuple[str, Statement]:
+        """The paragraph's text and what is stated for it: what a reading of it holds for."""
+        return (paragraph.text, statement_of(paragraph, self._stated()))
+
+    def _now(self, paragraph_id: str) -> tuple[str, Statement] | None:
+        return next((self._read_as(p) for p in self._paragraphs() if p.id == paragraph_id), None)
 
     # -- alternatives -------------------------------------------------------------------------
     async def alternatives(self, paragraph_id: str, start: int, end: int, glasses: str = "spelling") -> list[str]:
@@ -361,12 +446,13 @@ class GlassesDesk:
         paragraph = next((p for p in self._paragraphs() if p.id == paragraph_id), None)
         if service is None or paragraph is None or not hasattr(pair, "alternatives"):
             return []
-        stated = self._stated()
+        base, spans = statement_of(paragraph, self._stated())
         glosses = await self._glosses_of(paragraph, [glasses])
         gloss = next((g for g in glosses or () if (g.start, g.end) == (start, end) and g.alternatives), None)
         if gloss is None or gloss.language is None:
             return []
         language, words = gloss.language, gloss.words
+        stated = next((tag for first, last, tag in reversed(spans) if first <= start and end <= last), base)
 
         def work() -> list[str]:
             return list(pair.alternatives(words, language, service.languages, stated))  # type: ignore[union-attr]
@@ -375,14 +461,15 @@ class GlassesDesk:
 
 
 def _reading(
-    glasses: Glasses, paragraph: Paragraph, service: LanguageService, stated: str | None
+    glasses: Glasses, paragraph: Paragraph, service: LanguageService, statement: Statement
 ) -> Callable[[], list[Gloss]]:
     """One reading, to run off the event loop: the paragraph's words and their languages, then the glasses."""
 
     def read() -> list[Gloss]:
         from claudia_language import Stated  # noqa: PLC0415 - loaded once a text is read (the import diet, #705)
 
-        words = service.read_words(paragraph.text, Stated(stated))
+        stated = Stated(*statement)
+        words = service.read_words(paragraph.text, stated)
         return glasses.read(paragraph, words, service.languages, stated)
 
     return read

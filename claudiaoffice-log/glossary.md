@@ -446,6 +446,28 @@ _avoid_: link, field, cross-reference, tag
 The @ in a chat message that addresses it to one user.
 _avoid_: ping, address
 
+### Bibliographies
+
+**Bibliography**
+The bibliography entries a document holds, in the document itself, so that it reads the same wherever it is opened.
+_avoid_: references, library, literature list
+
+**Bibliography entry**
+One work in a bibliography, kept as the BibTeX it was given; it has a name people find it by, which is worked out from its authors and year (with a letter after the year where two would be the same) until someone renames it, and a citation key.
+_avoid_: reference, source, item, record
+
+**Citation key**
+The BibTeX name of a bibliography entry, unique in its bibliography and written out unchanged when the document is exported.
+_avoid_: key (on its own), id, label
+
+**Citation**
+Words in a document's text that point at one or more bibliography entries and are shown as its citation style says.
+_avoid_: reference, cite mark
+
+**Citation style**
+How a document writes its citations and its list of the works it cites.
+_avoid_: format, template, citation format
+
 ### Writing tools
 
 **Glasses**

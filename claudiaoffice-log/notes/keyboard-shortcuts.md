@@ -45,6 +45,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Insert | Container ▸ LaTeX | Ctrl+Shift+Alt+F |  |
 | Insert | Container ▸ Mermaid | Ctrl+Shift+Alt+G |  |
 | Insert | Container ▸ Typst | Ctrl+Shift+Alt+Y |  |
+| Insert | Citation… | Ctrl+Shift+Alt+K |  |
 | Format | Style ▸ Apply… | Ctrl+Alt+A |  |
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
@@ -58,6 +59,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Number Headings | Ctrl+Shift+Alt+B |  |
 | Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
+| Format | Language ▸ Document… | Shift+Alt+D |  |
+| Format | Language ▸ This Paragraph… | Shift+Alt+L |  |
+| Format | Language ▸ These Words… | Alt+L |  |
+| Format | Language ▸ No Language | Ctrl+Alt+U |  |
 | View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Scrapbook | Alt+S |  |
@@ -71,6 +76,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | View | Writing ▸ Previous Gloss | Shift+Alt+F7 |  |
 | Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
+| Tools | Bibliography… | Ctrl+Shift+Alt+O |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
 | Preferences | App Language ▸ English | — |  |

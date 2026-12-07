@@ -159,7 +159,13 @@ used._set_wrap  # composes_methods.method("set_wrap") (D1061)
 used._sections  # composes_methods.method("sections") (E9.12, composes_sections.py)
 used._move_section  # composes_methods.method("move_section") (E9.12)
 used._set_style  # composes_methods.method("set_style")
+used._set_paragraph_language  # composes_methods.method("set_paragraph_language"), E17.7
+used._set_words_language  # composes_methods.method("set_words_language"), E17.7
 used._set_page  # composes_methods.method("set_page")
+used._bibliography  # composes_methods.method("bibliography")
+used._add_bibliography_entry  # composes_methods.method("add_bibliography_entry")
+used._rename_bibliography_entry  # composes_methods.method("rename_bibliography_entry")
+used._insert_citation  # composes_methods.method("insert_citation")
 used._language  # table.method("language") in printing.add_language_methods
 used._set_language  # table.method("set_language") in printing.add_language_methods
 used._print_setup  # table.method("print_setup") in creates_methods_with
@@ -291,6 +297,13 @@ used._peek_revision  # registered as a protocol method by a decorator (server te
 used.thing_last_seen  # registered as a protocol method by a decorator (server test_server_as_of.py)
 used.as_planned  # registered as a protocol method by a decorator (server test_server_as_of.py)
 used.sheet_format  # openpyxl: assigning it writes the sheet's ``sheetFormatPr`` (xlsx_write_looks, D458)
+used.pageOrder  # openpyxl: assigning these writes a sheet's ``pageSetup`` (claudia_computes_io.xlsx_print, CODE-176)
+used.fitToWidth  # (same)
+used.fitToHeight  # (same)
+used.pageSetUpPr  # openpyxl: assigning it writes the sheet's ``sheetPr/pageSetUpPr`` (xlsx_print, CODE-176)
+used.gridLines  # openpyxl: assigning it writes the sheet's ``printOptions`` (xlsx_print, CODE-176)
+used.print_title_rows  # openpyxl: assigning these writes the workbook's ``_xlnm.Print_Titles`` (xlsx_print)
+used.print_title_cols  # (same)
 used._blob  # python-pptx: a generic Part keeps its bytes in ``_blob`` (claudia_creates_io.pptx_setup, D461)
 used._new_scheme  # structure_methods: table.method("new_scheme")
 used._change_scheme  # structure_methods: table.method("change_scheme")

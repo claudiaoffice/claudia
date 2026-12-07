@@ -565,6 +565,17 @@ Grilled with the owner on 2026-12-02: D1860 (the catalogue of chart kinds), D186
 (what a channel points to, and which concepts may own a colour), D1863 (the figure of a draft), D1864 (colours do not
 repeat; D206 in part), D1865 (the panel), D1866 (the conformance suite and the recordings).
 
+## The bibliography of a composes text, slice 1 (E9.15, branch claude/dazzling-faraday-kjn3cx)
+
+Agreed with the owner in the chat of 2026-12-07 that planned the first slice: D2181 (Tools ▸ Bibliography… opens a
+floating panel with Add Entry…, composes only), D2182 (Claudia's own BibTeX reader), D2183 (an entry is kept as the
+text it was given). D2184 (a citation key once, a clash refused) is Claude's proposal, waiting for the owner. D2185 (an entry has an id the server makes and a name worked out from it until somebody chooses one, with letters after the year where names clash) is the owner's, from the same chat.
+
+## Citations, slice 1 (E9.16, branch claude/dazzling-faraday-kjn3cx)
+
+Agreed with the owner in the chat of 2026-12-07: D2186 (a citation is a field holding entry ids and a mode; what it
+reads as is the text's citation style's, worked out from the whole bibliography and never stored; author-year first).
+
 ## E3.15 S7: the AI server (task #710, branch e3-15-s7-ai-server)
 
 Grilled with the owner on 2026-12-07: D1970 (the AI server, a program of its own with a REST API that a claudia

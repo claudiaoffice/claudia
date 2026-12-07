@@ -2,8 +2,9 @@
 
 names      NS, qname, local_name, encode_style_name/decode_style_name -- how ODF names things
 splice     XmlPart -- edit one XML part by splicing bytes, so everything outside the edit stays byte-identical
-paragraph  read_text/set_text/insert_elements/hidden_content/frames_of/shapes_of/offset_of -- the text of one
-paragraph, changing it in place, putting change marks between its characters, and what it shows that is not its text
+paragraph  read_text/set_text/text_holders/insert_elements/hidden_content/frames_of/shapes_of/offset_of -- the text
+of one paragraph, the element each character stands in, changing it in place, putting change marks between its
+characters, and what it shows that is not its text
 pictures   graphic_styles, picture_of, held_frame, name_of, description_of, description_element -- the picture a
 draw:frame holds, as the model holds it, and what it says
 meta       new_meta, stamp_office_meta, update_meta, update_package_meta, user_defined -- title, dates,
@@ -76,6 +77,7 @@ from .paragraph import (
     read_text,
     set_text,
     shapes_of,
+    text_holders,
     xml_safe,
 )
 from .pictures import description_element, description_of, graphic_styles, held_frame, name_of, picture_of
@@ -167,6 +169,7 @@ __all__ = [
     "read_manifest",
     "read_text",
     "set_text",
+    "text_holders",
     "update_manifest",
     "update_meta",
     "update_package_meta",

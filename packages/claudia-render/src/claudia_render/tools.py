@@ -45,6 +45,9 @@ class ToolUnavailable(RuntimeError):
         super().__init__(message)
         self.tool = tool
 
+    def __reduce__(self) -> tuple:
+        return (type(self), (self.tool, str(self)))  # it comes back from a worker whole (D1968)
+
 
 @dataclass(frozen=True)
 class ToolEntry:

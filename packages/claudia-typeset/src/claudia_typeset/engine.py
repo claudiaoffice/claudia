@@ -49,6 +49,7 @@ class Typesetter:
     ``xelatex`` and ``pdftocairo`` say where the programs of the person's own LaTeX installation are: a full path, the
     folder they are in, or a name to look up on the PATH (see `resolve_program`). They are looked for when they are
     first needed, so a server can start without LaTeX and say what is missing when someone asks for a formula.
+    ``keep_results=False`` keeps no picture in ``directory``: each job is set anew (SEC-42).
     """
 
     def __init__(
@@ -59,12 +60,13 @@ class Typesetter:
         limits: Limits | None = None,
         xelatex: str | os.PathLike[str] | None = None,
         pdftocairo: str | os.PathLike[str] | None = None,
+        keep_results: bool = True,
     ) -> None:
         self._catalogue = catalogue
         self._directory = Path(directory).resolve()
         self._limits = limits or Limits()
         self._settings = {"xelatex": xelatex, "pdftocairo": pdftocairo}
-        self._cache = ResultCache(self._directory / "results")
+        self._cache = ResultCache(self._directory / "results" if keep_results else None)
         self._fonts: JobFonts | None = None
         self._version: str | None = None
 

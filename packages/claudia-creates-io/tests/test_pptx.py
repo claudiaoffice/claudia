@@ -295,18 +295,20 @@ def test_apply_edits_leaves_an_untouched_slides_media_part_byte_identical():
         assert before.read("ppt/slides/slide2.xml") == after.read("ppt/slides/slide2.xml")
 
 
-def test_apply_edits_raises_unsupported_edit_when_an_object_is_added():
+def test_apply_edits_writes_an_added_object_into_its_slide_and_leaves_the_other():  # CODE-166; D219 refused it
     model = two_slide_deck()
     original_bytes = slides_to_pptx(model)
     baseline = pptx_to_slides(original_bytes)
     current = pptx_to_slides(original_bytes)
     current.insert_object(_object("onew", "s1", "text", 100, 500, 300, 100, "body-text", "New"))
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    edited_bytes = apply_edits_to_pptx(original_bytes, baseline, current)
+    assert [o.body.paragraph.text for o in pptx_to_slides(edited_bytes).objects_on("s1")] == ["New", "Hello"]
+    with zipfile.ZipFile(BytesIO(original_bytes)) as before, zipfile.ZipFile(BytesIO(edited_bytes)) as after:
+        assert before.read("ppt/slides/slide2.xml") == after.read("ppt/slides/slide2.xml")
 
 
-def test_apply_edits_raises_unsupported_edit_when_an_object_is_removed():
+def test_apply_edits_takes_a_removed_object_out_of_its_slide():  # CODE-166; D219 refused it
     model = two_slide_deck()
     original_bytes = slides_to_pptx(model)
     baseline = pptx_to_slides(original_bytes)
@@ -314,8 +316,8 @@ def test_apply_edits_raises_unsupported_edit_when_an_object_is_removed():
     object_id = current.objects_on("s1")[0].id
     current.delete_object(object_id)
 
-    with pytest.raises(UnsupportedEdit):
-        apply_edits_to_pptx(original_bytes, baseline, current)
+    edited = pptx_to_slides(apply_edits_to_pptx(original_bytes, baseline, current))
+    assert edited.objects_on("s1") == [] and len(edited.objects_on("s2")) == 1
 
 
 def test_apply_edits_writes_objects_in_another_order():  # D1755; D219 refused it

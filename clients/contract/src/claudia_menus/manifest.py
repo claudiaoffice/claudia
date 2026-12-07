@@ -839,6 +839,49 @@ def _contents(label: str, tooltip: str) -> Action:
     return _page("insert.contents", label, tooltip, key="<Primary><Alt><Shift>i", fits=EDITORS)
 
 
+#: The language of words (E17.7, D1843, D1858): stated apart from style, for the document, a paragraph or a few words.
+#: The lists differ from server to server (its language packages), so each entry opens a popover of the page (D300).
+#: Alt+L for Language (a quotation's words are stated most), on a Mac Cmd+Ctrl, since Option and a letter types (D2141).
+TEXT = f"{EDITORS} · selection: text"
+WORDS_LANGUAGE = _page(
+    "format.language.words",
+    "These Words…",
+    "State the language of the words selected: they are checked and hyphenated by it",
+    key="<Alt>l",
+    mac="<Primary><Control>l",
+    fits=TEXT,
+)
+LANGUAGE = Submenu(
+    "Language",
+    (
+        _page(
+            "format.language.document",
+            "Document…",
+            "The language the whole document is written in, unless a paragraph or a few words say otherwise",
+            key="<Alt><Shift>d",
+            mac="<Primary><Control><Shift>d",
+            fits=EDITORS,
+        ),
+        _page(
+            "format.language.paragraph",
+            "This Paragraph…",
+            "State the language of the paragraphs selected, or of the one the cursor is in",
+            key="<Alt><Shift>l",
+            mac="<Primary><Control><Shift>l",
+            fits=TEXT,
+        ),
+        WORDS_LANGUAGE,
+        _page(
+            "format.language.none",
+            "No Language",
+            "Never check the words selected, or the word at the cursor: a name, code, a made-up word",
+            key="<Primary><Alt>u",
+            fits=TEXT,
+        ),
+    ),
+)
+
+
 def _format_menu(
     *,
     look: str,
@@ -846,13 +889,15 @@ def _format_menu(
     headings: tuple[str, str, str],
     arranging: tuple[MenuEntry, ...] = (),
     templates: tuple[MenuEntry, ...] = (),
+    language: tuple[MenuEntry, ...] = (),
 ) -> Menu:
     """Style ▸, List ▸ and Palette…, one shape in every app (D300). Style ▸ Fonts… lists the document's fonts for
     anyone who can open it (E3.13). Computes adds Style ▸ Clear. ``headings`` is what
     Number Headings is called, says and needs in this app (creates: Number All Slide Titles, E9.22). Name & Describe…
     went to Edit, Rotate and Wrap Text to the object's context menu (D1602). ``arranging``: what the app has to put
     objects in order and in groups (creates: :data:`ARRANGING`, E10.33, E10.34). ``templates``: what the app has to
-    give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4)."""
+    give a document the look of a template or make one of it (creates: :data:`TEMPLATE`, E10.4). ``language``: how the
+    app states the language of words (composes: :data:`LANGUAGE`, E17.7)."""
     clear = (
         (
             _page(
@@ -957,7 +1002,7 @@ def _format_menu(
         key="<Primary><Alt>k",
         fits=EDITORS,
     )
-    return Menu("Format", ((style, lists, palette, *arranging, *templates),))
+    return Menu("Format", ((style, lists, palette, *language, *arranging, *templates),))
 
 
 HEADINGS = ("Number Headings", "Number every heading style: 1, 1.1, 1.2, 2 …", EDITORS)
@@ -1229,9 +1274,9 @@ def _object_menu(  # noqa: PLR0913 - one switch for each thing an app's objects 
     return ContextMenu("object", "Object", (first, (_here(cut, fits=EDITORS), _here(copy, fits=EDITORS)), last))
 
 
-def _paragraph_menus() -> tuple[ContextMenu, ...]:
-    """A paragraph and a list, in a text and in a text box (D1619)."""
-    return (_thing("paragraph", "Paragraph", style=True), _thing("list", "List"))
+def _paragraph_menus(*more: tuple[MenuEntry, ...]) -> tuple[ContextMenu, ...]:
+    """A paragraph and a list, in a text and in a text box (D1619); ``more``: what the app adds to both."""
+    return (_thing("paragraph", "Paragraph", *more, style=True), _thing("list", "List", *more))
 
 
 #: The ways a reference can show (E9.31 step H, ``references.ts``): id, words in its Show As submenu.
@@ -1318,6 +1363,8 @@ def _header_menus() -> tuple[ContextMenu, ...]:
 
 def composes() -> Manifest:
     """The menus of claudia composes."""
+    # a right press on the words states their language (E17.7): the same action as Format ▸ Language ▸ These Words…
+    words_language = (_here(WORDS_LANGUAGE, "Language of These Words…", fits=TEXT),)
     insert = Menu(
         "Insert",
         (
@@ -1337,6 +1384,15 @@ def composes() -> Manifest:
                 ),
             ),
             (_image("in the text"), _text_box("to the text"), _shapes(), _containers()),
+            (
+                _page(
+                    "insert.citation",
+                    "Citation…",
+                    "Cite an entry of the bibliography at the caret; it reads as the text's citation style says",
+                    key="<Primary><Alt><Shift>k",  # D1617; Style ▸ Clear in computes has it too
+                    fits=EDITORS,
+                ),
+            ),
         ),
     )
     view = _view_menu(
@@ -1390,7 +1446,19 @@ def composes() -> Manifest:
         ),
     )
     tools = Menu(
-        "Tools", ((ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),)
+        "Tools",
+        (
+            (ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),
+            (
+                _page(
+                    "tools.bibliography",
+                    "Bibliography…",
+                    "Show the bibliography of this text: its BibTeX entries, and add one",
+                    key="<Primary><Alt><Shift>o",  # D1617
+                    fits=ANYONE,
+                ),
+            ),
+        ),
     )
     table = ContextMenu(
         "table",
@@ -1451,15 +1519,15 @@ def composes() -> Manifest:
         menus=(
             _edit_menu(native=True),
             insert,
-            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS),
+            _format_menu(look="Change how this kind of paragraph looks", headings=HEADINGS, language=(LANGUAGE,)),
             view,
             tools,
         ),
         context_menus=(
             _object_menu(native=True, edit_text=True, wrap=True, grid=False),
-            *_paragraph_menus(),
+            *_paragraph_menus(words_language),
             table,
-            _thing("heading", "Heading", *_section_entries()),
+            _thing("heading", "Heading", *_section_entries(), words_language),
             *_header_menus(),
             _reference_menu(),
         ),

@@ -5,6 +5,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+- `Typesetter(..., keep_results=False)` keeps no picture in its folder: each job is set anew. `ResultCache(None)` is a
+  cache that keeps nothing. For pictures that must not lie on disk, those of a sealed document (SEC-42).
+
 ### Fixed
 - A TeX error comes back whole (CODE-52). TeX cuts the lines of its log at 79 characters and goes on in the next lines,
   and only the first line was taken: "Fatal Package" or "Package fontspec Error: The font \"Latin Modern Roman\"

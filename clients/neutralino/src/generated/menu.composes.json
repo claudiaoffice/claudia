@@ -186,6 +186,22 @@
             "role": null,
             "start": false
           }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
+            "role": null,
+            "start": false
+          }
         ]
       ]
     },
@@ -219,6 +235,22 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Reference in Chat",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
             "role": null,
             "start": false
           }
@@ -436,6 +468,22 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Demote",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Alt>l"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 selection: text",
+            "id": "format.language.words",
+            "key_macos": "<Primary><Control>l",
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Language of These Words\u2026",
             "role": null,
             "start": false
           }
@@ -1243,6 +1291,22 @@
             ],
             "label": "Container"
           }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>k"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "insert.citation",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Citation\u2026",
+            "role": null,
+            "start": false
+          }
         ]
       ],
       "word": "insert"
@@ -1442,6 +1506,67 @@
             "label": "Palette\u2026",
             "role": null,
             "start": false
+          },
+          {
+            "items": [
+              {
+                "accelerators": [
+                  "<Alt><Shift>d"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner",
+                "id": "format.language.document",
+                "key_macos": "<Primary><Control><Shift>d",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "Document\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt><Shift>l"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.paragraph",
+                "key_macos": "<Primary><Control><Shift>l",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "This Paragraph\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Alt>l"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.words",
+                "key_macos": "<Primary><Control>l",
+                "key_owner": "page",
+                "kind": "page",
+                "label": "These Words\u2026",
+                "role": null,
+                "start": false
+              },
+              {
+                "accelerators": [
+                  "<Primary><Alt>u"
+                ],
+                "checkable": false,
+                "fits": "role: editor or owner \u00b7 selection: text",
+                "id": "format.language.none",
+                "key_macos": null,
+                "key_owner": "page",
+                "kind": "page",
+                "label": "No Language",
+                "role": null,
+                "start": false
+              }
+            ],
+            "label": "Language"
           }
         ]
       ],
@@ -1643,6 +1768,22 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Search and Replace\u2026",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>o"
+            ],
+            "checkable": false,
+            "fits": "role: anyone",
+            "id": "tools.bibliography",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Bibliography\u2026",
             "role": null,
             "start": false
           }

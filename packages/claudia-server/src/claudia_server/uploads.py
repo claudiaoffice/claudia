@@ -22,7 +22,7 @@ import tempfile
 import time
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import unquote
 
@@ -160,10 +160,16 @@ class UploadDesk:
             raise UploadRefused(503, msg("too many files are waiting to be opened; try again in a few minutes"))
 
     def put(self, address: str, name: str, data: bytes) -> Upload:
-        """Hold ``data``. ``UploadRefused`` for a file that is too large, of no kind Claudia opens, or a full desk."""
+        """Hold ``data``: :meth:`probe` and :meth:`hold` in one, in the caller's thread."""
+        self.room_for(address)
+        return self.hold(address, self.probe(name, data))
+
+    def probe(self, name: str, data: bytes) -> Upload:
+        """What ``data`` is, as an upload not held yet (no token): ``UploadRefused`` for a file that is too large or of
+        no kind Claudia opens. Slow for a large file (a Claudia file is unpacked to read its manifest), so the server
+        runs it beside its event loop (PERF-27); it touches nothing the desk holds."""
         if len(data) > self.max_bytes:
             raise UploadRefused(413, msg("the file is larger than {mb} MB", mb=self.max_bytes // (1024 * 1024)))
-        self.room_for(address)
         try:
             kind = sniff(data)
         except ValueError as error:
@@ -178,13 +184,15 @@ class UploadDesk:
             app, doc_id = kind.app, id_from_name(name.removesuffix(".zip").removesuffix(".claudia-export"))
         else:
             app, doc_id, details = FORMAT_APPS[kind.fmt], id_from_name(name), file_details(kind.fmt, data)
-        upload = Upload(
-            secrets.token_urlsafe(24), name, data, kind.fmt, app, address, self._clock() + self._ttl, doc_id
-        )
-        upload.uid = uid
-        upload.description, upload.tags = details
+        upload = Upload("", name, data, kind.fmt, app, "", 0.0, doc_id, uid, *details)
         if kind.fmt == CLAUDIA_EXPORT:
             upload.made_by, upload.made_at, upload.with_history = export_made(data)
+        return upload
+
+    def hold(self, address: str, probed: Upload) -> Upload:
+        """Hold what :meth:`probe` found, under a new token, for ``address``; ``UploadRefused`` if the desk is full."""
+        self.room_for(address)
+        upload = replace(probed, token=secrets.token_urlsafe(24), address=address, expires=self._clock() + self._ttl)
         self._held[upload.token] = upload
         return upload
 

@@ -273,7 +273,8 @@ class Gateway:
     Nobody costs the server anything before they are let in beyond a place in the queue: at most ``max_waiting``
     connections (``max_waiting_per_address`` from one address) wait to be let in, and the others are turned away with
     1013 (SEC-02). With an ``access_secret`` only those who know it can make documents. It has at least
-    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk."""
+    ``MIN_ACCESS_SECRET`` characters, because it is the only thing between the network and the disk. Without
+    ``list_documents`` the names of the documents are kept from those who are not of them (SEC-40)."""
 
     def __init__(
         self,
@@ -286,6 +287,7 @@ class Gateway:
         max_waiting_per_address: int = DEFAULT_MAX_WAITING_PER_ADDRESS,
         proxy_hops: int = 0,
         login_throttle: LoginThrottle | None = None,
+        list_documents: bool = True,
     ):
         if access_secret is not None and len(access_secret) < MIN_ACCESS_SECRET:
             raise ValueError(msg("the access secret needs at least {count} characters", count=MIN_ACCESS_SECRET))
@@ -298,6 +300,7 @@ class Gateway:
         self._waiting = _Waiting(max_waiting, max_waiting_per_address)
         self.client_address = ClientAddress(proxy_hops)  # who a connection is, behind a proxy too (D1275)
         self.login_throttle = login_throttle or LoginThrottle()  # failed logins wait longer each time (D1266)
+        self.list_documents = list_documents
 
     def accepts_secret(self, candidate: object) -> bool:
         """Did the person give the server's access secret? Always ``True`` for a server that has none."""
@@ -427,7 +430,9 @@ class Gateway:
             upload = self._upload_for(params)
             details = self._details_for(params) if upload is not None else ("", ())
             module = self.module_for(doc_id, app, params.get("app") or (upload.app if upload else None))
-            asked = Hello(doc_id, params, locale, self.accepts_secret(params.get("access")), upload, details)
+            may_create = self.accepts_secret(params.get("access"))
+            hidden = not self.list_documents
+            asked = Hello(doc_id, params, locale, may_create, upload, details, names_hidden=hidden)
             entered = await module.enter(asked, self._guards, lambda: self.login_throttle.succeeded(address))
             if entered is None:
                 self.login_throttle.failed(address, doc_id, params.get("user"))
@@ -719,6 +724,7 @@ def create_app(
         max_waiting_per_address=max_waiting_per_address,
         proxy_hops=proxy_hops,
         login_throttle=login_throttle,
+        list_documents=list_documents,
     )
 
     presence = _Presence(gateway, max_waiting)
@@ -907,7 +913,9 @@ def _upload_routes(app: FastAPI, suite: Suite, gateway: Gateway) -> None:
         try:
             gateway.uploads.room_for(address)
             data = await read_body(request, gateway.uploads.max_bytes)
-            held = gateway.uploads.put(address, file_name(request.headers.get("x-claudia-name")), data)
+            name = file_name(request.headers.get("x-claudia-name"))
+            probed = await asyncio.to_thread(gateway.uploads.probe, name, data)  # beside the loop (PERF-27)
+            held = gateway.uploads.hold(address, probed)
         except UploadRefused as exc:
             raise HTTPException(exc.status, exc.message) from exc
         answer = held.describe()

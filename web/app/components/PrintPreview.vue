@@ -15,8 +15,9 @@ import { pdfOfPages, type PrintPages, type PrintSource } from '~/lib/print/sourc
 import { saveBlob } from '~/lib/download'
 import { currentShell } from '~/lib/shell-bridge'
 import { useI18n } from '~/lib/i18n'
+import { languageName } from '~/lib/language-data'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const props = defineProps<{ source: PrintSource }>()
 const emit = defineEmits<{ close: [] }>()
@@ -75,7 +76,10 @@ async function relayout() {
     svgs.value = laid.list.pages.map((p, i) => pageSvg(p, (id) => imageUrls.get(id), `pg${i}`))
     problem.value = null
   } catch (e) {
-    if (mine === run) problem.value = (e as Error).message
+    if (mine !== run) return
+    // a sentence of its own, in the person's language; the exception is for whoever looks into it (UX-142)
+    console.warn('print preview:', e)
+    problem.value = t('The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server.')
   } finally {
     if (mine === run) busy.value = false
   }
@@ -290,7 +294,7 @@ const noteText = computed(() => [
       n.kind === 'font'
         ? t('“{requested}” is not on this server; the preview and the PDF use {used} for it.', { requested: n.requested ?? '', used: n.used ?? '' })
         : n.kind === 'hyphenation'
-          ? t('Not hyphenated: {reason}.', { reason: reasonText(n, t) })
+          ? t('Not hyphenated: {reason}.', { reason: reasonText(n, t, (tag) => languageName(tag, locale.value)) })
           : n.kind === 'sheet'
             ? t('Sheet: {reason}.', { reason: reasonText(n, t) })
             : n.partial

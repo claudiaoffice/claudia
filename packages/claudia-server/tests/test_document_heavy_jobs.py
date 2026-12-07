@@ -171,3 +171,67 @@ def test_a_worker_running_a_job_ends_with_its_document_process(client, tmp_path)
         workers = worker_of(client, "book")
         process_tools.kill(running_of(client, "book").process.pid)
         until(lambda: not any(process_tools.alive(pid) for pid in workers))
+
+
+BOXER = {
+    "api": 1,
+    "type": "boxer",
+    "version": "1.0",
+    "title": "Boxer",
+    "requires": [{"tool": "boxer"}],
+    "params": [],
+    "cli": {"argv": ["${tool.boxer}", "${input}", "${output}"], "output": "out.svg"},
+}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the fake tool is a POSIX script")
+def test_a_container_in_a_presentation_of_its_own_process_is_drawn_by_its_worker(tmp_path):
+    """#614, D1968: the picture of a container is made in the document's worker (here forked from the server's
+    forkserver, D1966), not in the document process, and lands in the document as before."""
+    import json
+    import textwrap
+
+    from claudia_server.server_settings import ServerSettings, save_settings
+
+    state, documents = tmp_path / "state", tmp_path / "documents"
+    (state / "plugins").mkdir(parents=True)
+    (state / "plugins" / "boxer.json").write_text(json.dumps(BOXER))
+    drawn = tmp_path / "drawn.txt"
+    tool = tmp_path / "boxer"
+    tool.write_text(
+        f"#!{sys.executable}\n"
+        + textwrap.dedent(f"""
+            import os, sys
+            if "--version" in sys.argv:
+                print("boxer 2.5.1")
+                raise SystemExit(0)
+            open({str(drawn)!r}, "a").write(f"{{os.getppid()}}\\n")
+            open(sys.argv[2], "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"></svg>')
+        """)
+    )
+    tool.chmod(0o755)
+    settings = ServerSettings(max_documents=100)
+    settings.render.tools["boxer"] = str(tool)
+    save_settings(state, settings)
+    plan = make_plan(["--no-tls", "--state-dir", str(state), "--plain-dir", str(documents), "--apps", "creates"])
+    with TestClient(plan.app) as client, client.websocket_connect("/api/creates/docs/deck/ws") as ws:
+        ws.send_json(hello(create=True))
+        assert ws.receive_json()["ok"]
+        added = request(
+            ws,
+            "add_container",
+            {"slide": "s1", "x": 10, "y": 10, "w": 300, "h": 120, "type": "boxer", "source": "hello"},
+            2,
+        )
+        assert added["ok"], added
+        container = added["result"]["container"]
+
+        def drawn_in():
+            listed = request(ws, "containers", {}, 3)["result"]
+            return next(c for c in listed if c["id"] == container)["image"]
+
+        until(drawn_in)
+        running = client.app.state.suite.module("creates").processes.running("creates", "deck")
+        [parent] = [int(line) for line in drawn.read_text().split()]
+        assert parent != running.process.pid  # not the document process
+        assert parent in process_tools.worker_of(running)  # its worker

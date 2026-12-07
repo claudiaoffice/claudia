@@ -36,9 +36,7 @@ MAC_LEAVES_FILE = {"file.quit"}
 #: yet" and "Not in this app yet"). Only ever shrinks: the test below fails when one of them is in the definition.
 NOT_BUILT_YET = {
     ("composes", "Insert ▸ New page"),
-    ("composes", "Insert ▸ Citation…"),
     *((app, f"View ▸ {view}") for app in APPS for view in ("Quiet mode (switch)", "Corkboard")),
-    ("composes", "Tools ▸ Bibliography…"),
     ("composes", "Tools ▸ Names…"),
     ("creates", "Tools ▸ Names…"),
 }

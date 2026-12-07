@@ -31,6 +31,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          # spikes are throwaway pages that never ship (SEC-43: one was read as an open redirect)
+          config: |
+            paths-ignore:
+              - spikes
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: /language:${{ matrix.language }}

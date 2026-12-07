@@ -299,6 +299,8 @@ it resolve): the methods that put one in a document, and the job that renders it
 .. autoclass:: claudia_server.containers.RenderDesk
    :members:
 
+.. autoclass:: claudia_server.containers.RenderRecipe
+
 Users
 -----
 

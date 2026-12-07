@@ -19,7 +19,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from lxml import etree
 
-from claudia_core import FIELD_CHAR, RefField, Show, Shown
+from claudia_core import FIELD_CHAR, Field, RefField, Show, Shown
 
 from ._references import ReadReference
 
@@ -73,11 +73,11 @@ def _instruction(text: str) -> Any:
     return _run(said)
 
 
-def reference_runs(field: RefField, shown: Shown, targets: set[str]) -> list[Any]:
+def reference_runs(field: Field, shown: Shown, targets: set[str]) -> list[Any]:
     """The runs a reference is written as: Word's field for it with what it reads as now, or (for a reference to
     something that is no paragraph) those words alone."""
-    if field.target not in targets:
-        return [_run(text=shown.text)]
+    if not isinstance(field, RefField) or field.target not in targets:
+        return [_run(text=shown.text)]  # a citation is its words until a bibliography is written out (E9.16)
     name = bookmark_name(field.target)
     if field.show == "page":
         instruction = f"PAGEREF {name} \\h"

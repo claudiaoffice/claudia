@@ -207,6 +207,7 @@ export interface ComputesResults {
 
 /** The events computes sends. */
 export const COMPUTES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -228,6 +229,7 @@ export const COMPUTES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -271,6 +273,7 @@ export const COMPUTES_EVENTS = [
 export interface ComposesMethods {
   accept_owner: { password: string }
   accept_proposal: { id: string; base?: string | null }
+  add_bibliography_entry: { bibtex: string; base?: string | null }
   add_container: { paragraph: string; offset: number; wrap?: string | null; gap?: number | null; w: number; h: number; type: string; source: string; params?: object | null; alt?: string | null; fit?: boolean | null; base?: string | null }
   add_font: { family: string; files: readonly unknown[]; base?: string | null }
   add_font_to_server: { family: string; admin: string; licence: string; files?: readonly unknown[] | null; base?: string | null }
@@ -287,6 +290,7 @@ export interface ComposesMethods {
   as_planned: { plan: string; method: string; params?: object }
   as_what_if: { token: string; method: string; params?: object }
   audit_log: Record<string, never>
+  bibliography: Record<string, never>
   branches: Record<string, never>
   change_password: { old_password: string; new_password: string }
   change_role: { name: string; role: string }
@@ -334,6 +338,7 @@ export interface ComposesMethods {
   hold: { paragraph: string; offset: number; words?: number }
   images: Record<string, never>
   indent_item: { paragraphs: readonly unknown[]; by: number; base?: string | null }
+  insert_citation: { paragraph: string; offset: number; entries: readonly unknown[]; mode?: string | null; base?: string | null }
   insert_columns: { table: string; count?: number; after?: string | null; before?: string | null; base?: string | null }
   insert_contents: { paragraph: string; base?: string | null }
   insert_reference: { paragraph: string; offset: number; target: string; show?: string | null; base?: string | null }
@@ -388,6 +393,7 @@ export interface ComposesMethods {
   remove_person: { name: string }
   remove_scheme: { scheme: string; base?: string | null }
   remove_table: { id: string; base?: string | null }
+  rename_bibliography_entry: { entry: string; name: string; base?: string | null }
   rename_style: { style: string; name: string; base?: string | null }
   rename_thing: { id: string; name: string; base?: string | null }
   reorder_objects: { ids: readonly unknown[]; base?: string | null }
@@ -434,6 +440,7 @@ export interface ComposesMethods {
   set_locale: { locale: string }
   set_object_style: { id: string; style: string; base?: string | null; slide?: string | null }
   set_page: { setup: object; base?: string | null }
+  set_paragraph_language: { paragraphs: readonly unknown[]; language?: string | null; base?: string | null }
   set_paragraph_style: { id: string; style: string; base?: string | null }
   set_restore_policy: { policy: string }
   set_role: { role: string; colour: string; base?: string | null }
@@ -441,6 +448,7 @@ export interface ComposesMethods {
   set_style_numbering: { style: string; numbering?: string | null; base?: string | null }
   set_table_options: { table: string; options: object; base?: string | null }
   set_text: { id: string; text: string; base?: string | null }
+  set_words_language: { ranges: readonly unknown[]; language?: string | null; base?: string | null }
   set_wrap: { id: string; wrap: string; gap?: number | null; base?: string | null }
   shapes: Record<string, never>
   snapshot: Record<string, never>
@@ -470,6 +478,7 @@ export interface ComposesMethods {
 
 /** What the methods of composes answer, where the server declares it (D2161). */
 export interface ComposesResults {
+  bibliography: { entries: { id: string; name: string; named: boolean; key: string; type: string; authors: string[]; more_authors: boolean; year: string; title: string; text: string }[] }
   branches: { name: string; head: string | null; active: boolean; forked_from: string | null }[]
   chat_log: { number: number; author: string; to: string; text: string; time: string; at: string | null; redacted?: boolean; via?: { provider: string; label: string; remote: boolean; note: string } }[]
   checkpoints: { number: number; label: string; author: string | null; marks: string; entry: string; time: string }[]
@@ -480,6 +489,7 @@ export interface ComposesResults {
 
 /** The events composes sends. */
 export const COMPOSES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -501,6 +511,7 @@ export const COMPOSES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -736,6 +747,7 @@ export interface CreatesResults {
 
 /** The events creates sends. */
 export const CREATES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -757,6 +769,7 @@ export const CREATES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -798,6 +811,7 @@ export const CREATES_EVENTS = [
 
 /** What the events carry, where the server declares it (D2161). */
 export interface EventData {
+  bibliography: { type: "bibliography"; entries: { id: string; name: string; named: boolean; key: string; type: string; authors: string[]; more_authors: boolean; year: string; title: string; text: string }[] }
   chat: { number: number; author: string; to: string; text: string; time: string; at: string | null; redacted?: boolean; via?: { provider: string; label: string; remote: boolean; note: string }; type: "chat" }
   command: { type: "command"; revision: string; author?: string | null; origin?: "do" | "undo" | "redo"; time?: string; label?: string; summary?: string }
   history: { type: "history"; author: string | null; can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }

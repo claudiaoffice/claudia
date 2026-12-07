@@ -10,13 +10,23 @@ rendering takes seconds, so they never render: ``add_container`` and ``set_conta
 job that makes the picture is the server's business (the job path, D92/E3.4, runs :meth:`RenderDesk.render_into` off the
 request). What this module guarantees already is that the document and the render service meet in one place.
 
+**Off the loop (E3.15 S6, #614, D1968).** A desk with a :class:`RenderRecipe` makes each picture in the document's
+worker (:func:`render_in_worker`): the tool, checking and measuring the SVG and the cache all run there, as a *view* of
+the document's executor whose inputs are the container's type, source and settings. A render takes a token of the
+server's heavy jobs; one that finds none free is tried again every ``RENDER_RETRY`` seconds until one is, or until a
+newer change of the container replaces it (its job is cancelled), and is never dropped. A desk without a recipe (a
+stand-in service of a test) renders on the loop.
+
 ``container_types`` tells a client and the ai what can be made (title, settings, an example, a hint on the syntax); it
 says nothing about *how* a tool is run."""
 
 from __future__ import annotations
 
+import asyncio
 import weakref
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from claudia_core import (
@@ -45,9 +55,63 @@ from .wire import fresh_id
 if TYPE_CHECKING:
     from claudia_creates_io import Rasterise
 
-    from claudia_render import RenderService
+    from claudia_core import ImageAsset
+    from claudia_render import Rendered, RenderService
+
+    from .document_executor import DocumentExecutor
 
 MAX_ALT = 500
+RENDER_RETRY = 1.0
+"""How long a render that found no token free waits before it tries again, in seconds (D1968)."""
+
+
+@dataclass(frozen=True)
+class RenderRecipe:
+    """How a worker makes the render service the server has (``cli._renderings``): the server's state folder (the
+    service works and keeps its pictures under ``render/`` there), the folder of plugin manifests, the programs
+    registered as tools now and the font catalogue LaTeX sets with. Pickled with each render, so a tool or a font an
+    administrator changes is used by the next one. Without ``keep_results`` the worker keeps no picture on disk, as a
+    server of sealed documents must not (SEC-42)."""
+
+    state_dir: Path
+    plugins_dir: Path
+    tools: dict[str, object] = field(default_factory=dict)
+    catalogue: Any = None
+    keep_results: bool = True
+
+
+class _WorkerRenders:
+    """The render service of a worker, kept between its jobs with one event loop of its own: a tool is looked for and
+    tried once, not on every picture."""
+
+    def __init__(self, recipe: RenderRecipe):
+        from claudia_render import RenderService, ToolRegistry, builtin_registry  # noqa: PLC0415 - loads renderers
+
+        self.made_as = (recipe.state_dir, recipe.plugins_dir, recipe.keep_results)
+        self.recipe = recipe
+        work = recipe.state_dir / "render"
+        registry = builtin_registry(lambda: self.recipe.catalogue, work / "plugins")
+        registry.load_directory(recipe.plugins_dir, work / "plugins")
+        self.service = RenderService(
+            registry, ToolRegistry(lambda: self.recipe.tools), work, keep_results=recipe.keep_results
+        )
+        self.loop = asyncio.new_event_loop()
+
+
+_RENDERS: _WorkerRenders | None = None
+
+
+def render_in_worker(
+    recipe: RenderRecipe, kind: str, source: str, params: dict[str, Any]
+) -> tuple[Rendered, ImageAsset]:
+    """Make the picture of a container in a document's worker (D1968): what the service made, and the picture as the
+    document keeps it, checked and measured (``decode_image``). Raises what :meth:`RenderService.render` raises."""
+    global _RENDERS  # noqa: PLW0603 - the worker's own service, kept between its jobs
+    if _RENDERS is None or _RENDERS.made_as != (recipe.state_dir, recipe.plugins_dir, recipe.keep_results):
+        _RENDERS = _WorkerRenders(recipe)
+    _RENDERS.recipe = recipe
+    rendered = _RENDERS.loop.run_until_complete(_RENDERS.service.render(kind, source, params))
+    return rendered, decode_image(rendered.svg.encode("utf-8"), checked_drawing=True)
 
 
 class RenderDesk:
@@ -55,8 +119,15 @@ class RenderDesk:
 
     ``service`` is a :class:`~claudia_render.RenderService` (anything with its ``plugins`` and ``render``)."""
 
-    def __init__(self, service: RenderService, rasteriser: Rasterise | None = None) -> None:
+    def __init__(
+        self,
+        service: RenderService,
+        rasteriser: Rasterise | None = None,
+        *,
+        recipe: Callable[[], RenderRecipe] | None = None,
+    ) -> None:
         self.service = service
+        self.recipe = recipe  # how a worker makes the service (D1968); ``None``: pictures are made on the loop
         self.rasteriser = rasteriser  # draws an SVG as a PNG for office files; ``None``: they get the SVG alone (D394)
         # containers whose frame is only a cap until their first picture comes, by document: that picture is then
         # shown at its own size if that is smaller. Lost when the server stops; the frame then stays as given.
@@ -80,8 +151,16 @@ class RenderDesk:
             )
         return manifest.check_params(params)
 
-    async def render_into(self, document, user: str, container_id: str):  # noqa: ANN001, ANN201 - Document, Rendered
-        """Make the picture of one container and take it into ``document`` as an edit of ``user``.
+    async def render_into(  # noqa: ANN201 - Rendered
+        self,
+        document,  # noqa: ANN001 - Document
+        user: str,
+        container_id: str,
+        executor: DocumentExecutor | None = None,
+    ):
+        """Make the picture of one container and take it into ``document`` as an edit of ``user``: in the document's
+        worker, through ``executor``, if this desk has a recipe (see the module docstring); ``TimeoutError`` if it
+        took longer than a render may.
 
         Returns what the service made, or ``None`` if it no longer fits the document: the text or the settings changed
         while the tool ran (a newer job will make the picture of the newer text), or the container is gone. Nothing is
@@ -91,13 +170,15 @@ class RenderDesk:
 
         model: ObjectModel = document.model
         definition = model.containers[container_id]
-        rendered = await self.service.render(definition.type, definition.source, dict(definition.params))
+        made = await self._picture(executor, model, container_id, definition)
+        if made is None:
+            return None
+        rendered, asset = made
         current = model.containers.get(container_id)
         if current is None or (current.source, dict(current.params)) != (definition.source, dict(definition.params)):
             return None
         if not model.containers.users(container_id):
             return None  # taken away while the tool ran: its picture would be an undo step of nothing (UX-129)
-        asset = decode_image(rendered.svg.encode("utf-8"), checked_drawing=True)
         if (current.image, current.renderer) == (asset.id, rendered.renderer):
             return rendered
         steps: list = [] if asset.id in model.images else [DefineAsset(IMAGE.name, asset.to_data())]
@@ -142,6 +223,38 @@ class RenderDesk:
         # the picture belongs to the step that wrote the text: one undo takes both away (UX-129)
         document.execute(FollowUp(tuple(steps), name="Render", of=container_id), author=user)
         return rendered
+
+    async def _picture(
+        self,
+        executor: DocumentExecutor | None,
+        model: ObjectModel,
+        container_id: str,
+        definition: ContainerDefinition,
+    ) -> tuple[Rendered, ImageAsset] | None:
+        """The picture of ``definition``, checked and measured: made in the worker if this desk has a recipe, else on
+        the loop; ``None`` if the container changed meanwhile."""
+        if executor is None or self.recipe is None:
+            rendered = await self.service.render(definition.type, definition.source, dict(definition.params))
+            return rendered, decode_image(rendered.svg.encode("utf-8"), checked_drawing=True)
+        from .document_executor import Stale  # noqa: PLC0415
+        from .workers import PoolBusy  # noqa: PLC0415
+
+        assert self.recipe is not None
+        what = (definition.type, definition.source, dict(definition.params))
+
+        def inputs() -> object:
+            now = model.containers.get(container_id)
+            return None if now is None else (now.type, now.source, dict(now.params))
+
+        while True:
+            try:
+                return await executor.view(
+                    "render", render_in_worker, self.recipe(), *what, inputs=inputs, of=("render", container_id)
+                )
+            except PoolBusy:
+                await asyncio.sleep(RENDER_RETRY)  # never dropped: tried again until a token is free (D1968)
+            except Stale:
+                return None  # a newer change of the container makes its own picture
 
     @staticmethod
     def _held_elsewhere(model: ObjectModel, image_id: str, container_id: str) -> bool:
@@ -274,4 +387,4 @@ def add_container_methods(
     )
 
 
-__all__ = ["RenderDesk", "add_container_methods"]
+__all__ = ["RENDER_RETRY", "RenderDesk", "RenderRecipe", "add_container_methods", "render_in_worker"]
