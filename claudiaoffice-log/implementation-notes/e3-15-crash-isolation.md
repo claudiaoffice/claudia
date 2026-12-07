@@ -1,7 +1,7 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 designed (#710); S8 to come.** Decisions
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 built (#710); S8 to come.** Decisions
 D1880–D1898, D1960–D1973.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
@@ -513,7 +513,7 @@ product runs document processes, so the glasses would have read nothing anywhere
 - **The import diet holds:** `glasses` and `languages` load `claudia_language` and FastAPI only when used.
 - **Option b,** a language process of the server's own for every system, is #868.
 
-## S7: the AI server (#710, designed 2026-12-07)
+## S7: the AI server (#710, 2026-12-07)
 
 The owner's answers are on #710 (D1970-D1973). What is built, in order:
 
@@ -550,6 +550,15 @@ The owner's answers are on #710 (D1970-D1973). What is built, in order:
   questions too. Other calls (adding a font, a token) still run to their end and their answer is dropped: stopping
   them half done would be worse than the wasted work. `answer_ai` tells the AI server's runner which document asks
   (`app/doc`, a context variable read in `AiServerRunner.answer`).
+- **S7.4 (#889):** the test that must not break, `test_ai_server_crash.py` (D1973): over real sockets, with document
+  processes and a real AI server, the AI server is killed (SIGKILL) while it answers a text's question; a workbook
+  answers `ping` within 100 ms, the person reads "The model stopped; try again.", the AI page shows the failure, and
+  the next question is answered by a new AI server, which clears it. Beside it: the protocol tests of S7.1, the
+  runner's of S7.2, the link's of S7.3, and the one-process mode keeping the model in the server's process.
+
+**Verified** (Linux): every test file of `claudia-ai` and `claudia-server`, one by one with hang timeouts. **Not
+run:** a real OpenVINO model; Windows (spawning `claudia-server.exe --ai-server` and the pipe that ends it); the
+browser regression suite.
 
 **Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
 documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).

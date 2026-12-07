@@ -1,5 +1,6 @@
 """The main process's runner of the AI server: it starts the AI server, asks it, and watches it (D1970, D1973)."""
 
+import argparse
 import asyncio
 import os
 import signal
@@ -7,11 +8,13 @@ import sys
 
 import pytest
 
-from claudia_ai import FailureReason, ModelError, Request
-from claudia_ai.testing import FakeTime
+from claudia_ai import FailureReason, ModelError, ModelRunner, Request
+from claudia_ai.testing import FakeModel, FakeTime
 from claudia_server.admin_api import AiRuntime
 from claudia_server.ai_desk import ProviderHealth
 from claudia_server.ai_server_runner import AiServerRunner, AiServerStart
+from claudia_server.cli import _build_ai
+from claudia_server.server_settings import ServerSettings
 
 ECHO = ("--model-factory", "claudia_ai.testing:echo_model")
 
@@ -205,3 +208,27 @@ def test_a_runner_not_yet_started_has_nothing_to_tell():
     assert asyncio.run(runner.answering()) is None
     assert runner.ended()
     runner.close()
+
+
+def test_in_one_process_the_model_stays_in_the_servers_process(monkeypatch):
+    """``--in-process-documents`` (tests, development): the model is loaded here, as before S7 (D1970)."""
+    monkeypatch.setattr("claudia_server.admin_api.OpenVinoModel", lambda folder, device: FakeModel())
+    runner = AiRuntime(models=(), enabled=True, ai_server=False).local_runner("/models/qwen-ov", "CPU", 50, 30.0)
+    try:
+        assert isinstance(runner, ModelRunner)
+    finally:
+        runner.close()
+
+
+@pytest.mark.parametrize("document_processes", [True, False])
+def test_the_ai_server_follows_the_document_processes(monkeypatch, document_processes):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    args = argparse.Namespace(
+        no_ai=False,
+        anthropic_key_file=None,
+        anthropic_base_url=None,
+        ai_model_dir=None,
+        document_processes=document_processes,
+    )
+    _factories, runtime = _build_ai(args, [], ServerSettings(max_documents=10))
+    assert runtime.ai_server is document_processes
