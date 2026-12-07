@@ -8,7 +8,9 @@ from io import BytesIO
 from claudia_composes_io import docx_export_losses, docx_import_losses, text_to_docx
 from claudia_office_io import Loss
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
+from docx.shared import Cm
 
 from claudia_composes import PageSetup, Paragraph, Proposal, TextModel, TextRange
 from claudia_core import ListBook, ListDef, ListItem
@@ -85,4 +87,21 @@ def test_the_run_properties_of_a_paragraph_mark_are_not_a_loss():
     properties = OxmlElement("w:rPr")
     properties.append(OxmlElement("w:b"))
     mark.append(properties)
+    assert docx_import_losses(saved(document)) == ()
+
+
+def test_a_paragraphs_own_formatting_is_a_loss():
+    """CODE-175: a paragraph centred or indented in the file comes in as its style draws it; the import says so."""
+    document = Document()
+    document.add_paragraph("centred").alignment = WD_ALIGN_PARAGRAPH.CENTER
+    document.add_paragraph("indented").paragraph_format.left_indent = Cm(2)
+    document.add_paragraph("plain")
+    assert docx_import_losses(saved(document)) == (Loss("paragraph-formatting", "", 2),)
+
+
+def test_a_paragraphs_style_and_section_are_no_formatting_of_its_own():
+    document = Document()
+    document.add_paragraph("one", style="Title")
+    document.add_section()
+    document.add_paragraph("two")
     assert docx_import_losses(saved(document)) == ()

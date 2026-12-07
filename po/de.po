@@ -4137,7 +4137,7 @@ msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblen
 msgid "Load theirs"
 msgstr "Deren Fassung laden"
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -6217,6 +6217,10 @@ msgstr "Verweis entfernen"
 msgid "Remove Row"
 msgstr "Zeile entfernen"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr "Administrator entfernen"
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "Sammlung entfernen"
@@ -6265,7 +6269,7 @@ msgstr "Diese Bedingung entfernen"
 msgid "Remove this part"
 msgstr "Diesen Teil entfernen"
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -7933,7 +7937,7 @@ msgstr "Die untere Seite"
 msgid "The braces are nested too deeply on line {line}"
 msgstr "Die geschweiften Klammern sind in Zeile {line} zu tief verschachtelt"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr "Der Browser hat das Kopieren nicht erlaubt."
 
@@ -8672,6 +8676,10 @@ msgstr "Die geplanten Zeiten der Folien, zusammengezählt"
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
 msgstr "Die Präsentation sieht schon so aus: Es hat sich nichts geändert."
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
+msgstr "Die Vorschau konnte nicht erstellt werden. Schließen Sie sie und versuchen Sie es noch einmal; wenn es wieder geschieht, sagen Sie es der Person, die diesen Server betreibt."
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The probability that a value lies between two limits (or equals the lower one if there is no upper): values and their probabilities, which must add up to 1."
@@ -10657,6 +10665,10 @@ msgstr "Auf diesem Computer läuft noch Ihr Claudia-Server einer anderen Version
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr "Ihr Claudia-Server auf diesem Computer (Port {port}) bietet {app} nicht an, sondern {apps}."
 
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr "Ihr Browser lässt hier nur mit {keys} einfügen."
+
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."
 msgstr "Ihr Browser wollte ihn nicht kopieren: Markieren Sie den Schlüssel und kopieren Sie ihn selbst."
@@ -11817,6 +11829,10 @@ msgstr "Formel"
 msgid "formulas"
 msgstr "Formeln"
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr "gefunden"
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr "Rahmen"
@@ -12456,6 +12472,10 @@ msgstr "nicht verbunden"
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
 msgstr "nicht für Sie"
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
+msgstr "nicht gefunden"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
@@ -15020,6 +15040,10 @@ msgstr "{name} liest den Chat, der den Eigentümern und Bearbeitenden des Dokume
 #: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/what_if.py
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "{name} liest den Verlauf, der den Eigentümern und Bearbeitenden des Dokuments vorbehalten ist"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
+msgstr "{name} kann sich danach nicht mehr bei diesen Einstellungen anmelden."
 
 #: web/app/lib/layout-editor.ts
 msgid "{name} · built in"

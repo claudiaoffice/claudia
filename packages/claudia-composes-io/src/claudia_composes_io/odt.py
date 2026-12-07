@@ -545,7 +545,8 @@ def _placed_tables(
 
 def odt_import_losses(odt_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`odt_to_text` does not show of the file, each as a code (``"table"``, ``"footnote"``,
-    ``"formatting"``, ``"list-look"`` for lists drawn otherwise than the model draws them, ``"page"`` for a page the
+    ``"formatting"`` (spans with a look of their own), ``"paragraph-formatting"`` (paragraphs with one: centred,
+    indented, spaced), ``"list-look"`` for lists drawn otherwise than the model draws them, ``"page"`` for a page the
     model cannot hold, ``"picture"`` for one it does not show as it is...) with how many there are, in the order they
     come. None of it is lost from the *file*: an edit that is exported with :func:`apply_edits_to_odt` keeps all of
     it."""
@@ -603,6 +604,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         ("frame", scan.frames),
         ("look", sum(1 for box in boxes if not box.look.matches(look_of(TextModel(None), box.body)))),
         ("formatting", formatting),
+        ("paragraph-formatting", _formatted_paragraphs(scan.paragraphs, body.getroottree().getroot())),
         ("link", links),
         ("tracked-change", sum(1 for _ in body.iter(_q("text", "changed-region")))),
     ):
@@ -611,6 +613,20 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
     for kind, number in hidden.items():
         losses.add(kind, count=number)
     return losses.result()
+
+
+def _formatted_paragraphs(paragraphs: list[etree._Element], content: etree._Element) -> int:
+    """How many of ``paragraphs`` have a look of their own, which the model does not hold (CODE-175): an automatic
+    style of ``content`` that centres, indents, spaces them or sets them right to left."""
+    own_look = {
+        name
+        for style in content.iterfind("office:automatic-styles/style:style", NS)
+        if style.get(_q("style", "family")) == "paragraph"
+        and (name := style.get(_q("style", "name")))
+        and (properties := style.find("style:paragraph-properties", NS)) is not None
+        and properties.attrib
+    }
+    return sum(1 for paragraph in paragraphs if paragraph.get(_STYLE_NAME) in own_look)
 
 
 # -- tracked changes -----------------------------------------------------------------------------------------------

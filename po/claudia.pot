@@ -4137,7 +4137,7 @@ msgstr ""
 msgid "Load theirs"
 msgstr ""
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr ""
 
@@ -6217,6 +6217,10 @@ msgstr ""
 msgid "Remove Row"
 msgstr ""
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr ""
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr ""
@@ -6265,7 +6269,7 @@ msgstr ""
 msgid "Remove this part"
 msgstr ""
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr ""
 
@@ -7933,7 +7937,7 @@ msgstr ""
 msgid "The braces are nested too deeply on line {line}"
 msgstr ""
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr ""
 
@@ -8671,6 +8675,10 @@ msgstr ""
 
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
+msgstr ""
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -10657,6 +10665,10 @@ msgstr ""
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr ""
 
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr ""
+
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."
 msgstr ""
@@ -11817,6 +11829,10 @@ msgstr ""
 msgid "formulas"
 msgstr ""
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr ""
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr ""
@@ -12455,6 +12471,10 @@ msgstr ""
 
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
+msgstr ""
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
 msgstr ""
 
 #: web/app/lib/menus/assemble.ts
@@ -15019,6 +15039,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/what_if.py
 msgid "{name} reads the history, which is for the document's owners and editors"
+msgstr ""
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
 msgstr ""
 
 #: web/app/lib/layout-editor.ts

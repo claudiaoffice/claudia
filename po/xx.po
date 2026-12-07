@@ -4137,7 +4137,7 @@ msgstr "[Lîst, rénàmé, délété ànd hîdé thé stylés ôf thîs dôcûm�
 msgid "Load theirs"
 msgstr "[Lôàd théîrs~~~~]"
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "[Lôàdîng…~~~]"
 
@@ -6217,6 +6217,10 @@ msgstr "[Rémôvé Référéncé~~~~~~]"
 msgid "Remove Row"
 msgstr "[Rémôvé Rôw~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr "[Rémôvé àdmînîstràtôr~~~~~~~~]"
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "[Rémôvé côlléctîôn~~~~~~~]"
@@ -6265,7 +6269,7 @@ msgstr "[Rémôvé thîs côndîtîôn~~~~~~~~]"
 msgid "Remove this part"
 msgstr "[Rémôvé thîs pàrt~~~~~~]"
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr "[Rémôvé {name}~~~~~]"
 
@@ -7933,7 +7937,7 @@ msgstr "[Thé bôttôm sîdé~~~~~~]"
 msgid "The braces are nested too deeply on line {line}"
 msgstr "[Thé bràcés àré néstéd tôô dééply ôn lîné {line}~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr "[Thé brôwsér dîd nôt àllôw côpyîng.~~~~~~~~~~~~~~]"
 
@@ -8672,6 +8676,10 @@ msgstr "[Thé plànnéd tîmés ôf thé slîdés, àddéd ûp~~~~~~~~~~~~~~~~]"
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
 msgstr "[Thé préséntàtîôn lôôks lîké thîs àlréàdy: nôthîng chàngéd.~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
+msgstr "[Thé prévîéw côûld nôt bé màdé. Clôsé ît ànd try àgàîn; îf ît hàppéns àgàîn, téll whôévér rûns thîs sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The probability that a value lies between two limits (or equals the lower one if there is no upper): values and their probabilities, which must add up to 1."
@@ -10657,6 +10665,10 @@ msgstr "[Yôûr Clàûdîà sérvér ôf ànôthér vérsîôn ({running}, thîs
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr "[Yôûr Clàûdîà sérvér ôn thîs cômpûtér (pôrt {port}) dôés nôt sérvé {app}; ît sérvés {apps}.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr "[Yôûr brôwsér léts ônly {keys} pàsté héré.~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."
 msgstr "[Yôûr brôwsér wôûld nôt côpy ît: séléct thé kéy ànd côpy ît yôûrsélf.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11817,6 +11829,10 @@ msgstr "[fôrmûlà~~~]"
 msgid "formulas"
 msgstr "[fôrmûlàs~~~]"
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr "[fôûnd~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr "[fràmés~~]"
@@ -12456,6 +12472,10 @@ msgstr "[nôt cônnéctéd~~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
 msgstr "[nôt fôr yôû~~~~]"
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
+msgstr "[nôt fôûnd~~~~]"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
@@ -15020,6 +15040,10 @@ msgstr "[{name} réàds thé chàt, whîch îs fôr thé dôcûmént's ôwnérs 
 #: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/what_if.py
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "[{name} réàds thé hîstôry, whîch îs fôr thé dôcûmént's ôwnérs ànd édîtôrs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
+msgstr "[{name} wîll nô lôngér bé àblé tô sîgn în tô thésé séttîngs.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/layout-editor.ts
 msgid "{name} · built in"
