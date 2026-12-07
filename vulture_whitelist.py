@@ -347,3 +347,7 @@ used._name_layout  # table.method("name_layout") in _add_offer_methods (layout_m
 used._update_layout_instead  # table.method("update_layout_instead") in _add_offer_methods (layout_methods.py)
 used._update_layout_preview  # table.method("update_layout_preview") in _add_offer_methods (layout_methods.py)
 used._put_picture  # table.method("put_picture") in layout_methods.py (E10.27)
+
+# claudia-ai: the AI server (D1970)
+used.check_key  # FastAPI middleware registered by @app.middleware("http") in claudia_ai.server.create_app
+used.echo_model  # named on the command line of the AI server in a test (--model-factory claudia_ai.testing:echo_model)

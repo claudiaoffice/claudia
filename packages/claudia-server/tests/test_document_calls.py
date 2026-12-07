@@ -11,7 +11,17 @@ import time
 import pytest
 from starlette.testclient import TestClient
 
-from claudia_ai import FailureReason, ModelError, ModelRunner, ModelTimeout, ProviderError, Request, ToolSpec
+from claudia_ai import (
+    FailureReason,
+    ModelError,
+    ModelRunner,
+    ModelTimeout,
+    ProviderError,
+    Request,
+    ToolSpec,
+    request_from_json,
+    request_to_json,
+)
 from claudia_ai.testing import FakeModel
 from claudia_server.ai_consent import AiConsent
 from claudia_server.cli import make_plan
@@ -19,10 +29,8 @@ from claudia_server.document_calls import (
     LinkedDesk,
     LinkedFontGetter,
     LinkedRunner,
-    _request_data,
     model_error,
     refuse_model_error,
-    request_of,
 )
 from claudia_server.document_host import desk_state
 from claudia_server.document_link import CallFailed, CallRefused, Link
@@ -63,8 +71,8 @@ def test_a_request_to_the_model_comes_back_as_it_went():
         persona="careful",
         skills="sums",
     )
-    sent = json.loads(json.dumps(_request_data(request)))  # it travels as JSON
-    assert request_of(sent) == request
+    sent = json.loads(json.dumps(request_to_json(request)))  # it travels as JSON
+    assert request_from_json(sent) == request
 
 
 @pytest.mark.parametrize(

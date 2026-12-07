@@ -517,6 +517,10 @@ _avoid_: feature list, capability matrix
 How one person wants the ai to treat her requests in one document: act (it makes the change) or propose (it offers the change).
 _avoid_: autopilot, review mode, permission, suggest
 
+**AI server**
+The program that runs a local model and answers questions to it over the network; a claudia server starts its own, and later one may serve several.
+_avoid_: AI host, model process
+
 **AI provider**
 What answers when someone asks the ai: the scripted stand-in, a model on the server's own machine, or Claude. The administrator chooses it in the server's settings.
 _avoid_: engine, backend, connection, model

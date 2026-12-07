@@ -348,10 +348,18 @@ source = { editable = "packages/claudia-ai" }
 openvino = [
     { name = "openvino-genai" },
 ]
+server = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
-requires-dist = [{ name = "openvino-genai", marker = "extra == 'openvino'", specifier = ">=2025.2" }]
-provides-extras = ["openvino"]
+requires-dist = [
+    { name = "fastapi", marker = "extra == 'server'", specifier = ">=0.115" },
+    { name = "openvino-genai", marker = "extra == 'openvino'", specifier = ">=2025.2" },
+    { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.30" },
+]
+provides-extras = ["openvino", "server"]
 
 [[package]]
 name = "claudia-composes"

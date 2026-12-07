@@ -35,6 +35,33 @@ The runner
 .. autoclass:: claudia_ai.ModelRunner
 .. autoclass:: claudia_ai.Answerer
 
+The AI server
+-------------
+
+.. automodule:: claudia_ai.server
+   :no-index:
+
+.. autoclass:: claudia_ai.server.ModelService
+.. autofunction:: claudia_ai.server.create_app
+.. autoexception:: claudia_ai.server.Refused
+.. autofunction:: claudia_ai.server.main
+
+On the wire
+~~~~~~~~~~~
+
+What crosses to the AI server and back, and between a document process and the main process.
+
+.. autofunction:: claudia_ai.request_to_json
+.. autofunction:: claudia_ai.request_from_json
+.. autofunction:: claudia_ai.turn_to_json
+.. autofunction:: claudia_ai.turn_from_json
+.. autofunction:: claudia_ai.error_to_json
+.. autofunction:: claudia_ai.error_from_json
+
+A model that can tell its window and count a conversation (D1971):
+
+.. autoclass:: claudia_ai.Counting
+
 A provider other than the local model (E7.11):
 
 .. autoclass:: claudia_ai.ClaudeModel
