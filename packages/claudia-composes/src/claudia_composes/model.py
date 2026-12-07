@@ -23,6 +23,7 @@ from claudia_core import (
     Context,
     DocumentModel,
     Field,
+    FieldResolver,
     FontPins,
     FontRequirement,
     Generated,
@@ -64,6 +65,8 @@ from claudia_core import (
 )
 
 from .anchors import ParagraphAnchor
+from .bibliography import Bibliography
+from .citations import DEFAULT_CITATION_STYLE, citation_style
 from .events import FieldsPut, ItemChanged, ParagraphGenerated, ProposalsChanged, TextChanged
 from .page import PageSetup
 from .region import TextRange
@@ -483,6 +486,10 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         #: What was written about a paragraph, by id (see D1317 and D1318). It has the same pattern as the description
         #: of an object, a plain string beside the name. Kept like a name when the paragraph is joined away, for undo.
         self.paragraph_descriptions: dict[str, str] = {}
+        #: The BibTeX entries of the text, in the order they were added (E9.15, D2183).
+        self.bibliography: Bibliography = Bibliography()
+        #: The citation style of the text (E9.16, D2186): what its citations read as.
+        self.citation_style: str = DEFAULT_CITATION_STYLE
         #: ``name_key`` of every stored name of a paragraph that is in the text, worked out when first needed and kept
         #: up as paragraphs are made: a paste of two thousand lines would otherwise read every name for each.
         self._stored_keys: set[str] | None = None
@@ -522,6 +529,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
             "styles": self.styles.to_data(),
             "palette": self.palette.to_data(),
             **self.font_pins.state(),  # only when it has any (D1042)
+            **self.bibliography.state(),  # only when it has entries (D2183)
+            **({"citation_style": self.citation_style} if self.citation_style != DEFAULT_CITATION_STYLE else {}),
             "page": self.page.to_data(),
             "language": self.language,
             "lists": self.lists.to_data(),
@@ -558,6 +567,8 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         model.paragraph_descriptions = dict(state.get("descriptions", {}))  # schema 15 and earlier: nothing was written
         model._last = dict(state.get("last", model._last))
         model.font_pins = FontPins.from_state(state)  # none before D1042
+        model.bibliography = Bibliography.from_state(state)  # none before D2183
+        model.citation_style = str(state.get("citation_style", DEFAULT_CITATION_STYLE))  # none before D2186
         model.structure = TextStructure(model)  # with the objects in: the clients learn the labels with the document
         return model
 
@@ -1007,6 +1018,11 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         """The marker of every list item, by paragraph id: the text's own paragraphs and the words of its objects
         (:class:`claudia_core.TextStructure`). Shared with the structure, so callers must not change it."""
         return self.structure.labels()
+
+    def field_resolver(self) -> FieldResolver:
+        """What the citations of the text read as, for one reading of all its fields (E9.16, D2186): the text's
+        citation style, given the whole bibliography."""
+        return citation_style(self.citation_style).resolver(self.bibliography)
 
     def settle(self, ctx: Context) -> None:
         """Tell the clients which labels changed: the numbering of a list is derived, so a command that only set

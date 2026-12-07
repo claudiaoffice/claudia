@@ -1337,6 +1337,15 @@ def composes() -> Manifest:
                 ),
             ),
             (_image("in the text"), _text_box("to the text"), _shapes(), _containers()),
+            (
+                _page(
+                    "insert.citation",
+                    "Citation…",
+                    "Cite an entry of the bibliography at the caret; it reads as the text's citation style says",
+                    key="<Primary><Alt><Shift>k",  # D1617; Style ▸ Clear in computes has it too
+                    fits=EDITORS,
+                ),
+            ),
         ),
     )
     view = _view_menu(
@@ -1390,7 +1399,19 @@ def composes() -> Manifest:
         ),
     )
     tools = Menu(
-        "Tools", ((ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),)
+        "Tools",
+        (
+            (ASK, _search("Find words, headings, remarks and what is said in objects, and replace them")),
+            (
+                _page(
+                    "tools.bibliography",
+                    "Bibliography…",
+                    "Show the bibliography of this text: its BibTeX entries, and add one",
+                    key="<Primary><Alt><Shift>o",  # D1617
+                    fits=ANYONE,
+                ),
+            ),
+        ),
     )
     table = ContextMenu(
         "table",
