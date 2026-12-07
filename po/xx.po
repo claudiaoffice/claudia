@@ -4065,7 +4065,7 @@ msgstr "[Lîst, rénàmé, délété ànd hîdé thé stylés ôf thîs dôcûm�
 msgid "Load theirs"
 msgstr "[Lôàd théîrs~~~~]"
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "[Lôàdîng…~~~]"
 
@@ -6129,6 +6129,10 @@ msgstr "[Rémôvé Référéncé~~~~~~]"
 msgid "Remove Row"
 msgstr "[Rémôvé Rôw~~~~]"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr "[Rémôvé àdmînîstràtôr~~~~~~~~]"
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "[Rémôvé côlléctîôn~~~~~~~]"
@@ -6177,7 +6181,7 @@ msgstr "[Rémôvé thîs côndîtîôn~~~~~~~~]"
 msgid "Remove this part"
 msgstr "[Rémôvé thîs pàrt~~~~~~]"
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr "[Rémôvé {name}~~~~~]"
 
@@ -11653,6 +11657,10 @@ msgstr "[fôrmûlà~~~]"
 msgid "formulas"
 msgstr "[fôrmûlàs~~~]"
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr "[fôûnd~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr "[fràmés~~]"
@@ -12288,6 +12296,10 @@ msgstr "[nôt cônnéctéd~~~~~]"
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
 msgstr "[nôt fôr yôû~~~~]"
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
+msgstr "[nôt fôûnd~~~~]"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
@@ -14844,6 +14856,10 @@ msgstr "[{name} réàds thé chàt, whîch îs fôr thé dôcûmént's ôwnérs 
 #: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/what_if.py
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "[{name} réàds thé hîstôry, whîch îs fôr thé dôcûmént's ôwnérs ànd édîtôrs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
+msgstr "[{name} wîll nô lôngér bé àblé tô sîgn în tô thésé séttîngs.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/layout-editor.ts
 msgid "{name} · built in"

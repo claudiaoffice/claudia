@@ -4065,7 +4065,7 @@ msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblen
 msgid "Load theirs"
 msgstr "Deren Fassung laden"
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -6129,6 +6129,10 @@ msgstr "Verweis entfernen"
 msgid "Remove Row"
 msgstr "Zeile entfernen"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr "Administrator entfernen"
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "Sammlung entfernen"
@@ -6177,7 +6181,7 @@ msgstr "Diese Bedingung entfernen"
 msgid "Remove this part"
 msgstr "Diesen Teil entfernen"
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -11653,6 +11657,10 @@ msgstr "Formel"
 msgid "formulas"
 msgstr "Formeln"
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr "gefunden"
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr "Rahmen"
@@ -12288,6 +12296,10 @@ msgstr "nicht verbunden"
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
 msgstr "nicht für Sie"
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
+msgstr "nicht gefunden"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
@@ -14844,6 +14856,10 @@ msgstr "{name} liest den Chat, der den Eigentümern und Bearbeitenden des Dokume
 #: packages/claudia-server/src/claudia_server/protocol.py packages/claudia-server/src/claudia_server/what_if.py
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "{name} liest den Verlauf, der den Eigentümern und Bearbeitenden des Dokuments vorbehalten ist"
+
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
+msgstr "{name} kann sich danach nicht mehr bei diesen Einstellungen anmelden."
 
 #: web/app/lib/layout-editor.ts
 msgid "{name} · built in"
