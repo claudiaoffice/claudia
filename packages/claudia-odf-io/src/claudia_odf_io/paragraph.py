@@ -35,7 +35,7 @@ _TEXT = NS["text"]
 _WHITE = " \t\r\n"
 #: What cannot be written in an XML 1.0 document at all; it becomes U+FFFD, so a stray control character in a text
 #: cannot make a file that no program opens.
-_NOT_XML = re.compile("[^\x09\x0a\x0d\x20-퟿-�\U00010000-\U0010ffff]")
+_NOT_XML = re.compile("[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 _TOKEN = re.compile(r"\w+|\s+|[^\w\s]")
 #: The most token pairs the diff of one paragraph compares; beyond it the paragraph is diffed as one block between
 #: its common start and end, which changes more of its markup but cannot take long.
