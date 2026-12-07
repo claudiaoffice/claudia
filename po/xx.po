@@ -7817,7 +7817,7 @@ msgstr "[Thé bàsé 10 lôgàrîthm ôf à pôsîtîvé nûmbér.~~~~~~~~~~~~~~
 msgid "The bottom side"
 msgstr "[Thé bôttôm sîdé~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr "[Thé brôwsér dîd nôt àllôw côpyîng.~~~~~~~~~~~~~~]"
 
@@ -8536,6 +8536,10 @@ msgstr "[Thé plànnéd tîmés ôf thé slîdés, àddéd ûp~~~~~~~~~~~~~~~~]"
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
 msgstr "[Thé préséntàtîôn lôôks lîké thîs àlréàdy: nôthîng chàngéd.~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
+msgstr "[Thé prévîéw côûld nôt bé màdé. Clôsé ît ànd try àgàîn; îf ît hàppéns àgàîn, téll whôévér rûns thîs sérvér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The probability that a value lies between two limits (or equals the lower one if there is no upper): values and their probabilities, which must add up to 1."
@@ -10500,6 +10504,10 @@ msgstr "[Yôûr Clàûdîà sérvér ôf ànôthér vérsîôn ({running}, thîs
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr "[Yôûr Clàûdîà sérvér ôn thîs cômpûtér (pôrt {port}) dôés nôt sérvé {app}; ît sérvés {apps}.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr "[Yôûr brôwsér léts ônly {keys} pàsté héré.~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."

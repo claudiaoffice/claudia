@@ -7817,7 +7817,7 @@ msgstr ""
 msgid "The bottom side"
 msgstr ""
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr ""
 
@@ -8535,6 +8535,10 @@ msgstr ""
 
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
+msgstr ""
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -10499,6 +10503,10 @@ msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
+msgstr ""
+
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
 msgstr ""
 
 #: web/app/components/RecoveryKeyDialog.vue

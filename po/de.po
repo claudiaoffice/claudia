@@ -7817,7 +7817,7 @@ msgstr "Der Logarithmus einer positiven Zahl zur Basis 10."
 msgid "The bottom side"
 msgstr "Die untere Seite"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr "Der Browser hat das Kopieren nicht erlaubt."
 
@@ -8536,6 +8536,10 @@ msgstr "Die geplanten Zeiten der Folien, zusammengezählt"
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "The presentation looks like this already: nothing changed."
 msgstr "Die Präsentation sieht schon so aus: Es hat sich nichts geändert."
+
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
+msgstr "Die Vorschau konnte nicht erstellt werden. Schließen Sie sie und versuchen Sie es noch einmal; wenn es wieder geschieht, sagen Sie es der Person, die diesen Server betreibt."
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The probability that a value lies between two limits (or equals the lower one if there is no upper): values and their probabilities, which must add up to 1."
@@ -10500,6 +10504,10 @@ msgstr "Auf diesem Computer läuft noch Ihr Claudia-Server einer anderen Version
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr "Ihr Claudia-Server auf diesem Computer (Port {port}) bietet {app} nicht an, sondern {apps}."
+
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr "Ihr Browser lässt hier nur mit {keys} einfügen."
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."
