@@ -5,6 +5,15 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- Objects added to and removed from a kept pptx are patched into it (CODE-166): `apply_edits_to_pptx` no longer
+  raises `UnsupportedEdit` for them, so the export no longer writes the file anew (`not-patched`) and what claudia does
+  not show of it (custom parts, layouts and masters, a table) stays. An added text box, shape, picture or container is
+  written as a new file writes it, where the model stacks it (in a group too), with a new picture's part, its
+  relationship and its content type; `PPTX` draws an added container's SVG with the export's rasteriser. A removed
+  object is taken out with the relationship of a picture nothing else on the slide shows; a link that went with its
+  words is said (`removed-link`). Adding, removing or reordering a slide is still refused.
+
 ### Changed
 - Words typed into a text box of a kept pptx keep the runs and paragraphs the file gave them, word by word; a look the
   person gave the box is written over them all; words typed into an empty box take the size its end mark gives them
