@@ -9,15 +9,14 @@ Each entry has three ways of being told apart (D2185):
 * its **citation key**, BibTeX's own name, once in the bibliography whatever its case (D2184), and written out
   unchanged on export;
 * its **name**, what people find it by. It is worked out from the entry ("Victor et al. 2019") until somebody chooses
-  one. Entries whose worked-out names would be the same all get the longest word of their title ("Victor 2019,
-  Accelerating"), and a number when even that does not tell them apart. A chosen name is the entry's own; the
+  one. Entries whose worked-out names would be the same all get a letter after the year ("Meadows 1999a",
+  "Meadows 1999b"), in the order of their titles as the author-year style letters them, so that a name and a
+  citation agree; somebody who finds that hard to remember renames them. A chosen name is the entry's own; the
   worked-out ones step aside for it. Names are a namespace of the bibliography's, not the things' of D550.
 """
 
 from __future__ import annotations
 
-import re
-from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
@@ -89,10 +88,15 @@ def _fitted(name: str) -> str:
     return name if len(name) <= MAX_THING_NAME else name[: MAX_THING_NAME - 1].rstrip() + "…"
 
 
-def _telling_word(entry: BibEntry) -> str:
-    """The longest word of the title, the first of the longest: the one most likely to say what the work is about."""
-    words = re.findall(r"\w+", entry.field("title") or "")
-    return max(words, key=len, default="")
+def title_order(entries: Iterable[KeptEntry]) -> list[KeptEntry]:
+    """``entries`` in the order their letters after the year go, "a" first: by title, without case, then by id. The
+    names of entries and the author-year style letter alike (D2185, D2186)."""
+    return sorted(entries, key=lambda kept: ((kept.entry.field("title") or "").casefold(), kept.id))
+
+
+def year_letter(at: int) -> str:
+    """The letter after the year of the ``at``-th of works alike: "a" to "z", then "aa", "ab", …"""
+    return chr(ord("a") + at) if at < 26 else year_letter(at // 26 - 1) + chr(ord("a") + at % 26)  # noqa: PLR2004
 
 
 class Bibliography:
@@ -160,19 +164,26 @@ class Bibliography:
 
     def named(self) -> list[NamedEntry]:
         """Every entry with the name it has now, in order (see the module's text for how names are worked out)."""
-        taken = [kept.chosen for kept in self._entries if kept.chosen]
+        chosen = [kept.chosen for kept in self._entries if kept.chosen]
         plain = {kept.id: worked_out_name(kept.entry) for kept in self._entries if not kept.chosen}
-        shared = Counter(name_key(name) for name in [*plain.values(), *taken])
+        alike: dict[str, list[KeptEntry]] = {}
+        for kept in self._entries:
+            if not kept.chosen:
+                alike.setdefault(name_key(plain[kept.id]), []).append(kept)
+        clashing = {name_key(name) for name in chosen}
+        lettered: dict[str, str] = {}
+        for key, group in alike.items():
+            dated = [kept for kept in group if kept.entry.year() and plain[kept.id].endswith(kept.entry.year())]
+            if len(group) > 1 or key in clashing:
+                for at, kept in enumerate(title_order(dated)):
+                    lettered[kept.id] = _fitted(plain[kept.id] + year_letter(at))
+        taken = list(chosen)
         named: list[NamedEntry] = []
         for kept in self._entries:
             if kept.chosen:
                 named.append(NamedEntry(kept, kept.chosen))
                 continue
-            name = plain[kept.id]
-            word = _telling_word(kept.entry)
-            if shared[name_key(name)] > 1 and word:
-                name = _fitted(f"{name}, {word}")
-            name = distinct_name(name, taken)
+            name = distinct_name(lettered.get(kept.id, plain[kept.id]), taken)  # " (2)" where letters cannot help
             taken.append(name)
             named.append(NamedEntry(kept, name))
         return named

@@ -453,7 +453,7 @@ The bibliography entries a document holds, in the document itself, so that it re
 _avoid_: references, library, literature list
 
 **Bibliography entry**
-One work in a bibliography, kept as the BibTeX it was given; it has a name people find it by, which is worked out from its authors, year and title until someone renames it, and a citation key.
+One work in a bibliography, kept as the BibTeX it was given; it has a name people find it by, which is worked out from its authors and year (with a letter after the year where two would be the same) until someone renames it, and a citation key.
 _avoid_: reference, source, item, record
 
 **Citation key**

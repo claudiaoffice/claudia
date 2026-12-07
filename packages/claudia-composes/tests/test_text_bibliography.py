@@ -9,7 +9,7 @@ from claudia_composes import (
     RenameBibliographyEntry,
     TextModel,
 )
-from claudia_core import CommandLog, Document, Redacted, Refusal
+from claudia_core import CiteField, CommandLog, Document, Redacted, Refusal
 
 VICTOR = """@misc{victor2019accelerating,
   title  = {Accelerating the Low Carbon Transition},
@@ -155,20 +155,28 @@ def test_without_authors_an_entry_is_called_by_the_start_of_its_title_and_withou
     assert names(doc) == ["Climate Change 2022: Impacts, Adaptation… 2022", "lonely"]
 
 
-def test_entries_that_would_share_a_name_both_get_the_longest_word_of_their_title(doc):
+def test_entries_that_would_share_a_name_get_letters_after_the_year_in_the_order_of_their_titles(doc):
+    doc.execute(AddBibliographyEntry("e1", entry("a", "Victor, D.", "2019", "Up and Down the Ladder")), author="ann")
     doc.execute(
-        AddBibliographyEntry("e1", entry("a", "Victor, D.", "2019", "The Accelerating Transition")), author="ann"
+        AddBibliographyEntry("e2", entry("b", "Victor, D.", "2019", "The Accelerating Transition")), author="ann"
     )
-    doc.execute(AddBibliographyEntry("e2", entry("b", "Victor, D.", "2019", "Up and Down the Ladder")), author="ann")
-    assert names(doc) == ["Victor 2019, Accelerating", "Victor 2019, Ladder"]
+    assert names(doc) == ["Victor 2019b", "Victor 2019a"]  # "Accelerating …" before "Up and Down …"
     doc.undo("ann")
     assert names(doc) == ["Victor 2019"]
 
 
-def test_entries_whose_titles_do_not_tell_them_apart_are_numbered(doc):
+def test_a_name_and_a_citation_of_the_same_entry_get_the_same_letter(doc):
+    doc.execute(AddBibliographyEntry("e1", entry("a", "Victor, D.", "2019", "Zebra")), author="ann")
+    doc.execute(AddBibliographyEntry("e2", entry("b", "Victor, D.", "2019", "Aardvark")), author="ann")
+    resolve = doc.model.field_resolver()
+    assert [resolve(CiteField((each,))).text for each in ("e1", "e2")] == ["(Victor, 2019b)", "(Victor, 2019a)"]
+    assert names(doc) == ["Victor 2019b", "Victor 2019a"]
+
+
+def test_entries_without_a_year_that_would_share_a_name_are_numbered(doc):
     for n in (1, 2):
-        doc.execute(AddBibliographyEntry(f"e{n}", entry(f"k{n}", "Victor, D.", "2019", "Same")), author="ann")
-    assert names(doc) == ["Victor 2019, Same", "Victor 2019, Same (2)"]
+        doc.execute(AddBibliographyEntry(f"e{n}", entry(f"k{n}", "{IPCC}", "", "Same")), author="ann")
+    assert names(doc) == ["IPCC", "IPCC (2)"]
 
 
 def test_an_entry_is_renamed_in_one_step_and_an_empty_name_gives_it_back_the_worked_out_one(doc):
@@ -201,7 +209,7 @@ def test_a_name_another_entry_has_is_refused_whatever_its_case_and_a_worked_out_
     assert refused.value.params == {"name": "Victor et al. 2019"}
     doc.execute(RenameBibliographyEntry("e2", "Smith 2000"), author="ann")
     doc.execute(AddBibliographyEntry("e3", entry("c", "Smith, Jane", "2000", "Gardens of the North")), author="ann")
-    assert names(doc) == ["Victor et al. 2019", "Smith 2000", "Smith 2000, Gardens"]
+    assert names(doc) == ["Victor et al. 2019", "Smith 2000", "Smith 2000a"]
 
 
 def test_a_name_is_a_name_of_a_thing(doc):

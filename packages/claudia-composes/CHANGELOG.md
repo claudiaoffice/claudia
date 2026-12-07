@@ -16,7 +16,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `RemoveBibliographyEntry(id)`, and refuses a citation key the bibliography has in any case.
   `RenameBibliographyEntry(id, name)` chooses a name, or gives back the worked-out one for `""` (D2185);
   `worked_out_name` says what an entry is called until then, and `Bibliography.named()` gives every entry as a
-  `NamedEntry` with the name it has now, entries that would share one told apart by the longest word of their title.
+  `NamedEntry` with the name it has now, entries that would share one told apart by a
+  letter after the year, in the order the author-year style letters them.
   The event `BibliographyChanged` (type `bibliography`) carries every entry with its id and name.
 - Citations (E9.16 slice 1, D2186). `TextModel.citation_style` (written only when it is not
   `DEFAULT_CITATION_STYLE`) and `TextModel.field_resolver()`, which reads every `CiteField` of the text as its style

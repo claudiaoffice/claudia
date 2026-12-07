@@ -20,7 +20,7 @@ from typing import Protocol
 
 from claudia_core import CiteField, Field, FieldResolver, Shown
 
-from .bibliography import Bibliography, KeptEntry
+from .bibliography import Bibliography, KeptEntry, title_order, year_letter
 from .bibtex import BibEntry
 
 #: How many words of its title a work without authors is cited by.
@@ -85,21 +85,15 @@ def _year(entry: BibEntry) -> str:
 
 def _letters(entries: Iterable[KeptEntry]) -> dict[str, str]:
     """The letter after the year of every entry whose authors and year another entry has too, by id: in the order of
-    their titles, "a" first."""
+    their titles, "a" first, as the entries' names have them (D2185)."""
     alike: dict[tuple[str, str], list[KeptEntry]] = defaultdict(list)
     for kept in entries:
         alike[(_who(kept.entry, "&").casefold(), _year(kept.entry))].append(kept)
     letters: dict[str, str] = {}
     for group in alike.values():
         if len(group) > 1:
-            ordered = sorted(group, key=lambda kept: ((kept.entry.field("title") or "").casefold(), kept.id))
-            letters.update({kept.id: _letter(at) for at, kept in enumerate(ordered)})
+            letters.update({kept.id: year_letter(at) for at, kept in enumerate(title_order(group))})
     return letters
-
-
-def _letter(at: int) -> str:
-    """ "a" to "z", then "aa", "ab", …: a letter for every work, however many."""
-    return chr(ord("a") + at) if at < 26 else _letter(at // 26 - 1) + chr(ord("a") + at % 26)  # noqa: PLR2004
 
 
 #: The citation styles there are, by id.
