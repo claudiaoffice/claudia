@@ -5,6 +5,8 @@ The pairs are what LibreOffice itself wrote when it converted a workbook holding
 
 from __future__ import annotations
 
+import time
+
 import pytest
 from claudia_computes_io import Untranslatable, from_openformula, to_openformula
 
@@ -118,3 +120,15 @@ def test_an_untranslatable_formula_says_why_in_a_code_and_in_words():
 def test_translating_what_the_model_cannot_read_is_a_matter_of_punctuation_only():
     # the formula need not be one the model can read: only its punctuation and names change
     assert to_openformula('=FOO(A1,"b;c")') == 'of:=FOO([.A1];"b;c")'
+
+
+def test_a_reference_full_of_quotes_is_read_in_linear_time():
+    # SEC-43: the bracket pattern backtracked exponentially on "['" and many "''"; 22 pairs took half a second
+    started = time.perf_counter()
+    with pytest.raises(Untranslatable):
+        from_openformula("of:=['" + "''" * 5000 + "x")
+    assert time.perf_counter() - started < 1
+
+
+def test_a_quoted_sheet_name_with_quotes_in_it_still_reads():
+    assert from_openformula("of:=[$'It''s'.A1]") == "='It''s'!A1"

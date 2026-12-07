@@ -281,3 +281,13 @@ def test_the_ai_never_reaches_a_persons_private_notes_even_when_she_asks(tmp_pat
         assert chat[-1]["data"]["author"] == "ai"
         assert all(SECRET not in str(frame) for frame in chat)
         ann.close()
+
+
+def test_the_store_lets_go_of_the_lock_of_a_scrapbook_nobody_is_changing(tmp_path):
+    """PERF-29: one lock per person's scrapbook was made on her first change and kept for as long as the server ran."""
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    store.add_user("plan", ANN, ANN_PW, "owner")
+    key = store.take_private("plan", ANN)
+    store.create("plan")
+    store.change_scrapbook("plan", key, lambda book: book.jot("n1", "a note", made="now"))
+    assert len(store._scrapbook_locks) == 0

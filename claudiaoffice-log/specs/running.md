@@ -45,6 +45,12 @@ the Python tests and the Node scripts alike (D1453); `BROWSER=firefox` starts a 
 
 - Screenshots: `.claudia/e2e/shots/` (one per script or scenario).
 - Full output of every script: `.claudia/e2e/logs/`. When one fails, the last lines are shown on screen.
+- What every server said that a pytest run started: `.claudia/e2e/logs/servers/<run>/`, one file each, named after the
+  test that started it; kept also when the run failed, hung or was stopped (PROC-93).
+- A test that has not ended after five minutes is stuck: the run prints where every thread is waiting, names the test,
+  and ends as failed (PROC-93). A run that is stopped (Ctrl-C, a killed terminal) takes its servers with it on Linux.
+- `--browser both` runs the specs twice, once in each browser, each with its own log (`specs-extended-chromium.log`,
+  `specs-extended-firefox.log`) and its own line in the summary.
 - After each pytest run that passed, the reasons it skipped tests for, one a line with how many, most first (PROC-79):
   `not automated yet: <step>` is a step without code. CI's log shows the same lines.
 - The summary at the end lists every script with `ok` or `FAILED`, and says when tests were skipped (a skip is not a pass:

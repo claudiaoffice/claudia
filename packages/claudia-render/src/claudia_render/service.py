@@ -56,16 +56,30 @@ def _line_of(text: str, index: int) -> int:
 
 
 class RenderService:
-    """Renders the text of container types; see the module description."""
+    """Renders the text of container types; see the module description. ``keep_results=False`` keeps no picture in
+    ``directory``: each text is drawn anew."""
 
     def __init__(
-        self, plugins: PluginRegistry, tools: ToolRegistry, directory: str | Path, policy: RenderPolicy | None = None
+        self,
+        plugins: PluginRegistry,
+        tools: ToolRegistry,
+        directory: str | Path,
+        policy: RenderPolicy | None = None,
+        *,
+        keep_results: bool = True,
     ) -> None:
         self.plugins = plugins
         self.tools = tools
         self.policy = policy or RenderPolicy()
-        self._cache = ResultCache(Path(directory) / "results")
+        # A picture shows what its document says: a server whose documents are sealed keeps none on disk (SEC-42).
+        self._cache = ResultCache(Path(directory) / "results" if keep_results else None)
+        self._keeps_results = keep_results
         self._gate: asyncio.Semaphore | None = None
+
+    @property
+    def keeps_results(self) -> bool:
+        """Whether the pictures it makes are kept on disk, so that the same text is not drawn twice."""
+        return self._keeps_results
 
     def _semaphore(self) -> asyncio.Semaphore:
         if self._gate is None:  # made inside the running loop

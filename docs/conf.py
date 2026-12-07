@@ -39,6 +39,8 @@ nitpick_ignore_regex = [
     # standard library and FastAPI types in signatures (no network for intersphinx)
     (r"py:class", r"(os|pathlib|ssl|decimal|multiprocessing)\.\w+|(fastapi|starlette)\..*"),
     (r"py:class", r"multiprocessing\.\w+\.\w+"),
+    # the future a turn of a journal queue answers with (D1969)
+    (r"py:class", r"concurrent\.futures\..*"),
     # lxml's element type in the signatures of claudia-odf-io (no network for intersphinx)
     (r"py:class", r"lxml\..*"),
     # the `regex` package's compiled pattern in claudia-search, and the clock its deadlines are read on
@@ -59,7 +61,7 @@ nitpick_ignore_regex = [
     (r"py:class", r"claudia_computes\.chart_kinds\.base\.OptionValue"),
     (r"py:(class|data)", r"(claudia_core\.styles\.)?HeadingLevel"),
     (r"py:(class|data)", r"(claudia_core\.generated\.)?Generated"),
-    (r"py:(class|data)", r"(claudia_core\.fields\.)?(Field|Show)"),
+    (r"py:(class|data)", r"(claudia_core\.fields\.)?(Field|FieldResolver|CiteMode|Show)"),
 ]
 html_theme = "alabaster"
 myst_heading_anchors = 3

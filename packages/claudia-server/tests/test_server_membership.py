@@ -2,6 +2,7 @@
 
 import pytest
 from starlette.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 from test_server_app import Peer
 
 from claudia_core.testing import ListModel
@@ -242,6 +243,23 @@ def test_deleting_the_document_over_the_wire(tmp_path):
     ann.close()
     client.__exit__(None, None, None)
     assert not archive(tmp_path).exists()
+
+
+def test_a_colleague_who_has_the_deleted_document_open_is_told_cut_off_and_writes_nothing_back(tmp_path):
+    """CODE-177: deleting only sent an event, and the server kept the colleague's window and the document open, so an
+    edit sent after the delete was taken and its journal written to disk again."""
+    client, ann = setup_wire(tmp_path)
+    ben = Peer(client, user=BEN, password=BEN_PW)
+    assert ann.request("delete_document", {"password": ANN_PW})["ok"]
+    told = ben.socket.receive_json()
+    with pytest.raises(WebSocketDisconnect) as closed:
+        ben.request("insert", {"index": 0, "value": 5})
+    ben.close()
+    ann.close()
+    client.__exit__(None, None, None)
+    assert told["data"]["kind"] == "document_deleted"
+    assert closed.value.code == 4404, "gone, which the apps take as final"
+    assert sorted(path.name for path in (tmp_path / "docs").iterdir()) == []
 
 
 def test_only_an_owner_may_delete_over_the_wire(tmp_path):

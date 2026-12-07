@@ -79,7 +79,8 @@ reload it. The welcome says the server's own version as `protocol`.
 When the handshake fails the server answers and closes the socket with a code: 4400 bad request, 4401 unauthorized,
 4403 foreign origin or host, 4404 no such document, 4408 no hello in time, 4426 a protocol version the server does not
 support, 4429 too many tries, 1013 too many connections,
-too many people waiting to be let in, a full server or a client that is too slow.
+too many people waiting to be let in, a full server or a client that is too slow. An open window is closed with 4404
+too when an owner deletes its document, after `document_deleted` reached it (CODE-177).
 
 **Wrong passwords make the next try wait** (D1266, `login_throttle.py`). Three tries are free; after that each wrong
 password makes the next try wait 1, 2, 4, 8 … seconds, at most 30 per address and 10 per document and name, and the wait is
@@ -299,7 +300,8 @@ one run); the page for them comes later.
 
 **Heavy jobs (E3.15 S5, D1882, D1960-D1962).** Every document, in a process of its own or not, runs its heavy jobs in a
 worker of its own, never on the loop that answers its people: an export to an office format, reading a file to import, a
-formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967). The worker
+formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967), the picture
+of a container (D1968: one that finds no job free waits and is tried again every second, never dropped). The worker
 starts with the document's first heavy job and ends after a minute without one. At most `heavy_jobs` run at once on the
 whole server (one for each CPU, at least 2); a job that finds none free is refused at once ("The server is busy, try
 again in a moment."), and a heavy formula is tried again with the next change. A job runs at most its time limit (a
@@ -309,7 +311,7 @@ moment later (0.3 s, so that a burst of typing computes it once). A worker that 
 Linux and macOS the server forks a document's worker from the same forkserver as its document processes (D1966): it
 starts in about 10 ms, holds the document's memory cap, and ends with its document, even in the middle of a job. These
 are Server settings (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by
-`formula`, `import`, `export`, `outcomes` (60 s); `--heavy-jobs N` for one run).
+`formula`, `import`, `export`, `outcomes` (60 s), `render` (120 s); `--heavy-jobs N` for one run).
 
 **For tests (D1965).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
 process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every
@@ -370,7 +372,9 @@ document processes: one per open document, each started from nothing (this syste
   blocks with a head record, and a snapshot is left, so that opening replays only what came after it. Somebody who
   holds the file but no key can still delete the newest blocks and the head together, or put back an older copy of the
   whole file; neither can be told from the file alone. Undo steps made before the snapshot are not restored when a
-  document is opened.
+  document is opened. Packing, the pack before a download of the Claudia file and the renewal of the keys when a
+  person is removed or lowered to viewer run in a thread of the document's process (D1969): the document goes on
+  answering reads, cursors and presence, and changes made meanwhile are saved, and answered, once it is done.
 * **Recovery key.** The owner of a new document is shown a recovery key (13 groups of 4 letters and digits) once, in the
   web app, before the document opens. It is the only way back in for somebody who forgot their password ("I forgot my
   password" on the start page: document, name, recovery key and a new password); that person keeps their role, and

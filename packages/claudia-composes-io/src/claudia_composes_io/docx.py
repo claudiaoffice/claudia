@@ -42,7 +42,17 @@ from claudia_composes import (
     TextModel,
     builtin_styles,
 )
-from claudia_core import MAX_LIST_LEVEL, ListItem, Rasterise, StyleBook, TableDef, VisualObject, plain, primitive
+from claudia_core import (
+    MAX_LIST_LEVEL,
+    ListItem,
+    Rasterise,
+    RefField,
+    StyleBook,
+    TableDef,
+    VisualObject,
+    plain,
+    primitive,
+)
 from claudia_odf_io import is_written, look_of, stamp_office_meta
 from claudia_opc_io import owns, reconcile
 
@@ -223,7 +233,12 @@ def _patch_lists(
 def _targets(model: TextModel) -> set[str]:
     """The paragraphs of the text that a reference points at: they get a bookmark."""
     paragraphs = {paragraph.id for paragraph in model.paragraphs}
-    return {f.target for paragraph in model.paragraphs for f in paragraph.fields if f.target in paragraphs}
+    return {
+        f.target
+        for paragraph in model.paragraphs
+        for f in paragraph.fields
+        if isinstance(f, RefField) and f.target in paragraphs
+    }
 
 
 def _patch_setup(document: Any, baseline: TextModel, current: TextModel) -> tuple[WordNames, set[str]]:
@@ -664,9 +679,10 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`docx_to_text` does not show of the file, each as a code (``"table"``, ``"list-look"`` (a list drawn
     otherwise than the model draws it), ``"list-depth"``, ``"page"`` (a page the model cannot hold), ``"frame"``,
     ``"picture"`` (a picture the model does not show as it is: cropped, flipped, stretched, in a table, an image the app
-    cannot decode), ``"footnote"``, ``"comment"``, ``"formatting"``, ``"link"``, ``"tracked-change"`` and a ``"style"``
-    named by what the file calls it) with how many there are, in the order they come. None of it is lost from the
-    *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
+    cannot decode), ``"footnote"``, ``"comment"``, ``"formatting"`` (runs with a look of their own),
+    ``"paragraph-formatting"`` (paragraphs with one: centred, indented, spaced), ``"link"``, ``"tracked-change"`` and a
+    ``"style"`` named by what the file calls it) with how many there are, in the order they come. None of it is lost
+    from the *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
     return _losses_of(_open(docx_bytes))
 
 
@@ -684,6 +700,7 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),
         "table": _left_tables(document, body),
         "formatting": _formatted_runs(body),
+        "paragraph-formatting": _formatted_paragraphs(body),
     }
     for code, tags in _IMPORT_LOSSES:
         number = counts[code] if code in counts else sum(1 for tag in tags for _ in body.iter(qn(tag)))
@@ -726,8 +743,25 @@ def _formatted_runs(body: Any) -> int:  # noqa: ANN401
     )
 
 
+#: What of a paragraph's ``w:pPr`` is no look of its own: its style and list, which the model holds, its mark's look,
+#: which shows nothing (CODE-105), the section it ends, and the record of a look it had before.
+_NOT_ITS_OWN_LOOK = frozenset(qn(tag) for tag in ("w:pStyle", "w:numPr", "w:rPr", "w:sectPr", "w:pPrChange"))
+
+
+def _formatted_paragraphs(body: Any) -> int:  # noqa: ANN401
+    """How many paragraphs of ``body`` have a look of their own, which the model does not hold (CODE-175): centred,
+    indented, spaced, right to left. Those in a table go with what is said of the table."""
+    return sum(
+        1
+        for paragraph in body.iterchildren(qn("w:p"))
+        if (properties := paragraph.find(qn("w:pPr"))) is not None
+        and any(child.tag not in _NOT_ITS_OWN_LOOK for child in properties)
+    )
+
+
 #: What a docx has that the model does not show, by code in the order it is reported: the elements to count (the
-#: runs with a look of their own are counted by :func:`_formatted_runs`, the looks and depths of lists by
+#: runs and paragraphs with a look of their own are counted by :func:`_formatted_runs` and
+#: :func:`_formatted_paragraphs`, the looks and depths of lists by
 #: :func:`read_lists`).
 _IMPORT_LOSSES = (
     ("table", ("w:tbl",)),
@@ -740,6 +774,7 @@ _IMPORT_LOSSES = (
     ("footnote", ("w:footnoteReference", "w:endnoteReference")),
     ("comment", ("w:commentReference",)),
     ("formatting", ()),
+    ("paragraph-formatting", ()),
     ("link", ("w:hyperlink",)),
     ("tracked-change", ("w:ins", "w:del")),
 )

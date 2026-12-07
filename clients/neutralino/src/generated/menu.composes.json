@@ -1291,6 +1291,22 @@
             ],
             "label": "Container"
           }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>k"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner",
+            "id": "insert.citation",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Citation\u2026",
+            "role": null,
+            "start": false
+          }
         ]
       ],
       "word": "insert"
@@ -1752,6 +1768,22 @@
             "key_owner": "page",
             "kind": "page",
             "label": "Search and Replace\u2026",
+            "role": null,
+            "start": false
+          }
+        ],
+        [
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>o"
+            ],
+            "checkable": false,
+            "fits": "role: anyone",
+            "id": "tools.bibliography",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Bibliography\u2026",
             "role": null,
             "start": false
           }

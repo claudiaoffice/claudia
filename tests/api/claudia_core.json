@@ -150,6 +150,9 @@
   },
   "properties": []
  },
+ "CITE_MODES": {
+  "value": "('paren', 'text')"
+ },
  "CONTENTS_STYLE": {
   "value": "'contents-{level}'"
  },
@@ -296,6 +299,21 @@
    "to_data": "(self) -> 'dict'"
   },
   "properties": []
+ },
+ "CiteField": {
+  "class": [
+   "object"
+  ],
+  "init": "(entries: 'tuple[str, ...]', mode: 'CiteMode' = 'paren') -> None",
+  "methods": {
+   "check": "(self) -> 'None'",
+   "from_data": "(data: 'dict') -> 'CiteField'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "CiteMode": {
+  "value": "<TypeAliasType>"
  },
  "ColourRole": {
   "class": [
@@ -826,6 +844,9 @@
    "text_regions": "(self, paragraph: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'"
   },
   "properties": []
+ },
+ "FieldResolver": {
+  "value": "<TypeAliasType>"
  },
  "FieldsChanged": {
   "class": [

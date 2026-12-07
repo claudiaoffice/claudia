@@ -3,6 +3,65 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.50.0] - 2026-12-07
+
+### Added
+- A container's picture is made in the document's worker (E3.15 S6, #614, D1968): the tool, checking and measuring
+  the SVG and the render cache no longer run on the loop that answers the document's people. `RenderDesk` takes a
+  `recipe` (`RenderRecipe`: the state folder, the plugins folder, the tools and the font catalogue as they are now, and
+  whether pictures are kept on disk, which a server of sealed documents does not, SEC-42),
+  from which the worker builds the render service once and keeps it (`render_in_worker`). A render is a view of kind
+  `render` (time limit 120 s in `JobSettings.limits`): it lands only if the container's type, source and settings are
+  unchanged. It takes a token of `heavy_jobs`, so renders count toward the server's limit instead of two per
+  document; one that finds none free is tried again every second until one is, or until a newer change replaces it,
+  and is never dropped. A render past its limit says "the picture took too long to make".
+- Packing a sealed document runs in a thread of its process, behind the queue of its writes (E3.15 S6, #615, D1969,
+  PERF-06): the pack every 500 changes, the pack before a sealed copy and the renewal of the keys are a *turn* of the
+  document's journal queue (`JournalQueue.in_turn`), run on a thread of the journal pool after every change queued
+  before them. Changes that come meanwhile wait in the queue and are answered once they are on disk; the document
+  goes on answering reads, cursors and presence. A sealed store's records are sealed when they are written
+  (`SealedStore.write_synced`), so that they belong to the journal the turn left behind; a record over the journal's
+  limit is still refused with its change. `SealedDocuments.sealed_copy_later`, `set_role_in_turn` and
+  `remove_person_in_turn`; `download_claudia`, `change_role` and `remove_person` answer late (a person removed or
+  lowered is cut off at once, and the answer comes once the keys are renewed). Every write of the file by a turn
+  holds the store's lock.
+- composes: `insert_citation` (`paragraph`, `offset`, `entries`, `mode`, `base`; E9.16, D2186) cites bibliography
+  entries by their ids at a place in the text, one U+FFFC that `fields` reads as the text's citation style says, in
+  parentheses (`paren`, the default) or in the sentence (`text`). One step, "Insert a citation". An entry the
+  bibliography does not have is a `command_error`. Citations are written to `.odt` and `.docx` as their words.
+- composes: the bibliography of a text (E9.15 slice 1, D2181–D2185). `bibliography` answers its entries
+  (`BibliographyView`: id, name and whether a person chose it, key, type, family names, whether there are more
+  authors, year, title and the BibTeX text as it was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as
+  a step in the history and answers its new `entry` id, for owners and editors, not for the ai, and `command_error`
+  says in a sentence what is not one entry or which citation key is taken. `rename_bibliography_entry` (`entry`,
+  `name`, `base`) gives an entry a name, or back its worked-out one for an empty name; a name another entry has is
+  refused. The
+  event `bibliography` (`BibliographyEvent`, declared in `EVENT_DATA`) carries every entry; it is content
+  (`EVENT_RULES`), and `bibliography` is answered for a past revision too (`replay`).
+
+## [0.49.0] - 2026-12-07
+
+### Added
+- `UploadDesk.probe()` (what a file is, slow, run beside the event loop) and `UploadDesk.hold()` (keep it under a
+  token); `put()` is the two in one. `Connection.gone()` closes a window of a deleted document; `HostedDocument` takes
+  `on_deleted`. `Hello.names_hidden` and `Gateway(list_documents=)`: whether the server keeps its names to itself.
+
+### Fixed
+- A server that does not list its documents no longer tells a stranger whether a name is taken (SEC-40): a hello
+  that brought a file for a name in use said "is here already" before any password was checked and counted no failed
+  login, so that even someone without the access secret could try names. There, only a person of that document is
+  told now; anyone else is refused as a wrong password is, and counted. A server that lists its documents answers as
+  before.
+- A server of sealed documents keeps no picture of a container on disk (SEC-42): a formula or a diagram lay as plain
+  SVG in `<state>/render/results`, beside the sealed file. The main process and every document process render with
+  `keep_results=False` there, and a sealed server removes the pictures an earlier version kept when it starts.
+- Deleting a document closes every window of it (CODE-177): a colleague's window stayed open and an edit sent after
+  the delete was taken. Every window now stops taking requests, is closed with 4404 once the owner's answer is out,
+  and the hub lets go of the document.
+- Uploads, a presentation made from a template, and the base64 of an export are no longer made on the event loop
+  (PERF-27), so other documents are answered meanwhile.
+- A scrapbook change no longer keeps a lock per person for as long as the server runs (PERF-29).
+
 ## [0.48.0] - 2026-12-06
 
 ### Fixed

@@ -1,5 +1,5 @@
 {
- "version": "0.3.0",
+ "version": "0.4.0",
  "API_VERSION": {
   "value": "1"
  },
@@ -173,12 +173,14 @@
   "class": [
    "object"
   ],
-  "init": "(plugins: 'PluginRegistry', tools: 'ToolRegistry', directory: 'str | Path', policy: 'RenderPolicy | None' = None) -> 'None'",
+  "init": "(plugins: 'PluginRegistry', tools: 'ToolRegistry', directory: 'str | Path', policy: 'RenderPolicy | None' = None, *, keep_results: 'bool' = True) -> 'None'",
   "methods": {
    "describe_types": "(self) -> 'list[dict]'",
    "render": "(self, kind: 'str', source: 'str', params: 'dict[str, object] | None' = None) -> 'Rendered'"
   },
-  "properties": []
+  "properties": [
+   "keeps_results"
+  ]
  },
  "Rendered": {
   "class": [

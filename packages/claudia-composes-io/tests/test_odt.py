@@ -304,6 +304,23 @@ def test_existing_tracked_changes_are_reported():
     assert Loss("tracked-change", "", 1) in odt_import_losses(data)
 
 
+def test_a_paragraphs_own_formatting_is_a_loss():
+    """CODE-175: an automatic paragraph style that centres or indents a paragraph is not shown; the import says so."""
+    data = an_odt(
+        '<text:p text:style-name="P1">centred</text:p><text:p text:style-name="P2">indented</text:p>'
+        '<text:p text:style-name="P3">nothing of its own</text:p><text:p>plain</text:p>',
+        automatic=(
+            '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Standard">'
+            '<style:paragraph-properties fo:text-align="center"/></style:style>'
+            '<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Standard">'
+            '<style:paragraph-properties fo:margin-left="2cm"/></style:style>'
+            '<style:style style:name="P3" style:family="paragraph" style:parent-style-name="Standard">'
+            "<style:paragraph-properties/></style:style>"
+        ),
+    )
+    assert odt_import_losses(data) == (Loss("paragraph-formatting", "", 2),)
+
+
 def test_an_unknown_style_is_body_text_and_named_in_the_losses():
     data = an_odt('<text:p text:style-name="Mystery_20_Style">x</text:p>')
     assert odt_to_text(data).paragraphs[0].style == "body"
