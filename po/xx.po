@@ -9937,7 +9937,7 @@ msgstr "[Tûrn: dràg, ôr àrrôw kéys (Shîft fôr 15°)~~~~~~~~~~~~~~~~]"
 msgid "Turned groups"
 msgstr "[Tûrnéd grôûps~~~~~]"
 
-#: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr "[Tûrnéd tô {degrees}~~~~~~~~]"
 

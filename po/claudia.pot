@@ -9937,7 +9937,7 @@ msgstr ""
 msgid "Turned groups"
 msgstr ""
 
-#: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr ""
 
