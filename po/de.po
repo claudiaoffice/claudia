@@ -313,6 +313,10 @@ msgstr "@ai diesen Text prüfen"
 msgid "@{name} I redacted some of your work in the history of this document."
 msgstr "@{name} Ich habe einen Teil Ihrer Arbeit im Verlauf dieses Dokuments geschwärzt."
 
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "@{type} is part of a .bib file, not an entry: add an entry such as @article or @book"
+msgstr "@{type} gehört zu einer .bib-Datei und ist kein Eintrag: Fügen Sie einen Eintrag wie @article oder @book hinzu"
+
 #: web/app/components/ImportDialog.vue
 msgid "A Claudia document goes into a place as it is, still sealed, and is opened with a name and password it already knows."
 msgstr "Ein Claudia-Dokument kommt so, wie es ist, an einen Ort, weiter versiegelt, und wird mit einem Namen und Passwort geöffnet, die es schon kennt."
@@ -332,6 +336,10 @@ msgstr "Ein Claudia-Export."
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "A Roman numeral as a number (capitals or not; a leading minus sign is kept)."
 msgstr "Eine römische Zahl als Zahl (Groß- oder Kleinschreibung; ein führendes Minuszeichen bleibt erhalten)."
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "A brace opened on line {line} is never closed"
+msgstr "Eine in Zeile {line} geöffnete geschweifte Klammer wird nie geschlossen"
 
 #: web/app/lib/search.ts
 msgid "A bracket is never closed."
@@ -393,6 +401,10 @@ msgstr "Eine Spalte für jedes Element des Spaltenfelds; ein neues Element fügt
 msgid "A column for “{channel}” is gone"
 msgstr "Eine Spalte für „{channel}“ ist nicht mehr da"
 
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "A comma or the closing brace is missing on line {line}"
+msgstr "In Zeile {line} fehlt ein Komma oder die schließende Klammer"
+
 #: web/app/components/ScrapbookPanel.vue
 msgid "A copy is in the document."
 msgstr "Eine Kopie steht jetzt im Dokument."
@@ -416,6 +428,10 @@ msgstr "Ein Dokument behält den Aufwand, mit dem es angelegt wurde: Der Schlüs
 #: web/app/components/AdminAccessDocuments.vue
 msgid "A document’s history names this server by it, for example “Segoe UI was added to Studio server”; without a name it says “this server”."
 msgstr "Der Verlauf eines Dokuments nennt diesen Server bei diesem Namen, etwa „Segoe UI was added to Studio server“; ohne Namen steht dort „this server“."
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "A field name is missing on line {line}"
+msgstr "In Zeile {line} fehlt ein Feldname"
 
 #: web/app/lib/admin-fonts.ts
 msgid "A file name with * or ? cannot be used; rename the file."
@@ -588,6 +604,10 @@ msgstr "Ein Quartil der Zahlen ohne die kleinste und die größte: 1, 2 (der Med
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "A quartile of the numbers: 0 the smallest, 1, 2 (the median), 3, 4 the largest."
 msgstr "Ein Quartil der Zahlen: 0 die kleinste, 1, 2 (der Median), 3, 4 die größte."
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "A quotation mark opened on line {line} is never closed"
+msgstr "Ein in Zeile {line} geöffnetes Anführungszeichen wird nie geschlossen"
 
 #: web/app/lib/export-losses.ts
 msgid "A remark proposes no change, so there is nothing to track."
@@ -765,6 +785,14 @@ msgstr "Hinzufügen"
 msgid "Add 1 font"
 msgstr "1 Schrift hinzufügen"
 
+#: web/app/components/AddBibliographyEntryDialog.vue
+msgid "Add Entry"
+msgstr "Eintrag hinzufügen"
+
+#: web/app/components/BibliographyPanel.vue
+msgid "Add Entry…"
+msgstr "Eintrag hinzufügen …"
+
 #: web/app/components/Workspace.vue
 msgid "Add Sheet"
 msgstr "Blatt hinzufügen"
@@ -804,6 +832,10 @@ msgstr "Der Folie ein Textfeld hinzufügen"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Add a text box to the text"
 msgstr "Ein Textfeld in den Text einfügen"
+
+#: web/app/components/AddBibliographyEntryDialog.vue
+msgid "Add bibliography entry"
+msgstr "Literatureintrag hinzufügen"
 
 #: web/app/components/RedactionDialog.vue
 msgid "Add cells"
@@ -1052,6 +1084,10 @@ msgstr "Zuerst muss eine Bearbeiterin, ein Bearbeiter oder die Eigentümerin bzw
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/area.py
 msgid "An empty cell counts as 0 in a stacked area"
 msgstr "Eine leere Zelle zählt in einer gestapelten Fläche als 0"
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "An equals sign is missing after “{field}” on line {line}"
+msgstr "In Zeile {line} fehlt nach „{field}“ ein Gleichheitszeichen"
 
 #: web/app/components/PrintPreview.vue
 msgid "An object cannot be printed: {reason}."
@@ -1361,6 +1397,18 @@ msgstr "Hinter dem Text"
 msgid "Beta"
 msgstr "Beta"
 
+#: web/app/components/AddBibliographyEntryDialog.vue
+msgid "BibTeX entry"
+msgstr "BibTeX-Eintrag"
+
+#: web/app/components/BibliographyPanel.vue
+msgid "Bibliography"
+msgstr "Literaturverzeichnis"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Bibliography…"
+msgstr "Literaturverzeichnis …"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py
 msgid "Bin width"
 msgstr "Klassenbreite"
@@ -1465,7 +1513,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1725,6 +1773,18 @@ msgstr "Das Layout wählen, dem diese Folie folgt: Ihre Felder gehen an die Plä
 msgid "Circle"
 msgstr "Kreis"
 
+#: web/app/components/CitationPicker.vue
+msgid "Citation"
+msgstr "Zitat"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Citation…"
+msgstr "Zitat…"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Cite an entry of the bibliography at the caret; it reads as the text's citation style says"
+msgstr "Einen Eintrag des Literaturverzeichnisses an der Schreibmarke zitieren; er erscheint so, wie es der Zitierstil des Textes sagt"
+
 #: web/app/components/AdminAi.vue
 msgid "Claude"
 msgstr "Claude"
@@ -1797,7 +1857,7 @@ msgstr "Klicken, um Text hinzuzufügen"
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "Klicken Sie {what} im Dokument an, um sie auszuwählen · {n} ausgewählt"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/BibliographyPanel.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "Schließen"
 
@@ -2580,6 +2640,10 @@ msgstr "Eingabe übernimmt · Esc schließt · Alt+F7 nächste"
 #: web/app/components/SearchPanel.vue
 msgid "Enter: next match · Shift+Enter: previous · Esc: close"
 msgstr "Eingabe: nächster Treffer · Umschalt+Eingabe: vorheriger · Esc: schließen"
+
+#: web/app/components/BibliographyPanel.vue web/app/components/CitationPicker.vue
+msgid "Entries"
+msgstr "Einträge"
 
 #: web/app/components/BackChip.vue
 msgid "Esc lets go of this"
@@ -3573,6 +3637,10 @@ msgstr "In einer Excel-Datei"
 msgid "In collections"
 msgstr "In Sammlungen"
 
+#: web/app/components/CitationPicker.vue
+msgid "In parentheses"
+msgstr "In Klammern"
+
 #: web/app/lib/export-losses.ts
 msgid "In the file they no longer follow the slides."
 msgstr "In der Datei folgen sie den Folien nicht mehr."
@@ -3584,6 +3652,10 @@ msgstr "In der Datei folgen sie nicht mehr dem, worauf sie zeigen."
 #: web/app/components/TableOptionsDialog.vue
 msgid "In the flow: the table takes its own place after its paragraph and breaks between rows across pages."
 msgstr "Im Textfluss: Die Tabelle steht nach ihrem Absatz und wird zwischen den Zeilen auf die Seiten verteilt."
+
+#: web/app/components/CitationPicker.vue
+msgid "In the sentence"
+msgstr "Im Satz"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "In the server's log where it started, or in admin/setup-code in its state folder. A restart of the server makes a new code."
@@ -4065,7 +4137,7 @@ msgstr "Die Formate dieses Dokuments auflisten, umbenennen, löschen und ausblen
 msgid "Load theirs"
 msgstr "Deren Fassung laden"
 
-#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/ChangeTemplateDialog.vue
+#: web/app/components/AboutDialog.vue web/app/components/AdminApp.vue web/app/components/AdminPageState.vue web/app/components/ChangeTemplateDialog.vue
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -4437,6 +4509,10 @@ msgstr "Benennen und beschreiben"
 msgid "Name & describe…"
 msgstr "Benennen & beschreiben…"
 
+#: web/app/components/TextWorkspace.vue
+msgid "Name (leave it empty for the one worked out from the entry)"
+msgstr "Name (leer lassen für den aus dem Eintrag gebildeten)"
+
 #: web/app/components/NameAndDescribeDialog.vue
 msgid "Name (what a reference in the chat points at)"
 msgstr "Name (worauf ein Verweis im Chat zeigt)"
@@ -4640,6 +4716,10 @@ msgstr "Noch keine Beschreibung"
 #: web/app/lib/admin-fonts.ts
 msgid "No document open now asks for its fonts."
 msgstr "Kein gerade geöffnetes Dokument verlangt ihre Schriften."
+
+#: web/app/components/CitationPicker.vue
+msgid "No entry of the bibliography has these words."
+msgstr "Kein Eintrag des Literaturverzeichnisses enthält diese Wörter."
 
 #: web/app/components/AdminFonts.vue
 msgid "No family matches."
@@ -5497,6 +5577,14 @@ msgstr "Einfügen"
 msgid "Paste As"
 msgstr "Einfügen als"
 
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "Paste one BibTeX entry: it starts with @ and its type, such as @article or @book"
+msgstr "Fügen Sie einen BibTeX-Eintrag ein: Er beginnt mit @ und seinem Typ, etwa @article oder @book"
+
+#: web/app/components/AddBibliographyEntryDialog.vue
+msgid "Paste one entry, as a .bib file or a reference manager writes it. It is kept exactly as you give it."
+msgstr "Fügen Sie einen Eintrag ein, wie ihn eine .bib-Datei oder eine Literaturverwaltung schreibt. Er wird genau so aufbewahrt, wie Sie ihn angeben."
+
 #: web/app/components/AdminAi.vue
 msgid "Paste the key of your Anthropic account"
 msgstr "Fügen Sie den Schlüssel Ihres Anthropic-Kontos ein"
@@ -6129,6 +6217,10 @@ msgstr "Verweis entfernen"
 msgid "Remove Row"
 msgstr "Zeile entfernen"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "Remove administrator"
+msgstr "Administrator entfernen"
+
 #: web/app/components/RemoveCollectionDialog.vue
 msgid "Remove collection"
 msgstr "Sammlung entfernen"
@@ -6177,7 +6269,7 @@ msgstr "Diese Bedingung entfernen"
 msgid "Remove this part"
 msgstr "Diesen Teil entfernen"
 
-#: web/app/components/AdminTemplates.vue
+#: web/app/components/AdminAccessDocuments.vue web/app/components/AdminTemplates.vue
 msgid "Remove {name}"
 msgstr "{name} entfernen"
 
@@ -6213,7 +6305,7 @@ msgstr "Entfernt „{name}“ von diesem Server. Präsentationen, die daraus ent
 msgid "Removing the key switches this server to the local model, because nothing else could answer."
 msgstr "Wird der Schlüssel entfernt, wechselt dieser Server zum lokalen Modell, denn sonst könnte nichts antworten."
 
-#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/Workspace.vue
+#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -6228,6 +6320,10 @@ msgstr "Folie umbenennen…"
 #: web/app/lib/export-losses.ts
 msgid "Rename a style to Body text, a heading or Quote to keep it."
 msgstr "Benennen Sie ein Format in Textkörper, eine Überschrift oder Zitat um, um es zu behalten."
+
+#: web/app/components/TextWorkspace.vue
+msgid "Rename bibliography entry"
+msgstr "Literatureintrag umbenennen"
 
 #: web/app/components/AdminFonts.vue
 msgid "Rename collection"
@@ -6245,11 +6341,15 @@ msgstr "Folie umbenennen"
 msgid "Rename {name}"
 msgstr "{name} umbenennen"
 
+#: web/app/components/BibliographyPanel.vue
+msgid "Rename {name}…"
+msgstr "{name} umbenennen …"
+
 #: web/app/components/OpenDialog.vue
 msgid "Rename {server}"
 msgstr "{server} umbenennen"
 
-#: web/app/components/AdminFonts.vue web/app/components/ScrapbookPanel.vue
+#: web/app/components/AdminFonts.vue web/app/components/BibliographyPanel.vue web/app/components/ScrapbookPanel.vue
 msgid "Rename…"
 msgstr "Umbenennen …"
 
@@ -6677,6 +6777,10 @@ msgstr "Überschriften, Einträge und benannte Dinge suchen"
 msgid "Search help…"
 msgstr "Hilfe durchsuchen…"
 
+#: web/app/components/CitationPicker.vue
+msgid "Search the bibliography"
+msgstr "Im Literaturverzeichnis suchen"
+
 #: web/app/components/ScrapbookPanel.vue
 msgid "Search the scrapbook"
 msgstr "Sammelmappe durchsuchen"
@@ -7053,6 +7157,10 @@ msgstr "Teile eines Ganzen zeigen"
 msgid "Show password"
 msgstr "Passwort anzeigen"
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Show the bibliography of this text: its BibTeX entries, and add one"
+msgstr "Das Literaturverzeichnis dieses Textes zeigen: seine BibTeX-Einträge, und einen hinzufügen"
+
 #: web/app/components/SidePanel.vue
 msgid "Show the document as it was at this message"
 msgstr "Das Dokument so zeigen, wie es bei dieser Nachricht war"
@@ -7312,6 +7420,10 @@ msgstr "Ersatz"
 #: web/app/components/AdminFonts.vue
 msgid "Stand-ins {n}"
 msgstr "Ersatz {n}"
+
+#: web/app/components/CitationPicker.vue
+msgid "Stands"
+msgstr "Steht"
 
 #: web/app/components/AdminFonts.vue
 msgid "Stands in for"
@@ -7809,11 +7921,23 @@ msgstr "Der Durchschnitt der Abstände der Zahlen von ihrem Mittelwert."
 msgid "The base 10 logarithm of a positive number."
 msgstr "Der Logarithmus einer positiven Zahl zur Basis 10."
 
+#: packages/claudia-composes/src/claudia_composes/bibliography.py
+msgid "The bibliography has an entry called “{name}” already"
+msgstr "Das Literaturverzeichnis hat schon einen Eintrag namens „{name}“"
+
+#: packages/claudia-composes/src/claudia_composes/commands.py
+msgid "The bibliography has an entry with the citation key “{key}” already"
+msgstr "Das Literaturverzeichnis hat schon einen Eintrag mit dem Zitierschlüssel „{key}“"
+
 #: web/app/components/StyleSpec.vue
 msgid "The bottom side"
 msgstr "Die untere Seite"
 
-#: web/app/components/Workspace.vue
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The braces are nested too deeply on line {line}"
+msgstr "Die geschweiften Klammern sind in Zeile {line} zu tief verschachtelt"
+
+#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
 msgid "The browser did not allow copying."
 msgstr "Der Browser hat das Kopieren nicht erlaubt."
 
@@ -8001,6 +8125,22 @@ msgstr "Die doppelte Fakultät einer ganzen Zahl: n * (n-2) * (n-4) ... bis 1 od
 msgid "The download failed"
 msgstr "Der Download ist fehlgeschlagen"
 
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The entry is not closed: its last brace is missing"
+msgstr "Der Eintrag ist nicht geschlossen: Seine letzte Klammer fehlt"
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The entry is too long: an entry has at most {limit} characters"
+msgstr "Der Eintrag ist zu lang: Ein Eintrag hat höchstens {limit} Zeichen"
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The entry needs a citation key after its opening bracket, on line {line}"
+msgstr "Der Eintrag braucht nach seiner öffnenden Klammer einen Zitierschlüssel, in Zeile {line}"
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The entry type must be followed by an opening brace, on line {line}"
+msgstr "Auf den Eintragstyp muss eine öffnende Klammer folgen, in Zeile {line}"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The error #N/A (not available): a way to say a value is missing, which charts leave out."
 msgstr "Der Fehler #N/A (nicht verfügbar): eine Möglichkeit zu sagen, dass ein Wert fehlt; Diagramme lassen ihn aus."
@@ -8024,6 +8164,10 @@ msgstr "Die Fakultät der Summe der Zahlen geteilt durch das Produkt ihrer Fakul
 #: web/app/components/PivotMembersDialog.vue
 msgid "The field has no members."
 msgstr "Das Feld hat keine Elemente."
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The field “{field}” is given twice, on line {line}"
+msgstr "Das Feld „{field}“ steht zweimal da, in Zeile {line}"
 
 #: packages/claudia-server/src/claudia_server/office_export.py
 msgid "The file could not be made. Try again."
@@ -8533,6 +8677,10 @@ msgstr "Die geplanten Zeiten der Folien, zusammengezählt"
 msgid "The presentation looks like this already: nothing changed."
 msgstr "Die Präsentation sieht schon so aus: Es hat sich nichts geändert."
 
+#: web/app/components/PrintPreview.vue
+msgid "The preview could not be made. Close it and try again; if it happens again, tell whoever runs this server."
+msgstr "Die Vorschau konnte nicht erstellt werden. Schließen Sie sie und versuchen Sie es noch einmal; wenn es wieder geschieht, sagen Sie es der Person, die diesen Server betreibt."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The probability that a value lies between two limits (or equals the lower one if there is no upper): values and their probabilities, which must add up to 1."
 msgstr "Die Wahrscheinlichkeit, dass ein Wert zwischen zwei Grenzen liegt (oder gleich der unteren ist, wenn es keine obere gibt): Werte und ihre Wahrscheinlichkeiten, die sich zu 1 addieren müssen."
@@ -8993,6 +9141,10 @@ msgstr "Der Wert, unterhalb dessen der Anteil p einer Normalverteilung liegt (de
 msgid "The value below which the share p of a normal distribution lies."
 msgstr "Der Wert, unterhalb dessen der Anteil p einer Normalverteilung liegt."
 
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "The value of “{field}” is missing on line {line}"
+msgstr "In Zeile {line} fehlt der Wert von „{field}“"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The value today of cash flows at the end of each coming period, discounted at a rate."
 msgstr "Der heutige Wert von Zahlungen am Ende jeder kommenden Periode, mit einem Zins abgezinst."
@@ -9168,6 +9320,10 @@ msgstr "Es gibt schon eine Tabelle namens „{name}“"
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "There is already a text box called “{name}”"
 msgstr "Es gibt schon ein Textfeld namens „{name}“"
+
+#: packages/claudia-composes/src/claudia_composes/bibtex.py
+msgid "There is more after the end of the entry, on line {line}: add one entry at a time"
+msgstr "Nach dem Ende des Eintrags folgt noch mehr, in Zeile {line}: Fügen Sie einen Eintrag nach dem anderen hinzu"
 
 #: web/app/components/TextWorkspace.vue
 msgid "There is no heading style a level deeper."
@@ -9648,6 +9804,14 @@ msgstr "Dieser Tab ist nicht bei den Einstellungen von {server} angemeldet."
 #: web/app/lib/noun-phrases.ts
 msgid "This text box only"
 msgstr "Nur dieses Textfeld"
+
+#: web/app/components/BibliographyPanel.vue
+msgid "This text has no bibliography entries yet."
+msgstr "Dieser Text hat noch keine Literatureinträge."
+
+#: web/app/components/CitationPicker.vue
+msgid "This text has no bibliography entries yet: add them with Tools ▸ Bibliography…"
+msgstr "Dieser Text hat noch keine Literatureinträge: Fügen Sie sie mit Werkzeuge ▸ Literaturverzeichnis … hinzu"
 
 #: web/app/components/OutlinePanel.vue
 msgid "This text has no headings yet. Give a paragraph a heading style to see it here."
@@ -10445,6 +10609,10 @@ msgstr "Sie werden Eigentümer des neuen Dokuments. Die in seinem Verlauf genann
 msgid "You can change it anyway — this is a warning, not a refusal."
 msgstr "Sie können es trotzdem ändern – das ist eine Warnung, keine Ablehnung."
 
+#: web/app/components/BibliographyPanel.vue
+msgid "You can look at the bibliography, not add to it."
+msgstr "Sie können das Literaturverzeichnis ansehen, aber nichts hinzufügen."
+
 #: web/app/components/OutlinePanel.vue
 msgid "You can look at the outline, not move sections."
 msgstr "Sie können die Gliederung ansehen, aber keine Abschnitte verschieben."
@@ -10496,6 +10664,10 @@ msgstr "Auf diesem Computer läuft noch Ihr Claudia-Server einer anderen Version
 #: clients/linux/src/claudia_shell_gtk/private_server.py
 msgid "Your Claudia server on this computer (port {port}) does not serve {app}; it serves {apps}."
 msgstr "Ihr Claudia-Server auf diesem Computer (Port {port}) bietet {app} nicht an, sondern {apps}."
+
+#: web/app/lib/clipboard.ts
+msgid "Your browser lets only {keys} paste here."
+msgstr "Ihr Browser lässt hier nur mit {keys} einfügen."
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "Your browser would not copy it: select the key and copy it yourself."
@@ -10576,6 +10748,10 @@ msgstr "ein Zellbezug"
 #: packages/claudia-computes/src/claudia_computes/model.py
 msgid "a chart's range must be inside the sheet"
 msgstr "Der Bereich eines Diagramms muss im Tabellenblatt liegen"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "a citation cites one or more bibliography entries, each once"
+msgstr "Ein Zitat zitiert einen oder mehrere Literatureinträge, jeden einmal"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "a collection needs a name"
@@ -11653,6 +11829,10 @@ msgstr "Formel"
 msgid "formulas"
 msgstr "Formeln"
 
+#: web/app/components/AdminTypesetting.vue
+msgid "found"
+msgstr "gefunden"
+
 #: web/app/lib/export-losses.ts
 msgid "frames"
 msgstr "Rahmen"
@@ -12057,6 +12237,10 @@ msgstr "gemischt"
 msgid "mm"
 msgstr "mm"
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "mode must be one of {modes}"
+msgstr "mode muss eines von {modes} sein"
+
 #: web/app/components/RandomDialog.vue
 msgid "most likely"
 msgstr "wahrscheinlichster Wert"
@@ -12288,6 +12472,10 @@ msgstr "nicht verbunden"
 #: web/app/lib/menus/assemble.ts
 msgid "not for you"
 msgstr "nicht für Sie"
+
+#: web/app/components/AdminTypesetting.vue
+msgid "not found"
+msgstr "nicht gefunden"
 
 #: web/app/lib/menus/assemble.ts
 msgid "not here"
@@ -12580,6 +12768,10 @@ msgstr "pdftocairo"
 #: web/app/components/SidePanel.vue
 msgid "peek"
 msgstr "ansehen"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "people add entries to the bibliography, not the ai"
+msgstr "Einträge ins Literaturverzeichnis fügen Menschen hinzu, nicht die KI"
 
 #: web/app/components/ShareDialog.vue
 msgid "people added just now"
@@ -13556,6 +13748,10 @@ msgstr "Es gibt schon ein Zahlenformat namens „{name}“"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "there is an open proposal; answer or withdraw it first"
 msgstr "Es gibt einen offenen Vorschlag; beantworten oder ziehen Sie ihn zuerst zurück"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "there is no bibliography entry {entry!r}"
+msgstr "Es gibt keinen Literatureintrag {entry!r}"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "there is no branch called {branch!r}"
@@ -14845,6 +15041,10 @@ msgstr "{name} liest den Chat, der den Eigentümern und Bearbeitenden des Dokume
 msgid "{name} reads the history, which is for the document's owners and editors"
 msgstr "{name} liest den Verlauf, der den Eigentümern und Bearbeitenden des Dokuments vorbehalten ist"
 
+#: web/app/components/AdminAccessDocuments.vue
+msgid "{name} will no longer be able to sign in to these settings."
+msgstr "{name} kann sich danach nicht mehr bei diesen Einstellungen anmelden."
+
 #: web/app/lib/layout-editor.ts
 msgid "{name} · built in"
 msgstr "{name} · eingebaut"
@@ -15660,6 +15860,10 @@ msgstr "← Formate"
 #: web/app/components/ReferencePicker.vue
 msgid "↑↓ choose · Tab to “Show as” · Enter puts it in · Esc closes"
 msgstr "↑↓ auswählen · Tab zu „Anzeigen als“ · Eingabe setzt ein · Esc schließt"
+
+#: web/app/components/CitationPicker.vue
+msgid "↑↓ choose · Tab to “Stands” · Enter puts it in · Esc closes"
+msgstr "↑↓ wählen · Tab zu „Steht“ · Eingabe fügt es ein · Esc schließt"
 
 #: web/app/components/SidePanel.vue
 msgid "↺ restore"

@@ -18,6 +18,7 @@ from claudia_odf_io import is_written
 
 from ._named import unheld
 from ._pictures import PICTURE_KINDS
+from ._sheet_print import unheld as unheld_print
 
 #: The facets a converter writes, by the name :func:`facets` gives them: the cells with their looks, and the look
 #: definitions they name.
@@ -49,7 +50,8 @@ def facets(model: WorkbookModel) -> dict[str, object]:
     that has any), the charts shown (each with its definition) are one facet
     and the pictures (an image or a container, with the assets they show) another, the text boxes and shapes of the
     slides (with the outlines they use) another (D1479), and the other floating objects (a sheet has no text boxes and
-    shapes, D1232, but a model may hold them), with what they use, a last."""
+    shapes, D1232, but a model may hold them), with what they use, another, and how each sheet is printed (D1004) a
+    last."""
     data = model.serialize()
     sheets = data["sheets"]
     boxes = {obj.id for obj in model.objects.values() if obj.anchor.holder in model.slides and is_written(obj)}
@@ -80,6 +82,7 @@ def facets(model: WorkbookModel) -> dict[str, object]:
             ),
             *(("shape", each) for each in data["shapes"] if each["id"] not in outlines),
         ],
+        "sheet_print": data["sheet_print"],
     }
 
 
@@ -104,9 +107,13 @@ def workbook_unwritten_changes(
 ) -> tuple[Loss, ...]:
     """What differs between ``baseline`` (``None``: an empty workbook, the start of a fresh export) and ``model`` in a
     facet outside ``written``. A kept file is given the pivots defined since the import (CODE-70): of its pivots, only
-    one of the file that was changed or removed is reported."""
+    one of the file that was changed or removed is reported. A fresh file is written with what it holds of each sheet's
+    print setup, so only the rest is reported of it (``not-written`` ``sheet_print``); a kept file keeps the setups it
+    had, so every change to one is."""
     start, end = facets(baseline if baseline is not None else WorkbookModel()), facets(model)
-    if baseline is not None:
+    if baseline is None:  # a fresh file holds most of a sheet's print setup, a kept one is not given it (CODE-176)
+        end["sheet_print"] = unheld_print(model.sheet_print)
+    else:
         known = cast("dict[str, object]", start["pivots"])
         end["pivots"] = {name: each for name, each in cast("dict[str, object]", end["pivots"]).items() if name in known}
     found = unwritten_changes(start, end, written=written, kinds=KINDS)

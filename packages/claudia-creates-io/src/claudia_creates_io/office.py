@@ -16,7 +16,7 @@ from .odp import (
     slides_to_odp,
 )
 from .pptx import (
-    apply_edits_to_pptx,
+    patch_pptx,
     pptx_export_losses,
     pptx_unwritten_changes,
     read_pptx,
@@ -44,7 +44,7 @@ class PptxFormat(FormatTemplate[SlideModel]):
     def _patch(
         self, original: bytes, baseline: SlideModel, current: SlideModel, job: ExportJob, losses: LossLog
     ) -> bytes:
-        return apply_edits_to_pptx(original, baseline, current, losses=losses)
+        return patch_pptx(original, (baseline, current), losses=losses, rasterise=job.rasterise)
 
     def _unwritten(self, current: SlideModel, baseline: SlideModel) -> tuple[Loss, ...]:
         return pptx_unwritten_changes(current, baseline)

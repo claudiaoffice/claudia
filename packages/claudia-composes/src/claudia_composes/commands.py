@@ -24,8 +24,11 @@ from claudia_core import (
     RemoveObject,
     SetLanguage,
     SetListItem,
+    clean_name,
 )
 
+from .bibliography import BibliographyChanged, KeptEntry
+from .bibtex import read_entry
 from .events import (
     PageSetupChanged,
     ParagraphsJoined,
@@ -353,6 +356,123 @@ class SetPageSetup(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetPageSetup:
         return cls(PageSetup.from_data(data["setup"]))
+
+
+# ------------------------------------------------------------------------------ the bibliography (E9.15, D2183–D2185)
+@register
+@dataclass(frozen=True)
+class AddBibliographyEntry(Command):
+    """Add one BibTeX entry to the bibliography of the text, under the id ``id`` the server made for it and as the
+    very ``text`` it was given (D2183), at the place ``at`` (at the end for ``None``) and with the name a person chose
+    for it (``name``; none, the worked-out one, by default). Undoing a removal gives it back its place and its name.
+    Refused, with a sentence, when ``text`` is not exactly one entry or the bibliography has its citation key already,
+    in any case (D2184)."""
+
+    kind: ClassVar[str] = "composes.AddBibliographyEntry"
+    id: str
+    text: str
+    at: int | None = None
+    name: str = ""
+
+    @property
+    def label(self) -> str:
+        return "Add a bibliography entry"
+
+    @property
+    def summary(self) -> str:
+        return f"added {read_entry(self.text).key} to the bibliography"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        entry = read_entry(self.text)
+        book = ctx.model.bibliography
+        taken = book.with_key(entry.key)
+        if taken is not None:
+            raise Refusal("The bibliography has an entry with the citation key “{key}” already", key=taken.entry.key)
+        if self.at is not None and not 0 <= self.at <= len(book):
+            raise ValueError(f"the bibliography has no place {self.at}")
+        book.add(KeptEntry(self.id, entry, clean_name(self.name)), self.at)
+        ctx.emit(BibliographyChanged(tuple(book.to_summaries())))
+        return RemoveBibliographyEntry(self.id)
+
+    def to_data(self) -> dict:
+        return (
+            {"id": self.id, "text": self.text}
+            | ({} if self.at is None else {"at": self.at})
+            | ({"name": self.name} if self.name else {})
+        )
+
+    @classmethod
+    def from_data(cls, data, registry) -> AddBibliographyEntry:
+        return cls(str(data["id"]), str(data["text"]), data.get("at"), str(data.get("name", "")))
+
+
+@register
+@dataclass(frozen=True)
+class RemoveBibliographyEntry(Command):
+    """Take the entry ``id`` out of the bibliography. Its undo puts the entry back where it was, with its name."""
+
+    kind: ClassVar[str] = "composes.RemoveBibliographyEntry"
+    id: str
+
+    @property
+    def label(self) -> str:
+        return "Remove a bibliography entry"
+
+    @property
+    def summary(self) -> str:
+        return "removed an entry from the bibliography"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        book = ctx.model.bibliography
+        try:
+            kept, at = book.remove(self.id)
+        except KeyError:
+            raise ValueError(f"the bibliography has no entry {self.id!r}") from None
+        ctx.emit(BibliographyChanged(tuple(book.to_summaries())))
+        return AddBibliographyEntry(kept.id, kept.entry.text, at, kept.chosen)
+
+    def to_data(self) -> dict:
+        return {"id": self.id}
+
+    @classmethod
+    def from_data(cls, data, registry) -> RemoveBibliographyEntry:
+        return cls(str(data["id"]))
+
+
+@register
+@dataclass(frozen=True)
+class RenameBibliographyEntry(Command):
+    """Give the entry ``id`` the name ``name``, or back its worked-out name for ``""`` (D2185). Names are the
+    bibliography's own: refused, with a sentence, when another entry is called so now, or the name cannot be one."""
+
+    kind: ClassVar[str] = "composes.RenameBibliographyEntry"
+    id: str
+    name: str
+
+    @property
+    def label(self) -> str:
+        return "Rename a bibliography entry"
+
+    @property
+    def summary(self) -> str:
+        name = clean_name(self.name)
+        return f"named a bibliography entry “{name}”" if name else "gave a bibliography entry back its worked-out name"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        book = ctx.model.bibliography
+        try:
+            old = book.choose_name(self.id, self.name)
+        except KeyError:
+            raise ValueError(f"the bibliography has no entry {self.id!r}") from None
+        ctx.emit(BibliographyChanged(tuple(book.to_summaries())))
+        return RenameBibliographyEntry(self.id, old)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "name": self.name}
+
+    @classmethod
+    def from_data(cls, data, registry) -> RenameBibliographyEntry:
+        return cls(str(data["id"]), str(data["name"]))
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)

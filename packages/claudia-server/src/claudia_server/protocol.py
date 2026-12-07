@@ -82,6 +82,7 @@ from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
 from .throttle import Throttle
 from .wire_shapes import (
+    BibliographyEvent,
     BranchView,
     ChatEvent,
     ChatMessage,
@@ -203,7 +204,12 @@ EVENTS = {
 
 # What an event carries, for the events that declare it (D2161): its shape in ``wire_shapes``, next to its text above.
 # The description gives it as ``event_data``; an event not named here carries what its text says.
-EVENT_DATA: dict[str, Any] = {"command": CommandEvent, "history": HistoryEvent, "chat": ChatEvent}
+EVENT_DATA: dict[str, Any] = {
+    "command": CommandEvent,
+    "history": HistoryEvent,
+    "chat": ChatEvent,
+    "bibliography": BibliographyEvent,
+}
 
 
 class RequestError(Exception):

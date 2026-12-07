@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (128)
+### Open (120)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -37,29 +37,20 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-22 | P2 | UX | The history speaks three dialects: one per app | **new, open** |  |  |
 | UX-42 | P2 | UX / all | A document cannot be renamed: its name is sealed into the file, which the uid was meant to avoid | **decided, open** (D536, E5.21) |  |  |
 | UX-68 | P2 | UX / computes | A sheet or a chart tab (after E6.31: a slide) cannot be deleted: nothing in the menus or the tab strip reaches `RemoveSheet` or `remove_chart` | **new, open** (read; size 2) | 2026-11-22 |  |
-| UX-69 | P2 | UX / all apps | A viewer is not told she can only look: greyed entries, hidden controls and object gestures are silent (only Delete on a sheet's object says so) | open (scenario `@pending:UX-69`) | 2026-11-22 |  |
 | UX-71 | P2 | UX / computes | Text on a workbook's slide is drawn in the workbook's Body text (13 px), tiny on a 1600-unit slide | **needs decision** (measured; size 2) | 2026-11-22 |  |
 | CODE-31 | P2 | Code / i18n | The history speaks English to everybody: command labels and summaries are not translated | **new, open** |  |  |
 | CODE-111 | P2 | Code / i18n | The native menus of the Windows and macOS clients are always in English: the generated listing has the English labels and nothing translates them | **new, open** (read) | 2026-11-26 |  |
 | PROC-15 | P2 | Process | The tracker and the backlog lag the code: fixed items still "open", 64 stories at a placeholder 50 % | partly fixed 2026-11-25 (batch 1: the index guard); the backlog's placeholder 50 % stays open |  |  |
 | PROC-30 | P2 | Process / desktop clients | The Neutralino (Windows, macOS) tests and the GTK client were not run for `object-interaction`: the generated menus were rebuilt and the manifest unit tests pass, nothing more | **new, open** |  |  |
 | UX-64 | P2 | UX / all apps | Dark mode: a part of the sidebar (History & Chat / Help) is not readable or has too little contrast; the exact symptom was not written down when it was seen (see entry) | **needs decision** (symptom to be re-stated; size 2) | 2026-11-22 |  |
-| UX-101 | P2 | UX / creates, composes | While I edit the words of a text box, they are drawn smaller and paler than the box shows them | **new, open** (measured) | 2026-11-30 |  |
 | PROC-75 | P2 | Process / tests | The E2E script `e2e-styling` fails under load: the second paragraph reads `heading-2` where `body` is expected | **new, open** (measured) | 2026-11-30 |  |
 | CODE-152 | P2 | fonts | The Liberation fonts are not in the shipped list of font sources, though D1807 and Server settings ▸ Fonts name them | **new, open** (read; size 2) | 2026-12-03 |  |
 | PROC-81 | P2 | Process / tests | `test_server_memory_cap.py`: a worker capped at 64 MiB died (`BrokenProcessPool`) instead of raising `TooMuchMemory` in one of two full server runs on a 2-core machine; alone it passes | **new, open** (seen once; size 2; flaky) | 2026-12-04 |  |
-| CODE-166 | P2 | Code / creates i / o | pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) | new, open | 2026-12-04 |  |
 | PROC-90 | P2 | Process / ci / tests | The gate's browser step was skipped on every machine: spylls installs a package named "tests" into site-packages, which hid tests/e2e | in progress (ready for test) | 2026-12-06 |  |
 | CODE-173 | P2 | Code / collaboration / composes / computes / creates | Undoing an inserted table, an added slide or an added sheet took a colleague's work with it (E1.4: an undo never destroys a colleague's work) | in progress (ready for test) | 2026-12-06 |  |
-| UX-138 | P2 | UX / a11y / all apps / bitv / keyboard | Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close | new, open | 2026-12-06 |  |
-| UX-139 | P2 | UX / all apps / keyboard / objects | Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object | new, open | 2026-12-06 |  |
-| UX-140 | P2 | UX / a11y / bitv / creates | The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see | new, open | 2026-12-06 |  |
-| UX-141 | P2 | UX / a11y / admin | Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() | new, open | 2026-12-06 |  |
-| UX-142 | P2 | UX / all apps | Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception | new, open | 2026-12-06 |  |
-| CODE-175 | P2 | Code / composes i / import | A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported | new, open | 2026-12-06 |  |
 | UX-144 | P2 | UX / computes / computes i / import | Rows past 10,000 and columns past ZZ of an imported workbook are calculated but can never be seen, reached or edited, and nobody is told | new, open | 2026-12-06 |  |
-| CODE-176 | P2 | Code / computes i / export / print | A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so | new, open | 2026-12-06 |  |
 | PROC-91 | P2 | Process / composes / creates / e2e / tests | 279 bound browser scenarios are "not automated yet": composes 92 of 159 (tables 87 of 112, E9.32 is done), creates 50 of 159 (templates 21 of 27), the AI specs ~60; E9.30 Cross-Reference has no browser test at all | new, open | 2026-12-06 |  |
+| SEC-43 | P2 | Security / security | CodeQL's first open findings: a formula in an ODS file can hang its import (exponential regex), and the layout library's regexes are quadratic on a document's attributes | in progress | 2026-12-07 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -161,6 +152,7 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | CODE-174 | P3 | Code / tests | The web app's coverage thresholds are global, so modules with no test hide behind well-tested ones: slide-host, use-draggable (every Modal), text-style-host, use-search, font-faces, switch-session | new, open | 2026-12-06 |  |
 | CODE-178 | P3 | Code / computes | Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken | new, open | 2026-12-06 |  |
 | PERF-31 | P3 | Performance / performance / server | An office upload's zip is opened three times by its probes, and a late answer is encoded twice | new, open | 2026-12-07 |  |
+| CODE-179 | P3 | Code / computes / export / print | A workbook's page setup and print area are not written to xlsx or ods, and a sheet's print setup changed in a kept file is reported lost instead of patched in | new, open | 2026-12-07 |  |
 
 ## Security
 
@@ -243,15 +235,6 @@ to the middle of the panel; in computes and creates they are at the top. Undo/re
 History filter row (All / Conversation / Changes) is not built yet. **Fix.** Tabs always at the top; composes'
 suggestions become a section inside "History & Chat" (or a third tab only in composes, by decision); undo/redo in the
 same place in all three bars, mock-up first (`notes/mockups/`).
-
-### UX-101 · While I edit a text box, its words are drawn smaller and paler · P2 · size 2 · open
-**Measured** 2026-11-30 on `main` at `b49fe65` (rotation survey, Chromium): a text box shows "Turned text box words"
-in its paragraph style (12 pt in composes, the slide's scaled size in creates); a double press opens the editor in
-place, and the same words are drawn at about half the size in creates and smaller in composes, in a grey; Enter
-shows them at their size again. The same upright and turned, so not about turning. **Read:** the editor is
-`ParagraphEditor.vue`, used by `SlideCanvas.vue` and `TextObjectLayer.vue` (D1232); whether it takes the box's
-paragraph style and the slide's scale was not traced. **Acceptance:** in creates and composes, the words of a text box
-and of a shape have the same size, face and colour while they are edited as when they are shown.
 
 ## Process and code
 
@@ -755,15 +738,6 @@ result row, badge included, lies inside the panel (DOM-geometry test, English an
 
 ## Round of 2026-11-22 (step code for the cross-app spec; branch `e2e-guard`; CODE-17 fixed above)
 
-### UX-69 · A viewer is not told that she can only look · P2 · size 2 · open
-**Measured** with the new step code of `specs/objects/the-same-in-all-three-apps.feature` (all three apps, a server
-of all apps, Chromium): for a viewer, Edit ▸ Image… and Insert ▸ Container ▸ … are greyed, the Rename links of
-Format ▸ All Styles… are not shown, the controls of Format ▸ Colours… are off, and dragging, scaling, turning or deleting
-an object does nothing; in none of these is she told "You can only look at this document." Only Delete on an object
-of a sheet says it. What D1432 promises (nothing is sent, the document and the colleague's page stay as they were)
-holds everywhere. **Fix.** Tell her once when she tries: a greyed entry, a gesture on an object, the dialogs.
-**Test:** the viewer scenario of that file, `@pending:UX-69` (strict: the day it passes, the tag has to go).
-
 ## Round of 2026-11-22 (E6.31 step 2: slides in computes, branch `e6-31-slides-in-computes`)
 
 ### UX-71 · Text on a workbook's slide is tiny · P2 · size 2 · needs decision
@@ -1061,19 +1035,6 @@ no other new paragraph style.
 
 ## Reported in Taiga, 2026-12-04
 
-### CODE-166 · pptx: an object added to or removed from an imported pptx makes the export write the file anew instead of patching the kept file, so whatever claudia does not show is lost (the odp patch adds them) · P2 · new, open
-#### CODE-161 · pptx: adding or removing an object writes the kept file anew · P2 · size 2 · open
-**Read**, not reproduced in a browser: `_check_added_and_removed` (`claudia_creates_io/pptx.py`) raises
-`UnsupportedEdit` ("adding or removing an object cannot be patched onto the original file yet") for any object but a
-group, and the export falls back to a fresh file (`not-patched`, D1821). D460 names it as not done ("A picture added or
-removed in a kept pptx still makes the server write a new file"), but it was never logged. The odp patch adds and
-removes objects. A slide added, removed or reordered in a kept pptx is refused the same way (`pptx.py`, the check before
-it). The owner asks that an imported file is kept and used again on export in every app, so that fewer things are lost.
-**Acceptance:** a text box, a shape, a picture and a container added to an imported pptx are in the exported file once
-each, and what the file had beyond claudia's model (a custom XML part, the layouts and masters) is still there; the
-export reports no `not-patched`. The invariant "A <kind> added to an opened <format> file is in that file when it is
-saved again" (`specs/invariants/objects-in-creates.feature`, PowerPoint rows) is that test.
-
 ## Reported in Taiga, 2026-12-07
 
 ### PROC-90 · The gate's browser step was skipped on every machine: spylls installs a package named "tests" into site-packages, which hid tests/e2e · P2 · in progress (ready for test)
@@ -1159,75 +1120,6 @@ for every later call. Today no server method calls them (`languages.py` only lis
 **Acceptance:** a test in which the first read raises `OSError` and the second succeeds; and a server test that another
 document answers within 50 ms while a package is read.
 
-### UX-138 · Context menus and the menus of the scrapbook, search, open dialog and fonts page say role="menu" but take no arrow keys, and focus falls to the page when they or a popover close · P2 · new, open
-#### Menus that are not the menu bar are not menus for the keyboard · P2 · open (read)
-**Read:** `ContextMenu.vue:33-60` is `role="menu"` with no key handling (no Up/Down/Home/End) and does not take focus
-itself; callers do it by hand (`SheetGrid.vue:676`, `SlideCanvas.vue:985`). The same in `ScrapbookPanel.vue:411-423`,
-`SearchPanel.vue:492`, `OpenDialog.vue:1031/1095`, `AdminFonts.vue`. `Popover.vue:43-57` never returns focus to its
-opener. A screen reader announces a menu whose arrows do nothing; after Esc, Tab starts from the top of the page (WCAG
-2.1.1, 2.4.3).
-
-**Fix:** one `MenuList` component: roving tabindex, arrows, Home/End, first item focused on open, focus back to the
-opener on close; use it in all of the above and drop the `querySelector('[role=menu] button')` calls. `Popover`
-remembers `document.activeElement` on open and restores it.
-
-**Acceptance:** a vitest of `MenuList` (arrows, Home/End, Esc returns focus) and a web e2e step: open a context menu on
-the grid with Shift+F10, ArrowDown twice, Enter runs the third item; Esc returns focus to the cell.
-
-### UX-139 · Letting go of Alt after turning an object with Alt held (no snapping) moves the focus to the menu bar: the next arrow key walks the menus instead of nudging the object · P2 · new, open
-#### Alt after an Alt-drag opens the menu bar · P2 · open (read)
-**Read:** `MenuBar.vue:262-266` takes a lone Alt press and release as "go to the menu bar"; pointer events between Alt
-down and Alt up do not cancel it. Turning or moving with Alt held is how snapping is switched off (`lib/turning.ts:79`,
-`lib/object-interaction.ts:47`), so every such drag ends in the menu bar.
-
-**Fix:** set `altAlone = false` on window `pointerdown`, on `pointermove` with a button held, and on `wheel`.
-
-**Acceptance:** a vitest of the menu bar's key handling: Alt down, pointerdown, Alt up leaves the focus where it was;
-Alt down, Alt up still goes to the menu bar.
-
-### UX-140 · The running presentation says aria-modal but does not hold the focus: Tab leaves the show for controls nobody can see · P2 · new, open
-#### Presentation: no focus trap · P2 · open (read)
-**Read:** `PresentShow.vue:135` sets `aria-modal`, but the page behind is not `inert` and Tab is not wrapped. A keyboard
-or screen-reader user presenting tabs into the hidden editor (WCAG 2.4.3, 2.4.7).
-
-**Fix:** render the show as a `<dialog>` opened with `showModal()` (as `Modal.vue` does), or make the app root `inert`
-while presenting.
-
-**Acceptance:** a web e2e step: start the show, press Tab ten times: the focus stays inside the show.
-
-### UX-141 · Server settings: Typesetting, Security and AI stay blank when loading fails and show nothing while loading; an administrator is removed with one unlabelled click, and Access uses the browser's confirm() · P2 · new, open
-#### Server settings pages: blank on error, removal without asking · P2 · open (read)
-**Read:**
-- `AdminTypesetting.vue:57`, `AdminSecurity.vue:88`, `AdminAi.vue:129` wrap everything in `v-if="!loading && settings"`;
-  the error lives in `AdminPageFooter` inside that block, so a failed load shows an empty page. `AdminFonts.vue:286` and
-  `AdminTemplates.vue:167` do it right (`v-else-if="error"`).
-- `AdminAccessDocuments.vue:107, 267`: "Remove" takes an administrator away at once, and every button says only
-  "Remove". `:190` uses `window.confirm()`, unlike the rest of the app. Errors at `:263, 270, 279, 300` have no
-  `role="alert"`.
-- `AdminTypesetting.vue:63`: found / not found is a coloured dot only (1.4.1).
-
-**Fix:** one pattern for every admin page: busy line while loading, `<p v-else-if="error" role="alert">`; a confirming
-`Modal` (as `AdminTemplates.vue:159`) with `aria-label="Remove {name}"`; hidden text for the dot.
-
-**Acceptance:** vitest per page with a failing fetch: the error text is shown with `role=alert`; removing an
-administrator asks first and names them.
-
-### UX-142 · Errors the user should hear about are dropped: Edit ▸ Paste does nothing when the browser will not read the clipboard (plain HTTP on a LAN), "Copied" shows when copying failed, cells stay empty when the grid's fetches fail, the print preview shows a raw English exception · P2 · new, open
-#### Silent failures in the web app · P2 · open (read)
-**Read:**
-- `TextWorkspace.vue:220-231` and `Workspace.vue:546-555` each copy `lib/clipboard.ts:67` and return silently when
-  `navigator.clipboard.readText` is missing or refused (every plain-HTTP server on a LAN).
-- `OutcomePopover.vue:73-75` shows "Copied" without awaiting or catching the write.
-- `SheetGrid.vue:763-765`: `ensure`, `ensureSizes`, `ensureCellStyles` end in `.catch(() => undefined)`.
-- `PrintPreview.vue:78` shows `(e as Error).message`.
-
-**Fix:** one `readClipboardText()` in `lib/clipboard.ts` returning a reason, and a notice "Your browser lets only Ctrl+V
-paste here."; "Copied" only after the write resolves; the grid sends its fetch errors to `session.notice` once per
-sheet; the preview shows a translated sentence and logs the detail.
-
-**Acceptance:** vitests for `readClipboardText` (missing API, refusal) and for the notice; a grid test with a failing
-`ensure` shows one notice.
-
 ### UX-143 · Tag suggestions in Name & Describe can only be picked with the mouse: no arrow keys, Tab hides the list, no combobox role · P3 · new, open
 #### Tag suggestions mouse-only · P3 · open (read)
 **Read:** `DetailsFields.vue:52-60, 108-114`: `onKey` handles no arrows; Tab blurs the field, which hides the list; the
@@ -1248,18 +1140,6 @@ thresholds at a floor the files reach today (ratchet, as `check_coverage.py` doe
 
 **Acceptance:** `npm run coverage` fails when a file in app/lib drops below its floor.
 
-### CODE-175 · A Word file's paragraph formatting of its own (centred, indented, spacing, right to left) is dropped on import without a loss being reported · P2 · new, open
-#### docx: paragraph properties lost silently · P2 · open (read)
-**Read:** `claudia-composes-io/src/claudia_composes_io/docx.py:637-684` counts only run-level `w:rPr` as formatting. A
-paragraph's own `w:jc`, `w:ind`, `w:spacing` and `w:bidi` are dropped and no loss is said. odt automatic paragraph
-styles likely behave the same (not checked).
-
-**Fix:** count `w:pPr` children other than `pStyle`, `numPr` and `rPr` as a loss ("paragraph formatting"), and the same
-for odt; or, better where the model has a place, carry alignment and indent over.
-
-**Acceptance:** a `test_docx_losses.py` case with one centred, one indented paragraph: a loss is reported (or they come
-back centred and indented).
-
 ### UX-144 · Rows past 10,000 and columns past ZZ of an imported workbook are calculated but can never be seen, reached or edited, and nobody is told · P2 · new, open
 #### Grid limits hide data silently · P2 · open (read)
 **Read:** `claudia-computes/src/claudia_computes/limits.py:8-9` and `web/app/lib/cells.ts:107` cap the grid at 10,000
@@ -1270,17 +1150,6 @@ there is no import loss and no notice.
 10,001–50,000 are kept and calculated but not shown" and let Go To reach them.
 
 **Acceptance:** import a sheet of 10,001 rows: the person is told, in the import notice.
-
-### CODE-176 · A sheet's print setup (orientation, scale, repeated rows, gridlines) is never written to xlsx or ods, and the export does not say so · P2 · new, open
-#### computes: print setup not exported, not reported · P2 · open (read)
-**Read:** `SheetPrintSetup` (D1004) has no reader or writer in claudia-computes-io, and `_unwritten.py:25` has no
-`sheet_print` facet, so an export says nothing about it. creates does report its print setup
-(`claudia-creates-io/.../_unwritten.py:45`).
-
-**Fix:** write xlsx `pageSetup`/`printOptions`/print titles and ods page layout; until then, a `sheet_print` facet that
-reports the loss.
-
-**Acceptance:** an export round trip in which a landscape, 80 %, row-1-repeated setup comes back (or is reported).
 
 ### CODE-178 · Removing a sheet may leave its pivot's definition behind: the PIVOT() cell and the names go, the entry in model.pivots stays and keeps its name taken · P3 · new, open
 #### Pivot left behind by a removed sheet · P3 · open (read; to confirm)
@@ -1319,3 +1188,39 @@ and `deliver` encodes it again.
 
 **Acceptance:** a test that counts the zip openings of one upload (one), and one that counts the encodings of a late
 answer (one).
+
+### SEC-43 · CodeQL's first open findings: a formula in an ODS file can hang its import (exponential regex), and the layout library's regexes are quadratic on a document's attributes · P2 · in progress
+#### SEC-43 · CodeQL's first open findings · P2 · new, open
+**Read** (2026-12-07, Code scanning on `main` at 1d6e90d9, 16 open alerts since PROC-27 turned CodeQL on):
+
+* **Alert 17, `py/redos`**, `claudia_computes_io/openformula.py` `_ODF_BRACKET`: exponential. `['` and 22 pairs of `''`
+  take 0.5 s, every 4 more pairs ×16; one cell formula in an uploaded `.ods` holds its import.
+* **Alerts 1–10, `js/polynomial-redos`**, `layout/src` (`bytes.ts`, `units.ts`, `svg/geometry.ts`, `svg/style.ts`,
+  `svg/render.ts`, `text/css.ts`, `fonts/resolve.ts`): quadratic on a document's attribute values. The server image
+  carries the layout library. `/=+$/` takes 3.3 s on 80 000 `=`, a CSS length 1 s on 40 000 tabs.
+* **Alert 18**, `claudia_odf_io/paragraph.py` `_NOT_XML`: the ranges are right, but written with invisible literal
+  characters; escapes clear it.
+* **Alert 14**, `spikes/e10-2-presenter-window/page/frame.html`: spike code, never shipped; `spikes/` left out of the
+  analysis.
+* **False positives**, dismissed in GitHub: alert 23 (`client_address.py` logs a peer address and a hop count, no
+  secret), alert 26 (`is_port_free` binds 127.0.0.1), alert 15 (`security_headers.py` hashes our own built pages, it
+  filters nothing).
+
+**Acceptance (the test first):** the inputs above run in milliseconds and each pattern still reads what it read; Code
+scanning shows none of these alerts open.
+
+### CODE-179 · A workbook's page setup and print area are not written to xlsx or ods, and a sheet's print setup changed in a kept file is reported lost instead of patched in · P3 · new, open
+**Found** while fixing CODE-176 (branch `bug-eater-round-two-c-d`, 2026-12-07). CODE-176 now writes each sheet's print
+setup to a fresh xlsx or ods and reads it back. Three things are left:
+
+- **Workbook page setup:** the workbook-wide page setup (`print_page`) is not written to xlsx or ods, and the export
+  does not report it.
+- **Print area:** the print area (`_xlnm.Print_Area`, D1003) is not written, and the export does not report it either.
+- **Kept files:** in a kept xlsx or ods, a change to a sheet's print setup is reported as `not-written sheet_print`. It
+  is not patched into the file.
+
+**Acceptance:**
+- the workbook page setup and the print area round-trip through a fresh xlsx and ods, or are reported as losses;
+- a kept file's changed sheet setup is patched in.
+
+Priority P3 set by Claude pending the owner's view.

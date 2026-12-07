@@ -47,6 +47,7 @@ from claudia_composes import (
     DEFAULT_STYLE,
     TEXT_LAYER,
     AcceptProposal,
+    AddBibliographyEntry,
     DeleteText,
     InsertText,
     JoinParagraphs,
@@ -54,6 +55,7 @@ from claudia_composes import (
     PageSetupError,
     ParagraphAnchor,
     Propose,
+    RenameBibliographyEntry,
     ResolveProposal,
     SetObjectWrap,
     SetPageSetup,
@@ -65,7 +67,10 @@ from claudia_composes import (
     word_window,
 )
 from claudia_core import (
+    CITE_MODES,
+    FIELD_CHAR,
     Batch,
+    CiteField,
     Command,
     CreateStyle,
     StyleDef,
@@ -98,7 +103,8 @@ from .styles import add_style_methods, own_css
 from .tables import add_table_methods, one_line
 from .thing_names import add_name_methods, paragraph_label
 from .what_if import add_what_if_methods
-from .wire import current_revision, done
+from .wire import current_revision, done, fresh_id
+from .wire_shapes import BibliographyView
 
 MAX_ZONE_WORDS = 10  # the widest ± n words zone a cursor may ask for
 ZONE_SECONDS = 15.0  # a held zone lapses this long after its owner was last active
@@ -414,6 +420,57 @@ def _set_page(ctx, *, setup, base):
     except PageSetupError as exc:
         raise RequestError("command_error", message_of(exc)) from None
     return done(ctx, SetPageSetup(page), base)
+
+
+# ------------------------------------------------------------------------------ the bibliography (E9.15, D2183)
+@composes_methods.method("bibliography")
+def _bibliography(ctx) -> BibliographyView:
+    """The bibliography of the text: its entries in the order they were added, each with its citation key and type,
+    the family names of its authors, its year and title as they read, and its BibTeX `text` as it was given."""
+    return {"entries": _text(ctx).bibliography.to_summaries()}  # type: ignore[typeddict-item]  # BibEntry.to_summary
+
+
+@composes_methods.method("add_bibliography_entry", "bibtex:str base:revision?", write=True)
+def _add_bibliography_entry(ctx, *, bibtex, base):
+    """Add one BibTeX entry (`bibtex`, kept exactly as it is given) to the bibliography, as one step in the history;
+    answers `{revision, entry}`, `entry` being the id it got. `command_error` says, in a sentence, what is wrong with
+    what is not exactly one entry, or which entry has its citation key already. People add entries; the ai does not
+    (its citations are proposals, E9.16)."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("people add entries to the bibliography, not the ai"))
+    entry_id = fresh_id("e", {kept.id for kept in _text(ctx).bibliography})
+    return done(ctx, AddBibliographyEntry(entry_id, bibtex), base, entry=entry_id)
+
+
+@composes_methods.method("rename_bibliography_entry", "entry:str name:str base:revision?", write=True)
+def _rename_bibliography_entry(ctx, *, entry, name, base):
+    """Give the bibliography entry `entry` the name `name`, or back the name worked out from its authors, year and
+    title for `""` (D2185). One step. `command_error` says which entry is called so already, or why `name` cannot be
+    a name."""
+    if _text(ctx).bibliography.get(entry) is None:
+        raise RequestError("command_error", msg("there is no bibliography entry {entry!r}", entry=entry))
+    return done(ctx, RenameBibliographyEntry(entry, name), base)
+
+
+@composes_methods.method(
+    "insert_citation", "paragraph:str offset:int entries:list mode:str? base:revision?", write=True
+)
+def _insert_citation(ctx, *, paragraph, offset, entries, mode, base):
+    """Cite the bibliography entries `entries` (their ids, in order, each once) in `paragraph` at `offset`: one U+FFFC
+    in the text that reads as the text's citation style says (E9.16, D2186), in parentheses (`mode` `paren`, the
+    default) or as part of the sentence (`text`). One step. `command_error` names an entry the bibliography does not
+    have."""
+    wanted = mode if mode is not None else "paren"
+    if wanted not in CITE_MODES:
+        raise RequestError("bad_request", msg("mode must be one of {modes}", modes=", ".join(CITE_MODES)))
+    if not entries or not all(isinstance(entry, str) for entry in entries) or len(set(entries)) != len(entries):
+        raise RequestError("bad_request", msg("a citation cites one or more bibliography entries, each once"))
+    bibliography = _text(ctx).bibliography
+    for entry in entries:
+        if bibliography.get(entry) is None:
+            raise RequestError("command_error", msg("there is no bibliography entry {entry!r}", entry=entry))
+    citation = CiteField(tuple(entries), wanted)
+    return done(ctx, Batch((InsertText(paragraph, offset, FIELD_CHAR, fields=(citation,)),), "Insert a citation"), base)
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)
