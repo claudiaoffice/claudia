@@ -487,6 +487,32 @@ The owner's answers are on #857.
   (the edit answered at once and the outcomes landing as a `cells` event without a step; PERF-10's model with the real
   worker, an edit under 200 ms); `test_server_computes.py` (the table from the worker, a refusal from there too).
 
+## S6 #614: a container's picture in the worker (2026-12-07, D1968)
+
+The owner's answers are on #857 (Q6, Q7).
+
+- **What moved.** `RenderDesk.render_into` asks the document's executor for the picture as a view of kind `render`
+  (time limit 120 s; each tool keeps its own 60 s cap from `RenderPolicy`). `render_in_worker` runs the whole render
+  in the worker: `RenderService.render` (the tool, the cache) and `decode_image` (checking and measuring the SVG). The
+  worker builds the service from a `RenderRecipe` once and keeps it with an event loop of its own, so a tool is looked
+  for and tried once; the tools and the font catalogue travel with every render, so a change on the settings pages
+  reaches the next one. On the loop stay the "Render" step and the description and size of the frame, as before.
+- **Tokens.** A render takes one of `heavy_jobs`; `RenderPolicy.concurrency` (two per document, no bound across the
+  server) no longer bounds anything in practice, since a document's worker runs one job at a time. With no token free
+  the render tries again every `RENDER_RETRY` (1 s) until one is free or a newer change of the container cancels it.
+- **Where.** `cli._renderings` gives the one-process server its recipe; `DocumentPlan.renderings` gives a document
+  process one from its `RenderPlan` and `Shared`. A desk without a recipe (a stand-in service in the tests) renders
+  on the loop.
+- **Rasterising and PDF.** Rasterising SVG to PNG runs inside an export, which already runs in the worker; the server
+  makes no PDF (D901). Nothing else of #614 was left on the loop.
+- **Seen, not changed.** A document process holds its memory cap as a hard limit (`cap_process`), and so does its
+  worker; a tool's own limit (`Limits.memory_mb`, 2 GiB for xelatex) above it could not be set and the tool would not
+  start. With the default cap (4 GiB) this does not happen; it did not change with this move.
+- **Tests.** `claudia-server/tests/test_server_render_off_loop.py` (the real service with a fake tool: the picture
+  made by the worker and landed, waiting for a token, a newer change replacing a waiting render, the time limit);
+  `test_document_heavy_jobs.py` (a presentation in its own process: the tool started by its worker);
+  `claudia-render/tests/test_render_service.py` (the two failures survive pickling).
+
 ## Merging main: the glasses in document processes (2026-12-06, the owner's choice of option a)
 
 Main brought E17.6's glasses, built for one process: `create_app` gave each app's hub the language service

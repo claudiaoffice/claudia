@@ -299,7 +299,8 @@ one run); the page for them comes later.
 
 **Heavy jobs (E3.15 S5, D1882, D1960-D1962).** Every document, in a process of its own or not, runs its heavy jobs in a
 worker of its own, never on the loop that answers its people: an export to an office format, reading a file to import, a
-formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967). The worker
+formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967), the picture
+of a container (D1968: one that finds no job free waits and is tried again every second, never dropped). The worker
 starts with the document's first heavy job and ends after a minute without one. At most `heavy_jobs` run at once on the
 whole server (one for each CPU, at least 2); a job that finds none free is refused at once ("The server is busy, try
 again in a moment."), and a heavy formula is tried again with the next change. A job runs at most its time limit (a
@@ -309,7 +310,7 @@ moment later (0.3 s, so that a burst of typing computes it once). A worker that 
 Linux and macOS the server forks a document's worker from the same forkserver as its document processes (D1966): it
 starts in about 10 ms, holds the document's memory cap, and ends with its document, even in the middle of a job. These
 are Server settings (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by
-`formula`, `import`, `export`, `outcomes` (60 s); `--heavy-jobs N` for one run).
+`formula`, `import`, `export`, `outcomes` (60 s), `render` (120 s); `--heavy-jobs N` for one run).
 
 **For tests (D1965).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
 process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every

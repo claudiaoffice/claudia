@@ -270,3 +270,15 @@ async def test_the_types_are_described_with_whether_their_tools_work(tmp_path):
 def test_a_policy_with_a_limit_of_nothing_is_refused(limit):
     with pytest.raises(ValueError, match="positive"):
         RenderPolicy(**{limit: 0})
+
+
+def test_a_failure_crosses_from_a_worker_with_what_it_says_and_where():
+    """A render runs in the document's worker (D1968): what it raises comes back pickled and must say the same."""
+    import pickle
+
+    from claudia_render import Diagnostic
+
+    failed = pickle.loads(pickle.dumps(RenderFailed("no such box", (Diagnostic("error", "no such box", 2, 5),))))
+    assert str(failed) == "no such box" and failed.diagnostics == (Diagnostic("error", "no such box", 2, 5),)
+    missing = pickle.loads(pickle.dumps(ToolUnavailable("boxer", "boxer is not installed")))
+    assert (missing.tool, str(missing)) == ("boxer", "boxer is not installed")
