@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- The bibliography of a text (E9.15 slice 1, D2182–D2184). `read_entry(text)` is Claudia's own reader of one BibTeX
+  entry: a `BibEntry` keeps the very text it was given and finds its type, citation key and fields in it; `field`
+  decodes a value for display (braces, LaTeX accents and escapes, dashes), `written` gives it as written, and
+  `family_names`, `more_authors`, `year` and `to_summary` say what a list of entries shows. What is not exactly one
+  entry, or is longer than `MAX_ENTRY_CHARS`, is refused with a sentence. `TextModel.bibliography` is a
+  `Bibliography`, written into the state only when it has entries; `AddBibliographyEntry(text, at=None)` adds one, as
+  a step of its own whose inverse is `RemoveBibliographyEntry(key)`, and refuses a citation key the bibliography has
+  in any case. The event `BibliographyChanged` (type `bibliography`) carries every entry.
 - `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1980, D1981): a section
   moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
   proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it. The undo

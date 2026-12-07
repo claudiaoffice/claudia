@@ -26,6 +26,8 @@ from claudia_core import (
     SetListItem,
 )
 
+from .bibliography import BibliographyChanged
+from .bibtex import read_entry
 from .events import (
     PageSetupChanged,
     ParagraphsJoined,
@@ -353,6 +355,80 @@ class SetPageSetup(Command):
     @classmethod
     def from_data(cls, data, registry) -> SetPageSetup:
         return cls(PageSetup.from_data(data["setup"]))
+
+
+# ------------------------------------------------------------------------------ the bibliography (E9.15, D2183, D2184)
+@register
+@dataclass(frozen=True)
+class AddBibliographyEntry(Command):
+    """Add one BibTeX entry to the bibliography of the text, as the very ``text`` it was given as (D2183), at the
+    place ``at`` (at the end for ``None``; undo of a removal gives it back its place). Refused, with a sentence, when
+    ``text`` is not exactly one entry or the bibliography has its citation key already, in any case (D2184)."""
+
+    kind: ClassVar[str] = "composes.AddBibliographyEntry"
+    text: str
+    at: int | None = None
+
+    @property
+    def label(self) -> str:
+        return "Add a bibliography entry"
+
+    @property
+    def summary(self) -> str:
+        return f"added {read_entry(self.text).key} to the bibliography"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        entry = read_entry(self.text)
+        book = ctx.model.bibliography
+        taken = book.get(entry.key)
+        if taken is not None:
+            raise Refusal("The bibliography has an entry with the citation key “{key}” already", key=taken.key)
+        if self.at is not None and not 0 <= self.at <= len(book):
+            raise ValueError(f"the bibliography has no place {self.at}")
+        book.add(entry, self.at)
+        ctx.emit(BibliographyChanged(tuple(book.to_summaries())))
+        return RemoveBibliographyEntry(entry.key)
+
+    def to_data(self) -> dict:
+        return {"text": self.text} | ({} if self.at is None else {"at": self.at})
+
+    @classmethod
+    def from_data(cls, data, registry) -> AddBibliographyEntry:
+        return cls(str(data["text"]), data.get("at"))
+
+
+@register
+@dataclass(frozen=True)
+class RemoveBibliographyEntry(Command):
+    """Take the entry with the citation key ``key`` out of the bibliography. Slice 1 makes it only as the undo of
+    :class:`AddBibliographyEntry`; its own undo puts the entry back where it was."""
+
+    kind: ClassVar[str] = "composes.RemoveBibliographyEntry"
+    key: str
+
+    @property
+    def label(self) -> str:
+        return "Remove a bibliography entry"
+
+    @property
+    def summary(self) -> str:
+        return f"removed {self.key} from the bibliography"
+
+    def apply(self, ctx: Context[TextModel]) -> Command:
+        book = ctx.model.bibliography
+        try:
+            entry, at = book.remove(self.key)
+        except KeyError:
+            raise ValueError(f"the bibliography has no entry {self.key!r}") from None
+        ctx.emit(BibliographyChanged(tuple(book.to_summaries())))
+        return AddBibliographyEntry(entry.text, at)
+
+    def to_data(self) -> dict:
+        return {"key": self.key}
+
+    @classmethod
+    def from_data(cls, data, registry) -> RemoveBibliographyEntry:
+        return cls(str(data["key"]))
 
 
 # ------------------------------------------------------------------------------ the language (D915, D917)

@@ -7,6 +7,8 @@ page       PageSetup (the kernel's, D917): the paper, orientation, margins and p
 language   normalize_language, SetLanguage (the kernel's, D917): the language a text is written in (D915)
 region     TextRange, and ``word_window``: the ± n words zone around a cursor (D11)
 runs       authorship runs (E9.10), kept by the commands so that the log alone rebuilds them
+bibtex     read_entry, BibEntry: Claudia's own reader of one BibTeX entry (E9.15, D2182)
+bibliography  Bibliography: the BibTeX entries a text holds, a citation key once (E9.15, D2183)
 events     what a client that holds the paragraphs needs to follow them
 """
 
@@ -34,13 +36,17 @@ from claudia_core import (  # noqa: F401
 from . import commands  # noqa: F401  (registers the commands)
 from ._version import __version__
 from .anchors import DEFAULT_WRAP_GAP, MAX_ANCHOR_OFFSET, MAX_WRAP_GAP, WRAPS, ParagraphAnchor
+from .bibliography import Bibliography, BibliographyChanged
+from .bibtex import MAX_ENTRY_CHARS, BibEntry, read_entry
 from .commands import (
     AcceptProposal,
+    AddBibliographyEntry,
     DeleteText,
     InsertText,
     JoinParagraphs,
     MoveParagraphs,
     Propose,
+    RemoveBibliographyEntry,
     ResolveProposal,
     SetLanguage,
     SetObjectWrap,
@@ -73,6 +79,13 @@ from .spans import TextCommand
 
 __all__ = [
     "__version__",
+    "AddBibliographyEntry",
+    "BibEntry",
+    "Bibliography",
+    "BibliographyChanged",
+    "RemoveBibliographyEntry",
+    "MAX_ENTRY_CHARS",
+    "read_entry",
     "AcceptProposal",
     "AddObject",
     "ParagraphAnchor",
