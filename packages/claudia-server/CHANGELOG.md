@@ -3,6 +3,19 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.52.0] - 2026-12-09
+
+### Added
+- Server settings ▸ Documents (E3.15 S8, #711): `GET /api/admin/documents/kept` says what the server keeps (by app the
+  documents, their bytes on disk and the last change; the three largest; the free disk) and
+  `GET /api/admin/documents/in-use` what runs now (each open document's people, state, resident memory and deaths in
+  the last five minutes; the documents held closed). `documents_view`, `process_memory.resident_bytes` (from `/proc`;
+  unknown elsewhere), `Hub.sizes` and `Hub.disk`, `sizes()` of both stores, `Supervisor.deaths`,
+  `DocumentProcesses.all`.
+- The AI page reads the AI server's state (`GET /api/admin/ai/server`: not started, starting, ready, failed, stopped,
+  held) and starts it again after it was held down (`POST /api/admin/ai/server/start-again`, D1973):
+  `AiServerRunner.status` and `start_again`.
+
 ## [0.51.0] - 2026-12-07
 
 ### Added

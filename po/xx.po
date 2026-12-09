@@ -505,6 +505,10 @@ msgstr "[À làyôût nééds à nàmé~~~~~~~~]"
 msgid "A licence for your organisation. Handed only to people who have this server’s access secret."
 msgstr "[À lîcéncé fôr yôûr ôrgànîsàtîôn. Hàndéd ônly tô péôplé whô hàvé thîs sérvér’s àccéss sécrét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "A line in the log, nothing more."
+msgstr "[À lîné în thé lôg, nôthîng môré.~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "A link: gives the friendly text if there is one, otherwise the address. The cell shows the text; claudia does not follow the link from a formula."
 msgstr "[À lînk: gîvés thé frîéndly téxt îf théré îs ôné, ôthérwîsé thé àddréss. Thé céll shôws thé téxt; clàûdîà dôés nôt fôllôw thé lînk frôm à fôrmûlà.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -613,9 +617,9 @@ msgstr "[À qûôtàtîôn màrk ôpénéd ôn lîné {line} îs névér clôsé
 msgid "A remark proposes no change, so there is nothing to track."
 msgstr "[À rémàrk prôpôsés nô chàngé, sô théré îs nôthîng tô tràck.~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/AdminAccessDocuments.vue
-msgid "A request beyond this number is refused before anything is written."
-msgstr "[À réqûést béyônd thîs nûmbér îs réfûséd béfôré ànythîng îs wrîttén.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+#: web/app/components/AdminDocuments.vue
+msgid "A request to make a document beyond this number is refused before anything is written."
+msgstr "[À réqûést tô màké à dôcûmént béyônd thîs nûmbér îs réfûséd béfôré ànythîng îs wrîttén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-core/src/claudia_core/palette.py
 msgid "A role name is one line of 1 to {limit} characters, got {name!r}"
@@ -721,6 +725,10 @@ msgstr "[ÀÎ în thîs dôcûmént~~~~~~~~]"
 msgid "AI provider"
 msgstr "[ÀÎ prôvîdér~~~~]"
 
+#: web/app/components/AdminAiServer.vue
+msgid "AI server"
+msgstr "[ÀÎ sérvér~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "AI…"
 msgstr "[ÀÎ…~]"
@@ -762,8 +770,8 @@ msgid "Accept ownership"
 msgstr "[Àccépt ôwnérshîp~~~~~~]"
 
 #: web/app/components/AdminAccessDocuments.vue web/app/components/AdminShell.vue
-msgid "Access & documents"
-msgstr "[Àccéss & dôcûménts~~~~~~~]"
+msgid "Access"
+msgstr "[Àccéss~~]"
 
 #: web/app/components/AdminAccessDocuments.vue
 msgid "Access secret"
@@ -1177,6 +1185,10 @@ msgstr "[Ànyôné whô ôpéns à dôcûmént héré récéîvés thém.~~~~~~~
 msgid "Anywhere"
 msgstr "[Ànywhéré~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "App"
+msgstr "[Àpp~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "App Language"
 msgstr "[Àpp Làngûàgé~~~~~]"
@@ -1284,6 +1296,10 @@ msgstr "[Àt léàst 8 chàràctérs, wîth à càpîtàl léttér, à smàll l�
 #: web/app/components/SearchPanel.vue
 msgid "At most"
 msgstr "[Àt môst~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "At most open at once"
+msgstr "[Àt môst ôpén àt ôncé~~~~~~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "At most {files} files or {mb} MB can be added at once. Choose fewer, or add them as two collections."
@@ -1513,7 +1529,7 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
+#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
@@ -1985,6 +2001,14 @@ msgstr "[Cômmôn tîmés~~~~~]"
 msgid "Compare categories"
 msgstr "[Cômpàré càtégôrîés~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Composes"
+msgstr "[Cômpôsés~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Computes"
+msgstr "[Cômpûtés~~~]"
+
 #: web/app/components/SearchPanel.vue
 msgid "Condition"
 msgstr "[Côndîtîôn~~~~]"
@@ -2121,7 +2145,7 @@ msgstr "[Côûld nôt cônnéct.~~~~~~~]"
 msgid "Could not draw it: {message}"
 msgstr "[Côûld nôt dràw ît: {message}~~~~~~~~~~~]"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminAiServer.vue web/app/components/AdminDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr "[Côûld nôt réàch thé sérvér.~~~~~~~~~~~]"
 
@@ -2160,6 +2184,10 @@ msgstr "[Créàté dôcûmént~~~~~~]"
 #: web/app/lib/templates.ts
 msgid "Create from “{name}”"
 msgstr "[Créàté frôm “{name}”~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Creates"
+msgstr "[Créàtés~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Cross Reference…"
@@ -2389,6 +2417,10 @@ msgstr "[Dévîcé~~]"
 msgid "Did you mean {word}?"
 msgstr "[Dîd yôû méàn {word}?~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Died"
+msgstr "[Dîéd~~]"
+
 #: web/app/components/ImagePropertiesDialog.vue
 msgid "Dimensions"
 msgstr "[Dîménsîôns~~~~]"
@@ -2417,7 +2449,7 @@ msgstr "[Dô nôt kéép thîs pàrt~~~~~~~~]"
 msgid "Do your last undone step again"
 msgstr "[Dô yôûr làst ûndôné stép àgàîn~~~~~~~~~~~~]"
 
-#: web/app/components/OpenDialog.vue
+#: web/app/components/AdminDocuments.vue web/app/components/OpenDialog.vue
 msgid "Document"
 msgstr "[Dôcûmént~~~]"
 
@@ -2433,7 +2465,7 @@ msgstr "[Dôcûmént côntént îs sént tô Ànthrôpîc whén sôméôné àsk
 msgid "Documentation"
 msgstr "[Dôcûméntàtîôn~~~~~]"
 
-#: web/app/components/AdminAccessDocuments.vue
+#: web/app/components/AdminDocuments.vue web/app/components/AdminShell.vue
 msgid "Documents"
 msgstr "[Dôcûménts~~~~]"
 
@@ -3401,6 +3433,18 @@ msgstr "[Héàdîngs nûmbéréd în ôné lîst côûnt tôgéthér às ôné �
 msgid "Heatmap"
 msgstr "[Héàtmàp~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Held closed"
+msgstr "[Héld clôséd~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Held closed since {when}. People who open it read: “This document cannot be opened right now; the administrator has been told.”"
+msgstr "[Héld clôséd sîncé {when}. Péôplé whô ôpén ît réàd: “Thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld.”~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Held down · ended 3 times in 5 minutes"
+msgstr "[Héld dôwn · éndéd 3 tîmés în 5 mînûtés~~~~~~~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
 msgstr "[Hélp~~]"
@@ -3585,6 +3629,14 @@ msgstr "[Î fôrgôt my pàsswôrd~~~~~~~~]"
 msgid "I have stored the recovery key somewhere safe."
 msgstr "[Î hàvé stôréd thé récôvéry kéy sôméwhéré sàfé.~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/admin-documents.ts
+msgid "Idle"
+msgstr "[Îdlé~~]"
+
+#: web/app/lib/admin-documents.ts
+msgid "Idle · {n} min"
+msgstr "[Îdlé · {n} mîn~~~~~~]"
+
 #: web/app/components/MyRoleDialog.vue
 msgid "If an owner asked you to take the document over, accept it here."
 msgstr "[Îf àn ôwnér àskéd yôû tô tàké thé dôcûmént ôvér, àccépt ît héré.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3668,6 +3720,10 @@ msgstr "[În thîs dôcûmént~~~~~~]"
 #: web/app/components/PaletteDialog.vue
 msgid "In this document now:"
 msgstr "[În thîs dôcûmént nôw:~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "In use now"
+msgstr "[În ûsé nôw~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "In {name}"
@@ -3789,6 +3845,18 @@ msgstr "[Îrîs~~]"
 msgid "It can still be added to the server."
 msgstr "[Ît càn stîll bé àddéd tô thé sérvér.~~~~~~~~~~~~~~]"
 
+#: web/app/lib/admin-ai.ts
+msgid "It does not start by itself again: every question would load the model only to see it end."
+msgstr "[Ît dôés nôt stàrt by îtsélf àgàîn: évéry qûéstîôn wôûld lôàd thé môdél ônly tô séé ît énd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended {n} times in the last 5 minutes."
+msgstr "[Ît éndéd {n} tîmés în thé làst 5 mînûtés.~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended."
+msgstr "[Ît éndéd.~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "It fills nothing yet."
 msgstr "[Ît fîlls nôthîng yét.~~~~~~~~]"
@@ -3829,6 +3897,10 @@ msgstr "[Îts céll wàs wrîttén ôvér, sô ît shôws nôthîng. Délété �
 msgid "Its code is “{code}”."
 msgstr "[Îts côdé îs “{code}”.~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Its journal is read again when somebody opens it, and may end its process again. After three more ends in five minutes it is held closed again."
+msgstr "[Îts jôûrnàl îs réàd àgàîn whén sômébôdy ôpéns ît, ànd mày énd îts prôcéss àgàîn. Àftér thréé môré énds în fîvé mînûtés ît îs héld clôséd àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/add-font.ts
 msgid "Its licence allows preview and print only, so neither this document nor the server can use it. {family} stays as it is."
 msgstr "[Îts lîcéncé àllôws prévîéw ànd prînt ônly, sô néîthér thîs dôcûmént nôr thé sérvér càn ûsé ît. {family} stàys às ît îs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3836,6 +3908,14 @@ msgstr "[Îts lîcéncé àllôws prévîéw ànd prînt ônly, sô néîthér t
 #: web/app/lib/add-font.ts
 msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
 msgstr "[Îts màkér fôrbîds pûttîng ît întô dôcûménts, sô néîthér thîs dôcûmént nôr thé sérvér càn ûsé ît. {family} stàys às ît îs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Its memory is free again; nothing is lost."
+msgstr "[Îts mémôry îs fréé àgàîn; nôthîng îs lôst.~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Its process ended 3 times in 5 minutes; the last time {how}."
+msgstr "[Îts prôcéss éndéd 3 tîmés în 5 mînûtés; thé làst tîmé {how}.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/admin-fonts.ts
 msgid "Its text is not changed."
@@ -3917,6 +3997,10 @@ msgstr "[Képt~~]"
 msgid "Kept as"
 msgstr "[Képt às~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Kept on this server"
+msgstr "[Képt ôn thîs sérvér~~~~~~~~]"
+
 #: web/app/components/AdminAi.vue
 msgid "Kept on this server only. It is never shown again, never sent to a client or into a document."
 msgstr "[Képt ôn thîs sérvér ônly. Ît îs névér shôwn àgàîn, névér sént tô à clîént ôr întô à dôcûmént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -3988,6 +4072,14 @@ msgstr "[Làrgér nôtés~~~~~]"
 #: web/app/components/TableOptionsDialog.vue
 msgid "Largest"
 msgstr "[Làrgést~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Largest:"
+msgstr "[Làrgést:~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Last changed"
+msgstr "[Làst chàngéd~~~~~]"
 
 #: web/app/components/AdminPageFooter.vue
 msgid "Last changed by {by} · {when}"
@@ -4117,6 +4209,10 @@ msgstr "[Lîght ûp thé célls thàt tàké pàrt în thîs céll's cômpûtàt
 msgid "Limit changed."
 msgstr "[Lîmît chàngéd.~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Limits"
+msgstr "[Lîmîts~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/line.py
 msgid "Line"
 msgstr "[Lîné~~]"
@@ -4160,6 +4256,10 @@ msgstr "[Lôàdîng…~~~]"
 #: web/app/components/AdminAi.vue
 msgid "Local model"
 msgstr "[Lôcàl môdél~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Log a document that does not answer after"
+msgstr "[Lôg à dôcûmént thàt dôés nôt ànswér àftér~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/RandomDialog.vue
 msgid "Log-normal"
@@ -4349,7 +4449,7 @@ msgstr "[Màx ànswér léngth (tôkéns)~~~~~~~~~~]"
 msgid "Max of {field}"
 msgstr "[Màx ôf {field}~~~~~~]"
 
-#: web/app/components/AdminAccessDocuments.vue
+#: web/app/components/AdminDocuments.vue
 msgid "Maximum documents"
 msgstr "[Màxîmûm dôcûménts~~~~~~~]"
 
@@ -4376,6 +4476,14 @@ msgstr "[Médîà~~]"
 #: web/app/components/PivotMembersDialog.vue
 msgid "Members of {field}"
 msgstr "[Mémbérs ôf {field}~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Memory"
+msgstr "[Mémôry~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Memory per document"
+msgstr "[Mémôry pér dôcûmént~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py web/app/lib/table-menu.ts
 msgid "Merge Cells"
@@ -4737,6 +4845,10 @@ msgstr "[Nô côlûmn~~~~]"
 msgid "No description yet"
 msgstr "[Nô déscrîptîôn yét~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "No document is open now."
+msgstr "[Nô dôcûmént îs ôpén nôw.~~~~~~~~~~]"
+
 #: web/app/lib/admin-fonts.ts
 msgid "No document open now asks for its fonts."
 msgstr "[Nô dôcûmént ôpén nôw àsks fôr îts fônts.~~~~~~~~~~~~~~~~]"
@@ -4916,6 +5028,10 @@ msgstr "[Nôt nûmbéréd (nô pàrént)~~~~~~~~~~]"
 #: web/app/components/PrintPreview.vue
 msgid "Not set"
 msgstr "[Nôt sét~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Not started · starts with the first question"
+msgstr "[Nôt stàrtéd · stàrts wîth thé fîrst qûéstîôn~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue
 msgid "Not usable {n}"
@@ -5173,6 +5289,10 @@ msgstr "[Ôfflîné~~~]"
 msgid "On a new sheet"
 msgstr "[Ôn à néw shéét~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "On disk"
+msgstr "[Ôn dîsk~~~]"
+
 #: web/app/components/OpenDialog.vue
 msgid "On this server"
 msgstr "[Ôn thîs sérvér~~~~~~]"
@@ -5373,6 +5493,14 @@ msgstr "[Ôpén à tàblé, ôr stàrt à néw ôné. Évérybôdy yôû învît
 msgid "Open a text, or start a new one. Everybody you invite writes in the same text, and so does the ai: it proposes, you decide."
 msgstr "[Ôpén à téxt, ôr stàrt à néw ôné. Évérybôdy yôû învîté wrîtés în thé sàmé téxt, ànd sô dôés thé àî: ît prôpôsés, yôû décîdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Open again"
+msgstr "[Ôpén àgàîn~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Open again…"
+msgstr "[Ôpén àgàîn…~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "Open proposals are not in the file"
 msgstr "[Ôpén prôpôsàls àré nôt în thé fîlé~~~~~~~~~~~~~~]"
@@ -5392,6 +5520,10 @@ msgstr "[Ôpén thé làyôût ôf thîs slîdé tô chàngé ît fôr évéry s
 #: web/app/components/ImportDialog.vue
 msgid "Open the one here"
 msgstr "[Ôpén thé ôné héré~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Open {name} again"
+msgstr "[Ôpén {name} àgàîn~~~~~~~]"
 
 #: web/app/components/SlideWorkspace.vue
 msgid "OpenDocument presentation (.odp)"
@@ -5597,6 +5729,14 @@ msgstr "[Pàsswôrd hàshîng~~~~~~]"
 msgid "Password…"
 msgstr "[Pàsswôrd…~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Past it, the document ends; it starts again on the next visit. 0: no limit."
+msgstr "[Pàst ît, thé dôcûmént énds; ît stàrts àgàîn ôn thé néxt vîsît. 0: nô lîmît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "Past it, the idle document unused longest is put away first."
+msgstr "[Pàst ît, thé îdlé dôcûmént ûnûséd lôngést îs pût àwày fîrst.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Paste"
 msgstr "[Pàsté~~]"
@@ -5620,6 +5760,10 @@ msgstr "[Pàsté thé kéy ôf yôûr Ànthrôpîc àccôûnt~~~~~~~~~~~~~~~~]"
 #: web/app/components/SearchPanel.vue
 msgid "Pattern syntax: Python re"
 msgstr "[Pàttérn syntàx: Pythôn ré~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "People"
+msgstr "[Péôplé~~]"
 
 #: web/app/components/ShareDialog.vue
 msgid "People in this document"
@@ -6124,6 +6268,14 @@ msgstr "[Réàds téxt às à nûmbér (\"12.5\" gîvés 12.5); #VÀLÛÉ! îf �
 #: web/app/components/ReferencePicker.vue
 msgid "Reads:"
 msgstr "[Réàds:~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Ready"
+msgstr "[Réàdy~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Ready · answering {a}, {w} waiting"
+msgstr "[Réàdy · ànswérîng {a}, {w} wàîtîng~~~~~~~~~~~~~~]"
 
 #: web/app/lib/connection.ts
 msgid "Reconnecting…"
@@ -6637,6 +6789,10 @@ msgstr "[Rôws wîthôût à slîcé, sîncé à slîcé nééds à pôsîtîvé
 msgid "Rules"
 msgstr "[Rûlés~~]"
 
+#: web/app/lib/admin-documents.ts
+msgid "Running"
+msgstr "[Rûnnîng~~~]"
+
 #: web/app/components/PivotSqlDialog.vue
 msgid "Runs on the same read-only engine as SQL()."
 msgstr "[Rûns ôn thé sàmé réàd-ônly éngîné às SQL().~~~~~~~~~~~~~~~~~]"
@@ -6681,7 +6837,7 @@ msgstr "[Sàndbôx~~~]"
 msgid "Sandboxed execution"
 msgstr "[Sàndbôxéd éxécûtîôn~~~~~~~~]"
 
-#: clients/linux/src/claudia_shell_gtk/files.py web/app/components/AdminAccessDocuments.vue web/app/components/AiConsentDialog.vue web/app/components/DocumentFrame.vue web/app/components/NameAndDescribeDialog.vue web/app/components/StylesDialog.vue web/app/components/TextObjectMenu.vue
+#: clients/linux/src/claudia_shell_gtk/files.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AiConsentDialog.vue web/app/components/DocumentFrame.vue web/app/components/NameAndDescribeDialog.vue web/app/components/StylesDialog.vue web/app/components/TextObjectMenu.vue
 msgid "Save"
 msgstr "[Sàvé~~]"
 
@@ -6736,6 +6892,10 @@ msgstr "[Sàvéd {name} tô {folder}~~~~~~~~~~]"
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Saved."
 msgstr "[Sàvéd.~~]"
+
+#: web/app/components/AdminAiServer.vue
+msgid "Saving this page starts it again too."
+msgstr "[Sàvîng thîs pàgé stàrts ît àgàîn tôô.~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/template-change.ts
 msgid "Say in a few words what the template is for."
@@ -7129,6 +7289,10 @@ msgstr "[Shôw àll~~~]"
 msgid "Show all levels"
 msgstr "[Shôw àll lévéls~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Show all {n}…"
+msgstr "[Shôw àll {n}…~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/histogram.py web/app/components/ChartPanel.vue web/app/components/ReferencePicker.vue
 msgid "Show as"
 msgstr "[Shôw às~~~]"
@@ -7473,7 +7637,7 @@ msgstr "[Stàrt Àt…~~~~]"
 msgid "Start a new document"
 msgstr "[Stàrt à néw dôcûmént~~~~~~~~]"
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAiServer.vue
 msgid "Start again"
 msgstr "[Stàrt àgàîn~~~~]"
 
@@ -7485,6 +7649,18 @@ msgstr "[Stàrt nûmbérîng àt~~~~~~~]"
 msgid "Start over"
 msgstr "[Stàrt ôvér~~~~]"
 
+#: web/app/lib/admin-documents.ts
+msgid "Started again"
+msgstr "[Stàrtéd àgàîn~~~~~]"
+
+#: web/app/lib/admin-documents.ts
+msgid "Starting"
+msgstr "[Stàrtîng~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Starting the model · {time} so far"
+msgstr "[Stàrtîng thé môdél · {time} sô fàr~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/window.py
 msgid "Starting {app}…"
 msgstr "[Stàrtîng {app}…~~~~~~]"
@@ -7492,6 +7668,10 @@ msgstr "[Stàrtîng {app}…~~~~~~]"
 #: web/app/lib/layout-editor.ts
 msgid "Starts as a copy of “{name}”: its placeholders and the objects on it."
 msgstr "[Stàrts às à côpy ôf “{name}”: îts plàcéhôldérs ànd thé ôbjécts ôn ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "State"
+msgstr "[Stàté~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "State the language of the paragraphs selected, or of the one the cursor is in"
@@ -7525,9 +7705,17 @@ msgstr "[Stôp fôllôwîng~~~~~~]"
 msgid "Stop following (Esc)"
 msgstr "[Stôp fôllôwîng (Ésc)~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Stop it and start it again after"
+msgstr "[Stôp ît ànd stàrt ît àgàîn àftér~~~~~~~~~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Stop this object following the layout grid"
 msgstr "[Stôp thîs ôbjéct fôllôwîng thé làyôût grîd~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "Stopped · starts with the next question"
+msgstr "[Stôppéd · stàrts wîth thé néxt qûéstîôn~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/StyleSpec.vue
 msgid "Strike through"
@@ -7753,6 +7941,10 @@ msgstr "[Tàké {name} àwày?~~~~~~~]"
 msgid "Take {name} out"
 msgstr "[Tàké {name} ôût~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Takes effect for documents opened from now on."
+msgstr "[Tàkés éfféct fôr dôcûménts ôpénéd frôm nôw ôn.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/palette.ts
 msgid "Teal"
 msgstr "[Téàl~~]"
@@ -7884,6 +8076,14 @@ msgstr "[Thàt sérvér rûns {other}. Thîs wîndôw îs {this} — ôpén ît 
 #: web/app/lib/base-session.ts
 msgid "That was deleted. This is the last moment it was there."
 msgstr "[Thàt wàs délétéd. Thîs îs thé làst mômént ît wàs théré.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server answers @ai in every document."
+msgstr "[Thé ÀÎ sérvér ànswérs @àî în évéry dôcûmént.~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server is loading the model into memory. A large model takes a few minutes."
+msgstr "[Thé ÀÎ sérvér îs lôàdîng thé môdél întô mémôry. À làrgé môdél tàkés à féw mînûtés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/language-menu.ts
 msgid "The Document's"
@@ -8532,6 +8732,10 @@ msgstr "[Thé mîddlé nûmbér ôf thé nûmbérs în thé ràngés (thé méà
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The minute, 0 to 59, of a time."
 msgstr "[Thé mînûté, 0 tô 59, ôf à tîmé.~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-ai.ts
+msgid "The model cannot be loaded"
+msgstr "[Thé môdél cànnôt bé lôàdéd~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The month of a date, 1 to 12."
@@ -9229,6 +9433,10 @@ msgstr "[Thé vàrîàncé ôf à whôlé pôpûlàtîôn (thé nûmbérs àré 
 msgid "The variance of a whole population (the old name of VAR.P)."
 msgstr "[Thé vàrîàncé ôf à whôlé pôpûlàtîôn (thé ôld nàmé ôf VÀR.P).~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "The watchdog: the people in it connect again."
+msgstr "[Thé wàtchdôg: thé péôplé în ît cônnéct àgàîn.~~~~~~~~~~~~~~~~~~]"
+
 #: clients/linux/src/claudia_shell_gtk/launch.py
 msgid "The web frontend has not been built.\nBuild it ('npm run build' in the web folder) or set CLAUDIA_WEB_DIR to a folder that holds it."
 msgstr "[Thé wéb frônténd hàs nôt béén bûîlt.\nBûîld ît ('npm rûn bûîld' în thé wéb fôldér) ôr sét CLÀÛDÎÀ_WÉB_DÎR tô à fôldér thàt hôlds ît.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9786,8 +9994,8 @@ msgid "This server has no access secret, so everyone who can reach it counts as 
 msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn réàch ît côûnts às îts péôplé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AddFontsDialog.vue
-msgid "This server has no access secret, so everyone who can reach it counts as its people. Set one under Access & documents."
-msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn réàch ît côûnts às îts péôplé. Sét ôné ûndér Àccéss & dôcûménts.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "This server has no access secret, so everyone who can reach it counts as its people. Set one under Access."
+msgstr "[Thîs sérvér hàs nô àccéss sécrét, sô évéryôné whô càn réàch ît côûnts às îts péôplé. Sét ôné ûndér Àccéss.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminFonts.vue
 msgid "This server has no folder to add fonts to."
@@ -9828,6 +10036,10 @@ msgstr "[Thîs sérvér kééps nô séàléd dôcûménts, sô théré îs nôt
 #: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
 msgid "This server offers no such shape."
 msgstr "[Thîs sérvér ôfférs nô sûch shàpé.~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "This server runs every document in its own process; there is nothing to watch here."
+msgstr "[Thîs sérvér rûns évéry dôcûmént în îts ôwn prôcéss; théré îs nôthîng tô wàtch héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "This server speaks version {supported} of the protocol, and the hello names none."
@@ -10121,6 +10333,10 @@ msgstr "[Ûpdàté ôr càncél thîs chàngé fîrst.~~~~~~~~~~~~~~]"
 msgid "Update {n} slides"
 msgstr "[Ûpdàté {n} slîdés~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "Updated every 5 seconds · {time}"
+msgstr "[Ûpdàtéd évéry 5 sécônds · {time}~~~~~~~~~~~~~]"
+
 #: web/app/components/ChartPanel.vue
 msgid "Updating…"
 msgstr "[Ûpdàtîng…~~~~]"
@@ -10341,6 +10557,10 @@ msgstr "[Whàt thîs référéncé pôîntéd àt îs gôné.~~~~~~~~~~~~~~~~]"
 msgid "What this reference points at was deleted"
 msgstr "[Whàt thîs référéncé pôînts àt wàs délétéd~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "What this server keeps, and what runs right now."
+msgstr "[Whàt thîs sérvér kééps, ànd whàt rûns rîght nôw.~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/ChangeTemplateDialog.vue
 msgid "What to change"
 msgstr "[Whàt tô chàngé~~~~~~]"
@@ -10454,8 +10674,8 @@ msgid "Who may answer @ai in this document, and what is sent to Anthropic if Cla
 msgstr "[Whô mày ànswér @àî în thîs dôcûmént, ànd whàt îs sént tô Ànthrôpîc îf Clàûdé dôés (É7.11)~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminAccessDocuments.vue
-msgid "Who may change these settings, who may create or list documents, and how many this server holds."
-msgstr "[Whô mày chàngé thésé séttîngs, whô mày créàté ôr lîst dôcûménts, ànd hôw màny thîs sérvér hôlds.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+msgid "Who may change these settings, and who may create or list documents."
+msgstr "[Whô mày chàngé thésé séttîngs, ànd whô mày créàté ôr lîst dôcûménts.~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AddFontsDialog.vue
 msgid "Who may receive these fonts"
@@ -11397,6 +11617,10 @@ msgstr "[àt léàst ôné héàvy jôb mûst bé àblé tô rûn àt ôncé~~~~
 msgid "at most {n} fonts can be got at once"
 msgstr "[àt môst {n} fônts càn bé gôt àt ôncé~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "at most {n} open at once"
+msgstr "[àt môst {n} ôpén àt ôncé~~~~~~~~~~]"
+
 #: web/app/components/PresentShow.vue
 msgid "audience view"
 msgstr "[àûdîéncé vîéw~~~~~]"
@@ -11721,6 +11945,14 @@ msgstr "[dôcûmént pànél~~~~~~]"
 msgid "document {doc}"
 msgstr "[dôcûmént {doc}~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "documents"
+msgstr "[dôcûménts~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "documents are kept in memory"
+msgstr "[dôcûménts àré képt în mémôry~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "double underlines"
 msgstr "[dôûblé ûndérlînés~~~~~~~]"
@@ -11913,6 +12145,10 @@ msgstr "[fôûnd~~]"
 msgid "frames"
 msgstr "[fràmés~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "free on the disk"
+msgstr "[fréé ôn thé dîsk~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/thing_names.py
 msgid "free_name: there are no things of the kind {kind!r}"
 msgstr "[fréé_nàmé: théré àré nô thîngs ôf thé kînd {kînd!r}~~~~~~~~~~~~~~~~~~~~]"
@@ -12089,6 +12325,14 @@ msgstr "[îs wôrkîng~~~~]"
 msgid "it is nested too deeply to draw completely"
 msgstr "[ît îs néstéd tôô dééply tô dràw cômplétély~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/admin-documents.ts
+msgid "it stopped with an error (exit code {code})"
+msgstr "[ît stôppéd wîth àn érrôr (éxît côdé {code})~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/admin-documents.ts
+msgid "it was ended by the system ({signal})"
+msgstr "[ît wàs éndéd by thé systém ({signal})~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/style-deletion.ts
 msgid "italic"
 msgstr "[îtàlîc~~]"
@@ -12124,6 +12368,10 @@ msgstr "[îts téxt îs léft ôût: nô fônt tô dràw ît wîth~~~~~~~~~~~~~~
 #: web/app/lib/layout-preview.ts
 msgid "its text stays as a free box"
 msgstr "[îts téxt stàys às à fréé bôx~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "journals, history and pictures"
+msgstr "[jôûrnàls, hîstôry ànd pîctûrés~~~~~~~~~~~~]"
 
 #: web/app/components/Workspace.vue
 msgid "jump to the edge of a block of data"
@@ -12629,9 +12877,21 @@ msgstr "[ôbjécts mûst bé à lîst ôf àt môst {limit} ôbjéct îds~~~~~~~
 msgid "occurrence counts from 1"
 msgstr "[ôccûrréncé côûnts frôm 1~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "of at most {n}"
+msgstr "[ôf àt môst {n}~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "of {total}"
+msgstr "[ôf {total}~~~~]"
+
 #: packages/claudia-server/src/claudia_server/composes.py
 msgid "offset is outside the paragraph"
 msgstr "[ôffsét îs ôûtsîdé thé pàràgràph~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "on disk"
+msgstr "[ôn dîsk~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_fonts.py
 msgid "on must be true or false"
@@ -12881,6 +13141,10 @@ msgstr "[pîctûrés~~~]"
 msgid "pictures linked from outside the file are left out"
 msgstr "[pîctûrés lînkéd frôm ôûtsîdé thé fîlé àré léft ôût~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/AdminAiServer.vue
+msgid "pid {pid} · since {time}"
+msgstr "[pîd {pid} · sîncé {time}~~~~~~~~~~]"
+
 #: web/app/lib/pivots.ts
 msgid "pivot table column header"
 msgstr "[pîvôt tàblé côlûmn héàdér~~~~~~~~~~]"
@@ -13100,6 +13364,10 @@ msgstr "[séàrch_réplàcé: thàt wôûld chàngé {count} téxts, àt môst {
 #: packages/claudia-server/src/claudia_server/search_methods.py
 msgid "search_replace: the search took longer than {seconds} seconds, so nothing was replaced: narrow it"
 msgstr "[séàrch_réplàcé: thé séàrch tôôk lôngér thàn {seconds} sécônds, sô nôthîng wàs réplàcéd: nàrrôw ît~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "seconds"
+msgstr "[sécônds~~~]"
 
 #: web/app/components/Workspace.vue
 msgid "select a block"
@@ -13528,6 +13796,10 @@ msgstr "[thé làst àdmînîstràtôr cànnôt bé rémôvéd~~~~~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "the limit for fonts got from font sources must be at least 100 MB"
 msgstr "[thé lîmît fôr fônts gôt frôm fônt sôûrcés mûst bé àt léàst 100 MB~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the local model does not run in an AI server here"
+msgstr "[thé lôcàl môdél dôés nôt rûn în àn ÀÎ sérvér héré~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the local model needs a model folder"
@@ -14425,6 +14697,10 @@ msgstr "[whén twô ôr môré ôbjécts àré séléctéd~~~~~~~~~~~~~~~]"
 msgid "width in millimetres"
 msgstr "[wîdth în mîllîmétrés~~~~~~~~]"
 
+#: web/app/components/AdminAiServer.vue
+msgid "window {n} tokens"
+msgstr "[wîndôw {n} tôkéns~~~~~~~]"
+
 #: web/app/components/TextWorkspace.vue
 msgid "word"
 msgstr "[wôrd~~]"
@@ -15197,6 +15473,10 @@ msgstr "[{n} côlôûrs àddéd~~~~~~~]"
 msgid "{n} colours replaced"
 msgstr "[{n} côlôûrs réplàcéd~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "{n} document processes"
+msgstr "[{n} dôcûmént prôcéssés~~~~~~~~~]"
+
 #: web/app/lib/admin-fonts.ts
 msgid "{n} documents open now ask for {families}: they will show a stand-in instead and offer Get again."
 msgstr "[{n} dôcûménts ôpén nôw àsk fôr {families}: théy wîll shôw à stànd-în înstéàd ànd ôffér Gét àgàîn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -15240,6 +15520,10 @@ msgstr "[{n} fônts~~~~]"
 #: web/app/lib/people.ts
 msgid "{n} h ago"
 msgstr "[{n} h àgô~~~~]"
+
+#: web/app/components/AdminDocuments.vue web/app/components/AdminShell.vue
+msgid "{n} held closed"
+msgstr "[{n} héld clôséd~~~~~~]"
 
 #: web/app/components/FollowPill.vue
 msgid "{n} input"
@@ -15529,6 +15813,10 @@ msgstr "[{sheets} ànd {slides}~~~~~~~~]"
 msgid "{shown}; not kept: {why}"
 msgstr "[{shown}; nôt képt: {why}~~~~~~~~~~]"
 
+#: web/app/components/AdminDocuments.vue
+msgid "{size} memory"
+msgstr "[{size} mémôry~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "{some} or {last}"
 msgstr "[{some} ôr {last}~~~~~~]"
@@ -15744,6 +16032,10 @@ msgstr "[— à tàblé: {structured}, {sql}~~~~~~~~~~~~]"
 #: web/app/components/NameDefinePopover.vue
 msgid "— other sheets can have a name of their own"
 msgstr "[— ôthér shééts càn hàvé à nàmé ôf théîr ôwn~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/AdminDocuments.vue
+msgid "“Died” counts the last 5 minutes; three hold a document closed."
+msgstr "[“Dîéd” côûnts thé làst 5 mînûtés; thréé hôld à dôcûmént clôséd.~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "“{channel}” needs a column of numbers"

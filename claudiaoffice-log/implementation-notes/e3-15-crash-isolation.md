@@ -1,7 +1,7 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 built (#710); S8 to come.** Decisions
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 built (#710); S8 built (#711).** Decisions
 D1880–D1898, D1960–D1973.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
@@ -624,6 +624,38 @@ browser regression suite.
 **Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
 documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).
 
+## S8: the Documents page (#711, 2026-12-09)
+
+Branch `e3-15-s8-document-processes`, from `e3-15-s7-ai-server`. Screens first: two mocks agreed with the owner
+(`notes/mockups/e3-15-s8-documents-1-page.svg`, `e3-15-s8-documents-2-ai-server-states.svg`), then the scenarios
+(`specs/server/documents-page.feature`, a draft for the owner's review), then four slices.
+
+**One page, two parts (the owner's Q1).** Server settings ▸ Documents says what the server keeps and what runs now.
+*Kept*: `documents_view.kept` counts each app's documents with the bytes they take on disk (`Hub.sizes`: a sealed
+document is its file and its journal, a plain one its folder) and the last change, names the three largest, and reads
+the free disk (`Hub.disk`); Maximum documents moved here from Access & documents, which is now *Access*. *In use*:
+`documents_view.in_use` lists each open document's process with its people, its state (running, starting, idle with
+seconds), its memory and its deaths in the last five minutes (`Supervisor.deaths`); the documents held closed come
+on top with Open again…; the limits (most open at once, memory per document, the two watchdog times) are saved with one
+button through the routes S3 and S4 already had. The page reads what runs every 5 s while it is shown, and the
+sidebar's Documents item counts the documents held closed.
+
+**Memory is what a process holds, not what it may take.** `process_memory.resident_bytes` reads the resident set from
+`/proc/<pid>/statm` (the document process and its workers together). The cap of S4 limits address space, which is far
+larger; a bar against the cap is a guide, not a promise. Without `/proc` (macOS, Windows) the page says the memory is
+not known rather than guess: psutil would read it there, and this one figure does not yet justify the dependency.
+
+**The AI server's states (Q7).** `AiServerRunner.status` says not started, starting (seconds so far), ready (questions
+and how long the present answer runs; the window), failed, stopped or held; the AI page shows it under "Answering
+now" and offers Start again when it is held down (`start_again`: its ends are forgotten, D1973). The AI server's
+health gained `questions` for "answering 1, 2 waiting".
+
+**Left open (Q4).** A Stop button for a stuck document is possible: everybody in it would lose the window and connect
+again. The watchdog stops a document that has not answered for 120 s anyway; the owner decides later.
+
+**Not done.** Names: a row shows the document's id, since the server keeps no title outside the sealed file. The
+scenarios are not bound yet (the file is a draft until the owner approves it). No browser run.
+
 ## Slices, in order
 
 | # | Slice | Taiga |
@@ -635,7 +667,7 @@ documents and a queue position (E7.1), an AI server listening beyond this machin
 | S5 | DocumentExecutor: the helper and its tokens (D1882), results (D1883); export and import move from the pool to it; whole formulas (D1884) | replaces #683; #613 moves onto it |
 | S6 | Jobs onto the helper: render and rasterise (#614), packing with D1881 (#615), outcomes (#616) | existing tasks |
 | S7 | The AI server (D1889, D1970-D1973) | #710 |
-| S8 | The administrator's page for document processes, screens first | new task |
+| S8 | The administrator's page for document processes, screens first | #711 (#892–#895) |
 
 S5 can start as soon as S2 is in `main`, beside S3 and S4: the helper works in one process too. #618 was closed by the
 owner on 2026-12-04: SEC-19 is fixed (D2017, `memory_cap.py`, 2 GiB for reading a file); CODE-19 is still open in the
