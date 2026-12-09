@@ -31,6 +31,7 @@ from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_typeset.programs import EngineUnavailable, resolve_program
 
+from . import documents_view
 from .admin import AdminAccount, AdminDirectory, needs_administrator
 from .admin_fonts import FontsPageServer, font_admin_routes
 from .admin_sessions import AdminSessions
@@ -593,6 +594,16 @@ def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> No
     """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
     A server whose documents run in its own process has no supervisor: it holds none."""
     Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.get("/documents/kept")
+    async def kept_documents(admin: Signedin):
+        """What the server keeps: each app's documents with their size on disk, the largest, the free disk (S8)."""
+        return await asyncio.to_thread(documents_view.kept, suite)
+
+    @router.get("/documents/in-use")
+    async def documents_in_use(admin: Signedin):
+        """What runs now: each open document's process, its people, memory and deaths, and those held closed (S8)."""
+        return documents_view.in_use(suite)
 
     @router.get("/documents/held")
     async def held_documents(admin: Signedin):

@@ -982,6 +982,17 @@ class SealedDocuments:
         is cheap next to a password hash; the caller limits how often it may be asked."""
         return next((info for info in self.documents() if info.uid == uid), None)
 
+    def sizes(self) -> dict[str, int]:
+        """The bytes each document takes on disk, by id: its file and its journal (E3.15 S8)."""
+        found = {}
+        for path in (self.root / "docs").glob(f"*{SUFFIX}"):
+            with contextlib.suppress(OSError):
+                journal = journal_path(path)
+                found[path.name.removesuffix(SUFFIX)] = path.stat().st_size + (
+                    journal.stat().st_size if journal.exists() else 0
+                )
+        return found
+
     def documents(self) -> list[StoredInfo]:
         """Every document file that can be read, the most recently changed first."""
         found = []

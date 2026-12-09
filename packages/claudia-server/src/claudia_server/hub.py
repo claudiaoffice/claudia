@@ -25,6 +25,7 @@ import hashlib
 import json
 import logging
 import re
+import shutil
 import time
 from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -1101,6 +1102,19 @@ class Hub:
                 }
             )
         return found
+
+    def sizes(self) -> dict[str, int]:
+        """The bytes each stored document takes on disk, by id (E3.15 S8); none for a store in memory."""
+        sizes = getattr(self.provider, "sizes", None)
+        return sizes() if sizes is not None else {}
+
+    def disk(self) -> tuple[int, int] | None:
+        """The free and the total bytes of the disk the documents are kept on; ``None`` for a store in memory."""
+        root = getattr(self.provider, "root", None)
+        if root is None:
+            return None
+        usage = shutil.disk_usage(root)
+        return usage.free, usage.total
 
     def original(self, doc_id: str) -> bytes | None:
         """The file the document was imported from, if its store keeps one (D439)."""

@@ -88,6 +88,11 @@ class Supervisor:
         )
         return True
 
+    def deaths(self, app: str, doc_id: str) -> int:
+        """How many times the process of ``app``/``doc_id`` died in the last ``WITHIN`` seconds."""
+        now = self._clock()
+        return sum(1 for at in self._deaths.get((app, doc_id), []) if now - at < self._within)
+
     def is_held(self, app: str, doc_id: str) -> bool:
         """Whether the document is held closed."""
         return (app, doc_id) in self._held

@@ -295,6 +295,8 @@ administrator has been told" (4513, final), the log has an error line, and it st
 the server (`supervisor/held.json` in the state folder), until an administrator opens it again:
 
 ```text
+GET  /api/admin/documents/kept                         what is kept: by app the count, bytes on disk, last change; the largest; free disk
+GET  /api/admin/documents/in-use                       what runs: each open document's people, state, memory, deaths in 5 min; those held
 GET  /api/admin/documents/held                         the documents held closed, since when, how the last process ended
 POST /api/admin/documents/held/<app>/<id>/reopen       open one again (its deaths are forgotten)
 ```
