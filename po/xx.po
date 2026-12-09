@@ -5345,7 +5345,7 @@ msgstr "[Ônly à grôûp càn bé ûngrôûpéd.~~~~~~~~~~~~]"
 msgid "Only a member of a group can be taken out of it."
 msgstr "[Ônly à mémbér ôf à grôûp càn bé tàkén ôût ôf ît.~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/lib/menus/object-handlers.ts
 msgid "Only a picture can be cut or copied."
 msgstr "[Ônly à pîctûré càn bé cût ôr côpîéd.~~~~~~~~~~~~~~]"
 
@@ -9609,7 +9609,7 @@ msgstr "[Théré îs nô lîst {nûmbérîng!r} tô nûmbér thé stylé “{nam
 msgid "There is no place to go back to."
 msgstr "[Théré îs nô plàcé tô gô bàck tô.~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/lib/menus/reference-handlers.ts
+#: web/app/lib/menus/object-handlers.ts web/app/lib/menus/reference-handlers.ts
 msgid "There is no reference here."
 msgstr "[Théré îs nô référéncé héré.~~~~~~~~~~~]"
 
@@ -10221,7 +10221,7 @@ msgstr "[Tûrn: dràg, ôr àrrôw kéys (Shîft fôr 15°)~~~~~~~~~~~~~~~~]"
 msgid "Turned groups"
 msgstr "[Tûrnéd grôûps~~~~~]"
 
-#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
+#: web/app/components/RotatePopover.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr "[Tûrnéd tô {degrees}~~~~~~~~]"
 
