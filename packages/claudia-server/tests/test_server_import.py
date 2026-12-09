@@ -2,6 +2,7 @@
 
 import base64
 import io
+import logging
 import re
 import sys
 import zipfile
@@ -577,6 +578,30 @@ def hungry_workbook() -> bytes:
                 )
             target.writestr(info, data)
     return buffer.getvalue()
+
+
+def with_broken_sheet(data: bytes) -> bytes:
+    """The workbook ``data`` with its first sheet's XML cut short: lxml cannot parse it."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(buffer, "w") as target:
+        for info in source.infolist():
+            broken = info.filename.startswith("xl/worksheets/sheet1")
+            target.writestr(info, b"<worksheet><sheetData>" if broken else source.read(info))
+    return buffer.getvalue()
+
+
+def test_a_file_with_broken_xml_cannot_be_read_and_the_log_names_the_readers_error(caplog):
+    """CODE-159: the person reads that the file cannot be read, and the log names the reader's error, which comes
+    back from the worker pool by its type and message although lxml's error cannot be pickled."""
+    caplog.set_level(logging.INFO, logger="claudia_server")
+    with workbook_server() as client:
+        token = upload(client, with_broken_sheet(made("xlsx")), "broken.xlsx").json()["upload"]
+        with client.websocket_connect("/api/computes/docs/broken/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            refused = ws.receive_json()["error"]
+    assert refused["code"] == "bad_request" and refused["message"] == "broken.xlsx cannot be read"
+    said = [r.getMessage() for r in caplog.records if r.getMessage().startswith("cannot import broken.xlsx")]
+    assert said and "XMLSyntaxError" in said[0] and "pickle" not in said[0]
 
 
 MEMORY = 40 * 2**20

@@ -1,5 +1,5 @@
 {
- "version": "0.52.0",
+ "version": "0.53.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -441,6 +441,14 @@
   "properties": [
    "open_sockets"
   ]
+ },
+ "JobFailed": {
+  "class": [
+   "Exception"
+  ],
+  "init": "(kind: 'str', message: 'str')",
+  "methods": {},
+  "properties": []
  },
  "KdfPolicy": {
   "class": [
