@@ -3,6 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.53.0] - 2026-12-09
+
+### Added
+- `JobFailed`: what `WorkerPool.submit` (and a document process's worker) raises for a job whose error cannot be
+  pickled; it names the error's type (`kind`) and message (CODE-159).
+
+### Fixed
+- CODE-159: an error that cannot be pickled, as lxml's `XMLSyntaxError` from a broken office file, came back from the
+  worker pool as a `TypeError` about pickling (or, from a document's worker, as "the worker's answer could not be
+  sent"), so the log named the wrong error. Both pools now send a job's error back as itself when it can be pickled,
+  and otherwise as a `JobFailed` that names it (`workers.travelling`).
+
 ## [0.52.0] - 2026-12-09
 
 ### Added

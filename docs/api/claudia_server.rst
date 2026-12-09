@@ -161,6 +161,7 @@ The worker pool each executor runs its jobs in:
 .. autodata:: claudia_server.DEFAULT_WORKERS
 .. autodata:: claudia_server.DEFAULT_MAX_WAITING
 .. autoexception:: claudia_server.PoolBusy
+.. autoexception:: claudia_server.JobFailed
 
 Administrators
 --------------

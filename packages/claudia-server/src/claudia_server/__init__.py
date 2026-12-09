@@ -64,7 +64,7 @@ if TYPE_CHECKING:
     from .standin import ScriptedEngine
     from .standin_text import TextEngine
     from .suite import APP_MODELS, Module, Suite
-    from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, PoolBusy, WorkerPool
+    from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, JobFailed, PoolBusy, WorkerPool
 
 #: Where each name of the package lives: the module it is loaded from when it is first asked for.
 _WHERE: dict[str, str] = {
@@ -160,6 +160,7 @@ _WHERE: dict[str, str] = {
     "Suite": "suite",
     "DEFAULT_MAX_WAITING": "workers",
     "DEFAULT_WORKERS": "workers",
+    "JobFailed": "workers",
     "PoolBusy": "workers",
     "WorkerPool": "workers",
 }
@@ -204,6 +205,7 @@ __all__ = [
     "Hub",
     "HubError",
     "IdleWatch",
+    "JobFailed",
     "KdfPolicy",
     "LocalTokens",
     "LoginThrottle",
