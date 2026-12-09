@@ -175,6 +175,17 @@ def read_text(paragraph: etree._Element) -> str:
     return "".join(out)
 
 
+def text_holders(paragraph: etree._Element) -> list[etree._Element]:
+    """For each character of the text of ``paragraph`` (see :func:`read_text`), the element it stands in: the paragraph,
+    or the span, link or meta element nearest to it, whose style says how it looks and what language it is in."""
+    out: list[etree._Element] = []
+    for piece, collapsed in _collapsed(paragraph):
+        holder = piece.owner if piece.kind == "text" and piece.attr == "text" else piece.owner.getparent()
+        size = len(collapsed) if piece.kind == "text" else piece.size()
+        out += [holder if holder is not None else paragraph] * size
+    return out
+
+
 def frames_of(paragraph: etree._Element) -> list[etree._Element]:
     """The ``draw:frame`` elements that stand in ``paragraph`` (also in a span or a link of it), in order: pictures,
     text boxes, charts that are anchored to a character or to the paragraph. One inside a frame is not among them."""

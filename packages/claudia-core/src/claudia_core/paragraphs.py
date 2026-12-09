@@ -36,15 +36,23 @@ from .generated import Generated, generated_from_data
 
 #: How long one paragraph's text may be.
 MAX_PARAGRAPH_TEXT = 20_000
+#: The language that is no language: words never checked (D1843). Not stating a language is ``None``.
+NO_LANGUAGE = "zxx"
 
 
 @dataclass(frozen=True)
 class Run:
-    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s proposal if any."""
+    """``length`` characters written by ``author`` (``None``: unknown), through ``via``'s proposal if any, and the
+    language stated for them (E17.7, D1843; ``None``: their paragraph's)."""
 
     length: int
     author: str | None
     via: str | None = None
+    language: str | None = None
+
+    def same_kind(self, other: Run) -> bool:
+        """Whether the two runs came the same way and are stated alike, so that one run can hold both."""
+        return (self.author, self.via, self.language) == (other.author, other.via, other.language)
 
 
 def total(runs: Iterable[Run]) -> int:
@@ -58,8 +66,8 @@ def normalized(runs: Iterable[Run]) -> list[Run]:
     for run in runs:
         if run.length <= 0:
             continue
-        if out and (out[-1].author, out[-1].via) == (run.author, run.via):
-            out[-1] = Run(out[-1].length + run.length, run.author, run.via)
+        if out and out[-1].same_kind(run):
+            out[-1] = replace(run, length=out[-1].length + run.length)
         else:
             out.append(run)
     return out
@@ -72,7 +80,7 @@ def slice_runs(runs: Iterable[Run], start: int, end: int) -> list[Run]:
     for run in runs:
         first, last = max(at, start), min(at + run.length, end)
         if last > first:
-            out.append(Run(last - first, run.author, run.via))
+            out.append(replace(run, length=last - first))
         at += run.length
     return normalized(out)
 
@@ -90,13 +98,38 @@ def insert_runs(runs: Iterable[Run], offset: int, new: Iterable[Run]) -> list[Ru
 
 
 def runs_to_data(runs: Iterable[Run]) -> list[list]:
-    """The plain-data form: one ``[length, author, via]`` per run."""
-    return [[run.length, run.author, run.via] for run in runs]
+    """The plain-data form: one ``[length, author, via]`` per run, and its ``language`` fourth when one is stated."""
+    return [[run.length, run.author, run.via, *([run.language] if run.language else [])] for run in runs]
 
 
 def runs_from_data(data: Iterable[list]) -> list[Run]:
     """Inverse of :func:`runs_to_data`."""
-    return [Run(item[0], item[1], item[2] if len(item) > 2 else None) for item in data]
+    return [
+        Run(item[0], item[1], item[2] if len(item) > 2 else None, item[3] if len(item) > 3 else None) for item in data
+    ]
+
+
+def with_language(runs: Iterable[Run], start: int, languages: Iterable[tuple[int, str | None]]) -> list[Run]:
+    """The runs with the characters from ``start`` on stated as ``languages`` says: one ``(length, language)`` after
+    the other. Who wrote them stays as it was."""
+    kept = list(runs)
+    out = slice_runs(kept, 0, start)
+    at = start
+    for length, language in languages:
+        out += [replace(run, language=language) for run in slice_runs(kept, at, at + length)]
+        at += length
+    return normalized(out + slice_runs(kept, at, total(kept)))
+
+
+def languages_of(runs: Iterable[Run], start: int, end: int) -> tuple[tuple[int, str | None], ...]:
+    """What :func:`with_language` takes to state the characters ``start <= i < end`` as they are now."""
+    out: list[tuple[int, str | None]] = []
+    for run in slice_runs(runs, start, end):
+        if out and out[-1][1] == run.language:
+            out[-1] = (out[-1][0] + run.length, run.language)
+        else:
+            out.append((run.length, run.language))
+    return tuple(out)
 
 
 #: The deepest level of a list: levels run from 0 to this.
@@ -143,6 +176,9 @@ class Paragraph:
     generated: Generated | None = None
     #: The fields in the words, in order. The *k*-th U+FFFC of ``text`` is the *k*-th field (step H).
     fields: tuple[Field, ...] = ()
+    #: The language stated for the paragraph, a BCP 47 tag or ``"zxx"`` (no language); ``None``: the document's (E17.7,
+    #: D1843). A few words' own is on their runs.
+    language: str | None = None
 
     def __len__(self) -> int:
         """The number of characters in the paragraph."""
@@ -187,6 +223,24 @@ class Paragraph:
         if len(fields) != self.text.count(FIELD_CHAR):
             raise ValueError("every field stands at one U+FFFC of the text")
         return replace(self, fields=tuple(fields))
+
+    def with_language(self, language: str | None) -> Paragraph:
+        """The same paragraph stated in another language (``None``: the document's)."""
+        return replace(self, language=language)
+
+    def language_at(self, offset: int) -> str | None:
+        """The language stated for words typed at ``offset``: that of the character before it, or at the start that of
+        the one after it (``None``: nothing stated on the words)."""
+        at = 0
+        before = after = None
+        for run in self.runs:
+            if at < offset <= at + run.length:
+                before = run
+            if after is None and at <= offset < at + run.length:
+                after = run
+            at += run.length
+        found = before if offset > 0 else after
+        return found.language if found else None
 
     def with_style(self, style: str) -> Paragraph:
         """The same paragraph under another style."""
@@ -238,6 +292,8 @@ class Paragraph:
             data["generated"] = self.generated.to_data()
         if self.fields:
             data["fields"] = [f.to_data() for f in self.fields]
+        if self.language is not None:
+            data["language"] = self.language
         return data
 
     @classmethod
@@ -252,7 +308,23 @@ class Paragraph:
             None if item is None else ListItem.from_data(item),
             None if generated is None else generated_from_data(generated),
             tuple(field_from_data(f) for f in data.get("fields", ())),
+            data.get("language"),
         )
+
+
+def stated_spans(paragraph: Paragraph) -> tuple[tuple[int, int, str], ...]:
+    """The stretches ``(start, end, language)`` of the paragraph whose words are stated in another language than the
+    paragraph is (E17.7): what the detector takes besides the paragraph's own (``claudia_language.Stated``)."""
+    out: list[tuple[int, int, str]] = []
+    at = 0
+    for run in paragraph.runs:
+        if run.language is not None and run.language != paragraph.language:
+            if out and out[-1][1] == at and out[-1][2] == run.language:
+                out[-1] = (out[-1][0], at + run.length, run.language)
+            else:
+                out.append((at, at + run.length, run.language))
+        at += run.length
+    return tuple(out)
 
 
 def replace_spans(paragraph: Paragraph, edits: Iterable[tuple[int, int, str]], author: str | None) -> Paragraph:

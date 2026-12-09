@@ -53,10 +53,12 @@ from .commands import (
     SetLanguage,
     SetObjectWrap,
     SetPageSetup,
+    SetParagraphLanguage,
     SetStyle,
+    SetWordsLanguage,
     SplitParagraph,
 )
-from .events import FieldsPut, ItemChanged, ParagraphGenerated, ParagraphsMoved
+from .events import FieldsPut, ItemChanged, LanguagesChanged, ParagraphGenerated, ParagraphsMoved
 from .language import LanguageError, normalize_language
 from .model import (
     BUILTIN_STYLES,
@@ -119,6 +121,7 @@ __all__ = [
     "JoinParagraphs",
     "MoveParagraphs",
     "LanguageError",
+    "LanguagesChanged",
     "LabelsChanged",
     "DEFAULT_WRAP_GAP",
     "MAX_ANCHOR_OFFSET",
@@ -144,10 +147,12 @@ __all__ = [
     "SetLanguage",
     "SetObjectWrap",
     "SetPageSetup",
+    "SetParagraphLanguage",
     "SetParagraphStyle",
     "SetSnap",
     "SetStyle",
     "SetText",
+    "SetWordsLanguage",
     "SplitParagraph",
     "Proposal",
     "TextCommand",

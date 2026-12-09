@@ -1842,16 +1842,18 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = ()) -> None",
+  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = (), language: 'str | None' = None) -> None",
   "methods": {
    "check": "(self) -> 'None'",
    "cut": "(self, start: 'int', end: 'int') -> 'tuple[Paragraph, str, list[Run], tuple[Field, ...]]'",
    "from_data": "(data: 'dict') -> 'Paragraph'",
+   "language_at": "(self, offset: 'int') -> 'str | None'",
    "to_data": "(self) -> 'dict'",
    "typed": "(self, offset: 'int', text: 'str', runs: 'Iterable[Run]', fields: 'tuple[Field, ...]' = ()) -> 'Paragraph'",
    "with_fields": "(self, fields: 'tuple[Field, ...]') -> 'Paragraph'",
    "with_generated": "(self, generated: 'Generated | None') -> 'Paragraph'",
    "with_item": "(self, item: 'ListItem | None') -> 'Paragraph'",
+   "with_language": "(self, language: 'str | None') -> 'Paragraph'",
    "with_style": "(self, style: 'str') -> 'Paragraph'",
    "with_text": "(self, text: 'str', runs: 'Iterable[Run]') -> 'Paragraph'",
    "written_by": "(self, author: 'str | None', via: 'str | None' = None) -> 'Paragraph'"
@@ -2349,8 +2351,10 @@
   "class": [
    "object"
   ],
-  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None) -> None",
-  "methods": {},
+  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None) -> None",
+  "methods": {
+   "same_kind": "(self, other: 'Run') -> 'bool'"
+  },
   "properties": []
  },
  "SHAPE_LABEL_STYLE": {

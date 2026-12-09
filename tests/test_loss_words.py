@@ -27,6 +27,7 @@ IMPORT_ONLY = {
     "notes",
     "outside",
     "protection",
+    "style-language",
     "table",
     "validation",
 }

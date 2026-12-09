@@ -3953,13 +3953,29 @@ msgstr "Gesetzt mit"
 msgid "Landscape"
 msgstr "Querformat"
 
-#: web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminTemplates.vue web/app/components/PrintPreview.vue web/app/components/SaveTemplateDialog.vue
 msgid "Language"
 msgstr "Sprache"
 
 #: web/app/components/AdminWriting.vue
 msgid "Language detector"
 msgstr "Spracherkenner"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Language of These Words…"
+msgstr "Sprache dieser Wörter…"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of the document"
+msgstr "Sprache des Dokuments"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of these words"
+msgstr "Sprache dieser Wörter"
+
+#: web/app/components/TextWorkspace.vue
+msgid "Language of this paragraph"
+msgstr "Sprache dieses Absatzes"
 
 #: web/app/components/PrintPreview.vue web/app/components/StyleSizeField.vue
 msgid "Larger"
@@ -4602,6 +4618,10 @@ msgid "Names…"
 msgstr "Namen…"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Never check the words selected, or the word at the cursor: a name, code, a made-up word"
+msgstr "Die ausgewählten Wörter oder das Wort am Cursor nie prüfen: ein Name, Code, ein erfundenes Wort"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "New"
 msgstr "Neu"
 
@@ -4696,6 +4716,10 @@ msgstr "Nächster Treffer"
 #: web/app/components/PresentShow.vue
 msgid "Next slide"
 msgstr "Nächste Folie"
+
+#: clients/contract/src/claudia_menus/manifest.py web/app/lib/language-menu.ts
+msgid "No Language"
+msgstr "Keine Sprache"
 
 #: web/app/components/ShortcutsDialog.vue
 msgid "No action has these words."
@@ -4828,6 +4852,10 @@ msgstr "Keine dieser Dateien ist eine Schrift, die dieser Server nutzen kann."
 #: web/app/components/RandomDialog.vue
 msgid "Normal"
 msgstr "Normal"
+
+#: web/app/lib/language-menu.ts
+msgid "Not Set"
+msgstr "Nicht festgelegt"
 
 #: web/app/lib/admin-fonts.ts
 msgid "Not a font file: TrueType or OpenType (.ttf, .otf), or a .zip of them."
@@ -6969,6 +6997,10 @@ msgstr "Seiten der Servereinstellungen"
 msgid "Set height"
 msgstr "Höhe festlegen"
 
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "Set its language to {language}"
+msgstr "Sprache auf {language} setzen"
+
 #: web/app/components/RandomDialog.vue
 msgid "Set seed"
 msgstr "Startwert setzen"
@@ -7461,6 +7493,14 @@ msgstr "{app} wird gestartet…"
 msgid "Starts as a copy of “{name}”: its placeholders and the objects on it."
 msgstr "Beginnt als Kopie von „{name}“: seine Platzhalter und die Objekte darauf."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the paragraphs selected, or of the one the cursor is in"
+msgstr "Die Sprache der ausgewählten Absätze festlegen oder die des Absatzes mit dem Cursor"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "State the language of the words selected: they are checked and hyphenated by it"
+msgstr "Die Sprache der ausgewählten Wörter festlegen: nach ihr werden sie geprüft und getrennt"
+
 #: web/app/components/FontsDialog.vue
 msgid "Status"
 msgstr "Status"
@@ -7845,6 +7885,10 @@ msgstr "Dieser Server betreibt {other}. Dieses Fenster ist {this} – öffnen Si
 msgid "That was deleted. This is the last moment it was there."
 msgstr "Das wurde gelöscht. Dies ist der letzte Moment, in dem es da war."
 
+#: web/app/lib/language-menu.ts
+msgid "The Document's"
+msgstr "Die des Dokuments"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The ISO week number of a date: weeks start on Monday and week 1 is the one with the first Thursday."
 msgstr "Die ISO-Kalenderwoche eines Datums: Wochen beginnen am Montag, und Woche 1 ist die mit dem ersten Donnerstag."
@@ -7852,6 +7896,10 @@ msgstr "Die ISO-Kalenderwoche eines Datums: Wochen beginnen am Montag, und Woche
 #: clients/linux/src/claudia_shell_gtk/files.py
 msgid "The Open dialog could not be shown: {reason}"
 msgstr "Der Öffnen-Dialog konnte nicht angezeigt werden: {reason}"
+
+#: web/app/lib/language-menu.ts
+msgid "The Paragraph's"
+msgstr "Die des Absatzes"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The Pearson correlation of two ranges (the same as CORREL)."
@@ -8384,6 +8432,10 @@ msgstr "Die Sprache des Dokuments"
 #: web/app/components/PrintPreview.vue
 msgid "The language of the document: its words are hyphenated by it"
 msgstr "Die Sprache des Dokuments: Danach werden seine Wörter getrennt"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "The language the whole document is written in, unless a paragraph or a few words say otherwise"
+msgstr "Die Sprache, in der das ganze Dokument geschrieben ist, sofern ein Absatz oder einige Wörter nichts anderes sagen"
 
 #: web/app/lib/export-losses.ts
 msgid "The largest areas keep their look; the rest look plain."
@@ -9197,6 +9249,10 @@ msgstr "Der ganze Text"
 msgid "The width of the column whose header you pressed"
 msgstr "Die Breite der Spalte, deren Kopf Sie gedrückt haben"
 
+#: web/app/components/TextWorkspace.vue
+msgid "The words in a table take the language of the document."
+msgstr "Die Wörter einer Tabelle haben die Sprache des Dokuments."
+
 #: web/app/components/StyleSpec.vue
 msgid "The words will be hard to read on this background."
 msgstr "Die Wörter sind auf diesem Hintergrund schwer lesbar."
@@ -9389,6 +9445,10 @@ msgstr "Es gibt nichts rückgängig zu machen."
 msgid "There is only one slide."
 msgstr "Es gibt nur eine Folie."
 
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "These Words…"
+msgstr "Diese Wörter…"
+
 #: web/app/components/OpenDialog.vue
 msgid "These are slides. Open them with Claudia Creates."
 msgstr "Das sind Folien. Öffnen Sie sie mit Claudia Creates."
@@ -9472,6 +9532,10 @@ msgstr "Dünnerer Rahmen"
 #: web/app/lib/admin-fonts.ts
 msgid "This .zip cannot be opened."
 msgstr "Diese .zip-Datei lässt sich nicht öffnen."
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "This Paragraph…"
+msgstr "Dieser Absatz…"
 
 #: web/app/components/SearchPanel.vue
 msgid "This also appears in {count} formulas, which are left alone."
@@ -9637,6 +9701,10 @@ msgstr "Dieser Absatz"
 msgid "This paragraph only"
 msgstr "Nur dieser Absatz"
 
+#: packages/claudia-server/src/claudia_server/glasses.py
+msgid "This paragraph seems to be {language}"
+msgstr "Dieser Absatz scheint {language} zu sein"
+
 #: web/app/lib/search.ts
 msgid "This pattern has too many brackets inside each other."
 msgstr "Dieses Muster hat zu viele ineinander verschachtelte Klammern."
@@ -9732,6 +9800,10 @@ msgstr "Dieser Server hat keine Sprachdaten für die Schreibwerkzeuge."
 #: web/app/components/AdminWriting.vue
 msgid "This server has no language detectors."
 msgstr "Dieser Server hat keine Spracherkenner."
+
+#: web/app/lib/language-menu.ts
+msgid "This server has no language packages."
+msgstr "Dieser Server hat keine Sprachpakete."
 
 #: web/app/lib/server-name.ts
 msgid "This server has no name yet. A document’s history calls it “this server” until an administrator names it."
@@ -11665,6 +11737,10 @@ msgstr "z. B. Studio-Server"
 msgid "each change is [row, column, text or null]"
 msgstr "Jede Änderung ist [Zeile, Spalte, Text oder null]"
 
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "each range is a paragraph with a start before its end"
+msgstr "jeder Bereich ist ein Absatz mit einem Anfang vor seinem Ende"
+
 #: web/app/components/ShareDialog.vue web/app/lib/people.ts
 msgid "edit"
 msgstr "bearbeiten"
@@ -12268,6 +12344,14 @@ msgstr "{name} verschieben"
 #: web/app/components/NameDefinePopover.vue
 msgid "name"
 msgstr "Name"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one paragraph"
+msgstr "nennen Sie mindestens einen Absatz"
+
+#: packages/claudia-server/src/claudia_server/composes.py
+msgid "name at least one word"
+msgstr "nennen Sie mindestens ein Wort"
 
 #: packages/claudia-server/src/claudia_server/object_methods.py
 msgid "name one to {limit} objects"
