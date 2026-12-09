@@ -5129,7 +5129,7 @@ msgstr "Objekt"
 msgid "Object in paragraph {n}"
 msgstr "Objekt in Absatz {n}"
 
-#: web/app/components/ContextMenu.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/ContextMenu.vue web/app/components/SheetObjectLayer.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Object menu"
 msgstr "Objektmenü"
 
@@ -5225,7 +5225,7 @@ msgstr "Nur eine Gruppe lässt sich auflösen."
 msgid "Only a member of a group can be taken out of it."
 msgstr "Nur ein Objekt einer Gruppe kann aus ihr herausgenommen werden."
 
-#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "Nur ein Bild kann ausgeschnitten oder kopiert werden."
 
@@ -10009,7 +10009,7 @@ msgstr "Drehen: ziehen oder Pfeiltasten (mit Umschalt in 15°-Schritten)"
 msgid "Turned groups"
 msgstr "Gedrehte Gruppen"
 
-#: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr "Gedreht auf {degrees}"
 
@@ -11749,7 +11749,7 @@ msgstr "bearbeiten"
 msgid "edit a cell (others are kept out of it while you do)"
 msgstr "eine Zelle bearbeiten (andere bleiben währenddessen ausgeschlossen)"
 
-#: web/app/components/SheetGrid.vue
+#: web/app/components/CellEditor.vue
 msgid "editing cell"
 msgstr "Zelle wird bearbeitet"
 

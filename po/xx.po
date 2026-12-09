@@ -5129,7 +5129,7 @@ msgstr "[Ôbjéct~~]"
 msgid "Object in paragraph {n}"
 msgstr "[Ôbjéct în pàràgràph {n}~~~~~~~~~]"
 
-#: web/app/components/ContextMenu.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/ContextMenu.vue web/app/components/SheetObjectLayer.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Object menu"
 msgstr "[Ôbjéct ménû~~~~]"
 
@@ -5225,7 +5225,7 @@ msgstr "[Ônly à grôûp càn bé ûngrôûpéd.~~~~~~~~~~~~]"
 msgid "Only a member of a group can be taken out of it."
 msgstr "[Ônly à mémbér ôf à grôûp càn bé tàkén ôût ôf ît.~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "[Ônly à pîctûré càn bé cût ôr côpîéd.~~~~~~~~~~~~~~]"
 
@@ -10009,7 +10009,7 @@ msgstr "[Tûrn: dràg, ôr àrrôw kéys (Shîft fôr 15°)~~~~~~~~~~~~~~~~]"
 msgid "Turned groups"
 msgstr "[Tûrnéd grôûps~~~~~]"
 
-#: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr "[Tûrnéd tô {degrees}~~~~~~~~]"
 
@@ -11749,7 +11749,7 @@ msgstr "[édît~~]"
 msgid "edit a cell (others are kept out of it while you do)"
 msgstr "[édît à céll (ôthérs àré képt ôût ôf ît whîlé yôû dô)~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue
+#: web/app/components/CellEditor.vue
 msgid "editing cell"
 msgstr "[édîtîng céll~~~~~]"
 
