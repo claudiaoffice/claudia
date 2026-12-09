@@ -7365,7 +7365,7 @@ msgstr "Es wird etwas wiederholt, das nicht da ist."
 msgid "Something this format has no place for"
 msgstr "Etwas, wofür dieses Format keinen Platz hat"
 
-#: web/app/lib/base-session.ts web/app/lib/session.ts
+#: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgegangen."
 
