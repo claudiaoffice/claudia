@@ -4813,7 +4813,7 @@ msgstr "[Nô shéll àccéss, nô nétwôrk, nô fîlés ôûtsîdé thé jôb �
 msgid "No slide follows it yet"
 msgstr "[Nô slîdé fôllôws ît yét~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "No style gives a heading level here."
 msgstr "[Nô stylé gîvés à héàdîng lévél héré.~~~~~~~~~~~~~~]"
 
@@ -9385,11 +9385,11 @@ msgstr "[Théré îs môré àftér thé énd ôf thé éntry, ôn lîné {line}
 msgid "There is no heading style a level deeper."
 msgstr "[Théré îs nô héàdîng stylé à lévél déépér.~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/lib/menus/window-handlers.ts
 msgid "There is no history to replay yet."
 msgstr "[Théré îs nô hîstôry tô réplày yét.~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "There is no list before this one to go on from."
 msgstr "[Théré îs nô lîst béfôré thîs ôné tô gô ôn frôm.~~~~~~~~~~~~~~~~~~~]"
 

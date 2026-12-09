@@ -4813,7 +4813,7 @@ msgstr ""
 msgid "No slide follows it yet"
 msgstr ""
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "No style gives a heading level here."
 msgstr ""
 
@@ -9385,11 +9385,11 @@ msgstr ""
 msgid "There is no heading style a level deeper."
 msgstr ""
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/lib/menus/window-handlers.ts
 msgid "There is no history to replay yet."
 msgstr ""
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "There is no list before this one to go on from."
 msgstr ""
 

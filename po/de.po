@@ -4813,7 +4813,7 @@ msgstr "Kein Shell-Zugriff, kein Netzwerk, keine Dateien außerhalb der Aufgabe 
 msgid "No slide follows it yet"
 msgstr "Noch folgt ihm keine Folie"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "No style gives a heading level here."
 msgstr "Hier gibt keine Formatvorlage eine Überschriftenebene."
 
@@ -9385,11 +9385,11 @@ msgstr "Nach dem Ende des Eintrags folgt noch mehr, in Zeile {line}: Fügen Sie 
 msgid "There is no heading style a level deeper."
 msgstr "Es gibt keine Überschriften-Formatvorlage eine Ebene tiefer."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/lib/menus/window-handlers.ts
 msgid "There is no history to replay yet."
 msgstr "Es gibt noch keinen Verlauf zum Abspielen."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "There is no list before this one to go on from."
 msgstr "Vor dieser Liste gibt es keine, an die sie anschließen kann."
 
