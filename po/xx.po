@@ -801,7 +801,7 @@ msgstr "[Àdd Éntry~~~~]"
 msgid "Add Entry…"
 msgstr "[Àdd Éntry…~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Add Sheet"
 msgstr "[Àdd Shéét~~~~]"
 
@@ -1213,7 +1213,7 @@ msgstr "[Àpply nééds à kéy ànd thé cônfîrméd sénténcé.~~~~~~~~~~~~~
 msgid "Apply style"
 msgstr "[Àpply stylé~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Apply style “{name}”"
 msgstr "[Àpply stylé “{name}”~~~~~~~~]"
 
@@ -1241,7 +1241,7 @@ msgstr "[Àrràngé~~~]"
 msgid "Arrows"
 msgstr "[Àrrôws~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Arrows, Tab, Enter"
 msgstr "[Àrrôws, Tàb, Éntér~~~~~~~]"
 
@@ -1549,7 +1549,7 @@ msgstr "[Céll lôôks béyônd whàt thé fôrmàt hôlds~~~~~~~~~~~~~~~~]"
 msgid "Cell looks the format cannot hold"
 msgstr "[Céll lôôks thé fôrmàt cànnôt hôld~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Cell menu"
 msgstr "[Céll ménû~~~~]"
 
@@ -1565,7 +1565,7 @@ msgstr "[Célls~~]"
 msgid "Cells are"
 msgstr "[Célls àré~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Cells hold no lists"
 msgstr "[Célls hôld nô lîsts~~~~~~~~]"
 
@@ -1969,7 +1969,7 @@ msgstr "[Côlûmn Rîght~~~~~]"
 msgid "Column Width…"
 msgstr "[Côlûmn Wîdth…~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Column menu"
 msgstr "[Côlûmn ménû~~~~]"
 
@@ -2097,7 +2097,7 @@ msgstr "[Cônvért tô SQL qûéry…~~~~~~~~]"
 msgid "Copied"
 msgstr "[Côpîéd~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/query-notes.ts
 msgid "Copied the result as values."
 msgstr "[Côpîéd thé résûlt às vàlûés.~~~~~~~~~~~]"
 
@@ -2205,11 +2205,11 @@ msgstr "[Ctrl~~]"
 msgid "Ctrl + Backspace / Delete"
 msgstr "[Ctrl + Bàckspàcé / Délété~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "Ctrl + C / X / V"
 msgstr "[Ctrl + C / X / V~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Ctrl + arrows"
 msgstr "[Ctrl + àrrôws~~~~~]"
 
@@ -2541,7 +2541,7 @@ msgstr "[Dràg fîélds bétwéén thé bôxés, ôr ûsé à chîp’s ▾ mén
 msgid "Drag to move the table"
 msgstr "[Dràg tô môvé thé tàblé~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw new random numbers ({key})"
 msgstr "[Dràw néw ràndôm nûmbérs ({key})~~~~~~~~~~~~]"
 
@@ -2549,11 +2549,11 @@ msgstr "[Dràw néw ràndôm nûmbérs ({key})~~~~~~~~~~~~]"
 msgid "Draw new random numbers for everybody"
 msgstr "[Dràw néw ràndôm nûmbérs fôr évérybôdy~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw {n}"
 msgstr "[Dràw {n}~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw {n}: draw new random numbers"
 msgstr "[Dràw {n}: dràw néw ràndôm nûmbérs~~~~~~~~~~~~~]"
 
@@ -2653,7 +2653,7 @@ msgstr "[Énd thé shôw (Ésc)~~~~~~~]"
 msgid "Enter"
 msgstr "[Éntér~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Enter / Tab / Esc"
 msgstr "[Éntér / Tàb / Ésc~~~~~~~]"
 
@@ -2753,7 +2753,7 @@ msgstr "[Éxcél dràws à hîstôgràm ànd à bôx chàrt ôf thîs fîlé às
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "[Éxcél hàs nô fôrmûlà fôr thîs: thé fîlé hôlds thé cûrrént vàlûé.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Excel workbook (.xlsx)"
 msgstr "[Éxcél wôrkbôôk (.xlsx)~~~~~~~~~]"
 
@@ -2797,7 +2797,7 @@ msgstr "[Éxpôrtéd.~~~~]"
 msgid "Export…"
 msgstr "[Éxpôrt…~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "F6 / Shift + F6"
 msgstr "[F6 / Shîft + F6~~~~~~]"
 
@@ -2993,7 +2993,7 @@ msgstr "[Fôldér {name}~~~~~]"
 msgid "Folder {name} made."
 msgstr "[Fôldér {name} màdé.~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/SheetWorkspace.vue
 msgid "Follow Computation"
 msgstr "[Fôllôw Cômpûtàtîôn~~~~~~~]"
 
@@ -3085,7 +3085,7 @@ msgstr "[Fôr thé céll~~~~~]"
 msgid "For {doc}, as {user}. Everybody else keeps their own password."
 msgstr "[Fôr {doc}, às {user}. Évérybôdy élsé kééps théîr ôwn pàsswôrd.~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Forecast"
 msgstr "[Fôrécàst~~~]"
 
@@ -4617,7 +4617,7 @@ msgstr "[My plàcés~~~~]"
 msgid "My places and collections"
 msgstr "[My plàcés ànd côlléctîôns~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/components/Workspace.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "[Nàmé~~]"
 
@@ -4801,7 +4801,7 @@ msgstr "[Néw pîvôt tàblé~~~~~~]"
 msgid "New presentation"
 msgstr "[Néw préséntàtîôn~~~~~~]"
 
-#: web/app/components/FooterBar.vue web/app/components/Workspace.vue
+#: web/app/components/FooterBar.vue web/app/components/SheetWorkspace.vue
 msgid "New sheet"
 msgstr "[Néw shéét~~~~]"
 
@@ -4925,7 +4925,7 @@ msgstr "[Nô shéll àccéss, nô nétwôrk, nô fîlés ôûtsîdé thé jôb �
 msgid "No slide follows it yet"
 msgstr "[Nô slîdé fôllôws ît yét~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "No style gives a heading level here."
 msgstr "[Nô stylé gîvés à héàdîng lévél héré.~~~~~~~~~~~~~~]"
 
@@ -5245,7 +5245,7 @@ msgstr "[Ôbjéct~~]"
 msgid "Object in paragraph {n}"
 msgstr "[Ôbjéct în pàràgràph {n}~~~~~~~~~]"
 
-#: web/app/components/ContextMenu.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/ContextMenu.vue web/app/components/SheetObjectLayer.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectMenu.vue
 msgid "Object menu"
 msgstr "[Ôbjéct ménû~~~~]"
 
@@ -5345,7 +5345,7 @@ msgstr "[Ônly à grôûp càn bé ûngrôûpéd.~~~~~~~~~~~~]"
 msgid "Only a member of a group can be taken out of it."
 msgstr "[Ônly à mémbér ôf à grôûp càn bé tàkén ôût ôf ît.~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/SheetObjectLayer.vue web/app/components/TextObjectMenu.vue
 msgid "Only a picture can be cut or copied."
 msgstr "[Ônly à pîctûré càn bé cût ôr côpîéd.~~~~~~~~~~~~~~]"
 
@@ -5529,7 +5529,7 @@ msgstr "[Ôpén {name} àgàîn~~~~~~~]"
 msgid "OpenDocument presentation (.odp)"
 msgstr "[ÔpénDôcûmént préséntàtîôn (.ôdp)~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "OpenDocument spreadsheet (.ods)"
 msgstr "[ÔpénDôcûmént spréàdshéét (.ôds)~~~~~~~~~~~~]"
 
@@ -6149,7 +6149,7 @@ msgstr "[Pût spéllîng glàssés ôn ôr tàké thém ôff: mîsspélléd wôr
 msgid "Put the chart back on a sheet, beside the cells it reads"
 msgstr "[Pût thé chàrt bàck ôn à shéét, bésîdé thé célls ît réàds~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/sheet-pivots.ts
 msgid "Put the cursor in a pivot table first."
 msgstr "[Pût thé cûrsôr în à pîvôt tàblé fîrst.~~~~~~~~~~~~~~~]"
 
@@ -6485,7 +6485,7 @@ msgstr "[Rémôvés “{name}” frôm thîs sérvér. Préséntàtîôns màdé
 msgid "Removing the key switches this server to the local model, because nothing else could answer."
 msgstr "[Rémôvîng thé kéy swîtchés thîs sérvér tô thé lôcàl môdél, bécàûsé nôthîng élsé côûld ànswér.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue
 msgid "Rename"
 msgstr "[Rénàmé~~]"
 
@@ -6509,7 +6509,7 @@ msgstr "[Rénàmé bîblîôgràphy éntry~~~~~~~~~~]"
 msgid "Rename collection"
 msgstr "[Rénàmé côlléctîôn~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Rename sheet"
 msgstr "[Rénàmé shéét~~~~~]"
 
@@ -6749,7 +6749,7 @@ msgstr "[Rôw Héîght…~~~~]"
 msgid "Row height"
 msgstr "[Rôw héîght~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Row menu"
 msgstr "[Rôw ménû~~~]"
 
@@ -7049,7 +7049,7 @@ msgstr "[Séléct àn ôbjéct wîth sôméthîng béhînd ît fîrst.~~~~~~~~~~
 msgid "Select an object with something in front of it first."
 msgstr "[Séléct àn ôbjéct wîth sôméthîng în frônt ôf ît fîrst.~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Select cells or an object to style them"
 msgstr "[Séléct célls ôr àn ôbjéct tô stylé thém~~~~~~~~~~~~~~~~]"
 
@@ -7109,7 +7109,7 @@ msgstr "[Séléct twô ôr môré ôbjécts fîrst.~~~~~~~~~~~~~]"
 msgid "Select {blocker}"
 msgstr "[Séléct {blocker}~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Selected: {name}"
 msgstr "[Séléctéd: {name}~~~~~~]"
 
@@ -7213,7 +7213,7 @@ msgstr "[Shàré…~~]"
 msgid "Sharing is not here yet in this app."
 msgstr "[Shàrîng îs nôt héré yét în thîs àpp.~~~~~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/Workspace.vue web/app/lib/chat-references.ts web/app/lib/session.ts
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/lib/chat-references.ts web/app/lib/name-defining.ts web/app/lib/session.ts
 msgid "Sheet"
 msgstr "[Shéét~~]"
 
@@ -7237,7 +7237,7 @@ msgstr "[Shéll côntràct v{SHELL_CONTRACT_VERSION}~~~~~~~~~~~~~~~~]"
 msgid "Shift"
 msgstr "[Shîft~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Shift + arrows or drag"
 msgstr "[Shîft + àrrôws ôr dràg~~~~~~~~~]"
 
@@ -7269,7 +7269,7 @@ msgstr "[Shôw Pîvôt às SQL…~~~~~~~]"
 msgid "Show Who Wrote What"
 msgstr "[Shôw Whô Wrôté Whàt~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Show a sheet first."
 msgstr "[Shôw à shéét fîrst.~~~~~~~~]"
 
@@ -7529,7 +7529,7 @@ msgstr "[Sôméthîng îs répéàtéd thàt îs nôt théré.~~~~~~~~~~~~~~~~]"
 msgid "Something this format has no place for"
 msgstr "[Sôméthîng thîs fôrmàt hàs nô plàcé fôr~~~~~~~~~~~~~~~]"
 
-#: web/app/lib/base-session.ts web/app/lib/session.ts
+#: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr "[Sôméthîng wént wrông.~~~~~~~~]"
 
@@ -7693,7 +7693,7 @@ msgstr "[Stép {at} ôf {total}~~~~~~~~]"
 msgid "Steps"
 msgstr "[Stéps~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Stop Following"
 msgstr "[Stôp Fôllôwîng~~~~~~]"
 
@@ -7837,7 +7837,7 @@ msgstr "[TRÛÉ whén thé whôlé pàrt ôf thé nûmbér îs ôdd.~~~~~~~~~~~~
 msgid "Tab / Shift + Tab"
 msgstr "[Tàb / Shîft + Tàb~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Tab menu"
 msgstr "[Tàb ménû~~~]"
 
@@ -7993,7 +7993,7 @@ msgstr "[Téxt béfôré lévél {level}~~~~~~~~~~]"
 msgid "Text box"
 msgstr "[Téxt bôx~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Text boxes and shapes go on a slide: show a slide tab first."
 msgstr "[Téxt bôxés ànd shàpés gô ôn à slîdé: shôw à slîdé tàb fîrst.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8045,7 +8045,7 @@ msgstr "[Thàt dîd nôt wôrk: {reason}. Nôthîng wàs àddéd.~~~~~~~~~~~~~~~
 msgid "That document exists already — or the name or password is not acceptable. Try Open."
 msgstr "[Thàt dôcûmént éxîsts àlréàdy — ôr thé nàmé ôr pàsswôrd îs nôt àccéptàblé. Try Ôpén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "That does not fit on the sheet."
 msgstr "[Thàt dôés nôt fît ôn thé shéét.~~~~~~~~~~~~]"
 
@@ -8061,7 +8061,7 @@ msgstr "[Thàt fîlé îs tôô bîg (àt môst {mb} MB).~~~~~~~~~~~~~~~~]"
 msgid "That is not this server's setup code. Check the log of its last start: a restart makes a new code."
 msgstr "[Thàt îs nôt thîs sérvér's sétûp côdé. Chéck thé lôg ôf îts làst stàrt: à réstàrt màkés à néw côdé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "That is too much to paste at once (at most 10,000 cells)."
 msgstr "[Thàt îs tôô mûch tô pàsté àt ôncé (àt môst 10,000 célls).~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -8185,7 +8185,7 @@ msgstr "[Thé bôttôm sîdé~~~~~~]"
 msgid "The braces are nested too deeply on line {line}"
 msgstr "[Thé bràcés àré néstéd tôô dééply ôn lîné {line}~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/lib/query-notes.ts
 msgid "The browser did not allow copying."
 msgstr "[Thé brôwsér dîd nôt àllôw côpyîng.~~~~~~~~~~~~~~]"
 
@@ -9593,11 +9593,11 @@ msgstr "[Théré îs môré àftér thé énd ôf thé éntry, ôn lîné {line}
 msgid "There is no heading style a level deeper."
 msgstr "[Théré îs nô héàdîng stylé à lévél déépér.~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/lib/menus/window-handlers.ts
 msgid "There is no history to replay yet."
 msgstr "[Théré îs nô hîstôry tô réplày yét.~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "There is no list before this one to go on from."
 msgstr "[Théré îs nô lîst béfôré thîs ôné tô gô ôn frôm.~~~~~~~~~~~~~~~~~~~]"
 
@@ -9609,7 +9609,7 @@ msgstr "[Théré îs nô lîst {nûmbérîng!r} tô nûmbér thé stylé “{nam
 msgid "There is no place to go back to."
 msgstr "[Théré îs nô plàcé tô gô bàck tô.~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue web/app/lib/menus/reference-handlers.ts
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/lib/menus/reference-handlers.ts
 msgid "There is no reference here."
 msgstr "[Théré îs nô référéncé héré.~~~~~~~~~~~]"
 
@@ -9757,7 +9757,7 @@ msgstr "[Thîs bàckslàsh dôés nôt méàn ànythîng héré.~~~~~~~~~~~~~~~~
 msgid "This cannot be redacted: {why}"
 msgstr "[Thîs cànnôt bé rédàctéd: {why}~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "This cell has no alternatives and does not depend on any."
 msgstr "[Thîs céll hàs nô àltérnàtîvés ànd dôés nôt dépénd ôn àny.~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -9805,7 +9805,7 @@ msgstr "[Thîs dôcûmént cànnôt sày whàt délétîng thé stylé wôûld d
 msgid "This document has asked for {n} fonts at once. Get the others in a moment."
 msgstr "[Thîs dôcûmént hàs àskéd fôr {n} fônts àt ôncé. Gét thé ôthérs în à mômént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "This document has no sheet yet."
 msgstr "[Thîs dôcûmént hàs nô shéét yét.~~~~~~~~~~~~]"
 
@@ -9921,7 +9921,7 @@ msgstr "[Thîs pàttérn hàs tôô màny bràckéts însîdé éàch ôthér.~~
 msgid "This picture only"
 msgstr "[Thîs pîctûré ônly~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/sheet-pivots.ts
 msgid "This pivot table has no value field yet. Put a field into Values."
 msgstr "[Thîs pîvôt tàblé hàs nô vàlûé fîéld yét. Pût à fîéld întô Vàlûés.~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -9941,7 +9941,7 @@ msgstr "[Thîs qûéry~~~~]"
 msgid "This removes {doc} from the server for good — its content, its history and its chat, and everybody's access to it. There is no way back: no recycle bin, no undo. Make sure everybody who needs something from it has it first (File ▸ Download)."
 msgstr "[Thîs rémôvés {doc} frôm thé sérvér fôr gôôd — îts côntént, îts hîstôry ànd îts chàt, ànd évérybôdy's àccéss tô ît. Théré îs nô wày bàck: nô récyclé bîn, nô ûndô. Màké sûré évérybôdy whô nééds sôméthîng frôm ît hàs ît fîrst (Fîlé ▸ Dôwnlôàd).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/query-notes.ts
 msgid "This result has no name to take its cells from: select them and copy (Ctrl+C)."
 msgstr "[Thîs résûlt hàs nô nàmé tô tàké îts célls frôm: séléct thém ànd côpy (Ctrl+C).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -10033,7 +10033,7 @@ msgstr "[Thîs sérvér hàs nô {tool} sét ûp.~~~~~~~~~~~~~]"
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr "[Thîs sérvér kééps nô séàléd dôcûménts, sô théré îs nôthîng tô sét héré.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
 msgstr "[Thîs sérvér ôfférs nô sûch shàpé.~~~~~~~~~~~~~]"
 
@@ -10105,7 +10105,7 @@ msgstr "[Thîs téxt hàs nô héàdîngs yét. Gîvé à pàràgràph à héàd
 msgid "This value is not in the pivot table (any more)."
 msgstr "[Thîs vàlûé îs nôt în thé pîvôt tàblé (àny môré).~~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/Workspace.vue
+#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/SheetWorkspace.vue
 msgid "This workbook has no sheet."
 msgstr "[Thîs wôrkbôôk hàs nô shéét.~~~~~~~~~~~]"
 
@@ -10221,7 +10221,7 @@ msgstr "[Tûrn: dràg, ôr àrrôw kéys (Shîft fôr 15°)~~~~~~~~~~~~~~~~]"
 msgid "Turned groups"
 msgstr "[Tûrnéd grôûps~~~~~]"
 
-#: web/app/components/RotatePopover.vue web/app/components/SheetGrid.vue web/app/components/SlideCanvas.vue web/app/components/TextObjectLayer.vue web/app/components/TextObjectMenu.vue
+#: web/app/components/RotatePopover.vue web/app/components/TextObjectMenu.vue web/app/lib/object-turning.ts
 msgid "Turned to {degrees}"
 msgstr "[Tûrnéd tô {degrees}~~~~~~~~]"
 
@@ -10253,7 +10253,7 @@ msgstr "[Typé àny môdél îd: thé lîst ôf môdéls chàngés fàstér thà
 msgid "Type the address of a server, such as demo.example.org:8420."
 msgstr "[Typé thé àddréss ôf à sérvér, sûch às démô.éxàmplé.ôrg:8420.~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Type, F2 or double click"
 msgstr "[Typé, F2 ôr dôûblé clîck~~~~~~~~~~]"
 
@@ -10765,7 +10765,7 @@ msgstr "[Wôrds~~]"
 msgid "Words take the style"
 msgstr "[Wôrds tàké thé stylé~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/name-defining.ts
 msgid "Workbook"
 msgstr "[Wôrkbôôk~~~]"
 
@@ -11801,7 +11801,7 @@ msgstr "[côlûmns: àt môst ôné côlûmn fîéld în thîs vérsîôn~~~~~~~
 msgid "comments"
 msgstr "[cômménts~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "completions"
 msgstr "[cômplétîôns~~~~]"
 
@@ -11841,7 +11841,7 @@ msgstr "[côntént~~~]"
 msgid "content and history"
 msgstr "[côntént ànd hîstôry~~~~~~~~]"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "copy, cut and paste, also from and to other programs"
 msgstr "[côpy, cût ànd pàsté, àlsô frôm ànd tô ôthér prôgràms~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -11977,11 +11977,11 @@ msgstr "[éàch ràngé îs à pàràgràph wîth à stàrt béfôré îts énd~
 msgid "edit"
 msgstr "[édît~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "edit a cell (others are kept out of it while you do)"
 msgstr "[édît à céll (ôthérs àré képt ôût ôf ît whîlé yôû dô)~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue
+#: web/app/components/CellEditor.vue
 msgid "editing cell"
 msgstr "[édîtîng céll~~~~~]"
 
@@ -12373,7 +12373,7 @@ msgstr "[îts téxt stàys às à fréé bôx~~~~~~~~~~~]"
 msgid "journals, history and pictures"
 msgstr "[jôûrnàls, hîstôry ànd pîctûrés~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "jump to the edge of a block of data"
 msgstr "[jûmp tô thé édgé ôf à blôck ôf dàtà~~~~~~~~~~~~~~]"
 
@@ -12381,7 +12381,7 @@ msgstr "[jûmp tô thé édgé ôf à blôck ôf dàtà~~~~~~~~~~~~~~]"
 msgid "just now"
 msgstr "[jûst nôw~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "keep and go down / keep and go right / cancel"
 msgstr "[kéép ànd gô dôwn / kéép ànd gô rîght / càncél~~~~~~~~~~~~~~~~~~]"
 
@@ -12417,7 +12417,7 @@ msgstr "[làyôûts~~~]"
 msgid "least"
 msgstr "[léàst~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "leave the table: on to the next / back to the previous part of the window"
 msgstr "[léàvé thé tàblé: ôn tô thé néxt / bàck tô thé prévîôûs pàrt ôf thé wîndôw~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -12581,7 +12581,7 @@ msgstr "[môvé ît by 10 ûnîts; wîth Shîft by 1~~~~~~~~~~~~~~]"
 msgid "move it; the handles resize it"
 msgstr "[môvé ît; thé hàndlés résîzé ît~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "move through the table"
 msgstr "[môvé thrôûgh thé tàblé~~~~~~~~~]"
 
@@ -13369,7 +13369,7 @@ msgstr "[séàrch_réplàcé: thé séàrch tôôk lôngér thàn {seconds} séc
 msgid "seconds"
 msgstr "[sécônds~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "select a block"
 msgstr "[séléct à blôck~~~~~~]"
 
@@ -15425,7 +15425,7 @@ msgstr "[{name}, {kind}, héld by {user}~~~~~~~~~~~~]"
 msgid "{name}, {place} of {of} from the front"
 msgstr "[{name}, {place} ôf {of} frôm thé frônt~~~~~~~~~~~~~~~]"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "{name}: {role}"
 msgstr "[{name}: {role}~~~~~~]"
 
