@@ -100,6 +100,8 @@ def test_the_page_lists_each_open_document_with_its_people_memory_and_deaths(tmp
             assert (row["state"], row["deaths"]) == ("running", 1)
         kill_with_open_window(client, "plan")
         kill_with_open_window(client, "plan")
+        # the window is closed before the process is reaped, which is when its death is counted (`_reap`)
+        until(lambda: client.get("/api/admin/documents/in-use").json()["held"])
         in_use = client.get("/api/admin/documents/in-use").json()
     assert [r["id"] for r in in_use["documents"]] == []
     (held,) = in_use["held"]

@@ -24,9 +24,14 @@ BUILT = re.compile(r"\bbuilt\b", re.IGNORECASE)
 PATH = re.compile(r"`((?:web|packages|clients|scripts|docs)/[a-zA-Z0-9_.\-/]+)`")
 # directories that a fresh, unbuilt checkout never has: naming one of these is not a claim the tree must satisfy
 NOT_EXPECTED_IN_A_CHECKOUT = {"node_modules", ".venv", ".nuxt", ".output", "dist", "_build", "__pycache__"}
-# folders a decision moved: a note written before the move keeps the old name, and the claim holds if the file is at
-# the new place (D660: the macOS and Windows clients became one package)
-MOVED = {"clients/macos": "clients/neutralino", "clients/windows": "clients/neutralino"}
+# folders and files a decision moved: a note written before the move keeps the old name, and the claim holds if the
+# file is at the new place (D660: the macOS and Windows clients became one package; E11.9 #884: the sheet workspace's
+# component was renamed)
+MOVED = {
+    "clients/macos": "clients/neutralino",
+    "clients/windows": "clients/neutralino",
+    "web/app/components/Workspace.vue": "web/app/components/SheetWorkspace.vue",
+}
 
 
 def _build_outputs() -> set[str]:
