@@ -11749,7 +11749,7 @@ msgstr "[édît~~]"
 msgid "edit a cell (others are kept out of it while you do)"
 msgstr "[édît à céll (ôthérs àré képt ôût ôf ît whîlé yôû dô)~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/SheetGrid.vue
+#: web/app/components/CellEditor.vue
 msgid "editing cell"
 msgstr "[édîtîng céll~~~~~]"
 
