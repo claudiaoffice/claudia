@@ -27,7 +27,7 @@ The index is the status of record; a section below keeps the status of the round
 re-checked. **Opened** and **Fixed** are filled from 2026-11-20 on: for older items only where the status already gave
 the date.
 
-### Open (120)
+### Open (122)
 
 By priority (P1, P2, P3, then items that wait for a decision without one), then by ID.
 
@@ -51,6 +51,8 @@ By priority (P1, P2, P3, then items that wait for a decision without one), then 
 | UX-144 | P2 | UX / computes / computes i / import | Rows past 10,000 and columns past ZZ of an imported workbook are calculated but can never be seen, reached or edited, and nobody is told | new, open | 2026-12-06 |  |
 | PROC-91 | P2 | Process / composes / creates / e2e / tests | 279 bound browser scenarios are "not automated yet": composes 92 of 159 (tables 87 of 112, E9.32 is done), creates 50 of 159 (templates 21 of 27), the AI specs ~60; E9.30 Cross-Reference has no browser test at all | new, open | 2026-12-06 |  |
 | SEC-43 | P2 | Security / security | CodeQL's first open findings: a formula in an ODS file can hang its import (exponential regex), and the layout library's regexes are quadratic on a document's attributes | in progress | 2026-12-07 |  |
+| PROC-94 | P2 | Process / e2e / process / tests | A local end-to-end run can still hang without end, --browser both runs the specs in Chromium only, and a stopped run leaves its servers running and loses their logs | in progress | 2026-12-07 |  |
+| UX-146 | P2 | UX / all apps | The editor of a text box or shape no longer fills the box: an empty one has no width, and a click beside the words ends the writing | in progress (ready for test) | 2026-12-07 |  |
 | SEC-09 | P3 | Security | User names can be confusable (homoglyphs) | open (unverified) |  |  |
 | SEC-16 | P3 | Security | The LaTeX program setting accepts any executable on the server | partly fixed 2026-11-25 (batch 1, D2002): showing the accepted program's answer on the settings page stays open |  |  |
 | PERF-06 | P3 | Performance | Threshold packing blocks the event loop (rewriting the whole zip is accepted up to ~50 MB, D1269) | verified open; narrowed 2026-11-22: the rewrite itself is accepted (D1269) |  |  |
@@ -1224,3 +1226,45 @@ setup to a fresh xlsx or ods and reads it back. Three things are left:
 - a kept file's changed sheet setup is patched in.
 
 Priority P3 set by Claude pending the owner's view.
+
+## Reported in Taiga, 2026-12-09
+
+### PROC-94 · A local end-to-end run can still hang without end, --browser both runs the specs in Chromium only, and a stopped run leaves its servers running and loses their logs · P2 · in progress
+**Measured** on this computer (2026-12-07), `./run-e2e.sh extended` one spec file at a time, headless Chromium. The
+owner's two runs of the extended specs with `--browser both` hung, and their logs held only dots.
+
+1. **No clock on a stuck test locally.** The hang was `test_private_notes_dialogs.py` (fixed on `main` by PROC-85: its
+   own socket's hello named no protocol, and `page.evaluate` waits for ever). CI stops such a run at 20 minutes, but
+   `./run-e2e.sh` sets no `faulthandler_timeout`, so on a computer the run waits for good and says nothing of where.
+2. **`--browser both` runs the specs in Chromium only.** `specs()` passes `both` as `CLAUDIA_E2E_BROWSER`, and
+   `specs/conftest.py` takes anything but `firefox` for Chromium. The setup installs both browsers; the specs never
+   start Firefox.
+3. **A stopped run leaves its servers running, and their logs are gone.** `live.server` starts each server in a session
+   of its own; a pytest that is killed, times out or ends with `os._exit` (faulthandler) never stops them. 16 such
+   servers were running, some for 5 days, plus two from this measurement. Each server's log is in the temporary folder
+   that is deleted at the end, so a server error is never seen.
+
+**Fix.** (1) every pytest of `./run-e2e.sh` gets `faulthandler_timeout` with exit on timeout: a test stuck for minutes
+prints the stacks and ends the run as failed. (2) `--browser both` runs the specs once per browser, each with its own
+log and result. (3) the servers are stopped when pytest ends in any way it can notice, and their logs are copied next to
+the run's logs.
+
+**Acceptance:** a test that hangs ends the local run with a stack dump naming it; `./run-e2e.sh extended --browser both`
+shows a Chromium and a Firefox result; after a run that was stopped, no server of it is left, and its server log is in
+`.claudia/e2e/logs/`.
+
+### UX-146 · The editor of a text box or shape no longer fills the box: an empty one has no width, and a click beside the words ends the writing · P2 · in progress (ready for test)
+**Seen** in the e2e specs on github/main 50812b1e (Chromium): every test that writes in a new text box or shape on a
+slide (creates, computes) or a page (composes) waits for its editor (`[role=textbox]`, `data-testid=paragraph-editor`)
+and finds it "hidden": `test_turning_drawn.py` (13), `test_objects_in_creates.py` (4), `test_objects_in_computes.py`
+(2), and `web/e2e/objects.cjs` in composes.
+
+**Cause:** UX-101 (8c2c9e27) renamed the editable span of `ParagraphEditor.vue` from `field` to `words-field`, so that
+`app.css`'s `.field` rule (small grey text) no longer applies. That rule also made the span `display: grid`, a block
+that filled the box. Without it the span is inline: an empty one is a line with no width, and with words it is only as
+wide as they are. A press in the box beside the words misses the span, its `blur` ends the writing.
+
+**Acceptance:** the editor fills the box's width again, an empty one included; a list marker still stands before the
+first line as `ParagraphWords` draws it; the specs above pass.
+
+Size 2.
