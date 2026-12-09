@@ -398,6 +398,9 @@ class AiServerRunner:
                 self._deaths = [*(t for t in self._deaths if now - t < DEATH_WINDOW), now]
                 if len(self._deaths) >= DEATHS:
                     self.held = True
-                    detail = "The local model stopped three times in five minutes; save the AI page to start it again."
+                    detail = (
+                        "The local model stopped three times in five minutes; press Start again or save the AI page "
+                        "to start it again."
+                    )
                 self._health.failed(Failure(LOCAL, FailureReason.OTHER, detail, self._now()))
             return ModelError(HELD if self.held else STOPPED)

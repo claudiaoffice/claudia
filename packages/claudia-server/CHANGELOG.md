@@ -16,6 +16,7 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `AiServerRunner.status` and `start_again`.
 
 ### Changed
+- The AI page's sentence for a local model held down names Start again besides saving the page.
 - New dependency: `psutil` (BSD-3-Clause, maintained since 2009, wheels for Linux, macOS and Windows), to read the
   memory a document's processes hold on every system the server runs on. The alternative was calling each system
   ourselves (`/proc` on Linux, `proc_pidinfo` on macOS, `GetProcessMemoryInfo` on Windows through `ctypes`): code of
