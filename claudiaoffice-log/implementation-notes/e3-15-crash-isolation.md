@@ -1,8 +1,8 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7–S8 to come.** Decisions
-D1880–D1898, D1960–D1969.
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 built (#710); S8 to come.** Decisions
+D1880–D1898, D1960–D1973.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
 on any system, the Windows service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows.
@@ -33,13 +33,13 @@ pool (`WorkerPool` replaces the broken executor, D134).
   | shared services (web app, admin, fonts, hyphenation)  room (cap)  |
   +----------+--------------------+--------------------+--------------+
              | socket pair        |                    |
-     document A (computes)  document B (computes)  document C (composes) ---> AI host (E7.1: its own server later)
+     document A (computes)  document B (computes)  document C (composes) ---> AI server (spawned; E7.1: serves several later)
      hub, journal, keys     hub, journal, keys     hub, journal, keys
              |                    |                    |
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898, D1960–D1965)
+## What was decided (D1880–D1898, D1960–D1973)
 
 | | Decision |
 |---|---|
@@ -71,6 +71,10 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1967 | Large what-if outcomes are computed in the document's worker, from their component alone, and land as a view (#616, #857) |
 | D1968 | A container's render runs in the document's worker as a view, with a token, and is never dropped for want of one (#614, #857) |
 | D1969 | Packing a sealed document runs in a thread of its process, and its writes wait in a queue meanwhile (#615, #857) |
+| D1970 | The AI server: a program of its own with a REST API; a claudia server spawns its own (D1889 in part) |
+| D1971 | The AI server keeps no conversation; a small model's window is met in the document's engine (an E7 story) |
+| D1972 | A stopped question stops the model across both hops; the AI server refuses fast past 8 waiting |
+| D1973 | The main process watches the AI server: restart, held down after three deaths, a hang killed, no memory cap |
 | D1965 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
@@ -570,6 +574,56 @@ product runs document processes, so the glasses would have read nothing anywhere
 - **The import diet holds:** `glasses` and `languages` load `claudia_language` and FastAPI only when used.
 - **Option b,** a language process of the server's own for every system, is #868.
 
+## S7: the AI server (#710, 2026-12-07)
+
+The owner's answers are on #710 (D1970-D1973). What is built, in order:
+
+1. **The AI server** (`claudia_ai.server`, extra `claudia-ai[server]`): FastAPI around today's `ModelRunner` and
+   `OpenVinoModel`; `PUT /v1/questions/{id}`, `DELETE /v1/questions/{id}`, `GET /v1/health`, `GET /v1/model` (the window
+   in tokens), `POST /v1/tokens`; the key in a header; loopback only when spawned; at most 8 waiting, then `busy`.
+   JSON both ways: the request as `document_calls._request_data` writes it, the `Turn` and the error kinds of
+   `model_error`. The API goes into `docs/`.
+2. **The main process's runner of the AI server** (in `claudia-server`): spawns it on every system (the frozen
+   `claudia-server.exe` with a hidden entry), reads its port, asks it, cancels, watches health, kills a hang at the time
+   limit + 30 s, restarts after a death and holds it down after three in five minutes (as `Supervisor`). It stands where
+   `ProviderDesk.local` stands; `AiRuntime.apply` and `_start_saved_provider` make it instead of loading the model when
+   documents run in processes.
+3. **Cancelling across the link**: `ai_cancel` from the document process (a cancelled `LinkedRunner.answer`), the main
+   process cancelling its `_answer` task and the questions of a dead document process.
+4. **Tests**: the protocol against a real AI server with `FakeModel` (answer, error kinds, cancel, busy, health while
+   loading); the test that must not break (D1973); the one-process mode unchanged.
+
+**Built so far.**
+
+- **S7.1 (#886):** `claudia_ai.server` and `claudia_ai.wire`, `Counting` (claudia-ai 0.6.0). A question is `PUT`
+  under an id the asker chooses, so that it can be cancelled while it waits; an asker that closes its connection
+  cancels it too. The health tells how long the model has worked on its present answer (`answering`), which the
+  watchdog reads.
+- **S7.2 (#887):** `claudia_server.ai_server_runner.AiServerRunner` (claudia-server 0.51.0). `AiRuntime(ai_server=)`
+  is set from `--document-processes`; `AiRuntime.local_runner` makes either kind of runner and waits until the model
+  is loaded, so a wrong folder is still refused where the administrator saves the AI page, and still stops a server
+  started with `--ai-model-dir`. The desk holds an `ai_desk.Runner`. The frozen `claudia-server.exe` is an AI server
+  when its first argument is `--ai-server`. Deaths are found when a question fails to reach the AI server or when the
+  next question finds its process ended; each is told to the AI page in its own sentence (`_ai_state` shows a local
+  failure's detail, not Anthropic's words).
+- **S7.3 (#888):** a cancelled `Link.call` sends `cancel`; the answering end stops the calls it names `cancellable`
+  (the main process: `ai_answer`), on that message or when the link ends, so a dead document process stops its
+  questions too. Other calls (adding a font, a token) still run to their end and their answer is dropped: stopping
+  them half done would be worse than the wasted work. `answer_ai` tells the AI server's runner which document asks
+  (`app/doc`, a context variable read in `AiServerRunner.answer`).
+- **S7.4 (#889):** the test that must not break, `test_ai_server_crash.py` (D1973): over real sockets, with document
+  processes and a real AI server, the AI server is killed (SIGKILL) while it answers a text's question; a workbook
+  answers `ping` within 100 ms, the person reads "The model stopped; try again.", the AI page shows the failure, and
+  the next question is answered by a new AI server, which clears it. Beside it: the protocol tests of S7.1, the
+  runner's of S7.2, the link's of S7.3, and the one-process mode keeping the model in the server's process.
+
+**Verified** (Linux): every test file of `claudia-ai` and `claudia-server`, one by one with hang timeouts. **Not
+run:** a real OpenVINO model; Windows (spawning `claudia-server.exe --ai-server` and the pipe that ends it); the
+browser regression suite.
+
+**Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
+documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).
+
 ## Slices, in order
 
 | # | Slice | Taiga |
@@ -580,7 +634,7 @@ product runs document processes, so the glasses would have read nothing anywhere
 | S4 | Supervisor (D1886) and the test that must not break: kill a computes document with SIGSEGV during an edit; another document's `ping` answers within 100 ms, the window reconnects, every acknowledged edit is there | new task |
 | S5 | DocumentExecutor: the helper and its tokens (D1882), results (D1883); export and import move from the pool to it; whole formulas (D1884) | replaces #683; #613 moves onto it |
 | S6 | Jobs onto the helper: render and rasterise (#614), packing with D1881 (#615), outcomes (#616) | existing tasks |
-| S7 | The AI host (D1889) | new task |
+| S7 | The AI server (D1889, D1970-D1973) | #710 |
 | S8 | The administrator's page for document processes, screens first | new task |
 
 S5 can start as soon as S2 is in `main`, beside S3 and S4: the helper works in one process too. #618 was closed by the

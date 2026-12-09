@@ -27,10 +27,18 @@ import base64
 import contextlib
 import logging
 from collections.abc import Callable, Sequence
-from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
-from claudia_ai import FailureReason, ModelError, ModelTimeout, ProviderError, Request, ToolSpec, Turn
+from claudia_ai import (
+    FailureReason,
+    ModelError,
+    ModelTimeout,
+    ProviderError,
+    Request,
+    Turn,
+    request_from_json,
+    request_to_json,
+)
 from claudia_fonts import AddRefused, GetRefused
 
 from .ai_desk import Failure, ProviderDesk, ProviderHealth
@@ -72,7 +80,7 @@ class LinkedRunner:
         """The model's answer to ``request``; ``ModelError`` (or one of its kinds) as the main process's runner raised
         it."""
         try:
-            answer = await self._link.call("ai_answer", slot=self.slot, key=self.key, request=_request_data(request))
+            answer = await self._link.call("ai_answer", slot=self.slot, key=self.key, request=request_to_json(request))
         except CallFailed as failed:
             raise model_error(failed) from failed
         except LinkClosed as exc:
@@ -275,34 +283,7 @@ class LinkedTemplates:
         return read_template_file(base64.b64decode(data))
 
 
-def _request_data(request: Request) -> dict:
-    """A request to the model as JSON (what a document process sends is never a pickle, ``document_link``)."""
-    data = asdict(request)
-    data["history"] = [dict(item) for item in request.history]
-    data["exchange"] = [dict(item) for item in request.exchange]
-    return data
-
-
 # == in the main process ==============================================================================================
-def request_of(data: dict) -> Request:
-    """The request a document process sent (:func:`_request_data`), checked as it is read."""
-
-    def messages(found: object) -> tuple[dict[str, str], ...]:
-        if not isinstance(found, list):
-            raise ValueError("messages are a list")
-        return tuple({str(k): str(v) for k, v in item.items()} for item in found if isinstance(item, dict))
-
-    tools = tuple(ToolSpec(**{k: str(v) for k, v in tool.items()}) for tool in data.get("tools") or [])
-    return Request(
-        asker=str(data["asker"]),
-        text=str(data["text"]),
-        context=str(data.get("context", "")),
-        tools=tools,
-        history=messages(data.get("history", [])),
-        exchange=messages(data.get("exchange", [])),
-        persona=str(data.get("persona", "")),
-        skills=str(data.get("skills", "")),
-    )
 
 
 def refuse_model_error(error: ModelError) -> CallRefused:
@@ -314,14 +295,19 @@ def refuse_model_error(error: ModelError) -> CallRefused:
     return CallRefused("model", "error", str(error))
 
 
-async def answer_ai(host: ProcessHost, args: dict) -> Turn:
-    """``ai_answer``: the answer of the desk's runner of ``slot``, if it is still the one ``key`` names."""
+async def answer_ai(host: ProcessHost, args: dict, *, document: str = "") -> Turn:
+    """``ai_answer``: the answer of the desk's runner of ``slot``, if it is still the one ``key`` names. ``document``
+    is who asks (``app/doc``), for the AI server's fairness and log (D1971). Cancelled when the document process gives
+    the question up or goes away (D1972): the runner then stops the model."""
     desk = host.desk
     runner = None if desk is None else (desk.local if args.get("slot") == LOCAL else desk.claude)
     if runner is None or id(runner) != args.get("key"):
         raise CallRefused("model", "error", "this model was switched off")
     try:
-        return await runner.answer(request_of(dict(args["request"])))
+        from .ai_server_runner import asking_for  # noqa: PLC0415 - the main process's: httpx stays out of documents
+
+        with asking_for(document):
+            return await runner.answer(request_from_json(args["request"]))
     except ModelError as error:
         raise refuse_model_error(error) from error
 

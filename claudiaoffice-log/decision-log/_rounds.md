@@ -575,3 +575,10 @@ text it was given). D2184 (a citation key once, a clash refused) is Claude's pro
 
 Agreed with the owner in the chat of 2026-12-07: D2186 (a citation is a field holding entry ids and a mode; what it
 reads as is the text's citation style's, worked out from the whole bibliography and never stored; author-year first).
+
+## E3.15 S7: the AI server (task #710, branch e3-15-s7-ai-server)
+
+Grilled with the owner on 2026-12-07: D1970 (the AI server, a program of its own with a REST API that a claudia
+server starts; supersedes D1889 in part), D1971 (it keeps no conversation; the window is met in the document's
+engine), D1972 (a stopped question stops the model across both hops; refusing fast past 8 waiting), D1973 (the main
+process watches it: restart, held down after three deaths, a hang killed, no memory cap).

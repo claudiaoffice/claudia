@@ -8,7 +8,7 @@ machine; tests use ``claudia_ai.testing.FakeModel``.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 Message = dict[str, str]
 
@@ -34,4 +34,16 @@ class LanguageModel(Protocol):
 
         ``stop`` says that the answer is no longer wanted (a timeout, shutting down): the model must return soon after
         it turns true, with whatever it has. Raises ``ModelError``."""
+        ...
+
+
+@runtime_checkable
+class Counting(Protocol):
+    """A model that knows how much it can read and counts what it is given (D1971): the AI server tells both, so that
+    a document's engine can make a request fit."""
+
+    window: int | None  # the tokens it can read and write in one go; ``None`` when its files do not say
+
+    def count_tokens(self, messages: list[Message]) -> int:
+        """How many tokens ``messages`` are, as the model would read them (its chat template included)."""
         ...

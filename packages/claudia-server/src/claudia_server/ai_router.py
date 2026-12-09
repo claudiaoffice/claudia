@@ -16,7 +16,6 @@ from claudia_ai import (
     Answerer,
     FailureReason,
     ModelError,
-    ModelRunner,
     ModelTimeout,
     ProviderError,
     Request,
@@ -27,7 +26,7 @@ from claudia_core import Via
 
 from .ai import AiTurn, Engine, Say, Task
 from .ai_consent import AiConsent
-from .ai_desk import CLAUDE_VIA, Failure, ProviderDesk
+from .ai_desk import CLAUDE_VIA, Failure, ProviderDesk, Runner
 from .ai_guidance import Guidance
 from .lens import Lens
 from .model_engine import Budget, ConversationMemory, ModelEngine
@@ -49,7 +48,7 @@ class GatedRunner:
     """A runner that asks whether it still may before every round, so that a switch-off ends a question at its next
     step and nothing more is sent (a question is a loop of rounds; each round is the only place it calls out)."""
 
-    def __init__(self, runner: ModelRunner, may: Callable[[], bool]):
+    def __init__(self, runner: Runner, may: Callable[[], bool]):
         self._runner = runner
         self.may = may
 
@@ -117,7 +116,7 @@ class AiRouter:
             runner, parts.tools, parts.lens, memory=self._memory, budget=parts.budget, guidance=parts.guidance
         )
 
-    async def _ask_claude(self, task: Task, runner: ModelRunner, via: Via) -> list[AiTurn]:
+    async def _ask_claude(self, task: Task, runner: Runner, via: Via) -> list[AiTurn]:
         def may() -> bool:
             return task.consent is not None and self._desk.may_ask_claude(runner, task.consent())
 

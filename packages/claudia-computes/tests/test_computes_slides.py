@@ -183,7 +183,10 @@ def test_the_clients_hear_when_the_tabs_change(doc, command):
 
 
 # -- kept ----------------------------------------------------------------------------------------------------------
+@pytest.mark.must_not_break("E6.31")
 def test_slides_and_their_objects_survive_being_stored_loaded_and_replayed(doc):
+    """The key risk of slides in computes: a workbook's slide, or what is on it, is lost or moved to another place in
+    the tabs once the workbook is stored and opened again."""
     doc.execute(AddSlide("p1", "Slide 1", index=0), author="ana")
     doc.execute(DescribeThing("p1", "Opening"), author="ana")
     doc.execute(text_box(), author="ana")

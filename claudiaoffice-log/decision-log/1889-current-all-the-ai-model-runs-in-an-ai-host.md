@@ -20,3 +20,8 @@ out-of-memory kill of the model then takes down neither the main process nor a d
 that serves any claudia app that asks it; at some point we need to implement ways that queries to the AI do not queue up
 because there is not enough capacity." Capacity and queueing belong to E7.1; until then the host refuses fast, as
 `Ai.max_waiting` does. Turned down: a model in every document process (memory times the open documents).
+
+Superseded in part, 2026-12-07, by D1970: the AI host process is the AI server, a program of its own with a REST
+API that a claudia server starts; only the local model moves there, and Claude's runner stays in the main process.
+What stands: the ai participant and its engine stay in the document, a crash of the model takes down no document, and
+capacity and queueing belong to E7.1.
