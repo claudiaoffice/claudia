@@ -181,6 +181,8 @@ class AiServerRunner:
         self._health, self._now, self._clock = health, now, clock
         self._grace, self._watch_every = grace, watch_every
         self._process: _Process | None = None
+        self._since: str | None = None  # when the AI server that runs now was started (UTC, ISO 8601)
+        self._started = 0.0  # the same, on ``clock``
         self._deaths: list[float] = []
         self.held = False
         self._closed = False
@@ -191,7 +193,65 @@ class AiServerRunner:
     def start(self) -> None:
         """Start the AI server. It loads its model meanwhile (:meth:`loaded`). ``ModelError`` if it does not start."""
         with self._lock:
-            self._process = _Process(self.start_with)
+            self._process = self._new_process()
+
+    def _new_process(self) -> _Process:
+        process = _Process(self.start_with)
+        self._since, self._started = self._now(), self._clock()
+        return process
+
+    def start_again(self) -> None:
+        """An administrator starts the model again (Start again on the AI page, D1973): its ends are forgotten, and a
+        new AI server takes the place of one that ended. ``ModelError`` if it does not start."""
+        with self._lock:
+            if self._closed:
+                raise ModelError("this model was switched off")
+            self.held = False
+            self._deaths = []
+            if self._process is None or not self._process.alive():
+                self._process = self._new_process()
+
+    def status(self) -> dict:
+        """How the AI server is, for the AI page (E3.15 S8): ``state`` is ``not_started`` (the first question starts
+        it), ``starting`` (it loads the model), ``ready``, ``failed`` (the model cannot be loaded: ``sentence`` says
+        why), ``stopped`` (it ended; the next question starts it) or ``held`` (three ends in five minutes, D1973).
+        With it the process id, since when it runs, the seconds it has run, its ends in the last five minutes, the
+        questions it has, for how long it has been answering, and the model's window. Blocks for the health read."""
+        with self._lock:
+            process, held, since = self._process, self.held, self._since
+            now = self._clock()
+            ends = sum(1 for at in self._deaths if now - at < DEATH_WINDOW)
+            seconds = now - self._started
+        found: dict = {
+            "state": "not_started",
+            "ends": ends,
+            "pid": None,
+            "since": None,
+            "seconds": None,
+            "sentence": None,
+            "questions": 0,
+            "answering": None,
+            "window": None,
+        }
+        if held:
+            return found | {"state": "held"}
+        if process is None:
+            return found
+        if not process.alive():
+            return found | {"state": "stopped"}
+        found |= {"state": "starting", "pid": process.popen.pid, "since": since, "seconds": round(seconds)}
+        with (
+            contextlib.suppress(httpx.HTTPError, ValueError),
+            httpx.Client(base_url=process.base, headers=process.headers, timeout=HEALTH_PATIENCE) as client,
+        ):
+            health = client.get("/v1/health").json()
+            state = {"loading": "starting", "ready": "ready", "failed": "failed"}.get(health.get("state"), "starting")
+            found |= {"state": state, "questions": health.get("questions", 0), "answering": health.get("answering")}
+            if state == "failed":
+                found["sentence"] = health.get("sentence")
+            if state == "ready":
+                found["window"] = client.get("/v1/model").json().get("window")
+        return found
 
     def loaded(self) -> str | None:
         """Wait until the model is loaded: ``None``, or the sentence that says why it is not. Blocks."""
@@ -280,7 +340,7 @@ class AiServerRunner:
             if self.held:
                 raise ModelError(HELD)
             if process is None or not process.alive():
-                process = self._process = _Process(self.start_with)
+                process = self._process = self._new_process()
             return process
 
     def _read(self, response: httpx.Response) -> Turn:

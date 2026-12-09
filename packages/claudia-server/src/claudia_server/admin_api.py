@@ -590,6 +590,35 @@ def _job_routes(router: APIRouter, suite: Suite, context: AdminContext, require_
         return settings_view(context)
 
 
+def _ai_server_routes(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+    """The AI server of the local model on the AI page (E3.15 S8): how it is, and starting it again (D1973)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    def _ai_server() -> AiServerRunner | None:
+        """The AI server of the local model, while the local model answers and runs in one (D1970)."""
+        desk = context.ai_runtime.desk
+        return desk.local if desk.provider == LOCAL and isinstance(desk.local, AiServerRunner) else None
+
+    @router.get("/ai/server")
+    async def ai_server_state(admin: Signedin):
+        """How the AI server is, for the AI page (E3.15 S8): ``{"server": null}`` where there is none."""
+        runner = _ai_server()
+        return {"server": None if runner is None else await asyncio.to_thread(runner.status)}
+
+    @router.post("/ai/server/start-again")
+    async def start_ai_server_again(admin: Signedin):
+        """Start the AI server again after it was held down (D1973): its ends are forgotten."""
+        runner = _ai_server()
+        if runner is None:
+            raise HTTPException(404, msg("the local model does not run in an AI server here"))
+        try:
+            await asyncio.to_thread(runner.start_again)
+        except ModelError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        log.warning("%s started the AI server again", admin)
+        return {"server": await asyncio.to_thread(runner.status)}
+
+
 def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> None:
     """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
     A server whose documents run in its own process has no supervisor: it holds none."""
@@ -824,6 +853,7 @@ def admin_router(
     _document_limit_routes(router, suite, context, require_admin)
     _job_routes(router, suite, context, require_admin)
     _held_routes(router, suite, require_admin)
+    _ai_server_routes(router, context, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     _writing_routes(router, suite, context, require_admin)

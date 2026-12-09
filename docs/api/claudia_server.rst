@@ -339,6 +339,7 @@ The local model in an AI server of its own (E3.15 S7, D1970, D1973):
 .. automodule:: claudia_server.ai_server_runner
    :no-index:
 .. autoclass:: claudia_server.ai_server_runner.AiServerRunner
+   :members: start, loaded, status, start_again, answer, close
 .. autoclass:: claudia_server.ai_server_runner.AiServerStart
 .. autoclass:: claudia_server.ai_consent.AiConsent
 .. autoclass:: claudia_server.ai_consent.ConsentBook

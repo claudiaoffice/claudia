@@ -725,6 +725,10 @@ msgstr "KI in diesem Dokument"
 msgid "AI provider"
 msgstr "KI-Anbieter"
 
+#: web/app/components/AdminAiServer.vue
+msgid "AI server"
+msgstr "KI-Server"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "AI…"
 msgstr "KI…"
@@ -2141,7 +2145,7 @@ msgstr "Verbindung nicht möglich."
 msgid "Could not draw it: {message}"
 msgstr "Konnte nicht gezeichnet werden: {message}"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminAiServer.vue web/app/components/AdminDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr "Der Server ist nicht erreichbar."
 
@@ -3437,6 +3441,10 @@ msgstr "Geschlossen gehalten"
 msgid "Held closed since {when}. People who open it read: “This document cannot be opened right now; the administrator has been told.”"
 msgstr "Geschlossen gehalten seit {when}. Wer es öffnet, liest: „Dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid.“"
 
+#: web/app/lib/admin-ai.ts
+msgid "Held down · ended 3 times in 5 minutes"
+msgstr "Angehalten · 3-mal in 5 Minuten beendet"
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
 msgstr "Hilfe"
@@ -3837,6 +3845,18 @@ msgstr "Iris"
 msgid "It can still be added to the server."
 msgstr "Zum Server kann sie trotzdem hinzugefügt werden."
 
+#: web/app/lib/admin-ai.ts
+msgid "It does not start by itself again: every question would load the model only to see it end."
+msgstr "Er startet nicht von selbst neu: Jede Frage würde das Modell nur laden, um es wieder enden zu sehen."
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended {n} times in the last 5 minutes."
+msgstr "Er endete {n}-mal in den letzten 5 Minuten."
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended."
+msgstr "Er wurde beendet."
+
 #: web/app/lib/pivots.ts
 msgid "It fills nothing yet."
 msgstr "Sie füllt noch keine Zellen."
@@ -3888,6 +3908,10 @@ msgstr "Ihre Lizenz erlaubt nur Anzeigen und Drucken; weder dieses Dokument noch
 #: web/app/lib/add-font.ts
 msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
 msgstr "Ihr Hersteller verbietet, sie in Dokumente einzubetten; weder dieses Dokument noch der Server können sie verwenden. {family} bleibt, wie es ist."
+
+#: web/app/lib/admin-ai.ts
+msgid "Its memory is free again; nothing is lost."
+msgstr "Sein Speicher ist wieder frei; nichts ist verloren."
 
 #: web/app/components/AdminDocuments.vue
 msgid "Its process ended 3 times in 5 minutes; the last time {how}."
@@ -5004,6 +5028,10 @@ msgstr "Nicht nummeriert (keine übergeordnete Vorlage)"
 #: web/app/components/PrintPreview.vue
 msgid "Not set"
 msgstr "Nicht festgelegt"
+
+#: web/app/lib/admin-ai.ts
+msgid "Not started · starts with the first question"
+msgstr "Nicht gestartet · startet mit der ersten Frage"
 
 #: web/app/components/AdminFonts.vue
 msgid "Not usable {n}"
@@ -6241,6 +6269,14 @@ msgstr "Liest Text als Zahl (\"12.5\" ergibt 12.5); #VALUE!, wenn es keine ist."
 msgid "Reads:"
 msgstr "Liest sich:"
 
+#: web/app/lib/admin-ai.ts
+msgid "Ready"
+msgstr "Bereit"
+
+#: web/app/lib/admin-ai.ts
+msgid "Ready · answering {a}, {w} waiting"
+msgstr "Bereit · beantwortet {a}, {w} warten"
+
 #: web/app/lib/connection.ts
 msgid "Reconnecting…"
 msgstr "Verbindung wird wiederhergestellt…"
@@ -6856,6 +6892,10 @@ msgstr "{name} in {folder} gespeichert"
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Saved."
 msgstr "Gespeichert."
+
+#: web/app/components/AdminAiServer.vue
+msgid "Saving this page starts it again too."
+msgstr "Auch das Speichern dieser Seite startet ihn neu."
 
 #: web/app/lib/template-change.ts
 msgid "Say in a few words what the template is for."
@@ -7597,7 +7637,7 @@ msgstr "Beginnen bei…"
 msgid "Start a new document"
 msgstr "Ein neues Dokument beginnen"
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAiServer.vue
 msgid "Start again"
 msgstr "Neu beginnen"
 
@@ -7616,6 +7656,10 @@ msgstr "Neu gestartet"
 #: web/app/lib/admin-documents.ts
 msgid "Starting"
 msgstr "Startet"
+
+#: web/app/lib/admin-ai.ts
+msgid "Starting the model · {time} so far"
+msgstr "Das Modell startet · bisher {time}"
 
 #: clients/linux/src/claudia_shell_gtk/window.py
 msgid "Starting {app}…"
@@ -7668,6 +7712,10 @@ msgstr "Beenden und neu starten nach"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Stop this object following the layout grid"
 msgstr "Dieses Objekt nicht mehr am Layoutraster ausrichten"
+
+#: web/app/lib/admin-ai.ts
+msgid "Stopped · starts with the next question"
+msgstr "Beendet · startet mit der nächsten Frage"
 
 #: web/app/components/StyleSpec.vue
 msgid "Strike through"
@@ -8028,6 +8076,14 @@ msgstr "Dieser Server betreibt {other}. Dieses Fenster ist {this} – öffnen Si
 #: web/app/lib/base-session.ts
 msgid "That was deleted. This is the last moment it was there."
 msgstr "Das wurde gelöscht. Dies ist der letzte Moment, in dem es da war."
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server answers @ai in every document."
+msgstr "Der KI-Server beantwortet @ai in jedem Dokument."
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server is loading the model into memory. A large model takes a few minutes."
+msgstr "Der KI-Server lädt das Modell in den Speicher. Ein großes Modell braucht einige Minuten."
 
 #: web/app/lib/language-menu.ts
 msgid "The Document's"
@@ -8676,6 +8732,10 @@ msgstr "Die mittlere Zahl der Zahlen in den Bereichen (der Mittelwert der beiden
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The minute, 0 to 59, of a time."
 msgstr "Die Minute, 0 bis 59, einer Uhrzeit."
+
+#: web/app/lib/admin-ai.ts
+msgid "The model cannot be loaded"
+msgstr "Das Modell kann nicht geladen werden"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The month of a date, 1 to 12."
@@ -13081,6 +13141,10 @@ msgstr "Bilder"
 msgid "pictures linked from outside the file are left out"
 msgstr "Bilder, die von außerhalb der Datei verknüpft sind, werden weggelassen"
 
+#: web/app/components/AdminAiServer.vue
+msgid "pid {pid} · since {time}"
+msgstr "PID {pid} · seit {time}"
+
 #: web/app/lib/pivots.ts
 msgid "pivot table column header"
 msgstr "PivotTable-Spaltenkopf"
@@ -13732,6 +13796,10 @@ msgstr "Die letzte Administratorin oder der letzte Administrator kann nicht entf
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "the limit for fonts got from font sources must be at least 100 MB"
 msgstr "die Grenze für Schriften aus Schriftquellen muss mindestens 100 MB betragen"
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the local model does not run in an AI server here"
+msgstr "das lokale Modell läuft hier nicht in einem KI-Server"
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the local model needs a model folder"
@@ -14628,6 +14696,10 @@ msgstr "wenn zwei oder mehr Objekte ausgewählt sind"
 #: web/app/components/PrintPreview.vue
 msgid "width in millimetres"
 msgstr "Breite in Millimetern"
+
+#: web/app/components/AdminAiServer.vue
+msgid "window {n} tokens"
+msgstr "Fenster {n} Tokens"
 
 #: web/app/components/TextWorkspace.vue
 msgid "word"

@@ -232,3 +232,61 @@ def test_the_ai_server_follows_the_document_processes(monkeypatch, document_proc
     )
     _factories, runtime = _build_ai(args, [], ServerSettings(max_documents=10))
     assert runtime.ai_server is document_processes
+
+
+# ---------------------------------------------------------------------------------------- what the AI page reads (S8.3)
+def test_the_ai_page_reads_the_ai_server_ready_with_what_it_answers(runner_and_health):
+    runner, _ = runner_and_health
+    assert runner.loaded() is None
+    status = runner.status()
+    assert (status["state"], status["pid"], status["ends"]) == ("ready", runner.pid, 0)
+    assert status["questions"] == 0 and status["answering"] is None and status["since"]
+
+    async def main():
+        waiting = asyncio.create_task(ask(runner, "wait"))
+        await until_answering(runner)
+        busy = await asyncio.to_thread(runner.status)
+        waiting.cancel()
+        return busy
+
+    busy = asyncio.run(main())
+    assert busy["questions"] == 1 and busy["answering"] is not None
+
+
+def test_a_runner_not_yet_started_reads_as_not_started():
+    runner = AiServerRunner(
+        AiServerStart("echo", ECHO, max_new_tokens=50, timeout=60.0), health=ProviderHealth(), now=lambda: "now"
+    )
+    assert runner.status()["state"] == "not_started"
+
+
+def test_an_ai_server_that_ended_reads_as_stopped_and_starts_with_the_next_question(runner_and_health):
+    runner, _ = runner_and_health
+    asyncio.run(ask(runner))
+    kill(runner)
+    assert runner.status()["state"] == "stopped"
+    assert asyncio.run(ask(runner, "again")).say == "again"
+    status = runner.status()
+    assert (status["state"], status["ends"]) == ("ready", 1)
+
+
+@pytest.mark.must_not_break("E3.15")
+def test_an_ai_server_held_down_is_started_again_from_the_ai_page():
+    """The key risk of the AI page's states: a model held down after three ends stays down until the whole AI page is
+    saved again, and the administrator, told to press Start again, finds that it does nothing."""
+    clock = FakeTime()
+    runner, health = started(clock=clock)
+    try:
+        for _ in range(3):
+            asyncio.run(ask(runner))
+            kill(runner)
+            clock.advance(60)
+        with pytest.raises(ModelError, match="stopped three times"):
+            asyncio.run(ask(runner))
+        assert runner.status()["state"] == "held"
+        runner.start_again()
+        assert runner.status()["ends"] == 0
+        assert asyncio.run(ask(runner, "back")).say == "back"
+        assert runner.status()["state"] == "ready"
+    finally:
+        runner.close()

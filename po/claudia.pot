@@ -725,6 +725,10 @@ msgstr ""
 msgid "AI provider"
 msgstr ""
 
+#: web/app/components/AdminAiServer.vue
+msgid "AI server"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "AI…"
 msgstr ""
@@ -2141,7 +2145,7 @@ msgstr ""
 msgid "Could not draw it: {message}"
 msgstr ""
 
-#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminAi.vue web/app/components/AdminAiServer.vue web/app/components/AdminDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminSecurity.vue web/app/components/AdminTemplates.vue web/app/components/AdminTypesetting.vue web/app/components/AdminWriting.vue web/app/lib/admin-session.ts
 msgid "Could not reach the server."
 msgstr ""
 
@@ -3437,6 +3441,10 @@ msgstr ""
 msgid "Held closed since {when}. People who open it read: “This document cannot be opened right now; the administrator has been told.”"
 msgstr ""
 
+#: web/app/lib/admin-ai.ts
+msgid "Held down · ended 3 times in 5 minutes"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py web/app/components/SidePanel.vue
 msgid "Help"
 msgstr ""
@@ -3837,6 +3845,18 @@ msgstr ""
 msgid "It can still be added to the server."
 msgstr ""
 
+#: web/app/lib/admin-ai.ts
+msgid "It does not start by itself again: every question would load the model only to see it end."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended {n} times in the last 5 minutes."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "It ended."
+msgstr ""
+
 #: web/app/lib/pivots.ts
 msgid "It fills nothing yet."
 msgstr ""
@@ -3887,6 +3907,10 @@ msgstr ""
 
 #: web/app/lib/add-font.ts
 msgid "Its maker forbids putting it into documents, so neither this document nor the server can use it. {family} stays as it is."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "Its memory is free again; nothing is lost."
 msgstr ""
 
 #: web/app/components/AdminDocuments.vue
@@ -5003,6 +5027,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "Not set"
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "Not started · starts with the first question"
 msgstr ""
 
 #: web/app/components/AdminFonts.vue
@@ -6241,6 +6269,14 @@ msgstr ""
 msgid "Reads:"
 msgstr ""
 
+#: web/app/lib/admin-ai.ts
+msgid "Ready"
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "Ready · answering {a}, {w} waiting"
+msgstr ""
+
 #: web/app/lib/connection.ts
 msgid "Reconnecting…"
 msgstr ""
@@ -6855,6 +6891,10 @@ msgstr ""
 
 #: web/app/components/SaveTemplateDialog.vue
 msgid "Saved."
+msgstr ""
+
+#: web/app/components/AdminAiServer.vue
+msgid "Saving this page starts it again too."
 msgstr ""
 
 #: web/app/lib/template-change.ts
@@ -7597,7 +7637,7 @@ msgstr ""
 msgid "Start a new document"
 msgstr ""
 
-#: web/app/components/AddFontsDialog.vue
+#: web/app/components/AddFontsDialog.vue web/app/components/AdminAiServer.vue
 msgid "Start again"
 msgstr ""
 
@@ -7615,6 +7655,10 @@ msgstr ""
 
 #: web/app/lib/admin-documents.ts
 msgid "Starting"
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "Starting the model · {time} so far"
 msgstr ""
 
 #: clients/linux/src/claudia_shell_gtk/window.py
@@ -7667,6 +7711,10 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Stop this object following the layout grid"
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "Stopped · starts with the next question"
 msgstr ""
 
 #: web/app/components/StyleSpec.vue
@@ -8027,6 +8075,14 @@ msgstr ""
 
 #: web/app/lib/base-session.ts
 msgid "That was deleted. This is the last moment it was there."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server answers @ai in every document."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "The AI server is loading the model into memory. A large model takes a few minutes."
 msgstr ""
 
 #: web/app/lib/language-menu.ts
@@ -8675,6 +8731,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The minute, 0 to 59, of a time."
+msgstr ""
+
+#: web/app/lib/admin-ai.ts
+msgid "The model cannot be loaded"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -13081,6 +13141,10 @@ msgstr ""
 msgid "pictures linked from outside the file are left out"
 msgstr ""
 
+#: web/app/components/AdminAiServer.vue
+msgid "pid {pid} · since {time}"
+msgstr ""
+
 #: web/app/lib/pivots.ts
 msgid "pivot table column header"
 msgstr ""
@@ -13731,6 +13795,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "the limit for fonts got from font sources must be at least 100 MB"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/admin_api.py
+msgid "the local model does not run in an AI server here"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
@@ -14627,6 +14695,10 @@ msgstr ""
 
 #: web/app/components/PrintPreview.vue
 msgid "width in millimetres"
+msgstr ""
+
+#: web/app/components/AdminAiServer.vue
+msgid "window {n} tokens"
 msgstr ""
 
 #: web/app/components/TextWorkspace.vue

@@ -152,3 +152,30 @@ def test_a_sealed_document_s_size_is_its_file_and_its_journal(tmp_path):
             == [{"app": "composes", "id": "plan", "bytes": on_disk()}]
         )
         assert client.get("/api/admin/documents/kept").json()["disk"]["free"] > 0
+
+
+# ------------------------------------------------------------------------------------- the AI page's AI server (S8.3)
+def test_the_ai_page_reads_the_ai_server_and_starts_it_again(tmp_path):
+    from claudia_server.ai_server_runner import AiServerRunner, AiServerStart
+
+    with server(tmp_path) as client:
+        admin_session(client, tmp_path)
+        assert client.get("/api/admin/ai/server").json() == {"server": None}
+        assert client.post("/api/admin/ai/server/start-again").status_code == 404
+        desk = client.app.state.suite.first.desk
+        runner = AiServerRunner(
+            AiServerStart("echo", ("--model-factory", "claudia_ai.testing:echo_model"), 50, 60.0),
+            health=desk.health,
+            now=desk.now,
+        )
+        desk.install(provider="local", local=runner)
+        try:
+            assert client.get("/api/admin/ai/server").json()["server"]["state"] == "not_started"
+            runner.held = True
+            assert client.get("/api/admin/ai/server").json()["server"]["state"] == "held"
+            started = client.post("/api/admin/ai/server/start-again").json()["server"]
+            assert started["state"] in ("starting", "ready") and started["pid"] == runner.pid
+            assert runner.loaded() is None
+            assert client.get("/api/admin/ai/server").json()["server"]["state"] == "ready"
+        finally:
+            runner.close()

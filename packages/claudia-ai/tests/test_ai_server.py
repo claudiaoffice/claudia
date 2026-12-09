@@ -107,10 +107,10 @@ def test_health_says_loading_then_ready():
         return before, model_before, answer, after
 
     before, model_before, answer, after = run(main())
-    assert before == {"state": "loading", "sentence": "The model is loading.", "answering": None}
+    assert before == {"state": "loading", "sentence": "The model is loading.", "answering": None, "questions": 0}
     assert model_before.status_code == 503 and model_before.json()["error"]["kind"] == "loading"
     assert answer.status_code == 200, "a question asked while the model loads waits for it"
-    assert after == {"state": "ready", "sentence": "fake model is ready.", "answering": None}
+    assert after == {"state": "ready", "sentence": "fake model is ready.", "answering": None, "questions": 0}
 
 
 def test_a_model_that_fails_to_load_says_why_to_health_and_to_every_question():
@@ -127,7 +127,12 @@ def test_a_model_that_fails_to_load_says_why_to_health_and_to_every_question():
         return health, answer
 
     health, answer = run(main())
-    assert health == {"state": "failed", "sentence": "qwen-ov holds no OpenVINO model", "answering": None}
+    assert health == {
+        "state": "failed",
+        "sentence": "qwen-ov holds no OpenVINO model",
+        "answering": None,
+        "questions": 0,
+    }
     assert answer.status_code == 503
     assert answer.json()["error"] == {"kind": "error", "sentence": "qwen-ov holds no OpenVINO model"}
 
@@ -185,13 +190,15 @@ def test_past_the_waiting_questions_one_more_is_refused_at_once():
         async with client:
             running = asyncio.create_task(client.put("/v1/questions/q1", json=question(), headers=AUTH))
             await model.begun()
+            health = (await client.get("/v1/health", headers=AUTH)).json()
             refused = await client.put("/v1/questions/q2", json=question(), headers=AUTH)
             model.let_go()
             answer = await running
         service.close()
-        return refused, answer
+        return refused, answer, health
 
-    refused, answer = run(main())
+    refused, answer, health = run(main())
+    assert health["questions"] == 1 and health["answering"] is not None, "the AI page reads what it answers"
     assert refused.status_code == 503
     assert refused.json()["error"] == {"kind": "busy", "sentence": "The ai is busy; try again in a moment."}
     assert answer.status_code == 200, "the question that was running is answered"
@@ -331,7 +338,12 @@ def test_a_model_that_breaks_while_loading_is_told_in_words():
         return health, about
 
     health, about = run(main())
-    assert health == {"state": "failed", "sentence": "The model cannot be loaded: no GPU", "answering": None}
+    assert health == {
+        "state": "failed",
+        "sentence": "The model cannot be loaded: no GPU",
+        "answering": None,
+        "questions": 0,
+    }
     assert about.status_code == 503 and about.json()["error"]["kind"] == "error"
 
 
