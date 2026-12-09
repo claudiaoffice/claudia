@@ -138,6 +138,7 @@ class Script:
 SCRIPTS: list[Script] = [
     Script("demo", "computes"),
     Script("pointing", "computes"),
+    Script("resize", "computes"),
     Script("regions", "computes"),
     Script("grid-a11y", "computes"),
     Script("describe", "computes"),
