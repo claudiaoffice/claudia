@@ -3,6 +3,29 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.51.0] - 2026-12-07
+
+### Added
+- The local model runs in the AI server, a process of its own, whenever documents run in processes (E3.15 S7,
+  D1970, D1973): `ai_server_runner.AiServerRunner` stands on the `ProviderDesk` where a `ModelRunner` stood. It starts
+  the AI server (`python -m claudia_ai.server`; `claudia-server.exe --ai-server` in the frozen build), asks it over
+  REST with a key, and watches it: a death fails the running question with "The model stopped; try again.", is shown
+  on the AI page and is followed by a new AI server at the next question; three deaths in five minutes hold it down
+  until the AI page is saved again; an answer 30 s past its time limit has it killed. A question given up here stops
+  the model there. `AiRuntime(ai_server=)` and `AiRuntime.local_runner`; `ai_desk.Runner`, what the desk holds.
+- The AI page shows the local model's own sentence for what went wrong with it (it showed Anthropic's words only).
+- A question to the model that a document process gives up (the person stops it, its time limit, the document
+  closing), or whose document process dies, stops the model (E3.15 S7.3, D1972): the main process cancelled nothing
+  before, and the model answered on for nobody while every other document waited. `document_link.Link(cancellable=)`
+  names the calls whose answering a `cancel` message or the end of the link stops; the main process names
+  `ai_answer`. The AI server is told which document asks (`app/doc`), for its log and, later, its fairness.
+
+### Changed
+- The JSON of a request to the model is `claudia_ai`'s (`request_to_json`, `request_from_json`);
+  `document_calls._request_data` and `request_of` are gone.
+- New dependency: `httpx` (BSD-3-Clause, maintained, already the workspace's test client), the main process's client
+  of the AI server's REST API; the standard library's `urllib` cannot be cancelled while it waits for an answer.
+
 ## [0.50.0] - 2026-12-07
 
 ### Added

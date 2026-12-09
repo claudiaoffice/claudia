@@ -1,5 +1,5 @@
 {
- "version": "0.5.0",
+ "version": "0.6.0",
  "Agent": {
   "class": [
    "object"
@@ -34,6 +34,16 @@
   "init": "(key: 'str', model: 'str', *, base_url: 'str' = 'https://api.anthropic.com', transport: 'Transport | None' = None, read_timeout: 'float' = 30.0)",
   "methods": {
    "generate": "(self, messages: 'list[Message]', *, max_new_tokens: 'int', stop: 'Callable[[], bool]') -> 'str'"
+  },
+  "properties": []
+ },
+ "Counting": {
+  "class": [
+   "Protocol"
+  ],
+  "init": "(*args, **kwargs)",
+  "methods": {
+   "count_tokens": "(self, messages: 'list[Message]') -> 'int'"
   },
   "properties": []
  },
@@ -78,6 +88,7 @@
   "init": "(model: 'LanguageModel', agent: 'Agent | None' = None, *, max_new_tokens: 'int' = 512, timeout: 'float' = 180.0, clock: 'Callable[[], float]' = <built-in function monotonic>)",
   "methods": {
    "answer": "(self, request: 'Request') -> 'Turn'",
+   "answering_for": "(self) -> 'float | None'",
    "close": "(self) -> 'None'"
   },
   "properties": [
@@ -99,6 +110,7 @@
   ],
   "init": "(model_dir: 'str | Path', device: 'str' = 'GPU', *, temperature: 'float' = 0.3, genai: 'Any' = None)",
   "methods": {
+   "count_tokens": "(self, messages: 'list[Message]') -> 'int'",
    "generate": "(self, messages: 'list[Message]', *, max_new_tokens: 'int', stop: 'Callable[[], bool]') -> 'str'"
   },
   "properties": []
@@ -142,5 +154,23 @@
   "init": "(say: 'str' = '', calls: 'list[ToolCall]' = <factory>, problems: 'list[str]' = <factory>, raw: 'str' = '') -> None",
   "methods": {},
   "properties": []
+ },
+ "error_from_json": {
+  "function": "(data: 'dict') -> 'ModelError'"
+ },
+ "error_to_json": {
+  "function": "(error: 'ModelError') -> 'dict'"
+ },
+ "request_from_json": {
+  "function": "(data: 'object') -> 'Request'"
+ },
+ "request_to_json": {
+  "function": "(request: 'Request') -> 'dict'"
+ },
+ "turn_from_json": {
+  "function": "(data: 'dict') -> 'Turn'"
+ },
+ "turn_to_json": {
+  "function": "(turn: 'Turn') -> 'dict'"
  }
 }

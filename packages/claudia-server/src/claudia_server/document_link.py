@@ -25,6 +25,7 @@ queue is full refuses with :class:`LinkFull`, and the window that sent is closed
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import itertools
 import json
 import logging
@@ -138,7 +139,11 @@ class Link:
 
     ``on_frame`` gets every :class:`Frame`, ``on_message`` every message that is not a call or an answer, ``answer``
     answers the calls of the other end, ``on_closed`` is called once when the other end is gone. All of them run on the
-    event loop the link was started on."""
+    event loop the link was started on.
+
+    ``cancellable`` names the calls of the other end whose answering is stopped when the other end gives them up (its
+    :meth:`call` was cancelled) or goes away (D1972): a question to the model, not answered on for nobody. Any other
+    call runs to its end, and its answer is dropped."""
 
     def __init__(
         self,
@@ -150,6 +155,7 @@ class Link:
         answer: Handler | None = None,
         on_closed: Callable[[], None] = lambda: None,
         most_queued: int = MOST_QUEUED,
+        cancellable: frozenset[str] = frozenset(),
     ):
         self._connection = connection
         self._pickles = not trusted_peer  # this end sends pickles only to a document process
@@ -159,6 +165,8 @@ class Link:
         self.answer = answer
         self.on_closed = on_closed
         self._calls: dict[int, asyncio.Future] = {}
+        self.cancellable = cancellable
+        self._answering: dict[int, asyncio.Task] = {}  # the other end's cancellable calls, while they are answered
         self._waiting: dict[int, _Waiting] = {}  # the calls waited for without the event loop (:meth:`call_blocking`)
         self._numbers = itertools.count(1)
         self._write = threading.Lock()
@@ -221,6 +229,9 @@ class Link:
             if not future.done():
                 future.set_exception(LinkClosed("the document process is gone"))
         self._calls.clear()
+        for answering in self._answering.values():
+            answering.cancel()  # nobody is left to answer (D1972)
+        self._answering.clear()
         if first:
             self.on_closed()
             self.on_closed = lambda: None
@@ -278,6 +289,10 @@ class Link:
         try:
             self._put({"op": "call", "call": number, "name": name, "args": args})
             return await future
+        except asyncio.CancelledError:
+            with contextlib.suppress(LinkClosed):
+                self._put({"op": "cancel", "call": number})  # the other end stops it, if it may (``cancellable``)
+            raise
         finally:
             self._calls.pop(number, None)
 
@@ -307,7 +322,14 @@ class Link:
         if op == "answer":
             self._answered(message)
         elif op == "call":
-            asyncio.get_running_loop().create_task(self._answer(message))
+            answering = asyncio.get_running_loop().create_task(self._answer(message))
+            if message.get("name") in self.cancellable and isinstance(number := message.get("call"), int):
+                self._answering[number] = answering
+                answering.add_done_callback(lambda _task: self._answering.pop(number, None))
+        elif op == "cancel":
+            given_up = self._answering.get(message.get("call"))  # type: ignore[arg-type]
+            if given_up is not None:
+                given_up.cancel()
         else:
             self.on_message(message)
 

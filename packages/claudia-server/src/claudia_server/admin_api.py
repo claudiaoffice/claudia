@@ -37,7 +37,8 @@ from .admin_sessions import AdminSessions
 from .admin_start import ResetNote, dismiss_reset_note
 from .admin_templates import template_admin_routes
 from .ai import Ai
-from .ai_desk import ProviderDesk
+from .ai_desk import ProviderDesk, Runner
+from .ai_server_runner import AiServerRunner, AiServerStart
 from .apps import has_lens, routed_ai_for
 from .fonts import FontService
 from .http_refusal import Refused
@@ -113,6 +114,8 @@ class AiRuntime:
     (D154), and the settings page cannot change or remove it."""
     anthropic_url: str | None = None
     """The address of Anthropic, for tests and a proxy. Never a field of a page, as it would send the key anywhere."""
+    ai_server: bool = False
+    """Does the local model run in an AI server of its own (D1970)? So it does whenever documents run in processes."""
 
     def key_in_use(self, settings: AiSettings) -> str | None:
         """The provider key that is used: the operator's, else the saved one."""
@@ -139,7 +142,7 @@ class AiRuntime:
             raise AiRefused(error.reason, sentence) from error
 
     @property
-    def runner(self) -> ModelRunner | None:
+    def runner(self) -> Runner | None:
         """The local model that is loaded, if any."""
         return self.desk.local
 
@@ -180,16 +183,27 @@ class AiRuntime:
         for runner in replaced:
             await asyncio.to_thread(runner.close)
 
-    async def _load(self, model_dir: str, settings: AiSettings, *, required: bool) -> ModelRunner | None:
+    def local_runner(self, model_dir: str, device: str, max_tokens: int, timeout: float) -> Runner:
+        """The local model of ``model_dir`` on ``device``: in an AI server of its own when documents run in processes
+        (D1970), else in this process. Blocks until it is loaded; ``ModelError`` if it cannot be."""
+        if not self.ai_server:
+            return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
+        runner = AiServerRunner(
+            AiServerStart.of_folder(model_dir, device, max_tokens, timeout), health=self.desk.health, now=self.desk.now
+        )
+        runner.start()
+        failure = runner.loaded()
+        if failure is not None:
+            runner.close()
+            raise ModelError(failure)
+        return runner
+
+    async def _load(self, model_dir: str, settings: AiSettings, *, required: bool) -> Runner | None:
         """The local model of ``model_dir``. With ``Claude`` as the provider a model that cannot be loaded is not a
         reason to refuse Claude: the stand-in answers where the model would have."""
         try:
             runner = await asyncio.to_thread(
-                lambda: ModelRunner(
-                    OpenVinoModel(model_dir, settings.device),
-                    max_new_tokens=settings.max_tokens,
-                    timeout=settings.timeout,
-                )
+                self.local_runner, model_dir, settings.device, settings.max_tokens, settings.timeout
             )
         except ModelError as exc:
             if not required:
@@ -197,7 +211,7 @@ class AiRuntime:
                 return None
             raise ValueError(str(exc)) from exc
         if required and not any_lens(self.models):
-            runner.close()
+            await asyncio.to_thread(runner.close)
             raise ValueError(msg("this server's document model has no ai yet"))
         return runner
 
@@ -462,8 +476,12 @@ def _ai_state(context: AdminContext) -> dict:
     failure = desk.health.last
     last_error = None
     if failure is not None:
-        sentence = failure.reason.admin_sentence(
-            model=settings.claude.model, seconds=settings.timeout, detail=failure.detail
+        sentence = (
+            failure.detail  # the local model's sentence is its own (D1973)
+            if failure.provider == LOCAL
+            else failure.reason.admin_sentence(
+                model=settings.claude.model, seconds=settings.timeout, detail=failure.detail
+            )
         )
         last_error = {
             "provider": failure.provider,
