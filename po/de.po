@@ -793,7 +793,7 @@ msgstr "Eintrag hinzufügen"
 msgid "Add Entry…"
 msgstr "Eintrag hinzufügen …"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Add Sheet"
 msgstr "Blatt hinzufügen"
 
@@ -1201,7 +1201,7 @@ msgstr "Zum Anwenden braucht es einen Schlüssel und den bestätigten Satz."
 msgid "Apply style"
 msgstr "Format anwenden"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Apply style “{name}”"
 msgstr "Stil „{name}“ anwenden"
 
@@ -1229,7 +1229,7 @@ msgstr "Anordnen"
 msgid "Arrows"
 msgstr "Pfeiltasten"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Arrows, Tab, Enter"
 msgstr "Pfeiltasten, Tab, Eingabe"
 
@@ -1533,7 +1533,7 @@ msgstr "Zellformate über das hinaus, was das Format fasst"
 msgid "Cell looks the format cannot hold"
 msgstr "Zellformate, die das Format nicht fassen kann"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Cell menu"
 msgstr "Zellmenü"
 
@@ -1549,7 +1549,7 @@ msgstr "Zellen"
 msgid "Cells are"
 msgstr "Zellen sind"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Cells hold no lists"
 msgstr "Zellen enthalten keine Listen"
 
@@ -1953,7 +1953,7 @@ msgstr "Spalte rechts"
 msgid "Column Width…"
 msgstr "Spaltenbreite…"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Column menu"
 msgstr "Spaltenmenü"
 
@@ -2073,7 +2073,7 @@ msgstr "In SQL-Abfrage umwandeln…"
 msgid "Copied"
 msgstr "Kopiert"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/query-notes.ts
 msgid "Copied the result as values."
 msgstr "Das Ergebnis als Werte kopiert."
 
@@ -2177,11 +2177,11 @@ msgstr "Strg"
 msgid "Ctrl + Backspace / Delete"
 msgstr "Strg + Rücktaste / Entf"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "Ctrl + C / X / V"
 msgstr "Strg + C / X / V"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Ctrl + arrows"
 msgstr "Strg + Pfeiltasten"
 
@@ -2509,7 +2509,7 @@ msgstr "Ziehen Sie Felder zwischen die Bereiche oder nutzen Sie das ▾-Menü ei
 msgid "Drag to move the table"
 msgstr "Ziehen, um die Tabelle zu verschieben"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw new random numbers ({key})"
 msgstr "Neue Zufallszahlen ziehen ({key})"
 
@@ -2517,11 +2517,11 @@ msgstr "Neue Zufallszahlen ziehen ({key})"
 msgid "Draw new random numbers for everybody"
 msgstr "Neue Zufallszahlen für alle ziehen"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw {n}"
 msgstr "Ziehung {n}"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Draw {n}: draw new random numbers"
 msgstr "Ziehung {n}: neue Zufallszahlen ziehen"
 
@@ -2621,7 +2621,7 @@ msgstr "Präsentation beenden (Esc)"
 msgid "Enter"
 msgstr "Eingabe"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Enter / Tab / Esc"
 msgstr "Eingabe / Tab / Esc"
 
@@ -2721,7 +2721,7 @@ msgstr "Excel zeichnet ein Histogramm und ein Boxdiagramm dieser Datei, wie sie 
 msgid "Excel has no formula for this: the file holds the current value."
 msgstr "Excel hat dafür keine Formel: Die Datei enthält den aktuellen Wert."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Excel workbook (.xlsx)"
 msgstr "Excel-Arbeitsmappe (.xlsx)"
 
@@ -2765,7 +2765,7 @@ msgstr "Exportiert."
 msgid "Export…"
 msgstr "Exportieren…"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "F6 / Shift + F6"
 msgstr "F6 / Umschalt + F6"
 
@@ -2961,7 +2961,7 @@ msgstr "Ordner {name}"
 msgid "Folder {name} made."
 msgstr "Ordner {name} angelegt."
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/Workspace.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/SheetWorkspace.vue
 msgid "Follow Computation"
 msgstr "Berechnung verfolgen"
 
@@ -3053,7 +3053,7 @@ msgstr "Für die Zelle"
 msgid "For {doc}, as {user}. Everybody else keeps their own password."
 msgstr "Für {doc}, als {user}. Alle anderen behalten ihr eigenes Passwort."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Forecast"
 msgstr "Prognose"
 
@@ -4509,7 +4509,7 @@ msgstr "Meine Orte"
 msgid "My places and collections"
 msgstr "Meine Orte und Sammlungen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/components/Workspace.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "Name"
 
@@ -4693,7 +4693,7 @@ msgstr "Neue PivotTable"
 msgid "New presentation"
 msgstr "Neue Präsentation"
 
-#: web/app/components/FooterBar.vue web/app/components/Workspace.vue
+#: web/app/components/FooterBar.vue web/app/components/SheetWorkspace.vue
 msgid "New sheet"
 msgstr "Neues Blatt"
 
@@ -4813,7 +4813,7 @@ msgstr "Kein Shell-Zugriff, kein Netzwerk, keine Dateien außerhalb der Aufgabe 
 msgid "No slide follows it yet"
 msgstr "Noch folgt ihm keine Folie"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "No style gives a heading level here."
 msgstr "Hier gibt keine Formatvorlage eine Überschriftenebene."
 
@@ -5397,7 +5397,7 @@ msgstr "Das hiesige öffnen"
 msgid "OpenDocument presentation (.odp)"
 msgstr "OpenDocument-Präsentation (.odp)"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "OpenDocument spreadsheet (.ods)"
 msgstr "OpenDocument-Tabelle (.ods)"
 
@@ -6005,7 +6005,7 @@ msgstr "Die Rechtschreibbrille auf- oder absetzen: falsch geschriebene Wörter w
 msgid "Put the chart back on a sheet, beside the cells it reads"
 msgstr "Das Diagramm zurück auf ein Blatt setzen, neben die Zellen, die es liest"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/sheet-pivots.ts
 msgid "Put the cursor in a pivot table first."
 msgstr "Setzen Sie den Cursor zuerst in eine PivotTable."
 
@@ -6333,7 +6333,7 @@ msgstr "Entfernt „{name}“ von diesem Server. Präsentationen, die daraus ent
 msgid "Removing the key switches this server to the local model, because nothing else could answer."
 msgstr "Wird der Schlüssel entfernt, wechselt dieser Server zum lokalen Modell, denn sonst könnte nichts antworten."
 
-#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/AdminFonts.vue web/app/components/NamesDialog.vue web/app/components/OpenDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StylesDialog.vue web/app/components/TextWorkspace.vue
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -6357,7 +6357,7 @@ msgstr "Literatureintrag umbenennen"
 msgid "Rename collection"
 msgstr "Sammlung umbenennen"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Rename sheet"
 msgstr "Blatt umbenennen"
 
@@ -6597,7 +6597,7 @@ msgstr "Zeilenhöhe…"
 msgid "Row height"
 msgstr "Zeilenhöhe"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Row menu"
 msgstr "Zeilenmenü"
 
@@ -6889,7 +6889,7 @@ msgstr "Wählen Sie zuerst ein Objekt aus, hinter dem etwas liegt."
 msgid "Select an object with something in front of it first."
 msgstr "Wählen Sie zuerst ein Objekt aus, vor dem etwas liegt."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Select cells or an object to style them"
 msgstr "Wählen Sie Zellen oder ein Objekt aus, um sie zu formatieren"
 
@@ -6949,7 +6949,7 @@ msgstr "Wählen Sie zuerst zwei oder mehr Objekte aus."
 msgid "Select {blocker}"
 msgstr "{blocker} auswählen"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Selected: {name}"
 msgstr "Ausgewählt: {name}"
 
@@ -7053,7 +7053,7 @@ msgstr "Teilen…"
 msgid "Sharing is not here yet in this app."
 msgstr "Übernehmen gibt es in dieser App noch nicht."
 
-#: packages/claudia-computes/src/claudia_computes/model.py web/app/components/Workspace.vue web/app/lib/chat-references.ts web/app/lib/session.ts
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/lib/chat-references.ts web/app/lib/name-defining.ts web/app/lib/session.ts
 msgid "Sheet"
 msgstr "Blatt"
 
@@ -7077,7 +7077,7 @@ msgstr "Shell-Vertrag v{SHELL_CONTRACT_VERSION}"
 msgid "Shift"
 msgstr "Umschalt"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Shift + arrows or drag"
 msgstr "Umschalt + Pfeiltasten oder Ziehen"
 
@@ -7109,7 +7109,7 @@ msgstr "Pivot als SQL anzeigen…"
 msgid "Show Who Wrote What"
 msgstr "Anzeigen, wer was geschrieben hat"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Show a sheet first."
 msgstr "Zeigen Sie zuerst ein Blatt an."
 
@@ -7365,7 +7365,7 @@ msgstr "Es wird etwas wiederholt, das nicht da ist."
 msgid "Something this format has no place for"
 msgstr "Etwas, wofür dieses Format keinen Platz hat"
 
-#: web/app/lib/base-session.ts web/app/lib/session.ts
+#: web/app/lib/account-api.ts web/app/lib/base-session.ts web/app/lib/session.ts
 msgid "Something went wrong."
 msgstr "Etwas ist schiefgegangen."
 
@@ -7513,7 +7513,7 @@ msgstr "Schritt {at} von {total}"
 msgid "Steps"
 msgstr "Schritte"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Stop Following"
 msgstr "Verfolgen beenden"
 
@@ -7649,7 +7649,7 @@ msgstr "TRUE, wenn der ganzzahlige Teil der Zahl ungerade ist."
 msgid "Tab / Shift + Tab"
 msgstr "Tab / Umschalt + Tab"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Tab menu"
 msgstr "Registermenü"
 
@@ -7801,7 +7801,7 @@ msgstr "Text vor Ebene {level}"
 msgid "Text box"
 msgstr "Textfeld"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Text boxes and shapes go on a slide: show a slide tab first."
 msgstr "Textfelder und Formen gehören auf eine Folie: Zeigen Sie zuerst eine Folie an."
 
@@ -7853,7 +7853,7 @@ msgstr "Das hat nicht geklappt: {reason}. Es wurde nichts hinzugefügt."
 msgid "That document exists already — or the name or password is not acceptable. Try Open."
 msgstr "Dieses Dokument gibt es schon – oder der Name oder das Passwort ist nicht zulässig. Versuchen Sie es mit Öffnen."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "That does not fit on the sheet."
 msgstr "Das passt nicht aufs Blatt."
 
@@ -7869,7 +7869,7 @@ msgstr "Die Datei ist zu groß (höchstens {mb} MB)."
 msgid "That is not this server's setup code. Check the log of its last start: a restart makes a new code."
 msgstr "Das ist nicht der Einrichtungscode dieses Servers. Sehen Sie im Protokoll seines letzten Starts nach: Ein Neustart erzeugt einen neuen Code."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "That is too much to paste at once (at most 10,000 cells)."
 msgstr "Das ist zu viel auf einmal zum Einfügen (höchstens 10.000 Zellen)."
 
@@ -7985,7 +7985,7 @@ msgstr "Die untere Seite"
 msgid "The braces are nested too deeply on line {line}"
 msgstr "Die geschweiften Klammern sind in Zeile {line} zu tief verschachtelt"
 
-#: web/app/components/OutcomePopover.vue web/app/components/Workspace.vue
+#: web/app/components/OutcomePopover.vue web/app/lib/query-notes.ts
 msgid "The browser did not allow copying."
 msgstr "Der Browser hat das Kopieren nicht erlaubt."
 
@@ -9385,11 +9385,11 @@ msgstr "Nach dem Ende des Eintrags folgt noch mehr, in Zeile {line}: Fügen Sie 
 msgid "There is no heading style a level deeper."
 msgstr "Es gibt keine Überschriften-Formatvorlage eine Ebene tiefer."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/lib/menus/window-handlers.ts
 msgid "There is no history to replay yet."
 msgstr "Es gibt noch keinen Verlauf zum Abspielen."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
+#: web/app/lib/list-formatting.ts
 msgid "There is no list before this one to go on from."
 msgstr "Vor dieser Liste gibt es keine, an die sie anschließen kann."
 
@@ -9401,7 +9401,7 @@ msgstr "Es gibt keine Liste {numbering!r}, in der das Format „{name}“ nummer
 msgid "There is no place to go back to."
 msgstr "Es gibt keine Stelle, zu der Sie zurückgehen können."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue web/app/lib/menus/reference-handlers.ts
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/lib/menus/reference-handlers.ts
 msgid "There is no reference here."
 msgstr "Hier ist kein Verweis."
 
@@ -9549,7 +9549,7 @@ msgstr "Dieser Rückwärtsschrägstrich hat hier keine Bedeutung."
 msgid "This cannot be redacted: {why}"
 msgstr "Das lässt sich nicht schwärzen: {why}"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "This cell has no alternatives and does not depend on any."
 msgstr "Diese Zelle hat keine Alternativen und hängt von keinen ab."
 
@@ -9597,7 +9597,7 @@ msgstr "Dieses Dokument kann nicht sagen, was das Löschen des Formats bewirken 
 msgid "This document has asked for {n} fonts at once. Get the others in a moment."
 msgstr "Dieses Dokument hat {n} Schriften auf einmal verlangt. Holen Sie die übrigen gleich danach."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "This document has no sheet yet."
 msgstr "Dieses Dokument hat noch kein Blatt."
 
@@ -9713,7 +9713,7 @@ msgstr "Dieses Muster hat zu viele ineinander verschachtelte Klammern."
 msgid "This picture only"
 msgstr "Nur dieses Bild"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/sheet-pivots.ts
 msgid "This pivot table has no value field yet. Put a field into Values."
 msgstr "Diese PivotTable hat noch kein Wertefeld. Legen Sie ein Feld in Werte."
 
@@ -9733,7 +9733,7 @@ msgstr "Diese Abfrage"
 msgid "This removes {doc} from the server for good — its content, its history and its chat, and everybody's access to it. There is no way back: no recycle bin, no undo. Make sure everybody who needs something from it has it first (File ▸ Download)."
 msgstr "Dadurch wird {doc} endgültig vom Server entfernt – Inhalt, Verlauf und Chat sowie der Zugang aller dazu. Es gibt kein Zurück: keinen Papierkorb, kein Rückgängigmachen. Stellen Sie sicher, dass alle, die etwas daraus brauchen, es zuvor haben (Datei ▸ Herunterladen)."
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/query-notes.ts
 msgid "This result has no name to take its cells from: select them and copy (Ctrl+C)."
 msgstr "Dieses Ergebnis hat keinen Namen, aus dem sich seine Zellen nehmen ließen: Wählen Sie sie aus und kopieren Sie (Strg+C)."
 
@@ -9825,7 +9825,7 @@ msgstr "Auf diesem Server ist kein {tool} eingerichtet."
 msgid "This server keeps no sealed documents, so there is nothing to set here."
 msgstr "Dieser Server verwaltet keine versiegelten Dokumente, daher gibt es hier nichts einzustellen."
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "This server offers no such shape."
 msgstr "Dieser Server bietet diese Form nicht an."
 
@@ -9893,7 +9893,7 @@ msgstr "Dieser Text hat noch keine Überschriften. Geben Sie einem Absatz eine �
 msgid "This value is not in the pivot table (any more)."
 msgstr "Dieser Wert ist nicht (mehr) in der PivotTable."
 
-#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/Workspace.vue
+#: packages/claudia-computes/src/claudia_computes/chart_places.py web/app/components/SheetWorkspace.vue
 msgid "This workbook has no sheet."
 msgstr "Diese Arbeitsmappe hat kein Blatt."
 
@@ -10041,7 +10041,7 @@ msgstr "Geben Sie eine beliebige Modell-ID ein: Die Liste der Modelle ändert si
 msgid "Type the address of a server, such as demo.example.org:8420."
 msgstr "Geben Sie die Adresse eines Servers ein, zum Beispiel demo.example.org:8420."
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "Type, F2 or double click"
 msgstr "Tippen, F2 oder Doppelklick"
 
@@ -10545,7 +10545,7 @@ msgstr "Text"
 msgid "Words take the style"
 msgstr "Text hat das Format"
 
-#: web/app/components/Workspace.vue
+#: web/app/lib/name-defining.ts
 msgid "Workbook"
 msgstr "Arbeitsmappe"
 
@@ -11577,7 +11577,7 @@ msgstr "Spalten: In dieser Version höchstens ein Spaltenfeld"
 msgid "comments"
 msgstr "Kommentare"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "completions"
 msgstr "Vervollständigungen"
 
@@ -11617,7 +11617,7 @@ msgstr "Inhalt"
 msgid "content and history"
 msgstr "Inhalt und Verlauf"
 
-#: web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "copy, cut and paste, also from and to other programs"
 msgstr "kopieren, ausschneiden und einfügen, auch aus und in andere Programme"
 
@@ -11745,7 +11745,7 @@ msgstr "jeder Bereich ist ein Absatz mit einem Anfang vor seinem Ende"
 msgid "edit"
 msgstr "bearbeiten"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "edit a cell (others are kept out of it while you do)"
 msgstr "eine Zelle bearbeiten (andere bleiben währenddessen ausgeschlossen)"
 
@@ -12125,7 +12125,7 @@ msgstr "sein Text wird weggelassen: keine Schrift, um ihn zu zeichnen"
 msgid "its text stays as a free box"
 msgstr "ihr Text bleibt als freies Feld"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "jump to the edge of a block of data"
 msgstr "zum Rand eines Datenblocks springen"
 
@@ -12133,7 +12133,7 @@ msgstr "zum Rand eines Datenblocks springen"
 msgid "just now"
 msgstr "gerade eben"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "keep and go down / keep and go right / cancel"
 msgstr "behalten und nach unten / behalten und nach rechts / abbrechen"
 
@@ -12169,7 +12169,7 @@ msgstr "Layouts"
 msgid "least"
 msgstr "kleinster"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "leave the table: on to the next / back to the previous part of the window"
 msgstr "die Tabelle verlassen: weiter zum nächsten / zurück zum vorherigen Teil des Fensters"
 
@@ -12333,7 +12333,7 @@ msgstr "um 10 Einheiten verschieben; mit Umschalt um 1"
 msgid "move it; the handles resize it"
 msgstr "verschieben; die Griffe ändern die Größe"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "move through the table"
 msgstr "durch die Tabelle bewegen"
 
@@ -13101,7 +13101,7 @@ msgstr "search_replace: Das würde {count} Texte ändern, höchstens {limit} auf
 msgid "search_replace: the search took longer than {seconds} seconds, so nothing was replaced: narrow it"
 msgstr "search_replace: die Suche hat länger als {seconds} Sekunden gedauert, darum wurde nichts ersetzt: Grenzen Sie sie ein"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "select a block"
 msgstr "einen Block auswählen"
 
@@ -15149,7 +15149,7 @@ msgstr "{name}, {kind}, gehalten von {user}"
 msgid "{name}, {place} of {of} from the front"
 msgstr "{name}, {place} von {of} von vorne"
 
-#: web/app/components/Workspace.vue
+#: web/app/components/SheetWorkspace.vue
 msgid "{name}: {role}"
 msgstr "{name}: {role}"
 
