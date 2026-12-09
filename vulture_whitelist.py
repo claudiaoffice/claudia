@@ -67,6 +67,10 @@ used.set_processes  # PUT /api/admin/settings/processes (D1897)
 used.set_jobs  # PUT /api/admin/settings/jobs (D1962)
 used.held_documents  # GET /api/admin/documents/held (D1896)
 used.reopen_document  # POST /api/admin/documents/held/{app}/{id}/reopen (D1896)
+used.kept_documents  # GET /api/admin/documents/kept (E3.15 S8)
+used.documents_in_use  # GET /api/admin/documents/in-use (E3.15 S8)
+used.ai_server_state  # GET /api/admin/ai/server (E3.15 S8)
+used.start_ai_server_again  # POST /api/admin/ai/server/start-again (E3.15 S8, D1973)
 used.reveal_access_secret  # GET /api/admin/settings/access-secret
 used.put_access_secret  # PUT /api/admin/settings/access-secret
 used.rotate_access_secret  # POST /api/admin/settings/access-secret/rotate

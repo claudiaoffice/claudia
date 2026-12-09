@@ -245,7 +245,8 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   127.0.0.1 with a key (API v1: see `claudia_ai.server`). A crash or an out-of-memory kill of the model then takes
   nothing else with it: the question that was running is answered "The model stopped; try again.", the AI page says
   why, and the next question starts a new AI server. After three deaths in five minutes it stays down until the AI
-  page is saved again. An answer 30 s past its time limit has the AI server killed (the model no longer asks whether
+  page is saved again or an administrator presses Start again there. The AI page shows its state (starting, ready,
+  stopped, held down; `GET /api/admin/ai/server`, `POST /api/admin/ai/server/start-again`). An answer 30 s past its time limit has the AI server killed (the model no longer asks whether
   to stop). A question given up in a document stops the model, and more than eight waiting questions are refused at
   once. With `--in-process-documents` the model stays in the server's process. While the model
   works the event loop serves everybody else and the others see "ai is typing". A failure is answered in the chat
@@ -295,6 +296,8 @@ administrator has been told" (4513, final), the log has an error line, and it st
 the server (`supervisor/held.json` in the state folder), until an administrator opens it again:
 
 ```text
+GET  /api/admin/documents/kept                         what is kept: by app the count, bytes on disk, last change; the largest; free disk
+GET  /api/admin/documents/in-use                       what runs: each open document's people, state, memory, deaths in 5 min; those held
 GET  /api/admin/documents/held                         the documents held closed, since when, how the last process ended
 POST /api/admin/documents/held/<app>/<id>/reopen       open one again (its deaths are forgotten)
 ```

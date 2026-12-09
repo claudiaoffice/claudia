@@ -1,5 +1,5 @@
 {
- "version": "0.51.0",
+ "version": "0.52.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -269,7 +269,8 @@
    "documents": "(self) -> 'list[StoredInfo]'",
    "exists": "(self, doc_id: 'str') -> 'bool'",
    "open": "(self, doc_id: 'str') -> 'Document'",
-   "release": "(self, doc_id: 'str') -> 'None'"
+   "release": "(self, doc_id: 'str') -> 'None'",
+   "sizes": "(self) -> 'dict[str, int]'"
   },
   "properties": [
    "app",
@@ -383,6 +384,7 @@
    "check_id": "(doc_id: 'object') -> 'str'",
    "count_known": "(self) -> 'int'",
    "describe": "(self, doc_id: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
+   "disk": "(self) -> 'tuple[int, int] | None'",
    "ensure_room": "(self) -> 'None'",
    "executor_for": "(self, doc_id: 'str') -> 'DocumentExecutor'",
    "exists": "(self, doc_id: 'str') -> 'bool'",
@@ -400,6 +402,7 @@
    "original": "(self, doc_id: 'str') -> 'bytes | None'",
    "place": "(self, doc_id: 'str', data: 'bytes') -> 'None'",
    "share_room": "(self, room: 'Room') -> 'None'",
+   "sizes": "(self) -> 'dict[str, int]'",
    "start": "(self) -> 'None'",
    "stop": "(self) -> 'None'",
    "sweep": "(self) -> 'None'",
@@ -725,6 +728,7 @@
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
    "set_role_in_turn": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'tuple[Account, Future]'",
+   "sizes": "(self) -> 'dict[str, int]'",
    "take_private": "(self, doc_id: 'str', name: 'str') -> 'PrivateNotesKey | None'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",
    "verify": "(self, doc_id: 'str', credentials: 'Credentials') -> 'Account | None'",

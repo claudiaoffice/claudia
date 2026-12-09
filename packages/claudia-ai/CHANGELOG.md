@@ -5,6 +5,10 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- The AI server's `GET /v1/health` also says how many questions it has (`questions`: the one it answers and
+  those that wait), for the AI page (E3.15 S8).
+
 ## [0.6.0] - 2026-12-07
 
 The AI server: the local model in a program of its own, behind a REST API (E3.15 S7, D1970-D1972).

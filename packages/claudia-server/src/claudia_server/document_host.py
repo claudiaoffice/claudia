@@ -496,6 +496,10 @@ class DocumentProcesses:
         """The processes of ``app``'s documents that run and are not ending."""
         return [r for (a, _), r in self._running.items() if a == app and not r.ending]
 
+    def all(self) -> list[RunningDocument]:
+        """The processes of every app's documents that run and are not ending."""
+        return [r for r in self._running.values() if not r.ending]
+
     @property
     def count(self) -> int:
         """How many document processes run now, ending ones too (they hold their memory until they are gone)."""

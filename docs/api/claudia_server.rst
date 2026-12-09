@@ -83,7 +83,7 @@ ended unasked comes back when its windows connect again; after three deaths in f
 across a restart of the server, until an administrator opens it again.
 
 .. autoclass:: claudia_server.supervisor.Supervisor
-   :members: died, is_held, held, reopen
+   :members: died, deaths, is_held, held, reopen
 .. autoclass:: claudia_server.supervisor.Held
    :no-members:
 .. autodata:: claudia_server.protocol.RESTARTED_CLOSE
@@ -91,6 +91,12 @@ across a restart of the server, until an administrator opens it again.
 .. autoclass:: claudia_server.server_settings.ProcessSettings
    :members: checked
 .. autofunction:: claudia_server.memory_cap.cap_process
+
+What the Documents page of the server settings shows (S8): what the server keeps, and what runs now.
+
+.. autofunction:: claudia_server.documents_view.kept
+.. autofunction:: claudia_server.documents_view.in_use
+.. autofunction:: claudia_server.process_memory.resident_bytes
 
 What a document process starts from, and the link:
 
@@ -333,6 +339,7 @@ The local model in an AI server of its own (E3.15 S7, D1970, D1973):
 .. automodule:: claudia_server.ai_server_runner
    :no-index:
 .. autoclass:: claudia_server.ai_server_runner.AiServerRunner
+   :members: start, loaded, status, start_again, answer, close
 .. autoclass:: claudia_server.ai_server_runner.AiServerStart
 .. autoclass:: claudia_server.ai_consent.AiConsent
 .. autoclass:: claudia_server.ai_consent.ConsentBook

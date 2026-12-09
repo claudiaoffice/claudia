@@ -298,6 +298,16 @@ class FileProvider:
         finally:
             store.close()
 
+    def sizes(self) -> dict[str, int]:
+        """The bytes each stored document takes on disk, by id: everything in its folder (E3.15 S8)."""
+        found = {}
+        for folder in (self.root / "docs").iterdir():
+            if folder.is_dir() and _ID.fullmatch(folder.name):
+                found[folder.name] = sum(
+                    path.stat().st_size for path in folder.rglob("*") if path.is_file() and not path.is_symlink()
+                )
+        return found
+
     def documents(self) -> list[StoredInfo]:
         """Every stored document, the most recently changed first."""
         found = []

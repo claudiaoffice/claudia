@@ -119,11 +119,17 @@ class ModelService:
             self._loaded.set()
 
     def health(self) -> dict:
-        """Whether the model is loading, ready or failed, with a sentence for the administrator, and for how many
+        """Whether the model is loading, ready or failed, with a sentence for the administrator, for how many
         seconds the model has been working on its answer (``None`` while it works on none): a watchdog of the AI
-        server reads that (D1973)."""
+        server reads that (D1973); and how many questions it has, the one it answers and those that wait (the AI
+        page shows them, E3.15 S8)."""
         answering = None if self._runner is None else self._runner.answering_for()
-        return {"state": self.state, "sentence": self.sentence, "answering": answering}
+        return {
+            "state": self.state,
+            "sentence": self.sentence,
+            "answering": answering,
+            "questions": len(self._questions),
+        }
 
     def about(self) -> dict:
         """The model's name, its window in tokens (``None`` if it does not say), the longest answer and the time
