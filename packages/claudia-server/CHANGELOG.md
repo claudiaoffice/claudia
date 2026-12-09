@@ -9,12 +9,17 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - Server settings ▸ Documents (E3.15 S8, #711): `GET /api/admin/documents/kept` says what the server keeps (by app the
   documents, their bytes on disk and the last change; the three largest; the free disk) and
   `GET /api/admin/documents/in-use` what runs now (each open document's people, state, resident memory and deaths in
-  the last five minutes; the documents held closed). `documents_view`, `process_memory.resident_bytes` (from `/proc`;
-  unknown elsewhere), `Hub.sizes` and `Hub.disk`, `sizes()` of both stores, `Supervisor.deaths`,
-  `DocumentProcesses.all`.
+  the last five minutes; the documents held closed). `documents_view`, `process_memory.resident_bytes`, `Hub.sizes`
+  and `Hub.disk`, `sizes()` of both stores, `Supervisor.deaths`, `DocumentProcesses.all`.
 - The AI page reads the AI server's state (`GET /api/admin/ai/server`: not started, starting, ready, failed, stopped,
   held) and starts it again after it was held down (`POST /api/admin/ai/server/start-again`, D1973):
   `AiServerRunner.status` and `start_again`.
+
+### Changed
+- New dependency: `psutil` (BSD-3-Clause, maintained since 2009, wheels for Linux, macOS and Windows), to read the
+  memory a document's processes hold on every system the server runs on. The alternative was calling each system
+  ourselves (`/proc` on Linux, `proc_pidinfo` on macOS, `GetProcessMemoryInfo` on Windows through `ctypes`): code of
+  our own on two systems CI does not run, failing quietly where a C layout is wrong (the owner's choice, 2026-12-09).
 
 ## [0.51.0] - 2026-12-07
 

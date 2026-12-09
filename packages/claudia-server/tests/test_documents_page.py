@@ -3,7 +3,6 @@ what the server keeps (how many documents of each app, their size on disk, the f
 document's process, the people in it, its memory and its deaths)."""
 
 import os
-import sys
 
 import process_tools
 import pytest
@@ -13,8 +12,6 @@ from test_supervisor import Clock, admin_session, hello, kill_with_open_window, 
 from claudia_server.cli import make_plan
 from claudia_server.process_memory import resident_bytes
 from claudia_server.supervisor import Supervisor
-
-LINUX = sys.platform.startswith("linux")
 
 
 # ------------------------------------------------------------------------------------------------- the pieces
@@ -31,19 +28,13 @@ def test_the_supervisor_counts_a_document_s_deaths_of_the_last_five_minutes():
     assert supervisor.deaths("composes", "other") == 0
 
 
-@pytest.mark.skipif(not LINUX, reason="the memory of a process is read from /proc")
 def test_the_memory_of_a_process_is_what_it_holds_now():
     assert resident_bytes([os.getpid()]) > 10 * 1024 * 1024
     assert resident_bytes([]) == 0
 
 
 def test_the_memory_of_a_process_that_is_gone_is_none_of_it():
-    assert resident_bytes([2**30]) in (0, None)
-
-
-def test_where_memory_cannot_be_read_it_is_unknown(monkeypatch):
-    monkeypatch.setattr("claudia_server.process_memory._PROC", None)
-    assert resident_bytes([os.getpid()]) is None
+    assert resident_bytes([2**30]) == 0
 
 
 # ------------------------------------------------------------------------------------------------ a whole server
@@ -98,8 +89,8 @@ def test_the_page_lists_each_open_document_with_its_people_memory_and_deaths(tmp
             assert in_use["separate"] is True
             (row,) = [r for r in in_use["documents"] if r["id"] == "plan"]
             assert (row["app"], row["state"], row["people"], row["deaths"]) == ("composes", "running", 1, 0)
-            assert row["memory"] is None or row["memory"] > 0
-            assert in_use["memory"] is None or in_use["memory"] >= (row["memory"] or 0)
+            assert row["memory"] > 10 * 1024 * 1024, "a document process holds its interpreter at least"
+            assert in_use["memory"] >= row["memory"]
             assert in_use["most_open"] >= 1 and in_use["held"] == []
         kill_with_open_window(client, "plan")
         with client.websocket_connect("/api/composes/docs/plan/ws") as ws:

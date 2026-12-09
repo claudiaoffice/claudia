@@ -4,7 +4,7 @@ Made by `scripts/third_party.py` from `uv.lock` and `web/package-lock.json`; do 
 The language data the writing tools read (dictionaries, thesauri, word frequencies) is listed in
 Help ▸ About ▸ Data and licences.
 
-## The server and its apps (Python, 34 packages)
+## The server and its apps (Python, 35 packages)
 
 | Package | Version | Licence |
 |---|---|---|
@@ -28,6 +28,7 @@ Help ▸ About ▸ Data and licences.
 | openpyxl | 3.1.5 | MIT |
 | opentelemetry-api | 1.45.2 | Apache-2.0 |
 | pillow | 13.0.0 | MIT-CMU |
+| psutil | 7.2.2 | BSD-3-Clause |
 | pycparser | 3.12 | BSD-3-Clause |
 | pydantic | 2.14.2 | MIT |
 | pydantic-core | 2.50.2 | MIT |

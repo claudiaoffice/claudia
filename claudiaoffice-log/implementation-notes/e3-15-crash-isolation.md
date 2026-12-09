@@ -640,10 +640,10 @@ on top with Open again…; the limits (most open at once, memory per document, t
 button through the routes S3 and S4 already had. The page reads what runs every 5 s while it is shown, and the
 sidebar's Documents item counts the documents held closed.
 
-**Memory is what a process holds, not what it may take.** `process_memory.resident_bytes` reads the resident set from
-`/proc/<pid>/statm` (the document process and its workers together). The cap of S4 limits address space, which is far
-larger; a bar against the cap is a guide, not a promise. Without `/proc` (macOS, Windows) the page says the memory is
-not known rather than guess: psutil would read it there, and this one figure does not yet justify the dependency.
+**Memory is what a process holds, not what it may take.** `process_memory.resident_bytes` reads the resident set
+with psutil (the working set on Windows), the document process and its workers together. The cap of S4 limits address
+space, which is far larger; a bar against the cap is a guide, not a promise. First built on `/proc` alone, so macOS
+and Windows read "not known"; the owner chose psutil over calling each system through `ctypes` (2026-12-09).
 
 **The AI server's states (Q7).** `AiServerRunner.status` says not started, starting (seconds so far), ready (questions
 and how long the present answer runs; the window), failed, stopped or held; the AI page shows it under "Answering

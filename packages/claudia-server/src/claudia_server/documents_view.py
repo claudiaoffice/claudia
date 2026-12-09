@@ -67,7 +67,7 @@ def in_use(suite: Suite) -> dict:
         return found
     rows = [_row(processes, running) for running in processes.all()]
     found["documents"] = sorted(rows, key=lambda row: (row["app"], row["id"]))
-    found["memory"] = None if resident_bytes([]) is None else sum(row["memory"] or 0 for row in rows)
+    found["memory"] = sum(row["memory"] for row in rows)
     return found
 
 
