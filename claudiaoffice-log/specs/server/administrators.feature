@@ -141,7 +141,7 @@ Feature: Only whoever runs a server can make the first administrator, and the pa
   @core
   Scenario: The next administrators are told about the reset until one of them dismisses it
     Given a server whose administrators "anna" and "ben" were reset and "carla" was named
-    When "carla" opens Access & documents
+    When "carla" opens Access
     Then she reads that the administrators were reset from the server's console, with the date and "anna and ben"
     And she is told to rotate the access secret if they should no longer know it
     When she presses Dismiss
@@ -196,6 +196,6 @@ Feature: Only whoever runs a server can make the first administrator, and the pa
   @core @unit:web/tests/admin-wording.test.ts
   Scenario: The access secret is described as what it does
     Given I am signed in as an administrator
-    When I open Access & documents
+    When I open Access
     Then the access secret is described as what lets people make documents and see their list
     And it is not called a recovery key
