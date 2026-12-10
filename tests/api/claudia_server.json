@@ -1,5 +1,5 @@
 {
- "version": "0.53.0",
+ "version": "0.54.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -175,6 +175,7 @@
   "init": "(hosted: 'HostedDocument', account: 'Account', send: 'Callable[[str], None]', *, locale: 'str' = 'en', hang_up: 'Callable[[int], None]' = <function Connection.<lambda>>)",
   "methods": {
    "close": "(self) -> 'None'",
+   "context": "(self, account: 'Account | None' = None) -> 'Context'",
    "deliver": "(self, message: 'dict') -> 'None'",
    "gone": "(self) -> 'None'",
    "handle": "(self, raw: 'str | bytes') -> 'None'",
@@ -182,6 +183,7 @@
    "not_saved": "(self) -> 'None'",
    "person": "(self) -> 'dict'",
    "release": "(self, mark: 'int') -> 'None'",
+   "run": "(self, name: 'Any', params: 'Any', *, account: 'Account | None' = None) -> 'Any'",
    "set_locale": "(self, locale: 'str') -> 'None'",
    "welcome": "(self) -> 'dict'"
   },

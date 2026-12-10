@@ -3,6 +3,18 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.54.0] - 2026-12-09
+
+### Added
+- `Connection.run` and `Connection.context` (E11.11, AR-28): every request against a hosted document goes through
+  one door, a person's from her window (`handle`) and the AI's on behalf of whoever asked it. The request context is
+  built in one place, by name, where `handle` built it with 18 positional arguments.
+
+### Fixed
+- The AI's changes skipped the check of the journal's bound (D2014): it built a request context of its own. Its change
+  is now refused while its document's disk is busy, as a person's is. Its requests also get the whole context (the
+  directory, the document's id, its fonts, its executor) where they got a thin one.
+
 ## [0.53.0] - 2026-12-09
 
 ### Added
