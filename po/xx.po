@@ -641,6 +641,10 @@ msgstr "[À schémé's gàp îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}
 msgid "A scheme's indent is from 0 to {largest:g} em, got {value!r}"
 msgstr "[À schémé's îndént îs frôm 0 tô {làrgést:g} ém, gôt {vàlûé!r}~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/lib/signing.ts
+msgid "A signing key is kept locked by a passphrase."
+msgstr "[À sîgnîng kéy îs képt lôckéd by à pàssphràsé.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/ChartPanel.vue
 msgid "A slide"
 msgstr "[À slîdé~~~]"
@@ -941,6 +945,10 @@ msgstr "[Àddéd tô thé dôcûmént “{document}”; lîcéncé nôt stàtéd
 msgid "Added {when}"
 msgstr "[Àddéd {when}~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "Adds a verifiable signature to entries you create. Off by default — most people don’t need this."
+msgstr "[Àdds à vérîfîàblé sîgnàtûré tô éntrîés yôû créàté. Ôff by défàûlt — môst péôplé dôn’t nééd thîs.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Adds the numbers of the cells that meet the criterion; sums the range itself unless a sum range is given."
 msgstr "[Àdds thé nûmbérs ôf thé célls thàt méét thé crîtérîôn; sûms thé ràngé îtsélf ûnléss à sûm ràngé îs gîvén.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -1128,6 +1136,10 @@ msgstr "[Ànôthér fônt…~~~~~]"
 #: web/app/lib/layout-editor.ts
 msgid "Another layout has the name {name}"
 msgstr "[Ànôthér làyôût hàs thé nàmé {name}~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "Another signing dialog is open."
+msgstr "[Ànôthér sîgnîng dîàlôg îs ôpén.~~~~~~~~~~~~]"
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Answering @ai in this document now"
@@ -1341,7 +1353,7 @@ msgstr "[Àvéràgé ôf {field}~~~~~~~]"
 msgid "Average {value}"
 msgstr "[Àvéràgé {value}~~~~~~]"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/AddFontsDialog.vue web/app/components/OpenDialog.vue web/app/components/SigningDialog.vue
 msgid "Back"
 msgstr "[Bàck~~]"
 
@@ -1533,7 +1545,7 @@ msgstr "[Càlcûlàtîôn~~~~]"
 msgid "Calculation step"
 msgstr "[Càlcûlàtîôn stép~~~~~~]"
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SigningDialog.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "[Càncél~~]"
 
@@ -1689,7 +1701,7 @@ msgstr "[Chàngés sîncé yôû stàrtéd: {n}~~~~~~~~~~~~]"
 msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
 msgstr "[Chàngés {n} stylés ({styles}). Ôné stép în thé hîstôry; ûndô brîngs {font} bàck.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: web/app/components/PivotPanel.vue
+#: web/app/components/PivotPanel.vue web/app/components/SigningDialog.vue
 msgid "Change…"
 msgstr "[Chàngé…~~~]"
 
@@ -1885,7 +1897,7 @@ msgstr "[Clîck tô àdd téxt~~~~~~~]"
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "[Clîck {what} în thé dôcûmént tô pîck thém · {n} pîckéd~~~~~~~~~~~~~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/BibliographyPanel.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/BibliographyPanel.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/SigningDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "[Clôsé~~]"
 
@@ -2185,9 +2197,13 @@ msgstr "[Côûnt {value}~~~~~]"
 msgid "Create"
 msgstr "[Créàté~~]"
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/SigningDialog.vue
 msgid "Create Key"
 msgstr "[Créàté Kéy~~~~]"
+
+#: web/app/components/SigningDialog.vue
+msgid "Create a key"
+msgstr "[Créàté à kéy~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Create administrator"
@@ -2640,6 +2656,10 @@ msgstr "[Édît…~~]"
 #: web/app/components/PresentShow.vue
 msgid "Elapsed"
 msgstr "[Élàpséd~~~]"
+
+#: web/app/components/SigningDialog.vue
+msgid "Email"
+msgstr "[Émàîl~~]"
 
 #: web/app/lib/add-font.ts
 msgid "Embedded in {file}; licence not stated"
@@ -3685,6 +3705,10 @@ msgstr "[Îmàgé…~~]"
 msgid "Import a Signing Key"
 msgstr "[Împôrt à Sîgnîng Kéy~~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "Import a key…"
+msgstr "[Împôrt à kéy…~~~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Import from Disk…"
 msgstr "[Împôrt frôm Dîsk…~~~~~~~]"
@@ -4641,7 +4665,7 @@ msgstr "[My plàcés~~~~]"
 msgid "My places and collections"
 msgstr "[My plàcés ànd côlléctîôns~~~~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SigningDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "[Nàmé~~]"
 
@@ -7457,9 +7481,17 @@ msgstr "[Sîgn în~~~]"
 msgid "Sign in to {label}"
 msgstr "[Sîgn în tô {label}~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "Sign my changes with a PGP key"
+msgstr "[Sîgn my chàngés wîth à PGP kéy~~~~~~~~~~~~]"
+
 #: web/app/components/AdminShell.vue
 msgid "Sign out"
 msgstr "[Sîgn ôût~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Sign your changes with your own PGP key, kept on this computer (E2.14)"
+msgstr "[Sîgn yôûr chàngés wîth yôûr ôwn PGP kéy, képt ôn thîs cômpûtér (É2.14)~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/AdminSignIn.vue
 msgid "Signed in as {name} ✓"
@@ -7468,6 +7500,22 @@ msgstr "[Sîgnéd în às {name} ✓~~~~~~~~]"
 #: web/app/components/AdminShell.vue
 msgid "Signed in as {signedInAs}"
 msgstr "[Sîgnéd în às {signedInAs}~~~~~~~~~~]"
+
+#: web/app/components/SigningDialog.vue
+msgid "Signing"
+msgstr "[Sîgnîng~~~]"
+
+#: web/app/lib/signing.ts
+msgid "Signing could not be set up."
+msgstr "[Sîgnîng côûld nôt bé sét ûp.~~~~~~~~~~~]"
+
+#: web/app/components/SigningDialog.vue
+msgid "Signing key"
+msgstr "[Sîgnîng kéy~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Signing…"
+msgstr "[Sîgnîng…~~~]"
 
 #: web/app/components/StyleSizeField.vue
 msgid "Size"
@@ -8357,6 +8405,10 @@ msgstr "[Thé dày ôf thé wéék ôf à dàté: 1 (Sûndày) tô 7, ôr às th
 msgid "The description and tags of {id} are saved."
 msgstr "[Thé déscrîptîôn ànd tàgs ôf {id} àré sàvéd.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "The desktop app asks for the key file and its passphrase in a window of its own."
+msgstr "[Thé désktôp àpp àsks fôr thé kéy fîlé ànd îts pàssphràsé în à wîndôw ôf îts ôwn.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The determinant of a square matrix of numbers."
 msgstr "[Thé détérmînànt ôf à sqûàré màtrîx ôf nûmbérs.~~~~~~~~~~~~~~~~~~]"
@@ -8944,6 +8996,10 @@ msgstr "[Thé pàrt ôf à yéàr bétwéén twô dàtés. Bàsîs: 0 (défàûl
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of the payment in one period that pays off the loan itself (the payment without the interest)."
 msgstr "[Thé pàrt ôf thé pàymént în ôné pérîôd thàt pàys ôff thé lôàn îtsélf (thé pàymént wîthôût thé întérést).~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "The passphrase does not open this key."
+msgstr "[Thé pàssphràsé dôés nôt ôpén thîs kéy.~~~~~~~~~~~~~~~]"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "The passwords do not match."
@@ -9653,6 +9709,10 @@ msgstr "[Théré îs nô plàcé tô gô bàck tô.~~~~~~~~~~~~~]"
 msgid "There is no reference here."
 msgstr "[Théré îs nô référéncé héré.~~~~~~~~~~~]"
 
+#: web/app/lib/signing.ts
+msgid "There is no signing key on this computer yet."
+msgstr "[Théré îs nô sîgnîng kéy ôn thîs cômpûtér yét.~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/SlideWorkspace.vue
 msgid "There is no slide to show."
 msgstr "[Théré îs nô slîdé tô shôw.~~~~~~~~~~]"
@@ -9745,6 +9805,10 @@ msgstr "[Théy àré wrîttén às plàîn wôrds.~~~~~~~~~~~~~]"
 msgid "They come with the file and cannot be changed here — use Details… after it is in."
 msgstr "[Théy cômé wîth thé fîlé ànd cànnôt bé chàngéd héré — ûsé Détàîls… àftér ît îs în.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "They go into the public key, which others see. The desktop app then asks for a passphrase."
+msgstr "[Théy gô întô thé pûblîc kéy, whîch ôthérs séé. Thé désktôp àpp thén àsks fôr à pàssphràsé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/lib/export-losses.ts
 msgid "They were in the original file, in a part this program does not show."
 msgstr "[Théy wéré în thé ôrîgînàl fîlé, în à pàrt thîs prôgràm dôés nôt shôw.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -9829,6 +9893,10 @@ msgstr "[Thîs chàrt wàs délétéd.~~~~~~~~~]"
 msgid "This colour is not in the palette, so a palette change will leave it behind."
 msgstr "[Thîs côlôûr îs nôt în thé pàlétté, sô à pàlétté chàngé wîll léàvé ît béhînd.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "This device can sign your changes in any document you open."
+msgstr "[Thîs dévîcé càn sîgn yôûr chàngés în àny dôcûmént yôû ôpén.~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/DocumentFrame.vue
 msgid "This document"
 msgstr "[Thîs dôcûmént~~~~~]"
@@ -9864,6 +9932,14 @@ msgstr "[Thîs dôcûmént wàs délétéd by îts ôwnér.~~~~~~~~~~~~~~~~]"
 #: web/app/components/ImageImportDialog.vue
 msgid "This does not look like a picture the browser can show."
 msgstr "[Thîs dôés nôt lôôk lîké à pîctûré thé brôwsér càn shôw.~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This file holds no OpenPGP key."
+msgstr "[Thîs fîlé hôlds nô ÔpénPGP kéy.~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This file holds no private key. Signing needs the key you keep secret."
+msgstr "[Thîs fîlé hôlds nô prîvàté kéy. Sîgnîng nééds thé kéy yôû kéép sécrét.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "This format has no place for it."
@@ -9908,6 +9984,14 @@ msgstr "[Thîs îs thé ônly wày bàck întô {doc} fôr sômébôdy whô hàs
 #: web/app/components/StyleMenu.vue
 msgid "This is the style of what you selected"
 msgstr "[Thîs îs thé stylé ôf whàt yôû séléctéd~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This key can no longer sign."
+msgstr "[Thîs kéy càn nô lôngér sîgn.~~~~~~~~~~~]"
+
+#: web/app/lib/signing.ts
+msgid "This key is too large to give to documents: it carries too many signatures."
+msgstr "[Thîs kéy îs tôô làrgé tô gîvé tô dôcûménts: ît càrrîés tôô màny sîgnàtûrés.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/add-font.ts
 msgid "This line asks for {family}. To use {other} for it, choose Replace… instead; that changes the font of the styles that ask for {family}."
@@ -11073,6 +11157,10 @@ msgstr "[Yôûr réqûést wént tô thé chàt.~~~~~~~~~~~~]"
 msgid "Your role in this document is now “{role}”."
 msgstr "[Yôûr rôlé în thîs dôcûmént îs nôw “{role}”.~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SigningDialog.vue
+msgid "Your signing key is kept by the Claudia desktop app on your computer. Open this document there to sign; a browser signs through the desktop app."
+msgstr "[Yôûr sîgnîng kéy îs képt by thé Clàûdîà désktôp àpp ôn yôûr cômpûtér. Ôpén thîs dôcûmént théré tô sîgn; à brôwsér sîgns thrôûgh thé désktôp àpp.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/PrintPreview.vue
 msgid "Zoom"
 msgstr "[Zôôm~~]"
@@ -11908,6 +11996,10 @@ msgstr "[côûnt îs frôm 1 tô {limit} rôws~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/composes_words.py
 msgid "count must be from 1 to {limit}"
 msgstr "[côûnt mûst bé frôm 1 tô {limit}~~~~~~~~~~~~]"
+
+#: web/app/components/SigningDialog.vue
+msgid "created {date}"
+msgstr "[créàtéd {date}~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "define_chart: id and format are assigned by the server"

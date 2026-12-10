@@ -19,9 +19,9 @@ Feature: I keep a signing key on this device and turn signing on in Preferences 
     When I open the Preferences menu
     Then it has the entries "App language", "Shortcuts", "AI…" and "Signing…"
 
-  @core @needs-decision
+  @core
   Scenario: Signing… has a key of its own
-    When I press the key of "Signing…"
+    When I press Ctrl+Shift+S
     Then the dialog "Signing" opens with the focus in it
 
   # --- off by default -----------------------------------------------------------------------------------------------

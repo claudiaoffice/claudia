@@ -149,6 +149,26 @@ changes (rotation), not for every step.
 - **Found and fixed while building:** after the secret storage failed, the desk stayed busy and refused every later
   request (a failure was answered like the busy refusal, which must not end the request under way).
 
+## #914, seventh layer: Preferences ▸ Signing… in the web app
+
+- **Menu** (D2208): `config.signing`, "Signing…", in all three apps, key **Ctrl+Shift+S** (Cmd+Shift+S on a Mac),
+  chosen by the owner on 2026-12-10 after Ctrl+Shift+Alt+J, the one chord of that family the web table left free,
+  turned out to be Format ▸ All Numbering on macOS (`tests/test_menu_keys.py` checks the macOS keys too). Row added to
+  the menu workbook after AI…, with the next free `#` (120); its one formula column was rewritten for every row with
+  the range grown to 123, and the two conditional formats that cover the rows around it grown by one. Allowed in the
+  print preview like the rest of Preferences (UX-103).
+- **Shell bridge** (`web/app/lib/shell-bridge.ts`): `canSign` (the shell offers `signing`) and `signing(ask)`, which
+  sends a request under a name of its own and resolves with the answer to that name; where the shell cannot sign it
+  rejects at once. The page's requests carry no field for a key file or a passphrase (D2209).
+- **Dialog** (`SigningDialog.vue`, logic in `web/app/lib/signing.ts`): the switch and its words from the mock-up; on,
+  the key's short fingerprint (the full one as a tooltip), its day and owner, and Change…; turning on with no key, or
+  Change…, offers Import a key… and Create a key (name and email typed here, since they go into the public key; the
+  passphrase is the desktop app's). In a browser the switch cannot be turned on and the dialog says why. The page says
+  the known refusals in the person's language; for failures it shows the desktop app's words.
+- **Not built:** "Save a copy of my key…" (the spec's proposed default) needs a message of its own in the contract.
+- **Not run:** the dialog in a running app. The unit tests cover its logic and the bridge; no browser or desktop
+  journey was run (the owner asks to be asked before tests that open windows).
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential

@@ -79,6 +79,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Tools | Bibliography… | Ctrl+Shift+Alt+O |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |
@@ -162,6 +163,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Tools | SQL… | Ctrl+Alt+Y |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |
@@ -251,6 +253,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Tools | Plan Time for Slide… | Ctrl+Shift+Alt+T |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |

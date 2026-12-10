@@ -4,9 +4,8 @@ Defaults proposed in the scenarios: the owner only has to veto. Open questions n
 
 ## Open: needs the owner
 
-1. **The key of Signing….** Every menu entry has a key (coding standards §12). AI… is Ctrl+Shift+Alt+E. A free
-   chord in all three apps has to be found in the menu workbook before proposing one; until then the scenario is
-   `@needs-decision`.
+1. **The key of Signing….** Answered by the owner on 2026-12-10: **Ctrl+Shift+S** (Cmd+Shift+S on a Mac). Of
+   Ctrl+Shift+Alt+letter only J was free in the web table, and J is Format ▸ All Numbering on macOS.
 2. **Change… and documents that already hold the old key.** D2207: a document trusts the first key it holds for a
    person. After Change…, the next document I open holds my old key. Proposal: the app offers the new key, signed
    with the old one (a standard OpenPGP way to say "this is my new key"), and the document replaces the old key only

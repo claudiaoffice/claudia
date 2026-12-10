@@ -641,6 +641,10 @@ msgstr "Der Abstand eines Schemas beträgt 0 bis {largest:g} em, nicht {value!r}
 msgid "A scheme's indent is from 0 to {largest:g} em, got {value!r}"
 msgstr "Der Einzug eines Schemas beträgt 0 bis {largest:g} em, nicht {value!r}"
 
+#: web/app/lib/signing.ts
+msgid "A signing key is kept locked by a passphrase."
+msgstr "Ein Signaturschlüssel wird mit einer Passphrase gesperrt aufbewahrt."
+
 #: web/app/components/ChartPanel.vue
 msgid "A slide"
 msgstr "Eine Folie"
@@ -941,6 +945,10 @@ msgstr "Zum Dokument „{document}“ hinzugefügt; Lizenz nicht angegeben"
 msgid "Added {when}"
 msgstr "Hinzugefügt {when}"
 
+#: web/app/components/SigningDialog.vue
+msgid "Adds a verifiable signature to entries you create. Off by default — most people don’t need this."
+msgstr "Fügt Einträgen, die Sie anlegen, eine überprüfbare Signatur hinzu. Standardmäßig aus – die meisten brauchen das nicht."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "Adds the numbers of the cells that meet the criterion; sums the range itself unless a sum range is given."
 msgstr "Addiert die Zahlen der Zellen, die das Kriterium erfüllen; summiert den Bereich selbst, wenn kein Summenbereich angegeben ist."
@@ -1128,6 +1136,10 @@ msgstr "Andere Schrift…"
 #: web/app/lib/layout-editor.ts
 msgid "Another layout has the name {name}"
 msgstr "Ein anderes Layout heißt schon {name}"
+
+#: web/app/lib/signing.ts
+msgid "Another signing dialog is open."
+msgstr "Ein anderer Signaturdialog ist offen."
 
 #: web/app/components/AiConsentDialog.vue
 msgid "Answering @ai in this document now"
@@ -1341,7 +1353,7 @@ msgstr "Mittelwert von {field}"
 msgid "Average {value}"
 msgstr "Mittelwert {value}"
 
-#: web/app/components/AddFontsDialog.vue web/app/components/OpenDialog.vue
+#: web/app/components/AddFontsDialog.vue web/app/components/OpenDialog.vue web/app/components/SigningDialog.vue
 msgid "Back"
 msgstr "Zurück"
 
@@ -1533,7 +1545,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SigningDialog.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1689,7 +1701,7 @@ msgstr "Änderungen seit dem Start: {n}"
 msgid "Changes {n} styles ({styles}). One step in the history; undo brings {font} back."
 msgstr "Ändert {n} Formate ({styles}). Ein Schritt im Verlauf; Rückgängig bringt {font} zurück."
 
-#: web/app/components/PivotPanel.vue
+#: web/app/components/PivotPanel.vue web/app/components/SigningDialog.vue
 msgid "Change…"
 msgstr "Ändern…"
 
@@ -1885,7 +1897,7 @@ msgstr "Klicken, um Text hinzuzufügen"
 msgid "Click {what} in the document to pick them · {n} picked"
 msgstr "Klicken Sie {what} im Dokument an, um sie auszuwählen · {n} ausgewählt"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/BibliographyPanel.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AboutDialog.vue web/app/components/AdminLogin.vue web/app/components/AdminShell.vue web/app/components/AiConsentDialog.vue web/app/components/BibliographyPanel.vue web/app/components/ChartPanel.vue web/app/components/ContentsDialog.vue web/app/components/DocumentFrame.vue web/app/components/FontsDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImagePropertiesDialog.vue web/app/components/MyRoleDialog.vue web/app/components/NamesDialog.vue web/app/components/NumberingDialog.vue web/app/components/OutcomePopover.vue web/app/components/OutlinePanel.vue web/app/components/PivotPanel.vue web/app/components/PivotSqlDialog.vue web/app/components/RandomDialog.vue web/app/components/ScrapbookPanel.vue web/app/components/SearchPanel.vue web/app/components/ShortcutsDialog.vue web/app/components/SigningDialog.vue web/app/components/StylesDialog.vue web/app/components/TableOptionsDialog.vue
 msgid "Close"
 msgstr "Schließen"
 
@@ -2185,8 +2197,12 @@ msgstr "Anzahl {value}"
 msgid "Create"
 msgstr "Erstellen"
 
-#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/SigningDialog.vue
 msgid "Create Key"
+msgstr "Schlüssel erstellen"
+
+#: web/app/components/SigningDialog.vue
+msgid "Create a key"
 msgstr "Schlüssel erstellen"
 
 #: web/app/components/FirstAdminSetup.vue
@@ -2640,6 +2656,10 @@ msgstr "Bearbeiten…"
 #: web/app/components/PresentShow.vue
 msgid "Elapsed"
 msgstr "Vergangen"
+
+#: web/app/components/SigningDialog.vue
+msgid "Email"
+msgstr "E-Mail"
 
 #: web/app/lib/add-font.ts
 msgid "Embedded in {file}; licence not stated"
@@ -3685,6 +3705,10 @@ msgstr "Bild…"
 msgid "Import a Signing Key"
 msgstr "Signaturschlüssel importieren"
 
+#: web/app/components/SigningDialog.vue
+msgid "Import a key…"
+msgstr "Schlüssel importieren…"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Import from Disk…"
 msgstr "Von der Festplatte importieren…"
@@ -4641,7 +4665,7 @@ msgstr "Meine Orte"
 msgid "My places and collections"
 msgstr "Meine Orte und Sammlungen"
 
-#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/AdminAccessDocuments.vue web/app/components/AdminFonts.vue web/app/components/AdminTemplates.vue web/app/components/DetailsDialog.vue web/app/components/ImportDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NumberingDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SheetWorkspace.vue web/app/components/SigningDialog.vue web/app/components/SlideWorkspace.vue web/app/components/StyleSpec.vue web/app/lib/reference-labels.ts
 msgid "Name"
 msgstr "Name"
 
@@ -7457,9 +7481,17 @@ msgstr "Anmelden"
 msgid "Sign in to {label}"
 msgstr "Bei {label} anmelden"
 
+#: web/app/components/SigningDialog.vue
+msgid "Sign my changes with a PGP key"
+msgstr "Meine Änderungen mit einem PGP-Schlüssel signieren"
+
 #: web/app/components/AdminShell.vue
 msgid "Sign out"
 msgstr "Abmelden"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Sign your changes with your own PGP key, kept on this computer (E2.14)"
+msgstr "Signieren Sie Ihre Änderungen mit Ihrem eigenen PGP-Schlüssel, aufbewahrt auf diesem Computer"
 
 #: web/app/components/AdminSignIn.vue
 msgid "Signed in as {name} ✓"
@@ -7468,6 +7500,22 @@ msgstr "Angemeldet als {name} ✓"
 #: web/app/components/AdminShell.vue
 msgid "Signed in as {signedInAs}"
 msgstr "Angemeldet als {signedInAs}"
+
+#: web/app/components/SigningDialog.vue
+msgid "Signing"
+msgstr "Signieren"
+
+#: web/app/lib/signing.ts
+msgid "Signing could not be set up."
+msgstr "Das Signieren konnte nicht eingerichtet werden."
+
+#: web/app/components/SigningDialog.vue
+msgid "Signing key"
+msgstr "Signaturschlüssel"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Signing…"
+msgstr "Signieren…"
 
 #: web/app/components/StyleSizeField.vue
 msgid "Size"
@@ -8357,6 +8405,10 @@ msgstr "Der Wochentag eines Datums: 1 (Sonntag) bis 7, oder wie das zweite Argum
 msgid "The description and tags of {id} are saved."
 msgstr "Beschreibung und Schlagwörter von {id} sind gespeichert."
 
+#: web/app/components/SigningDialog.vue
+msgid "The desktop app asks for the key file and its passphrase in a window of its own."
+msgstr "Die Desktop-App fragt in einem eigenen Fenster nach der Schlüsseldatei und ihrer Passphrase."
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The determinant of a square matrix of numbers."
 msgstr "Die Determinante einer quadratischen Matrix aus Zahlen."
@@ -8944,6 +8996,10 @@ msgstr "Der Teil eines Jahres zwischen zwei Datumsangaben. Basis: 0 (Standard) U
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The part of the payment in one period that pays off the loan itself (the payment without the interest)."
 msgstr "Der Teil der Zahlung in einer Periode, der das Darlehen selbst tilgt (die Zahlung ohne die Zinsen)."
+
+#: web/app/lib/signing.ts
+msgid "The passphrase does not open this key."
+msgstr "Die Passphrase öffnet diesen Schlüssel nicht."
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "The passwords do not match."
@@ -9653,6 +9709,10 @@ msgstr "Es gibt keine Stelle, zu der Sie zurückgehen können."
 msgid "There is no reference here."
 msgstr "Hier ist kein Verweis."
 
+#: web/app/lib/signing.ts
+msgid "There is no signing key on this computer yet."
+msgstr "Auf diesem Computer gibt es noch keinen Signaturschlüssel."
+
 #: web/app/components/SlideWorkspace.vue
 msgid "There is no slide to show."
 msgstr "Es gibt keine Folie zum Zeigen."
@@ -9745,6 +9805,10 @@ msgstr "Sie werden als einfache Wörter geschrieben."
 msgid "They come with the file and cannot be changed here — use Details… after it is in."
 msgstr "Sie gehören zur Datei und lassen sich hier nicht ändern – nutzen Sie danach „Details …“."
 
+#: web/app/components/SigningDialog.vue
+msgid "They go into the public key, which others see. The desktop app then asks for a passphrase."
+msgstr "Sie stehen im öffentlichen Schlüssel, den andere sehen. Danach fragt die Desktop-App nach einer Passphrase."
+
 #: web/app/lib/export-losses.ts
 msgid "They were in the original file, in a part this program does not show."
 msgstr "Sie waren in der ursprünglichen Datei, in einem Teil, den dieses Programm nicht zeigt."
@@ -9829,6 +9893,10 @@ msgstr "Dieses Diagramm wurde gelöscht."
 msgid "This colour is not in the palette, so a palette change will leave it behind."
 msgstr "Diese Farbe ist nicht in der Palette, eine Palettenänderung lässt sie also unberührt."
 
+#: web/app/components/SigningDialog.vue
+msgid "This device can sign your changes in any document you open."
+msgstr "Dieses Gerät kann Ihre Änderungen in jedem Dokument signieren, das Sie öffnen."
+
 #: web/app/components/DocumentFrame.vue
 msgid "This document"
 msgstr "Dieses Dokument"
@@ -9864,6 +9932,14 @@ msgstr "Dieses Dokument wurde von seinem Eigentümer gelöscht."
 #: web/app/components/ImageImportDialog.vue
 msgid "This does not look like a picture the browser can show."
 msgstr "Das sieht nicht nach einem Bild aus, das der Browser anzeigen kann."
+
+#: web/app/lib/signing.ts
+msgid "This file holds no OpenPGP key."
+msgstr "Diese Datei enthält keinen OpenPGP-Schlüssel."
+
+#: web/app/lib/signing.ts
+msgid "This file holds no private key. Signing needs the key you keep secret."
+msgstr "Diese Datei enthält keinen privaten Schlüssel. Zum Signieren braucht es den Schlüssel, den Sie geheim halten."
 
 #: web/app/lib/export-losses.ts
 msgid "This format has no place for it."
@@ -9908,6 +9984,14 @@ msgstr "Das ist der einzige Weg zurück in {doc} für jemanden, der sein Passwor
 #: web/app/components/StyleMenu.vue
 msgid "This is the style of what you selected"
 msgstr "Das ist das Format des Ausgewählten"
+
+#: web/app/lib/signing.ts
+msgid "This key can no longer sign."
+msgstr "Dieser Schlüssel kann nicht mehr signieren."
+
+#: web/app/lib/signing.ts
+msgid "This key is too large to give to documents: it carries too many signatures."
+msgstr "Dieser Schlüssel ist zu groß, um ihn Dokumenten zu geben: Er trägt zu viele Signaturen."
 
 #: web/app/lib/add-font.ts
 msgid "This line asks for {family}. To use {other} for it, choose Replace… instead; that changes the font of the styles that ask for {family}."
@@ -11073,6 +11157,10 @@ msgstr "Ihre Bitte steht im Chat."
 msgid "Your role in this document is now “{role}”."
 msgstr "Ihre Rolle in diesem Dokument ist jetzt „{role}“."
 
+#: web/app/components/SigningDialog.vue
+msgid "Your signing key is kept by the Claudia desktop app on your computer. Open this document there to sign; a browser signs through the desktop app."
+msgstr "Ihr Signaturschlüssel wird von der Claudia-Desktop-App auf Ihrem Computer aufbewahrt. Öffnen Sie dieses Dokument dort, um zu signieren; ein Browser signiert über die Desktop-App."
+
 #: web/app/components/PrintPreview.vue
 msgid "Zoom"
 msgstr "Zoom"
@@ -11908,6 +11996,10 @@ msgstr "count liegt zwischen 1 und {limit} Zeilen"
 #: packages/claudia-server/src/claudia_server/composes_words.py
 msgid "count must be from 1 to {limit}"
 msgstr "count muss zwischen 1 und {limit} liegen"
+
+#: web/app/components/SigningDialog.vue
+msgid "created {date}"
+msgstr "erstellt am {date}"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "define_chart: id and format are assigned by the server"
