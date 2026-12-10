@@ -18,8 +18,14 @@ item, its message starting with the ID.
 
 **A fix of `main` on the side.** E11.12 made `claudia_server.Effect` public without a place on its API page, so
 `test_api_documented` failed on `main`; its members' docstrings ("X: a, b, c") broke the Sphinx `-W` build once it had
-one. Commit e21eb663 puts it on the page and says "X (a, b, c)". Why it escaped: E11.12's gate ran without the API
-documentation test, or before the name was exported.
+one. Commit e21eb663 put it on the page and says "X (a, b, c)". Main fixed the page the same day (#91); after merging
+main, its entry stays and this batch's went. Why it escaped: E11.12's gate ran without the API documentation test, or
+before the name was exported.
+
+**Run:** the full suite after merging main (13,447 passed, none failed; with coverage before the merge, every floor
+held), ruff, mypy, vulture, the catalogs' checks, the web app's tests and lint, and the @core specs in Chromium (634
+passed, none failed). The Sphinx `-W` build has one warning after the merge, from E1.13's `_docx_names` (#87), not
+from this batch. Not run: the @core specs in Firefox, the Linux client tests (only its compiled catalog changed).
 
 ## The code review (`code-review`, two axes)
 
