@@ -59,6 +59,7 @@ class Bridge:
         server_list: Callable[[], list[dict[str, Any]]] | None = None,
         files: FileDesk | None = None,
         setup_code: Callable[[], str | None] | None = None,
+        signing: Callable[[contract.Message], None] | None = None,
     ) -> None:
         self._manifest = manifest
         self._send = send
@@ -70,6 +71,9 @@ class Bridge:
         self._on_servers = on_servers
         self._server_list = server_list
         self._files = files
+        self._signing = signing
+        """Where the page's checked ``signing_*`` requests go (``signing_desk.SigningDesk.handle``, E2.14); with it
+        the shell offers ``signing``."""
         self._setup_code = setup_code or (lambda: None)
         """The setup code the page may have (D1373): the window's own server's, ``None`` for another server's page.
         Asked at every ``hello``, since another window may have restarted the shared server since."""
@@ -111,6 +115,10 @@ class Bridge:
             "save_file": self._file,
             "file_chunk": self._file,
             "file_done": self._file,
+            "signing_status": self._sign,
+            "signing_import": self._sign,
+            "signing_create": self._sign,
+            "signing_turn": self._sign,
         }.get(message["type"])
         if handler is None:
             self._reply(contract.error("bad_message", f"'{message['type']}' is sent by the shell, not by the page"))
@@ -150,7 +158,17 @@ class Bridge:
             *(("connect",) if self._on_connect is not None else ()),
             *(("servers",) if self._server_list is not None else ()),
             *(("files",) if self._files is not None else ()),
+            *(("signing",) if self._signing is not None else ()),
         )
+
+    def _sign(self, message: contract.Message) -> None:
+        if not self._ready:
+            self._reply(contract.error("bad_message", f"say 'hello' before '{message['type']}'"))
+            return
+        if self._signing is None:
+            self._reply(contract.error("bad_message", "this shell does not keep a signing key"))
+            return
+        self._signing(message)
 
     def _file(self, message: contract.Message) -> None:
         if not self._ready:
@@ -238,6 +256,14 @@ class Bridge:
         if not self._ready:
             return False
         self._reply(contract.file_result(request, outcome, **details))
+        return True
+
+    def send_signing_state(self, message: contract.Message) -> bool:
+        """The answer to a signing request (E2.14), built by ``contract.signing_state``. ``False`` when the page is
+        not there any more."""
+        if not self._ready:
+            return False
+        self._reply(message)
         return True
 
     def send_file_offer(self, request: str, name: str, size: int) -> bool:

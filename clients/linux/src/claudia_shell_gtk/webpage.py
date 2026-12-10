@@ -19,7 +19,7 @@ Six jobs, each one a rule of the shell:
 * the page is not asked for permissions (camera, location, notifications): all requests are denied, and the browser
   features that contact other hosts by themselves (DNS prefetching, WebRTC, media streams) are off.
 
-This is the only module that imports WebKit.
+This and ``signing_page`` are the modules that import WebKit.
 """
 
 from __future__ import annotations

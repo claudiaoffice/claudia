@@ -25,6 +25,7 @@ __all__ = [
     "MAX_FILE_BYTES",
     "MAX_MESSAGE_BYTES",
     "MAX_SERVER_LIST",
+    "SIGNING_OUTCOMES",
     "SUPPORTED_VERSIONS",
     "VIEWS",
     "ContractError",
@@ -41,6 +42,7 @@ __all__ = [
     "offer_file",
     "parse",
     "servers",
+    "signing_state",
     "welcome",
 ]
 
@@ -79,10 +81,15 @@ MAX_FILE_BYTES = 100 * 1024 * 1024
 FILE_CHUNK_BYTES = 36 * 1024
 """How many bytes go into one ``file_chunk``: 36 KiB are 48 KiB of base64, which keeps a message within 64 KiB."""
 FILE_OUTCOMES = ("picked", "saved", "opened", "cancelled", "failed")
+SIGNING_OUTCOMES = ("done", "cancelled", "refused", "failed")
+"""What became of a ``signing_*`` request (E2.14): the answer ``signing_state`` says one of these."""
 """What became of a file transfer (D501, D502)."""
 _MAX_CHUNK_TEXT = 48 * 1024
 _EXTENSION = re.compile(r"^[a-z0-9]{1,16}$")
 _BASE64 = re.compile(r"^[A-Za-z0-9+/]*={0,2}$")
+_FINGERPRINT = re.compile(r"^([0-9A-F]{40}|[0-9A-F]{64})$")
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+$")
+_PROBLEM = re.compile(r"^[a-z][a-z_]*$")
 _MAX_ACTION_ID = 64
 _MAX_TOKEN = 32
 _MAX_TEXT = 512
@@ -335,6 +342,61 @@ def _check_file_result(message: Message) -> None:
     _text(message, "message", limit=_MAX_TEXT)
 
 
+def _check_signing_request(message: Message) -> None:
+    """``signing_status`` and ``signing_import``: a request and nothing else the shell reads (D2209: the key file and
+    the passphrase are the shell's own business, never the page's)."""
+    _token(message.get("request"), "'request'")
+
+
+def _check_signing_create(message: Message) -> None:
+    _token(message.get("request"), "'request'")
+    name, email = message.get("name"), message.get("email")
+    if not (isinstance(name, str) and 1 <= len(name) <= _MAX_LABEL):
+        raise _bad(f"'name' is text of 1 to {_MAX_LABEL} characters")
+    if not (isinstance(email, str) and 3 <= len(email) <= 254 and _EMAIL.match(email)):
+        raise _bad("'email' is an address such as tobi@example.org")
+
+
+def _check_signing_turn(message: Message) -> None:
+    _token(message.get("request"), "'request'")
+    if not isinstance(message.get("on"), bool):
+        raise _bad("'on' is true or false")
+
+
+def _check_signing_key(key: object) -> None:
+    if not isinstance(key, dict):
+        raise _bad("'key' is an object")
+    if not (isinstance(key.get("fingerprint"), str) and _FINGERPRINT.match(key["fingerprint"])):
+        raise _bad("a key's 'fingerprint' is 40 or 64 upper-case hex digits")
+    for field, limit in (("short", 32), ("created", 40)):
+        if not (isinstance(key.get(field), str) and len(key[field]) <= limit):
+            raise _bad(f"a key's '{field}' is text of at most {limit} characters")
+    ids = key.get("user_ids")
+    if not (isinstance(ids, list) and len(ids) <= 16 and all(isinstance(i, str) and len(i) <= 256 for i in ids)):
+        raise _bad("a key's 'user_ids' is a list of at most 16 texts")
+    public = key.get("public_key")
+    if not (isinstance(public, str) and len(public) <= _MAX_CHUNK_TEXT and _BASE64.match(public)):
+        raise _bad(f"a key's 'public_key' is base64 of at most {_MAX_CHUNK_TEXT} characters")
+
+
+def _is_problem(value: object) -> bool:
+    return isinstance(value, str) and len(value) <= _MAX_TOKEN and bool(_PROBLEM.match(value))
+
+
+def _check_signing_state(message: Message) -> None:
+    _token(message.get("request"), "'request'")
+    if message.get("outcome") not in SIGNING_OUTCOMES:
+        raise _bad(f"'outcome' is one of {', '.join(SIGNING_OUTCOMES)}")
+    problem = message.get("problem")
+    if problem is not None and not _is_problem(problem):
+        raise _bad("'problem' is a word such as 'wrong_passphrase'")
+    _text(message, "message", limit=_MAX_TEXT)
+    if not isinstance(message.get("on"), bool):
+        raise _bad("'on' is true or false")
+    if "key" in message:
+        _check_signing_key(message["key"])
+
+
 _CHECKS: dict[str, Callable[[Message], None]] = {
     "hello": _check_hello,
     "welcome": _check_welcome,
@@ -350,6 +412,11 @@ _CHECKS: dict[str, Callable[[Message], None]] = {
     "file_done": _check_file_done,
     "file_result": _check_file_result,
     "offer_file": _check_offer_file,
+    "signing_status": _check_signing_request,
+    "signing_import": _check_signing_request,
+    "signing_create": _check_signing_create,
+    "signing_turn": _check_signing_turn,
+    "signing_state": _check_signing_state,
 }
 
 # -------------------------------------------------------------------------------------------------- negotiation
@@ -456,6 +523,28 @@ def file_result(request: str, outcome: str, **details: Any) -> Message:
     if details.get("size") is not None:
         built["size"] = details["size"]
     _check_file_result(built)
+    return built
+
+
+def signing_state(
+    request: str,
+    outcome: str,
+    *,
+    on: bool,
+    key: Mapping[str, Any] | None = None,
+    problem: str | None = None,
+    message: str | None = None,
+) -> Message:
+    """The answer to a ``signing_*`` request (E2.14): what became of it, and how signing stands now (``on``, and the
+    ``key`` while one is kept: what the page may know of it, D2209). ``message`` is cut to fit."""
+    built: Message = {"type": "signing_state", "request": request, "outcome": outcome, "on": on}
+    if problem is not None:
+        built["problem"] = problem
+    if message is not None:
+        built["message"] = str(message)[:_MAX_TEXT]
+    if key is not None:
+        built["key"] = dict(key)
+    _check_signing_state(built)
     return built
 
 

@@ -4,6 +4,30 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Added (E2.14 #914, D2201): the signing key in the desktop's secret storage
+- **Shell contract** (v1, additive): the capability `signing` and the messages `signing_status`, `signing_import`,
+  `signing_create`, `signing_turn` (page to shell) and `signing_state` (shell to page). The page sends no key file and
+  no passphrase: the shell asks for both in its own windows (D2209). `contract.signing_state` builds the answer; the
+  Neutralino shell's `contract.ts` has the same (`signingState`).
+- **The Linux shell offers `signing`** where the signing page is built and the secret storage answers:
+  `signing_desk.py` (no GTK) runs the requests (status, import, create, on/off) with the shell's Open dialog, its
+  passphrase window (`passphrase_dialog.py`, `passphrases.py`: a new passphrase has at least 8 characters, typed
+  twice), the signing page and the secret storage, and tells the page only what the dialog shows and the public key
+  (D2209); one request at a time. `signing_window.py` puts it together for a window; the signing page starts at the
+  first request and is shared by the windows. `settings.py` keeps whether signing is on (`shell.json`, `signing`).
+- Only import and create, which open the shell's windows, are one at a time; status and on/off are answered while
+  such a dialog is open (a document that opens asks how signing stands).
+- `signing_store.py`: `SecretServiceKeyStore` keeps the person's signing key, still locked by its passphrase, in the
+  Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
+  key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page
+  and the shell contract's messages come next.
+- `signing_page.py` and `signing_requests.py`: the signing page, openpgp.js in a hidden web view of the shell's own
+  (its own web process, a network session that keeps nothing, a URI scheme `claudia-signing` only the shell serves,
+  registered as secure for WebCrypto). `SigningPage.ask(request, on_reply)` imports or creates a key there. The page is
+  built from the macOS and Windows client's sources (`npm run build:signing-page`); the Debian package puts it in
+  `data/signing-page`, a checkout finds it in `clients/neutralino/dist/signing-page`, `CLAUDIA_SIGNING_PAGE_DIR`
+  names another. Not yet used by the window.
+
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document
   that crashes takes no other with it, and its windows connect again by themselves.

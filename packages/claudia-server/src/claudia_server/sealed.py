@@ -100,6 +100,7 @@ from claudia_document_file import (
     sealed_copy,
     set_details,
     set_recovery_key,
+    set_signing_key,
     transfer_owner,
     unlock,
     unlock_with_recovery,
@@ -749,6 +750,13 @@ class SealedDocuments:
         keys = self._all_keys(doc_id)
         with self._lock:
             record_consent(self._file(doc_id), keys, record)
+
+    def set_signing_key(self, doc_id: str, name: str, key: bytes) -> bool:
+        """Keep ``key`` as ``name``'s signing key, with the keys the open document holds (E2.14, D2207). The content
+        key is enough, so a viewer gives her own key too. See ``claudia_document_file.set_signing_key``."""
+        keys = self._all_keys(doc_id)
+        with self._lock:
+            return set_signing_key(self._file(doc_id), keys, name, key)
 
     def describe(self, doc_id: str, description: str, tags: Sequence[str]) -> None:
         """Give a document its maker has just made (whose keys are still held) a description and tags: the one

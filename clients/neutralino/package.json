@@ -10,6 +10,7 @@
     "build": "tsc -p tsconfig.json && node tools/build-shell.mjs",
     "build:macos": "tsc -p tsconfig.json && node tools/build-shell.mjs --platform macos",
     "build:windows": "tsc -p tsconfig.json && node tools/build-shell.mjs --platform windows",
+    "build:signing-page": "node tools/build-signing-page.mjs",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.typecheck.json",
     "start:composes": "node dist/launch.js composes",
@@ -38,5 +39,8 @@
     "dist",
     "apps",
     "tools"
-  ]
+  ],
+  "dependencies": {
+    "openpgp": "6.3.3"
+  }
 }

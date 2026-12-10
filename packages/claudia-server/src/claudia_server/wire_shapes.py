@@ -28,6 +28,7 @@ __all__ = [
     "LogEntry",
     "OriginalLineData",
     "Revisioned",
+    "SigningKeyKept",
     "UndoState",
     "ViaData",
     "closed",
@@ -79,6 +80,13 @@ Origin = Literal["do", "undo", "redo"]
 """How a step came about: done, or the undo or redo of an earlier one."""
 
 # -- the shapes of the methods and events every app has (``protocol.core_methods``, ``protocol.EVENTS``)
+
+
+@closed
+class SigningKeyKept(TypedDict):
+    """What ``set_signing_key`` answers: whether the key was written now (``False``: the document had it already)."""
+
+    kept: bool
 
 
 @closed

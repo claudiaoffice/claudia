@@ -1107,6 +1107,13 @@ def _preferences_menu() -> Menu:
                     key="<Primary><Shift><Alt>e",
                     fits=ANYONE_IN_PREVIEW,
                 ),
+                _page(
+                    "config.signing",
+                    "Signing…",
+                    "Sign your changes with your own PGP key, kept on this computer (E2.14)",
+                    key="<Primary><Shift>s",
+                    fits=ANYONE_IN_PREVIEW,
+                ),
                 Submenu(
                     "App Language",
                     tuple(

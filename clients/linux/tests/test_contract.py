@@ -39,6 +39,15 @@ WELCOME = {
 }
 
 # Messages the page may send and the shell must accept ...
+# What the page may know of a signing key (E2.14, D2209).
+SIGNING_KEY = {
+    "fingerprint": "9F3AE2B0112233445566778899AABBCCB271008A",
+    "short": "9F3A E2B0 … B271 008A",
+    "created": "2026-11-07T09:00:00.000Z",
+    "user_ids": ["Tobi <tobi@example.org>"],
+    "public_key": "xjMEZ0==",
+}
+
 VALID = [
     HELLO,
     {"type": "hello", "contract": 1, "app": "computes"},
@@ -91,6 +100,23 @@ VALID = [
     {"type": "file_result", "request": "f3", "outcome": "opened", "path": "/tmp/claudia-print/pages.pdf"},
     {"type": "file_result", "request": "f2", "outcome": "failed", "message": "The disk is full."},
     {"type": "offer_file", "request": "d1", "name": "Budget.xlsx", "size": 1234},  # (D505)
+    # the signing key on this device (E2.14, D2209): the page asks, the shell answers with what the dialog shows
+    {"type": "signing_status", "request": "s1"},
+    {"type": "signing_import", "request": "s2"},
+    {"type": "signing_create", "request": "s3", "name": "Tobi Berger", "email": "tobi@example.org"},
+    {"type": "signing_turn", "request": "s4", "on": False},
+    {"type": "signing_state", "request": "s1", "outcome": "done", "on": False},
+    {"type": "signing_state", "request": "s2", "outcome": "done", "on": True, "key": SIGNING_KEY},
+    {"type": "signing_state", "request": "s2", "outcome": "cancelled", "on": False},
+    {
+        "type": "signing_state",
+        "request": "s2",
+        "outcome": "refused",
+        "problem": "wrong_passphrase",
+        "message": "The passphrase does not open this key.",
+        "on": False,
+    },
+    {"type": "signing_state", "request": "s2", "outcome": "failed", "message": "No keyring.", "on": False},
 ]
 # ... and messages nobody may accept.
 INVALID = [
@@ -148,6 +174,21 @@ INVALID = [
     {"type": "file_result", "request": "f2", "outcome": "lost"},
     {"type": "offer_file", "request": "d1", "name": "a.txt"},
     {"type": "offer_file", "request": "d1", "name": "", "size": 1},
+    {"type": "signing_status"},  # no request
+    {"type": "signing_create", "request": "s3", "name": "Tobi"},  # no email
+    {"type": "signing_create", "request": "s3", "name": "", "email": "tobi@example.org"},
+    {"type": "signing_create", "request": "s3", "name": "Tobi", "email": "not an address"},
+    {"type": "signing_turn", "request": "s4", "on": "yes"},
+    {"type": "signing_state", "request": "s1", "outcome": "done"},  # no on
+    {"type": "signing_state", "request": "s1", "outcome": "lost", "on": False},
+    {"type": "signing_state", "request": "s1", "outcome": "done", "on": True, "key": {"fingerprint": "ab"}},
+    {
+        "type": "signing_state",
+        "request": "s1",
+        "outcome": "done",
+        "on": True,
+        "key": {**SIGNING_KEY, "public_key": "A" * 49153},
+    },
 ]
 
 
@@ -186,6 +227,10 @@ def test_what_the_shell_builds_is_valid_by_the_schema(schema: dict) -> None:
     for code in contract.CONNECT_FAILED_CODES:
         jsonschema.validate(contract.connect_failed(code, "why"), schema)
     jsonschema.validate(contract.servers([]), schema)
+    jsonschema.validate(contract.signing_state("s1", "done", on=False), schema)
+    refused = contract.signing_state("s1", "refused", on=False, problem="no_private_key", message="x")
+    jsonschema.validate(refused, schema)
+    jsonschema.validate(contract.signing_state("s1", "done", on=True, key=SIGNING_KEY), schema)
     jsonschema.validate(
         contract.servers([{"origin": "https://a.example.org", "label": "A", "custom": False}]),
         schema,
