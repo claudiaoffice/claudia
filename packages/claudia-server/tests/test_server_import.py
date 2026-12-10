@@ -623,3 +623,29 @@ def test_a_file_that_needs_too_much_memory_is_refused_and_the_server_goes_on():
         with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
             ws.send_json(hello(create=True, upload=token))
             assert ws.receive_json()["ok"]
+
+
+@pytest.mark.parametrize("fmt", ["docx", "odt"])
+def test_a_name_a_person_gave_after_the_import_is_a_bookmark_in_the_patched_download(fmt):
+    """E1.13, D1311: the kept file is patched, and the paragraph she named is bookmarked; no generic name is."""
+    from claudia_composes_io import docx_to_text, odt_to_text, text_to_docx, text_to_odt
+
+    from claudia_composes import Paragraph, TextModel
+
+    words = TextModel([Paragraph("b1", "body", "These are the terms."), Paragraph("b2", "body", "After them.")])
+    original = (text_to_docx if fmt == "docx" else text_to_odt)(words)
+    suite = Suite([Module(app_hub(MemoryProvider(TextModel), TextModel), _directory())])
+    with TestClient(create_app(suite)) as client:
+        token = upload(client, original, name=f"file.{fmt}").json()["upload"]
+        with client.websocket_connect("/api/composes/docs/file/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            assert ws.receive_json()["ok"]
+            first = hosted(client, "composes", "file").document.model.paragraphs[0].id
+            assert request(ws, "name_and_describe", {"id": first, "name": "Terms", "description": ""})["result"]
+            answer = request(ws, "export_office", {"format": fmt}, request_id=3)["result"]
+    assert answer["patched"] is True
+    data = base64.b64decode(answer["data"])
+    back = (docx_to_text if fmt == "docx" else odt_to_text)(data)
+    assert back.thing_name(first) == "Terms"
+    body = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml" if fmt == "docx" else "content.xml").decode()
+    assert not re.search(r'name="Paragraph[ _]\d', body)

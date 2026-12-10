@@ -8,7 +8,7 @@ from lxml import etree
 
 from claudia_odf_io import NS
 
-from ._annotations import Annotations
+from ._annotations import Annotations, NameChange, gives_name
 
 _Q = {
     name: f"{{{NS[prefix]}}}{local}"
@@ -67,6 +67,35 @@ def annotate(paragraph: etree._Element, number: int, paragraph_id: str, notes: A
         write_annotation(paragraph, number, comment, notes)
     if name := notes.names.get(paragraph_id):
         mark_name(paragraph, name)
+
+
+def touches_names(paragraph: etree._Element, change: NameChange) -> bool:
+    """Would :func:`rename_bookmark` change anything in ``paragraph``: is a name to be written, or is a bookmark of the
+    old one around its words?"""
+    return bool(change.new) or any(gives_name(name, change.old, spaces=False) for name in bookmarks_around(paragraph))
+
+
+def rename_bookmark(paragraph: etree._Element, change: NameChange) -> None:
+    """The bookmark around the words of ``paragraph`` that gave it the name ``change.old`` out, and one for
+    ``change.new`` (when there is one) around them."""
+    gone = {name for name in bookmarks_around(paragraph) if gives_name(name, change.old, spaces=False)}
+    for child in list(paragraph):
+        if child.tag in (_Q["start"], _Q["end"]) and child.get(_Q["name"]) in gone:
+            _take_out(child)
+    if change.new:
+        mark_name(paragraph, change.new)
+
+
+def _take_out(element: etree._Element) -> None:
+    """Remove ``element``, leaving the words after it where they were."""
+    parent, before = element.getparent(), element.getprevious()
+    assert parent is not None  # (a bookmark of a paragraph is inside it)
+    if element.tail:
+        if before is not None:
+            before.tail = (before.tail or "") + element.tail
+        else:
+            parent.text = (parent.text or "") + element.tail
+    parent.remove(element)
 
 
 def bookmarks_around(paragraph: etree._Element) -> list[str]:

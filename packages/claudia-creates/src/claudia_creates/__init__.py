@@ -6,8 +6,8 @@ shapes    ShapeLibrary: outlines read from JSON files on disk that users can add
 styles    BUILTIN_STYLES: the styles a presentation starts with, as core StyleDef entries in the document's own book
 model     SlideModel, SlideObject: slides and what is this app's own about an object (the slide, its frame and anchor
           are claudia_core.slides, D1470)
-commands  AddSlide, RemoveSlide, SetSlideNotes, SetSlideTime, SetPrintSetup — everything about objects is shared
-          and comes from ``claudia_core``, and so is SetLanguage (D917)
+commands  AddSlide, MoveSlide, RemoveSlide, SetSlideNotes, SetSlideTime, SetPrintSetup — everything about objects is
+          shared and comes from ``claudia_core``, and so is SetLanguage (D917)
 printing  PrintSetup: how the slides are printed, the layout and the kernel's PageSetup (D917)
 events    SlidesChanged, SlideNotesChanged, SlideTimeChanged, PrintSetupChanged (``ObjectsChanged``,
           ``AssetsChanged`` are core's, re-exported)
@@ -52,7 +52,7 @@ from claudia_core import (  # noqa: F401
 
 from . import commands, layout_commands  # noqa: F401  (registers the commands)
 from ._version import __version__
-from .commands import AddSlide, RemoveSlide, SetPrintSetup, SetSlideNotes, SetSlideTime
+from .commands import AddSlide, MoveSlide, RemoveSlide, SetPrintSetup, SetSlideNotes, SetSlideTime
 from .events import (
     LayoutsChanged,
     ObjectsChanged,
@@ -126,6 +126,7 @@ __all__ = [
     "MAX_NOTES_LENGTH",
     "MAX_SLIDE_SECONDS",
     "MoveObject",
+    "MoveSlide",
     "ObjectBody",
     "PrintSetup",
     "PrintSetupChanged",

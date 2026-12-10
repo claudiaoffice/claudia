@@ -54,7 +54,9 @@ def test_renaming_an_unnamed_object_and_undoing_it_makes_it_unnamed_again(doc):
     assert doc.model.get("t1").body.name == ""
 
 
+@pytest.mark.must_not_break("E1.13")
 def test_a_rename_to_a_name_somebody_has_is_refused_with_a_sentence_that_says_who(doc):
+    """The key risk of E1.13: two things with one name, so that a reference in the chat points at the wrong one."""
     put(doc, named("t1", "Intro"))
     put(doc, named("t2", "Outro", y=300))
     with pytest.raises(ValueError, match="There is already a text box called “Intro”"):

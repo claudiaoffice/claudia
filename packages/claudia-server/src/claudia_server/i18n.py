@@ -19,7 +19,7 @@ from functools import cache
 from importlib import resources
 from typing import Any
 
-from claudia_core import Refusal
+from claudia_core import Refusal, UndoConflict
 
 DOMAIN = "claudia"
 DEFAULT_LOCALE = "en"
@@ -53,10 +53,14 @@ def msg(template: str, **params: Any) -> Message:
 
 def message_of(error: BaseException) -> str:
     """What ``error`` says, as a message that :func:`localized` can say in another language: the template of a
-    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510), the message an error of the server's own was raised
-    with, anything else as its English text."""
-    if isinstance(error, Refusal):
-        return Message(error.template, error.params)
+    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510) or of the kernel's refused undo or redo
+    (:class:`~claudia_core.UndoConflict`, UX-121), with a parameter that is an error said the same way; the message
+    an error of the server's own was raised with; anything else as its English text."""
+    if isinstance(error, (Refusal, UndoConflict)):  # (a refused undo's reason is an error, said in turn: UX-121)
+        params = {
+            key: message_of(value) if isinstance(value, BaseException) else value for key, value in error.params.items()
+        }
+        return Message(error.template, params)
     if error.args and isinstance(error.args[0], Message):
         return error.args[0]  # a ValueError of the server's own, raised with a msg(...) (CODE-92)
     return str(error)

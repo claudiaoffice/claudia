@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `MoveSlide` (E10.1, D2221): put a slide at another place in the order of the presentation, one step whose inverse
+  puts it back; `SlideModel.move_slide`. Undoing it is refused once a colleague moved or removed the same slide.
 - A picture put into a slide's picture box (E10.27): `layout_plans.put_picture` puts it there in one step, the box
   keeping its placeholder's frame and place in the stack; `SlideModel.fills_its_frame` says that such a picture fills
   the frame, cut to fill and never stretched, so its proportions are not the frame's.

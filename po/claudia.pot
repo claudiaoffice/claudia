@@ -4386,6 +4386,14 @@ msgid "Make the paragraphs a numbered list, or plain again"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the first of the presentation"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the last of the presentation"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout gets an empty box in its place"
 msgstr ""
 
@@ -4559,6 +4567,22 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Move Section Up"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Left"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Right"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to End"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to Start"
 msgstr ""
 
 #: web/app/components/sheet/NameDefinePopover.vue
@@ -6182,6 +6206,14 @@ msgid "Put the result of a query on the selected cell"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the left"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the right"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Put this section after the section below it"
 msgstr ""
 
@@ -7507,6 +7539,14 @@ msgstr ""
 
 #: web/app/lib/export-losses.ts
 msgid "Some programs cannot show them."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."
 msgstr ""
 
 #: web/app/lib/text-session.ts
@@ -9525,7 +9565,7 @@ msgstr ""
 msgid "There are no random numbers here."
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a chart called “{name}”"
 msgstr ""
 
@@ -9533,43 +9573,43 @@ msgstr ""
 msgid "There is already a colour role named “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a container called “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a group called “{name}”"
 msgstr ""
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a heading called “{name}”"
 msgstr ""
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a list item called “{name}”"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a named range called “{name}”"
 msgstr ""
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a paragraph called “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a picture called “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a shape called “{name}”"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a sheet called “{name}”"
 msgstr ""
 
-#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a slide called “{name}”"
 msgstr ""
 
@@ -9577,11 +9617,11 @@ msgstr ""
 msgid "There is already a style named “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a table called “{name}”"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a text box called “{name}”"
 msgstr ""
 
@@ -9859,6 +9899,14 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "This is only in the desktop app."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the first slide already."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the last slide already."
 msgstr ""
 
 #: web/app/components/start/RecoveryKeyDialog.vue
@@ -14658,6 +14706,14 @@ msgid "when the server has {tool}"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the first"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the last"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
 msgid "when the text of the cell is the name of a style"
 msgstr ""
 
@@ -14787,6 +14843,14 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "{app}/{id} is not held closed"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."
 msgstr ""
 
 #: web/app/components/text/TextEditor.vue
@@ -16207,6 +16271,14 @@ msgstr ""
 
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be redone: {reason}"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be undone: {reason}"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py

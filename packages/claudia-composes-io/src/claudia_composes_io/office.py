@@ -68,6 +68,7 @@ class DocxFormat(FormatTemplate[TextModel]):
             change_times=options.change_times,
             losses=losses,
             rasterise=job.rasterise,
+            annotations=options.annotations,
         )
 
     def _unwritten(self, current: TextModel, baseline: TextModel) -> tuple[Loss, ...]:
@@ -120,6 +121,7 @@ class OdtFormat(OdfFonts, FormatTemplate[TextModel]):
             info=job.info,
             change_times=options.change_times,
             rasterise=job.rasterise,
+            annotations=options.annotations,
         )
 
     def _unwritten(self, current: TextModel, baseline: TextModel) -> tuple[Loss, ...]:

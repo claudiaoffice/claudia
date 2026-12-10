@@ -4386,6 +4386,14 @@ msgid "Make the paragraphs a numbered list, or plain again"
 msgstr "[Màké thé pàràgràphs à nûmbéréd lîst, ôr plàîn àgàîn~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the first of the presentation"
+msgstr "[Màké thé slîdé yôû àré ôn thé fîrst ôf thé préséntàtîôn~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the last of the presentation"
+msgstr "[Màké thé slîdé yôû àré ôn thé làst ôf thé préséntàtîôn~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout gets an empty box in its place"
 msgstr "[Màké thé téxt bôx ôr pîctûré yôû hàvé séléctéd ôn à làyôût à plàcéhôldér: évéry slîdé thàt fôllôws thé làyôût géts àn émpty bôx în îts plàcé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -4560,6 +4568,22 @@ msgstr "[Môvé Séctîôn Dôwn~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Move Section Up"
 msgstr "[Môvé Séctîôn Ûp~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Left"
+msgstr "[Môvé Slîdé Léft~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Right"
+msgstr "[Môvé Slîdé Rîght~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to End"
+msgstr "[Môvé Slîdé tô Énd~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to Start"
+msgstr "[Môvé Slîdé tô Stàrt~~~~~~~~]"
 
 #: web/app/components/sheet/NameDefinePopover.vue
 msgid "Move name"
@@ -6182,6 +6206,14 @@ msgid "Put the result of a query on the selected cell"
 msgstr "[Pût thé résûlt ôf à qûéry ôn thé séléctéd céll~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the left"
+msgstr "[Pût thé slîdé yôû àré ôn ôné plàcé tô thé léft~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the right"
+msgstr "[Pût thé slîdé yôû àré ôn ôné plàcé tô thé rîght~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Put this section after the section below it"
 msgstr "[Pût thîs séctîôn àftér thé séctîôn bélôw ît~~~~~~~~~~~~~~~~~]"
 
@@ -7508,6 +7540,14 @@ msgstr "[Sô whàt thîs prôgràm dôés nôt shôw ôf thé ôrîgînàl îs n
 #: web/app/lib/export-losses.ts
 msgid "Some programs cannot show them."
 msgstr "[Sômé prôgràms cànnôt shôw thém.~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr "[Sômébôdy chàngéd thîs àftér yôû ({change}). Rédôîng “{step}” wôûld ôvérwrîté théîr wôrk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."
+msgstr "[Sômébôdy chàngéd thîs àftér yôû ({change}). Ûndôîng “{step}” wôûld ôvérwrîté théîr wôrk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/text-session.ts
 msgid "Somebody is writing right here. Drop elsewhere, or wait a moment."
@@ -9525,7 +9565,7 @@ msgstr "[Théré àré nô ôbjécts héré.~~~~~~~~~~]"
 msgid "There are no random numbers here."
 msgstr "[Théré àré nô ràndôm nûmbérs héré.~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a chart called “{name}”"
 msgstr "[Théré îs àlréàdy à chàrt càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
@@ -9533,43 +9573,43 @@ msgstr "[Théré îs àlréàdy à chàrt càlléd “{name}”~~~~~~~~~~~~~~~~]
 msgid "There is already a colour role named “{name}”"
 msgstr "[Théré îs àlréàdy à côlôûr rôlé nàméd “{name}”~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a container called “{name}”"
 msgstr "[Théré îs àlréàdy à côntàînér càlléd “{name}”~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a group called “{name}”"
 msgstr "[Théré îs àlréàdy à grôûp càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a heading called “{name}”"
 msgstr "[Théré îs àlréàdy à héàdîng càlléd “{name}”~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a list item called “{name}”"
 msgstr "[Théré îs àlréàdy à lîst îtém càlléd “{name}”~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a named range called “{name}”"
 msgstr "[Théré îs àlréàdy à nàméd ràngé càlléd “{name}”~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a paragraph called “{name}”"
 msgstr "[Théré îs àlréàdy à pàràgràph càlléd “{name}”~~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a picture called “{name}”"
 msgstr "[Théré îs àlréàdy à pîctûré càlléd “{name}”~~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a shape called “{name}”"
 msgstr "[Théré îs àlréàdy à shàpé càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a sheet called “{name}”"
 msgstr "[Théré îs àlréàdy à shéét càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a slide called “{name}”"
 msgstr "[Théré îs àlréàdy à slîdé càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
@@ -9577,11 +9617,11 @@ msgstr "[Théré îs àlréàdy à slîdé càlléd “{name}”~~~~~~~~~~~~~~~~
 msgid "There is already a style named “{name}”"
 msgstr "[Théré îs àlréàdy à stylé nàméd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a table called “{name}”"
 msgstr "[Théré îs àlréàdy à tàblé càlléd “{name}”~~~~~~~~~~~~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a text box called “{name}”"
 msgstr "[Théré îs àlréàdy à téxt bôx càlléd “{name}”~~~~~~~~~~~~~~~~~]"
 
@@ -9860,6 +9900,14 @@ msgstr "[Thîs îs nôt héré yét.~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "This is only in the desktop app."
 msgstr "[Thîs îs ônly în thé désktôp àpp.~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the first slide already."
+msgstr "[Thîs îs thé fîrst slîdé àlréàdy.~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the last slide already."
+msgstr "[Thîs îs thé làst slîdé àlréàdy.~~~~~~~~~~~~]"
 
 #: web/app/components/start/RecoveryKeyDialog.vue
 msgid "This is the only way back into {doc} for somebody who has forgotten their password."
@@ -14658,6 +14706,14 @@ msgid "when the server has {tool}"
 msgstr "[whén thé sérvér hàs {tool}~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the first"
+msgstr "[whén thé slîdé yôû àré ôn îs nôt thé fîrst~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the last"
+msgstr "[whén thé slîdé yôû àré ôn îs nôt thé làst~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
 msgid "when the text of the cell is the name of a style"
 msgstr "[whén thé téxt ôf thé céll îs thé nàmé ôf à stylé~~~~~~~~~~~~~~~~~~~]"
 
@@ -14788,6 +14844,14 @@ msgstr "[{app} fôr thé Lînûx désktôp~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "{app}/{id} is not held closed"
 msgstr "[{app}/{id} îs nôt héld clôséd~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr "[{author} chàngéd thîs àftér yôû ({change}). Rédôîng “{step}” wôûld ôvérwrîté théîr wôrk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."
+msgstr "[{author} chàngéd thîs àftér yôû ({change}). Ûndôîng “{step}” wôûld ôvérwrîté théîr wôrk.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/text/TextEditor.vue
 msgid "{author} is writing here"
@@ -16208,6 +16272,14 @@ msgstr "[“{sheet}” màkés môré thàn {pages} pàgés; thé rést îs nôt
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr "[“{sheet}” wôûld nééd léss thàn 10 % tô fît thé pàgé, sô ît îs prîntéd àt 10 % ànd cût întô pàgés~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be redone: {reason}"
+msgstr "[“{step}” càn nô lôngér bé rédôné: {reason}~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be undone: {reason}"
+msgstr "[“{step}” càn nô lôngér bé ûndôné: {reason}~~~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py
 msgid "“{table}” has no column “{column}”"
