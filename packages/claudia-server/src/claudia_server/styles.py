@@ -39,7 +39,7 @@ from claudia_core import (
 )
 
 from .i18n import localized, message_of, msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .style_targets import OBJECTS, StyleTarget, add_target_methods
 
 #: A palette may not be replaced with more roles than the kernel would take anyway.
@@ -117,7 +117,7 @@ def _add_palette_methods(table: MethodTable) -> None:
     """The palette's own methods (D200). Split out of :func:`add_style_methods` only because the two
     together had grown past the statement limit — they belong side by side."""
 
-    @table.method("palette")
+    @table.method("palette", effect=Effect.VIEW)
     def _palette_method(ctx):
         """The document's colour roles as `{roles, readings}` (D200).
 
@@ -138,7 +138,7 @@ def _add_palette_methods(table: MethodTable) -> None:
             "builtin": [role.to_data() for role in BUILTIN_ROLES],
         }
 
-    @table.method("set_role", "role:str colour:str base:revision?", write=True)
+    @table.method("set_role", "role:str colour:str base:revision?", write=True, effect=Effect.COMMAND)
     def _set_role(ctx, *, role, colour, base):
         """Give one colour role another colour, as `#rrggbb`. Everything in the document that meant that role
         changes with it, in every style and every object at once.
@@ -150,7 +150,7 @@ def _add_palette_methods(table: MethodTable) -> None:
         except ValueError as exc:
             raise RequestError("command_error", message_of(exc)) from None
 
-    @table.method("replace_palette", "roles:list base:revision?", write=True)
+    @table.method("replace_palette", "roles:list base:revision?", write=True, effect=Effect.COMMAND)
     def _replace_palette(ctx, *, roles, base):
         """Put a whole palette in place of the one the document has — each role `{id, name, purpose, colour}`.
 
@@ -167,7 +167,7 @@ def _add_object_style_methods(table: MethodTable) -> None:
     from that style for the objects a person has selected (D75, D178, D203). Split out of
     :func:`add_style_methods` only to keep each under the statement limit."""
 
-    @table.method("set_object_style", "id:str style:str base:revision? slide:str?", write=True)
+    @table.method("set_object_style", "id:str style:str base:revision? slide:str?", write=True, effect=Effect.COMMAND)
     def _set_object_style(ctx, *, id, style, base, slide=""):
         """Put an object under another style of its own: what its box looks like — `fill`, `stroke` and
         `stroke-width` (D178).
@@ -183,7 +183,7 @@ def _add_object_style_methods(table: MethodTable) -> None:
         except (KeyError, ValueError) as exc:
             raise RequestError("command_error", message_of(exc)) from None
 
-    @table.method("set_paragraph_style", "id:str style:str base:revision?", write=True)
+    @table.method("set_paragraph_style", "id:str style:str base:revision?", write=True, effect=Effect.COMMAND)
     def _set_paragraph_style(ctx, *, id, style, base):
         """Put an object's words under another style: the *words* slot of a text box, the label of a shape (D304).
 
@@ -195,7 +195,12 @@ def _add_object_style_methods(table: MethodTable) -> None:
         except (KeyError, ValueError) as exc:
             raise RequestError("command_error", message_of(exc)) from None
 
-    @table.method("deviate_object_style", "parent:str objects:list set:dict? text:text? base:revision?", write=True)
+    @table.method(
+        "deviate_object_style",
+        "parent:str objects:list set:dict? text:text? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )
     def _deviate_object_style(ctx, *, parent, objects, set, text, base):
         """Make a new style from `parent` that differs in the CSS given (`set` properties, or `text`) and give it to
         the objects `objects`, in one step.
@@ -250,7 +255,7 @@ def add_style_methods(
     _add_object_style_methods(table)
     add_target_methods(table, targets, own_css=own_css)
 
-    @table.method("styles")
+    @table.method("styles", effect=Effect.VIEW)
     def _styles(ctx):
         """The document's styles, each as `{id, name, purpose, based_on, css, computed, resolved, to_name, kind}`.
 
@@ -264,7 +269,9 @@ def add_style_methods(
         (0 the title, 1 to 9 a section, null none), and `heading_level` its own setting when it has one (E9.22)."""
         return _book(ctx).views(_palette_colours(ctx))
 
-    @table.method("change_style", "style:str set:dict? unset:list? text:text? base:revision?", write=True)
+    @table.method(
+        "change_style", "style:str set:dict? unset:list? text:text? base:revision?", write=True, effect=Effect.COMMAND
+    )
     def _change_style(ctx, *, style, set, unset, text, base):
         """Change a style for everything that has it (and for the styles based on it, where they do not set the
         property themselves). Either `set` properties (`{"color": "@accent"}`) and `unset` property names, or
@@ -293,13 +300,13 @@ def add_style_methods(
             return {"revision": _rev(ctx)}
         return _changed(ctx, ChangeStyle(style, change, removed), base)
 
-    @table.method("rename_style", "style:str name:str base:revision?", write=True)
+    @table.method("rename_style", "style:str name:str base:revision?", write=True, effect=Effect.COMMAND)
     def _rename_style(ctx, *, style, name, base):
         """Give a style the name its maker chose. That ends the invitation to name it. `command_error` if another
         style has that name (in any letters) or the name is empty, long, or more than one line."""
         return _changed(ctx, RenameStyle(style, name, False), base)
 
-    @table.method("set_heading_level", "style:str level:any? base:revision?", write=True)
+    @table.method("set_heading_level", "style:str level:any? base:revision?", write=True, effect=Effect.COMMAND)
     def _set_heading_level(ctx, *, style, level, base):
         """Make a paragraph style give its paragraphs a heading level (E9.22): `level` 0 is the title, 1 to 9 a
         section, subsection and so on, `"body"` no heading at all, and null (or leaving it out) as its parent does.
@@ -314,7 +321,7 @@ def add_style_methods(
             return {"revision": _rev(ctx)}
         return _changed(ctx, SetHeadingLevel(style, level), base)
 
-    @table.method("set_style_numbering", "style:str numbering:str? base:revision?", write=True)
+    @table.method("set_style_numbering", "style:str numbering:str? base:revision?", write=True, effect=Effect.COMMAND)
     def _set_style_numbering(ctx, *, style, numbering, base):
         """Make a heading style number its paragraphs in the list `numbering` (E9.22): a paragraph with the style is
         an item of that list at the level below its heading level, so all heading styles naming one list count as one
@@ -331,7 +338,7 @@ def add_style_methods(
 
     _add_deletion_methods(table)
 
-    @table.method("check_css", "text:text")
+    @table.method("check_css", "text:text", effect=Effect.READ)
     def _check_css(ctx, *, text):
         """Check the CSS text of a style without changing anything (so viewers may ask, and a client can check
         while somebody types): `{css, text, problems}` with the valid declarations, the same in the fixed order a
@@ -373,7 +380,7 @@ def _add_deletion_methods(table: MethodTable) -> None:
     """Deleting and hiding a style (E1.10, D226). Split out of :func:`add_style_methods` only to keep each under the
     statement limit — they belong side by side."""
 
-    @table.method("style_deletion", "style:str")
+    @table.method("style_deletion", "style:str", effect=Effect.READ)
     def _style_deletion(ctx, *, style):
         """What deleting a style would do, so that a dialog can say it in words before anything happens (D226):
         `{style, name, protected, hidden, uses, children, suggested, targets}`.
@@ -409,7 +416,7 @@ def _add_deletion_methods(table: MethodTable) -> None:
             "targets": [] if protected else _deletion_targets(book, style, model, ctx.locale),
         }
 
-    @table.method("delete_style", "style:str how:str? target:str? base:revision?", write=True)
+    @table.method("delete_style", "style:str how:str? target:str? base:revision?", write=True, effect=Effect.COMMAND)
     def _delete_style(ctx, *, style, how, target, base):
         """Delete a style, as one step that is undone as one, so that nothing is left pointing at it (D226). `how` is
         one of two (D785; `assign` when left out), and `target` is the id of a style of the same kind that takes the
@@ -439,7 +446,7 @@ def _add_deletion_methods(table: MethodTable) -> None:
             raise RequestError("command_error", message_of(exc)) from None
         return {"stand_in": made, "revision": applied.revision.to_data()}
 
-    @table.method("hide_style", "style:str hidden:bool base:revision?", write=True)
+    @table.method("hide_style", "style:str hidden:bool base:revision?", write=True, effect=Effect.COMMAND)
     def _hide_style(ctx, *, style, hidden, base):
         """Hide a style from the menus a person picks a style from, or show it again (D226). A hidden style still
         resolves, so nothing that has it looks any different; `styles` then says `hidden` for it. This is all that

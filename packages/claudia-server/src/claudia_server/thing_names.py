@@ -26,7 +26,7 @@ from claudia_core import (
 
 from .i18n import available_locales, localized, message_of, msg, translate
 from .images import picture_words
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 
 #: What a new thing is called before anybody has named it, by kind. Written as ``msg`` so that each is translated.
 _KIND_LABELS = {
@@ -310,9 +310,9 @@ def add_name_methods(table: MethodTable) -> None:
     rename_thing.__doc__ = _rename_thing.__doc__
     name_unnamed.__doc__ = _name_unnamed.__doc__
     name_thing.__doc__ = _name_thing.__doc__
-    table.method("name_thing", "id:str base:revision?", write=True)(name_thing)
-    table.method("rename_thing", "id:str name:str base:revision?", write=True)(rename_thing)
-    table.method("name_unnamed", "base:revision?", write=True)(name_unnamed)
+    table.method("name_thing", "id:str base:revision?", write=True, effect=Effect.COMMAND)(name_thing)
+    table.method("rename_thing", "id:str name:str base:revision?", write=True, effect=Effect.COMMAND)(rename_thing)
+    table.method("name_unnamed", "base:revision?", write=True, effect=Effect.COMMAND)(name_unnamed)
 
     def thing_details(ctx: Context, **params) -> dict:
         return _thing_details(ctx, **params)
@@ -322,13 +322,16 @@ def add_name_methods(table: MethodTable) -> None:
 
     thing_details.__doc__ = _thing_details.__doc__
     name_and_describe.__doc__ = _name_and_describe.__doc__
-    table.method("thing_details", "id:str")(thing_details)
+    table.method("thing_details", "id:str", effect=Effect.READ)(thing_details)
 
     def free_name(ctx: Context, **params) -> dict:
         return _free_name(ctx, **params)
 
     free_name.__doc__ = _free_name.__doc__
-    table.method("free_name", "kind:str")(free_name)
+    table.method("free_name", "kind:str", effect=Effect.READ)(free_name)
     table.method(
-        "name_and_describe", "id:str name:str description:text decorative:bool=false base:revision?", write=True
+        "name_and_describe",
+        "id:str name:str description:text decorative:bool=false base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
     )(name_and_describe)

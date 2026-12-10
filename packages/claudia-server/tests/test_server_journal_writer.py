@@ -28,7 +28,7 @@ from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, NotSaved, journal_threads
-from claudia_server.protocol import NOT_SAVED_CLOSE, RequestError
+from claudia_server.protocol import NOT_SAVED_CLOSE, Effect, RequestError
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
 from claudia_server.wire import done
@@ -406,6 +406,39 @@ def test_the_ais_write_over_the_bound_is_refused_before_it_is_handled_as_a_perso
     asyncio.run(scenario())
 
 
+@pytest.mark.must_not_break("E11.12")
+def test_over_the_bound_every_request_that_writes_the_journal_is_refused_and_a_persons_own_is_not(tmp_path, latch):
+    """D2026: the bound is checked by what a request does, not by whether it needs a role that may write. A change of
+    role renews the keys and rewrites the journal (D1969), so it waits as an edit does; a person's own note does not
+    touch the journal and goes through."""
+    table = list_methods.extended()
+    jotted = []
+
+    def jot(ctx, *, text):
+        """Keep `text` for the person asking only."""
+        jotted.append(text)
+        return {"ok": True}
+
+    table.method("jot", "text:str", write=True, effect=Effect.PRIVATE)(jot)
+
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=table)
+        ann = Client(await hub.open("busy", create=True), ANN)
+        latch.arm()
+        ann.send("insert", insert(0))
+        await latch.holding()
+        for value in range(1, BOUND_RECORDS + 1):
+            ann.send("insert", insert(value))
+        role = ann.send("change_role", {"name": "ben", "role": "viewer"})
+        own = ann.send("jot", {"text": "later"})
+        latch.go.set()
+        assert (await ann.answer(role))["error"]["code"] == "busy", "a change of role writes the journal"
+        assert (await ann.answer(own))["ok"] and jotted == ["later"], "a person's own things do not wait"
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
 def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
     table = list_methods.extended()
 
@@ -413,7 +446,7 @@ def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
         """Put `value`, however large, in front of the item at `index` (`insert` takes whole numbers only)."""
         return done(ctx, Insert(index, value), None)
 
-    table.method("insert_large", "index:int value:any", write=True)(insert_large)
+    table.method("insert_large", "index:int value:any", write=True, effect=Effect.COMMAND)(insert_large)
 
     async def scenario():
         hub = Hub(FileProvider(tmp_path, ListModel), methods=table)

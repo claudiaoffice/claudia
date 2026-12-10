@@ -25,7 +25,7 @@ from claudia_creates.layout_plans import (
 from .i18n import localized, msg
 from .images import picture_words
 from .object_methods import IMAGE_STYLE, picture_import
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
 from .thing_names import default_name
 from .wire import current_revision, done, fresh_id
@@ -37,7 +37,7 @@ PLACEHOLDER_KINDS = {"text": "text", "picture": "image"}
 def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor
     """Add the layout methods to the method table of presentations."""
 
-    @table.method("layouts")
+    @table.method("layouts", effect=Effect.READ)
     def _layouts(ctx: Context):
         """The layouts in the order a person sees them, each as `{id, name, purpose, origin, hidden, slides, to_name}`:
         what it is for (`""`: not said), where it comes from (`builtin`, `template` or `document`; a built-in one is
@@ -47,7 +47,7 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         deck: SlideModel = model_of(ctx)
         return [_summary(deck, layout.id) for layout in deck.layouts]
 
-    @table.method("layout", "layout:str")
+    @table.method("layout", "layout:str", effect=Effect.READ)
     def _layout(ctx: Context, *, layout):
         """One layout as `{revision, layout, objects}` like `slide`, and what `layouts` says of it: its objects, the
         one in front first as in `slide` (D1740), with a placeholder's `purpose` in its `anchor`. `command_error` for
@@ -61,7 +61,7 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
             **{key: value for key, value in _summary(deck, layout).items() if key != "id"},
         }
 
-    @table.method("new_layout", "copy_of:str name:str purpose:text base:revision?", write=True)
+    @table.method("new_layout", "copy_of:str name:str purpose:text base:revision?", write=True, effect=Effect.COMMAND)
     def _new_layout(ctx: Context, *, copy_of, name, purpose, base):
         """New layout…: a layout of this presentation named `name`, for `purpose`, as a copy of the layout `copy_of`
         (its placeholders and its objects). No slide follows it. One step. Returns `{layout, revision}`.
@@ -71,14 +71,17 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         layout, command = copy_layout(deck, copy_of, name, purpose)
         return done(ctx, command, base, layout=layout)
 
-    @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True)
+    @table.method("describe_layout", "layout:str purpose:text base:revision?", write=True, effect=Effect.COMMAND)
     def _describe_layout(ctx: Context, *, layout, purpose, base):
         """Say what a layout is for ("Compare two things"); `""` says nothing. `command_error` for a built-in layout."""
         _require(model_of(ctx), layout)
         return done(ctx, DescribeLayout(layout, purpose), base)
 
     @table.method(
-        "add_placeholder", "layout:str kind:str purpose:str x:int y:int w:int h:int base:revision?", write=True
+        "add_placeholder",
+        "layout:str kind:str purpose:str x:int y:int w:int h:int base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
     )
     def _add_placeholder(ctx: Context, *, layout, kind, purpose, x, y, w, h, base):
         """Add a placeholder of `kind` (`text` or `picture`) for `purpose` to a layout, its top left corner at (`x`,
@@ -93,7 +96,7 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         placeholder = VisualObject(body, SlideAnchor(layout, x, y, purpose))
         return done(ctx, add_placeholder(deck, placeholder), base, object=object_id)
 
-    @table.method("mark_placeholder", "id:str purpose:str base:revision?", write=True)
+    @table.method("mark_placeholder", "id:str purpose:str base:revision?", write=True, effect=Effect.COMMAND)
     def _mark_placeholder(ctx: Context, *, id, purpose, base):  # noqa: A002 - the wire's word
         """Make placeholder: make a free text box or picture of a layout a placeholder for `purpose` (a text box's
         words become its hint, a picture is dropped and its frame stays, D1542, D1543), and give every slide that
@@ -101,13 +104,13 @@ def add_layout_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         `command_error` for an object of a slide, another kind, or a purpose the layout has already."""
         return done(ctx, mark_placeholder(model_of(ctx), id, purpose), base)
 
-    @table.method("unmark_placeholder", "id:str base:revision?", write=True)
+    @table.method("unmark_placeholder", "id:str base:revision?", write=True, effect=Effect.COMMAND)
     def _unmark_placeholder(ctx: Context, *, id, base):  # noqa: A002 - the wire's word
         """Make a text placeholder a free object of its layout again: what a slide holds in its place stays there as a
         free box, an empty box goes (D1544). One step. `command_error` for a picture placeholder (delete it instead)."""
         return done(ctx, unmark_placeholder(model_of(ctx), id), base)
 
-    @table.method("set_slide_layout", "slide:str layout:str base:revision?", write=True)
+    @table.method("set_slide_layout", "slide:str layout:str base:revision?", write=True, effect=Effect.COMMAND)
     def _set_slide_layout(ctx: Context, *, slide, layout, base):
         """Let a slide follow a layout (E10.4, E10.5): what is bound to a placeholder follows the placeholder with the
         same purpose; where there is none, a filled box stays free where it is and an empty one goes; the slide gets an
@@ -127,6 +130,7 @@ def _add_picture_box_methods(table: MethodTable, *, model_of) -> None:  # noqa: 
         "put_picture",
         "id:str data:image alt:str source_name:str source_path:str? decorative:bool? base:revision?",
         write=True,
+        effect=Effect.COMMAND,
     )
     def _put_picture(ctx: Context, *, id, data, alt, source_name, source_path, decorative, base):  # noqa: A002
         """Put a picture from disk into the picture box `id` of a slide (a box that takes a picture placeholder, D1543):
@@ -149,7 +153,7 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
     """The methods of the offer on a slide (E10.5, D1533): ``name_layout`` (New layout from this slide),
     ``update_layout_instead`` (Update layout · n slides instead) and ``update_layout_preview``, what that would do."""
 
-    @table.method("name_layout", "layout:str name:str purpose:text base:revision?", write=True)
+    @table.method("name_layout", "layout:str name:str purpose:text base:revision?", write=True, effect=Effect.COMMAND)
     def _name_layout(ctx: Context, *, layout, name, purpose, base):
         """New layout from this slide (E10.5): give a layout, usually a provisional one a change on a slide made, a
         name and say what it is for; it is then a layout of the document like any other. One step. `command_error`
@@ -158,7 +162,7 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
         _require(deck, layout)
         return done(ctx, name_layout(deck, layout, name, purpose), base)
 
-    @table.method("update_layout_instead", "slide:str base:revision?", write=True)
+    @table.method("update_layout_instead", "slide:str base:revision?", write=True, effect=Effect.COMMAND)
     def _update_layout_instead(ctx: Context, *, slide, base):
         """Update layout · n slides instead (E10.5): what was changed on the provisional layout `slide` follows is made
         on the layout it was copied from, for every slide that follows that; `slide` follows it again and the
@@ -172,7 +176,7 @@ def _add_offer_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001
             raise RequestError("command_error", msg("This slide follows no layout to update.")) from None
         return done(ctx, command, base)
 
-    @table.method("update_layout_preview", "slide:str")
+    @table.method("update_layout_preview", "slide:str", effect=Effect.READ)
     def _update_layout_preview(ctx: Context, *, slide):
         """What *Update layout · n slides instead* would do (E10.5), worked out on a scratch copy and changing nothing:
         `{layout, slides}`, `layout` the name of the layout that would be updated, and for each slide it reaches, in

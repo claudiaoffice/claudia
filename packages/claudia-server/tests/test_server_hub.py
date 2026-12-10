@@ -13,7 +13,7 @@ from claudia_core import Revision
 from claudia_core.testing import FakeClock, Insert, Interval, ListModel
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, HubError, MemoryProvider
-from claudia_server.protocol import Limits, core_methods
+from claudia_server.protocol import Effect, Limits, core_methods
 
 INSERT = {"index": 0, "value": 5}
 
@@ -158,7 +158,7 @@ def test_welcome_carries_the_connections_own_locale_and_falls_back_on_a_malforme
 def test_internal_errors_do_not_leak_details(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("boom")
+    @table.method("boom", effect=Effect.READ)
     def _boom(ctx):
         """Fails."""
         raise RuntimeError("secret path /srv/keys")
@@ -173,7 +173,7 @@ def test_internal_errors_do_not_leak_details(hosted, ann):
 def test_a_result_that_cannot_be_sent_becomes_an_internal_error(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("nan")
+    @table.method("nan", effect=Effect.READ)
     def _nan(ctx):
         """Returns a value JSON cannot carry."""
         return {"x": float("nan")}

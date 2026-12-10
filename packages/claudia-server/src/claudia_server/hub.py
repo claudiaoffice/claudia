@@ -489,11 +489,12 @@ class Connection:
     def run(self, name: Any, params: Any, *, account: Account | None = None) -> Any:  # noqa: ANN401 - a method's answer
         """Run request ``name`` against this window's document, for ``account`` (this window's person by default): the
         one way every request goes, a person's from her window and the ai's on behalf of whoever asked it (AR-28). A
-        change is refused while the document's journal is over its bound, before anything is done (D2014). Returns the
-        method's answer, a ``Later`` for a late one; raises ``RequestError`` and ``NotSaved`` as the method does."""
+        request whose effect writes the journal (D2026) is refused while the document's journal is over its bound,
+        before anything is done (D2014). Returns the method's answer, a ``Later`` for a late one; raises
+        ``RequestError`` and ``NotSaved`` as the method does."""
         hosted = self.hosted
         asking = account or self.account
-        if hosted.methods.writes(name) and hosted.journal_full():
+        if hosted.methods.journaled(name) and hosted.journal_full():
             raise RequestError("busy", msg("the disk is busy, try again in a moment"))  # before anything (D2014)
         hosted.acting_user = asking.user
         try:

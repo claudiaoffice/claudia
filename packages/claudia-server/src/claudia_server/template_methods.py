@@ -12,7 +12,7 @@ from claudia_core.clock import utc_now
 from claudia_creates.template import Template, TemplateInfo, plan_change_template, plan_change_theme, preview_change
 
 from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .template_library import SUFFIX, slug, template_file
 from .wire import current_revision, done
 
@@ -23,7 +23,7 @@ TEMPLATE_FORMAT = "claudia-template"
 def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN001 - the app's own accessor
     """Add the template methods to the method table of presentations."""
 
-    @table.method("template")
+    @table.method("template", effect=Effect.READ)
     def _template(ctx: Context):
         """The template this presentation was started from, or had its layouts changed to, as `{name, purpose,
         language}`; `null` when it came from none. Only a note of where it came from: nothing follows the template
@@ -31,7 +31,7 @@ def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN0
         note = model_of(ctx).template
         return None if note is None else note.to_data()
 
-    @table.method("save_as_template", "name:str purpose:str language:str", leaves="export")
+    @table.method("save_as_template", "name:str purpose:str language:str", leaves="export", effect=Effect.READ)
     def _save_as_template(ctx: Context, *, name, purpose, language):
         """File ▸ Save as template…: a Claudia export of this presentation without its slides, with their words,
         notes, times and pictures left out and the layouts, styles and colours kept, as a template called `name`,
@@ -53,7 +53,7 @@ def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN0
             "parts": ["content"],
         }
 
-    @table.method("template_change_preview", "template:str")
+    @table.method("template_change_preview", "template:str", effect=Effect.READ)
     def _template_change_preview(ctx: Context, *, template):
         """What Change template would do with the template `template` (an id from `GET /api/templates`), counted and
         not done: `styles_changed`, `styles_added`, `styles_kept` (the presentation's own, which the template has no
@@ -62,7 +62,7 @@ def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN0
         does the first five only. `command_error` for an unknown template."""
         return asdict(preview_change(model_of(ctx), _found(ctx, template)))
 
-    @table.method("change_theme", "template:str base:revision?", write=True)
+    @table.method("change_theme", "template:str base:revision?", write=True, effect=Effect.COMMAND)
     def _change_theme(ctx: Context, *, template, base):
         """Change theme: give the presentation the styles and colours of the template `template` (an id from
         `GET /api/templates`). A built-in style is matched by its id, any other by its name in any letters; the
@@ -74,7 +74,7 @@ def add_template_methods(table: MethodTable, *, model_of) -> None:  # noqa: ANN0
             return {"changed": False, "revision": current_revision(ctx)}
         return done(ctx, command, base, changed=True)
 
-    @table.method("change_template", "template:str base:revision?", write=True)
+    @table.method("change_template", "template:str base:revision?", write=True, effect=Effect.COMMAND)
     def _change_template(ctx: Context, *, template, base):
         """Change template: give the presentation the theme (as `change_theme`) and the layouts of the template
         `template`. A layout with the name of one of the template's (in any letters) keeps its slides and gets what
