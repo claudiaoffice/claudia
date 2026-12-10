@@ -625,6 +625,21 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         self.times.pop(slide, None)
         return place
 
+    def move_slide(self, slide: str, at: int) -> int:
+        """Put a slide at place ``at`` in the order of the presentation, the others keeping theirs (D2201); returns the
+        place it had. ``ValueError`` for an unknown slide, a place the presentation does not have, or the place the
+        slide has already."""
+        if slide not in self.order:
+            raise ValueError(f"unknown slide {slide!r}")
+        if not 0 <= at < len(self.order):
+            raise ValueError(f"there is no place {at} among {len(self.order)} slides")
+        place = self.order.index(slide)
+        if place == at:
+            raise ValueError(f"slide {slide!r} is already at place {at}")
+        self.order.insert(at, self.order.pop(place))
+        self._slide_order += 1
+        return place
+
     # -- the shared text structure (step C): the presentation as a ParagraphHost ---------
     def reading_order(self) -> Iterator[Placed]:
         """The words of the objects in the order they are read: slide by slide, on each slide in stacking order,

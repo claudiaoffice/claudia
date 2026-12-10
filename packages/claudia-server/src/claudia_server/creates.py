@@ -1,7 +1,7 @@
 """The methods of the presentation app: what a slide view needs to show a slide and to take what people do on it.
 
 ``creates_methods`` is ``core_methods`` plus ``slides``, ``slide``, ``shapes``, ``styles``, ``add_slide``,
-``remove_slide``, ``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
+``remove_slide``, ``move_slide``, ``set_slide_notes``, ``set_slide_time`` (speaker notes and planned times, D342, D343),
 ``search_find``, ``search_preview`` and ``search_replace`` (:mod:`claudia_server.creates_search`, E10.19),
 ``add_object``, ``add_image``, ``move_object``, ``resize_object``, ``set_text``, ``write_words``, ``set_snap`` and
 ``remove_object``. Positions and sizes are whole units of the slide space (1600 by 900). A shape is chosen by its
@@ -28,6 +28,7 @@ from claudia_core import (
     paragraph_for,
 )
 from claudia_creates import (
+    MoveSlide,
     PrintSetup,
     PrintSetupError,
     SetPrintSetup,
@@ -256,6 +257,13 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         if len(deck.order) == 1:
             raise RequestError("command_error", msg("A presentation keeps at least one slide."))
         return done(ctx, remove_slide_command(deck, slide), base)
+
+    @table.method("move_slide", "slide:str at:int base:revision?", write=True)
+    def _move_slide(ctx, *, slide, at, base):
+        """Put a slide at place `at` (from 0) in the order of the presentation, the others keeping theirs (Edit ▸ Move
+        Slide Left, Right, to Start, to End, and dragging a slide tab; D2201, D2202). One step; undo puts it back.
+        `command_error` for an unknown slide, a place the presentation does not have, and the place it has already."""
+        return done(ctx, MoveSlide(slide, at), base)
 
     @table.method("insert_agenda", "slide:str base:revision?", write=True)
     def _insert_agenda(ctx, *, slide, base):

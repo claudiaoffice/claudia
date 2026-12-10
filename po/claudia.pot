@@ -4386,6 +4386,14 @@ msgid "Make the paragraphs a numbered list, or plain again"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the first of the presentation"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the last of the presentation"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout gets an empty box in its place"
 msgstr ""
 
@@ -4559,6 +4567,22 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Move Section Up"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Left"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Right"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to End"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to Start"
 msgstr ""
 
 #: web/app/components/NameDefinePopover.vue
@@ -6179,6 +6203,14 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the left"
+msgstr ""
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the right"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -9859,6 +9891,14 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "This is only in the desktop app."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the first slide already."
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the last slide already."
 msgstr ""
 
 #: web/app/components/RecoveryKeyDialog.vue
@@ -14655,6 +14695,14 @@ msgstr ""
 
 #: web/app/lib/fits/conditions.ts
 msgid "when the server has {tool}"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the first"
+msgstr ""
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the last"
 msgstr ""
 
 #: web/app/lib/fits/conditions.ts
