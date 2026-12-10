@@ -131,10 +131,16 @@ def test_an_id_that_never_existed_has_no_revision(deck):
     assert call(deck, "thing_last_seen", {"id": "nothing-like-this"}) == {"present": False, "revision": None}
 
 
-def test_the_last_look_is_one_of_the_reads_a_replay_may_ask_live(deck):
-    from claudia_server.replay import VIEW_READS
+def test_the_last_look_is_not_one_of_the_reads_a_replay_may_ask(deck):
+    from claudia_server.creates import creates_methods
+    from claudia_server.protocol import Effect
 
-    assert "thing_last_seen" not in VIEW_READS  # it looks at the whole history, so it is never "as of" a step
+    # it looks at the whole history, so it is never "as of" a step: a read, not a view (D2026)
+    assert creates_methods.effect_of("thing_last_seen") is Effect.READ
+    add_text(deck)
+    with pytest.raises(RequestError) as refused:
+        as_of(deck, deck.revision.to_data(), "thing_last_seen", {"id": "nothing-like-this"})
+    assert refused.value.code == "forbidden"
 
 
 # -- changes_since: where the document has moved on from a step (D553) -------------------------------------------

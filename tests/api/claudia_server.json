@@ -246,7 +246,10 @@
   ],
   "init": "(*values)",
   "methods": {},
-  "properties": []
+  "properties": [
+   "edits_content",
+   "journaled"
+  ]
  },
  "Engine": {
   "class": [
@@ -552,10 +555,10 @@
    "effect_of": "(self, name: 'str') -> 'Effect | None'",
    "extended": "(self) -> 'MethodTable'",
    "hashes_of": "(self, raw: 'str | bytes', user: 'str') -> 'list[tuple[str, str]]'",
+   "journaled": "(self, name: 'Any') -> 'bool'",
    "kind": "(self, name: 'str')",
    "method": "(self, name: 'str', spec: 'str' = '', *, effect: 'Effect', write: 'bool' = False, reads: 'str' = 'content', hashes: 'tuple[tuple[str, str], ...]' = (), leaves: 'str | None' = None, late: 'bool' = False)",
-   "names": "(self) -> 'set[str]'",
-   "writes": "(self, name: 'Any') -> 'bool'"
+   "names": "(self) -> 'set[str]'"
   },
   "properties": []
  },

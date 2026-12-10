@@ -9,10 +9,22 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `Effect` and `MethodTable.effect_of` (E11.12, D2026): every method says what running it does to the document, one of
   `read`, `view`, `command`, `print`, `history`, `shared`, `people` and `private`. The protocol's description
   (`/api/<app>/protocol`) carries it next to `write`, which keeps one meaning: the method needs a role that may write.
+- `Effect.journaled` and `Effect.edits_content`, and `MethodTable.journaled(name)`: what the server checks is read from
+  the effect.
 
 ### Changed
 - **Breaking:** `MethodTable.method` takes the keyword `effect`, which every method must give; a method without it
   does not register.
+- The disk-busy check (D2014) refuses every request that writes the journal: a command, a print change, a step through
+  the history, a shared change and a change of people. A change of people (a role, the owner, a key, deleting the
+  document) used to go through while the disk was busy; a person's own things (her scrapbook, her glasses, her
+  what-ifs) used to wait and no longer do.
+- A replay (`as_of`, `as_planned`) and a what-if (`as_what_if`) ask the methods whose effect is `view`; a what-if tries
+  (`what_if_apply`) those that are a command or a print change. A change of a colour role (`set_role`) can now be
+  tried; any read that is not a view, and a person's own things, no longer can.
+
+### Removed
+- **Breaking:** `MethodTable.writes`, `replay.VIEW_READS` and `what_if.NOT_TRIED`: the effect says it.
 
 ## [0.54.0] - 2026-12-09
 

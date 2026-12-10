@@ -6,8 +6,9 @@ the view it already has draws the answers. Nothing of the live document is touch
 model rebuilt at that step (:meth:`claudia_core.Document.materialize`), kept for a short while because a view asks a
 dozen things at once and a person who turns the wheel asks for the next step a moment later.
 
-Only what a view reads with can be asked, named in :data:`VIEW_READS`: a method not marked as writing is still not for a
-look (`delete_document`, `change_password`, `leave` and `new_recovery_key` are not marked, and must stay out of reach).
+Only what a view reads with can be asked: the methods whose effect is ``view`` (D2026). Any other is out of reach, a
+read as much as a change (`delete_document`, `change_password`, `leave` and `new_recovery_key` need no role that may
+write).
 """
 
 from __future__ import annotations
@@ -23,49 +24,6 @@ from claudia_core import Document, DocumentModel, KernelError, ObjectModel, Revi
 from .i18n import message_of, msg
 from .planned import planned_state
 from .protocol import Context, Effect, MethodTable, RequestError
-
-#: The requests a view reads the document with, the same in every app; a replay may ask these, and nothing else.
-VIEW_READS = frozenset(
-    {
-        # the whole document as plain data, and what every app's frame reads
-        "snapshot",
-        "log",
-        "checkpoints",
-        "language",
-        "palette",
-        "styles",
-        "style_model",
-        "style_uses",
-        "images",
-        "containers",
-        "container_types",
-        "shapes",
-        "print_setup",
-        # creates
-        "slides",
-        "slide",
-        # computes
-        "sheets",
-        "tabs",
-        "cells",
-        "sizes",
-        "charts",
-        "chart_figure",
-        "names",
-        "number_formats",
-        "cell_styles",
-        "cell_style_at",
-        "outcome_table",
-        "random_state",
-        "objects",
-        # composes
-        "paragraphs",
-        "page",
-        "bibliography",
-        "look",
-        "proposals",
-    }
-)
 
 #: How many past states are kept, and for how long: a view's dozen requests of one step all find the one rebuilt state.
 KEPT_STATES = 6
@@ -117,7 +75,7 @@ def add_replay_methods(table: MethodTable) -> None:
         `paragraphs`, `objects`, `styles`, `snapshot`, `log` ...) and `params` its own, exactly as without `as_of`.
         `log` ends at that step. Nothing else can be asked this way (`forbidden`), and nothing changes. `command_error`
         for a revision the document does not have."""
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for an earlier step", method=method))
         try:
             model = state_at(ctx.document, revision)
@@ -131,7 +89,7 @@ def add_replay_methods(table: MethodTable) -> None:
         """Answer one read request for the document as a redaction would leave it (D721): `plan` is the token
         `redaction_plan` gave, `method` and `params` as for `as_of`. What the preview of a redaction is drawn with.
         Nothing changes. `command_error` once the plan is no longer kept: ask for it again."""
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for an earlier step", method=method))
         model = planned_state(ctx.document, plan)
         if model is None:

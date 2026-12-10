@@ -10,7 +10,8 @@ size of the state).
 
 A write on the copy is a request of the app's own method table, answered with the person's own rights (the rule of
 D251), with the copy in the place of the live document: what a what-if does it does exactly as the document would. What
-cannot be tried is what is not an edit of the content (history, locks, people, chat): :data:`NOT_TRIED`.
+can be tried is an edit of the content, a method whose effect is a command or a print change (D2026); the history,
+locks, people, chat and the what-ifs themselves cannot.
 """
 
 from __future__ import annotations
@@ -27,36 +28,11 @@ from claudia_core import Command, Document, KernelError, Revision, WhatIf, WhatI
 from .audience import HISTORY, may_read
 from .i18n import message_of, msg
 from .protocol import Context, Effect, MethodTable, RequestError
-from .replay import VIEW_READS, PastDocument
+from .replay import PastDocument
 
 MAX_PER_PERSON = 3
 MAX_PER_DOCUMENT = 12
 IDLE_SECONDS = 15 * 60.0
-
-#: Requests that change the document's history, locks, people or chat, not its content: they are not tried on a copy.
-NOT_TRIED = frozenset(
-    {
-        "answer_restore",
-        "chat",
-        "discard_side_history",
-        "lock",
-        "unlock",
-        "propose_restore",
-        "propose_restore_step",
-        "propose_switch",
-        "withdraw_restore",
-        "set_restore_policy",
-        "set_role",
-        "redact",
-        "redo",
-        "undo",
-        "save_checkpoint",
-        "what_if_start",
-        "what_if_apply",
-        "what_if_commit",
-        "what_if_drop",
-    }
-)
 
 #: What a person may say a step was made by when they carry out a proposal.
 VIA = frozenset({"ai"})
@@ -173,7 +149,9 @@ def add_what_if_methods(table: MethodTable) -> None:
         what it answers. The document itself does not change. What is not an edit of the content (undo, history, locks,
         chat, people) is `forbidden`."""
         idea = desk_of(ctx.document).get(ctx.user, token)
-        if method in NOT_TRIED or method in VIEW_READS:
+        effect = table.effect_of(method)
+        # committing is a command too, but of the live document: a what-if is not committed inside another one
+        if effect is None or not effect.edits_content or method == "what_if_commit":
             raise RequestError("forbidden", msg("{method} cannot be tried on a preview", method=method))
         # a preview never reaches the asker's private notes (D2122): without her key the scrapbook refuses
         copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None, private=None)  # type: ignore[arg-type]
@@ -185,7 +163,7 @@ def add_what_if_methods(table: MethodTable) -> None:
         views an app already has draw it. `method` is one of the requests a view reads with; nothing else can be asked
         (`forbidden`). `command_error` when the what-if is gone."""
         idea = desk_of(ctx.document).get(ctx.user, token)
-        if method not in VIEW_READS:
+        if table.effect_of(method) is not Effect.VIEW:
             raise RequestError("forbidden", msg("{method} cannot be asked for a preview", method=method))
         copy = replace(ctx, document=_Copy(ctx.document, idea))  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)

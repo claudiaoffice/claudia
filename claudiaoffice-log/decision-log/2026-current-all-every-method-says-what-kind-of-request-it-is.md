@@ -24,16 +24,17 @@ that today keeps its own list of names asks the effect instead. A method that de
 | `command` | adds a command to the history | yes | yes | yes | no |
 | `print` | adds a command that belongs to printing (page, print setup, language) | yes | yes | no | no |
 | `history` | moves through the history or rewrites it: undo, redo, a restore or its proposal, a switch of branch, redaction | no | yes | yes | no |
-| `shared` | changes what the others in the document see without a command: the chat, locks, checkpoints, the restore policy, the AI's consent, a what-if | no | yes | no | no |
+| `shared` | changes what the others in the document see without a command: the chat, locks, checkpoints, the restore policy, the AI's consent | no | yes | no | no |
 | `people` | changes who may use the document, or the document as a file: roles, the owner, the recovery key, the details, deleting it | no | yes | no | no |
-| `private` | changes a person's own things only: her scrapbook and private notes (D2121) | no | no | no | no |
+| `private` | changes a person's own things only: her scrapbook and private notes (D2121), her glasses, her window's language, her what-ifs (D1308) until one is committed | no | no | no | no |
 
 `write` keeps its one meaning: the method needs a role that may write (D1261). It no longer stands for "changes the
 document"; that is the effect's to say.
 
 **What goes.** In the web client `PRINT_CHANGES`, `HISTORY_MOVES` and the test `'base' in params`
-(`base-session.ts`); on the server the hand-kept `VIEW_READS` (`replay.py`) and `MethodTable.writes()` as the test of
-the disk-busy check, which reads the effect in the one door, `Connection.run` (E11.11).
+(`base-session.ts`); on the server the hand-kept `VIEW_READS` (`replay.py`), `NOT_TRIED` (`what_if.py`: a what-if tries a `command` or
+a `print` change and nothing else) and `MethodTable.writes()` as the test of the disk-busy check, which reads the
+effect in the one door, `Connection.run` (E11.11).
 
 **Notes.** Found by the architecture review of 2026-12-02 (AR-22), a leftover of AR-04: four hand-kept lists stood for
 one missing fact, and they had already drifted (`redact` was missing from `HISTORY_MOVES` until it was added by hand;
@@ -48,5 +49,7 @@ The field is called `effect` and not `kind`, because a method table's `kind` alr
 (`MethodTable.kind`).
 
 Behaviour that changes: a `people` request is refused while the disk is busy, as a command is; renewing the keys is a
-turn of the journal queue (D1969) and waits behind the same records. Which effect each of today's methods has is
+turn of the journal queue (D1969) and waits behind the same records. A `private` request no longer waits: it
+writes nothing to the journal. A what-if may try `set_role` (a colour role's colour, a command), which `NOT_TRIED`
+refused as if it were a person's role. Which effect each of today's methods has is
 listed by the test that holds every method to one, in E11.12.

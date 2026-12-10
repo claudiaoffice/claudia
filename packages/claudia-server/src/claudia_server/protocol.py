@@ -455,6 +455,17 @@ class Effect(StrEnum):
     PRIVATE = "private"
     """Changes a person's own things only: her scrapbook, her glasses, her window's settings, her what-ifs."""
 
+    @property
+    def journaled(self) -> bool:
+        """Does running it write the document's journal, so that it waits while the disk is busy (D2014)? Everything
+        but a read, a view and a person's own things."""
+        return self not in (Effect.READ, Effect.VIEW, Effect.PRIVATE)
+
+    @property
+    def edits_content(self) -> bool:
+        """Is it a command on the content, so that it may be tried on a what-if (D1308)? A command or a print change."""
+        return self in (Effect.COMMAND, Effect.PRINT)
+
 
 @dataclass(frozen=True)
 class Method:
@@ -629,10 +640,10 @@ class MethodTable:
         entry = self._methods.get(name)
         return None if entry is None else entry.effect
 
-    def writes(self, name: Any) -> bool:
-        """Is ``name`` a method that changes the document (``write=True``)?"""
+    def journaled(self, name: Any) -> bool:
+        """Does method ``name`` write the document's journal (its effect, D2026)? ``False`` for no such method."""
         entry = self._methods.get(name) if isinstance(name, str) else None
-        return entry is not None and entry.write
+        return entry is not None and entry.effect.journaled
 
     # -- running ----------------------------------------------------------------------
     def hashes_of(self, raw: str | bytes, user: str) -> list[tuple[str, str]]:
