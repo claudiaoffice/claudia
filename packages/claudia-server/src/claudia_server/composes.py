@@ -540,7 +540,7 @@ def _objects(ctx):
     D1754), as `{revision, objects}`. An object is the shape all
     three apps share (`{id, kind, w, h, style, paragraph, ref, imported, rotation, snap, anchor}`;
     `ref` is the id of the definition the kind shows: a picture, a container or a table, see `images`,
-    `containers` and `tables`), with `anchor` `{kind: "paragraph", container: <paragraph id>, offset}`: the character it
+    `containers` and `tables`), with `anchor` `{kind: "paragraph", holder: <paragraph id>, offset}`: the character it
     hangs from. `w` and `h` are CSS pixels. `imported`'s `source_path` is the picture's full path if it was saved on
     import (`null` if not), the same for everyone who can open the document."""
     model = _text(ctx)
