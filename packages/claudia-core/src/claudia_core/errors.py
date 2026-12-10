@@ -131,9 +131,46 @@ class UndoRefused(RegionHeld):
 
 
 class UndoConflict(KernelError):
-    """Undo or redo is not possible without damaging somebody else's later work, or no longer applies at all."""
+    """Undo or redo is not possible without damaging somebody else's later work, or no longer applies at all.
+
+    Like a :class:`Refusal` it reads as the English sentence and keeps the ``template`` and the ``params`` it was made
+    from, so that the server can say it in the reader's language (UX-121); a ``reason`` that is an error is said in
+    that language too. Made by :meth:`overwrites` and :meth:`no_longer`."""
 
     code: ClassVar[str] = "undo_conflict"
+
+    def __init__(self, template: str, **params: object):
+        super().__init__(template.format(**params) if params else template)
+        self.template = template
+        self.params = params
+
+    @classmethod
+    def overwrites(cls, author: str | None, change: str, step: str, *, redo: bool) -> UndoConflict:
+        """``author`` changed what the step ``step`` touches after it (with ``change``): undoing or redoing it would
+        overwrite that work."""
+        if author is None:
+            template = (
+                N_("Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work.")
+                if redo
+                else N_("Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work.")
+            )
+            return cls(template, change=change, step=step)
+        template = (
+            N_("{author} changed this after you ({change}). Redoing “{step}” would overwrite their work.")
+            if redo
+            else N_("{author} changed this after you ({change}). Undoing “{step}” would overwrite their work.")
+        )
+        return cls(template, author=author, change=change, step=step)
+
+    @classmethod
+    def no_longer(cls, step: str, reason: Exception, *, redo: bool) -> UndoConflict:
+        """The step ``step`` no longer applies: its command refused with ``reason``."""
+        template = (
+            N_("“{step}” can no longer be redone: {reason}")
+            if redo
+            else N_("“{step}” can no longer be undone: {reason}")
+        )
+        return cls(template, step=step, reason=reason)
 
 
 class RedactionError(KernelError):

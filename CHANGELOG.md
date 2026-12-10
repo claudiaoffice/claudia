@@ -7,6 +7,9 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `UndoConflict.overwrites()` and `UndoConflict.no_longer()` (UX-121): a refused undo or redo keeps its `template` and
+  `params`, as a `Refusal` does, so that the server says it in the reader's language; a redo now says "Redoing" and
+  "can no longer be redone". `UndoConflict(template, **params)` replaces `UndoConflict(text)`.
 - `TakenNames` (PERF-23): the names taken so far, to work out many names one after the other by `distinct_name`'s rule
   without building the set of taken names again for each; `distinct_name` uses it.
 - `CiteField` (kind `cite`, E9.16, D2186): a citation in the words, the ids of the bibliography entries it cites and

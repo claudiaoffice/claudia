@@ -400,10 +400,7 @@ class Document:
             for leaf in entry.command.leaves():
                 shifted = command.shifted_by(leaf)
                 if shifted is None and entry.author != author:
-                    raise UndoConflict(
-                        f"{entry.author or 'Somebody'} changed this after you ({entry.command.label}). "
-                        f"Undoing “{step.label}” would overwrite their work."
-                    )
+                    raise UndoConflict.overwrites(entry.author, entry.command.label, step.label, redo=redo)
                 command = shifted if shifted is not None else command
         held = self.presence.conflicts(author, self.model.describe_regions(command))
         if held:
@@ -413,7 +410,7 @@ class Document:
         except KernelError:
             raise
         except Exception as exc:  # the command validated and refused: nothing changed
-            raise UndoConflict(f"“{step.label}” can no longer be undone: {exc}") from exc
+            raise UndoConflict.no_longer(step.label, exc, redo=redo) from exc
 
     # ------------------------------------------------------------------ presence and locks (E1.5, E1.6)
     def check_free(self, author: str | None, command: Command) -> None:

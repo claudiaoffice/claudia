@@ -3233,8 +3233,11 @@
   "class": [
    "KernelError"
   ],
-  "init": "(...)",
-  "methods": {},
+  "init": "(template: 'str', **params: 'object')",
+  "methods": {
+   "no_longer": "(step: 'str', reason: 'Exception', *, redo: 'bool') -> 'UndoConflict'",
+   "overwrites": "(author: 'str | None', change: 'str', step: 'str', *, redo: 'bool') -> 'UndoConflict'"
+  },
   "properties": []
  },
  "UndoRefused": {
