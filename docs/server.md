@@ -19,6 +19,15 @@ python3 -m claudia_server --no-tls --host 0.0.0.0 --behind-proxy --allow-host cl
 Without `--dir` documents are kept in memory and are gone when the server stops. A server takes a lock on its `--dir`
 (D435): a second server on the same folder refuses to start.
 
+**Where the code is** (CODE-29). Each app's part of the server is a package of its own in `claudia_server/apps/`:
+`apps/computes/`, `apps/composes/` and `apps/creates/` each hold the app's method table (`methods`), its search, the
+ai's lens on its documents (`lens`) and, for computes and composes, the scripted stand-in (`standin`);
+`apps/registry.py` says which table and ai a document of each app gets. Importing one app loads neither of the others.
+Computes' methods are one module per feature (`cells`, `charts`, `names`, `pivots`, `objects`, `randomness`,
+`outcomes`, `print_setup`, `functions`, `export`), each registering its methods on the one table that `methods.py`
+assembles (CODE-21). What every app shares — the protocol, the wire, objects, styles, names, search — stays at the top
+of `claudia_server`.
+
 ## Addresses
 
 | Address | |

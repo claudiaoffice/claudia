@@ -33,6 +33,32 @@ MOVED = {
     "web/app/components/Workspace.vue": "web/app/components/SheetWorkspace.vue",
 }
 
+# CODE-29: the apps' modules of the server went into claudia_server/apps/<app>/ (CODE-21 then split computes' methods
+# into a module per feature; its table is assembled in apps/computes/methods.py)
+SERVER = "packages/claudia-server/src/claudia_server/"
+SERVER_MOVED = {
+    "apps": "apps/registry",
+    "computes": "apps/computes/methods",
+    "computes_search": "apps/computes/search",
+    "workbook_lens": "apps/computes/lens",
+    "standin": "apps/computes/standin",
+    "composes": "apps/composes/methods",
+    "composes_annotations": "apps/composes/annotations",
+    "composes_contents": "apps/composes/contents",
+    "composes_sections": "apps/composes/sections",
+    "composes_words": "apps/composes/words",
+    "composes_search": "apps/composes/search",
+    "glasses_methods": "apps/composes/glasses",
+    "document_lens": "apps/composes/lens",
+    "standin_text": "apps/composes/standin",
+    "creates": "apps/creates/methods",
+    "creates_search": "apps/creates/search",
+    "slide_lens": "apps/creates/lens",
+    "layout_methods": "apps/creates/layouts",
+    "template_methods": "apps/creates/templates",
+}
+MOVED.update({f"{SERVER}{old}.py": f"{SERVER}{new}.py" for old, new in SERVER_MOVED.items()})
+
 
 def _build_outputs() -> set[str]:
     """The plain paths `.gitignore` names (no wildcards): what a build makes, which a fresh checkout cannot have.
