@@ -1,7 +1,7 @@
 ---
 id: D2205
 title: "A signature is a record beside its step in the history part; a redaction drops its salt and keeps its digest"
-status: undecided
+status: current
 applies-to: all
 date: 2026-12-10
 round: "E2.14 Sign my changes with a PGP key (Taiga #861, #913; branch e2-14-pgp-signing)"
@@ -11,7 +11,7 @@ superseded-by: []
 
 # D2205 · A signature is a record beside its step in the history part; a redaction drops its salt and keeps its digest
 
-**Proposed on 2026-12-10 (#913); waits for the owner.**
+**Agreed by the owner on 2026-12-10 (Taiga E2.14, #913).**
 
 A signature is kept as a **signature record** `{rev, fingerprint, content, salt, signature}` (`content` the digest
 of D2204), appended to the **history part** after the step it signs, sealed with the history key like the steps

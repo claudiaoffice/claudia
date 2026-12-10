@@ -1,7 +1,7 @@
 ---
 id: D2204
 title: "A signature covers a signed statement of a step: its place, its author and a salted digest of its command"
-status: undecided
+status: current
 applies-to: all
 date: 2026-12-10
 round: "E2.14 Sign my changes with a PGP key (Taiga #861, #913; branch e2-14-pgp-signing)"
@@ -11,7 +11,7 @@ superseded-by: []
 
 # D2204 · A signature covers a signed statement of a step: its place, its author and a salted digest of its command
 
-**Proposed on 2026-12-10 (#913); waits for the owner.**
+**Agreed by the owner on 2026-12-10 (Taiga E2.14, #913).**
 
 A signature is an OpenPGP **detached signature** (binary, RFC 9580 v4 or v6) over the **signed statement** of a step:
 the bytes `CLAUDIA-STEP-1\n` followed by the JSON canonicalisation (RFC 8785, JCS) of

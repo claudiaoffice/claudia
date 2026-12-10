@@ -1,7 +1,7 @@
 ---
 id: D2206
 title: "openpgp.js is the one OpenPGP implementation: it imports and signs in the desktop app and checks in the frontend"
-status: blocking
+status: current
 applies-to: all
 date: 2026-12-10
 round: "E2.14 Sign my changes with a PGP key (Taiga #861, #913; branch e2-14-pgp-signing)"
@@ -11,7 +11,7 @@ superseded-by: []
 
 # D2206 · openpgp.js is the one OpenPGP implementation: it imports and signs in the desktop app and checks in the frontend
 
-**Proposed on 2026-12-10 (#913); blocks #914 and #915 until the owner agrees.**
+**Agreed by the owner on 2026-12-10 (Taiga E2.14, #913).**
 
 **openpgp.js** (6.3.3, LGPL-3.0-or-later, maintained by Proton, released 2026-11-20) does every OpenPGP operation:
 
