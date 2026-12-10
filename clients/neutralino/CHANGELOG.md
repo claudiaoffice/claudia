@@ -5,6 +5,22 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 
 ## [0.3.0] - unreleased
 
+### Added (E2.14 #914, D2201, D2206): the signing key on this device
+- `src/signing/keys.ts`: import a private key (armored or binary, as GnuPG exports it) and check its passphrase and
+  that it can sign, or create an Ed25519 key; hands out the public key as binary packets for a document and the
+  private key still locked by its passphrase. openpgp.js only, no Node imports, so the Linux shell can bundle it.
+- `src/signing/key-store.ts`: keeps that locked key in the Mac's keychain (`security`) or, on Windows, in a file only
+  the person's Windows account can open (DPAPI). The key reaches those programs on standard input, never as an argument.
+  Not yet used by the core or the page: the shell contract's messages and the dialog come next.
+- New dependency **openpgp** 6.3.3 (exact).
+- `contract.ts`: the signing messages of the shell contract (v1, additive; see `clients/contract/README.md`) and the
+  builder `signingState`. Not offered yet.
+- `src/signing/keys.ts` `describeKey` and the page's `describe` request: a kept key's fingerprint, dates and public key
+  read without its passphrase.
+- `src/signing/page.ts`: the signing requests every shell sends (`import`, `create`) as plain JSON, answered with the
+  key or a refusal; `tools/build-signing-page.mjs` (`npm run build:signing-page`) bundles it with openpgp.js into the
+  Linux shell's signing page, whose content security policy allows only its own script.
+
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document
   that crashes takes no other with it, and its windows connect again by themselves.

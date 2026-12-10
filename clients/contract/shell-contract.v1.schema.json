@@ -19,7 +19,12 @@
     { "$ref": "#/$defs/file_chunk" },
     { "$ref": "#/$defs/file_done" },
     { "$ref": "#/$defs/file_result" },
-    { "$ref": "#/$defs/offer_file" }
+    { "$ref": "#/$defs/offer_file" },
+    { "$ref": "#/$defs/signing_status" },
+    { "$ref": "#/$defs/signing_import" },
+    { "$ref": "#/$defs/signing_create" },
+    { "$ref": "#/$defs/signing_turn" },
+    { "$ref": "#/$defs/signing_state" }
   ],
   "$defs": {
     "actionId": {
@@ -259,6 +264,69 @@
         "request": { "$ref": "#/$defs/fileRequest" },
         "name": { "type": "string", "minLength": 1, "maxLength": 255 },
         "size": { "type": "integer", "minimum": 0, "maximum": 104857600 }
+      }
+    },
+    "signingRequest": {
+      "description": "The page's name for one signing request; the answer 'signing_state' carries it (E2.14).",
+      "$ref": "#/$defs/token"
+    },
+    "signing_status": {
+      "description": "Page to shell (E2.14, D2208): what is signing on this device now? The shell answers 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request"],
+      "properties": { "type": { "const": "signing_status" }, "request": { "$ref": "#/$defs/signingRequest" } }
+    },
+    "signing_import": {
+      "description": "Page to shell (E2.14, D2209): the person wants to sign with a key she has. The shell shows its own Open dialog and asks for the key's passphrase in a window of its own, keeps the key and turns signing on; the page sees neither the file nor the passphrase, so this message has no other field. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request"],
+      "properties": { "type": { "const": "signing_import" }, "request": { "$ref": "#/$defs/signingRequest" } }
+    },
+    "signing_create": {
+      "description": "Page to shell (E2.14, D2209): make a new key for 'name' and 'email' (they end up in the public key). The shell asks for the passphrase in a window of its own, keeps the key and turns signing on. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request", "name", "email"],
+      "properties": {
+        "type": { "const": "signing_create" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254, "pattern": "^[^@\\s]+@[^@\\s]+$" }
+      }
+    },
+    "signing_turn": {
+      "description": "Page to shell (E2.14): turn signing on or off on this device. Off keeps the key; on with no key kept answers 'refused' with problem 'no_key'. Answered by 'signing_state'. Only sent when the shell offers 'signing'.",
+      "type": "object",
+      "required": ["type", "request", "on"],
+      "properties": {
+        "type": { "const": "signing_turn" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "on": { "type": "boolean" }
+      }
+    },
+    "signingKey": {
+      "description": "What the page may know of the device's signing key (D2209): how the dialog shows it, and the public key it gives documents (D2207), base64 of the binary packets, at most 36 KiB.",
+      "type": "object",
+      "required": ["fingerprint", "short", "created", "user_ids", "public_key"],
+      "properties": {
+        "fingerprint": { "type": "string", "pattern": "^([0-9A-F]{40}|[0-9A-F]{64})$" },
+        "short": { "type": "string", "maxLength": 32 },
+        "created": { "description": "ISO 8601.", "type": "string", "maxLength": 40 },
+        "user_ids": { "type": "array", "maxItems": 16, "items": { "type": "string", "maxLength": 256 } },
+        "public_key": { "type": "string", "maxLength": 49152, "pattern": "^[A-Za-z0-9+/]*={0,2}$" }
+      }
+    },
+    "signing_state": {
+      "description": "Shell to page (E2.14): the answer to a 'signing_*' request. 'outcome' is 'done', 'cancelled' (the person closed the shell's dialog), 'refused' (with 'problem', a word such as 'wrong_passphrase' or 'no_private_key', and a 'message' fit to show) or 'failed' (with a 'message'). Whatever the outcome, 'on' and, while a key is kept, 'key' say how things stand now.",
+      "type": "object",
+      "required": ["type", "request", "outcome", "on"],
+      "properties": {
+        "type": { "const": "signing_state" },
+        "request": { "$ref": "#/$defs/signingRequest" },
+        "outcome": { "enum": ["done", "cancelled", "refused", "failed"] },
+        "problem": { "description": "Why, as a word such as 'wrong_passphrase'.", "type": "string", "pattern": "^[a-z][a-z_]*$", "maxLength": 32 },
+        "message": { "type": "string", "maxLength": 512 },
+        "on": { "type": "boolean" },
+        "key": { "$ref": "#/$defs/signingKey" }
       }
     },
     "file_result": {

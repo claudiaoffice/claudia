@@ -1,5 +1,5 @@
 {
- "version": "0.55.0",
+ "version": "0.56.0",
  "AI_USER": {
   "value": "'ai'"
  },
@@ -750,6 +750,7 @@
    "set_details": "(self, doc_id: 'str', owner: 'str', owner_password: 'str', description: 'str', tags: 'Sequence[str]') -> 'bool'",
    "set_role": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'Account'",
    "set_role_in_turn": "(self, doc_id: 'str', name: 'str', role: 'str') -> 'tuple[Account, Future]'",
+   "set_signing_key": "(self, doc_id: 'str', name: 'str', key: 'bytes') -> 'bool'",
    "sizes": "(self) -> 'dict[str, int]'",
    "take_private": "(self, doc_id: 'str', name: 'str') -> 'PrivateNotesKey | None'",
    "uid_of": "(self, doc_id: 'str') -> 'str | None'",

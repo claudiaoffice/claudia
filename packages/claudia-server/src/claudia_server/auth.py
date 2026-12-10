@@ -265,6 +265,16 @@ class ConsentDirectory(Protocol):
 
 
 @runtime_checkable
+class SigningKeyDirectory(Protocol):
+    """A directory whose documents keep the OpenPGP public key each person signs her steps with (E2.14, D2207)."""
+
+    def set_signing_key(self, doc_id: str, name: str, key: bytes) -> bool:
+        """Keep ``key`` as ``name``'s signing key in the open document: ``True`` if it was written, ``False`` if the
+        document already had exactly this key. ``SigningKeyTaken`` if it has another one (the first stays, D2202);
+        ``ValueError`` with a sentence if ``key`` is not a binary OpenPGP public key or holds a secret key (D2201)."""
+
+
+@runtime_checkable
 class WarmableDirectory(Protocol):
     """A directory whose password hashing can be done ahead of the call that needs it (SEC-21)."""
 

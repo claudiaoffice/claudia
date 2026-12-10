@@ -247,6 +247,14 @@ _avoid_: revert, roll back, undo
 The permanent removal, by an owner, of what past steps or chat messages contained, leaving behind that they happened.
 _avoid_: delete, erase, censor, remove
 
+**Signed step**
+A step that its author signed with their own PGP key, so that anybody can check who made it without trusting the server. What is signed is the step's signed statement: its document, place, author, time, kind and a salted digest of its command (D2204).
+_avoid_: verified step, certified change
+
+**Signing key**
+A person's PGP private key, kept on one device and never on the server; the server keeps only its public key (D2201).
+_avoid_: signature key, certificate
+
 **Checkpoint**
 A named point in a document's history that a person set on purpose and can go back to.
 _avoid_: save, version, snapshot
