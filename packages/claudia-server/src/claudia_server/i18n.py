@@ -53,8 +53,9 @@ def msg(template: str, **params: Any) -> Message:
 
 def message_of(error: BaseException) -> str:
     """What ``error`` says, as a message that :func:`localized` can say in another language: the template of a
-    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510), the message an error of the server's own was raised
-    with, anything else as its English text."""
+    :class:`~claudia_core.Refusal` of a model (CODE-78, D1510) or of the kernel's refused undo or redo
+    (:class:`~claudia_core.UndoConflict`, UX-121), with a parameter that is an error said the same way; the message
+    an error of the server's own was raised with; anything else as its English text."""
     if isinstance(error, (Refusal, UndoConflict)):  # (a refused undo's reason is an error, said in turn: UX-121)
         params = {
             key: message_of(value) if isinstance(value, BaseException) else value for key, value in error.params.items()

@@ -44,9 +44,9 @@ class OnFirstUse[T]:
 
 
 def _passing(error: BaseException) -> bool:
-    """Whether reading failed for a reason that may pass (the disk, not the file): an ``OSError``, as such or as the
-    cause of the :class:`PackageError` that names the file. Only a damaged file is kept as the answer for good."""
-    return isinstance(error, OSError) or isinstance(error.__cause__, OSError)
+    """Whether reading failed for a reason that may pass (the disk, not the file): an ``OSError``, as such or in the
+    :class:`~claudia_language.PackageError` that names the file. Only a damaged file is kept as the answer for good."""
+    return isinstance(error, OSError) or getattr(error, "passing", False)
 
 
 class DictionaryOnFirstUse:

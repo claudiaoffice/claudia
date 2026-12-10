@@ -267,3 +267,34 @@ def test_a_formula_that_runs_past_its_time_is_given_up_until_what_it_reads_chang
         assert len(pool.calls) == 2  # a change to what it reads does
 
     run(scenario())
+
+
+def test_a_formula_whose_inputs_changed_while_it_overran_is_tried_again_with_the_new_ones():
+    """PERF-26, from the review: a timeout landed #TIMEOUT! against the inputs as they were when it came back, so a
+    formula made fast by a change during its run was given up with the new values it was never tried with."""
+
+    async def scenario():
+        doc = _doc()
+        pool = OverrunningExecutor()
+        changed_once = []
+
+        async def overrun_after_a_change(kind, fn, /, *args, inputs, of=None, **kwargs):
+            pool.calls.append((kind, fn, args, of))
+            if not changed_once:
+                changed_once.append(True)
+                fill(doc, {"A1": 50})  # a person changes what it reads while it runs
+                raise TimeoutError
+            return fn(*args, **kwargs)
+
+        pool.view = overrun_after_a_change
+        dispatcher = HeavyDispatcher(doc, pool)
+        fill(doc, {f"A{r + 1}": r for r in range(5)})
+        fill(doc, {"B1": "=COUNT_HEAVY(A1:A5)"})
+        await dispatcher.idle()
+        assert str(shown(doc, "B1")) != "#TIMEOUT!"  # not given up: dropped, as a stale answer is
+        fill(doc, {"D9": "next"})  # the next change sends it again, as after a stale answer
+        await dispatcher.idle()
+        assert shown(doc, "B1") == 5
+        assert len(pool.calls) == 2
+
+    run(scenario())

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import re
 import shutil
 import tempfile
@@ -41,6 +42,8 @@ from .catalogue import Catalogue
 from .collection import COLLECTION_FILE, Collection, CollectionRecord
 from .font import FONT_SUFFIXES, FontProblem, read_font
 from .windows import COMES_WITH_WINDOWS, comes_with_windows
+
+log = logging.getLogger(__name__)
 
 #: At most this many fonts in one collection added at once (a zip counts by its fonts).
 MAX_FILES = 64
@@ -266,10 +269,15 @@ def clear_unfinished(root: str | Path) -> list[Path]:
     root = Path(root)
     if not root.is_dir():
         return []
-    unfinished = [p for p in root.iterdir() if p.name.startswith(".") and p.is_dir() and not p.is_symlink()]
-    for folder in unfinished:
-        shutil.rmtree(folder, ignore_errors=True)
-    return unfinished
+    deleted = []
+    for folder in [p for p in root.iterdir() if p.name.startswith(".") and p.is_dir() and not p.is_symlink()]:
+        try:
+            shutil.rmtree(folder)
+        except OSError as error:  # left for the next start; the server runs without it
+            log.warning("could not delete %s, which an add that never finished left: %s", folder, error)
+        else:
+            deleted.append(folder)
+    return deleted
 
 
 def rename_collection(folder: str | Path, name: str) -> None:

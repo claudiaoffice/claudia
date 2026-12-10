@@ -46,7 +46,13 @@ PACKAGE_FORMAT = 1
 
 
 class PackageError(ValueError):
-    """A folder that is not a language package this version can read; the message says why."""
+    """A folder that is not a language package this version can read; the message says why. ``passing`` when the
+    reason may pass (the disk, not the file: an ``OSError``), so that a part read on first use is read again on the
+    next question instead of keeping the error (PERF-30)."""
+
+    def __init__(self, message: str, *, passing: bool = False):
+        super().__init__(message)
+        self.passing = passing
 
 
 @dataclass(frozen=True, eq=False)
@@ -137,8 +143,9 @@ def _part[T](what: str, read: type[T] | object, *args: object) -> T:
     try:
         return read(*args)  # type: ignore[operator]
     except Exception as error:  # a parser of outside data may raise anything; the package is left out, not the server
-        # the cause is kept: a passing one (an OSError: the disk busy, a file locked) is read again later (PERF-30)
-        raise PackageError(f"{what} could not be read: {error or type(error).__name__}") from error
+        raise PackageError(
+            f"{what} could not be read: {error or type(error).__name__}", passing=isinstance(error, OSError)
+        ) from None
 
 
 def _optional_lines(path: Path) -> list[str]:

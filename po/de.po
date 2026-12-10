@@ -7509,11 +7509,11 @@ msgstr "Was dieses Programm vom Original nicht zeigt, ist darum nicht darin."
 msgid "Some programs cannot show them."
 msgstr "Manche Programme können sie nicht anzeigen."
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."
 msgstr "Jemand hat das nach Ihnen geändert ({change}). „{step}“ wiederherzustellen, würde diese Arbeit überschreiben."
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."
 msgstr "Jemand hat das nach Ihnen geändert ({change}). „{step}“ rückgängig zu machen, würde diese Arbeit überschreiben."
 
@@ -14797,11 +14797,11 @@ msgstr "{app} für den Linux-Desktop"
 msgid "{app}/{id} is not held closed"
 msgstr "{app}/{id} ist nicht gesperrt"
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."
 msgstr "{author} hat das nach Ihnen geändert ({change}). „{step}“ wiederherzustellen, würde diese Arbeit überschreiben."
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."
 msgstr "{author} hat das nach Ihnen geändert ({change}). „{step}“ rückgängig zu machen, würde diese Arbeit überschreiben."
 
@@ -16225,11 +16225,11 @@ msgstr "„{sheet}“ ergibt mehr als {pages} Seiten; der Rest wird nicht gedruc
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
 msgstr "„{sheet}“ bräuchte weniger als 10 %, um auf die Seite zu passen, und wird daher mit 10 % gedruckt und auf Seiten aufgeteilt"
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "“{step}” can no longer be redone: {reason}"
 msgstr "„{step}“ kann nicht mehr wiederhergestellt werden: {reason}"
 
-#: packages/claudia-core/src/claudia_core/errors.py
+#: packages/claudia-core/src/claudia_core/document.py
 msgid "“{step}” can no longer be undone: {reason}"
 msgstr "„{step}“ kann nicht mehr rückgängig gemacht werden: {reason}"
 

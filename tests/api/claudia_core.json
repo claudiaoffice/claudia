@@ -2054,6 +2054,7 @@
  },
  "Refusal": {
   "class": [
+   "Templated",
    "ValueError"
   ],
   "init": "(template: 'str', **params: 'object')",
@@ -3231,13 +3232,11 @@
  },
  "UndoConflict": {
   "class": [
+   "Templated",
    "KernelError"
   ],
   "init": "(template: 'str', **params: 'object')",
-  "methods": {
-   "no_longer": "(step: 'str', reason: 'Exception', *, redo: 'bool') -> 'UndoConflict'",
-   "overwrites": "(author: 'str | None', change: 'str', step: 'str', *, redo: 'bool') -> 'UndoConflict'"
-  },
+  "methods": {},
   "properties": []
  },
  "UndoRefused": {

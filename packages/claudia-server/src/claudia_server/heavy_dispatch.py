@@ -160,6 +160,9 @@ class HeavyDispatcher:
             self.calc.discard_heavy(key)  # what it read changed: computed again from the new values (D1883)
             return
         except TimeoutError:
+            if job.inputs != self.calc.heavy_inputs(key):  # what it read changed meanwhile: try with the new values
+                self.calc.discard_heavy(key)
+                return
             # Given up until what it reads changes (PERF-26): the answer is #TIMEOUT!, which the calculation keeps as
             # it keeps any answer, so the formula is sent again only when a cell it reads changes -- not on every
             # change to the document, each time holding its worker for the whole time limit.

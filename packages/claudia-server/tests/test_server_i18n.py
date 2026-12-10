@@ -101,7 +101,7 @@ def test_a_refused_redo_and_its_reason_are_said_in_german() -> None:
     from claudia_core import UndoConflict
 
     inner = Refusal("There is already a sheet called “{name}”", name="Costs")
-    conflict = UndoConflict.no_longer("Rename sheet", inner, redo=True)
+    conflict = UndoConflict("“{step}” can no longer be redone: {reason}", step="Rename sheet", reason=inner)
     assert localized(message_of(conflict), "de") == (
         "„Rename sheet“ kann nicht mehr wiederhergestellt werden: Es gibt schon ein Tabellenblatt namens „Costs“"
     )
