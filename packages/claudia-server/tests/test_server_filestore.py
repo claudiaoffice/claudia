@@ -187,3 +187,17 @@ def test_a_document_used_after_it_was_let_go_writes_nothing_behind_the_providers
         doc.execute(Insert(0, 8), author="ann")
     assert journal.read_bytes() == before
     assert reopen(tmp_path).open("plan").model.items == doc.model.items
+
+
+def test_a_document_let_go_of_is_not_redacted_behind_the_providers_back_either(tmp_path):
+    """CODE-140, from the review: a redaction writes the journal anew, and was not refused after the release."""
+    provider = FileProvider(tmp_path, ListModel)
+    doc = provider.create("plan")
+    fill(doc)
+    store = doc.store
+    provider.release("plan")
+    journal = next(tmp_path.rglob("journal.jsonl"))
+    before = journal.read_bytes()
+    with pytest.raises(ValueError, match="let go of"):
+        store.rewrite(doc.log, doc.chat)
+    assert journal.read_bytes() == before

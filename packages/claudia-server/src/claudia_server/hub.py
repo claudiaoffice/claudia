@@ -543,7 +543,6 @@ class Connection:
 
     async def _finish_late(self, request_id: int | str | None, later: Later) -> None:
         result: dict | None = None
-        text: str | None = None
         try:
             result = await later.work
             frame = {"id": request_id, "ok": True, "result": result}
@@ -556,14 +555,12 @@ class Connection:
                 log.error("late answer failed in %s", self.hosted.id, exc_info=exc)
                 frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
                 result = None
+            text = _as_text(frame)  # a refusal is words and codes: it can always be sent
         finally:
             later.settle()
         if self.closed or self.removed:
             return  # the window is gone: nothing reaches it, so nothing left the document
-        if text is None:
-            self.deliver(frame)
-        else:
-            self._deliver_text(frame, text)
+        self._deliver_text(frame, text)
         if result is not None and frame["ok"] and later.leaves is not None:
             self.context().record_leaving(later.leaves, *leaving_of(result, later.method))
         self.hosted.touch()
@@ -1352,6 +1349,11 @@ class Hub:
             with contextlib.suppress(RuntimeError):  # no loop running: nothing was ever started on one
                 asyncio.get_running_loop().create_task(executor.stop())
 
+    async def _stop_executors(self) -> None:
+        executors, self._executors = list(self._executors.values()), {}
+        for executor in executors:
+            await executor.stop()
+
     def use_jobs(self, jobs: JobSettings) -> None:
         """New settings for heavy jobs (the settings pages): every executor runs its next job by them."""
         self.jobs = jobs
@@ -1419,13 +1421,16 @@ class Hub:
                 await self._task
             self._task = None
         async with self._open_lock:
-            executors, self._executors = list(self._executors.values()), {}
-            for executor in executors:
-                await executor.stop()
+            for hosted in self._documents.values():  # no more heavy work is noticed, nor pictures made
+                hosted.stop_rendering()
+                if hosted.heavy_dispatch is not None:
+                    hosted.heavy_dispatch.close()
+            await self._stop_executors()
             for doc_id in list(self._documents):
                 del self._documents[doc_id]
                 try:
                     await asyncio.to_thread(self.provider.release, doc_id)
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
+            await self._stop_executors()  # one a request made while the documents were let go of (an import)
         await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went
