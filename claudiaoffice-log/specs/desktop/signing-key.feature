@@ -3,7 +3,6 @@
 # Mock-ups: pgp-preferences-off, pgp-preferences-on (attached to E2.14 in Taiga; screenshots, not agreed SVGs).
 # Proposed defaults and open questions: signing-key.review.md.
 # Signing itself (#915), the badge (#916) and pairing a browser (#917) have files of their own when they start.
-@draft
 Feature: I keep a signing key on this device and turn signing on in Preferences ▸ Signing…
 
   As someone who works on documents with people from other organisations, I want to bring my own PGP key into the

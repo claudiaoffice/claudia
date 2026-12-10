@@ -160,6 +160,15 @@ leave out the fonts nobody asks for any more.
 .. autofunction:: claudia_document_file.read_fonts
 .. autofunction:: claudia_document_file.drop_fonts
 
+Signing keys
+------------
+
+The OpenPGP public key a person signs her steps with, kept with her in the list of people (E2.14, D2207). Only the
+framing is checked: a public key, and no secret key (D2201).
+
+.. autofunction:: claudia_document_file.set_signing_key
+.. autoexception:: claudia_document_file.SigningKeyTaken
+
 Further names
 -------------
 
