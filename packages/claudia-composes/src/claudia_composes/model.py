@@ -722,9 +722,7 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
                 titled.append((paragraph.id, title))
             elif stored := self.paragraph_names.get(paragraph.id):
                 names[paragraph.id] = stored
-        taken = TakenNames(name for _kind, _id, name in super().named_things())
-        for name in names.values():
-            taken.add(name)
+        taken = TakenNames([*(name for _kind, _id, name in super().named_things()), *names.values()])
         for paragraph_id, title in titled:
             names[paragraph_id] = taken.take(title)
         return names

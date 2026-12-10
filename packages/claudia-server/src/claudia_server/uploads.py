@@ -31,7 +31,17 @@ from fastapi import HTTPException, Request
 
 from claudia_document_file import DocumentFileError, read_manifest
 
-from .formats import CLAUDIA, CLAUDIA_EXPORT, FORMAT_APPS, export_made, file_details, sniff, zip_of
+from .formats import (
+    CLAUDIA,
+    CLAUDIA_EXPORT,
+    FORMAT_APPS,
+    Sniffed,
+    UnknownFormat,
+    export_made,
+    file_details,
+    sniff,
+    zip_of,
+)
 from .i18n import msg
 
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
@@ -172,11 +182,10 @@ class UploadDesk:
         if len(data) > self.max_bytes:
             raise UploadRefused(413, msg("the file is larger than {mb} MB", mb=self.max_bytes // (1024 * 1024)))
         try:
-            archive = zip_of(data)
-        except ValueError as error:
+            with zip_of(data) as archive:  # one opening for every probe (PERF-31)
+                return _probed(name, data, archive, sniff(archive))
+        except UnknownFormat as error:
             raise UploadRefused(415, msg("this is not a file Claudia can open")) from error
-        with archive:  # one opening for every probe (PERF-31)
-            return _probed(name, data, archive)
 
     def hold(self, address: str, probed: Upload) -> Upload:
         """Hold what :meth:`probe` found, under a new token, for ``address``; ``UploadRefused`` if the desk is full."""
@@ -198,12 +207,8 @@ class UploadDesk:
         return upload
 
 
-def _probed(name: str, data: bytes, archive: zipfile.ZipFile) -> Upload:
-    """What :meth:`UploadDesk.probe` finds in ``data``, opened as ``archive``."""
-    try:
-        kind = sniff(archive)
-    except ValueError as error:
-        raise UploadRefused(415, msg("this is not a file Claudia can open")) from error
+def _probed(name: str, data: bytes, archive: zipfile.ZipFile, kind: Sniffed) -> Upload:
+    """What :meth:`UploadDesk.probe` finds in ``data``, opened as ``archive``, a file of ``kind``."""
     uid = ""
     details: tuple[str, tuple[str, ...]] = ("", ())
     if kind.fmt == CLAUDIA:

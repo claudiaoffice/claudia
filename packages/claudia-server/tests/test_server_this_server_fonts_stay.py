@@ -146,3 +146,18 @@ def test_a_download_reads_the_kept_original_off_the_event_loop(studio, tmp_path,
         _, original = downloaded(ws, tmp_path)
     assert original == data
     assert on_the_loop and not any(on_the_loop), on_the_loop
+
+
+def test_a_kept_original_that_cannot_be_read_when_the_download_is_made_stays(monkeypatch):
+    """PERF-25: the original is read later than the request; a document let go in between gives none, and an original
+    nobody could look at for fonts that stay here does not leave."""
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from claudia_server import imported as imported_module  # noqa: PLC0415
+
+    monkeypatch.setattr(imported_module, "import_of", lambda log, branch: SimpleNamespace(kept=True, fmt="docx"))
+    fonts = SimpleNamespace(staying_here=lambda: frozenset())
+    ctx = SimpleNamespace(
+        document=SimpleNamespace(log=None, branch=None), document_fonts=lambda: fonts, original=lambda: None
+    )
+    assert imported_module.original_may_go_later(ctx)() is False

@@ -3132,7 +3132,6 @@
   ],
   "init": "(taken: 'Iterable[str]' = ()) -> 'None'",
   "methods": {
-   "add": "(self, name: 'str') -> 'None'",
    "distinct": "(self, name: 'str') -> 'str'",
    "take": "(self, name: 'str') -> 'str'"
   },

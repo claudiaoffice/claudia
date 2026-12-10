@@ -76,7 +76,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
-from .imported import original_may_go
+from .imported import original_may_go_later
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -1651,7 +1651,7 @@ def _download_claudia(ctx, password):
     if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
         viewer = ctx.account.role == "viewer"
         carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
-    may_go = original_may_go(ctx)
+    may_go = original_may_go_later(ctx)
     later = getattr(ctx.directory, "sealed_copy_later", None)  # a sealed store packs in a thread first (D1969)
 
     async def work() -> dict:

@@ -82,14 +82,10 @@ class TakenNames:
             number += 1
 
     def take(self, name: str) -> str:
-        """The distinct name for ``name``, now taken: :meth:`distinct`, then added to the names taken."""
+        """The distinct name for ``name``, now taken: :meth:`distinct`, then counted among the names taken."""
         distinct = self.distinct(name)
-        self.add(distinct)
+        self._keys.add(name_key(distinct))
         return distinct
-
-    def add(self, name: str) -> None:
-        """Count ``name`` among the names taken."""
-        self._keys.add(name_key(name))
 
 
 def free_names(label: str, taken: Iterable[str], count: int) -> list[str]:
