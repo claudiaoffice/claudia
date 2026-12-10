@@ -1,0 +1,70 @@
+# E2.14 Sign my changes with a PGP key: the basics (#913, D2201–D2206, branch `e2-14-pgp-signing`)
+
+Taiga story #861, task #913. Nothing is built yet: this note records the spike behind the decisions and the threat
+note the coding standards ask for (§7) before any code that signs. The idea's first note and its screenshots are on
+branch `pgp-keys` (`notes/pgp-document-signing.md`).
+
+## The shape
+
+```
+ desktop app (shell process)              web frontend (the page)                 server
+ ───────────────────────────              ───────────────────────                 ──────
+ private key (openpgp.js)                 sends a command  ──────────────────────▶ appends the step
+                                          ◀────────────────────────── the step, as stored
+                                          builds the signed statement (D2204)
+ signs the statement  ◀── "sign" ──────── (shell contract)
+                     ─── signature ─────▶ sends the signature record ───────────▶ stores it beside the step
+                                                                                  (history part, D2205)
+ every reader:                            checks statement + signature against
+                                          the author's public key (openpgp.js)
+```
+
+A browser without the key asks the paired desktop app over the server (#917); the shape is the same, only the "sign"
+arrow crosses the server.
+
+## The spike (2026-12-10)
+
+Run in a scratch folder, not in the repository: pysequoia 0.1.36 (wheel for CPython 3.14), openpgp.js 6.3.3 on Node 26,
+GnuPG 2.4.8.
+
+| Check | Result |
+|---|---|
+| pysequoia signs, openpgp.js checks; and the other way round | both good; one changed byte refused on both sides |
+| openpgp.js imports a passphrase-protected GnuPG export and signs: Ed25519, RSA 3072, NIST P-256 | all good |
+| pysequoia imports the same exports and signs | RSA and P-256 good; **Ed25519 failed for 3 of 6 keys** ("Malformed MPI", after a correct passphrase); the same keys without a passphrase are good |
+| pysequoia checks a signature openpgp.js made with a GnuPG Ed25519 key | good |
+| PGPy | not tried: last release 2022, no wheel |
+
+The Ed25519 failure decides D2206: GnuPG makes Ed25519 keys by default, so a signer on pysequoia would refuse about
+every second key people already have. pysequoia stays fine for checking.
+
+## Threat note
+
+What a signature should prove: the person who holds this key put this step at this place in this document. What it
+should survive: a server that is curious, broken or taken over.
+
+| Threat | Answer |
+|---|---|
+| The server forges a step in somebody's name | It cannot sign it: the private key is never on the server (D2201). The step shows unsigned. |
+| The server changes a signed step (content, time, order) | The statement covers revision, parent, time, author, kind and the content digest; any change breaks the signature. |
+| The server copies a signed step into another document | The statement covers the document id. |
+| The server drops a signature record | The step shows unsigned, not "failed". Not detected: a server can make a signed step look unsigned. A person who always signs could later be shown as "should be signed" (open, #916). |
+| The server drops whole steps or reorders history | Each statement names its parent, so a gap shows where a signed step's parent is missing. Not detected for unsigned steps. |
+| The server serves a page that asks the shell to sign something false | The page can ask the shell to sign any statement, but cannot get the key. **Open for #915:** the shell should sign only statements whose author is the signed-in person and whose document is the one open in that window, and rate-limit; it cannot see whether the command is what the person did. |
+| The server serves a page that lies about verification | The badge is shown by the page the server serves, so a taken-over server can show a false badge to people who use its page. The signatures stay checkable by any other tool (a command-line verifier with pysequoia, later). This is the limit of checking in the frontend. |
+| A redacted step's digest gives away what it held | The digest is salted, and the salt goes with the redaction (D2204, D2205). |
+| A contact's key is swapped | Trust on first use pins the first key per person (D2202); a different key later is shown, not trusted silently (#916). |
+| The device with the key is stolen | The key is passphrase-protected at rest on the device (#914); revocation and rotation (Change…) are #914. |
+| A signature record from outside is hostile (huge, malformed) | Records are size-limited and parsed by openpgp.js; a record that does not parse shows as a failed signature, never as an error that stops the document. |
+
+Logs never contain keys, statements or signatures (coding standards §6); signing is an audit event only when the key
+changes (rotation), not for every step.
+
+## What #913 leaves to the next tasks
+
+- **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential
+  store), the passphrase prompt, the account's public key on the server, the Preferences card.
+- **#915**: the `sign` message in the shell contract and its rules (above), the signature record on the wire and in the
+  journal, the step's signature after an undo or redo the server builds.
+- **#916**: the badge, failed and missing signatures, a person's key that changed.
+- **#917**: pairing.
