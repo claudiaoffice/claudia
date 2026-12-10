@@ -124,10 +124,10 @@ def test_every_app_has_a_command_that_starts_that_app(app: str) -> None:
 @pytest.mark.must_not_break("E5.5")
 def test_the_icon_is_the_one_of_the_web_app(app: str) -> None:
     """One icon per app everywhere (design system, section 4): the shapes of the desktop icon are those of
-    ``web/app/components/AppIcon.vue``, so the launcher and the web app never drift apart."""
+    ``web/app/components/ui/AppIcon.vue``, so the launcher and the web app never drift apart."""
     import re
 
-    vue = (LINUX.parent.parent / "web" / "app" / "components" / "AppIcon.vue").read_text(encoding="utf-8")
+    vue = (LINUX.parent.parent / "web" / "app" / "components" / "ui" / "AppIcon.vue").read_text(encoding="utf-8")
     block = re.search(rf'aria-label="{app}">(.*?)</svg>', vue, re.DOTALL)
     assert block is not None
     icon = (APPS / app / "icons" / "hicolor" / "scalable" / "apps" / f"de.claudiaoffice.{app}.svg").read_text(
