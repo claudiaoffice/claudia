@@ -146,7 +146,8 @@ def test_a_style_language_is_stated_on_its_paragraphs_and_the_import_says_so():
         document.add_paragraph("To be or not to be.", style="Quote")
         document.add_paragraph("All the world's a stage.", style="Quote")
 
-    model, losses = read_docx(_a_docx(build))
+    reading = read_docx(_a_docx(build))
+    model, losses = reading.model, reading.losses
 
     assert [paragraph.language for paragraph in model.paragraphs] == [None, "en-GB", "en-GB"]
     assert Loss("style-language", "Quote", 2) in losses

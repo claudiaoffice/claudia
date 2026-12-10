@@ -30,7 +30,7 @@ from itertools import count
 from typing import cast
 from zipfile import BadZipFile
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_composes import (
@@ -70,6 +70,7 @@ from claudia_odf_io import (
     look_of,
     new_meta,
     new_package,
+    odf_fonts_in,
     read_text,
     set_text,
     update_manifest,
@@ -426,11 +427,11 @@ def odt_to_text(odt_bytes: bytes) -> TextModel:
     return _text_of(_open(odt_bytes))
 
 
-def read_odt(odt_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-    """The model of ``odt_bytes`` (:func:`odt_to_text`) and what it does not show (:func:`odt_import_losses`), from
-    one reading of the file (PERF-18)."""
+def read_odt(odt_bytes: bytes) -> Reading:
+    """The model of ``odt_bytes`` (:func:`odt_to_text`), what it does not show (:func:`odt_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     opened = _open(odt_bytes)
-    return _text_of(opened), _losses_of(opened)
+    return Reading(_text_of(opened), _losses_of(opened), odf_fonts_in(opened.parts))
 
 
 @dataclass(frozen=True)

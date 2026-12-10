@@ -7,6 +7,8 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `TakenNames` (PERF-23): the names taken so far, to work out many names one after the other by `distinct_name`'s rule
+  without building the set of taken names again for each; `distinct_name` uses it.
 - `CiteField` (kind `cite`, E9.16, D2186): a citation in the words, the ids of the bibliography entries it cites and
   its `mode` (`CITE_MODES`: `paren` or `text`). `TextStructure.shown()` reads a field of a kind other than a reference
   with the model's `field_resolver()` (a `FieldResolver`, made once per reading so a style can look at the whole

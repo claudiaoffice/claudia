@@ -17,7 +17,7 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
-from claudia_core import clean_name, distinct_name, name_problem
+from claudia_core import TakenNames, clean_name, name_problem
 
 _NOT_WORD = re.compile(r"[^\w]")
 _WORD_MAX = 40  # Word's longest bookmark name
@@ -75,7 +75,7 @@ def name_paragraphs(model, bookmarks: Mapping[str, list[str]], *, spaces: bool) 
     """Give the paragraphs of ``model`` the names of the bookmarks around them: ``bookmarks`` has the bookmarks around
     exactly one paragraph, by its id. The first that gives a name is taken; a name somebody has already gets a number
     (``distinct_name``); a heading keeps being called by its title."""
-    taken = [name for _kind, _thing, name in model.named_things()]
+    taken = TakenNames(name for _kind, _thing, name in model.named_things())
     for paragraph in model.paragraphs:
         if model.name_is_fixed(paragraph.id):
             continue
@@ -83,7 +83,5 @@ def name_paragraphs(model, bookmarks: Mapping[str, list[str]], *, spaces: bool) 
             name = name_of_bookmark(bookmark, spaces=spaces)
             if name is None:
                 continue
-            name = distinct_name(name, taken)
-            model.set_thing_name(paragraph.id, name)
-            taken.append(name)
+            model.set_thing_name(paragraph.id, taken.take(name))
             break

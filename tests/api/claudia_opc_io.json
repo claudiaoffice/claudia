@@ -1,5 +1,5 @@
 {
- "version": "0.5.0",
+ "version": "0.6.0",
  "ANGLE": {
   "value": "60000"
  },
@@ -94,6 +94,9 @@
  },
  "docx_fonts": {
   "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
+ },
+ "docx_fonts_in": {
+  "function": "(parts: 'Mapping[str, bytes]') -> 'tuple[EmbeddedFont, ...]'"
  },
  "flipped": {
   "function": "(transform: 'etree._Element | None') -> 'bool'"
