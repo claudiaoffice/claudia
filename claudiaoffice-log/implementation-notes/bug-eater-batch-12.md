@@ -18,7 +18,7 @@ decision number was taken. One commit per item, its message starting with the ID
 `79d674b9`, github/main `41850a2c`, batch-11) and, after a power loss and a restart of the machine, passed 5 times of 5
 on the same web build, with and without the change. The race in the code is real (`relevel` and `move` waited for the
 server and then focused the row); the probe showed the caret at the start of "Results" once the row stopped taking the
-keyboard back. Only Chromium was run, not Firefox.
+keyboard back. With the change, the outline's specs pass in Chromium (all 15) and in Firefox (the 4 tagged for it).
 
 ## The code review (`code-review`, two axes)
 
@@ -53,5 +53,7 @@ Left, with the reason:
 
 ## Not run
 
-- Firefox for the outline spec (UX-147 asks for it).
+- The @core specs in Firefox beyond the outline's.
 - The Linux client tests: nothing under `clients/` changed.
+
+The @core specs in Chromium: 634 passed, 266 skipped, none failed. The full suite with coverage: 13,400 passed, every floor held.
