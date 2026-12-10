@@ -34,8 +34,8 @@ class Templated(Exception):
 
     ``template`` is one plain string literal with ``{name}`` for each parameter, never built at runtime: it is the key
     of its translations, and the extractor of the catalog finds it in the call (``scripts/extract_i18n.py``), or in
-    :func:`N_` where it is kept apart from the call. A template without parameters is used as it stands, so braces in
-    it need no doubling."""
+    :func:`~claudia_core.N_` where it is kept apart from the call. A template without parameters is used as it stands,
+    so braces in it need no doubling."""
 
     def __init__(self, template: str, **params: object):
         super().__init__(template.format(**params) if params else template)
@@ -149,7 +149,7 @@ class UndoRefused(RegionHeld):
 
 class UndoConflict(Templated, KernelError):
     """Undo or redo is not possible without damaging somebody else's later work, or no longer applies at all. A
-    :class:`Templated` error, so that the server says it in the reader's language (UX-121)."""
+    :class:`~claudia_core.errors.Templated` error, so that the server says it in the reader's language (UX-121)."""
 
     code: ClassVar[str] = "undo_conflict"
 
@@ -173,7 +173,8 @@ class ReplayError(KernelError):
 
 class Refusal(Templated, ValueError):
     """A document will not do what a person asked: a name another thing has, a table that cannot be sorted (CODE-78,
-    D1510). A :class:`Templated` error, and a ``ValueError``, so that every ``except ValueError`` catches it as before.
+    D1510). A :class:`~claudia_core.errors.Templated` error, and a ``ValueError``, so that every ``except ValueError``
+    catches it as before.
 
     A check that only a wrong client can fail (a malformed request) stays a plain ``ValueError``: no person meets it."""
 

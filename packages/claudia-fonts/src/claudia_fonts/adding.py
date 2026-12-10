@@ -263,9 +263,10 @@ def add_collection(
 
 
 def clear_unfinished(root: str | Path) -> list[Path]:
-    """Delete the hidden folders under ``root`` that :func:`add_collection` was writing when its server stopped: an add
-    becomes its collection in one move, so a hidden folder left behind is one that never will (CODE-154). For a server
-    starting, before anything adds again. Hidden files and visible folders stay. Returns the folders deleted."""
+    """Delete the hidden folders under ``root`` that :func:`~claudia_fonts.add_collection` was writing when its server
+    stopped: an add becomes its collection in one move, so a hidden folder left behind is one that never will
+    (CODE-154). For a server starting, before anything adds again. Hidden files and visible folders stay; a folder that
+    cannot be deleted is logged and left. Returns the folders deleted."""
     root = Path(root)
     if not root.is_dir():
         return []
