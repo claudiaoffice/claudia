@@ -310,7 +310,8 @@ def _add_several_methods(
     and ``restack_objects``."""
     say = placement.help
 
-    def move_objects(ctx: Context, *, moves, base) -> dict:
+    def moved(ctx: Context, moves: object, label: str) -> Command:
+        """The moves as one command: ``label`` names it when it is more than one step."""
         model = model_of(ctx)
         steps: list[Command] = []
         members: dict[str, tuple[int, int]] = {}  # placed in their groups' planes, the groups refitted once (D1746)
@@ -325,7 +326,30 @@ def _add_several_methods(
                 steps.append(MoveObject(object_id, anchor))
         if members:
             steps.append(model.members_command(members))
-        return done(ctx, steps[0] if len(steps) == 1 else Batch(tuple(steps), f"Moved {len(moves)} objects"), base)
+        return steps[0] if len(steps) == 1 else Batch(tuple(steps), label)
+
+    def move_objects(ctx: Context, *, moves, base) -> dict:
+        return done(ctx, moved(ctx, moves, f"Moved {len(_several(moves))} objects"), base)
+
+    def align_objects(ctx: Context, *, moves, edge, base) -> dict:
+        if edge not in ALIGNED_AT:
+            raise RequestError("bad_request", msg("an alignment names an edge: {edges}", edges=", ".join(ALIGNED_AT)))
+        command = moved(ctx, moves, f"Aligned {len(_several(moves))} objects {ALIGNED_AT[edge]}")
+        if not isinstance(command, Batch):  # one object moved: still named for the alignment in the history
+            command = Batch((command,), f"Aligned 1 object {ALIGNED_AT[edge]}")
+        return done(ctx, command, base)
+
+    table.method("align_objects", "moves:list edge:str base:revision?", write=True)(
+        _documented(
+            align_objects,
+            say(
+                "align_objects",
+                "Align several objects as one step named for the alignment (E10.37): `moves` as `move_objects` "
+                "takes them, worked out by the arrange bar, and `edge` the line they were aligned at (left, centre, "
+                "right, top, middle or bottom). All of them move, or none; if somebody else holds one, none (D2501).",
+            ),
+        )
+    )
 
     table.method("move_objects", "moves:list base:revision?", write=True)(
         _documented(
@@ -550,6 +574,17 @@ def _read_anchor(model: Any, data: dict) -> Any:
         return model.read_anchor(data)
     except (KeyError, TypeError, ValueError) as error:
         raise RequestError("bad_request", msg("a pasted object is an object as the document sends it")) from error
+
+
+ALIGNED_AT = {
+    "left": "at the left",
+    "centre": "on the centre",
+    "right": "at the right",
+    "top": "at the top",
+    "middle": "on the middle",
+    "bottom": "at the bottom",
+}
+"""The edges ``align_objects`` takes (E10.37), each with the words its step is named with in the history."""
 
 
 def _several(items: object) -> list:

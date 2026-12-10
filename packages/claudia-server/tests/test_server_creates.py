@@ -872,6 +872,46 @@ def test_a_viewer_cannot_move_remove_or_arrange_several(deck):
         assert caught.value.code == "forbidden"
 
 
+# -- aligning the objects of a selection (E10.37, D2501) ----------------------------------------------------------
+@pytest.mark.must_not_break("E10.37")
+def test_objects_aligned_are_one_step_named_for_the_alignment_and_undone_together(deck):
+    """The key risk of E10.37: an alignment that is several steps, or that undo does not take back whole."""
+    heat, rail, solar = add_text(deck, x=100, y=200), add_text(deck, x=400, y=260), add_text(deck, x=700, y=230)
+    moves = [{"id": rail, "x": 400, "y": 200}, {"id": solar, "x": 700, "y": 200}]
+    call(deck, "align_objects", {"moves": moves, "edge": "top"})
+    assert [frame_of(deck, o)[1] for o in (heat, rail, solar)] == [200, 200, 200]
+    assert deck.history_for("ann").undo_label == "Aligned 2 objects at the top"
+    deck.undo("ann")
+    assert [frame_of(deck, o)[1] for o in (heat, rail, solar)] == [200, 260, 230]
+
+
+def test_an_alignment_touching_an_object_a_colleague_holds_moves_nothing_and_names_her(deck):
+    """D2501: refused whole, not carried out for the others."""
+    rail, solar = add_text(deck, x=400, y=260), add_text(deck, x=700, y=230)
+    call(deck, "lock", {"regions": [{"kind": "objects", "holder": "s1", "ids": [solar]}]}, account=BEN)
+    moves = [{"id": rail, "x": 400, "y": 200}, {"id": solar, "x": 700, "y": 200}]
+    with pytest.raises(RequestError) as caught:
+        call(deck, "align_objects", {"moves": moves, "edge": "top"})
+    assert caught.value.code == "locked"
+    assert "ben" in str(caught.value)
+    assert (frame_of(deck, rail)[1], frame_of(deck, solar)[1]) == (260, 230)
+
+
+@pytest.mark.parametrize("edge", ["", "up", None])
+def test_an_alignment_names_one_of_the_six_edges(deck, edge):
+    rail = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "align_objects", {"moves": [{"id": rail, "x": 0, "y": 0}], "edge": edge})
+    assert caught.value.code == "bad_request"
+
+
+def test_a_viewer_cannot_align(deck):
+    rail = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "align_objects", {"moves": [{"id": rail, "x": 0, "y": 0}], "edge": "left"}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
 # -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
 def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
     back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)

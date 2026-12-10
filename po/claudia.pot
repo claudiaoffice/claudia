@@ -985,6 +985,34 @@ msgstr ""
 msgid "Agree"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "Align bottoms"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align centres"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align left edges"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align middles"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align relative to"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align right edges"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align tops"
+msgstr ""
+
 #: web/app/components/StyleSpec.vue
 msgid "Alignment"
 msgstr ""
@@ -1107,6 +1135,10 @@ msgstr ""
 
 #: web/app/components/AddFontsDialog.vue
 msgid "An open licence. Handed to everyone who opens a document here."
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "Anchor"
 msgstr ""
 
 #: web/app/components/RotatePopover.vue
@@ -1233,7 +1265,7 @@ msgstr ""
 msgid "Around the object"
 msgstr ""
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ArrangeBar.vue
 msgid "Arrange"
 msgstr ""
 
@@ -4391,6 +4423,14 @@ msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make this cell and the one next to it one cell"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make this the anchor"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make {name} the anchor"
 msgstr ""
 
 #: clients/contract/src/claudia_menus/manifest.py
@@ -8133,6 +8173,10 @@ msgstr ""
 msgid "The ai is not set up on this server."
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue
+msgid "The anchor: the others line up with it"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The angle in radians (from -pi/2 to pi/2) whose sine is the number, which must be from -1 to 1."
 msgstr ""
@@ -11513,6 +11557,10 @@ msgstr ""
 msgid "alternatives: {list}"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an alignment names an edge: {edges}"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "an image carries no text"
 msgstr ""
@@ -11669,6 +11717,10 @@ msgstr ""
 msgid "border"
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue
+msgid "bottom"
+msgstr ""
+
 #: web/app/components/FooterBar.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "branch {branch}"
 msgstr ""
@@ -11719,6 +11771,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "cells: window too large (at most {limit} positions)"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "centre"
 msgstr ""
 
 #: web/app/lib/export-losses.ts
@@ -12445,6 +12501,10 @@ msgstr ""
 msgid "leave: said is the text the match had when it was shown"
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue
+msgid "left"
+msgstr ""
+
 #: web/app/components/TextEditor.vue
 msgid "level {n}"
 msgstr ""
@@ -12543,6 +12603,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "method must be a string"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "middle"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/app.py
@@ -13307,6 +13371,10 @@ msgstr ""
 
 #: web/app/components/SqlEditor.vue
 msgid "result name"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "right"
 msgstr ""
 
 #: web/app/components/LineSizeDialog.vue
@@ -14441,6 +14509,18 @@ msgstr ""
 msgid "to pair them the inputs must have the same number of alternatives, not {counts}"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "to the anchor"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the selection"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the slide"
+msgstr ""
+
 #: web/app/components/FirstAdminSetup.vue
 msgid "tobi"
 msgstr ""
@@ -14471,6 +14551,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "too many tries; try again in {seconds} s"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "top"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/computes.py
@@ -14769,6 +14853,10 @@ msgstr ""
 msgid "your edit was not saved: the server could not write it to its disk"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "{action} {target}"
+msgstr ""
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr ""
@@ -14899,6 +14987,14 @@ msgstr ""
 
 #: web/app/lib/noun-phrases.ts
 msgid "{count} objects"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} {at}"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} {at} already"
 msgstr ""
 
 #: web/app/components/ObjectsList.vue
@@ -15371,6 +15467,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is the anchor"
 msgstr ""
 
 #: web/app/components/OpenDialog.vue

@@ -985,6 +985,34 @@ msgstr "Agenden werden als die Zeilen geschrieben, die sie jetzt zeigen"
 msgid "Agree"
 msgstr "Zustimmen"
 
+#: web/app/components/ArrangeBar.vue
+msgid "Align bottoms"
+msgstr "Unterkanten ausrichten"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align centres"
+msgstr "Mittig ausrichten (waagerecht)"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align left edges"
+msgstr "Linke Kanten ausrichten"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align middles"
+msgstr "Mittig ausrichten (senkrecht)"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align relative to"
+msgstr "Ausrichten an"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align right edges"
+msgstr "Rechte Kanten ausrichten"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align tops"
+msgstr "Oberkanten ausrichten"
+
 #: web/app/components/StyleSpec.vue
 msgid "Alignment"
 msgstr "Ausrichtung"
@@ -1108,6 +1136,10 @@ msgstr "Ein Objekt auf „{slide}“"
 #: web/app/components/AddFontsDialog.vue
 msgid "An open licence. Handed to everyone who opens a document here."
 msgstr "Eine offene Lizenz. An alle ausgegeben, die hier ein Dokument öffnen."
+
+#: web/app/components/SlideCanvas.vue
+msgid "Anchor"
+msgstr "Anker"
 
 #: web/app/components/RotatePopover.vue
 msgid "Angle"
@@ -1233,7 +1265,7 @@ msgstr "Fläche"
 msgid "Around the object"
 msgstr "Um das Objekt herum"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ArrangeBar.vue
 msgid "Arrange"
 msgstr "Anordnen"
 
@@ -4392,6 +4424,14 @@ msgstr "Das gewählte Textfeld oder Bild eines Layouts zum Platzhalter machen: J
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make this cell and the one next to it one cell"
 msgstr "Diese Zelle und die daneben zu einer Zelle verbinden"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make this the anchor"
+msgstr "Zum Anker machen"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make {name} the anchor"
+msgstr "{name} zum Anker machen"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Manage"
@@ -8133,6 +8173,10 @@ msgstr "Die KI hat dieses Diagramm geändert."
 msgid "The ai is not set up on this server."
 msgstr "Die KI ist auf diesem Server nicht eingerichtet."
 
+#: web/app/components/SlideCanvas.vue
+msgid "The anchor: the others line up with it"
+msgstr "Der Anker: die anderen richten sich nach ihm aus"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The angle in radians (from -pi/2 to pi/2) whose sine is the number, which must be from -1 to 1."
 msgstr "Der Winkel im Bogenmaß (von -pi/2 bis pi/2), dessen Sinus die Zahl ist; sie muss von -1 bis 1 liegen."
@@ -11513,6 +11557,10 @@ msgstr "Alternativen mit Namen, eingegeben als {name1: value1, ...}."
 msgid "alternatives: {list}"
 msgstr "Alternativen: {list}"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an alignment names an edge: {edges}"
+msgstr "eine Ausrichtung nennt eine Kante: {edges}"
+
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "an image carries no text"
 msgstr "ein Bild hat keine Wörter"
@@ -11669,6 +11717,10 @@ msgstr "fett"
 msgid "border"
 msgstr "Rahmen"
 
+#: web/app/components/SlideCanvas.vue
+msgid "bottom"
+msgstr "unten"
+
 #: web/app/components/FooterBar.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "branch {branch}"
 msgstr "Zweig {branch}"
@@ -11720,6 +11772,10 @@ msgstr "cells: Das Fenster darf nicht vor seinem Anfang enden"
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "cells: window too large (at most {limit} positions)"
 msgstr "cells: Fenster zu groß (höchstens {limit} Positionen)"
+
+#: web/app/components/SlideCanvas.vue
+msgid "centre"
+msgstr "Mitte waagerecht"
 
 #: web/app/lib/export-losses.ts
 msgid "centred across cells"
@@ -12445,6 +12501,10 @@ msgstr "leave: match ist die Nummer eines Treffers an diesem Ort, oder null für
 msgid "leave: said is the text the match had when it was shown"
 msgstr "leave: said ist der Text, den der Treffer hatte, als er angezeigt wurde"
 
+#: web/app/components/SlideCanvas.vue
+msgid "left"
+msgstr "links"
+
 #: web/app/components/TextEditor.vue
 msgid "level {n}"
 msgstr "Ebene {n}"
@@ -12544,6 +12604,10 @@ msgstr "Nachricht zu groß"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "method must be a string"
 msgstr "method muss ein Text sein"
+
+#: web/app/components/SlideCanvas.vue
+msgid "middle"
+msgstr "Mitte senkrecht"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "missing or wrong credentials"
@@ -13308,6 +13372,10 @@ msgstr "resize_lines: size muss zwischen {lo} und {hi} liegen"
 #: web/app/components/SqlEditor.vue
 msgid "result name"
 msgstr "Ergebnisname"
+
+#: web/app/components/SlideCanvas.vue
+msgid "right"
+msgstr "rechts"
 
 #: web/app/components/LineSizeDialog.vue
 msgid "row {n}"
@@ -14441,6 +14509,18 @@ msgstr "zu benennen"
 msgid "to pair them the inputs must have the same number of alternatives, not {counts}"
 msgstr "Um sie paarweise zu verbinden, brauchen die Eingaben gleich viele Alternativen, nicht {counts}"
 
+#: web/app/components/ArrangeBar.vue
+msgid "to the anchor"
+msgstr "am Anker"
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the selection"
+msgstr "an der Auswahl"
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the slide"
+msgstr "an der Folie"
+
 #: web/app/components/FirstAdminSetup.vue
 msgid "tobi"
 msgstr "tobi"
@@ -14472,6 +14552,10 @@ msgstr "Zu viele Vorschauen sind offen: Schließen Sie eine ab oder verwerfen Si
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "too many tries; try again in {seconds} s"
 msgstr "Zu viele Versuche; versuchen Sie es in {seconds} s erneut"
+
+#: web/app/components/SlideCanvas.vue
+msgid "top"
+msgstr "oben"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "trace: reach must be one of {reaches}"
@@ -14769,6 +14853,10 @@ msgstr "Sie können nur Ihre eigenen Änderungen und Nachrichten schwärzen; bit
 msgid "your edit was not saved: the server could not write it to its disk"
 msgstr "Ihre Änderung wurde nicht gespeichert: Der Server konnte sie nicht auf seine Festplatte schreiben"
 
+#: web/app/components/ArrangeBar.vue
+msgid "{action} {target}"
+msgstr "{action} {target}"
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr "Server von {administrator}"
@@ -14900,6 +14988,14 @@ msgstr "{count} Treffer in {cells} Zellen"
 #: web/app/lib/noun-phrases.ts
 msgid "{count} objects"
 msgstr "{count} Objekte"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} {at}"
+msgstr "{count} Objekte ausgerichtet: {edge} {at}"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} {at} already"
+msgstr "{count} Objekte sind bereits ausgerichtet: {edge} {at}"
 
 #: web/app/components/ObjectsList.vue
 msgid "{count} objects here"
@@ -15372,6 +15468,10 @@ msgstr "{name} ist größer als {mb} MB."
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "{name} gehört nicht zu den Methoden, die dieses Konto aufrufen darf"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is the anchor"
+msgstr "{name} ist der Anker"
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} is too large to be dropped here."

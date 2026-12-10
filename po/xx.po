@@ -985,6 +985,34 @@ msgstr "[Àgéndàs àré wrîttén às thé lînés théy shôw nôw~~~~~~~~~~~
 msgid "Agree"
 msgstr "[Àgréé~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "Align bottoms"
+msgstr "[Àlîgn bôttôms~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align centres"
+msgstr "[Àlîgn céntrés~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align left edges"
+msgstr "[Àlîgn léft édgés~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align middles"
+msgstr "[Àlîgn mîddlés~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align relative to"
+msgstr "[Àlîgn rélàtîvé tô~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align right edges"
+msgstr "[Àlîgn rîght édgés~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Align tops"
+msgstr "[Àlîgn tôps~~~~]"
+
 #: web/app/components/StyleSpec.vue
 msgid "Alignment"
 msgstr "[Àlîgnmént~~~~]"
@@ -1108,6 +1136,10 @@ msgstr "[Àn ôbjéct ôn “{slide}”~~~~~~~~~]"
 #: web/app/components/AddFontsDialog.vue
 msgid "An open licence. Handed to everyone who opens a document here."
 msgstr "[Àn ôpén lîcéncé. Hàndéd tô évéryôné whô ôpéns à dôcûmént héré.~~~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Anchor"
+msgstr "[Ànchôr~~]"
 
 #: web/app/components/RotatePopover.vue
 msgid "Angle"
@@ -1233,7 +1265,7 @@ msgstr "[Àréà~~]"
 msgid "Around the object"
 msgstr "[Àrôûnd thé ôbjéct~~~~~~~]"
 
-#: clients/contract/src/claudia_menus/manifest.py
+#: clients/contract/src/claudia_menus/manifest.py web/app/components/ArrangeBar.vue
 msgid "Arrange"
 msgstr "[Àrràngé~~~]"
 
@@ -4392,6 +4424,14 @@ msgstr "[Màké thé téxt bôx ôr pîctûré yôû hàvé séléctéd ôn à l
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Make this cell and the one next to it one cell"
 msgstr "[Màké thîs céll ànd thé ôné néxt tô ît ôné céll~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make this the anchor"
+msgstr "[Màké thîs thé ànchôr~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "Make {name} the anchor"
+msgstr "[Màké {name} thé ànchôr~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Manage"
@@ -8133,6 +8173,10 @@ msgstr "[Thé àî chàngéd thîs chàrt.~~~~~~~~~~]"
 msgid "The ai is not set up on this server."
 msgstr "[Thé àî îs nôt sét ûp ôn thîs sérvér.~~~~~~~~~~~~~~]"
 
+#: web/app/components/SlideCanvas.vue
+msgid "The anchor: the others line up with it"
+msgstr "[Thé ànchôr: thé ôthérs lîné ûp wîth ît~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The angle in radians (from -pi/2 to pi/2) whose sine is the number, which must be from -1 to 1."
 msgstr "[Thé ànglé în ràdîàns (frôm -pî/2 tô pî/2) whôsé sîné îs thé nûmbér, whîch mûst bé frôm -1 tô 1.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11513,6 +11557,10 @@ msgstr "[àltérnàtîvés wîth nàmés, typéd às {nàmé1: vàlûé1, ...}.~
 msgid "alternatives: {list}"
 msgstr "[àltérnàtîvés: {list}~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "an alignment names an edge: {edges}"
+msgstr "[àn àlîgnmént nàmés àn édgé: {edges}~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/shape_methods.py
 msgid "an image carries no text"
 msgstr "[àn îmàgé càrrîés nô téxt~~~~~~~~~~]"
@@ -11669,6 +11717,10 @@ msgstr "[bôld~~]"
 msgid "border"
 msgstr "[bôrdér~~]"
 
+#: web/app/components/SlideCanvas.vue
+msgid "bottom"
+msgstr "[bôttôm~~]"
+
 #: web/app/components/FooterBar.vue web/app/components/SlideWorkspace.vue web/app/components/TextWorkspace.vue
 msgid "branch {branch}"
 msgstr "[brànch {branch}~~~~~~]"
@@ -11720,6 +11772,10 @@ msgstr "[célls: thé wîndôw mûst nôt énd béfôré ît stàrts~~~~~~~~~~~~
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "cells: window too large (at most {limit} positions)"
 msgstr "[célls: wîndôw tôô làrgé (àt môst {limit} pôsîtîôns)~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "centre"
+msgstr "[céntré~~]"
 
 #: web/app/lib/export-losses.ts
 msgid "centred across cells"
@@ -12445,6 +12501,10 @@ msgstr "[léàvé: màtch îs thé nûmbér ôf à màtch àt thàt plàcé, ôr
 msgid "leave: said is the text the match had when it was shown"
 msgstr "[léàvé: sàîd îs thé téxt thé màtch hàd whén ît wàs shôwn~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/SlideCanvas.vue
+msgid "left"
+msgstr "[léft~~]"
+
 #: web/app/components/TextEditor.vue
 msgid "level {n}"
 msgstr "[lévél {n}~~~~]"
@@ -12544,6 +12604,10 @@ msgstr "[méssàgé tôô làrgé~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "method must be a string"
 msgstr "[méthôd mûst bé à strîng~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "middle"
+msgstr "[mîddlé~~]"
 
 #: packages/claudia-server/src/claudia_server/app.py
 msgid "missing or wrong credentials"
@@ -13308,6 +13372,10 @@ msgstr "[résîzé_lînés: sîzé mûst bé bétwéén {lo} ànd {hi}~~~~~~~~~~
 #: web/app/components/SqlEditor.vue
 msgid "result name"
 msgstr "[résûlt nàmé~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "right"
+msgstr "[rîght~~]"
 
 #: web/app/components/LineSizeDialog.vue
 msgid "row {n}"
@@ -14441,6 +14509,18 @@ msgstr "[tô nàmé~~~]"
 msgid "to pair them the inputs must have the same number of alternatives, not {counts}"
 msgstr "[tô pàîr thém thé înpûts mûst hàvé thé sàmé nûmbér ôf àltérnàtîvés, nôt {counts}~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "to the anchor"
+msgstr "[tô thé ànchôr~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the selection"
+msgstr "[tô thé séléctîôn~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "to the slide"
+msgstr "[tô thé slîdé~~~~~]"
+
 #: web/app/components/FirstAdminSetup.vue
 msgid "tobi"
 msgstr "[tôbî~~]"
@@ -14472,6 +14552,10 @@ msgstr "[tôô màny prévîéws àré ôpén: fînîsh ôr drôp ôné béfôr�
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "too many tries; try again in {seconds} s"
 msgstr "[tôô màny trîés; try àgàîn în {seconds} s~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "top"
+msgstr "[tôp~]"
 
 #: packages/claudia-server/src/claudia_server/computes.py
 msgid "trace: reach must be one of {reaches}"
@@ -14769,6 +14853,10 @@ msgstr "[yôû càn rédàct ônly yôûr ôwn chàngés ànd méssàgés; àsk 
 msgid "your edit was not saved: the server could not write it to its disk"
 msgstr "[yôûr édît wàs nôt sàvéd: thé sérvér côûld nôt wrîté ît tô îts dîsk~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "{action} {target}"
+msgstr "[{action} {target}~~~~~~~]"
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr "[{administrator}'s sérvér~~~~~~~~~~]"
@@ -14900,6 +14988,14 @@ msgstr "[{count} màtchés în {cells} célls~~~~~~~~~~~~~]"
 #: web/app/lib/noun-phrases.ts
 msgid "{count} objects"
 msgstr "[{count} ôbjécts~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects aligned at {edge} {at}"
+msgstr "[{count} ôbjécts àlîgnéd àt {edge} {at}~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects are aligned at {edge} {at} already"
+msgstr "[{count} ôbjécts àré àlîgnéd àt {edge} {at} àlréàdy~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ObjectsList.vue
 msgid "{count} objects here"
@@ -15372,6 +15468,10 @@ msgstr "[{name} îs làrgér thàn {mb} MB.~~~~~~~~~~~~]"
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "{name} is not one of the methods this account may call"
 msgstr "[{name} îs nôt ôné ôf thé méthôds thîs àccôûnt mày càll~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{name} is the anchor"
+msgstr "[{name} îs thé ànchôr~~~~~~~~]"
 
 #: web/app/components/OpenDialog.vue
 msgid "{name} is too large to be dropped here."
