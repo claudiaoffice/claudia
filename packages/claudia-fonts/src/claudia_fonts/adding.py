@@ -259,6 +259,19 @@ def add_collection(
     return folder
 
 
+def clear_unfinished(root: str | Path) -> list[Path]:
+    """Delete the hidden folders under ``root`` that :func:`add_collection` was writing when its server stopped: an add
+    becomes its collection in one move, so a hidden folder left behind is one that never will (CODE-154). For a server
+    starting, before anything adds again. Hidden files and visible folders stay. Returns the folders deleted."""
+    root = Path(root)
+    if not root.is_dir():
+        return []
+    unfinished = [p for p in root.iterdir() if p.name.startswith(".") and p.is_dir() and not p.is_symlink()]
+    for folder in unfinished:
+        shutil.rmtree(folder, ignore_errors=True)
+    return unfinished
+
+
 def rename_collection(folder: str | Path, name: str) -> None:
     """Give the collection in ``folder`` another name; its folder and everything else in its record stay."""
     folder = Path(folder)

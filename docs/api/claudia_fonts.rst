@@ -32,6 +32,7 @@ Server settings ▸ Fonts ▸ Add fonts… (E3.13 f, D1041): check first, then a
 .. autofunction:: claudia_fonts.add_collection
 .. autofunction:: claudia_fonts.rename_collection
 .. autofunction:: claudia_fonts.remove_collection
+.. autofunction:: claudia_fonts.clear_unfinished
 .. autodata:: claudia_fonts.adding.MAX_FILES
 .. autodata:: claudia_fonts.adding.MAX_BYTES
 

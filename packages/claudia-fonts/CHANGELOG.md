@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `clear_unfinished(root)` (CODE-154): deletes the hidden folders an add left when its server stopped halfway; the
+  server calls it for the folder it adds to when it starts.
 - `claudia_fonts.sources` and the list of font sources that ships with the package (`sources.lock.json`: Google Fonts
   at one `google/fonts` commit; D1807): `FontSources` (`shipped`, `from_data`, `find`, `sources`), `FontSource`,
   `SourceFamily`, `SourceFile`, and `get_family(family, download, max_bytes=, on_progress=)`, which gets a family's
