@@ -10,8 +10,8 @@ drawingml   turn_of/cropped/shown_part/is_decorative/look_in, solid/outline -- w
 and how a shape is filled and outlined (D1478, D1479); turning_angle/flipped, transform_in/set_turn/unflip -- its turn
 and flip, read and written (D1720, D1722, D1725)
 theme       ThemeFonts -- the heading and body fonts of the Office theme docx and pptx share (E3.13)
-fonts       EmbeddedFont, docx_fonts/with_docx_fonts, style_name -- the font files a Word file carries, read and
-written, and the style an embedded file's weight and slant name (E3.13)
+fonts       EmbeddedFont, docx_fonts/docx_fonts_in/with_docx_fonts, style_name -- the font files a Word file carries,
+read (from its bytes or its parts) and written, and the style an embedded file's weight and slant name (E3.13)
 
 Deliberately knows nothing about any one format: no cell, no paragraph, no shape. openpyxl/python-docx/
 python-pptx/odfdo (and claudia's own ``*_io`` packages built on them) stay exactly as they are; this sits below
@@ -45,7 +45,7 @@ from .drawingml import (
     turning_angle,
     unflip,
 )
-from .fonts import MAX_EMBEDDED_FONTS, EmbeddedFont, docx_fonts, style_name, with_docx_fonts
+from .fonts import MAX_EMBEDDED_FONTS, EmbeddedFont, docx_fonts, docx_fonts_in, style_name, with_docx_fonts
 from .limits import DEFAULT_LIMITS, PackageLimits, PackageRefused, check_package
 from .package import read_parts, write_parts
 from .properties import APPLICATION, CORE_PART, stamp_core_properties, stamp_package, utc_second
@@ -79,6 +79,7 @@ __all__ = [
     "cropped",
     "custom_properties",
     "docx_fonts",
+    "docx_fonts_in",
     "flipped",
     "is_decorative",
     "look_in",

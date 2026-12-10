@@ -55,7 +55,7 @@ from claudia_core.tables import MAX_COLUMNS, MAX_ROWS
 
 from .i18n import message_of, msg
 from .object_methods import Placement
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import done, fresh_id
 
@@ -469,33 +469,56 @@ def add_table_methods[M: ObjectModel](
     object (the same one :func:`~claudia_server.object_methods.add_object_methods` takes); ``make_room`` gives the
     steps that go before a new table in the same history entry, and the anchor it takes then (composes: an empty
     paragraph is used up, D1785). An app that has no tables simply does not call this."""
-    table.method("tables")(_tables(model_of))
+    table.method("tables", effect=Effect.READ)(_tables(model_of))
     table.method(
         "add_table",
         f"{placement.new} rows:int? cols:int? cells:list? header_rows:int=1 look:str? w:int? base:revision?",
         write=True,
+        effect=Effect.COMMAND,
     )(_add(model_of, placement, make_room))
-    table.method("remove_table", "id:str base:revision?", write=True)(_remove(model_of))
-    table.method("set_entries", "table:str changes:list base:revision?", write=True)(_set_entries(model_of))
-    table.method("insert_rows", "table:str count:int=1 after:str? before:str? base:revision?", write=True)(
-        _insert_rows(model_of)
+    table.method("remove_table", "id:str base:revision?", write=True, effect=Effect.COMMAND)(_remove(model_of))
+    table.method("set_entries", "table:str changes:list base:revision?", write=True, effect=Effect.COMMAND)(
+        _set_entries(model_of)
     )
-    table.method("delete_rows", "table:str ids:list base:revision?", write=True)(_delete_rows(model_of))
-    table.method("move_rows", "table:str ids:list before:str? base:revision?", write=True)(_move_rows(model_of))
-    table.method("sort_rows", "table:str column:str descending:bool=false base:revision?", write=True)(
-        _sort_rows(model_of)
+    table.method(
+        "insert_rows", "table:str count:int=1 after:str? before:str? base:revision?", write=True, effect=Effect.COMMAND
+    )(_insert_rows(model_of))
+    table.method("delete_rows", "table:str ids:list base:revision?", write=True, effect=Effect.COMMAND)(
+        _delete_rows(model_of)
     )
-    table.method("insert_columns", "table:str count:int=1 after:str? before:str? base:revision?", write=True)(
-        _insert_columns(model_of)
+    table.method("move_rows", "table:str ids:list before:str? base:revision?", write=True, effect=Effect.COMMAND)(
+        _move_rows(model_of)
     )
-    table.method("delete_columns", "table:str ids:list base:revision?", write=True)(_delete_columns(model_of))
-    table.method("move_columns", "table:str ids:list before:str? base:revision?", write=True)(_move_columns(model_of))
-    table.method("set_column", "table:str column:str changes:dict base:revision?", write=True)(_set_column(model_of))
-    table.method("set_table_options", "table:str options:dict base:revision?", write=True)(_set_options(model_of))
-    table.method("merge_cells", "table:str row:str col:str rows:int=1 cols:int=1 base:revision?", write=True)(
-        _merge_cells(model_of)
+    table.method(
+        "sort_rows", "table:str column:str descending:bool=false base:revision?", write=True, effect=Effect.COMMAND
+    )(_sort_rows(model_of))
+    table.method(
+        "insert_columns",
+        "table:str count:int=1 after:str? before:str? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )(_insert_columns(model_of))
+    table.method("delete_columns", "table:str ids:list base:revision?", write=True, effect=Effect.COMMAND)(
+        _delete_columns(model_of)
     )
-    table.method("split_cell", "table:str row:str col:str base:revision?", write=True)(_split_cell(model_of))
+    table.method("move_columns", "table:str ids:list before:str? base:revision?", write=True, effect=Effect.COMMAND)(
+        _move_columns(model_of)
+    )
+    table.method("set_column", "table:str column:str changes:dict base:revision?", write=True, effect=Effect.COMMAND)(
+        _set_column(model_of)
+    )
+    table.method("set_table_options", "table:str options:dict base:revision?", write=True, effect=Effect.COMMAND)(
+        _set_options(model_of)
+    )
+    table.method(
+        "merge_cells",
+        "table:str row:str col:str rows:int=1 cols:int=1 base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )(_merge_cells(model_of))
+    table.method("split_cell", "table:str row:str col:str base:revision?", write=True, effect=Effect.COMMAND)(
+        _split_cell(model_of)
+    )
 
 
 __all__ = ["TABLE_METHODS", "add_table_methods", "one_line", "table_view"]

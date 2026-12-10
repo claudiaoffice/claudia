@@ -3,7 +3,7 @@ filled into ``claudia_office_io.FormatTemplate``, which holds the rules every fo
 
 from __future__ import annotations
 
-from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
+from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog, Reading
 
 from claudia_creates import SlideModel
 from claudia_odf_io import OdfFonts
@@ -32,7 +32,7 @@ class PptxFormat(FormatTemplate[SlideModel]):
     model = SlideModel
     content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
-    def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_pptx(data)
 
     def _fresh(self, model: SlideModel, job: ExportJob) -> bytes:
@@ -58,7 +58,7 @@ class OdpFormat(OdfFonts, FormatTemplate[SlideModel]):
     model = SlideModel
     content_type = "application/vnd.oasis.opendocument.presentation"
 
-    def _read(self, data: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_odp(data)
 
     def _fresh(self, model: SlideModel, job: ExportJob) -> bytes:

@@ -39,7 +39,7 @@ from dataclasses import dataclass, field, replace
 from functools import cache, partial
 from zipfile import BadZipFile
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_computes import (
@@ -65,6 +65,7 @@ from claudia_odf_io import (
     local_name,
     new_meta,
     new_package,
+    odf_fonts_in,
     read_text,
     set_text,
     update_package_meta,
@@ -644,12 +645,12 @@ def ods_to_workbook(ods_bytes: bytes) -> WorkbookModel:
     return _reading(*_document(ods_bytes)).model
 
 
-def read_ods(ods_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of ``ods_bytes`` (:func:`ods_to_workbook`) and what it does not show (:func:`ods_import_losses`),
-    from one reading of the file (PERF-18)."""
+def read_ods(ods_bytes: bytes) -> Reading:
+    """The model of ``ods_bytes`` (:func:`ods_to_workbook`), what it does not show (:func:`ods_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     parts, content, tables, looks = _document(ods_bytes)
     reading = _reading(parts, content, tables, looks)
-    return reading.model, _losses_of(content, tables, reading)
+    return Reading(reading.model, _losses_of(content, tables, reading), odf_fonts_in(parts))
 
 
 @dataclass(frozen=True)

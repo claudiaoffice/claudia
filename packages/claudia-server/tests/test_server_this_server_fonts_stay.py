@@ -3,6 +3,7 @@ not in an export of any kind, also when the document holds a copy of it, as a fo
 it was imported from does (D1058). ``specs/fonts/fonts-add-and-move.feature``: a font that was moved to the server is
 not given to the people outside it. Every file is generated here (seams 2 and 3)."""
 
+import asyncio
 import base64
 import hashlib
 import json
@@ -122,3 +123,41 @@ def test_undoing_the_move_lets_the_document_carry_its_font_again(studio, tmp_pat
         assert row(ws, SERIF)["stays_on_server"] is True
         fonts, _ = downloaded(ws, tmp_path)
         assert fonts == {}, "a font this server has as This server still stays: what is on it decides"
+
+
+def test_a_download_reads_the_kept_original_off_the_event_loop(studio, tmp_path, monkeypatch):
+    """PERF-25: whether the kept original may leave with a download is read from the original, which the store
+    decrypts from the document file for as long as the file is large: beside the event loop, as an export does
+    (PERF-17, D2022)."""
+    on_the_loop: list[bool] = []
+    reading = SealedDocuments.original
+
+    def watched(self, doc_id):
+        try:
+            asyncio.get_running_loop()
+            on_the_loop.append(True)
+        except RuntimeError:
+            on_the_loop.append(False)
+        return reading(self, doc_id)
+
+    data = docx_carrying(text_to_docx(text(title=SERIF)), SERIF, font(tmp_path))
+    with importing(studio, data, "Letter.docx") as ws:
+        monkeypatch.setattr(SealedDocuments, "original", watched)
+        _, original = downloaded(ws, tmp_path)
+    assert original == data
+    assert on_the_loop and not any(on_the_loop), on_the_loop
+
+
+def test_a_kept_original_that_cannot_be_read_when_the_download_is_made_stays(monkeypatch):
+    """PERF-25: the original is read later than the request; a document let go in between gives none, and an original
+    nobody could look at for fonts that stay here does not leave."""
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from claudia_server import imported as imported_module  # noqa: PLC0415
+
+    monkeypatch.setattr(imported_module, "import_of", lambda log, branch: SimpleNamespace(kept=True, fmt="docx"))
+    fonts = SimpleNamespace(staying_here=lambda: frozenset())
+    ctx = SimpleNamespace(
+        document=SimpleNamespace(log=None, branch=None), document_fonts=lambda: fonts, original=lambda: None
+    )
+    assert imported_module.original_may_go_later(ctx)() is False

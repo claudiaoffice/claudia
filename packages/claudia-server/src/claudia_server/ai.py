@@ -33,7 +33,7 @@ from .ai_mode import ACT, DEFAULT_MODE, PROPOSE, AiMode, parse_mode
 from .auth import AI_USER, Account, is_reserved
 from .hub import HubError
 from .journal_queue import NotSaved
-from .protocol import Context, RequestError
+from .protocol import RequestError
 
 if TYPE_CHECKING:
     from .hub import Connection, HostedDocument
@@ -267,17 +267,9 @@ class Ai:
         return True
 
     def _call(self, method: str, params: dict, account: Account | None = None) -> Any:
-        assert self.hosted is not None and self.connection is not None
-        hosted = self.hosted
-        who = account or self.connection.account
-        context = Context(
-            hosted.document, who, hosted.limits, hosted.users, hosted.edit_timeout, renderings=hosted.renderings
-        )
-        hosted.acting_user = who.user
-        try:
-            return hosted.methods.dispatch(context, method, params)
-        finally:
-            hosted.acting_user = None
+        """One step, through the ai's window as a person's request goes (AR-28), for ``account``: who it acts for."""
+        assert self.connection is not None
+        return self.connection.run(method, params, account=account)
 
     def _say(self, asker: str, text: str, via: Via | None = None) -> None:
         assert self.hosted is not None

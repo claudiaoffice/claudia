@@ -21,6 +21,7 @@ import secrets
 import tempfile
 import time
 import unicodedata
+import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -30,7 +31,17 @@ from fastapi import HTTPException, Request
 
 from claudia_document_file import DocumentFileError, read_manifest
 
-from .formats import CLAUDIA, CLAUDIA_EXPORT, FORMAT_APPS, export_made, file_details, sniff
+from .formats import (
+    CLAUDIA,
+    CLAUDIA_EXPORT,
+    FORMAT_APPS,
+    Sniffed,
+    UnknownFormat,
+    export_made,
+    file_details,
+    sniff,
+    zip_of,
+)
 from .i18n import msg
 
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
@@ -171,23 +182,10 @@ class UploadDesk:
         if len(data) > self.max_bytes:
             raise UploadRefused(413, msg("the file is larger than {mb} MB", mb=self.max_bytes // (1024 * 1024)))
         try:
-            kind = sniff(data)
-        except ValueError as error:
+            with zip_of(data) as archive:  # one opening for every probe (PERF-31)
+                return _probed(name, data, archive, sniff(archive))
+        except UnknownFormat as error:
             raise UploadRefused(415, msg("this is not a file Claudia can open")) from error
-        uid = ""
-        details: tuple[str, tuple[str, ...]] = ("", ())
-        if kind.fmt == CLAUDIA:
-            app, doc_id, uid, details = _claudia_manifest(data)
-        elif kind.fmt == CLAUDIA_EXPORT:
-            if kind.app is None:
-                raise UploadRefused(415, msg("this Claudia export is damaged or from a newer version"))
-            app, doc_id = kind.app, id_from_name(name.removesuffix(".zip").removesuffix(".claudia-export"))
-        else:
-            app, doc_id, details = FORMAT_APPS[kind.fmt], id_from_name(name), file_details(kind.fmt, data)
-        upload = Upload("", name, data, kind.fmt, app, "", 0.0, doc_id, uid, *details)
-        if kind.fmt == CLAUDIA_EXPORT:
-            upload.made_by, upload.made_at, upload.with_history = export_made(data)
-        return upload
 
     def hold(self, address: str, probed: Upload) -> Upload:
         """Hold what :meth:`probe` found, under a new token, for ``address``; ``UploadRefused`` if the desk is full."""
@@ -207,6 +205,24 @@ class UploadDesk:
         if upload is not None:
             del self._held[upload.token]
         return upload
+
+
+def _probed(name: str, data: bytes, archive: zipfile.ZipFile, kind: Sniffed) -> Upload:
+    """What :meth:`UploadDesk.probe` finds in ``data``, opened as ``archive``, a file of ``kind``."""
+    uid = ""
+    details: tuple[str, tuple[str, ...]] = ("", ())
+    if kind.fmt == CLAUDIA:
+        app, doc_id, uid, details = _claudia_manifest(data)
+    elif kind.fmt == CLAUDIA_EXPORT:
+        if kind.app is None:
+            raise UploadRefused(415, msg("this Claudia export is damaged or from a newer version"))
+        app, doc_id = kind.app, id_from_name(name.removesuffix(".zip").removesuffix(".claudia-export"))
+    else:
+        app, doc_id, details = FORMAT_APPS[kind.fmt], id_from_name(name), file_details(kind.fmt, archive)
+    upload = Upload("", name, data, kind.fmt, app, "", 0.0, doc_id, uid, *details)
+    if kind.fmt == CLAUDIA_EXPORT:
+        upload.made_by, upload.made_at, upload.with_history = export_made(archive)
+    return upload
 
 
 def _claudia_manifest(data: bytes) -> tuple[str, str, str, tuple[str, tuple[str, ...]]]:
