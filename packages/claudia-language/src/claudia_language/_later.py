@@ -3,7 +3,8 @@
 Reading a dictionary, a thesaurus or a frequency list takes seconds and some hundred megabytes while it runs; a server
 that a desktop app starts for its window must not wait for that, nor pay it when nobody writes. A part made here holds
 what it needs to read its file and reads it on the first question, once, also when two threads ask at the same time.
-A file that turns out damaged raises :class:`PackageError` naming it, on that question and on every one after it.
+A file that turns out damaged raises :class:`PackageError` naming it, on that question and on every one after it; a
+file that could not be read for a reason that may pass (an ``OSError``) is read again on the next question.
 """
 
 from __future__ import annotations
@@ -33,10 +34,19 @@ class OnFirstUse[T]:
                 try:
                     self._part = read()
                 except Exception as error:  # the reader names the file in a PackageError
+                    if _passing(error):
+                        self._read = read  # asked again, read again (PERF-30)
+                        raise
                     self._error = error
             if self._error is not None:
                 raise self._error
             return self._part  # type: ignore[return-value]
+
+
+def _passing(error: BaseException) -> bool:
+    """Whether reading failed for a reason that may pass (the disk, not the file): an ``OSError``, as such or in the
+    :class:`~claudia_language.PackageError` that names the file. Only a damaged file is kept as the answer for good."""
+    return isinstance(error, OSError) or getattr(error, "passing", False)
 
 
 class DictionaryOnFirstUse:

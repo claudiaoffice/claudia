@@ -7,6 +7,9 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
+  `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
+  "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.
 - `TakenNames` (PERF-23): the names taken so far, to work out many names one after the other by `distinct_name`'s rule
   without building the set of taken names again for each; `distinct_name` uses it.
 - `CiteField` (kind `cite`, E9.16, D2186): a citation in the words, the ids of the bibliography entries it cites and

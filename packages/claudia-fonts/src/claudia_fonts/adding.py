@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import re
 import shutil
 import tempfile
@@ -41,6 +42,8 @@ from .catalogue import Catalogue
 from .collection import COLLECTION_FILE, Collection, CollectionRecord
 from .font import FONT_SUFFIXES, FontProblem, read_font
 from .windows import COMES_WITH_WINDOWS, comes_with_windows
+
+log = logging.getLogger(__name__)
 
 #: At most this many fonts in one collection added at once (a zip counts by its fonts).
 MAX_FILES = 64
@@ -257,6 +260,25 @@ def add_collection(
         shutil.rmtree(staging, ignore_errors=True)
         raise
     return folder
+
+
+def clear_unfinished(root: str | Path) -> list[Path]:
+    """Delete the hidden folders under ``root`` that :func:`~claudia_fonts.add_collection` was writing when its server
+    stopped: an add becomes its collection in one move, so a hidden folder left behind is one that never will
+    (CODE-154). For a server starting, before anything adds again. Hidden files and visible folders stay; a folder that
+    cannot be deleted is logged and left. Returns the folders deleted."""
+    root = Path(root)
+    if not root.is_dir():
+        return []
+    deleted = []
+    for folder in [p for p in root.iterdir() if p.name.startswith(".") and p.is_dir() and not p.is_symlink()]:
+        try:
+            shutil.rmtree(folder)
+        except OSError as error:  # left for the next start; the server runs without it
+            log.warning("could not delete %s, which an add that never finished left: %s", folder, error)
+        else:
+            deleted.append(folder)
+    return deleted
 
 
 def rename_collection(folder: str | Path, name: str) -> None:
