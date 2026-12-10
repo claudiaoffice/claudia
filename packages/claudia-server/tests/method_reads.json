@@ -179,6 +179,7 @@
  "set_column": "content",
  "set_contents": "content",
  "set_details": "content",
+ "set_signing_key": "content",
  "set_entries": "content",
  "set_field": "content",
  "set_heading_level": "content",

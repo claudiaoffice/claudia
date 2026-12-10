@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import binascii
 import json
 import math
 import re
@@ -53,7 +54,7 @@ from claudia_core import (
     StaleEdit,
     UndoConflict,
 )
-from claudia_document_file import AuditRecord, Part, clean_details, write_export
+from claudia_document_file import AuditRecord, Part, SigningKeyTaken, clean_details, write_export
 from claudia_document_file.slots import PrivateNotesKey
 
 from .ai_consent import AiConsent, ConsentBook, ConsentNotKept, consent_view
@@ -71,6 +72,7 @@ from .auth import (
     RecoverableDirectory,
     RosterDirectory,
     SealedCopyDirectory,
+    SigningKeyDirectory,
     TransferableDirectory,
     UserDirectory,
 )
@@ -91,6 +93,7 @@ from .wire_shapes import (
     HistoryEvent,
     LogEntry,
     Revisioned,
+    SigningKeyKept,
     UndoState,
     is_shape,
     schema_of,
@@ -1468,6 +1471,34 @@ def _set_details(ctx, password, description, tags):
     kept_description, kept_tags = clean_details(description, tags)
     ctx.document.publish("details_changed", ctx.user, {"description": kept_description, "tags": list(kept_tags)})
     return {"description": kept_description, "tags": list(kept_tags)}
+
+
+@core_methods.method("set_signing_key", "key:str")
+def _set_signing_key(ctx, key) -> SigningKeyKept:
+    """Give this document your OpenPGP public key, the one your steps are signed with (E2.14, D2207). Your desktop app
+    sends it when you open a document with signing turned on. `key` is the binary public key, base64. The key is kept
+    with you in the document's list of people, sealed like it; every role may give her own, the ai may not. The first
+    key a document gets for you is the one it keeps (D2202): returns `{kept: true}` when it was written, `{kept: false}`
+    when the document already had exactly this key; `signing_key_taken` if it has another one. `bad_request` if `key`
+    is not a binary OpenPGP public key or holds a secret key, which never leaves your device (D2201); `unavailable` on a
+    server that keeps no document files."""
+    if ctx.account.is_ai:
+        raise RequestError("forbidden", msg("the ai has no signing key"))
+    if not isinstance(ctx.directory, SigningKeyDirectory):
+        raise RequestError("unavailable", msg("this server does not keep signing keys"))
+    try:
+        data = base64.b64decode(key, validate=True)
+    except binascii.Error as error:
+        raise RequestError("bad_request", msg("the signing key is not base64")) from error
+    try:
+        kept = ctx.directory.set_signing_key(ctx.doc_id, ctx.user, data)
+    except SigningKeyTaken as error:
+        raise RequestError(
+            "signing_key_taken", msg("this document already holds another signing key for you")
+        ) from error
+    except ValueError as error:
+        raise RequestError("bad_request", message_of(error)) from error
+    return {"kept": kept}
 
 
 def _now_text() -> str:

@@ -13625,6 +13625,10 @@ msgstr "Die KI stimmt nicht ab"
 msgid "the ai does not withdraw proposals"
 msgstr "Die KI zieht keine Vorschläge zurück"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai has no signing key"
+msgstr "die KI hat keinen Signaturschlüssel"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the ai is disabled for this server (it was started with --no-ai)"
 msgstr "Die KI ist auf diesem Server ausgeschaltet (er wurde mit --no-ai gestartet)"
@@ -13965,6 +13969,10 @@ msgstr "die Tabellen"
 msgid "the sheet’s style"
 msgstr "das Format des Blatts"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the signing key is not base64"
+msgstr "der Signaturschlüssel ist nicht in Base64"
+
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
 msgstr "Die Größe muss mindestens {least} mal {least} Einheiten betragen"
@@ -14197,6 +14205,10 @@ msgstr "Diese Claudia-Datei ist beschädigt oder stammt aus einer neueren Versio
 msgid "this computer"
 msgstr "diesem Computer"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this document already holds another signing key for you"
+msgstr "dieses Dokument hat schon einen anderen Signaturschlüssel von Ihnen"
+
 #: packages/claudia-server/src/claudia_server/document_host.py
 msgid "this document cannot be opened right now; the administrator has been told"
 msgstr "dieses Dokument kann gerade nicht geöffnet werden; die Administratorin oder der Administrator weiß Bescheid"
@@ -14356,6 +14368,10 @@ msgstr "Dieser Server hält Dokumente nicht als Dateien vor, die Sie herunterlad
 #: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "Dieser Server bewahrt keine Wiederherstellungsschlüssel auf"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this server does not keep signing keys"
+msgstr "dieser Server bewahrt keine Signaturschlüssel auf"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not list a document's people this way"

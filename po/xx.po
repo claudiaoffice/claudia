@@ -13625,6 +13625,10 @@ msgstr "[thé àî dôés nôt vôté~~~~~~~~]"
 msgid "the ai does not withdraw proposals"
 msgstr "[thé àî dôés nôt wîthdràw prôpôsàls~~~~~~~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the ai has no signing key"
+msgstr "[thé àî hàs nô sîgnîng kéy~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/admin_api.py
 msgid "the ai is disabled for this server (it was started with --no-ai)"
 msgstr "[thé àî îs dîsàbléd fôr thîs sérvér (ît wàs stàrtéd wîth --nô-àî)~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -13965,6 +13969,10 @@ msgstr "[thé shééts~~~~]"
 msgid "the sheet’s style"
 msgstr "[thé shéét’s stylé~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "the signing key is not base64"
+msgstr "[thé sîgnîng kéy îs nôt bàsé64~~~~~~~~~~~~]"
+
 #: packages/claudia-core/src/claudia_core/objects.py
 msgid "the size must be at least {least} by {least} units"
 msgstr "[thé sîzé mûst bé àt léàst {least} by {least} ûnîts~~~~~~~~~~~~~~~~~~~~]"
@@ -14197,6 +14205,10 @@ msgstr "[thîs Clàûdîà fîlé îs dàmàgéd ôr frôm à néwér vérsîôn
 msgid "this computer"
 msgstr "[thîs cômpûtér~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this document already holds another signing key for you"
+msgstr "[thîs dôcûmént àlréàdy hôlds ànôthér sîgnîng kéy fôr yôû~~~~~~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/document_host.py
 msgid "this document cannot be opened right now; the administrator has been told"
 msgstr "[thîs dôcûmént cànnôt bé ôpénéd rîght nôw; thé àdmînîstràtôr hàs béén tôld~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -14356,6 +14368,10 @@ msgstr "[thîs sérvér dôés nôt kéép dôcûménts às fîlés yôû càn d
 #: packages/claudia-server/src/claudia_server/app_host.py packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not keep recovery keys"
 msgstr "[thîs sérvér dôés nôt kéép récôvéry kéys~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/protocol.py
+msgid "this server does not keep signing keys"
+msgstr "[thîs sérvér dôés nôt kéép sîgnîng kéys~~~~~~~~~~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/protocol.py
 msgid "this server does not list a document's people this way"

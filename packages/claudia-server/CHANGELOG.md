@@ -3,6 +3,15 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.55.0] - 2026-12-10
+
+### Added
+- **`set_signing_key`** (E2.14 #914, D2207): a person gives the open document her OpenPGP public key, base64, and it
+  is kept with her in the document's list of people. Every role may, the ai may not. Answers `{kept: true}` when
+  written and `{kept: false}` for the same key again (`SigningKeyKept`); `signing_key_taken` for another key (the first
+  stays, D2202), `bad_request` for what is not a binary public key or holds a secret key (D2201), `unavailable` on a
+  server without document files. `SealedDocuments.set_signing_key` and the directory protocol `SigningKeyDirectory`.
+
 ## [0.54.0] - 2026-12-09
 
 ### Added

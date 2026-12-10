@@ -60,6 +60,24 @@ should survive: a server that is curious, broken or taken over.
 Logs never contain keys, statements or signatures (coding standards §6); signing is an audit event only when the key
 changes (rotation), not for every step.
 
+## #914, first layer: the public key in the document (D2207)
+
+- **Document file** (`claudia-document-file` 0.14.0): `Person.signing_key` in the sealed list of people, written only
+  when a person has one, so files without keys are byte-for-byte what they were and the format stays 3.
+  `set_signing_key(path, keys, name, key)` keeps the first key (`True`), takes the same key again without writing
+  (`False`), refuses another (`SigningKeyTaken`). Needs only the content key, so a viewer gives her own key too.
+- **Only a public key is kept.** `signing_key.check_public_key` walks the OpenPGP packet framing (RFC 9580 §4.2, old
+  and new headers: GnuPG writes the old, openpgp.js the new) and refuses a secret-key or secret-subkey packet anywhere,
+  armored text, cut-off or partial-length packets and more than 64 KiB. It reads no packet's contents: no
+  cryptography of ours. The same check runs when a file is read, so a hand-made file cannot slip a secret key in.
+- **Server** (`claudia-server` 0.55.0): the wire method `set_signing_key "key:str"` (base64). The name is the
+  connection's person, never a parameter; the ai is refused. Errors: `signing_key_taken`, `bad_request`,
+  `unavailable`.
+- **Found while building:** `recover_access` (the recovery key) rebuilds the person it lets back in, so her signing key
+  is dropped with her old key pair, and the next key given is trusted as the first. Whoever holds the recovery key can
+  already take a person's place, so this adds no power, but #916 should show "new key since recovery" rather than
+  nothing. Left as it is for now.
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential
