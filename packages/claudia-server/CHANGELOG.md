@@ -3,6 +3,17 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.55.0] - 2026-12-10
+
+### Added
+- `Effect` and `MethodTable.effect_of` (E11.12, D2026): every method says what running it does to the document, one of
+  `read`, `view`, `command`, `print`, `history`, `shared`, `people` and `private`. The protocol's description
+  (`/api/<app>/protocol`) carries it next to `write`, which keeps one meaning: the method needs a role that may write.
+
+### Changed
+- **Breaking:** `MethodTable.method` takes the keyword `effect`, which every method must give; a method without it
+  does not register.
+
 ## [0.54.0] - 2026-12-09
 
 ### Added

@@ -16,7 +16,7 @@ from claudia_composes import DEFAULT_STYLE, InsertText, JoinParagraphs, SplitPar
 from claudia_core import Batch, Command, SetGenerated, SetListItem, Toc
 
 from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .wire import done
 
 #: The style of the heading above a table of contents; a text from before it was built in has body text instead.
@@ -72,7 +72,7 @@ def plan_remove(model: TextModel, paragraph: str) -> list[Command]:
 def add_contents_methods(table: MethodTable) -> None:
     """Add ``insert_contents`` and ``remove_contents`` to composes' method table."""
 
-    @table.method("insert_contents", "paragraph:str base:revision?", write=True)
+    @table.method("insert_contents", "paragraph:str base:revision?", write=True, effect=Effect.COMMAND)
     def _insert_contents(ctx, *, paragraph, base):
         """Put a table of contents after the paragraph `paragraph`: a paragraph "Contents" (in the reader's language) in
         the style Contents Title, then the table, listing the headings of levels 1 to 3 with their numbers. One step.
@@ -81,7 +81,7 @@ def add_contents_methods(table: MethodTable) -> None:
         commands, made = plan_insert(model, paragraph, msg("Contents"), Toc())
         return done(ctx, Batch(tuple(commands), "Table of contents"), base, paragraph=made)
 
-    @table.method("remove_contents", "paragraph:str base:revision?", write=True)
+    @table.method("remove_contents", "paragraph:str base:revision?", write=True, effect=Effect.COMMAND)
     def _remove_contents(ctx, *, paragraph, base):
         """Take the table of contents `paragraph` away; the paragraph above it stays. One step. `command_error` for a
         paragraph that is not a table of contents."""

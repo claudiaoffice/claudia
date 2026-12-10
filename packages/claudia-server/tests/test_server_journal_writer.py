@@ -28,7 +28,7 @@ from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, NotSaved, journal_threads
-from claudia_server.protocol import NOT_SAVED_CLOSE, RequestError
+from claudia_server.protocol import NOT_SAVED_CLOSE, Effect, RequestError
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
 from claudia_server.wire import done
@@ -413,7 +413,7 @@ def test_an_empty_queue_admits_a_record_larger_than_the_bound(tmp_path, latch):
         """Put `value`, however large, in front of the item at `index` (`insert` takes whole numbers only)."""
         return done(ctx, Insert(index, value), None)
 
-    table.method("insert_large", "index:int value:any", write=True)(insert_large)
+    table.method("insert_large", "index:int value:any", write=True, effect=Effect.COMMAND)(insert_large)
 
     async def scenario():
         hub = Hub(FileProvider(tmp_path, ListModel), methods=table)

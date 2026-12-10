@@ -26,7 +26,7 @@ from claudia_document_file.slots import PrivateNotesKey
 from .glasses import KNOWN_GLASSES, GlassesDesk, dismissal_of
 from .i18n import msg
 from .private_notes import PrivateNotesStore
-from .protocol import Context, Later, MethodTable, RequestError
+from .protocol import Context, Effect, Later, MethodTable, RequestError
 
 __all__ = ["add_glasses_methods"]
 
@@ -75,7 +75,7 @@ async def _keep(ctx: Context, on: list[str], dismissed: list[Dismissal]) -> None
 def add_glasses_methods(table: MethodTable) -> None:
     """Register the glasses methods on ``table``."""
 
-    @table.method("glasses", late=True)
+    @table.method("glasses", late=True, effect=Effect.READ)
     def glasses(ctx: Context) -> Later:
         """Which glasses she wears in this document and what she dismissed (D1857), where that is kept
         (``document``: her private notes; ``browser``: the window keeps it), and the glasses the server has. A window
@@ -95,7 +95,7 @@ def add_glasses_methods(table: MethodTable) -> None:
 
         return Later(work())
 
-    @table.method("glasses_wear", "on:list dismissed:list?", late=True)
+    @table.method("glasses_wear", "on:list dismissed:list?", late=True, effect=Effect.PRIVATE)
     def glasses_wear(ctx: Context, on: list, dismissed: list | None = None) -> Later:
         """Wear the glasses ``on`` from now (an empty list takes them all off), with the glosses already dismissed
         (``glasses``, ``paragraph``, ``start``, ``end``, ``words``). Answers the glosses of the whole text, one entry
@@ -113,7 +113,7 @@ def add_glasses_methods(table: MethodTable) -> None:
 
         return Later(work())
 
-    @table.method("gloss_alternatives", "paragraph:str start:int end:int glasses:str?", late=True)
+    @table.method("gloss_alternatives", "paragraph:str start:int end:int glasses:str?", late=True, effect=Effect.READ)
     def gloss_alternatives(ctx: Context, paragraph: str, start: int, end: int, glasses: str | None = None) -> Later:
         """The alternatives of this window's gloss at ``start``–``end`` (code points) of ``paragraph``, best first,
         worked out now (D1841). A viewer is offered none to take (D1840)."""
@@ -126,7 +126,9 @@ def add_glasses_methods(table: MethodTable) -> None:
 
         return Later(work())
 
-    @table.method("gloss_dismiss", "paragraph:str start:int end:int words:text glasses:str?", late=True)
+    @table.method(
+        "gloss_dismiss", "paragraph:str start:int end:int words:text glasses:str?", late=True, effect=Effect.PRIVATE
+    )
     def gloss_dismiss(
         ctx: Context, paragraph: str, start: int, end: int, words: str, glasses: str | None = None
     ) -> Later:

@@ -18,7 +18,7 @@ from claudia_composes import MoveParagraphs, TextModel
 from claudia_core import Section
 
 from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .wire import current_revision, done
 
 
@@ -58,7 +58,7 @@ def _section_view(section: Section) -> dict:
 def add_section_methods(table: MethodTable) -> None:
     """Register ``sections`` and ``move_section`` on composes' method table."""
 
-    @table.method("sections")
+    @table.method("sections", effect=Effect.READ)
     def _sections(ctx):
         """The sections of the text in reading order, each as `{heading, level, last, paragraphs}`: the id of its
         heading, its level (1 or deeper), the id of its last paragraph and how many paragraphs it holds; a section
@@ -66,7 +66,7 @@ def add_section_methods(table: MethodTable) -> None:
         found = _text(ctx).structure.sections()
         return {"sections": [_section_view(section) for section in found], "revision": current_revision(ctx)}
 
-    @table.method("move_section", "heading:str before:str? base:revision?", write=True)
+    @table.method("move_section", "heading:str before:str? base:revision?", write=True, effect=Effect.COMMAND)
     def _move_section(ctx, *, heading, before, base):
         """Put the section that the heading `heading` starts right before the heading `before`, or at the end of the
         text without one. One step; refused where the section would not keep its level, and where a colleague is

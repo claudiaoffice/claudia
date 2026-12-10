@@ -70,6 +70,7 @@ def render(app: str, description: dict) -> str:
     methods = {
         name: {
             "write": method["write"],
+            "effect": method["effect"],
             "params": [{"name": p["name"], "type": p["type"], "required": p["required"]} for p in method["params"]],
         }
         for name, method in sorted(description["methods"].items())

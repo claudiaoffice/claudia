@@ -26,7 +26,7 @@ from claudia_core import Command, Document, KernelError, Revision, WhatIf, WhatI
 
 from .audience import HISTORY, may_read
 from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .replay import VIEW_READS, PastDocument
 
 MAX_PER_PERSON = 3
@@ -153,7 +153,7 @@ class _Copy(PastDocument):
 def add_what_if_methods(table: MethodTable) -> None:
     """Add the what-if requests to an app's method table: they run the app's own methods on the copy."""
 
-    @table.method("what_if_start", "at:revision?")
+    @table.method("what_if_start", "at:revision?", effect=Effect.PRIVATE)
     def what_if_start(ctx: Context, *, at: Revision | None) -> dict:
         """Start a private what-if of the document as it is now (or after the step `at`): `{token, base}`. Try things
         with `what_if_apply`, look with `as_what_if`, see what would change with `what_if_changes`, carry it out with
@@ -167,7 +167,7 @@ def add_what_if_methods(table: MethodTable) -> None:
         token, idea = desk_of(ctx.document).start(ctx.document, ctx.user, at)
         return {"token": token, "base": None if idea.base is None else idea.base.to_data()}
 
-    @table.method("what_if_apply", "token:str method:str params:dict={}", write=True)
+    @table.method("what_if_apply", "token:str method:str params:dict={}", write=True, effect=Effect.PRIVATE)
     def what_if_apply(ctx: Context, *, token: str, method: str, params: dict) -> Any:
         """Run one of the app's own write requests on the what-if `token`, as the person's own rights allow, and answer
         what it answers. The document itself does not change. What is not an edit of the content (undo, history, locks,
@@ -179,7 +179,7 @@ def add_what_if_methods(table: MethodTable) -> None:
         copy = replace(ctx, document=_Copy(ctx.document, idea), broadcast=lambda _message: None, private=None)  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)
 
-    @table.method("as_what_if", "token:str method:str params:dict={}")
+    @table.method("as_what_if", "token:str method:str params:dict={}", effect=Effect.READ)
     def as_what_if(ctx: Context, *, token: str, method: str, params: dict) -> Any:
         """Answer one read request for the what-if `token`, exactly as without `as_what_if` but for the copy: the
         views an app already has draw it. `method` is one of the requests a view reads with; nothing else can be asked
@@ -190,14 +190,14 @@ def add_what_if_methods(table: MethodTable) -> None:
         copy = replace(ctx, document=_Copy(ctx.document, idea))  # type: ignore[arg-type]
         return table.dispatch(copy, method, params)
 
-    @table.method("what_if_changes", "token:str")
+    @table.method("what_if_changes", "token:str", effect=Effect.READ)
     def what_if_changes(ctx: Context, *, token: str) -> dict:
         """Where the what-if `token` would change the document: `{regions, count}`, each place once, as the same
         `{kind: cells|text|objects ...}` regions presence uses. What "this would change" is drawn from."""
         found = desk_of(ctx.document).get(ctx.user, token).changes()
         return {"regions": [region.to_data() for region in found], "count": len(found)}
 
-    @table.method("what_if_commit", "token:str via:str?", write=True)
+    @table.method("what_if_commit", "token:str via:str?", write=True, effect=Effect.COMMAND)
     def what_if_commit(ctx: Context, *, token: str, via: str | None) -> dict:
         """Carry out the what-if `token` on the document as one step by the person (one undo step); `via` (`"ai"`) says
         what it came from. `{applied: true, revision}` when done, and the what-if is over. When somebody has worked on
@@ -216,7 +216,7 @@ def add_what_if_methods(table: MethodTable) -> None:
         desk.drop(ctx.user, token)
         return {"applied": True, "revision": applied.revision.to_data()}
 
-    @table.method("what_if_drop", "token:str", write=False)
+    @table.method("what_if_drop", "token:str", write=False, effect=Effect.PRIVATE)
     def what_if_drop(ctx: Context, *, token: str) -> dict:
         """End the what-if `token`. `command_error` when it is gone already."""
         desk_of(ctx.document).drop(ctx.user, token)
