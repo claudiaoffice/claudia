@@ -15,6 +15,8 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
   twice), the signing page and the secret storage, and tells the page only what the dialog shows and the public key
   (D2209); one request at a time. `signing_window.py` puts it together for a window; the signing page starts at the
   first request and is shared by the windows. `settings.py` keeps whether signing is on (`shell.json`, `signing`).
+- Only import and create, which open the shell's windows, are one at a time; status and on/off are answered while
+  such a dialog is open (a document that opens asks how signing stands).
 - `signing_store.py`: `SecretServiceKeyStore` keeps the person's signing key, still locked by its passphrase, in the
   Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
   key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page

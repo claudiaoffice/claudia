@@ -264,3 +264,26 @@ def test_after_a_failure_the_next_request_is_handled_not_refused_as_busy():
     assert world.handle(type="signing_turn", on=True)["outcome"] == "failed"
     world.store.broken = False
     assert world.handle(type="signing_status")["outcome"] == "done"
+
+
+def test_how_signing_stands_is_answered_while_a_key_dialog_is_open():
+    """A document that opens asks how signing stands (to give the document the public key); an Open dialog left open
+    in another window must not make that wait or fail."""
+    held: list = []
+    world = World(kept=LOCKED, on=True)
+    world.desk = SigningDesk(
+        store=world.store,
+        page=world.page,
+        choose_file=held.append,  # the Open dialog stays open
+        ask_passphrase=lambda _kind, on_given: on_given(PASSPHRASE),
+        load_on=lambda: world.on,
+        save_on=lambda on: None,
+        send=world.sent.append,
+    )
+    world.desk.handle({"type": "signing_import", "request": "s1"})
+    world.desk.handle({"type": "signing_status", "request": "s2"})
+    assert world.sent == [{"type": "signing_state", "request": "s2", "outcome": "done", "on": True, "key": SHOWN}]
+    held[0](None)
+    assert world.sent[-1]["request"] == "s1" and world.sent[-1]["outcome"] == "cancelled"
+    world.desk.handle({"type": "signing_create", "request": "s3", "name": "T", "email": "t@example.org"})
+    assert world.sent[-1]["request"] == "s3" and world.sent[-1]["outcome"] == "done"

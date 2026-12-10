@@ -170,6 +170,20 @@ changes (rotation), not for every step.
   Ctrl+Shift+S, the switch, Create a key, the desktop app's passphrase window, the key shown with its fingerprint and
   date; it worked as the spec says. Not yet tried there: Import a key…, Change…, turning off and on, a refusal.
 
+## #914, eighth layer: the open document gets my public key
+
+- **`web/app/lib/signing-handover.ts`**: `giveSigningKey(shell, request)` asks the desktop app how signing stands and,
+  when it is on with a key, sends the document that key's public part with `set_signing_key`. It never throws: the
+  answers are `given`, `had` (the document had it), `off` (off, no key, or a browser: nothing is asked or sent),
+  `taken` (the document holds another key of mine; logged for now, what the page says is #916), `unavailable` (no
+  signing keys on this server) and `failed` (the document opens all the same).
+- **When**: at the end of every `reload()` of a session (opening and reconnecting), not waited for, so a desktop app
+  slow to answer holds nothing up; and when the Signing… dialog turns signing on (`signed`), so an open document gets
+  it at once.
+- **Linux desk**: only import and create, which open the shell's windows, are one at a time; a status asked while such
+  a dialog is open is answered, where it had been refused as busy.
+- **Not run in the app yet:** the handover itself. The owner's run of the dialog (above) was before it.
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential

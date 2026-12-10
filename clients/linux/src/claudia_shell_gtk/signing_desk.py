@@ -9,7 +9,8 @@ The page asks; the shell does the rest with parts of its own and tells the page 
 * ``signing_turn``: on or off; off keeps the key, on needs one.
 
 The page is told what the dialog shows and the public key a document gets (D2207), never the passphrase, the key file
-or the private key (D2209). One request at a time: while a dialog of the shell is open, another request is refused.
+or the private key (D2209). Import and create open windows of the shell, so one of them at a time: while one is under
+way, another is refused as busy. Status and on/off open nothing and are always answered.
 """
 
 from __future__ import annotations
@@ -66,18 +67,20 @@ class SigningDesk:
         self._load_on = load_on
         self._save_on = save_on
         self._send = send
-        self._busy = False
+        self._dialog: str | None = None
+        """The request whose windows of the shell are open (import, create): only one at a time."""
 
     def handle(self, message: contract.Message) -> None:
         """Do what a checked ``signing_*`` message asks; the answer is one ``signing_state``."""
         request = message["request"]
-        if self._busy:
-            # Answered at once, and the request under way goes on.
-            why = "Another signing dialog is open."
-            self._send(contract.signing_state(request, "refused", on=False, problem="busy", message=why))
-            return
-        self._busy = True
         kind = message["type"]
+        if kind in ("signing_import", "signing_create"):
+            if self._dialog is not None:
+                # Answered at once, and the request under way goes on.
+                why = "Another signing dialog is open."
+                self._send(contract.signing_state(request, "refused", on=False, problem="busy", message=why))
+                return
+            self._dialog = request
         if kind == "signing_import":
             self._import(request)
         elif kind == "signing_create":
@@ -142,7 +145,6 @@ class SigningDesk:
         try:
             kept = self._store.load()
         except KeyStoreProblem as problem:
-            self._busy = False
             self._send(contract.signing_state(request, "failed", on=False, message=str(problem)))
             return False
         if kept is None:
@@ -170,7 +172,8 @@ class SigningDesk:
     ) -> None:
         """End the request under way with ``signing_state`` and how things stand now. ``key`` is a key just kept;
         without it the kept key is described by the signing page, which answers later."""
-        self._busy = False
+        if request == self._dialog:
+            self._dialog = None
         if key is not None:
             self._send(
                 contract.signing_state(request, outcome, on=True, key=_shown(key), problem=problem, message=message)
