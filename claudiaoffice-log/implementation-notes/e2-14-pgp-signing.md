@@ -78,6 +78,26 @@ changes (rotation), not for every step.
   already take a person's place, so this adds no power, but #916 should show "new key since recovery" rather than
   nothing. Left as it is for now.
 
+## #914, second layer: the key on a Mac or Windows device
+
+- **`clients/neutralino/src/signing/keys.ts`** (openpgp.js, nothing of Node's): `importKey(file, passphrase)` reads an
+  armored or binary private key, checks the passphrase and that the key can sign, and locks a key that had no
+  passphrase with the one given; `createKey(person, passphrase)` makes an Ed25519 key (v4, `ed25519Legacy`, what
+  GnuPG makes) with no expiry. Both give `{info, locked, publicKey}`: `publicKey` is the binary public key a document
+  gets, `locked` the armored private key still under its passphrase. Refusals are `KeyRefused` with a `problem`
+  (`not_a_key`, `no_private_key`, `wrong_passphrase`, `cannot_sign`, `no_passphrase`) for the dialog. The fixture
+  `ed25519-gnupg.sec.asc` is one of the GnuPG keys pysequoia refused, kept as the case behind D2206.
+- **`clients/neutralino/src/signing/key-store.ts`**: `macKeychain()` (login keychain, `security`, item
+  `de.claudiaoffice.signing-key`) and `windowsProtected(file)` (DPAPI `CurrentUser` through PowerShell, the protected
+  key in a file written `0600`). The key is passed on **standard input** only: arguments are visible to every process
+  (`ps`). The Mac's key is base64 inside the `security -i` command, so no character in it can end the command.
+- **Not run on a real Mac or Windows yet**: the tests fake `security` and PowerShell. The commands are the documented
+  ones (`security -i`, `ProtectedData.Protect`), but the first run on each system is still to be done.
+- **Dependency (coding standards §7):** openpgp 6.3.3 (exact), for every OpenPGP operation (D2206). Alternative:
+  pysequoia, which refused half of GnuPG's Ed25519 keys; the `gpg` program, not on Macs or Windows. Maintained by
+  Proton, last release 2026-11-20, no dependencies of its own. Licence LGPL-3.0-or-later, which fits the GPL-3.0 of
+  the client.
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential
