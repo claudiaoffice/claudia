@@ -4,6 +4,12 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 
 ## [0.1.0] - unreleased
 
+### Added (E2.14 #914, D2201): the signing key in the desktop's secret storage
+- `signing_store.py`: `SecretServiceKeyStore` keeps the person's signing key, still locked by its passphrase, in the
+  Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
+  key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page
+  and the shell contract's messages come next.
+
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document
   that crashes takes no other with it, and its windows connect again by themselves.

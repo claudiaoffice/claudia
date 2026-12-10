@@ -98,6 +98,19 @@ changes (rotation), not for every step.
   Proton, last release 2026-11-20, no dependencies of its own. Licence LGPL-3.0-or-later, which fits the GPL-3.0 of
   the client.
 
+## #914, third layer: the key on a Linux device
+
+- **`clients/linux/src/claudia_shell_gtk/signing_store.py`**: `SecretServiceKeyStore` keeps the locked key in the
+  Secret Service through libsecret (schema `de.claudiaoffice.SigningKey`, label "Claudia signing key"): GNOME's login
+  keyring, which the owner knows as "Passwords and Keys", and KDE's wallet alike. No file of ours, no command line.
+  A desktop without a Secret Service gets `KeyStoreProblem` with the service's own words.
+- **Tests against the real service** run in a child process on the session bus the tests were started with (the test
+  process has none on purpose, so GTK applications register locally; `conftest.py` keeps the bus aside in
+  `CLAUDIA_TEST_SESSION_BUS`), in the service's **session** collection, which lives in memory until logout: nothing is
+  written into the person's login keyring. Without a session bus (CI) they are skipped.
+- **Not yet:** the Linux signing page (openpgp.js from keys.ts in a page of the shell's own), which imports and creates
+  the key the store keeps.
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential
