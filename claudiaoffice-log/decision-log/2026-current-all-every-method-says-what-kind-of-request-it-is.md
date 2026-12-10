@@ -4,7 +4,7 @@ title: "Every method says what kind of request it is, in one field of its descri
 status: current
 applies-to: all
 date: 2026-12-10
-round: "Architecture track of the bug eater: AR-22 (branch claude/ar-22-5d23a1)"
+round: "Architecture track of the bug eater: AR-22 (branch e11-12-method-effects)"
 supersedes: []
 superseded-by: []
 ---
