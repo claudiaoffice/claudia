@@ -8,6 +8,7 @@ import pytest
 from claudia_core import (
     MAX_THING_NAME,
     ObjectBody,
+    TakenNames,
     clean_name,
     distinct_name,
     free_name,
@@ -104,3 +105,11 @@ def test_many_names_at_once_are_the_ones_one_after_the_other_would_be():
     taken = ["Paragraph 2"]
     assert free_names("Paragraph", taken, 3) == ["Paragraph 1", "Paragraph 3", "Paragraph 4"]
     assert free_names("Paragraph", taken, 0) == []
+
+
+def test_names_taken_one_after_the_other_get_the_numbers_distinct_name_gives():
+    """PERF-23: ``TakenNames`` keeps the names taken, and works each new one out as ``distinct_name`` would."""
+    taken = TakenNames(["Figure 1"])
+    given = [taken.take(name) for name in ("figure  1", "Figure 1", "Table", "TABLE")]
+    assert given == ["figure 1 (2)", "Figure 1 (3)", "Table", "TABLE (2)"]
+    assert taken.distinct("Figure 1") == distinct_name("Figure 1", ["Figure 1", "figure 1 (2)", "Figure 1 (3)"])

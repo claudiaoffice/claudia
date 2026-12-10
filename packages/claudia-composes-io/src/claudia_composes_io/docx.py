@@ -25,7 +25,7 @@ from io import BytesIO
 from itertools import count
 from typing import Any, cast
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
@@ -54,7 +54,7 @@ from claudia_core import (
     primitive,
 )
 from claudia_odf_io import is_written, look_of, stamp_office_meta
-from claudia_opc_io import owns, reconcile
+from claudia_opc_io import docx_fonts_in, owns, reconcile
 
 from ._annotations import Annotations, name_paragraphs, word_bookmark_names
 from ._boxes import box_losses
@@ -66,6 +66,8 @@ from ._docx_fonts import own_fonts, style_fonts
 from ._docx_languages import LanguageReader, language_only, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
+from ._docx_names import patch_name_bookmarks
+from ._docx_package import PackageParts
 from ._docx_paragraphs import hidden_content, place, remove
 from ._docx_pictures import (
     FilePicture,
@@ -495,11 +497,12 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
     return _text_of(_open(docx_bytes))
 
 
-def read_docx(docx_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-    """The model of ``docx_bytes`` (:func:`docx_to_text`) and what it does not show (:func:`docx_import_losses`),
-    from one reading of the file (PERF-18)."""
+def read_docx(docx_bytes: bytes) -> Reading:
+    """The model of ``docx_bytes`` (:func:`docx_to_text`), what it does not show (:func:`docx_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     opened = _open(docx_bytes)
-    return _text_of(opened), _losses_of(opened)
+    fonts = docx_fonts_in(PackageParts(opened.document.part.package))
+    return Reading(_text_of(opened), _losses_of(opened), fonts)
 
 
 @dataclass(frozen=True)
@@ -915,6 +918,7 @@ def apply_edits_to_docx(
     change_times: Mapping[str, str] | None = None,
     losses: LossLog | None = None,
     rasterise: Rasterise | None = None,
+    annotations: Annotations | None = None,
 ) -> bytes:
     """Re-export ``current`` to docx by patching only what changed since ``baseline`` (the model as it stood
     right after :func:`docx_to_text` imported ``original_bytes``) onto those same bytes, instead of rebuilding
@@ -942,7 +946,11 @@ def apply_edits_to_docx(
 
     Raises :class:`UnsupportedEdit` for what cannot be patched: a baseline that is not what the file holds, paragraphs
     moved relative to each other (a move would have to carry what is inside a paragraph, which it does not know), and
-    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31)."""
+    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31).
+
+    A paragraph whose name changed since ``baseline`` has its bookmarks brought in step with ``annotations``, the names
+    a person gave (D1311, see :func:`._docx_names.patch_name_bookmarks`); the bookmarks of every other paragraph stay.
+    Comments are not written into a kept file: an export that asks for them writes a new one."""
     _no_contents(baseline, current)
     held = baseline.paragraphs
     document = Document(BytesIO(original_bytes))
@@ -989,6 +997,8 @@ def apply_edits_to_docx(
             last = writer.edit(paragraph_of[after.id], before, after)
     elements = {paragraph_id: docx_paragraph._p for paragraph_id, docx_paragraph in paragraph_of.items()}
     _patch_tables(document, baseline, current, file_tables, {**elements, **added}, _style_ids(document, names))
+    in_text = {**{each: elements[each] for each in elements if each in current_ids}, **added}
+    patch_name_bookmarks(document.element.body, baseline, current, annotations or Annotations(), in_text)
     pictures.settle(elements)
     boxes.settle(elements)
     patched = BytesIO()

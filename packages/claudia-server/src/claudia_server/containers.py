@@ -48,7 +48,7 @@ from claudia_core.containers import ContainerDefinition
 
 from .i18n import msg
 from .object_methods import IMAGE_STYLE, Placement
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import fresh_id
 
@@ -375,16 +375,17 @@ def add_container_methods(
     """Register ``container_types``, ``containers`` and the methods that change containers on ``table``.
     ``placement`` is how the app places an object, the same one its
     :func:`~claudia_server.object_methods.add_object_methods` takes."""
-    table.method("container_types")(_types)
-    table.method("containers")(_containers(model_of))
+    table.method("container_types", effect=Effect.VIEW)(_types)
+    table.method("containers", effect=Effect.VIEW)(_containers(model_of))
     table.method(
         "add_container",
         f"{placement.new} w:int h:int type:str source:text params:dict? alt:text? fit:bool? base:revision?",
         write=True,
+        effect=Effect.COMMAND,
     )(_add(model_of, placement))
-    table.method("set_container_source", "id:str source:text params:dict? base:revision?", write=True)(
-        _set_source(model_of)
-    )
+    table.method(
+        "set_container_source", "id:str source:text params:dict? base:revision?", write=True, effect=Effect.COMMAND
+    )(_set_source(model_of))
 
 
 __all__ = ["RENDER_RETRY", "RenderDesk", "RenderRecipe", "add_container_methods", "render_in_worker"]

@@ -21,7 +21,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from claudia_core import MAX_THING_NAME, Refusal, clean_name, distinct_name, name_key, name_problem
+from claudia_core import MAX_THING_NAME, Refusal, TakenNames, clean_name, name_key, name_problem
 
 from .bibtex import BibEntry, read_entry
 
@@ -177,14 +177,13 @@ class Bibliography:
             if len(group) > 1 or key in clashing:
                 for at, kept in enumerate(title_order(dated)):
                     lettered[kept.id] = _fitted(plain[kept.id] + year_letter(at))
-        taken = list(chosen)
+        taken = TakenNames(chosen)
         named: list[NamedEntry] = []
         for kept in self._entries:
             if kept.chosen:
                 named.append(NamedEntry(kept, kept.chosen))
                 continue
-            name = distinct_name(lettered.get(kept.id, plain[kept.id]), taken)  # " (2)" where letters cannot help
-            taken.append(name)
+            name = taken.take(lettered.get(kept.id, plain[kept.id]))  # " (2)" where letters cannot help
             named.append(NamedEntry(kept, name))
         return named
 

@@ -24,7 +24,7 @@ for the cell anchor of computes). `goBack()` shows the container and sets `state
 * **Bug found and fixed on the way:** the highlight of a pointed thing was never cleared by its timer, because the
   timer compared the raw object with the reactive proxy read back from state. It is compared as read back now.
 * The patched-original export path (a file an import kept) does not write comments: with the option on, a new file is
-  written and the answer's `losses` say `not-patched`. It does not update bookmarks for renamed paragraphs either.
+  written and the answer's `losses` say `not-patched`. Bookmarks it does patch (see "Finishing E1.13" below).
 * Descriptions of tables and lists are stored, but only paragraphs and headings become comments on export (they are
   keyed by block id).
 * docx bookmark names are lossy (`_` and space are the same on the way back).
@@ -34,6 +34,19 @@ for the cell anchor of computes). `goBack()` shows the container and sets `state
 * `thing_described` is not handled by the web (the dialog asks the server when it opens, so nothing shows a stale
   description).
 * Get on the font banner goes to Server settings ▸ Fonts (D1320).
+
+## Finishing E1.13 (branch `claude/e1-13-names-of-things-5517da`)
+
+The six scenarios of `names.feature` that waited for the story:
+
+| Scenario | What it took |
+|---|---|
+| Importing names everything | Nothing in the code: the test's deck was 4:3, and a 4:3 deck loses its pictures on import (CODE-180). The deck is 16:9 now. |
+| A bookmark only for a given name | `_annotations.name_change`: a paragraph whose name changed since the import loses the bookmark that gave the old name and gets one for the new. In `_docx_names.patch_name_bookmarks` (a fresh `w:id`, a Word name no other bookmark of the file has) and in the odt `_Patch` (the paragraph counts as edited). A paragraph whose name did not change is not touched. |
+| A taken name refused in words | `nameAndDescribe` and `nameAndDescribeRange` answer `{refused}` (`refusedInWords`) instead of a notice; `useNameAndDescribe` keeps the dialog open with her entry and shows the sentence while the field still says that name. The dialog also checks as she types: `BaseSession.namesInUse()` and the server's sentences, word for word (`NAME_TAKEN` in `name-and-describe.ts`, the same msgids). The spec now says "text box", as the code does (the owner's answer). |
+| An unnamed range | The same check: Save stays off for a sheet's name. |
+| The `#` list in a long text | A paragraph whose name was worked out (`isWorkedOutName`: "Paragraph n" in her language or in English) carries its first words and whether it is in sight (`TextSession.setSightProvider`, the editor's `visibleParagraphs`). `matches`: given names and headings first, then what is in sight; typing searches names and then first words, everywhere. |
+| A reference to a deleted paragraph | `goToMissing` marks the thing in the replay (`Pointed.lasting`): the mark stays until the replay ends, not three seconds. |
 
 ## Not run
 

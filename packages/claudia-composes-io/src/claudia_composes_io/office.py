@@ -3,7 +3,7 @@ filled into ``claudia_office_io.FormatTemplate``, which holds the rules every fo
 
 from __future__ import annotations
 
-from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
+from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog, Reading
 
 from claudia_composes import TextModel
 from claudia_odf_io import OdfFonts
@@ -38,7 +38,7 @@ class DocxFormat(FormatTemplate[TextModel]):
     model = TextModel
     content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
-    def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_docx(data)
 
     def _fresh(self, model: TextModel, job: ExportJob) -> bytes:
@@ -68,6 +68,7 @@ class DocxFormat(FormatTemplate[TextModel]):
             change_times=options.change_times,
             losses=losses,
             rasterise=job.rasterise,
+            annotations=options.annotations,
         )
 
     def _unwritten(self, current: TextModel, baseline: TextModel) -> tuple[Loss, ...]:
@@ -89,7 +90,7 @@ class OdtFormat(OdfFonts, FormatTemplate[TextModel]):
     model = TextModel
     content_type = "application/vnd.oasis.opendocument.text"
 
-    def _read(self, data: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_odt(data)
 
     def _fresh(self, model: TextModel, job: ExportJob) -> bytes:
@@ -120,6 +121,7 @@ class OdtFormat(OdfFonts, FormatTemplate[TextModel]):
             info=job.info,
             change_times=options.change_times,
             rasterise=job.rasterise,
+            annotations=options.annotations,
         )
 
     def _unwritten(self, current: TextModel, baseline: TextModel) -> tuple[Loss, ...]:

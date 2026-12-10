@@ -27,6 +27,7 @@ and style: the starter set shipped with ``claudia_fonts`` (D500, *shipped*), the
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -43,6 +44,7 @@ from claudia_fonts import (
     FontFile,
     NotServable,
     WebFontCache,
+    clear_unfinished,
     collection_folders,
     to_woff2,
 )
@@ -56,6 +58,9 @@ _MEDIA = {".ttf": "font/ttf", ".otf": "font/otf"}
 
 Origin = Literal["shipped", "operator", "added"]
 """Where a collection comes from, the starter set (D500), the operator's ``--fonts`` or the server settings (D1041)."""
+
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -89,6 +94,8 @@ class FontService:
         sources += [(Path(f), "operator") for f in folders]
         if added_root is not None:
             sources.append((Path(added_root), "added"))
+            for folder in clear_unfinished(added_root):  # an add the server was stopped in (CODE-154)
+                log.info("deleted %s, which an add that never finished left", folder)
         service = cls(Catalogue.from_collections([]), Path(webfont_dir), tuple(sources), _path(added_root))
         service.reload()
         return service

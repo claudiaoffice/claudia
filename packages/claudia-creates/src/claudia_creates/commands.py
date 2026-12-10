@@ -129,6 +129,45 @@ class RemoveSlide(Command):
 
 @register
 @dataclass(frozen=True)
+class MoveSlide(Command):
+    """Put a slide at place ``at`` (from 0) in the order of the presentation (D2221): the final place, so that undo,
+    replay and a colleague's view end the same way. Its inverse puts it back where it was."""
+
+    kind: ClassVar[str] = "creates.MoveSlide"
+    id: str
+    at: int
+
+    @property
+    def label(self) -> str:
+        return "Move slide"
+
+    @property
+    def summary(self) -> str:
+        return "Moved a slide"
+
+    def apply(self, ctx: Context[SlideModel]) -> Command:
+        place = ctx.model.move_slide(self.id, self.at)
+        ctx.emit(SlidesChanged())
+        return MoveSlide(self.id, place)
+
+    def to_data(self) -> dict:
+        return {"id": self.id, "at": self.at}
+
+    @classmethod
+    def from_data(cls, data, registry) -> MoveSlide:
+        return cls(data["id"], data["at"])
+
+    def shifted_by(self, other: Command) -> Command | None:
+        """A colleague moved or removed the same slide after me: putting it back would overwrite their order, or the
+        slide is gone."""
+        return None if isinstance(other, MoveSlide | RemoveSlide) and other.id == self.id else self
+
+    def redacted(self) -> Command:
+        return self
+
+
+@register
+@dataclass(frozen=True)
 class SetPrintSetup(Command):
     """Say how the presentation is printed (D917): the layout and the page. One step for everybody."""
 

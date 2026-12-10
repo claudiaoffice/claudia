@@ -39,7 +39,7 @@ from claudia_core.clock import utc_now
 
 from .i18n import msg
 from .images import image_bytes, picture_words
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .thing_names import default_name, default_names
 from .wire import current_revision, done, fresh_id
 
@@ -96,7 +96,7 @@ def add_object_methods(
     def images(ctx: Context) -> list[dict]:
         return model_of(ctx).images.to_data()
 
-    table.method("images")(
+    table.method("images", effect=Effect.VIEW)(
         _documented(
             images,
             say(
@@ -143,7 +143,7 @@ def add_object_methods(
         command = steps[0] if len(steps) == 1 else Batch(tuple(steps), name="Add image")
         return done(ctx, command, base, object=object_id)
 
-    table.method("add_image", spec(placement.new, PICTURE, "base:revision?"), write=True)(
+    table.method("add_image", spec(placement.new, PICTURE, "base:revision?"), write=True, effect=Effect.COMMAND)(
         _documented(
             add_image,
             say(
@@ -166,7 +166,9 @@ def add_object_methods(
             picture_words(description, bool(decorative))
         return done(ctx, DescribeObject(id, description, bool(decorative)), base)
 
-    table.method("describe_object", "id:str description:text decorative:bool? base:revision?", write=True)(
+    table.method(
+        "describe_object", "id:str description:text decorative:bool? base:revision?", write=True, effect=Effect.COMMAND
+    )(
         _documented(
             describe_object,
             say(
@@ -185,9 +187,12 @@ def add_object_methods(
             return done(ctx, model.member_command(id, anchor["x"], anchor["y"]), base)
         return done(ctx, planned(model, MoveObject(id, placement.anchor(model, held, **where)), slide), base)
 
-    table.method("move_object", spec("id:str", placement.move, "base:revision?", placement.seen_on), write=True)(
-        _documented(move_object, say("move_object", "Move an object; its size stays."))
-    )
+    table.method(
+        "move_object",
+        spec("id:str", placement.move, "base:revision?", placement.seen_on),
+        write=True,
+        effect=Effect.COMMAND,
+    )(_documented(move_object, say("move_object", "Move an object; its size stays.")))
 
     def resize_object(ctx: Context, *, id, w, h, base, slide="", **frame) -> dict:  # noqa: A002
         model = model_of(ctx)
@@ -201,7 +206,10 @@ def add_object_methods(
         return done(ctx, planned(model, ResizeObject(id, anchor, w, h), slide), base)
 
     table.method(
-        "resize_object", spec("id:str", placement.frame, "w:int h:int base:revision?", placement.seen_on), write=True
+        "resize_object",
+        spec("id:str", placement.frame, "w:int h:int base:revision?", placement.seen_on),
+        write=True,
+        effect=Effect.COMMAND,
     )(
         _documented(
             resize_object,
@@ -216,7 +224,12 @@ def add_object_methods(
         model = model_of(ctx)
         return done(ctx, planned(model, model.turn_command(id, rotation), slide), base)
 
-    table.method("rotate_object", spec("id:str rotation:int base:revision?", placement.seen_on), write=True)(
+    table.method(
+        "rotate_object",
+        spec("id:str rotation:int base:revision?", placement.seen_on),
+        write=True,
+        effect=Effect.COMMAND,
+    )(
         _documented(
             rotate_object,
             say(
@@ -233,7 +246,7 @@ def add_object_methods(
             return _unchanged(ctx)  # it lies there already: no step
         return done(ctx, command, base)
 
-    table.method("restack_object", "id:str place:int base:revision?", write=True)(
+    table.method("restack_object", "id:str place:int base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             restack_object,
             say(
@@ -249,7 +262,7 @@ def add_object_methods(
         model = model_of(ctx)
         return done(ctx, _removal(model, id, slide), base)
 
-    table.method("remove_object", spec("id:str base:revision?", placement.seen_on), write=True)(
+    table.method("remove_object", spec("id:str base:revision?", placement.seen_on), write=True, effect=Effect.COMMAND)(
         _documented(
             remove_object,
             say(
@@ -317,7 +330,7 @@ def _add_arrange_methods(
             command = Batch((command,), f"Aligned 1 object {ALIGNED_AT[edge]}")
         return done(ctx, command, base)
 
-    table.method("align_objects", "moves:list edge:str base:revision?", write=True)(
+    table.method("align_objects", "moves:list edge:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             align_objects,
             say(
@@ -342,7 +355,9 @@ def _add_arrange_methods(
             command = Batch((command,), f"Distributed {objects} {axis}, {spacing}")
         return done(ctx, command, base)
 
-    table.method("distribute_objects", "moves:list axis:str gap:int? base:revision?", write=True)(
+    table.method(
+        "distribute_objects", "moves:list axis:str gap:int? base:revision?", write=True, effect=Effect.COMMAND
+    )(
         _documented(
             distribute_objects,
             say(
@@ -385,7 +400,7 @@ def _add_several_methods(
 
     _add_arrange_methods(table, moved=moved, say=say)
 
-    table.method("move_objects", "moves:list base:revision?", write=True)(
+    table.method("move_objects", "moves:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             move_objects,
             say(
@@ -402,7 +417,7 @@ def _add_several_methods(
         steps = tuple(model.remove_command(object_id) for object_id in chosen)
         return done(ctx, steps[0] if len(steps) == 1 else Batch(steps, f"Removed {len(steps)} objects"), base)
 
-    table.method("remove_objects", "ids:list base:revision?", write=True)(
+    table.method("remove_objects", "ids:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             remove_objects,
             say(
@@ -420,7 +435,7 @@ def _add_several_methods(
             return _unchanged(ctx)  # they lie there already: no step
         return done(ctx, command, base)
 
-    table.method("restack_objects", "ids:list to:str base:revision?", write=True)(
+    table.method("restack_objects", "ids:list to:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             restack_objects,
             say(
@@ -441,7 +456,7 @@ def _add_several_methods(
             return _unchanged(ctx)  # they lie in this order already: no step
         return done(ctx, command, base)
 
-    table.method("reorder_objects", "ids:list base:revision?", write=True)(
+    table.method("reorder_objects", "ids:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             reorder_objects,
             say(
@@ -464,7 +479,7 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
         command = model.group_command(_ids(ids), group_id, default_name(ctx, "group"))
         return done(ctx, command, base, group=group_id)
 
-    table.method("group_objects", "ids:list base:revision?", write=True)(
+    table.method("group_objects", "ids:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             group_objects,
             say(
@@ -479,7 +494,7 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
     def ungroup_object(ctx: Context, *, id, base) -> dict:  # noqa: A002
         return done(ctx, model_of(ctx).ungroup_command(id), base)
 
-    table.method("ungroup_object", "id:str base:revision?", write=True)(
+    table.method("ungroup_object", "id:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             ungroup_object,
             say(
@@ -496,7 +511,7 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
         command, joined = model.drop_command(id, on, group_id, default_name(ctx, "group"))
         return done(ctx, command, base, group=None if joined else group_id, joined=joined)
 
-    table.method("drop_object", "id:str on:str base:revision?", write=True)(
+    table.method("drop_object", "id:str on:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             drop_object,
             say(
@@ -515,7 +530,7 @@ def _add_group_methods(table: MethodTable, *, model_of: Callable[[Context], Obje
         answer = done(ctx, model.take_out_command(id), base)
         return {**answer, "gone": None if group_id in model.objects else group_id}
 
-    table.method("take_out_object", "id:str base:revision?", write=True)(
+    table.method("take_out_object", "id:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             take_out_object,
             say(
@@ -557,7 +572,7 @@ def _add_paste_method(table: MethodTable, *, model_of: Callable[[Context], Objec
         pasted = [new_ids[str(root.get("id"))] for root, _members in trees]
         return done(ctx, Batch(tuple(steps), "Paste"), base, objects=pasted)
 
-    table.method("paste_objects", "objects:list holder:str base:revision?", write=True)(
+    table.method("paste_objects", "objects:list holder:str base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
             paste_objects,
             say(

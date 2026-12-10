@@ -17,7 +17,7 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   ties in the order picked), evenly between the outer ones (or the slide's edges), or with a fixed gap from the
   anchor, the first object, or centred on the slide. Gaps are whole units, the first ones a unit wider when the room
   does not divide. `movesPreview` turns any moves into ghosts; a distribution has no line.
-* `web/app/components/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
+* `web/app/components/slide/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
   tabindex with Left, Right, Home and End, a live region for what an alignment came to. It emits `preview` with the
   button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV). After
   the edges: distribute across and down, the spacing (evenly or a fixed gap) and, for a fixed gap, a number field in

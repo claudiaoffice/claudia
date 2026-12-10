@@ -25,7 +25,7 @@ from claudia_composes import Propose, SetStyle, SplitParagraph, TextModel
 from claudia_core import Batch, Command
 
 from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .thing_names import is_generic_name, paragraph_label
 from .wire import current_revision, done
 
@@ -213,18 +213,22 @@ def _propose_words(ctx, *, paragraph, find, reason, replacement, occurrence, bas
 
 def add_word_methods(table: MethodTable, *, edit: EditPlan) -> None:
     """Add the methods of this module to the text app's ``table``; ``edit`` is its ``edit_plan``."""
-    table.method("read_paragraphs", "first:str? count:int=20 containing:text?")(_read_paragraphs)
-    table.method("outline")(_outline)
-    table.method("replace_words", "paragraph:str find:text text:text occurrence:int=1 base:revision?", write=True)(
-        update_wrapper(partial(_replace_words, edit=edit), _replace_words)
-    )
-    table.method("add_paragraphs", "text:text after:str? style:str? base:revision?", write=True)(
+    table.method("read_paragraphs", "first:str? count:int=20 containing:text?", effect=Effect.READ)(_read_paragraphs)
+    table.method("outline", effect=Effect.READ)(_outline)
+    table.method(
+        "replace_words",
+        "paragraph:str find:text text:text occurrence:int=1 base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )(update_wrapper(partial(_replace_words, edit=edit), _replace_words))
+    table.method("add_paragraphs", "text:text after:str? style:str? base:revision?", write=True, effect=Effect.COMMAND)(
         update_wrapper(partial(_add_paragraphs, edit=edit), _add_paragraphs)
     )
     table.method(
         "propose_words",
         "paragraph:str find:text reason:text replacement:text? occurrence:int=1 base:revision?",
         write=True,
+        effect=Effect.COMMAND,
     )(_propose_words)
 
 

@@ -94,3 +94,15 @@ def test_a_message_goes_to_a_worker_process_and_keeps_its_template():  # E3.17: 
     again = pickle.loads(pickle.dumps(msg("{name} cannot be read", name="plan.docx")))
     assert isinstance(again, Message) and again == "plan.docx cannot be read"
     assert (again.template, again.params) == ("{name} cannot be read", {"name": "plan.docx"})
+
+
+def test_a_refused_redo_and_its_reason_are_said_in_german() -> None:
+    """UX-121: "can no longer be redone", with the inner refusal of the step said in German as well."""
+    from claudia_core import UndoConflict
+
+    inner = Refusal("There is already a sheet called “{name}”", name="Costs")
+    conflict = UndoConflict("“{step}” can no longer be redone: {reason}", step="Rename sheet", reason=inner)
+    assert localized(message_of(conflict), "de") == (
+        "„Rename sheet“ kann nicht mehr wiederhergestellt werden: Es gibt schon ein Tabellenblatt namens „Costs“"
+    )
+    assert str(conflict) == "“Rename sheet” can no longer be redone: There is already a sheet called “Costs”"

@@ -20,7 +20,7 @@ from claudia_fonts import AddRefused
 from ..font_getting import MAX_FAMILIES, FontGetter
 from ..i18n import message_of, msg
 from ..imported import import_of
-from ..protocol import Context, Later, Limits, MethodTable, RequestError
+from ..protocol import Context, Effect, Later, Limits, MethodTable, RequestError
 from . import getting
 from .adding import any_file_from_windows
 from .fonts import DocumentFonts
@@ -49,7 +49,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
     table.kind("font")(_font_bytes)
     _add_get_fonts(table)
 
-    @table.method("fonts_in_document")
+    @table.method("fonts_in_document", effect=Effect.READ)
     def fonts_in_document(ctx: Context) -> dict:
         """Every font the document's styles ask for and what it is shown with here: `{checked, fonts, keep_server}`,
         `fonts` a list of `{family, status, written_with, here, stand_in, shown_with, screen_only, problem, used_by,
@@ -76,7 +76,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         changes nothing."""
         return _listing(ctx)
 
-    @table.method("replace_font", "family:str by:str base:revision?", write=True)
+    @table.method("replace_font", "family:str by:str base:revision?", write=True, effect=Effect.COMMAND)
     def replace_font(ctx: Context, family: str, by: str, base) -> dict:
         """Replace… (D1052): every style that sets `family` asks for `by` instead; styles based on them follow. Only the
         first family of a style's list changes. One step, undone as one, whose history line counts the styles
@@ -84,13 +84,13 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         sets `family`, or `by` is no font name."""
         return _apply(ctx, plan_replace_font(_book(ctx), family, by), base)
 
-    @table.method("use_this_version", "family:str base:revision?", write=True)
+    @table.method("use_this_version", "family:str base:revision?", write=True, effect=Effect.COMMAND)
     def use_this_version(ctx: Context, family: str, base) -> dict:
         """Use this version (D1054): pin a family shown in another version to the files here, as a step of its own.
         `command_error` for a family that is not shown in another version."""
         return _apply(ctx, _fonts(ctx).use_this_version(ctx.document.model, family), base)
 
-    @table.method("keep_server_fonts", "on:bool base:revision?", write=True)
+    @table.method("keep_server_fonts", "on:bool base:revision?", write=True, effect=Effect.COMMAND)
     def keep_server_fonts(ctx: Context, on: bool, base) -> dict:
         """Also keep the fonts this server has (D1053), on or off: a step in the history, so it says who. Turning it on
         keeps the server's files of the fonts shown as written in the document (never those of a *This server*
@@ -102,7 +102,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         step = _fonts(ctx).keep_server_on_step(ctx.document.model) if on else KeepServerFonts(False)
         return _apply(ctx, step, base)
 
-    @table.method("check_font_file", "family:str name:str data:font", write=True)
+    @table.method("check_font_file", "family:str name:str data:font", write=True, effect=Effect.READ)
     def check_font_file(ctx: Context, family: str, name: str, data: bytes) -> dict:
         """Add font…, first step (D1056): what the font file `data` (base64, as its own `name` calls it) is, and whether
         the document may keep it for `family`. Returns `{sha256, name, size, family, style, weight, italic, outlines,
@@ -116,7 +116,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         Editors and owners."""
         return _fonts(ctx).check(family, name, data)
 
-    @table.method("add_font", "family:str files:list base:revision?", write=True)
+    @table.method("add_font", "family:str files:list base:revision?", write=True, effect=Effect.COMMAND)
     def add_font(ctx: Context, family: str, files: list, base) -> dict:
         """Add font… ▸ Only to this document (D1056): keep the files `check_font_file` checked (`files`, their
         `sha256`) in the document and pin `family` to them, as a step of its own ("Segoe UI: kept in this document").
@@ -124,7 +124,12 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
         (`command_error` otherwise, and for a file that is no longer held)."""
         return _apply(ctx, _fonts(ctx).keep_step(ctx.document.model, family, files), base)
 
-    @table.method("add_font_to_server", "family:str admin:str licence:str files:list? base:revision?", write=True)
+    @table.method(
+        "add_font_to_server",
+        "family:str admin:str licence:str files:list? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )
     def add_font_to_server(ctx: Context, family: str, admin: str, licence: str, files: list | None, base) -> dict:
         """Add font… ▸ Add to <server>, and Add to server… on a kept font (D1057, D1058). `admin` is the token of an
         administrator's sign-in to this server's settings (D153): without a valid one the answer is `unauthorized` and
@@ -159,7 +164,7 @@ def add_fonts_in_document_methods(table: MethodTable) -> None:
             raise RequestError("command_error", message_of(exc)) from exc
         return _apply(ctx, fonts.on_server_step(going, adder.name()), base)
 
-    @table.method("font_file", "sha256:str")
+    @table.method("font_file", "sha256:str", effect=Effect.READ)
     def font_file(ctx: Context, sha256: str) -> dict:
         """A font file the document's windows draw with (D1045): one the document pins, or one a family it asks for is
         shown with here (`shown_with` of `fonts_in_document`), from the fonts it keeps or from the server's. Returns
@@ -217,7 +222,7 @@ def _listing(ctx: Context) -> dict:
 def _add_get_fonts(table: MethodTable) -> None:
     """Get and Get all in Fonts… (D1800, D1802)."""
 
-    @table.method("get_fonts", "families:list base:revision?", write=True, late=True)
+    @table.method("get_fonts", "families:list base:revision?", write=True, late=True, effect=Effect.COMMAND)
     def get_fonts(ctx: Context, families: list, base) -> Later:
         """Get and Get all in Fonts… (D1800, D1802): get each of `families` (the names the rows of `fonts_in_document`
         give, at most 20) from the font source that has it onto this server, and pin it in the document. Answers late

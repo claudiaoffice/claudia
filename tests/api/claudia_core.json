@@ -2054,6 +2054,7 @@
  },
  "Refusal": {
   "class": [
+   "Templated",
    "ValueError"
   ],
   "init": "(template: 'str', **params: 'object')",
@@ -3126,6 +3127,17 @@
   },
   "properties": []
  },
+ "TakenNames": {
+  "class": [
+   "object"
+  ],
+  "init": "(taken: 'Iterable[str]' = ()) -> 'None'",
+  "methods": {
+   "distinct": "(self, name: 'str') -> 'str'",
+   "take": "(self, name: 'str') -> 'str'"
+  },
+  "properties": []
+ },
  "TextCommand": {
   "class": [
    "Command",
@@ -3220,9 +3232,10 @@
  },
  "UndoConflict": {
   "class": [
+   "Templated",
    "KernelError"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
  },

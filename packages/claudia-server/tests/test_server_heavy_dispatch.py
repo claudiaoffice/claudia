@@ -234,3 +234,67 @@ def test_a_heavy_formula_is_computed_whole_in_the_documents_own_worker():
             await executor.stop()
 
     run(scenario())
+
+
+class OverrunningExecutor(FakeExecutor):
+    """Every job runs past its time limit: the real executor kills the worker and raises ``TimeoutError``."""
+
+    async def view(self, kind, fn, /, *args, inputs, of=None, **kwargs):
+        inputs()
+        self.calls.append((kind, fn, args, of))
+        raise TimeoutError
+
+
+def test_a_formula_that_runs_past_its_time_is_given_up_until_what_it_reads_changes():
+    """PERF-26: a formula that always overran was dropped and sent again on every later change to the document, each
+    time holding the document's turn and its worker for the whole time limit. It now shows #TIMEOUT! and is sent again
+    only when a cell it reads changes."""
+
+    async def scenario():
+        doc = _doc()
+        pool = OverrunningExecutor()
+        dispatcher = HeavyDispatcher(doc, pool)
+        fill(doc, {f"A{r + 1}": r for r in range(5)})
+        fill(doc, {"B1": "=COUNT_HEAVY(A1:A5)"})
+        await dispatcher.idle()
+        assert len(pool.calls) == 1
+        assert str(shown(doc, "B1")) == "#TIMEOUT!"
+        fill(doc, {"D9": "elsewhere"})
+        await dispatcher.idle()
+        assert len(pool.calls) == 1  # a change elsewhere does not send it again
+        fill(doc, {"A2": 100})
+        await dispatcher.idle()
+        assert len(pool.calls) == 2  # a change to what it reads does
+
+    run(scenario())
+
+
+def test_a_formula_whose_inputs_changed_while_it_overran_is_tried_again_with_the_new_ones():
+    """PERF-26, from the review: a timeout landed #TIMEOUT! against the inputs as they were when it came back, so a
+    formula made fast by a change during its run was given up with the new values it was never tried with."""
+
+    async def scenario():
+        doc = _doc()
+        pool = OverrunningExecutor()
+        changed_once = []
+
+        async def overrun_after_a_change(kind, fn, /, *args, inputs, of=None, **kwargs):
+            pool.calls.append((kind, fn, args, of))
+            if not changed_once:
+                changed_once.append(True)
+                fill(doc, {"A1": 50})  # a person changes what it reads while it runs
+                raise TimeoutError
+            return fn(*args, **kwargs)
+
+        pool.view = overrun_after_a_change
+        dispatcher = HeavyDispatcher(doc, pool)
+        fill(doc, {f"A{r + 1}": r for r in range(5)})
+        fill(doc, {"B1": "=COUNT_HEAVY(A1:A5)"})
+        await dispatcher.idle()
+        assert str(shown(doc, "B1")) != "#TIMEOUT!"  # not given up: dropped, as a stale answer is
+        fill(doc, {"D9": "next"})  # the next change sends it again, as after a stale answer
+        await dispatcher.idle()
+        assert shown(doc, "B1") == 5
+        assert len(pool.calls) == 2
+
+    run(scenario())

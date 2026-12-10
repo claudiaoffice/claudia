@@ -23,6 +23,7 @@ from .commands import Batch, Checkpoint, Command, Import, Redaction, Restore, Sw
 from .commands import Redacted as RedactedCommand
 from .context import Context
 from .errors import (
+    N_,
     KernelError,
     RedactionError,
     RegionHeld,
@@ -137,6 +138,21 @@ class RedactionPlan:
     def revisions(self) -> tuple[Revision, ...]:
         """The steps that are blanked, the targets and their dependents together, in order."""
         return tuple(sorted({*self.targets, *self.dependents}, key=lambda r: (r.branch, r.seq)))
+
+
+#: The refusal of an undo or a redo that would overwrite a colleague's later work, by (is it a redo, is the colleague
+#: known) (UX-121).
+_OVERWRITES = {
+    (False, True): N_("{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."),
+    (True, True): N_("{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."),
+    (False, False): N_("Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."),
+    (True, False): N_("Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."),
+}
+#: The refusal of an undo or a redo whose command no longer applies, by whether it is a redo (UX-121).
+_NO_LONGER = {
+    False: N_("“{step}” can no longer be undone: {reason}"),
+    True: N_("“{step}” can no longer be redone: {reason}"),
+}
 
 
 class Document:
@@ -401,8 +417,10 @@ class Document:
                 shifted = command.shifted_by(leaf)
                 if shifted is None and entry.author != author:
                     raise UndoConflict(
-                        f"{entry.author or 'Somebody'} changed this after you ({entry.command.label}). "
-                        f"Undoing “{step.label}” would overwrite their work."
+                        _OVERWRITES[redo, entry.author is not None],
+                        author=entry.author,
+                        change=entry.command.label,
+                        step=step.label,
                     )
                 command = shifted if shifted is not None else command
         held = self.presence.conflicts(author, self.model.describe_regions(command))
@@ -413,7 +431,7 @@ class Document:
         except KernelError:
             raise
         except Exception as exc:  # the command validated and refused: nothing changed
-            raise UndoConflict(f"“{step.label}” can no longer be undone: {exc}") from exc
+            raise UndoConflict(_NO_LONGER[redo], step=step.label, reason=exc) from exc
 
     # ------------------------------------------------------------------ presence and locks (E1.5, E1.6)
     def check_free(self, author: str | None, command: Command) -> None:

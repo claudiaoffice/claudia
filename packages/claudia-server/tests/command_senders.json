@@ -106,6 +106,7 @@
  "creates.DescribeLayout": "person",
  "creates.HideLayout": "person",
  "creates.MoveLayout": "person",
+ "creates.MoveSlide": "person",
  "creates.RemoveLayout": "person",
  "creates.RemoveSlide": "person",
  "creates.RenameLayout": "person",

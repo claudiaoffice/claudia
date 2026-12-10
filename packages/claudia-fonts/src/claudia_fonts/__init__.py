@@ -20,7 +20,15 @@ operator runs to get the pinned starter set of open fonts. It is a library the s
 from claudia_file_writer import FetchError
 
 from ._version import __version__
-from .adding import AddRefused, FileCheck, add_collection, check_files, remove_collection, rename_collection
+from .adding import (
+    AddRefused,
+    FileCheck,
+    add_collection,
+    check_files,
+    clear_unfinished,
+    remove_collection,
+    rename_collection,
+)
 from .catalogue import CLOSENESS, DEFAULT_GENERICS, DEFAULT_SUBSTITUTIONS, Catalogue, Closeness, Problem, Resolution
 from .collection import COLLECTION_FILE, MAY_GO, Collection, CollectionRecord, MayGo, RecordError
 from .font import Axis, FontFile, FontProblem, embedding_rights, read_font, read_font_data
@@ -79,6 +87,7 @@ __all__ = [
     "add_collection",
     "builtin_folder",
     "check_files",
+    "clear_unfinished",
     "comes_with_windows",
     "collection_folders",
     "embedding_rights",

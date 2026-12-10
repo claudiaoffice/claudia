@@ -141,7 +141,7 @@ from .images import image_bytes
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
-from .protocol import Context, Later, Limits, MethodTable, RequestError, core_methods
+from .protocol import Context, Effect, Later, Limits, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
 from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import add_shape_methods
@@ -240,7 +240,7 @@ def _chart_definition(workbook: WorkbookModel, chart_id: str, what: str) -> None
         )
 
 
-@computes_methods.method("sheets")
+@computes_methods.method("sheets", effect=Effect.VIEW)
 def _sheets(ctx):
     """The sheets in order, each as `{id, name, rows, cols}`; rows and cols are the extent that holds something."""
     return [
@@ -249,7 +249,7 @@ def _sheets(ctx):
     ]
 
 
-@computes_methods.method("tabs")
+@computes_methods.method("tabs", effect=Effect.VIEW)
 def _tabs(ctx):
     """The tabs below the workbook in their one order (E6.31, D1471), each as `{kind, id, name}`: `kind` is `"sheet"`
     or `"slide"`. The event `tabs` says they changed (one came, went, or has another name)."""
@@ -257,7 +257,7 @@ def _tabs(ctx):
     return [{**tab.to_data(), "name": workbook.thing_name(tab.id)} for tab in workbook.tabs]
 
 
-@computes_methods.method("slide", "slide:str")
+@computes_methods.method("slide", "slide:str", effect=Effect.VIEW)
 def _slide(ctx, *, slide):
     """The objects of a slide, the one in front last, as `{revision, slide, objects}`: the same answer as creates'
     `slide` without speaker notes and planned time, which a workbook's slides do not have. An object is placed on a
@@ -269,7 +269,9 @@ def _slide(ctx, *, slide):
     return {"revision": current_revision(ctx), "slide": slide, "objects": objects}
 
 
-@computes_methods.method("export_office", "format:str chart_pictures:dict?", leaves="export", late=True)
+@computes_methods.method(
+    "export_office", "format:str chart_pictures:dict?", leaves="export", late=True, effect=Effect.READ
+)
 def _export_office(ctx, *, format, chart_pictures=None):
     """The document's current content as bytes of an Excel file (`format` `"xlsx"`) or an OpenDocument
     spreadsheet (`"ods"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); the answer
@@ -322,7 +324,7 @@ def _whole(value, low: int, high: int, what: str) -> int:
     return value
 
 
-@computes_methods.method("random_state")
+@computes_methods.method("random_state", effect=Effect.VIEW)
 def _random_state(ctx):
     """What every random number in the workbook is a function of (E6.22, D291): `{revision, seed, draw}`. All
     users see the same numbers because they share both."""
@@ -330,7 +332,7 @@ def _random_state(ctx):
     return {"revision": current_revision(ctx), "seed": book.random_seed, "draw": book.random_draw}
 
 
-@computes_methods.method("resample", "steps:int=1 base:revision?", write=True)
+@computes_methods.method("resample", "steps:int=1 base:revision?", write=True, effect=Effect.COMMAND)
 def _resample(ctx, *, steps, base):
     """Draw fresh random numbers for everyone (Tools > Resample, F9): the draw number goes up by `steps` (1 to
     1000). Relative, so resampling by two people at once counts both, and one undo step. Returns the revision and
@@ -340,7 +342,7 @@ def _resample(ctx, *, steps, base):
     return {"revision": applied.revision.to_data(), "draw": _workbook(ctx).random_draw}
 
 
-@computes_methods.method("set_random_seed", "seed:int base:revision?", write=True)
+@computes_methods.method("set_random_seed", "seed:int base:revision?", write=True, effect=Effect.COMMAND)
 def _set_random_seed(ctx, *, seed, base):
     """Give the workbook's random numbers a seed (0 to 2^53): the same seed and draw number give the same numbers
     on every computer, so a model can be reproduced. One undo step."""
@@ -348,7 +350,7 @@ def _set_random_seed(ctx, *, seed, base):
     return done(ctx, SetRandomSeed(seed), base)
 
 
-@computes_methods.method("print_setup")
+@computes_methods.method("print_setup", effect=Effect.VIEW)
 def _print_setup(ctx):
     """How the workbook is printed (E6.19, D1004): `{revision, page, sheets}`. `page` is as composes' `page`
     (paper, width, height, orientation, margins, page_numbers; lengths in mpt) and the same for all sheets; `sheets`
@@ -365,7 +367,7 @@ def _print_setup(ctx):
     }
 
 
-@computes_methods.method("set_print_page", "page:dict base:revision?", write=True)
+@computes_methods.method("set_print_page", "page:dict base:revision?", write=True, effect=Effect.PRINT)
 def _set_print_page(ctx, *, page, base):
     """Print the workbook on another page (`page` as `print_setup` returns it). One step for everybody, in the
     history. `command_error` names what is wrong with a page that cannot be used."""
@@ -377,7 +379,7 @@ def _set_print_page(ctx, *, page, base):
     return done(ctx, command, base)
 
 
-@computes_methods.method("set_sheet_print", "sheet:str setup:dict base:revision?", write=True)
+@computes_methods.method("set_sheet_print", "sheet:str setup:dict base:revision?", write=True, effect=Effect.PRINT)
 def _set_sheet_print(ctx, *, sheet, setup, base):
     """Print a sheet another way (`sheet` its id, `setup` as `print_setup` returns it; a part that is
     left out has its default). One step for everybody, in the history. `command_error` for an unknown sheet or a
@@ -406,7 +408,9 @@ def _limit(value, what: str) -> float | None:
     return value
 
 
-@computes_methods.method("random_preview", "distribution:str params:list low:number? high:number? draws:int=200")
+@computes_methods.method(
+    "random_preview", "distribution:str params:list low:number? high:number? draws:int=200", effect=Effect.READ
+)
 def _random_preview(ctx, *, distribution, params, low, high, draws):
     """What a distribution would give, for the Random generator (E6.22): `{formula, excel, continuous, draws}`.
     `params` are the numbers after the distribution's name (`discrete`: value, weight, value, weight…), `low` and
@@ -442,7 +446,7 @@ def _random_preview(ctx, *, distribution, params, low, high, draws):
     return {"formula": formula, "excel": excel, "continuous": known.continuous, "draws": points}
 
 
-@computes_methods.method("outcome_table", 'sheet:str row:int col:int combine:str="all"', late=True)
+@computes_methods.method("outcome_table", 'sheet:str row:int col:int combine:str="all"', late=True, effect=Effect.VIEW)
 def _outcome_table(ctx, *, sheet, row, col, combine):
     """Every outcome of a cell that depends on alternatives (`{a, b, c}` in input cells), as `{revision, table}`:
     the alternatives that make each outcome (`inputs`, `rows` with their `choice`), the `sensitivity` of the
@@ -492,7 +496,7 @@ async def _outcome_table_later(executor, outcomes, job, key, combine, revision) 
     return {"revision": revision, "table": None if table is None else table.to_data()}
 
 
-@computes_methods.method("trace", 'sheet:str row:int col:int reach:str="group" window:list?')
+@computes_methods.method("trace", 'sheet:str row:int col:int reach:str="group" window:list?', effect=Effect.READ)
 def _trace(ctx, *, sheet, row, col, reach, window):
     """Follow a computation (E6.23): the cells that take part in one with this cell, as `{revision, trace}` where
     `trace.cells` is `[[row, col, role]]` with `role` `input`, `calc` or `output`, `other` counts the connected
@@ -523,7 +527,7 @@ def _trace(ctx, *, sheet, row, col, reach, window):
     return {"revision": current_revision(ctx), "trace": found.to_data()}
 
 
-@computes_methods.method("cells", "sheet:str row0:int row1:int col0:int col1:int")
+@computes_methods.method("cells", "sheet:str row0:int row1:int col0:int col1:int", effect=Effect.VIEW)
 def _cells(ctx, *, sheet, row0, row1, col0, col1):
     """The cells that hold something in a window of a sheet (both ends included), sorted by row and column, as
     `{revision, cells: [[row, col, content]]}`; a formula comes with its value and, under `f`, its text. A window has at
@@ -559,7 +563,7 @@ def _typed(ctx, items: list) -> tuple[tuple[int, int, dict | None], ...]:
     return tuple(cells)
 
 
-@computes_methods.method("cell_styles", "sheet:str row0:int row1:int col0:int col1:int")
+@computes_methods.method("cell_styles", "sheet:str row0:int row1:int col0:int col1:int", effect=Effect.VIEW)
 def _cell_styles(ctx, *, sheet, row0, row1, col0, col1):
     """The style ranges that meet a window of a sheet, cut to it (E6.13, D307): `{revision, ranges: [{slot, layer,
     area, style}]}`, least specific layer first, so a client paints them in order and a later one wins. `slot` is
@@ -574,7 +578,9 @@ def _cell_styles(ctx, *, sheet, row0, row1, col0, col1):
     return {"revision": current_revision(ctx), "ranges": found.cell_styles.ranges_in((row0, col0, row1, col1))}
 
 
-@computes_methods.method("clear_cell_style", "sheet:str range:list slot:str? base:revision?", write=True)
+@computes_methods.method(
+    "clear_cell_style", "sheet:str range:list slot:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _clear_cell_style(ctx, *, sheet, range, slot, base):
     """“Clear cell style” (D317): take the style of `range` away — in one slot, or in both — so that what lies
     beneath shows through: the row's, the column's or the sheet's style, or Body text. One undo step."""
@@ -594,7 +600,9 @@ def _clear_cell_style(ctx, *, sheet, range, slot, base):
     return {"revision": applied.revision.to_data()}
 
 
-@computes_methods.method("apply_named_style", "sheet:str row:int col:int base:revision?", write=True)
+@computes_methods.method(
+    "apply_named_style", "sheet:str row:int col:int base:revision?", write=True, effect=Effect.COMMAND
+)
 def _apply_named_style(ctx, *, sheet, row, col, base):
     """“Apply style “Revenue””, the first entry of a cell's menu while its text is the name of a style (D1927): put
     that style into the slots of this one cell it fits (both for a paragraph style, the box for a box style), in one
@@ -617,7 +625,7 @@ def _apply_named_style(ctx, *, sheet, row, col, base):
     return {"revision": applied.revision.to_data()}
 
 
-@computes_methods.method("cell_style_at", "sheet:str row:int col:int")
+@computes_methods.method("cell_style_at", "sheet:str row:int col:int", effect=Effect.VIEW)
 def _cell_style_at(ctx, *, sheet, row, col):
     """Where a cell's look comes from: `{box: {style, layer}, words: {style, layer}}`, the layer being `range`,
     `row`, `column`, `sheet` or `default` (no range covers it) — what the style menu says about a cell (D307)."""
@@ -626,7 +634,7 @@ def _cell_style_at(ctx, *, sheet, row, col):
     return {slot: dict(zip(("style", "layer"), styles.style_at(row, col, slot), strict=True)) for slot in CELL_SLOTS}
 
 
-@computes_methods.method("set_cells", "sheet:str cells:list base:revision?", write=True)
+@computes_methods.method("set_cells", "sheet:str cells:list base:revision?", write=True, effect=Effect.COMMAND)
 def _set_cells(ctx, sheet, cells, base):
     """Type into cells: `cells` is a list of `{row, col, input}` where `input` is what the person typed (empty clears;
     a leading apostrophe makes text). One change in the history. Same errors as `apply`."""
@@ -643,7 +651,7 @@ def _fresh_sheet_id(workbook: WorkbookModel) -> str:
     return f"s{number}"
 
 
-@computes_methods.method("add_sheet", "name:str base:revision?", write=True)
+@computes_methods.method("add_sheet", "name:str base:revision?", write=True, effect=Effect.COMMAND)
 def _add_sheet(ctx, name, base):
     """Add a sheet at the end. The name must be new (case does not matter) and not empty. Returns the new sheet's id
     and the revision."""
@@ -657,7 +665,9 @@ def _add_sheet(ctx, name, base):
     return done(ctx, AddSheet(SheetId(sheet_id), name), base, sheet=sheet_id)
 
 
-@computes_methods.method("structure", "sheet:str axis:str insert:bool at:int count:int=1 base:revision?", write=True)
+@computes_methods.method(
+    "structure", "sheet:str axis:str insert:bool at:int count:int=1 base:revision?", write=True, effect=Effect.COMMAND
+)
 def _structure(ctx, *, sheet, axis, insert, at, count, base):
     """Insert or delete `count` rows or columns (`axis` is "row" or "col") at index `at`; cells move with them.
     Colleagues' places in the sheet move too."""
@@ -667,7 +677,7 @@ def _structure(ctx, *, sheet, axis, insert, at, count, base):
     return done(ctx, Structure(edit(sheet, at, count)), base)
 
 
-@computes_methods.method("sizes", "sheet:str")
+@computes_methods.method("sizes", "sheet:str", effect=Effect.VIEW)
 def _sizes(ctx, *, sheet):
     """The rows and columns of a sheet that were given a size away from the default (D135), as
     `{revision, rows: [[row, height]], cols: [[col, width]]}`, each sorted by index. A line not listed shows at the
@@ -703,7 +713,9 @@ def _sized(axis: str, items: list) -> tuple[tuple[int, float | None], ...]:
     return tuple(sizes)
 
 
-@computes_methods.method("resize_lines", "sheet:str axis:str sizes:list base:revision?", write=True)
+@computes_methods.method(
+    "resize_lines", "sheet:str axis:str sizes:list base:revision?", write=True, effect=Effect.COMMAND
+)
 def _resize_lines(ctx, *, sheet, axis, sizes, base):
     """Set (or clear, with `null`) the height of rows or the width of columns: `axis` is "row" or "col", `sizes` a
     list of `[index, size]`. One change in the history. Same errors as `apply`."""
@@ -712,7 +724,7 @@ def _resize_lines(ctx, *, sheet, axis, sizes, base):
     return done(ctx, ResizeLines(sheet, axis, _sized(axis, sizes)), base)
 
 
-@computes_methods.method("objects", "sheet:str")
+@computes_methods.method("objects", "sheet:str", effect=Effect.VIEW)
 def _objects(ctx, *, sheet):
     """The floating objects of a sheet, the one in front last, as `{revision, sheet, objects}`. An object is
     `{id, sheet, kind, row, col, w, h, image, imported}`, anchored to the cell at (`row`, `col`) with a pixel
@@ -726,7 +738,7 @@ def _objects(ctx, *, sheet):
     return {"revision": current_revision(ctx), "sheet": sheet, "objects": objects}
 
 
-@computes_methods.method("charts")
+@computes_methods.method("charts", effect=Effect.VIEW)
 def _charts(ctx):
     """The chart definitions this document knows (E6.6), each as `{format, id, title, legend, subplots}` (D1861). A
     subplot, of which there is one, is `{source, kind, channels, options, axis_titles}`: `source` is `{range}`, or
@@ -739,7 +751,7 @@ def _charts(ctx):
     return [spec.to_data() for spec in _workbook(ctx).charts.values()]
 
 
-@computes_methods.method("chart_figure", "chart:str")
+@computes_methods.method("chart_figure", "chart:str", effect=Effect.VIEW)
 def _chart_figure(ctx, *, chart):
     """A chart's Plotly figure, read live off the sheet its range names, as `{revision, figure}` — the same
     `figure` for every client, computed once here rather than twice (`e0-3-web-surface-notes.md`). Ask again
@@ -820,7 +832,7 @@ def _chart_kinds_in(locale: str) -> list[dict]:
     ]
 
 
-@computes_methods.method("chart_kinds")
+@computes_methods.method("chart_kinds", effect=Effect.READ)
 def _chart_kinds(ctx):
     """The catalogue of chart kinds (E6.33, D1860), in the order to show them, each as `{id, purpose, name, channels,
     options, axes, sample}`: `channels` as `{id, name, required, many, accepts, same_as}` (the types of column it takes,
@@ -831,7 +843,7 @@ def _chart_kinds(ctx):
     return _chart_kinds_in(ctx.locale)
 
 
-@computes_methods.method("preview_figure", "draft:dict")
+@computes_methods.method("preview_figure", "draft:dict", effect=Effect.READ)
 def _preview_figure(ctx, *, draft):
     """The figure of a chart that is not in the document (D1863), as `{revision, figure, reading}`: `draft` is a
     `definition` as `insert_chart` takes it, and the figure the one the chart has once it is inserted. `reading` is what
@@ -852,7 +864,7 @@ def _preview_figure(ctx, *, draft):
     return {"revision": current_revision(ctx), "figure": drawing.figure, "reading": _reading(ctx, drawing)}
 
 
-@computes_methods.method("define_chart", "definition:dict base:revision?", write=True)
+@computes_methods.method("define_chart", "definition:dict base:revision?", write=True, effect=Effect.COMMAND)
 def _define_chart(ctx, *, definition, base):
     """Take a new chart definition into the document: `definition` is `{subplots, title, legend}` as `charts` lists it
     (E6.6) — the id and format are this server's to assign, not the client's, so neither is sent. Returns
@@ -866,7 +878,9 @@ def _define_chart(ctx, *, definition, base):
     return done(ctx, command, base, chart=chart_id)
 
 
-@computes_methods.method("update_chart", "id:str definition:dict was:dict? name:str? base:revision?", write=True)
+@computes_methods.method(
+    "update_chart", "id:str definition:dict was:dict? name:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _update_chart(ctx, *, id, definition, was, name, base):
     """Redefine a chart in place (E6.6): what a chart already showing `id` updates to, with nothing to re-place, and
     with `name` what it is called, in one step. `definition` as for `define_chart`; the id and format are unchanged.
@@ -882,7 +896,7 @@ def _update_chart(ctx, *, id, definition, was, name, base):
     return done(ctx, chart_steps.changed(workbook, id, definition, clean_name(name or "")), base)
 
 
-@computes_methods.method("forget_chart", "id:str base:revision?", write=True)
+@computes_methods.method("forget_chart", "id:str base:revision?", write=True, effect=Effect.COMMAND)
 def _forget_chart(ctx, *, id, base):
     """Let a chart definition go. Refused while a chart still shows it; `remove_object` on a chart lets its definition
     go with it."""
@@ -925,7 +939,9 @@ def _new_slide(ctx: Context, workbook: WorkbookModel) -> tuple[str, str]:
     return fresh_id("p", {tab.id for tab in workbook.tabs}), default_name(ctx, "slide")
 
 
-@computes_methods.method("insert_chart", "definition:dict show_as:str place:dict name:str? base:revision?", write=True)
+@computes_methods.method(
+    "insert_chart", "definition:dict show_as:str place:dict name:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _insert_chart(ctx, *, definition, show_as, place, name, base):
     """Make a chart with a definition of its own, in one step of the history (E6.31, D1475). `definition` is as for
     `define_chart`. `show_as` is `slide` (a new slide right after the tab `place.after`, the chart filling its
@@ -956,7 +972,7 @@ def _insert_chart(ctx, *, definition, show_as, place, name, base):
     return done(ctx, step, base, object=new_chart.object_id, slide=slide, chart=new_chart.spec_id)
 
 
-@computes_methods.method("move_to_slide", "object:str base:revision?", write=True)
+@computes_methods.method("move_to_slide", "object:str base:revision?", write=True, effect=Effect.COMMAND)
 def _move_to_slide(ctx, *, object, base):  # noqa: A002 - the wire name
     """ "Move to Slide" (E6.31, D1475): a new slide right after the sheet the chart `object` floats on, the chart moved
     onto it and filling its frame, in one step. The slide is the next free "Slide n" in the language of the request;
@@ -973,7 +989,7 @@ def _move_to_slide(ctx, *, object, base):  # noqa: A002 - the wire name
     return done(ctx, step, base, slide=slide)
 
 
-@computes_methods.method("move_to_sheet", "object:str base:revision?", write=True)
+@computes_methods.method("move_to_sheet", "object:str base:revision?", write=True, effect=Effect.COMMAND)
 def _move_to_sheet(ctx, *, object, base):  # noqa: A002 - the wire name
     """ "Move to Sheet" (UX-119, D1867, D1869): the chart `object` of a slide beside the cells it reads, 480 by 300
     pixels, or, when the name it reads is gone, beside what is written on the nearest sheet, in one step. The chart
@@ -997,7 +1013,7 @@ def _function_summary(entry) -> dict:
     return {"name": entry.name, "signature": entry.signature, "tooltip": entry.tooltip}
 
 
-@computes_methods.method("functions", 'query:str=""')
+@computes_methods.method("functions", 'query:str=""', effect=Effect.READ)
 def _functions(ctx, *, query):
     """Every cell function whose name or description mentions `query` (case-insensitive), closest name match
     first; every function, alphabetically, if `query` is blank (E13.5/E13.6: the searchable function list). Each
@@ -1006,7 +1022,7 @@ def _functions(ctx, *, query):
     return [_function_summary(entry) for entry in search_functions(query, _catalog_in(ctx.locale))]
 
 
-@computes_methods.method("function_help", "name:str")
+@computes_methods.method("function_help", "name:str", effect=Effect.READ)
 def _function_help(ctx, *, name):
     """One function's full help text, by the name a `functions` result gave (while typing, the formula bar asks
     for this itself: E13.5's "in context" is the signature and a short example shown as you type). In the language
@@ -1113,7 +1129,7 @@ def _name_data(workbook: WorkbookModel, named: NamedRange) -> dict:
     }
 
 
-@computes_methods.method("number_formats")
+@computes_methods.method("number_formats", effect=Effect.VIEW)
 def _number_formats(ctx):
     """The workbook's named number formats (D378), as `[{id, name, code, to_name}]`: a cell shows its number through
     the format its words' style names (a style's `number_format`, inherited from its parent where it sets none).
@@ -1121,7 +1137,7 @@ def _number_formats(ctx):
     return _workbook(ctx).number_formats.to_data()
 
 
-@computes_methods.method("names")
+@computes_methods.method("names", effect=Effect.VIEW)
 def _names(ctx):
     """Every name of the workbook (named ranges, tables and query results), workbook-wide ones first, as
     `{revision, names: [{id, name, scope, kind, header, grows, purpose, column_purposes, sheet, sheet_name, region, a1,
@@ -1134,7 +1150,7 @@ def _names(ctx):
     }
 
 
-@computes_methods.method("define_name", "definition:dict base:revision?", write=True)
+@computes_methods.method("define_name", "definition:dict base:revision?", write=True, effect=Effect.COMMAND)
 def _define_name(ctx, *, definition, base):
     """Give cells a name, or point an existing name (same scope, any case) somewhere else. `definition` is `{name,
     scope?, range, header?, grows?, purpose?, column_purposes?}` with `range` as `{sheet, row0, col0, row1, col1}`
@@ -1145,7 +1161,9 @@ def _define_name(ctx, *, definition, base):
     return done(ctx, DefineName(named), base)
 
 
-@computes_methods.method("name_and_describe_range", "range:dict name:str description:text base:revision?", write=True)
+@computes_methods.method(
+    "name_and_describe_range", "range:dict name:str description:text base:revision?", write=True, effect=Effect.COMMAND
+)
 def _name_and_describe_range(ctx, *, range, name, description, base):  # noqa: A002 - the wire name
     """The Name & describe… dialog for cells that have no name yet (D1317): give the cells `range` (`{sheet, row0,
     col0, row1, col1}`) the name `name` and the description `description`, as one step in the history, so one Undo takes
@@ -1164,7 +1182,7 @@ def _name_and_describe_range(ctx, *, range, name, description, base):  # noqa: A
     return {"revision": applied.revision.to_data(), "id": named.id, "name": named.name}
 
 
-@computes_methods.method("rename_name", "old:str new:str scope:str? base:revision?", write=True)
+@computes_methods.method("rename_name", "old:str new:str scope:str? base:revision?", write=True, effect=Effect.COMMAND)
 def _rename_name(ctx, *, old, new, scope, base):
     """Call a name something else; the formulas that use it are rewritten. `scope` is the sheet id the name is
     scoped to, or null for a workbook-wide one."""
@@ -1172,14 +1190,14 @@ def _rename_name(ctx, *, old, new, scope, base):
     return done(ctx, RenameName(scope_id, old, new), base)
 
 
-@computes_methods.method("remove_name", "name:str scope:str? base:revision?", write=True)
+@computes_methods.method("remove_name", "name:str scope:str? base:revision?", write=True, effect=Effect.COMMAND)
 def _remove_name(ctx, *, name, scope, base):
     """Take a name away. The cells stay; formulas that used the name show `#NAME?`."""
     scope_id = _scope_of(_workbook(ctx), scope, "remove_name")
     return done(ctx, RemoveName(scope_id, name), base)
 
 
-@computes_methods.method("sql_preview", "query:str sheet:str limit:int=20")
+@computes_methods.method("sql_preview", "query:str sheet:str limit:int=20", effect=Effect.READ)
 def _sql_preview(ctx, *, query, sheet, limit):
     """Run a query as a `SQL()` cell on `sheet` would, without changing the document: `{ok: true, columns, rows,
     row_count, ms}` with at most `limit` rows, or `{ok: false, error: {code, detail}}` — the same `#SQL!` a cell would
@@ -1209,7 +1227,9 @@ def _sql_preview(ctx, *, query, sheet, limit):
     }
 
 
-@computes_methods.method("define_sql", "sheet:str row:int col:int query:str name:str? base:revision?", write=True)
+@computes_methods.method(
+    "define_sql", "sheet:str row:int col:int query:str name:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _define_sql(ctx, *, sheet, row, col, query, name, base):
     """Put a query into the cell (`row`, `col`) of `sheet` as `=SQL("...")` and, with `name`, make its result a table
     of that name (workbook-wide), as one change in the history: what the SQL editor's Apply does. A name this cell's
@@ -1301,7 +1321,7 @@ def _refused(problem: ValueError):
     return RequestError("command_error", msg("{problem}", problem=message_of(problem)))
 
 
-@computes_methods.method("pivots")
+@computes_methods.method("pivots", effect=Effect.READ)
 def _pivots(ctx):
     """Every pivot table of the workbook, by name, as `{revision, pivots: [{name, definition, labels, anchor, region,
     a1, placed, error, header_rows, header_roles, total_row, total_column}]}` (see the module documentation).
@@ -1319,6 +1339,7 @@ def _pivots(ctx):
     "define_pivot",
     "name:str definition:dict labels:dict? sheet:str? row:int=0 col:int=0 new_sheet:str? base:revision?",
     write=True,
+    effect=Effect.COMMAND,
 )
 def _define_pivot(ctx, *, name, definition, labels, sheet, row, col, new_sheet, base):
     """Make a pivot table called `name` (a name of the workbook: a word that is not a cell address) from
@@ -1350,7 +1371,9 @@ def _define_pivot(ctx, *, name, definition, labels, sheet, row, col, new_sheet, 
     return done(ctx, command, base, sheet=target)
 
 
-@computes_methods.method("update_pivot", "name:str definition:dict labels:dict? base:revision?", write=True)
+@computes_methods.method(
+    "update_pivot", "name:str definition:dict labels:dict? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _update_pivot(ctx, *, name, definition, labels, base):
     """Change what the pivot table `name` is made from (`definition` as in `define_pivot`); its cells follow. `labels`
     gives new words (`{}` the English ones); without it the words stay. One change in the history."""
@@ -1363,7 +1386,7 @@ def _update_pivot(ctx, *, name, definition, labels, base):
     return done(ctx, command, base)
 
 
-@computes_methods.method("delete_pivot", "name:str base:revision?", write=True)
+@computes_methods.method("delete_pivot", "name:str base:revision?", write=True, effect=Effect.COMMAND)
 def _delete_pivot(ctx, *, name, base):
     """Delete the pivot table `name`: its cells are empty, its name and definition gone. One change in the history."""
     try:
@@ -1373,7 +1396,7 @@ def _delete_pivot(ctx, *, name, base):
     return done(ctx, command, base)
 
 
-@computes_methods.method("pivot_sql", "name:str")
+@computes_methods.method("pivot_sql", "name:str", effect=Effect.READ)
 def _pivot_sql(ctx, *, name):
     """The SQL query the pivot table `name` is, as `{sql}`: what it asks of its source, read only. Run as a `SQL()`
     formula it gives the same numbers (one header row). `command_error` for a pivot that gave nothing."""
@@ -1389,7 +1412,7 @@ def _pivot_sql(ctx, *, name):
     return {"sql": result.sql}
 
 
-@computes_methods.method("pivot_to_sql", "name:str base:revision?", write=True)
+@computes_methods.method("pivot_to_sql", "name:str base:revision?", write=True, effect=Effect.COMMAND)
 def _pivot_to_sql(ctx, *, name, base):
     """Turn the pivot table `name` into the `SQL()` query it is: the cell it starts in holds the query, the name is
     the query's result now and the pivot is gone, as one change in the history (undo brings the pivot back). The cells
@@ -1463,7 +1486,7 @@ add_object_methods(computes_methods, model_of=_workbook, placement=CELLS_AND_SLI
 
 
 # in place of the shared `remove_object` that add_object_methods registered: in a workbook more goes with an object
-@computes_methods.method("remove_object", "id:str base:revision?", write=True)
+@computes_methods.method("remove_object", "id:str base:revision?", write=True, effect=Effect.COMMAND)
 def _remove_object(ctx, *, id, base):  # noqa: A002 - the wire name
     """Take an object away, in one step with what goes with it (E6.31, D1475): a chart's definition, and the slide it
     was on when nothing else is left there. Undo brings them all back where they were."""

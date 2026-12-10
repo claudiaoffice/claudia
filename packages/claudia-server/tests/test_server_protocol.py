@@ -25,6 +25,7 @@ from claudia_server.protocol import (
     DEFAULT_LOCALE,
     ERROR_CODES,
     Context,
+    Effect,
     Limits,
     RequestError,
     core_methods,
@@ -128,7 +129,7 @@ def test_context_locale_defaults_and_is_carried_through_to_a_method(doc, ann):
     assert ctx_for(doc, ann).locale == DEFAULT_LOCALE
     table = core_methods.extended()
 
-    @table.method("echo_locale", "", write=False)
+    @table.method("echo_locale", "", write=False, effect=Effect.READ)
     def _echo(ctx):
         """Report the connection's own locale, for the test."""
         return {"locale": ctx.locale}
@@ -292,6 +293,23 @@ def test_undo_that_would_overwrite_a_colleague_is_a_conflict(doc, ann, ben):
     assert caught.value.detail == "undo_conflict"
 
 
+def test_a_refused_undo_or_redo_is_said_in_the_readers_language(doc, ann, ben):
+    """UX-121: the sentence around a refused undo was made in English by the kernel, so a German reader got it in
+    English. It now carries its template, as a model's refusal does, and is said in her language."""
+    from claudia_server.i18n import localized
+
+    call(doc, ann, "insert", INSERT)
+    doc.execute(Remove(0), author="ben")
+    with pytest.raises(RequestError) as undoing:
+        call(doc, ann, "undo")
+    assert localized(undoing.value.message, "de") == (
+        "ben hat das nach Ihnen geändert (Remove). „Insert 5“ rückgängig zu machen, würde diese Arbeit überschreiben."
+    )
+    assert localized(undoing.value.message, "en") == (
+        "ben changed this after you (Remove). Undoing “Insert 5” would overwrite their work."
+    )
+
+
 def test_undo_into_a_lock_is_refused(doc, ann, ben):
     call(doc, ann, "insert", INSERT)
     doc.lock("ben", [Interval(0, 1)], ttl=30)
@@ -431,7 +449,7 @@ def test_an_app_extends_a_copy_of_the_table_with_its_own_methods_and_types(doc, 
             raise ValueError("must be an even number")
         return value
 
-    @table.method("double", "n:even", write=True)
+    @table.method("double", "n:even", write=True, effect=Effect.COMMAND)
     def _double(ctx, n):
         """Twice n, for the test."""
         return {"result": n * 2}
