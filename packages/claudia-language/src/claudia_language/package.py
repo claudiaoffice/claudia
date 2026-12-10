@@ -137,7 +137,8 @@ def _part[T](what: str, read: type[T] | object, *args: object) -> T:
     try:
         return read(*args)  # type: ignore[operator]
     except Exception as error:  # a parser of outside data may raise anything; the package is left out, not the server
-        raise PackageError(f"{what} could not be read: {error or type(error).__name__}") from None
+        # the cause is kept: a passing one (an OSError: the disk busy, a file locked) is read again later (PERF-30)
+        raise PackageError(f"{what} could not be read: {error or type(error).__name__}") from error
 
 
 def _optional_lines(path: Path) -> list[str]:
