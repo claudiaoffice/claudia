@@ -1,8 +1,8 @@
 # Moving and removing a slide (E10.1)
 
 Branch `claude/e10-1-slide-move-remove-cc6fd6`, from `main` at `79d674b9`. Story in Taiga: user story 9743107 (#2),
-tasks #611 (moving a slide) and #612 (remove slide). Decisions D2201 and D2202; spec `specs/creates/slide-order.feature`
-(`@draft` until the owner has reviewed it).
+tasks #611 (moving a slide) and #612 (remove slide). Decisions D2201 and D2202; spec `specs/creates/slide-order.feature`,
+its steps in `tests/e2e/specs/test_slide_order.py`.
 
 ## Removing a slide
 
@@ -30,6 +30,7 @@ the "Key clash" formulas of every row were rewritten for the new row numbers and
 
 ## What could not be run
 
-- The spec's scenarios have no browser binding yet: they wait for the owner's review (`@draft`).
+- The scenario on numbered titles and an agenda is checked on the server, not in a browser
+  (`test_numbered_titles_and_an_agenda_follow_a_moved_slide`): what follows a move is the server's numbering.
 - The Linux and the macOS/Windows clients build their menus from the manifest; their own tests were not run here.
 - No "use it before delivery" run in a browser on this branch yet.

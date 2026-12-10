@@ -1,6 +1,5 @@
 # The order of the slides, and taking a slide away (E10.1; decisions D2201, D2202, and D1536 for removing).
-# Written 2026-12-10; the entries and keys agreed with the owner that day. The scenarios wait for the owner's review.
-@draft
+# Written 2026-12-10, with the entries and keys agreed with the owner. The steps: tests/e2e/specs/test_slide_order.py.
 Feature: I put a slide at another place in the presentation, or take it away
   The slides are tabs in a row under the stage. I drag a tab to another place, or move the slide I am on one place
   left or right, or to the start or the end, from the Edit menu or its keys. Delete Slide takes the slide away with
@@ -61,7 +60,7 @@ Feature: I put a slide at another place in the presentation, or take it away
     When I move "Ask" to the start
     Then Ben sees the slides "Ask", "Opening", "Problem", "Plan"
 
-  @extended
+  @extended @unit:packages/claudia-server/tests/test_server_structure_methods.py
   Scenario: Numbered slide titles and an agenda follow a move
     Given the slide titles are numbered and "Opening" has an agenda
     When I move "Plan" to the start
