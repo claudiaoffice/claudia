@@ -5,6 +5,10 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 ## [0.1.0] - unreleased
 
 ### Added (E2.14 #914, D2201): the signing key in the desktop's secret storage
+- **Shell contract** (v1, additive): the capability `signing` and the messages `signing_status`, `signing_import`,
+  `signing_create`, `signing_turn` (page to shell) and `signing_state` (shell to page). The page sends no key file and
+  no passphrase: the shell asks for both in its own windows (D2209). `contract.signing_state` builds the answer; the
+  Neutralino shell's `contract.ts` has the same (`signingState`). No shell offers `signing` yet.
 - `signing_store.py`: `SecretServiceKeyStore` keeps the person's signing key, still locked by its passphrase, in the
   Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
   key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page
