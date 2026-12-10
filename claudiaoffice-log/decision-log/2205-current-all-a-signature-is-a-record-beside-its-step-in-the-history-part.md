@@ -24,8 +24,8 @@ stay as they are. The server stores the record without reading or checking it.
   statement, and the step shows as "signed, content redacted".
 - **Export** writes no signature records (D2203).
 - A viewer whose slot holds no history key (D1270) sees no steps and so no signatures.
-- Public keys are kept by the server per person account, outside documents; a record carries the fingerprint, not
-  the key.
+- Public keys are kept with each person in the document's list of people (D2207); a record carries the fingerprint,
+  not the key.
 
 **Notes.** Rejected: a field in the step (changes the format of every step for a feature most people leave off, and the
 signature can only be made after the step exists); a part of its own (a new key domain for data that is exactly as

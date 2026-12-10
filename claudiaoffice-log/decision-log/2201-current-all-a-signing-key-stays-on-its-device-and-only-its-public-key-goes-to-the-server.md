@@ -15,7 +15,8 @@ superseded-by: []
 
 A person's PGP private key is created on, or imported into, one device, and it never leaves it: not to the server,
 not to a browser. The desktop app on that device signs the person's steps in every document opened there. The server
-keeps only the person's **public** key, so that others can check signatures and add a PGP key slot for them (#918).
+keeps only the person's **public** key, in each document they work in (D2207), so that others can check signatures and
+add a PGP key slot for them (#918).
 A browser session signs by asking the paired desktop app (the pairing mock-up), never by holding the key.
 
 **Notes.** Rejected: the private key on the server, locked by a passphrase and unlocked in the browser (simpler, no
