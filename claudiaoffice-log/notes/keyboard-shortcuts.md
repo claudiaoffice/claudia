@@ -195,6 +195,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
 | Edit | Delete Slide | Ctrl+Shift+Alt+8 |  |
+| Edit | Move Slide Left | Ctrl+Shift+Alt+← |  |
+| Edit | Move Slide Right | Ctrl+Shift+Alt+→ |  |
+| Edit | Move Slide to Start | Ctrl+Shift+Alt+Home |  |
+| Edit | Move Slide to End | Ctrl+Shift+Alt+End |  |
 | Edit | Select All Objects | Ctrl+A |  |
 | Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
 | Edit | Pin to Selection | Alt+P |  |

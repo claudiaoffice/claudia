@@ -4386,6 +4386,14 @@ msgid "Make the paragraphs a numbered list, or plain again"
 msgstr "[Màké thé pàràgràphs à nûmbéréd lîst, ôr plàîn àgàîn~~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the first of the presentation"
+msgstr "[Màké thé slîdé yôû àré ôn thé fîrst ôf thé préséntàtîôn~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Make the slide you are on the last of the presentation"
+msgstr "[Màké thé slîdé yôû àré ôn thé làst ôf thé préséntàtîôn~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
 msgid "Make the text box or picture you have selected on a layout a placeholder: every slide that follows the layout gets an empty box in its place"
 msgstr "[Màké thé téxt bôx ôr pîctûré yôû hàvé séléctéd ôn à làyôût à plàcéhôldér: évéry slîdé thàt fôllôws thé làyôût géts àn émpty bôx în îts plàcé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
@@ -4560,6 +4568,22 @@ msgstr "[Môvé Séctîôn Dôwn~~~~~~~]"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Move Section Up"
 msgstr "[Môvé Séctîôn Ûp~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Left"
+msgstr "[Môvé Slîdé Léft~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide Right"
+msgstr "[Môvé Slîdé Rîght~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to End"
+msgstr "[Môvé Slîdé tô Énd~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Move Slide to Start"
+msgstr "[Môvé Slîdé tô Stàrt~~~~~~~~]"
 
 #: web/app/components/NameDefinePopover.vue
 msgid "Move name"
@@ -6180,6 +6204,14 @@ msgstr "[Pût thé ôbjéct yôû hàvé séléctéd în frônt ôf àll thé ô
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put the result of a query on the selected cell"
 msgstr "[Pût thé résûlt ôf à qûéry ôn thé séléctéd céll~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the left"
+msgstr "[Pût thé slîdé yôû àré ôn ôné plàcé tô thé léft~~~~~~~~~~~~~~~~~~]"
+
+#: clients/contract/src/claudia_menus/manifest.py
+msgid "Put the slide you are on one place to the right"
+msgstr "[Pût thé slîdé yôû àré ôn ôné plàcé tô thé rîght~~~~~~~~~~~~~~~~~~~]"
 
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Put this section after the section below it"
@@ -9868,6 +9900,14 @@ msgstr "[Thîs îs nôt héré yét.~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "This is only in the desktop app."
 msgstr "[Thîs îs ônly în thé désktôp àpp.~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the first slide already."
+msgstr "[Thîs îs thé fîrst slîdé àlréàdy.~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "This is the last slide already."
+msgstr "[Thîs îs thé làst slîdé àlréàdy.~~~~~~~~~~~~]"
 
 #: web/app/components/RecoveryKeyDialog.vue
 msgid "This is the only way back into {doc} for somebody who has forgotten their password."
@@ -14664,6 +14704,14 @@ msgstr "[whén thé cûrsôr îs în à téxt~~~~~~~~~~~]"
 #: web/app/lib/fits/conditions.ts
 msgid "when the server has {tool}"
 msgstr "[whén thé sérvér hàs {tool}~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the first"
+msgstr "[whén thé slîdé yôû àré ôn îs nôt thé fîrst~~~~~~~~~~~~~~~~~]"
+
+#: web/app/lib/fits/conditions.ts
+msgid "when the slide you are on is not the last"
+msgstr "[whén thé slîdé yôû àré ôn îs nôt thé làst~~~~~~~~~~~~~~~~]"
 
 #: web/app/lib/fits/conditions.ts
 msgid "when the text of the cell is the name of a style"

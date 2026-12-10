@@ -1798,6 +1798,36 @@ def creates() -> Manifest:
                 key="<Primary><Alt><Shift>8",
                 fits=f"{EDITORS} · document: has more than one slide",
             ),
+            # Move Slide (E10.1, D2222): left and right, because the slides are tabs in a row; Ctrl+Shift+Up and Down
+            # are Arrange's (D2141). Each is not shown where it would change nothing (D1600).
+            _page(
+                "edit.move-slide-left",
+                "Move Slide Left",
+                "Put the slide you are on one place to the left",
+                key="<Primary><Alt><Shift>Left",
+                fits=f"{EDITORS} · document: the slide you are on is not the first",
+            ),
+            _page(
+                "edit.move-slide-right",
+                "Move Slide Right",
+                "Put the slide you are on one place to the right",
+                key="<Primary><Alt><Shift>Right",
+                fits=f"{EDITORS} · document: the slide you are on is not the last",
+            ),
+            _page(
+                "edit.move-slide-to-start",
+                "Move Slide to Start",
+                "Make the slide you are on the first of the presentation",
+                key="<Primary><Alt><Shift>Home",
+                fits=f"{EDITORS} · document: the slide you are on is not the first",
+            ),
+            _page(
+                "edit.move-slide-to-end",
+                "Move Slide to End",
+                "Make the slide you are on the last of the presentation",
+                key="<Primary><Alt><Shift>End",
+                fits=f"{EDITORS} · document: the slide you are on is not the last",
+            ),
             _page(
                 "edit.select-all-objects",
                 "Select All Objects",
