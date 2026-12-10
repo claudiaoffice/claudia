@@ -61,11 +61,19 @@ class JournalStore:
         self.path = path
         self._handle: BinaryIO | None = None
         self._durable_end = 0
+        self._closed_for_good = False  # by the provider's release: a write is refused (CODE-140)
         self.queue = JournalQueue(self)
         """Where the lines go to be written, off the event loop when the store is hosted (PERF-02)."""
 
     def _write(self, kind: str, data) -> None:
+        self._refuse_if_closed()
         self.queue.submit(_line(kind, data))
+
+    def _refuse_if_closed(self) -> None:
+        """Refuse a change once the provider let go of the document, with the change and not later in the thread that
+        writes it: a ``Document`` still held somewhere must not write behind the provider's back (CODE-140)."""
+        if self._closed_for_good:
+            raise ValueError(f"the document {self.path.parent.name} was let go of: nothing more is written to it")
 
     def drain(self) -> None:
         """A barrier (D2015): return when every record queued so far is on disk; ``NotSaved`` if a sync failed."""
@@ -94,7 +102,11 @@ class JournalStore:
         os.fsync(handle.fileno())
 
     def close(self) -> None:
-        """Let go of the file."""
+        """Let go of the file, for good: a later write is refused."""
+        self._closed_for_good = True
+        self._close_file()
+
+    def _close_file(self) -> None:
         if self._handle is not None:
             self._handle.close()
 
@@ -105,8 +117,9 @@ class JournalStore:
     def rewrite(self, log: CommandLog, chat: Sequence[ChatRecord]) -> None:
         """As ``DocumentStore.rewrite``: the journal is written anew from the redacted log and chat and put in place of
         the old one all at once, so a crash leaves the old journal or the new one, never a mixture."""
+        self._refuse_if_closed()
         self.drain()  # nothing queued may land in the journal written anew
-        self.close()
+        self._close_file()  # the next write opens the journal written anew
         lines = [_line(kind, data) for kind, data in [*history_items(log), *chat_items(chat)]]
         write_atomically(self.path, b"".join(lines), durable=True)
 
