@@ -8,7 +8,7 @@
 ``names``, ``define_name``, ``rename_name``, ``remove_name``, ``sql_preview`` and ``define_sql``, for pivot tables
 (E6.30) ``pivots``, ``define_pivot``, ``update_pivot``, ``delete_pivot``, ``pivot_sql`` and ``pivot_to_sql``, for
 search and replace (E6.20) ``search_find``, ``search_preview`` and ``search_replace``
-(:mod:`claudia_server.computes_search`), and for printing (E6.19) ``print_setup``, ``set_print_page``,
+(:mod:`claudia_server.apps.computes.search`), and for printing (E6.19) ``print_setup``, ``set_print_page``,
 ``set_sheet_print``, ``language`` and ``set_language``. Cells travel as
 ``[row, column, content]`` with zero-based indexes and the content as a client shows it: ``{"t":
 "int"|"float"|"text"|"bool", "v": value}``, and for a formula the value it gave (``t`` may also be ``"error"``, with the
@@ -133,23 +133,23 @@ from claudia_core.asset_store import CHART
 from claudia_core.slides import SlideAnchor
 from claudia_creates import ShapeLibrary
 
-from .computes_search import add_search_methods
-from .containers import add_container_methods
-from .document_fonts import add_fonts_in_document_methods
-from .i18n import localized, message_of, msg, translate
-from .images import image_bytes
-from .object_methods import Placement, add_object_methods
-from .office_export import document_info, export_later
-from .printing import add_language_methods, people_only
-from .protocol import Context, Effect, Later, Limits, MethodTable, RequestError, core_methods
-from .replay import add_replay_methods
-from .scrapbook_methods import add_scrapbook_methods
-from .shape_methods import add_shape_methods
-from .style_targets import OBJECTS
-from .styles import add_style_methods
-from .thing_names import add_name_methods, default_name
-from .what_if import add_what_if_methods
-from .wire import current_revision, done, fresh_id
+from ...containers import add_container_methods
+from ...document_fonts import add_fonts_in_document_methods
+from ...i18n import localized, message_of, msg, translate
+from ...images import image_bytes
+from ...object_methods import Placement, add_object_methods
+from ...office_export import document_info, export_later
+from ...printing import add_language_methods, people_only
+from ...protocol import Context, Effect, Later, Limits, MethodTable, RequestError, core_methods
+from ...replay import add_replay_methods
+from ...scrapbook_methods import add_scrapbook_methods
+from ...shape_methods import add_shape_methods
+from ...style_targets import OBJECTS
+from ...styles import add_style_methods
+from ...thing_names import add_name_methods, default_name
+from ...what_if import add_what_if_methods
+from ...wire import current_revision, done, fresh_id
+from .search import add_search_methods
 
 MAX_WINDOW_CELLS = 50_000  # positions in one ``cells`` window
 MAX_TYPED_CELLS = 10_000  # cells in one ``set_cells``
@@ -481,8 +481,8 @@ async def _ready(answer: dict) -> dict:
 async def _outcome_table_later(executor, outcomes, job, key, combine, revision) -> dict:  # noqa: ANN001, PLR0913
     from claudia_computes.outcome_jobs import compute_outcome_table  # noqa: PLC0415
 
-    from .office_export import POOL_BUSY  # noqa: PLC0415
-    from .workers import PoolBusy  # noqa: PLC0415
+    from ...office_export import POOL_BUSY  # noqa: PLC0415
+    from ...workers import PoolBusy  # noqa: PLC0415
 
     try:
         found = await executor.snapshot("outcomes", compute_outcome_table, job, key, combine)

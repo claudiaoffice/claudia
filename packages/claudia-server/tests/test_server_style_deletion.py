@@ -5,8 +5,8 @@ import pytest
 
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")

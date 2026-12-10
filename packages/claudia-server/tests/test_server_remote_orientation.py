@@ -21,17 +21,17 @@ from claudia_computes import AddSheet, SetCells, WorkbookModel, parse_input
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
 from claudia_server.ai_desk import ProviderDesk
-from claudia_server.apps import routed_ai_for
+from claudia_server.apps.composes.lens import DocumentLens
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.lens import WorkbookLens
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.lens import SlideLens
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import routed_ai_for
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
-from claudia_server.document_lens import DocumentLens
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import Context, Limits
 from claudia_server.server_settings import CLAUDE
-from claudia_server.slide_lens import SlideLens
-from claudia_server.workbook_lens import WorkbookLens
 
 SECRETS = ("Salaries", "Mueller", "48000", "Quarterly pay review", "Confidential plan")
 

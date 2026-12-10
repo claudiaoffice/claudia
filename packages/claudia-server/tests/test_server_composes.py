@@ -9,9 +9,9 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import CiteField, DefineAsset, Document, MemoryStore
 from claudia_opc_io import read_parts
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")

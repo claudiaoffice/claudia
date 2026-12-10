@@ -11,10 +11,10 @@ from dataclasses import asdict
 from claudia_core.clock import utc_now
 from claudia_creates.template import Template, TemplateInfo, plan_change_template, plan_change_theme, preview_change
 
-from .i18n import message_of, msg
-from .protocol import Context, Effect, MethodTable, RequestError
-from .template_library import SUFFIX, slug, template_file
-from .wire import current_revision, done
+from ...i18n import message_of, msg
+from ...protocol import Context, Effect, MethodTable, RequestError
+from ...template_library import SUFFIX, slug, template_file
+from ...wire import current_revision, done
 
 #: What ``save_as_template`` answers as the ``format``; the audit says the same.
 TEMPLATE_FORMAT = "claudia-template"

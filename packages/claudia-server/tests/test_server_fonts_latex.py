@@ -70,9 +70,9 @@ def test_a_formula_that_could_not_be_drawn_is_drawn_when_the_document_is_opened_
 
     from claudia_creates import SlideModel
     from claudia_server import hub as hub_module
+    from claudia_server.apps.creates.methods import creates_methods
     from claudia_server.auth import Account
     from claudia_server.containers import RenderDesk
-    from claudia_server.creates import creates_methods
     from claudia_server.hub import Hub, MemoryProvider
 
     fonts = FontService.from_folders(

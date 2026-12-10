@@ -50,13 +50,13 @@ def packages_loaded_by(*modules: str) -> set[str]:
 
 @pytest.mark.parametrize("app", sorted(APPS))
 def test_a_document_of_one_app_loads_neither_the_web_server_nor_the_file_formats(app):
-    loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.{app}")
+    loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.apps.{app}.methods")
     assert sorted(loaded & {*WEB_SERVER, *FILE_FORMATS}) == []
 
 
 @pytest.mark.parametrize("app", sorted(APPS))
 def test_a_document_of_one_app_loads_rendering_and_search_patterns_when_they_are_asked_for(app):
-    loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.{app}")
+    loaded = packages_loaded_by("claudia_server.hub", f"claudia_server.apps.{app}.methods")
     assert sorted(loaded & set(ON_DEMAND)) == []
 
 

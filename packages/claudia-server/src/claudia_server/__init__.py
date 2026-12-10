@@ -21,12 +21,14 @@ if TYPE_CHECKING:
     from .admin_sessions import AdminSession, AdminSessions
     from .ai import Ai, AiTurn, AsyncEngine, Call, Engine, Say, Task
     from .app import Gateway, create_app
-    from .apps import methods_for, model_ai_for, stand_in_ai_for
+    from .apps.composes.methods import composes_methods
+    from .apps.composes.standin import TextEngine
+    from .apps.computes.methods import computes_methods, computes_methods_with
+    from .apps.computes.standin import ScriptedEngine
+    from .apps.creates.methods import creates_methods, creates_methods_with
+    from .apps.registry import methods_for, model_ai_for, stand_in_ai_for
     from .auth import AI_USER, Account, AuthRefused, Credentials, ScryptDirectory, UserDirectory, WarmableDirectory
     from .certs import Certificate, CertificateError, ensure_certificate
-    from .composes import composes_methods
-    from .computes import computes_methods, computes_methods_with
-    from .creates import creates_methods, creates_methods_with
     from .document_executor import DocumentExecutor, LocalTokens, Stale, Tokens
     from .filestore import FileDirectory, FileProvider
     from .folder_lock import FolderLock, FolderLocked
@@ -62,8 +64,6 @@ if TYPE_CHECKING:
         save_admins,
         save_settings,
     )
-    from .standin import ScriptedEngine
-    from .standin_text import TextEngine
     from .suite import APP_MODELS, Module, Suite
     from .workers import DEFAULT_MAX_WAITING, DEFAULT_WORKERS, JobFailed, PoolBusy, WorkerPool
 
@@ -86,9 +86,9 @@ _WHERE: dict[str, str] = {
     "Task": "ai",
     "Gateway": "app",
     "create_app": "app",
-    "methods_for": "apps",
-    "model_ai_for": "apps",
-    "stand_in_ai_for": "apps",
+    "methods_for": "apps.registry",
+    "model_ai_for": "apps.registry",
+    "stand_in_ai_for": "apps.registry",
     "AI_USER": "auth",
     "Account": "auth",
     "AuthRefused": "auth",
@@ -99,11 +99,11 @@ _WHERE: dict[str, str] = {
     "Certificate": "certs",
     "CertificateError": "certs",
     "ensure_certificate": "certs",
-    "composes_methods": "composes",
-    "computes_methods": "computes",
-    "computes_methods_with": "computes",
-    "creates_methods": "creates",
-    "creates_methods_with": "creates",
+    "composes_methods": "apps.composes.methods",
+    "computes_methods": "apps.computes.methods",
+    "computes_methods_with": "apps.computes.methods",
+    "creates_methods": "apps.creates.methods",
+    "creates_methods_with": "apps.creates.methods",
     "FileDirectory": "filestore",
     "FileProvider": "filestore",
     "FolderLock": "folder_lock",
@@ -155,8 +155,8 @@ _WHERE: dict[str, str] = {
     "load_settings": "server_settings",
     "save_admins": "server_settings",
     "save_settings": "server_settings",
-    "ScriptedEngine": "standin",
-    "TextEngine": "standin_text",
+    "ScriptedEngine": "apps.computes.standin",
+    "TextEngine": "apps.composes.standin",
     "APP_MODELS": "suite",
     "Module": "suite",
     "Suite": "suite",

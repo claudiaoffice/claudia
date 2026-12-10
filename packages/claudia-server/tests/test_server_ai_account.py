@@ -13,10 +13,10 @@ from test_server_model_engine import scenario as model_scenario
 from claudia_ai.testing import FakeModel
 from claudia_composes import TextModel
 from claudia_server.ai_mode import ACT, DEFAULT_MODE, PROPOSE, UNSAID_MODE, parse_mode
-from claudia_server.apps import MODEL_METHODS, PROPOSE_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.composes.standin import TextEngine
+from claudia_server.apps.registry import MODEL_METHODS, PROPOSE_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.standin_text import TextEngine
 from claudia_server.tables import TABLE_METHODS
 
 

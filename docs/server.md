@@ -253,10 +253,10 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   ("I could not answer: ..."), never silently. In a workbook the model may ask for `set_cells`, `add_sheet`,
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
   shapes), `set_text`, `set_paragraph_style`, `move_object`, `resize_object` and `remove_object`, and it reads
-  `slides`, `slide`, `shapes` and `styles` (`claudia_server.slide_lens`); in a text (E7.10, D680) for `replace_words`,
+  `slides`, `slide`, `shapes` and `styles` (`claudia_server.apps.creates.lens`); in a text (E7.10, D680) for `replace_words`,
   `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
   paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
-  (`claudia_server.document_lens`); it is told how in its prompt, built from
+  (`claudia_server.apps.composes.lens`); it is told how in its prompt, built from
   the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.
   What is provisional: the prompt names the sheets but does not show cell contents yet (E7.5), and the answer is

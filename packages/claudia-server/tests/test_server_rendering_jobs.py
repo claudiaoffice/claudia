@@ -13,9 +13,9 @@ from test_server_containers import StubService
 from claudia_creates import SlideModel
 from claudia_render import Diagnostic, RenderFailed, ToolUnavailable
 from claudia_server import hub as hub_module
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
 from claudia_server.containers import RenderDesk
-from claudia_server.creates import creates_methods
 from claudia_server.hub import Hub, MemoryProvider
 
 ANN = Account("ann", "owner")
@@ -267,7 +267,7 @@ def test_a_new_text_clears_the_old_failure_until_the_new_try_has_spoken():
 
 def test_a_container_on_a_sheet_is_rendered_and_its_frame_follows_the_picture():
     from claudia_computes import AddSheet, WorkbookModel
-    from claudia_server.computes import computes_methods
+    from claudia_server.apps.computes.methods import computes_methods
 
     async def run():
         service = StubService()

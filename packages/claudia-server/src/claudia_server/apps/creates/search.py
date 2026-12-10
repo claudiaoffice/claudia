@@ -18,10 +18,10 @@ from claudia_creates.search import (
     slide_texts,
 )
 
-from .i18n import message_of, msg
-from .protocol import Context, MethodTable, RequestError
-from .search_methods import SearchApp
-from .search_methods import add_search_methods as _add
+from ...i18n import message_of, msg
+from ...protocol import Context, MethodTable, RequestError
+from ...search_methods import SearchApp
+from ...search_methods import add_search_methods as _add
 
 MAX_REPLACED_TEXTS = 10_000  # texts one replacement may change
 

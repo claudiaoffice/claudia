@@ -9,10 +9,10 @@ from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, MethodTable, RequestError
 
 ANN = Account("ann", "owner")

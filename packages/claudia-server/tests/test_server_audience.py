@@ -15,7 +15,7 @@ from list_app import list_methods
 
 from claudia_core.testing import ListModel
 from claudia_server import audience
-from claudia_server.apps import _METHODS
+from claudia_server.apps.registry import _METHODS
 from claudia_server.audience import EPHEMERAL_RULES, EVENT_RULES, shape_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider

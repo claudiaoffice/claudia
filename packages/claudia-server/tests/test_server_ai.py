@@ -8,13 +8,13 @@ import pytest
 from claudia_composes import TextModel
 from claudia_computes import WorkbookModel
 from claudia_server.ai import Ai, Call, Say, Task
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.computes.standin import ScriptedEngine
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
 from claudia_server.hub import Hub, HubError, MemoryProvider
 from claudia_server.protocol import core_methods
-from claudia_server.standin import ScriptedEngine
 
 ANN = Account("ann", "owner")
 BEN = Account("ben", "editor")

@@ -20,7 +20,7 @@ from claudia_core import SLIDE_HEIGHT, SLIDE_WIDTH, Document, ObjectsChanged
 from claudia_creates import SlideModel
 from claudia_creates.events import SlidesChanged
 
-from .lens import HELP_METHODS, fence, look_first, shorten, show_help
+from ...lens import HELP_METHODS, fence, look_first, shorten, show_help
 
 MAX_LISTED_SLIDES = 40  # slides named to the model; a small model has little room
 PREVIEW_SLIDES = 3  # slides whose objects are shown at the start

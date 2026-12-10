@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from claudia_creates import ShapeLibrary
-from claudia_server.composes import composes_methods_with
-from claudia_server.computes import computes_methods_with
-from claudia_server.creates import creates_methods_with
+from claudia_server.apps.composes.methods import composes_methods_with
+from claudia_server.apps.computes.methods import computes_methods_with
+from claudia_server.apps.creates.methods import creates_methods_with
 from claudia_server.protocol import Effect, MethodTable, core_methods
 
 

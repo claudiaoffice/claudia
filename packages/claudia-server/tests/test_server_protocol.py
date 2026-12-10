@@ -17,10 +17,10 @@ from claudia_core import Document, MemoryStore, Revision
 from claudia_core.testing import Insert, Interval, Remove
 from claudia_creates import SlideModel
 from claudia_document_file import read_export
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import (
     DEFAULT_LOCALE,
     ERROR_CODES,

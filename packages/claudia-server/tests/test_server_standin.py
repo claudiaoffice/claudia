@@ -5,7 +5,7 @@ import pytest
 from claudia_computes import AddSheet, CellRegion, SetCells, WorkbookModel
 from claudia_core import Document, MemoryStore
 from claudia_server.ai import Call, Say, Task
-from claudia_server.standin import ScriptedEngine
+from claudia_server.apps.computes.standin import ScriptedEngine
 
 
 @pytest.fixture

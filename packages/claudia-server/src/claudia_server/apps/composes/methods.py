@@ -24,15 +24,15 @@
 * ``tables``, ``add_table``, ``set_entries``, ``insert_rows``, ``merge_cells`` and the rest: tables, by the ids of
   their rows and columns (:mod:`claudia_server.tables`, E9.32);
 * ``search_find``, ``search_preview`` and ``search_replace``: search and replace in the text, its headings, remarks,
-  the objects floating over it and the boxes of its tables (:mod:`claudia_server.composes_search`, E9.28, E9.32);
+  the objects floating over it and the boxes of its tables (:mod:`claudia_server.apps.composes.search`, E9.28, E9.32);
 * ``look`` and ``hold``: where my cursor is. ``hold`` also locks the ± n words around it for everybody else (D11);
 * ``move_object``, ``resize_object``, ``rotate_object`` and ``remove_object``: the floating objects. An object hangs
   from a character, floats at an offset from it and turns about its centre (rotation-ui);
 * ``propose`` (the ai only), ``accept_proposal`` and ``reject_proposal``: composes' propose mode (D262);
 * ``sections`` and ``move_section``: the sections of the text, as the outline panel shows and moves them
-  (:mod:`claudia_server.composes_sections`, E9.12);
+  (:mod:`claudia_server.apps.composes.sections`, E9.12);
 * ``read_paragraphs``, ``outline``, ``replace_words``, ``add_paragraphs`` and ``propose_words``: the text by what it
-  says rather than by offsets, which is how a language model can work in it (:mod:`claudia_server.composes_words`,
+  says rather than by offsets, which is how a language model can work in it (:mod:`claudia_server.apps.composes.words`,
   D681).
 
 The ai writes a text as it writes a sheet or a slide (D640): in *act* through the methods its allow-list names
@@ -84,31 +84,31 @@ from claudia_core import (
 )
 from claudia_creates import ShapeLibrary
 
-from .audience import HISTORY
-from .composes_annotations import export_annotations
-from .composes_contents import add_contents_methods
-from .composes_search import add_search_methods
-from .composes_sections import add_section_methods
-from .composes_words import add_word_methods
-from .containers import add_container_methods
-from .document_fonts import add_fonts_in_document_methods
-from .glasses_methods import add_glasses_methods
-from .i18n import message_of, msg
-from .object_methods import Placement, add_object_methods
-from .office_export import export_later
-from .printing import add_language_methods, people_only
-from .protocol import Context, Effect, MethodTable, RequestError, core_methods
-from .replay import add_replay_methods
-from .scrapbook_methods import add_scrapbook_methods
-from .shape_methods import add_shape_methods
-from .structure_methods import add_structure_methods
-from .style_targets import OBJECTS
-from .styles import add_style_methods, own_css
-from .tables import add_table_methods, one_line
-from .thing_names import add_name_methods, paragraph_label
-from .what_if import add_what_if_methods
-from .wire import current_revision, done, fresh_id
-from .wire_shapes import BibliographyView
+from ...audience import HISTORY
+from ...containers import add_container_methods
+from ...document_fonts import add_fonts_in_document_methods
+from ...i18n import message_of, msg
+from ...object_methods import Placement, add_object_methods
+from ...office_export import export_later
+from ...printing import add_language_methods, people_only
+from ...protocol import Context, Effect, MethodTable, RequestError, core_methods
+from ...replay import add_replay_methods
+from ...scrapbook_methods import add_scrapbook_methods
+from ...shape_methods import add_shape_methods
+from ...structure_methods import add_structure_methods
+from ...style_targets import OBJECTS
+from ...styles import add_style_methods, own_css
+from ...tables import add_table_methods, one_line
+from ...thing_names import add_name_methods, paragraph_label
+from ...what_if import add_what_if_methods
+from ...wire import current_revision, done, fresh_id
+from ...wire_shapes import BibliographyView
+from .annotations import export_annotations
+from .contents import add_contents_methods
+from .glasses import add_glasses_methods
+from .search import add_search_methods
+from .sections import add_section_methods
+from .words import add_word_methods
 
 MAX_ZONE_WORDS = 10  # the widest ± n words zone a cursor may ask for
 ZONE_SECONDS = 15.0  # a held zone lapses this long after its owner was last active

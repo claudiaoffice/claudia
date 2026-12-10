@@ -22,13 +22,13 @@ from claudia_creates.layout_plans import (
     update_layout_instead,
 )
 
-from .i18n import localized, msg
-from .images import picture_words
-from .object_methods import IMAGE_STYLE, picture_import
-from .protocol import Context, Effect, MethodTable, RequestError
-from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
-from .thing_names import default_name
-from .wire import current_revision, done, fresh_id
+from ...i18n import localized, msg
+from ...images import picture_words
+from ...object_methods import IMAGE_STYLE, picture_import
+from ...protocol import Context, Effect, MethodTable, RequestError
+from ...shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND
+from ...thing_names import default_name
+from ...wire import current_revision, done, fresh_id
 
 #: The kinds of placeholder ``add_placeholder`` makes, and the kind of object each is.
 PLACEHOLDER_KINDS = {"text": "text", "picture": "image"}

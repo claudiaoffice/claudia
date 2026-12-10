@@ -14,8 +14,8 @@ from dataclasses import dataclass
 
 from claudia_composes import TextModel, TextRange
 
-from .ai import AiTurn, Call, Say, Task
-from .ai_mode import ACT
+from ...ai import AiTurn, Call, Say, Task
+from ...ai_mode import ACT
 
 LONG_SENTENCE_WORDS = 35  # more words than this in one sentence earns a remark
 MAX_PROPOSALS = 20  # one instruction makes at most this many

@@ -481,7 +481,7 @@ def _picture_everyone_reads(source_path):
 
     from claudia_creates import SlideModel
     from claudia_document_file import read_export
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     header = b"GIF89a" + struct.pack("<HHBBB", 20, 10, 0, 0, 0)
     frame = b"\x2c" + struct.pack("<HHHH", 0, 0, 20, 10) + b"\x00" + b"\x02\x01\x00\x00"

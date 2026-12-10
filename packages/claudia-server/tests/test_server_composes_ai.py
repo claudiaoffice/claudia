@@ -13,7 +13,9 @@ from claudia_ai import ModelRunner
 from claudia_ai.testing import FakeModel
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
-from claudia_server.apps import (
+from claudia_server.apps.composes.lens import DocumentLens, describe_paragraph, describe_proposal
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import (
     MODEL_METHODS,
     NOT_FOR_A_MODEL,
     PROPOSE_METHODS,
@@ -21,8 +23,6 @@ from claudia_server.apps import (
     stand_in_ai_for,
 )
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.document_lens import DocumentLens, describe_paragraph, describe_proposal
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.protocol import Context, Limits
 

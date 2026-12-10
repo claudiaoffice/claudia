@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from claudia_composes import TextModel
 
-from .thing_names import is_generic_name
+from ...thing_names import is_generic_name
 
 if TYPE_CHECKING:
     from claudia_composes_io import Annotations

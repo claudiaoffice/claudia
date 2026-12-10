@@ -77,7 +77,7 @@ from .admin_start import AdminOptions, AdminStart, prepare_administrators
 from .ai import Ai
 from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
-from .apps import methods_for
+from .apps.registry import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
 from .containers import RenderDesk, RenderRecipe
