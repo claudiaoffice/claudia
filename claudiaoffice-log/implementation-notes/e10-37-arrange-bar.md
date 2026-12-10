@@ -1,7 +1,8 @@
 # E10.37 Arrange bar — implementation note
 
 Task 1 (Taiga #928): the bar with align, relative to the anchor, the selection or the slide. Task 2 (#929): the preview
-on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Decisions D2501, D2502, D2503;
+on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Task 4 (#931): same width, height or size.
+Decisions D2501–D2504;
 spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed it).
 
 ## Where things are
@@ -17,6 +18,10 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   ties in the order picked), evenly between the outer ones (or the slide's edges), or with a fixed gap from the
   anchor, the first object, or centred on the slide. Gaps are whole units, the first ones a unit wider when the room
   does not divide. `movesPreview` turns any moves into ghosts; a distribution has no line.
+* `sizeResizes` and `sizePreview` in the same file — same width, height or size (D2504) on each object's own frame
+  (not its turned outline), its top-left corner kept; an object keeping its proportions takes the width asked (the
+  height for *Same height*) and the other follows, as the server refuses a picture out of its proportions. The ghost is
+  the box around the resized, turned outline.
 * `web/app/components/slide/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
   tabindex with Left, Right, Home and End, a live region for what an alignment came to. It emits `preview` with the
   button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV). After
@@ -35,7 +40,11 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   the same way. D2501 needs nothing new: a command touching an object somebody else holds raises `RegionHeld` in the
   kernel, which the server answers as `locked`, naming the holder, with nothing changed. `distribute_objects` is its
   twin: `axis` across or down and `gap` (none for evenly), named "Distributed 3 objects across, evenly" or "… 20
-  apart".
+  apart". `size_objects` takes `sizes` (`id`, `w`, `h`) and `measure`: a plain object is resized in place, a group
+  scales with its members (`scale_command`, D1746), and members are resized together by the new
+  `ObjectModel.members_resize_command` in claudia-core, which refits their groups once (as `members_command` does for
+  moves). Its sizes are checked by `_size`, not by `resize_object`'s words, since in creates those want the corner
+  too.
 
 ## Why the client works out the moves
 

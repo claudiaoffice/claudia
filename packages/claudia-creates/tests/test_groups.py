@@ -230,6 +230,20 @@ def test_scaling_a_group_scales_the_frames_and_places_of_its_members(three):
     assert frame(three, "head") == (200, 100, 300, 200)
 
 
+def test_members_resized_together_refit_their_group_once_and_undo_together(three):
+    """E10.37's Same size on members of one group (D2504): one step, the group fitted around both."""
+    group(three, "head", "body")
+    three.execute(
+        three.model.members_resize_command({"head": (200, 100, 400, 200), "body": (0, 0, 400, 300)}), author="ana"
+    )
+    assert frame(three, "head") == (200, 100, 400, 200)
+    assert frame(three, "body") == (0, 0, 400, 300)
+    assert frame(three, "g1") == (100, 100, 600, 300), "the group grows to the right around both"
+    three.undo("ana")
+    assert frame(three, "head") == (200, 100, 300, 200) and frame(three, "body") == (0, 0, 300, 200)
+    assert frame(three, "g1") == (100, 100, 500, 300)
+
+
 def test_a_member_taken_away_leaves_its_group_fitted(three):
     put(three, text_box("leg", x=150, y=450, w=100, h=100))
     group(three, "head", "body", "leg")

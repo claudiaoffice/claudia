@@ -6901,6 +6901,18 @@ msgstr ""
 msgid "SVG (vector)"
 msgstr ""
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same height"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same size"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same width"
+msgstr ""
+
 #: web/app/components/sheet/LineSizeDialog.vue
 msgid "Same {pct} applied to each column's own size:"
 msgstr ""
@@ -11429,6 +11441,14 @@ msgstr ""
 msgid "a sheet needs a name"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names a measure: {measures}"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names an object's id and its w and h"
+msgstr ""
+
 #: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
 msgid "a slide needs a name"
 msgstr ""
@@ -11531,6 +11551,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a whole number from bottom to top, both included."
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a width and a height are whole numbers of one or more"
 msgstr ""
 
 #: web/app/components/document/SearchPanel.vue web/app/lib/search.ts
@@ -11727,6 +11751,14 @@ msgstr ""
 
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the anchor"
+msgstr ""
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the largest"
 msgstr ""
 
 #: packages/claudia-server/src/claudia_server/server_settings.py
@@ -15113,8 +15145,32 @@ msgstr ""
 msgid "{count} objects distributed {axis}, {spacing}"
 msgstr ""
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same height already"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same size already"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same width already"
+msgstr ""
+
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects here"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same height"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same size"
+msgstr ""
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same width"
 msgstr ""
 
 #: web/app/components/document/ObjectsList.vue

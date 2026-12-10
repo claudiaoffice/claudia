@@ -317,10 +317,50 @@ def _unchanged(ctx: Context) -> dict:
 
 
 def _add_arrange_methods(
-    table: MethodTable, *, moved: Callable[[Context, object, str], Command], say: Callable[[str, str], str]
+    table: MethodTable,
+    *,
+    moved: Callable[[Context, object, str], Command],
+    model_of: Callable[[Context], ObjectModel],
+    say: Callable[[str, str], str],
 ) -> None:
-    """The arrange bar's steps (E10.37): ``align_objects`` and ``distribute_objects``, each the moves the bar worked out
-    as one command named for what was done, all or none (D2501)."""
+    """The arrange bar's steps (E10.37): ``align_objects``, ``distribute_objects`` and ``size_objects``, each the moves
+    or sizes the bar worked out as one command named for what was done, all or none (D2501)."""
+
+    def size_objects(ctx: Context, *, sizes, measure, base) -> dict:
+        if measure not in MEASURES:
+            raise RequestError("bad_request", msg("a size names a measure: {measures}", measures=", ".join(MEASURES)))
+        model = model_of(ctx)
+        steps: list[Command] = []
+        members: dict[str, tuple[int, int, int, int]] = {}  # resized in their groups' planes, refitted once (D1746)
+        for size in _several(sizes):
+            object_id, w, h = _size(size)
+            held = model.get_object(object_id).anchor
+            if isinstance(held, GroupAnchor):
+                at = model.frame_in_holder(object_id)
+                members[object_id] = (at.x, at.y, w, h)
+            elif model.is_group(object_id):  # a group: its members scale with it (D1746)
+                x, y = model.corner_of(model.get_object(object_id))
+                steps.append(model.scale_command(object_id, x, y, w, h))
+            else:
+                steps.append(planned(model, ResizeObject(object_id, held.to_data(), w, h), ""))
+        if members:
+            steps.append(model.members_resize_command(members))
+        count = len(_several(sizes))
+        objects = "1 object" if count == 1 else f"{count} objects"
+        return done(ctx, Batch(tuple(steps), f"Made {objects} the same {measure}"), base)
+
+    table.method("size_objects", "sizes:list measure:str base:revision?", write=True, effect=Effect.COMMAND)(
+        _documented(
+            size_objects,
+            say(
+                "size_objects",
+                "Make several objects the same width, height or size as one step named for it (E10.37, D2504): "
+                "`sizes` holds, for each, its `id` and new `w` and `h`, worked out by the arrange bar; each keeps its "
+                "top-left corner, a group scales with its members. `measure` is width, height or size. All of them "
+                "change, or none; if somebody else holds one, none (D2501).",
+            ),
+        )
+    )
 
     def align_objects(ctx: Context, *, moves, edge, base) -> dict:
         if edge not in ALIGNED_AT:
@@ -398,7 +438,7 @@ def _add_several_methods(
     def move_objects(ctx: Context, *, moves, base) -> dict:
         return done(ctx, moved(ctx, moves, f"Moved {len(_several(moves))} objects"), base)
 
-    _add_arrange_methods(table, moved=moved, say=say)
+    _add_arrange_methods(table, moved=moved, model_of=model_of, say=say)
 
     table.method("move_objects", "moves:list base:revision?", write=True, effect=Effect.COMMAND)(
         _documented(
@@ -638,12 +678,25 @@ ALIGNED_AT = {
 AXES = ("across", "down")
 """The directions ``distribute_objects`` takes (E10.37): left to right, top to bottom."""
 
+MEASURES = ("width", "height", "size")
+"""What ``size_objects`` makes the objects alike in (E10.37)."""
+
 
 def _several(items: object) -> list:
     """A list of one to ``MAX_SELECTION`` items, or ``bad_request``."""
     if not isinstance(items, list) or not 1 <= len(items) <= MAX_SELECTION:
         raise RequestError("bad_request", msg("name one to {limit} objects", limit=MAX_SELECTION))
     return items
+
+
+def _size(size: object) -> tuple[str, int, int]:
+    """An object's id and its new width and height, each one or more, or ``bad_request``."""
+    if not isinstance(size, dict) or set(size) != {"id", "w", "h"} or not isinstance(size["id"], str):
+        raise RequestError("bad_request", msg("a size names an object's id and its w and h"))
+    w, h = size["w"], size["h"]
+    if not all(isinstance(n, int) and not isinstance(n, bool) and n >= 1 for n in (w, h)):
+        raise RequestError("bad_request", msg("a width and a height are whole numbers of one or more"))
+    return size["id"], w, h
 
 
 def _ids(ids: object) -> list[str]:

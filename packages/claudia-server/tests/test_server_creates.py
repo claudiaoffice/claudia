@@ -970,6 +970,85 @@ def test_a_viewer_cannot_distribute(deck):
     assert caught.value.code == "forbidden"
 
 
+# -- same width, height or size (E10.37, D2504) ----------------------------------------------------------------------
+@pytest.mark.must_not_break("E10.37")
+def test_objects_sized_alike_are_one_step_named_for_it_and_undone_together(deck):
+    a, b = add_text(deck, x=100, y=100, w=400, h=100), add_text(deck, x=600, y=100, w=100, h=300)
+    call(deck, "size_objects", {"sizes": [{"id": a, "w": 100, "h": 100}], "measure": "width"})
+    assert frame_of(deck, a)[:4] == (100, 100, 100, 100), "the top-left corner stays"
+    assert deck.history_for("ann").undo_label == "Made 1 object the same width"
+    call(
+        deck,
+        "size_objects",
+        {"sizes": [{"id": a, "w": 100, "h": 300}, {"id": b, "w": 100, "h": 300}], "measure": "size"},
+    )
+    assert deck.history_for("ann").undo_label == "Made 2 objects the same size"
+    deck.undo("ann")
+    deck.undo("ann")
+    assert frame_of(deck, a)[:4] == (100, 100, 400, 100)
+
+
+def test_members_of_a_group_sized_alike_refit_their_group_in_the_same_step(deck):
+    back, front = add_text(deck, x=100, y=100, w=200, h=100), add_text(deck, x=400, y=100, w=100, h=100)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    call(deck, "size_objects", {"sizes": [{"id": front, "w": 200, "h": 100}], "measure": "width"})
+    assert frame_of(deck, front)[2:4] == (200, 100)
+    assert frame_of(deck, group)[2] == 500, "the group grows to the right around the wider member"
+    deck.undo("ann")
+    assert frame_of(deck, group)[2] == 400
+
+
+def test_a_group_sized_alike_scales_with_its_members(deck):
+    back, front = add_text(deck, x=100, y=100, w=200, h=100), add_text(deck, x=400, y=100, w=100, h=100)
+    group = call(deck, "group_objects", {"ids": [back, front]})["group"]
+    other = add_text(deck, x=100, y=500, w=800, h=200)
+    call(deck, "size_objects", {"sizes": [{"id": group, "w": 800, "h": 200}], "measure": "size"})
+    assert frame_of(deck, group)[2:4] == (800, 200)
+    assert frame_of(deck, back)[2:4] == (400, 200), "its members scale with it (D1746)"
+    assert frame_of(deck, other)[2:4] == (800, 200)
+
+
+def test_a_picture_sized_out_of_its_proportions_is_refused_and_nothing_changes(deck):
+    text, picture = add_text(deck, w=400, h=100), add_image(deck)
+    with pytest.raises(RequestError):
+        call(
+            deck,
+            "size_objects",
+            {"sizes": [{"id": text, "w": 100, "h": 100}, {"id": picture, "w": 100, "h": 200}], "measure": "size"},
+        )
+    assert frame_of(deck, text)[2:4] == (400, 100)
+
+
+def test_sizing_alike_touching_an_object_a_colleague_holds_changes_nothing(deck):
+    """D2501, as for aligning."""
+    a, b = add_text(deck, w=400, h=100), add_text(deck, w=100, h=300)
+    call(deck, "lock", {"regions": [{"kind": "objects", "holder": "s1", "ids": [b]}]}, account=BEN)
+    with pytest.raises(RequestError) as caught:
+        call(
+            deck,
+            "size_objects",
+            {"sizes": [{"id": a, "w": 100, "h": 100}, {"id": b, "w": 100, "h": 100}], "measure": "size"},
+        )
+    assert caught.value.code == "locked"
+    assert "ben" in str(caught.value)
+    assert frame_of(deck, a)[2:4] == (400, 100)
+
+
+@pytest.mark.parametrize(("measure", "w"), [("", 100), ("area", 100), ("width", 0)])
+def test_sizing_alike_names_a_measure_and_a_size_of_one_or_more(deck, measure, w):
+    a = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "size_objects", {"sizes": [{"id": a, "w": w, "h": 100}], "measure": measure})
+    assert caught.value.code == "bad_request"
+
+
+def test_a_viewer_cannot_size_alike(deck):
+    a = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "size_objects", {"sizes": [{"id": a, "w": 100, "h": 100}], "measure": "width"}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
 # -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
 def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
     back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)

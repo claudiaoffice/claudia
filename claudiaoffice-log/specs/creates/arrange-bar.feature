@@ -1,11 +1,11 @@
-# The arrange bar: aligning and distributing the objects of a selection on a slide (E10.37, tasks 1 to 3 · Taiga #928,
-# #929, #930; decisions D2501, D2502, D2503; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. Same size, stack and the rest, the content area and grid,
+# The arrange bar: aligning, sizing and distributing the objects of a selection on a slide (E10.37, tasks 1 to 4 · Taiga
+# #928–#931; decisions D2501–D2504; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
+# 2026-12-10 for the owner's review. Stack and the rest, the content area and grid,
 # and the Format ▸ Arrange entries are the story's later tasks.
 @draft
-Feature: I line up or space out the objects I have selected with one click
+Feature: I line up, size alike or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
-  tops, middles or bottoms, or space them out across or down, evenly or with a fixed gap. They line up with the anchor, the object I picked last, which carries a pin; or with the
+  tops, middles or bottoms, make them the same width, height or size, or space them out across or down, evenly or with a fixed gap. They line up with the anchor, the object I picked last, which carries a pin; or with the
   box around the whole selection; or with the slide. Pointing at a button or focusing it shows where the objects will
   go before anything moves. One click is one entry in the history and one undo.
 
@@ -72,6 +72,29 @@ Feature: I line up or space out the objects I have selected with one click
     Given I select "Heat", then "Solar", then "Rail"
     When I choose "fixed gap", type 20 as the gap and choose "Distribute horizontally"
     Then "Rail" has not moved, "Heat" lies at 180 and "Solar" at 620, each 20 from "Rail"
+
+  @core @must-not-break:E10.37
+  Scenario: Same width as the anchor: each keeps its top-left corner
+    Given "Rail" is 300 by 100 instead
+    And I select "Heat", then "Solar", then "Rail"
+    When I choose "Same width" in the arrange bar
+    Then "Heat" and "Solar" are 300 wide and still 150 high, at the places they were
+    And the history has one entry for it, "Made 2 objects the same width"
+    And a screen reader hears "3 objects made the same width"
+
+  @core
+  Scenario: Same size relative to the selection takes the widest width and the tallest height
+    Given "Rail" is 300 by 100 instead
+    And "Heat", "Rail" and "Solar" are selected
+    When I choose "relative to the selection" and then "Same size"
+    Then all three are 300 by 150
+
+  @extended
+  Scenario: A picture keeps its proportions
+    Given a picture "Map" 200 by 100 lies on the slide, and "Rail" is 300 by 100 instead
+    And I select "Map", then "Rail"
+    When I choose "Same width"
+    Then "Map" is 300 wide and 150 high
 
   @extended
   Scenario: Distribute relative to the slide: the outer objects go to the slide's edges

@@ -6901,6 +6901,18 @@ msgstr "[SQL…~~]"
 msgid "SVG (vector)"
 msgstr "[SVG (véctôr)~~~~~]"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same height"
+msgstr "[Sàmé héîght~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same size"
+msgstr "[Sàmé sîzé~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same width"
+msgstr "[Sàmé wîdth~~~~]"
+
 #: web/app/components/sheet/LineSizeDialog.vue
 msgid "Same {pct} applied to each column's own size:"
 msgstr "[Sàmé {pct} àpplîéd tô éàch côlûmn's ôwn sîzé:~~~~~~~~~~~~~~~~~~]"
@@ -11429,6 +11441,14 @@ msgstr "[à shéét hôlds àt môst {limit} stylé ràngés~~~~~~~~~~~~~~~~~]"
 msgid "a sheet needs a name"
 msgstr "[à shéét nééds à nàmé~~~~~~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names a measure: {measures}"
+msgstr "[à sîzé nàmés à méàsûré: {measures}~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names an object's id and its w and h"
+msgstr "[à sîzé nàmés àn ôbjéct's îd ànd îts w ànd h~~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
 msgid "a slide needs a name"
 msgstr "[à slîdé nééds à nàmé~~~~~~~~]"
@@ -11532,6 +11552,10 @@ msgstr "[à tîtlé ôf à chàrt hàs àt môst {limit} chàràctérs~~~~~~~~~~
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a whole number from bottom to top, both included."
 msgstr "[à whôlé nûmbér frôm bôttôm tô tôp, bôth înclûdéd.~~~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a width and a height are whole numbers of one or more"
+msgstr "[à wîdth ànd à héîght àré whôlé nûmbérs ôf ôné ôr môré~~~~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/document/SearchPanel.vue web/app/lib/search.ts
 msgid "a word"
@@ -11728,6 +11752,14 @@ msgstr "[àré éxàctly “{text}”~~~~~~~~]"
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
 msgstr "[àré nôt éxàctly “{text}”~~~~~~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the anchor"
+msgstr "[às thé ànchôr~~~~~]"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the largest"
+msgstr "[às thé làrgést~~~~~~]"
 
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "at least one heavy job must be able to run at once"
@@ -15113,9 +15145,33 @@ msgstr "[{count} ôbjécts àré dîstrîbûtéd {axis}, {spacing} àlréàdy~~~
 msgid "{count} objects distributed {axis}, {spacing}"
 msgstr "[{count} ôbjécts dîstrîbûtéd {axis}, {spacing}~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same height already"
+msgstr "[{count} ôbjécts hàvé thé sàmé héîght àlréàdy~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same size already"
+msgstr "[{count} ôbjécts hàvé thé sàmé sîzé àlréàdy~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same width already"
+msgstr "[{count} ôbjécts hàvé thé sàmé wîdth àlréàdy~~~~~~~~~~~~~~~~~]"
+
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects here"
 msgstr "[{count} ôbjécts héré~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same height"
+msgstr "[{count} ôbjécts màdé thé sàmé héîght~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same size"
+msgstr "[{count} ôbjécts màdé thé sàmé sîzé~~~~~~~~~~~~~~]"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same width"
+msgstr "[{count} ôbjécts màdé thé sàmé wîdth~~~~~~~~~~~~~~]"
 
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects on this slide"

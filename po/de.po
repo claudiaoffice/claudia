@@ -6901,6 +6901,18 @@ msgstr "SQL…"
 msgid "SVG (vector)"
 msgstr "SVG (Vektor)"
 
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same height"
+msgstr "Gleiche Höhe"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same size"
+msgstr "Gleiche Größe"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "Same width"
+msgstr "Gleiche Breite"
+
 #: web/app/components/sheet/LineSizeDialog.vue
 msgid "Same {pct} applied to each column's own size:"
 msgstr "Dieselben {pct}, bezogen auf die eigene Größe jeder Spalte:"
@@ -11429,6 +11441,14 @@ msgstr "Ein Tabellenblatt hat höchstens {limit} formatierte Bereiche"
 msgid "a sheet needs a name"
 msgstr "Ein Tabellenblatt braucht einen Namen"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names a measure: {measures}"
+msgstr "eine Größe nennt ein Maß: {measures}"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a size names an object's id and its w and h"
+msgstr "eine Größe nennt die ID eines Objekts und seine w und h"
+
 #: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
 msgid "a slide needs a name"
 msgstr "Eine Folie braucht einen Namen"
@@ -11532,6 +11552,10 @@ msgstr "Ein Titel eines Diagramms hat höchstens {limit} Zeichen"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a whole number from bottom to top, both included."
 msgstr "eine ganze Zahl von bottom bis top, beide eingeschlossen."
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a width and a height are whole numbers of one or more"
+msgstr "Breite und Höhe sind ganze Zahlen ab eins"
 
 #: web/app/components/document/SearchPanel.vue web/app/lib/search.ts
 msgid "a word"
@@ -11728,6 +11752,14 @@ msgstr "genau „{text}“ lauten"
 #: web/app/lib/search.ts
 msgid "are not exactly “{text}”"
 msgstr "nicht genau „{text}“ lauten"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the anchor"
+msgstr "wie der Anker"
+
+#: web/app/components/slide/ArrangeBar.vue
+msgid "as the largest"
+msgstr "wie das größte"
 
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "at least one heavy job must be able to run at once"
@@ -15113,9 +15145,33 @@ msgstr "{count} Objekte sind bereits {axis} verteilt, {spacing}"
 msgid "{count} objects distributed {axis}, {spacing}"
 msgstr "{count} Objekte {axis} verteilt, {spacing}"
 
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same height already"
+msgstr "{count} Objekte haben bereits die gleiche Höhe"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same size already"
+msgstr "{count} Objekte haben bereits die gleiche Größe"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects have the same width already"
+msgstr "{count} Objekte haben bereits die gleiche Breite"
+
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects here"
 msgstr "{count} Objekte hier"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same height"
+msgstr "{count} Objekte auf gleiche Höhe gebracht"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same size"
+msgstr "{count} Objekte auf gleiche Größe gebracht"
+
+#: web/app/components/slide/SlideCanvas.vue
+msgid "{count} objects made the same width"
+msgstr "{count} Objekte auf gleiche Breite gebracht"
 
 #: web/app/components/document/ObjectsList.vue
 msgid "{count} objects on this slide"
