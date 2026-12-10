@@ -1,12 +1,13 @@
-# The arrange bar: aligning the objects of a selection on a slide (E10.37, task 1 · Taiga #928; decisions D2501,
+# The arrange bar: aligning the objects of a selection on a slide (E10.37, tasks 1 and 2 · Taiga #928, #929; decisions D2501,
 # D2502; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. Distribute, same size, stack and the rest, the preview, the content area and grid,
+# 2026-12-10 for the owner's review. Distribute, same size, stack and the rest, the content area and grid,
 # and the Format ▸ Arrange entries are the story's later tasks.
 @draft
 Feature: I line up the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
   tops, middles or bottoms. They line up with the anchor, the object I picked last, which carries a pin; or with the
-  box around the whole selection; or with the slide. One click is one entry in the history and one undo.
+  box around the whole selection; or with the slide. Pointing at a button or focusing it shows where the objects will
+  go before anything moves. One click is one entry in the history and one undo.
 
   Background:
     Given a new creates presentation "pitch" in which I am Ann, an owner
@@ -20,6 +21,22 @@ Feature: I line up the objects I have selected with one click
     Then "Heat", "Rail" and "Solar" all have their top at 200, and "Heat" has not moved
     And the history has one entry for it, and one undo puts "Rail" and "Solar" back
     And a screen reader hears "3 objects aligned at top 200"
+
+  @core
+  Scenario: Pointing at a button shows where the objects will go, and nothing moves yet
+    Given I select "Rail", then "Solar", then "Heat"
+    When I point at "Align tops" in the arrange bar
+    Then dashed ghosts show "Rail" and "Solar" with their top at 200, and a dashed line runs across the slide at 200
+    And no object has moved, and the history has no new entry
+    When I move the pointer off the bar
+    Then the ghosts and the line are gone
+
+  @extended
+  Scenario: Focusing a button shows the same preview as pointing at it
+    Given "Heat" and "Rail" are selected, "Heat" picked last
+    When I move the focus to "Align left edges" in the arrange bar
+    Then a dashed ghost shows "Rail" with its left edge at 100, and a dashed line runs down the slide at 100
+    And no object has moved until I press Enter
 
   @core
   Scenario: The pin moves to another selected object
