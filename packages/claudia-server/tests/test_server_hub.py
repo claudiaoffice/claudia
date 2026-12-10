@@ -505,3 +505,31 @@ def test_a_picture_imported_without_its_path_has_no_path_anywhere():
             text = (part if isinstance(part, str) else json.dumps(part)).replace(" ", "")
             assert '"source_path":""' not in text, (name, where)
     assert "source_path" in seen["ann"]["history"], "the history does hold the picture's import record"
+
+
+def test_a_late_answer_is_written_as_json_once(make_hub, monkeypatch):
+    """PERF-31: a late answer was turned into JSON to check that it can be sent, and then again to send it; an
+    export's answer can be large. It is written once, and the text checked is the text sent."""
+    import claudia_server.hub as hub_module
+    from claudia_server.protocol import Later
+
+    written = []
+    as_text = hub_module._as_text
+    monkeypatch.setattr(hub_module, "_as_text", lambda frame: written.append(frame) or as_text(frame))
+
+    async def scenario():
+        hosted = await make_hub().open("plan", create=True)
+        frames = []
+        connection = hosted.connect(Account("ann", "owner"), lambda text: frames.append(json.loads(text)))
+        written.clear()
+
+        async def work():
+            return {"file": "x" * 1000}
+
+        connection._answer_later(7, Later(work()))
+        await asyncio.gather(*connection._late)
+        return frames
+
+    frames = asyncio.run(scenario())
+    assert frames[-1] == {"id": 7, "ok": True, "result": {"file": "x" * 1000}}
+    assert [frame.get("id") for frame in written] == [7]

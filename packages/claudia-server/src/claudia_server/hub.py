@@ -337,6 +337,10 @@ class Connection:
         except Exception:
             self.broken = True
             return
+        self._deliver_text(message, text)
+
+    def _deliver_text(self, message: dict, text: str) -> None:
+        """Send ``message``, shaped and written as ``text``: at once if it is ephemeral, else through the gate."""
         if is_ephemeral(message):
             self._send_now(text)
             return
@@ -539,10 +543,11 @@ class Connection:
 
     async def _finish_late(self, request_id: int | str | None, later: Later) -> None:
         result: dict | None = None
+        text: str | None = None
         try:
             result = await later.work
             frame = {"id": request_id, "ok": True, "result": result}
-            _as_text(frame)  # make sure it can be sent before claiming success
+            text = _as_text(frame)  # it can be sent before success is claimed; the text is the one sent (PERF-31)
         except Exception as exc:  # noqa: BLE001 - refused as a request that raised it would be
             refused = refusal_of(exc)
             if isinstance(refused, RequestError):
@@ -555,7 +560,10 @@ class Connection:
             later.settle()
         if self.closed or self.removed:
             return  # the window is gone: nothing reaches it, so nothing left the document
-        self.deliver(frame)
+        if text is None:
+            self.deliver(frame)
+        else:
+            self._deliver_text(frame, text)
         if result is not None and frame["ok"] and later.leaves is not None:
             self.context().record_leaving(later.leaves, *leaving_of(result, later.method))
         self.hosted.touch()
