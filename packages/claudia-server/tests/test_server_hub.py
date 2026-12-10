@@ -392,6 +392,31 @@ def test_a_documents_worker_is_reachable_and_stopped_with_the_hub(make_hub):
     asyncio.run(scenario())
 
 
+def test_the_hub_ends_a_documents_worker_before_it_lets_the_document_go(make_hub, provider):
+    """CODE-141: a heavy result that came back while the documents were being let go was committed to a store
+    already closed, and lost. Stopping the workers first fails the jobs still running instead, before any store
+    closes; what they would have made is computed again after the restart."""
+    happened = []
+
+    async def scenario():
+        hub = make_hub()
+        await hub.open("plan", create=True)
+        jobs = hub.executor_for("plan")
+        stop = jobs.stop
+
+        async def stopped():
+            happened.append("worker stopped")
+            await stop()
+
+        jobs.stop = stopped
+        release = provider.release
+        provider.release = lambda doc_id: (happened.append(f"{doc_id} let go"), release(doc_id))[1]
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert happened == ["worker stopped", "plan let go"]
+
+
 def test_the_hub_bounds_the_heavy_jobs_of_its_documents_by_its_tokens(make_hub):
     from claudia_server.document_executor import LocalTokens
 

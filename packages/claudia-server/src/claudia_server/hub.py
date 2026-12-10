@@ -1402,21 +1402,22 @@ class Hub:
             self._task = asyncio.create_task(self._sweep_loop())
 
     async def stop(self) -> None:
-        """Stop the housekeeping, let go of every open document (a sealed store packs them into their files), and
-        end every document's worker."""
+        """Stop the housekeeping, end every document's worker, then let go of every open document (a sealed store
+        packs them into their files). The workers end first (CODE-141): a heavy job still running fails, and is
+        computed again after the restart, instead of landing its result in a store that is already closed."""
         if self._task is not None:
             self._task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await self._task
             self._task = None
         async with self._open_lock:
+            executors, self._executors = list(self._executors.values()), {}
+            for executor in executors:
+                await executor.stop()
             for doc_id in list(self._documents):
                 del self._documents[doc_id]
                 try:
                     await asyncio.to_thread(self.provider.release, doc_id)
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
-        executors, self._executors = list(self._executors.values()), {}
-        for executor in executors:
-            await executor.stop()
         await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went
