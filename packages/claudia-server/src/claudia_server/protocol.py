@@ -1651,10 +1651,11 @@ def _download_claudia(ctx, password):
     if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
         viewer = ctx.account.role == "viewer"
         carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
-    original = original_may_go(ctx)
+    may_go = original_may_go(ctx)
     later = getattr(ctx.directory, "sealed_copy_later", None)  # a sealed store packs in a thread first (D1969)
 
     async def work() -> dict:
+        original = await asyncio.to_thread(may_go)  # the original is read beside the loop (PERF-25)
         try:
             if later is not None:
                 data = await later(ctx.doc_id, ctx.user, password, fonts=carried, original=original)

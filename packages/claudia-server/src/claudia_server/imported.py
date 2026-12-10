@@ -4,6 +4,7 @@ D441, D1059). Apart from ``office_export`` so that ``protocol`` can ask without 
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 
 from claudia_core import CommandLog, Import
 
@@ -17,16 +18,23 @@ def import_of(log_: CommandLog, branch: str | None = None) -> Import | None:
     return None
 
 
-def original_may_go(ctx) -> bool:  # noqa: ANN001 - protocol.Context
+def original_may_go(ctx) -> Callable[[], bool]:  # noqa: ANN001 - protocol.Context
     """Whether the kept original of an imported document may leave with a copy of it: not when it carries a font that
-    may only stay on this server, one moved there from it, say (D1058, D1059)."""
+    may only stay on this server, one moved there from it, say (D1058, D1059). What decides it is taken now; the
+    original is read when the answer is called for, which the caller does in a thread: the store decrypts it from the
+    document file, for as long as the file is large (PERF-25, as an export does by D2022)."""
     imported = import_of(ctx.document.log, ctx.document.branch)
-    if imported is None or not imported.kept:
-        return True
-    original, fonts = ctx.original(), ctx.document_fonts()
-    if original is None or fonts is None:
-        return True
-    from .office_formats import FORMATS  # every app's readers: loaded for an imported document only (#705)
+    fonts = ctx.document_fonts()
+    if imported is None or not imported.kept or fonts is None:
+        return lambda: True
+    here, fmt, read = fonts.staying_here(), imported.fmt, ctx.original
 
-    here = fonts.staying_here()
-    return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[imported.fmt].fonts_in(original))
+    def may_go() -> bool:
+        original = read()
+        if original is None:
+            return True
+        from .office_formats import FORMATS  # every app's readers: loaded for an imported document only (#705)
+
+        return not any(hashlib.sha256(font.data).hexdigest() in here for font in FORMATS[fmt].fonts_in(original))
+
+    return may_go
