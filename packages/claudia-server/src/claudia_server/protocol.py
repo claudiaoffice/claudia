@@ -447,13 +447,13 @@ class Effect(StrEnum):
     PRINT = "print"
     """Adds a command that belongs to printing, which the print preview lets through (D1762)."""
     HISTORY = "history"
-    """Moves through the history or rewrites it: undo, redo, a restore or its proposal, a switch, redaction."""
+    """Moves through the history or rewrites it (undo, redo, a restore or its proposal, a switch, redaction)."""
     SHARED = "shared"
-    """Changes what the others in the document see without a command: the chat, locks, checkpoints, its settings."""
+    """Changes what the others in the document see without a command (the chat, locks, checkpoints, its settings)."""
     PEOPLE = "people"
-    """Changes who may use the document, or the document as a file: roles, the owner, keys, details, deleting it."""
+    """Changes who may use the document, or the document as a file (roles, the owner, keys, details, deleting it)."""
     PRIVATE = "private"
-    """Changes a person's own things only: her scrapbook, her glasses, her window's settings, her what-ifs."""
+    """Changes a person's own things only (her scrapbook, her glasses, her window's settings, her what-ifs)."""
 
     @property
     def journaled(self) -> bool:

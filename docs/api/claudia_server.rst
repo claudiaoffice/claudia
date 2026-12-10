@@ -191,6 +191,7 @@ Protocol
 
 .. autodata:: claudia_server.PROTOCOL_VERSION
 .. autoclass:: claudia_server.MethodTable
+.. autoclass:: claudia_server.Effect
 .. autoclass:: claudia_server.Method
 .. autoclass:: claudia_server.Limits
 .. autoclass:: claudia_server.protocol.Context
