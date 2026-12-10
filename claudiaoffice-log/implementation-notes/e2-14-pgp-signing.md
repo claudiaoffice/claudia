@@ -166,8 +166,9 @@ changes (rotation), not for every step.
   passphrase is the desktop app's). In a browser the switch cannot be turned on and the dialog says why. The page says
   the known refusals in the person's language; for failures it shows the desktop app's words.
 - **Not built:** "Save a copy of my key…" (the spec's proposed default) needs a message of its own in the contract.
-- **Not run:** the dialog in a running app. The unit tests cover its logic and the bridge; no browser or desktop
-  journey was run (the owner asks to be asked before tests that open windows).
+- **Used in the running Linux app by the owner, 2026-12-10** (computes, from this branch, `start-linux-client.sh`):
+  Ctrl+Shift+S, the switch, Create a key, the desktop app's passphrase window, the key shown with its fingerprint and
+  date; it worked as the spec says. Not yet tried there: Import a key…, Change…, turning off and on, a refusal.
 
 ## What #913 leaves to the next tasks
 
