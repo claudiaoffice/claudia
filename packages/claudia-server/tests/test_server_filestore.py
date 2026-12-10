@@ -172,3 +172,18 @@ def test_a_presentation_written_before_the_stack_was_front_first_is_refused_and_
     with pytest.raises(ValueError, match="earlier version of claudia"):
         FileProvider(tmp_path, SlideModel).open("talk")
     assert journal.read_text() == old
+
+
+def test_a_document_used_after_it_was_let_go_writes_nothing_behind_the_providers_back(tmp_path):
+    """CODE-140: the plain store opened its closed journal again on the next write. Like the sealed store, it now
+    refuses: the change does not happen, and the journal stays as the release left it."""
+    provider = FileProvider(tmp_path, ListModel)
+    doc = provider.create("plan")
+    fill(doc)
+    provider.release("plan")
+    journal = next(tmp_path.rglob("journal.jsonl"))
+    before = journal.read_bytes()
+    with pytest.raises(ValueError, match="let go of"):
+        doc.execute(Insert(0, 8), author="ann")
+    assert journal.read_bytes() == before
+    assert reopen(tmp_path).open("plan").model.items == doc.model.items
