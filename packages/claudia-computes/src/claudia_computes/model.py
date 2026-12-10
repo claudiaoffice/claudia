@@ -1156,6 +1156,14 @@ class WorkbookModel(DocumentModel, ObjectModel[CellAnchor | SlideAnchor]):
         self.calc.refresh_pivot(name)
         return before
 
+    def pivots_on(self, sheet_id: SheetId) -> list[PivotEntry]:
+        """The pivots shown on the sheet ``sheet_id``: those whose name (the cells they fill) is on it."""
+        return [
+            entry
+            for entry in self.pivots
+            if (named := self.names.get(key_of(None, entry.name))) is not None and named.sheet == sheet_id
+        ]
+
     def put_names(self, entries: Sequence[tuple[NameKey, NamedRange | None]]) -> NameRestores:
         """Set (or, with ``None``, take out) names; returns what each key held before, to put back. Formulas that use
         any of them are compiled again."""

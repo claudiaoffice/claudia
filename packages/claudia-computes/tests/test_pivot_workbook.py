@@ -461,3 +461,21 @@ def test_a_pivot_that_gave_nothing_is_not_turned_into_sql(sales):
         pivot_to_sql(sales.model, "SalesPivot")
     with pytest.raises(ValueError, match="no pivot"):
         pivot_to_sql(sales.model, "Sales")
+
+
+def test_removing_the_sheet_a_pivot_is_on_takes_the_pivot_along_and_undo_brings_it_back(sales):
+    """CODE-178: the PIVOT() cell and the pivot's name went with its sheet, but its definition stayed, shown nowhere,
+    and kept its name taken."""
+    from claudia_computes import RemoveSheet, SheetId
+
+    other = SheetId("s2")
+    pivot = create_pivot(sales.model, "SalesPivot", (other, 0, 0), by_region_and_quarter(), new_sheet="Pivots")
+    sales.execute(pivot, author="ana")
+    before = sales.model.serialize()
+    sales.execute(RemoveSheet(other), author="ana")
+    assert sales.model.pivots.get("SalesPivot") is None
+    make(sales)  # the name is free again
+    sales.undo("ana")
+    sales.undo("ana")
+    assert sales.model.serialize() == before
+    assert sales.model.pivots.get("SalesPivot") is not None

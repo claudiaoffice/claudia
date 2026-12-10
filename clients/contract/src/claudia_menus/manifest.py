@@ -1798,7 +1798,7 @@ def creates() -> Manifest:
                 key="<Primary><Alt><Shift>8",
                 fits=f"{EDITORS} · document: has more than one slide",
             ),
-            # Move Slide (E10.1, D2202): left and right, because the slides are tabs in a row; Ctrl+Shift+Up and Down
+            # Move Slide (E10.1, D2222): left and right, because the slides are tabs in a row; Ctrl+Shift+Up and Down
             # are Arrange's (D2141). Each is not shown where it would change nothing (D1600).
             _page(
                 "edit.move-slide-left",

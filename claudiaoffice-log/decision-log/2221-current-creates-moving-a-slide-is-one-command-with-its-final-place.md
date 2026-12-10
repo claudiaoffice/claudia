@@ -1,5 +1,5 @@
 ---
-id: D2201
+id: D2221
 title: "Moving a slide is one command that carries the slide's final place"
 status: current
 applies-to: creates
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D2201 · Moving a slide is one command that carries the slide's final place
+# D2221 · Moving a slide is one command that carries the slide's final place
 
 **Rule.** `creates.MoveSlide(id, at)` puts the slide `id` at place `at` (counted from 0) in the order of the
 presentation; the other slides keep their order. Its inverse is `MoveSlide(id, <the place it had>)`, so a move is one

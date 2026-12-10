@@ -3,7 +3,7 @@ own, filled into ``claudia_office_io.FormatTemplate``, which holds the rules eve
 
 from __future__ import annotations
 
-from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog
+from claudia_office_io import ExportJob, FormatTemplate, Loss, LossLog, Reading
 
 from claudia_computes import WorkbookModel
 from claudia_odf_io import OdfFonts
@@ -40,7 +40,7 @@ class XlsxFormat(FormatTemplate[WorkbookModel]):
     model = WorkbookModel
     content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
-    def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_xlsx(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:
@@ -66,7 +66,7 @@ class OdsFormat(OdfFonts, FormatTemplate[WorkbookModel]):
     model = WorkbookModel
     content_type = "application/vnd.oasis.opendocument.spreadsheet"
 
-    def _read(self, data: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+    def _read(self, data: bytes) -> Reading:
         return read_ods(data)
 
     def _fresh(self, model: WorkbookModel, job: ExportJob) -> bytes:

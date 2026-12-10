@@ -1,4 +1,4 @@
-# The order of the slides, and taking a slide away (E10.1; decisions D2201, D2202, and D1536 for removing).
+# The order of the slides, and taking a slide away (E10.1; decisions D2221, D2222, and D1536 for removing).
 # Written 2026-12-10, with the entries and keys agreed with the owner. The steps: tests/e2e/specs/test_slide_order.py.
 Feature: I put a slide at another place in the presentation, or take it away
   The slides are tabs in a row under the stage. I drag a tab to another place, or move the slide I am on one place

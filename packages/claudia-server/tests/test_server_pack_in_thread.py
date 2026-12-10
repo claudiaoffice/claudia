@@ -86,14 +86,29 @@ def test_without_a_loop_a_turn_runs_at_once_where_it_was_asked_for():
     assert sink.written == [b"one"]
 
 
+class HeldSink(Sink):
+    """A ``Sink`` whose writes wait until the test lets them go: the test, not the threads, decides what comes first."""
+
+    def __init__(self):
+        super().__init__()
+        self.go = threading.Event()
+
+    def write_synced(self, frames):
+        self.go.wait(DEADLINE)
+        super().write_synced(frames)
+
+
 def test_a_failed_sync_fails_the_turns_that_wait_behind_it():
-    sink, threads = Sink(), journal_threads()
+    """The turn is asked for while the bad batch is still being written (#902: the order is the test's, not the
+    threads'), and a turn asked for after the failure is refused at once."""
+    sink, threads = HeldSink(), journal_threads()
     queue = JournalQueue(sink)
     queue.write_with(threads)
 
     async def scenario():
         queue.submit(b"bad")
         done = queue.in_turn(lambda: "never")
+        sink.go.set()
         with pytest.raises(NotSaved):
             await asyncio.wrap_future(done)
         with pytest.raises(NotSaved):

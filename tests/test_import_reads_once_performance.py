@@ -1,6 +1,6 @@
-"""Performance guard for importing (PERF-18): ``read`` unpacks its file for the model and what the model does not show
-together, once, not once for each. Counted openings of the package (a ``zipfile.ZipFile``), on the largest test
-document of each format; the fonts a file carries are read on their own (``fonts_in``) and counted with the model."""
+"""Performance guard for importing (PERF-18, PERF-24): ``read`` unpacks its file for the model, what the model does not
+show and the fonts the file carries together, once, not once for each. Counted openings of the package (a
+``zipfile.ZipFile``), on the largest test document of each format."""
 
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ def openings(monkeypatch: pytest.MonkeyPatch, reading: Callable[[], object]) -> 
 
 
 @pytest.mark.parametrize("suffix", sorted(FORMATS))
-def test_reading_a_file_opens_it_no_more_often_than_reading_its_model_and_fonts(suffix, monkeypatch):
+def test_reading_a_file_opens_it_no_more_often_than_reading_its_model(suffix, monkeypatch):
     office_format, to_model, _ = FORMATS[suffix]
     data = LARGEST[suffix].read_bytes()
-    alone = openings(monkeypatch, lambda: to_model(data)) + openings(monkeypatch, lambda: office_format.fonts_in(data))
+    alone = openings(monkeypatch, lambda: to_model(data))
     assert openings(monkeypatch, lambda: office_format.read(data)) == alone

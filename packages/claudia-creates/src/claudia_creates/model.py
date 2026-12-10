@@ -626,7 +626,7 @@ class SlideModel(DocumentModel, ObjectModel[SlideAnchor]):
         return place
 
     def move_slide(self, slide: str, at: int) -> int:
-        """Put a slide at place ``at`` in the order of the presentation, the others keeping theirs (D2201); returns the
+        """Put a slide at place ``at`` in the order of the presentation, the others keeping theirs (D2221); returns the
         place it had. ``ValueError`` for an unknown slide, a place the presentation does not have, or the place the
         slide has already."""
         if slide not in self.order:

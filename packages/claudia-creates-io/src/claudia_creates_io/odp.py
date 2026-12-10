@@ -38,7 +38,7 @@ from html import escape
 from typing import NamedTuple
 from zipfile import BadZipFile
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_core import (
@@ -78,6 +78,7 @@ from claudia_odf_io import (
     name_of,
     new_meta,
     new_package,
+    odf_fonts_in,
     odf_properties,
     outline_element,
     own_box,
@@ -725,11 +726,11 @@ def odp_to_slides(odp_bytes: bytes) -> SlideModel:
     return _slides_of(_document(odp_bytes))
 
 
-def read_odp(odp_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
-    """The model of ``odp_bytes`` (:func:`odp_to_slides`) and what it does not show (:func:`odp_import_losses`), from
-    one reading of the file (PERF-18)."""
+def read_odp(odp_bytes: bytes) -> Reading:
+    """The model of ``odp_bytes`` (:func:`odp_to_slides`), what it does not show (:func:`odp_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     document = _document(odp_bytes)
-    return _slides_of(document), _losses_of(document)
+    return Reading(_slides_of(document), _losses_of(document), odf_fonts_in(document[0]))
 
 
 def _slides_of(document: _Document) -> SlideModel:

@@ -130,7 +130,7 @@ class RemoveSlide(Command):
 @register
 @dataclass(frozen=True)
 class MoveSlide(Command):
-    """Put a slide at place ``at`` (from 0) in the order of the presentation (D2201): the final place, so that undo,
+    """Put a slide at place ``at`` (from 0) in the order of the presentation (D2221): the final place, so that undo,
     replay and a colleague's view end the same way. Its inverse puts it back where it was."""
 
     kind: ClassVar[str] = "creates.MoveSlide"

@@ -3,7 +3,7 @@ E3.2), so that clients can be typed from the one source, as they are for the par
 
 from typing import TypedDict
 
-from claudia_server.protocol import MethodTable, core_methods
+from claudia_server.protocol import Effect, MethodTable, core_methods
 from claudia_server.wire_shapes import closed
 
 
@@ -31,19 +31,19 @@ def test_the_table_reads_the_declaration_from_the_handlers_return_annotation():
 
     table = MethodTable()
 
-    @table.method("declared")
+    @table.method("declared", effect=Effect.READ)
     def _declared(ctx) -> Answer:
         return {"count": 1, "name": None}
 
-    @table.method("listed")
+    @table.method("listed", effect=Effect.READ)
     def _listed(ctx) -> list[Answer]:
         return []
 
-    @table.method("loose")
+    @table.method("loose", effect=Effect.READ)
     def _loose(ctx) -> dict:
         return {}
 
-    @table.method("bare")
+    @table.method("bare", effect=Effect.READ)
     def _bare(ctx):
         return {}
 

@@ -25,6 +25,7 @@ from claudia_server.protocol import (
     DEFAULT_LOCALE,
     ERROR_CODES,
     Context,
+    Effect,
     Limits,
     RequestError,
     core_methods,
@@ -128,7 +129,7 @@ def test_context_locale_defaults_and_is_carried_through_to_a_method(doc, ann):
     assert ctx_for(doc, ann).locale == DEFAULT_LOCALE
     table = core_methods.extended()
 
-    @table.method("echo_locale", "", write=False)
+    @table.method("echo_locale", "", write=False, effect=Effect.READ)
     def _echo(ctx):
         """Report the connection's own locale, for the test."""
         return {"locale": ctx.locale}
@@ -431,7 +432,7 @@ def test_an_app_extends_a_copy_of_the_table_with_its_own_methods_and_types(doc, 
             raise ValueError("must be an even number")
         return value
 
-    @table.method("double", "n:even", write=True)
+    @table.method("double", "n:even", write=True, effect=Effect.COMMAND)
     def _double(ctx, n):
         """Twice n, for the test."""
         return {"result": n * 2}

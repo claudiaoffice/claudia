@@ -1,5 +1,5 @@
 ---
-id: D2202
+id: D2222
 title: "Move Slide: four Edit entries on Ctrl+Alt+Shift and an arrow, Home or End, and dragging a slide tab"
 status: current
 applies-to: creates
@@ -9,7 +9,7 @@ supersedes: []
 superseded-by: []
 ---
 
-# D2202 · Move Slide: four Edit entries on Ctrl+Alt+Shift and an arrow, Home or End, and dragging a slide tab
+# D2222 · Move Slide: four Edit entries on Ctrl+Alt+Shift and an arrow, Home or End, and dragging a slide tab
 
 **Agreed with the owner on 2026-12-10** (drag and the menu, and the Ctrl+Alt+Shift keys, both as proposed).
 
@@ -29,4 +29,4 @@ keyboard layout on many Linux and Windows desks.
 **Dragging.** An editor drags a slide tab along the row and drops it where it is to go; a mark between two tabs shows
 the place while dragging. A drop where the tab already is changes nothing. A viewer cannot drag.
 
-Each move is one step (D2201); the slide moved stays the slide shown.
+Each move is one step (D2221); the slide moved stays the slide shown.

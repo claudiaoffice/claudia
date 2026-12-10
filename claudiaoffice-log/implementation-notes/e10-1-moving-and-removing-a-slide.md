@@ -1,7 +1,7 @@
 # Moving and removing a slide (E10.1)
 
 Branch `claude/e10-1-slide-move-remove-cc6fd6`, from `main` at `79d674b9`. Story in Taiga: user story 9743107 (#2),
-tasks #611 (moving a slide) and #612 (remove slide). Decisions D2201 and D2202; spec `specs/creates/slide-order.feature`,
+tasks #611 (moving a slide) and #612 (remove slide). Decisions D2221 and D2222; spec `specs/creates/slide-order.feature`,
 its steps in `tests/e2e/specs/test_slide_order.py`.
 
 ## Removing a slide
@@ -14,9 +14,9 @@ the last slide stays. This branch adds only its scenarios to the spec.
 
 | Layer | What |
 |---|---|
-| kernel of creates | `SlideModel.move_slide(slide, at)`, `MoveSlide(id, at)` with its inverse; `shifted_by` refuses the undo once a colleague moved or removed the same slide (D2201) |
+| kernel of creates | `SlideModel.move_slide(slide, at)`, `MoveSlide(id, at)` with its inverse; `shifted_by` refuses the undo once a colleague moved or removed the same slide (D2221) |
 | server | `move_slide` (`slide`, `at`), classified as reading `content` (`tests/method_reads.json`) |
-| menus | Edit ▸ Move Slide Left / Right / to Start / to End on Ctrl+Alt+Shift+Left / Right / Home / End (D2202), in the manifest and the owner's workbook (`notes/claudia-menus.xlsx`, rows 25 to 28, numbered 120 to 123) |
+| menus | Edit ▸ Move Slide Left / Right / to Start / to End on Ctrl+Alt+Shift+Left / Right / Home / End (D2222), in the manifest and the owner's workbook (`notes/claudia-menus.xlsx`, rows 25 to 28, numbered 120 to 123) |
 | web | `SlideSession.moveSlide(slide, to)`; the conditions "the slide you are on is not the first / last" (`fits/conditions.ts`, the fact `slideHere`); dragging a tab with a mark at the gap it goes to (`lib/slide-order.ts`) |
 
 The workbook rows were inserted after Delete slide rather than appended, so that the entries follow it in the menu;

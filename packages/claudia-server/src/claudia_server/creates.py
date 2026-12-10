@@ -48,7 +48,7 @@ from .layout_methods import add_layout_methods
 from .object_methods import Placement, add_object_methods
 from .office_export import document_info, export_later
 from .printing import add_language_methods, people_only
-from .protocol import Context, MethodTable, RequestError, core_methods
+from .protocol import Context, Effect, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
 from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import PARAGRAPH_STYLE_OF_KIND, STYLE_OF_KIND, add_shape_methods
@@ -114,21 +114,21 @@ def _add_object_methods(table: MethodTable) -> None:
     words of their own and a hold to the grid."""
     add_object_methods(table, model_of=_deck, placement=ON_SLIDE)
     add_container_methods(table, model_of=_deck, placement=ON_SLIDE)
-    table.method("set_snap", "id:str snap:bool base:revision?", write=True)(_set_snap)
+    table.method("set_snap", "id:str snap:bool base:revision?", write=True, effect=Effect.COMMAND)(_set_snap)
 
 
 def _add_print_methods(table: MethodTable) -> None:
     """How the presentation is printed (D917), and its language (the kernel's, the same methods as composes')."""
     add_language_methods(table)
 
-    @table.method("print_setup")
+    @table.method("print_setup", effect=Effect.VIEW)
     def _print_setup(ctx):
         """How the presentation is printed (D917): `{layout, page}`, `layout` one of `slides`, `handouts-2`,
         `handouts-3`, `handouts-4`, `handouts-6`, `handouts-9`, and `page` as composes' `page` (paper, width,
         height, orientation, margins, page_numbers; lengths in mpt)."""
         return _deck(ctx).print_setup.to_data()
 
-    @table.method("set_print_setup", "setup:dict base:revision?", write=True)
+    @table.method("set_print_setup", "setup:dict base:revision?", write=True, effect=Effect.PRINT)
     def _set_print_setup(ctx, *, setup, base):
         """Print the presentation another way (`setup` as `print_setup` returns it). One step for everybody, in
         the history. `command_error` names what is wrong with a setup that cannot be used."""
@@ -143,13 +143,13 @@ def _add_print_methods(table: MethodTable) -> None:
 def _add_plan_methods(table: MethodTable) -> None:
     """The speaker notes (D342) and planned times (D343) of the slides: what a talk is prepared with."""
 
-    @table.method("set_slide_notes", "slide:str notes:text base:revision?", write=True)
+    @table.method("set_slide_notes", "slide:str notes:text base:revision?", write=True, effect=Effect.COMMAND)
     def _set_slide_notes(ctx, *, slide, notes, base):
         """Set the speaker notes of a slide (D342), Markdown, shown formatted in the presenter view only; `""` clears
         them. `command_error` for an unknown slide or notes that cannot be kept."""
         return done(ctx, SetSlideNotes(slide, notes), base)
 
-    @table.method("set_slide_time", "slide:str seconds:int? base:revision?", write=True)
+    @table.method("set_slide_time", "slide:str seconds:int? base:revision?", write=True, effect=Effect.COMMAND)
     def _set_slide_time(ctx, *, slide, seconds, base):
         """Set the planned time of a slide (D343) in whole seconds, 1 to 86400; `null` clears it. `command_error`
         for an unknown slide or a time that makes no sense."""
@@ -182,7 +182,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
     add_template_methods(table, model_of=_deck)
     add_layout_methods(table, model_of=_deck)
 
-    @table.method("slides")
+    @table.method("slides", effect=Effect.VIEW)
     def _slides(ctx):
         """The slides in order, each as `{id, name, objects, seconds, has_notes}`: its name (`""` for a slide from
         before names, see `name_unnamed`), how many things are on it, its planned time in seconds (`null` when it has
@@ -199,7 +199,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
             for slide in deck.order
         ]
 
-    @table.method("slide", "slide:str")
+    @table.method("slide", "slide:str", effect=Effect.VIEW)
     def _slide(ctx, slide):
         """One slide as `{revision, slide, layout, objects, under, notes, seconds}`: the layout it follows, its objects,
         the one in front first (D1740), what its layout shows beneath them (`under`: the layout's objects but its
@@ -225,7 +225,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
             "seconds": deck.time_of(slide),
         }
 
-    @table.method("export_office", "format:str", leaves="export", late=True)
+    @table.method("export_office", "format:str", leaves="export", late=True, effect=Effect.READ)
     def _export_office(ctx, *, format):
         """The document's current content as bytes of a PowerPoint file (`format` `"pptx"`) or an OpenDocument
         presentation (`"odp"`), wrapped for the wire as `{format, content_type, data}` (`data` base64); an odp's
@@ -238,7 +238,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         info = document_info(ctx.reader.log(ctx.document), ctx.document.branch)  # none from a history she cannot read
         return export_later(ctx, format, info)
 
-    @table.method("add_slide", "base:revision?", write=True)
+    @table.method("add_slide", "base:revision?", write=True, effect=Effect.COMMAND)
     def _add_slide(ctx, base):
         """Add a slide at the end, on the layout of the slide before it, with an empty box in each placeholder of that
         layout (E10.5). One step. Returns its id and the revision."""
@@ -246,7 +246,7 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
         slide = fresh_id("s", deck.order)
         return done(ctx, add_slide_command(deck, slide, name=default_name(ctx, "slide")), base, slide=slide)
 
-    @table.method("remove_slide", "slide:str base:revision?", write=True)
+    @table.method("remove_slide", "slide:str base:revision?", write=True, effect=Effect.COMMAND)
     def _remove_slide(ctx, *, slide, base):
         """Take a slide away with everything on it, its notes and its planned time (Edit ▸ Delete Slide), and the
         layout nobody named that it was the last slide to follow (E10.5, D1536). One step; undo brings it all back.
@@ -258,14 +258,14 @@ def creates_methods_with(library: ShapeLibrary) -> MethodTable:
             raise RequestError("command_error", msg("A presentation keeps at least one slide."))
         return done(ctx, remove_slide_command(deck, slide), base)
 
-    @table.method("move_slide", "slide:str at:int base:revision?", write=True)
+    @table.method("move_slide", "slide:str at:int base:revision?", write=True, effect=Effect.COMMAND)
     def _move_slide(ctx, *, slide, at, base):
         """Put a slide at place `at` (from 0) in the order of the presentation, the others keeping theirs (Edit ▸ Move
-        Slide Left, Right, to Start, to End, and dragging a slide tab; D2201, D2202). One step; undo puts it back.
+        Slide Left, Right, to Start, to End, and dragging a slide tab; D2221, D2222). One step; undo puts it back.
         `command_error` for an unknown slide, a place the presentation does not have, and the place it has already."""
         return done(ctx, MoveSlide(slide, at), base)
 
-    @table.method("insert_agenda", "slide:str base:revision?", write=True)
+    @table.method("insert_agenda", "slide:str base:revision?", write=True, effect=Effect.COMMAND)
     def _insert_agenda(ctx, *, slide, base):
         """Put an agenda on a slide (E9.31): a text box whose words are the titles of all slides with their slide
         numbers, derived, so it follows every new, retitled or moved slide. Its options are `set_contents`'; it is

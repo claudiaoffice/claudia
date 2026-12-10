@@ -22,7 +22,7 @@ from claudia_core import Command
 from claudia_search import CompiledSearch, Location, Plan, Query, Scan, SearchError
 
 from .i18n import msg
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 
 SEARCH_SECONDS = 2.0  # how long one request may search (D284); then it says it stopped
 MAX_PREVIEWED = 2_000  # changes a preview lists (it says how many there are in all)
@@ -118,11 +118,16 @@ def add_search_methods(table: MethodTable, app: SearchApp) -> None:
         app.preview_doc,
         app.replace_doc,
     )
-    table.method("search_find", "query:dict kinds:list? scope:dict?")(_search_find)
-    table.method("search_preview", "query:dict kinds:list? scope:dict? leave:list?")(_search_preview)
-    table.method("search_replace", "query:dict kinds:list? scope:dict? leave:list? base:revision?", write=True)(
-        _search_replace
+    table.method("search_find", "query:dict kinds:list? scope:dict?", effect=Effect.READ)(_search_find)
+    table.method("search_preview", "query:dict kinds:list? scope:dict? leave:list?", effect=Effect.READ)(
+        _search_preview
     )
+    table.method(
+        "search_replace",
+        "query:dict kinds:list? scope:dict? leave:list? base:revision?",
+        write=True,
+        effect=Effect.COMMAND,
+    )(_search_replace)
 
 
 # ------------------------------------------------------------------------------------------------- what was sent

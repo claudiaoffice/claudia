@@ -1,4 +1,4 @@
-"""Moving a slide to another place in the presentation (E10.1, D2201): one step, its exact inverse, and what follows the
+"""Moving a slide to another place in the presentation (E10.1, D2221): one step, its exact inverse, and what follows the
 order follows it."""
 
 import pytest

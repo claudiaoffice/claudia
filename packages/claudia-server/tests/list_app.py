@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 from claudia_core import Command, Revision
 from claudia_core.testing import Insert, Remove
-from claudia_server.protocol import Context, MethodTable, core_methods
+from claudia_server.protocol import Context, Effect, MethodTable, core_methods
 from claudia_server.wire import done
 
 
@@ -20,12 +20,12 @@ def list_methods_for(
     its own, such as the redaction tests' naive list, passes its own)."""
     table = core_methods.extended()
 
-    @table.method("insert", "index:int value:int base:revision?", write=True)
+    @table.method("insert", "index:int value:int base:revision?", write=True, effect=Effect.COMMAND)
     def _insert(ctx: Context, *, index: int, value: int, base: Revision | None) -> dict:
         """Put `value` in front of the number at `index` (at the end for the length of the list)."""
         return done(ctx, insert(index, value), base)
 
-    @table.method("remove", "index:int base:revision?", write=True)
+    @table.method("remove", "index:int base:revision?", write=True, effect=Effect.COMMAND)
     def _remove(ctx: Context, *, index: int, base: Revision | None) -> dict:
         """Take out the number at `index`."""
         return done(ctx, remove(index), base)

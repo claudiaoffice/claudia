@@ -226,7 +226,7 @@ def test_an_agenda_lists_the_slide_titles_with_their_slide_numbers(deck):
 
 
 def test_numbered_titles_and_an_agenda_follow_a_moved_slide(deck):
-    """The slide-order scenario "Numbered slide titles and an agenda follow a move" (E10.1, D2201)."""
+    """The slide-order scenario "Numbered slide titles and an agenda follow a move" (E10.1, D2221)."""
     ids = deck.ids
     agenda = call(deck, "insert_agenda", {"slide": deck.model.order[0]})["object"]
     call(deck, "number_headings", {"on": True})
