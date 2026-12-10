@@ -234,3 +234,36 @@ def test_a_heavy_formula_is_computed_whole_in_the_documents_own_worker():
             await executor.stop()
 
     run(scenario())
+
+
+class OverrunningExecutor(FakeExecutor):
+    """Every job runs past its time limit: the real executor kills the worker and raises ``TimeoutError``."""
+
+    async def view(self, kind, fn, /, *args, inputs, of=None, **kwargs):
+        inputs()
+        self.calls.append((kind, fn, args, of))
+        raise TimeoutError
+
+
+def test_a_formula_that_runs_past_its_time_is_given_up_until_what_it_reads_changes():
+    """PERF-26: a formula that always overran was dropped and sent again on every later change to the document, each
+    time holding the document's turn and its worker for the whole time limit. It now shows #TIMEOUT! and is sent again
+    only when a cell it reads changes."""
+
+    async def scenario():
+        doc = _doc()
+        pool = OverrunningExecutor()
+        dispatcher = HeavyDispatcher(doc, pool)
+        fill(doc, {f"A{r + 1}": r for r in range(5)})
+        fill(doc, {"B1": "=COUNT_HEAVY(A1:A5)"})
+        await dispatcher.idle()
+        assert len(pool.calls) == 1
+        assert str(shown(doc, "B1")) == "#TIMEOUT!"
+        fill(doc, {"D9": "elsewhere"})
+        await dispatcher.idle()
+        assert len(pool.calls) == 1  # a change elsewhere does not send it again
+        fill(doc, {"A2": 100})
+        await dispatcher.idle()
+        assert len(pool.calls) == 2  # a change to what it reads does
+
+    run(scenario())

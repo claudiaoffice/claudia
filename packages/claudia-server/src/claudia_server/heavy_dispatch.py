@@ -38,6 +38,7 @@ from claudia_computes.events import CellsChanged
 from claudia_computes.heavy import compute_heavy
 from claudia_computes.outcome_jobs import compute_outcomes
 from claudia_computes.outcomes import INLINE_WORK
+from claudia_computes.values import TIMEOUT, ErrorValue
 
 from .document_executor import Stale
 from .workers import PoolBusy
@@ -158,8 +159,14 @@ class HeavyDispatcher:
         except Stale:
             self.calc.discard_heavy(key)  # what it read changed: computed again from the new values (D1883)
             return
-        except (TimeoutError, BrokenProcessPool):
-            log.warning("the heavy formula at %s was not computed: too long, or its worker died", key)
+        except TimeoutError:
+            # Given up until what it reads changes (PERF-26): the answer is #TIMEOUT!, which the calculation keeps as
+            # it keeps any answer, so the formula is sent again only when a cell it reads changes -- not on every
+            # change to the document, each time holding its worker for the whole time limit.
+            log.warning("the heavy formula at %s was given up: it ran past its time limit", key)
+            value = ErrorValue(TIMEOUT, "this formula took longer than the server allows")
+        except BrokenProcessPool:
+            log.warning("the heavy formula at %s was not computed: its worker died", key)
             self.calc.discard_heavy(key)
             return
         sheet, row, col = key

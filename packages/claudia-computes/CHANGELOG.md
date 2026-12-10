@@ -6,6 +6,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- `values.TIMEOUT` (`#TIMEOUT!`, PERF-26): the answer of a heavy formula that ran past its time limit and was given up
+  until a cell it reads changes.
 - What-if outcomes too large to compute with an edit can be computed off the document (E3.15 S6, #616, D1967):
   `Outcomes.defer_above` (unset: everything is computed with the edit, as before), `Outcomes.deferred`,
   `Outcomes.job()`, `Outcomes.job_inputs()`, `Outcomes.land()`, `Outcomes.components()`, `Outcomes.component_of()`,
