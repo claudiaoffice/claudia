@@ -57,17 +57,39 @@ def distinct_name(name: str, taken: Iterable[str]) -> str:
 
     Used where a name is *worked out* rather than chosen (a heading is called by its title, D1311, A3 of the E1
     architecture; a generic name that two people made at once): the same state always gives the same answer. The
-    number fits inside :data:`MAX_THING_NAME` by shortening ``name``."""
-    used = {name_key(other) for other in taken}
-    if name_key(name) not in used:
-        return name
-    number = 2
-    while True:
-        suffix = f" ({number})"
-        candidate = clean_name(name[: MAX_THING_NAME - len(suffix)]) + suffix
-        if name_key(candidate) not in used:
-            return candidate
-        number += 1
+    number fits inside :data:`MAX_THING_NAME` by shortening ``name``. To work out many names in turn, each taken by
+    the next, :class:`TakenNames` keeps the names taken instead of being given them all again each time."""
+    return TakenNames(taken).distinct(name)
+
+
+class TakenNames:
+    """The names taken so far, for working out many names one after the other (:func:`distinct_name`'s rule): each
+    name looked up among them, not among a set made anew for every name (PERF-23)."""
+
+    def __init__(self, taken: Iterable[str] = ()) -> None:
+        self._keys = {name_key(name) for name in taken}
+
+    def distinct(self, name: str) -> str:
+        """``name``, or the first free ``"<name> (<n>)"`` from 2, as :func:`distinct_name` gives it."""
+        if name_key(name) not in self._keys:
+            return name
+        number = 2
+        while True:
+            suffix = f" ({number})"
+            candidate = clean_name(name[: MAX_THING_NAME - len(suffix)]) + suffix
+            if name_key(candidate) not in self._keys:
+                return candidate
+            number += 1
+
+    def take(self, name: str) -> str:
+        """The distinct name for ``name``, now taken: :meth:`distinct`, then added to the names taken."""
+        distinct = self.distinct(name)
+        self.add(distinct)
+        return distinct
+
+    def add(self, name: str) -> None:
+        """Count ``name`` among the names taken."""
+        self._keys.add(name_key(name))
 
 
 def free_names(label: str, taken: Iterable[str], count: int) -> list[str]:

@@ -203,7 +203,16 @@ from .manifest import (
 )
 from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
-from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
+from .names import (
+    MAX_THING_NAME,
+    TakenNames,
+    clean_name,
+    distinct_name,
+    free_name,
+    free_names,
+    name_key,
+    name_problem,
+)
 from .object_commands import (
     AddObject,
     ChangeGroup,
@@ -394,6 +403,7 @@ __all__ = [
     "KeepServerFonts",
     "PinFonts",
     "PinnedFile",
+    "TakenNames",
     "WithFontPins",
     "pins_wanted",
     "SLIDE_HEIGHT",
