@@ -25,7 +25,7 @@ from io import BytesIO
 from itertools import count
 from typing import Any, cast
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
@@ -54,7 +54,7 @@ from claudia_core import (
     primitive,
 )
 from claudia_odf_io import is_written, look_of, stamp_office_meta
-from claudia_opc_io import owns, reconcile
+from claudia_opc_io import docx_fonts_in, owns, reconcile
 
 from ._annotations import Annotations, name_paragraphs, word_bookmark_names
 from ._boxes import box_losses
@@ -67,6 +67,7 @@ from ._docx_languages import LanguageReader, language_only, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
 from ._docx_names import patch_name_bookmarks
+from ._docx_package import PackageParts
 from ._docx_paragraphs import hidden_content, place, remove
 from ._docx_pictures import (
     FilePicture,
@@ -496,11 +497,12 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
     return _text_of(_open(docx_bytes))
 
 
-def read_docx(docx_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-    """The model of ``docx_bytes`` (:func:`docx_to_text`) and what it does not show (:func:`docx_import_losses`),
-    from one reading of the file (PERF-18)."""
+def read_docx(docx_bytes: bytes) -> Reading:
+    """The model of ``docx_bytes`` (:func:`docx_to_text`), what it does not show (:func:`docx_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     opened = _open(docx_bytes)
-    return _text_of(opened), _losses_of(opened)
+    fonts = docx_fonts_in(PackageParts(opened.document.part.package))
+    return Reading(_text_of(opened), _losses_of(opened), fonts)
 
 
 @dataclass(frozen=True)

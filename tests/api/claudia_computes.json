@@ -1186,6 +1186,7 @@
    "name_with_id": "(self, thing_id: 'str') -> 'NamedRange | None'",
    "named_things": "(self)",
    "outcome_table": "(self, sheet_id: 'SheetId', row: 'int', col: 'int', *, combine: 'str' = 'all') -> 'OutcomeTable | None'",
+   "pivots_on": "(self, sheet_id: 'SheetId') -> 'list[PivotEntry]'",
    "put_names": "(self, entries: 'Sequence[tuple[NameKey, NamedRange | None]]') -> 'NameRestores'",
    "put_pivot": "(self, name: 'str', entry: 'PivotEntry | None') -> 'PivotEntry | None'",
    "query": "(self, text: 'str', home: 'SheetId', parameters: 'Sequence[object]' = ()) -> 'Table'",

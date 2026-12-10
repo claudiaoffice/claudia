@@ -29,7 +29,7 @@ from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
 
 import openpyxl
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 from openpyxl.comments import Comment
 
@@ -320,12 +320,12 @@ def xlsx_to_workbook(xlsx_bytes: bytes) -> WorkbookModel:
     return _reading(open_package(xlsx_bytes)).model
 
 
-def read_xlsx(xlsx_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+def read_xlsx(xlsx_bytes: bytes) -> Reading:
     """The model of ``xlsx_bytes`` (:func:`xlsx_to_workbook`) and what it does not show (:func:`xlsx_import_losses`),
-    from one reading of the file (PERF-18)."""
+    from one reading of the file (PERF-18); the fonts an xlsx carries are not read (E3.13)."""
     package = open_package(xlsx_bytes)
     reading = _reading(package)
-    return reading.model, _losses_of(package, reading)
+    return Reading(reading.model, _losses_of(package, reading), ())
 
 
 @dataclass(frozen=True)

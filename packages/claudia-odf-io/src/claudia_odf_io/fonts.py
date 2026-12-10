@@ -100,7 +100,13 @@ def odf_fonts(data: bytes) -> tuple[EmbeddedFont, ...]:
     The family is the face's; weight and slant are LibreOffice's ``loext:`` attributes of the reference or the face's
     own, normal when neither says. Raises what :func:`~claudia_opc_io.read_parts` raises for a package that is too
     large."""
-    return tuple(_embedded(read_parts(data)))
+    return odf_fonts_in(read_parts(data))
+
+
+def odf_fonts_in(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
+    """The fonts an OpenDocument package carries, as :func:`odf_fonts` gives them, from its ``parts`` by their names
+    in the zip: for a reader that has the package unpacked already (PERF-24)."""
+    return tuple(_embedded(parts))
 
 
 def with_odf_fonts(data: bytes, fonts: Iterable[EmbeddedFont]) -> bytes:

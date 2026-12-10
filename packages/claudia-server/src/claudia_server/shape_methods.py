@@ -16,7 +16,7 @@ from claudia_creates import ShapeLibrary
 
 from .i18n import msg
 from .object_methods import Placement, planned, spec
-from .protocol import Context, MethodTable, RequestError
+from .protocol import Context, Effect, MethodTable, RequestError
 from .thing_names import default_name
 from .wire import current_revision, done, fresh_id
 
@@ -73,7 +73,7 @@ def add_shape_methods(
         "this document has taken in (and what its objects are drawn with). An outline is `{format, id, name, path, "
         "aspect, text_area}` where path is an SVG path in a box of 100 by 100.",
     )
-    table.method("shapes")(shapes)
+    table.method("shapes", effect=Effect.VIEW)(shapes)
 
     def add_object(ctx: Context, *, kind, w, h, shape, text, base, **where) -> dict:
         model = model_of(ctx)
@@ -100,7 +100,10 @@ def add_shape_methods(
         "proportions.",
     )
     table.method(
-        "add_object", spec(placement.new, 'kind:str w:int h:int shape:str? text:text="" base:revision?'), write=True
+        "add_object",
+        spec(placement.new, 'kind:str w:int h:int shape:str? text:text="" base:revision?'),
+        write=True,
+        effect=Effect.COMMAND,
     )(add_object)
 
     def set_text(ctx: Context, *, id, text, base) -> dict:
@@ -122,8 +125,10 @@ def add_shape_methods(
             return {"revision": current_revision(ctx)}
         return done(ctx, planned(model, Batch(steps, "Edit text"), slide), base)
 
-    table.method("set_text", "id:str text:text base:revision?", write=True)(set_text)
-    table.method("write_words", spec("id:str text:text base:revision?", placement.seen_on), write=True)(write_words)
+    table.method("set_text", "id:str text:text base:revision?", write=True, effect=Effect.COMMAND)(set_text)
+    table.method(
+        "write_words", spec("id:str text:text base:revision?", placement.seen_on), write=True, effect=Effect.COMMAND
+    )(write_words)
 
 
 __all__ = ["ADDABLE_KINDS", "PARAGRAPH_STYLE_OF_KIND", "STYLE_OF_KIND", "add_shape_methods", "check_addable"]

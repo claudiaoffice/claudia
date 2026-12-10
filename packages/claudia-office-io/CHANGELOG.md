@@ -3,6 +3,12 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.3.0] - 2026-12-10
+
+### Changed
+- **Breaking** for a format of its own: `FormatTemplate._read` gives the whole `Reading`, the fonts the file carries
+  included, and `read` no longer calls `fonts_in` on the file, so a file is unpacked once on import (PERF-24).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

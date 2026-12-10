@@ -122,10 +122,13 @@ def docx_fonts(data: bytes) -> tuple[EmbeddedFont, ...]:
     """The fonts a Word file carries, de-obfuscated, at most :data:`MAX_EMBEDDED_FONTS`. A part whose key is missing or
     is no GUID is given as it is stored (it will not read as a font). Raises what :func:`read_parts` raises for a
     package that is too large."""
-    return _carried(read_parts(data))
+    return docx_fonts_in(read_parts(data))
 
 
-def _carried(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
+def docx_fonts_in(parts: Mapping[str, bytes]) -> tuple[EmbeddedFont, ...]:
+    """The fonts a Word package carries, as :func:`docx_fonts` gives them, from its ``parts`` by their names in the
+    zip (relationship parts included): for a reader that has the package open already (PERF-24). Only the parts the
+    font table leads to are looked up."""
     table = _font_table(parts)
     if table is None:
         return ()
@@ -181,7 +184,7 @@ def with_docx_fonts(data: bytes, fonts: Iterable[EmbeddedFont]) -> bytes:
     if table_name is None:
         return data
     table = parse_xml(parts[table_name])
-    carried = {font.family.casefold() for font in _carried(parts)}
+    carried = {font.family.casefold() for font in docx_fonts_in(parts)}
     by_family: dict[str, list[EmbeddedFont]] = {}
     for font in fonts:
         if font.family.casefold() not in carried:

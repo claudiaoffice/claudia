@@ -166,6 +166,24 @@ def test_a_full_pool_says_so_and_nothing_is_made_here():
     assert pool.made == 1, "the refused file was made nowhere, not on the server's own loop either"
 
 
+def test_an_import_a_full_pool_refuses_says_the_server_is_busy_and_the_file_stays_to_try_again():
+    """CODE-151: a full pool is not a file that cannot be read; the upload is still held, so the same file goes in at
+    the second try."""
+    pool = GatedPool()
+    pool.fail.append(PoolBusy("full"))
+    with _text_server(pool) as client:
+        token = upload(client, text_to_docx(TextModel([Paragraph("b1", "body", "kept")])), name="plan.docx")
+        token = token.json()["upload"]
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello("ann", create=True, upload=token))
+            refused = ws.receive_json()
+        with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+            ws.send_json(hello("ann", create=True, upload=token))
+            admitted = ws.receive_json()
+    assert refused["error"]["message"] == "The server is busy, try again in a moment.", refused
+    assert admitted["ok"], admitted
+
+
 def test_a_worker_that_dies_takes_only_its_own_export():
     pool = GatedPool()
     pool.fail.append(BrokenProcessPool("killed"))

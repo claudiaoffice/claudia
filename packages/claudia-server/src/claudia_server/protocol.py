@@ -41,6 +41,7 @@ import typing
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
@@ -76,7 +77,7 @@ from .auth import (
 )
 from .help import default_library
 from .i18n import localized, message_of, msg
-from .imported import original_may_go
+from .imported import original_may_go_later
 from .planned import keep_plan
 from .restore import POLICIES, RestoreCoordinator, RestoreError
 from .server_settings import CLAUDE
@@ -432,15 +433,51 @@ class Context:
         self.document.publish("audit_recorded", self.user, audit_row(record))
 
 
+class Effect(StrEnum):
+    """What running a method does to the document (D2026). Every method declares one, and the server and the window
+    decide from it what to check: whether a request takes ``base``, waits on a busy disk, is refused in the print
+    preview or may be asked by a replay. It is not the role the method needs: that is ``write``."""
+
+    READ = "read"
+    """Shows something and changes nothing."""
+    VIEW = "view"
+    """A read that a view of the document is built from; a replay may ask it."""
+    COMMAND = "command"
+    """Adds a command to the history, based on the revision the window sees (D1432)."""
+    PRINT = "print"
+    """Adds a command that belongs to printing, which the print preview lets through (D1762)."""
+    HISTORY = "history"
+    """Moves through the history or rewrites it (undo, redo, a restore or its proposal, a switch, redaction)."""
+    SHARED = "shared"
+    """Changes what the others in the document see without a command (the chat, locks, checkpoints, its settings)."""
+    PEOPLE = "people"
+    """Changes who may use the document, or the document as a file (roles, the owner, keys, details, deleting it)."""
+    PRIVATE = "private"
+    """Changes a person's own things only (her scrapbook, her glasses, her window's settings, her what-ifs)."""
+
+    @property
+    def journaled(self) -> bool:
+        """Does running it write the document's journal, so that it waits while the disk is busy (D2014)? Everything
+        but a read, a view and a person's own things."""
+        return self not in (Effect.READ, Effect.VIEW, Effect.PRIVATE)
+
+    @property
+    def edits_content(self) -> bool:
+        """Is it a command on the content, so that it may be tried on a what-if (D1308)? A command or a print change."""
+        return self in (Effect.COMMAND, Effect.PRINT)
+
+
 @dataclass(frozen=True)
 class Method:
-    """One request: its name, parameters, whether it needs a role that may write, and the function."""
+    """One request: its name, parameters, whether it needs a role that may write, what running it does to the
+    document (its effect, D2026), and the function."""
 
     name: str
     params: tuple[Param, ...]
     write: bool
     doc: str
     fn: Callable[..., Any] = field(repr=False)
+    effect: Effect = Effect.READ
     reads: str = (
         "content"  # the part of the document it reads (``claudia_server.audience``): a viewer holds content only
     )
@@ -533,6 +570,7 @@ class MethodTable:
         name: str,
         spec: str = "",
         *,
+        effect: Effect,
         write: bool = False,
         reads: str = "content",
         hashes: tuple[tuple[str, str], ...] = (),
@@ -541,7 +579,8 @@ class MethodTable:
     ):
         """Decorator: register ``fn(ctx, **params)`` as method ``name``.
 
-        ``spec`` lists the parameters as ``"name:type name:type=default"``. ``reads`` is the part of the document the
+        ``spec`` lists the parameters as ``"name:type name:type=default"``. ``effect`` is what running it does to the
+        document (D2026): a method that does not say does not register. ``reads`` is the part of the document the
         method shows: ``"content"`` (the default), ``"history"`` or ``"chat"``; a person whose role holds no key of
         that part (a viewer) is refused it (D1261). ``hashes`` names the ``(name, password)`` parameter pairs a method
         confirms by hashing (``"@user"`` stands for the person asking), so that the server can do that slow work
@@ -558,6 +597,7 @@ class MethodTable:
                 write,
                 (fn.__doc__ or "").strip(),
                 fn,
+                Effect(effect),
                 reads,
                 hashes,
                 leaves,
@@ -595,10 +635,15 @@ class MethodTable:
         """The names of all methods."""
         return set(self._methods)
 
-    def writes(self, name: Any) -> bool:
-        """Is ``name`` a method that changes the document (``write=True``)?"""
+    def effect_of(self, name: str) -> Effect | None:
+        """What running method ``name`` does to the document (D2026), or ``None``: there is no such method."""
+        entry = self._methods.get(name)
+        return None if entry is None else entry.effect
+
+    def journaled(self, name: Any) -> bool:
+        """Does method ``name`` write the document's journal (its effect, D2026)? ``False`` for no such method."""
         entry = self._methods.get(name) if isinstance(name, str) else None
-        return entry is not None and entry.write
+        return entry is not None and entry.effect.journaled
 
     # -- running ----------------------------------------------------------------------
     def hashes_of(self, raw: str | bytes, user: str) -> list[tuple[str, str]]:
@@ -702,6 +747,7 @@ class MethodTable:
             "methods": {
                 m.name: {
                     "write": m.write,
+                    "effect": m.effect.value,
                     "reads": m.reads,
                     "late": m.late,
                     "doc": m.doc,
@@ -776,7 +822,7 @@ def _checkpoint(info) -> CheckpointView:
 # (its ``apps`` front matter), so `_help_search` only has to pass the asking document's own app along; no table of
 # which id belongs to which app lives here. Not gated by ``allowed_methods`` (nothing here writes), so the ``ai``
 # user gets the same read access as everybody (E13.4).
-@core_methods.method("help_search", 'query:str=""')
+@core_methods.method("help_search", 'query:str=""', effect=Effect.READ)
 def _help_search(ctx, *, query):
     """Help topics for `ctx`'s own app whose title, tags or ``explains`` mention ``query`` (case-insensitive);
     every topic for this app, by title, if ``query`` is blank. A topic that names no app at all is for every app.
@@ -786,7 +832,7 @@ def _help_search(ctx, *, query):
     return [topic.summary() for topic in found]
 
 
-@core_methods.method("help_topic", "id:str")
+@core_methods.method("help_topic", "id:str", effect=Effect.READ)
 def _help_topic(ctx, *, id):
     """One help topic in full, by the id a `help_search` result gave. Unlike `help_search`, not re-scoped to
     `ctx`'s own app: an id already names one exact topic, the same way a direct link works wherever it came from. In
@@ -798,7 +844,7 @@ def _help_topic(ctx, *, id):
 
 
 # -- language (E5.7, D323)
-@core_methods.method("set_locale", "locale:str")
+@core_methods.method("set_locale", "locale:str", effect=Effect.PRIVATE)
 def _set_locale(ctx, *, locale):
     """The interface language of this window changed (the person chose another one): what the server says to it from
     now on, errors and help, is in it where there is a translation. Like the `locale` of `hello` it is only ever the
@@ -809,7 +855,7 @@ def _set_locale(ctx, *, locale):
 
 
 # -- reading
-@core_methods.method("ping")
+@core_methods.method("ping", effect=Effect.READ)
 def _ping(ctx) -> Revisioned:
     """The current revision of the document's line (and a cheap liveness check)."""
     return {"revision": _rev_text(ctx.document.revision), "branch": ctx.document.branch}
@@ -819,7 +865,7 @@ def _rev_text(revision: Revision | None) -> str | None:
     return None if revision is None else revision.to_data()
 
 
-@core_methods.method("snapshot")
+@core_methods.method("snapshot", effect=Effect.VIEW)
 def _snapshot(ctx):
     """The whole state of the document and the revision it is at (can be large; apps offer viewports)."""
     doc = ctx.document
@@ -832,7 +878,7 @@ def _snapshot(ctx):
     }
 
 
-@core_methods.method("branches", reads="history")
+@core_methods.method("branches", reads="history", effect=Effect.READ)
 def _branches(ctx) -> list[BranchView]:
     """The branches of the document's history: the active one and the ones a restore left behind."""
     return [
@@ -846,7 +892,7 @@ def _branches(ctx) -> list[BranchView]:
     ]
 
 
-@core_methods.method("peek_branch", "branch:str", reads="history")
+@core_methods.method("peek_branch", "branch:str", reads="history", effect=Effect.READ)
 def _peek_branch(ctx, branch):
     """A read-only look at any branch (active or hidden), without switching to it (E3.8): its revision and full
     state, in the shape of `snapshot`. For previewing before proposing a restore or a switch. `command_error` for
@@ -861,14 +907,14 @@ def _peek_branch(ctx, branch):
     }
 
 
-@core_methods.method("restore_policy", reads="history")
+@core_methods.method("restore_policy", reads="history", effect=Effect.READ)
 def _restore_policy(ctx):
     """How silence at a proposal's deadline is read (E3.7): `consensus` (must actively agree) or `veto` (must
     actively object). One choice for the whole document, an owner's to make (`set_restore_policy`)."""
     return {"policy": ctx.restore.policy}
 
 
-@core_methods.method("set_restore_policy", "policy:str", write=True)
+@core_methods.method("set_restore_policy", "policy:str", write=True, effect=Effect.SHARED)
 def _set_restore_policy(ctx, policy):
     """Owners only: choose `consensus` or `veto` for this document (see `restore_policy`)."""
     if ctx.account.role != "owner":
@@ -881,7 +927,7 @@ def _set_restore_policy(ctx, policy):
     return {"policy": policy}
 
 
-@core_methods.method("propose_restore", "checkpoint:int", write=True)
+@core_methods.method("propose_restore", "checkpoint:int", write=True, effect=Effect.HISTORY)
 def _propose_restore(ctx, checkpoint):
     """Propose going back to a checkpoint (E3.7). Everybody connected now as an owner or editor must agree before
     it happens — unless you are the only one, in which case it happens at once, same as `branch` always does.
@@ -908,7 +954,7 @@ def _propose_restore(ctx, checkpoint):
     return {"applied": applied, "proposal": None if proposal is None else proposal.to_data()}
 
 
-@core_methods.method("propose_restore_step", "revision:revision", write=True)
+@core_methods.method("propose_restore_step", "revision:revision", write=True, effect=Effect.HISTORY)
 def _propose_restore_step(ctx, revision):
     """Propose going back to the state after one step of the history (D553), the way `propose_restore` goes back to
     a checkpoint, with the same agreement: everybody connected now as an owner or editor, or at once if you are the
@@ -936,7 +982,7 @@ def _propose_restore_step(ctx, revision):
     return {"applied": applied, "proposal": None if proposal is None else proposal.to_data()}
 
 
-@core_methods.method("propose_switch", "branch:str", write=True)
+@core_methods.method("propose_switch", "branch:str", write=True, effect=Effect.HISTORY)
 def _propose_switch(ctx, branch):
     """Propose making another branch active again, such as the way back after a restore (E3.7). Same consent as
     `propose_restore`. `command_error` for a name that is not a branch of this document, or if a proposal is
@@ -956,7 +1002,7 @@ def _propose_switch(ctx, branch):
     return {"applied": applied, "proposal": None if proposal is None else proposal.to_data()}
 
 
-@core_methods.method("answer_restore", "agree:bool", write=True)
+@core_methods.method("answer_restore", "agree:bool", write=True, effect=Effect.HISTORY)
 def _answer_restore(ctx, agree):
     """Agree or decline the open proposal (E3.7). Resolves it at once if that was the last answer needed, or the
     moment anybody declines. `command_error` if nothing is open."""
@@ -973,7 +1019,7 @@ def _answer_restore(ctx, agree):
     return {"resolved": outcome}
 
 
-@core_methods.method("discard_side_history", write=True)
+@core_methods.method("discard_side_history", write=True, effect=Effect.HISTORY)
 def _discard_side_history(ctx):
     """Owners only: permanently forget every hidden line (E3.8) — everything a restore ever left behind that is
     not part of the visible history. Returns the revisions removed. `command_error` while a proposal is open
@@ -1032,7 +1078,7 @@ def _others_reached(ctx, plan) -> list[str]:
     return sorted(author for author in authors if author.casefold() != me)
 
 
-@core_methods.method("redaction_plan", _REDACTION_PARAMS + " state:bool=true", reads="history")
+@core_methods.method("redaction_plan", _REDACTION_PARAMS + " state:bool=true", reads="history", effect=Effect.READ)
 def _redaction_plan(ctx, revisions, chat, parts, state):
     """What redacting these steps (`revisions`, on any line) and chat messages (`chat`, by number) would do, without
     doing it (D721). Owners may name anything they can read, editors only their own work (D727). `parts` blanks only
@@ -1068,7 +1114,7 @@ def _redaction_plan(ctx, revisions, chat, parts, state):
     return out
 
 
-@core_methods.method("redact", _REDACTION_PARAMS + " dependents:list", write=True)
+@core_methods.method("redact", _REDACTION_PARAMS + " dependents:list", write=True, effect=Effect.HISTORY)
 def _redact(ctx, revisions, chat, parts, dependents):
     """Carry out the redaction `redaction_plan` showed (D229), with the same rights (D727). `dependents` repeats the
     dependents the plan named, as the confirmation that they were shown: if the plan now names others (somebody worked
@@ -1095,7 +1141,7 @@ def _redact(ctx, revisions, chat, parts, dependents):
     return {"revision": applied.revision.to_data()}
 
 
-@core_methods.method("withdraw_restore", write=True)
+@core_methods.method("withdraw_restore", write=True, effect=Effect.HISTORY)
 def _withdraw_restore(ctx):
     """Take back the open proposal: whoever made it, or an owner. `command_error` if nothing is open."""
     if ctx.account.is_ai:
@@ -1108,7 +1154,7 @@ def _withdraw_restore(ctx):
     return {}
 
 
-@core_methods.method("changes_since", "revision:revision?", reads="history")
+@core_methods.method("changes_since", "revision:revision?", reads="history", effect=Effect.READ)
 def _changes_since(ctx, revision):
     """The entries after a revision (everything if null), for bringing a replica up to date. A revision that is not
     on the document's line any more (it went back to a checkpoint) gives the error `stale`: reload with `snapshot`."""
@@ -1120,7 +1166,7 @@ def _changes_since(ctx, revision):
         ) from None
 
 
-@core_methods.method("log", "limit:int=200", reads="history")
+@core_methods.method("log", "limit:int=200", reads="history", effect=Effect.VIEW)
 def _log(ctx, limit) -> list[LogEntry]:
     """The visible history, oldest first, as sentences for a history panel: the newest `limit` entries (1 to 5000) of
     the active line as `{revision, author, origin, time, label, summary, of}`. `summary` may name values (a cell and
@@ -1154,7 +1200,7 @@ def _entry_view(entry) -> LogEntry:
     return view
 
 
-@core_methods.method("peek_revision", "revision:revision state:bool=true", reads="history")
+@core_methods.method("peek_revision", "revision:revision state:bool=true", reads="history", effect=Effect.READ)
 def _peek_revision(ctx, revision, state):
     """A read-only look at the document after one step of its history, on any line, for replaying it (D551): `{revision,
     entry, focus, app, state_schema, state}`. `entry` is the step as `log` gives it; `focus` lists the regions the step
@@ -1178,7 +1224,7 @@ def _peek_revision(ctx, revision, state):
     return out
 
 
-@core_methods.method("chat_log", "limit:int=200", reads="chat")
+@core_methods.method("chat_log", "limit:int=200", reads="chat", effect=Effect.READ)
 def _chat_log(ctx, limit) -> list[ChatMessage]:
     """The chat this account may read, oldest first: messages for everybody and the private ones it sent or got.
     The newest `limit` (1 to 5000), each as in the `chat` event."""
@@ -1188,20 +1234,20 @@ def _chat_log(ctx, limit) -> list[ChatMessage]:
     return typing.cast(list[ChatMessage], [record.to_data() for record in ctx.reader.chat(ctx.document.chat)[-limit:]])
 
 
-@core_methods.method("history", reads="history")
+@core_methods.method("history", reads="history", effect=Effect.READ)
 def _history(ctx) -> UndoState:
     """This account's undo and redo state."""
     h = ctx.document.history_for(ctx.user)
     return {"can_undo": h.can_undo, "can_redo": h.can_redo, "undo_label": h.undo_label, "redo_label": h.redo_label}
 
 
-@core_methods.method("checkpoints", reads="history")
+@core_methods.method("checkpoints", reads="history", effect=Effect.VIEW)
 def _checkpoints(ctx) -> list[CheckpointView]:
     """The saved checkpoints of the document's line, oldest first."""
     return [_checkpoint(info) for info in ctx.document.checkpoints]
 
 
-@core_methods.method("users")
+@core_methods.method("users", effect=Effect.READ)
 def _users(ctx):
     """The names of the people connected to the document now (for addressing chat messages)."""
     return ctx.users()
@@ -1214,20 +1260,20 @@ def _stepped(applied) -> dict:
     return {"applied": applied is not None, "revision": None if applied is None else applied.revision.to_data()}
 
 
-@core_methods.method("undo", write=True)
+@core_methods.method("undo", write=True, effect=Effect.HISTORY)
 def _undo(ctx):
     """Undo this account's last step. `conflict` if a colleague changed the same thing since, `locked` if somebody
     holds it."""
     return _stepped(ctx.document.undo(ctx.user))
 
 
-@core_methods.method("redo", write=True)
+@core_methods.method("redo", write=True, effect=Effect.HISTORY)
 def _redo(ctx):
     """Redo this account's last undone step. Same errors as undo."""
     return _stepped(ctx.document.redo(ctx.user))
 
 
-@core_methods.method("save_checkpoint", "label:str?", write=True)
+@core_methods.method("save_checkpoint", "label:str?", write=True, effect=Effect.SHARED)
 def _save_checkpoint(ctx, label):
     """File > Save: label the current state. `saved` is false if nothing changed since the last checkpoint."""
     info = ctx.document.save_checkpoint(ctx.user, label)
@@ -1235,7 +1281,7 @@ def _save_checkpoint(ctx, label):
 
 
 # -- presence and locks
-@core_methods.method("presence", "regions:regions")
+@core_methods.method("presence", "regions:regions", effect=Effect.READ)
 def _presence(ctx, regions):
     """Tell the others where you are (the regions you look at). Not a change of the document, so viewers may use it.
     Others receive an `ephemeral` event of kind `presence`."""
@@ -1243,7 +1289,7 @@ def _presence(ctx, regions):
     return {}
 
 
-@core_methods.method("lock", "regions:regions", write=True)
+@core_methods.method("lock", "regions:regions", write=True, effect=Effect.SHARED)
 def _lock(ctx, regions):
     """Hold these regions while you edit them: others cannot change them until you unlock, move on, or go quiet.
     `locked` if a colleague holds any part. Renew by locking again."""
@@ -1251,7 +1297,7 @@ def _lock(ctx, regions):
     return {}
 
 
-@core_methods.method("unlock", write=True)
+@core_methods.method("unlock", write=True, effect=Effect.SHARED)
 def _unlock(ctx):
     """Let go of what you hold; you stay visible where you were."""
     hold = ctx.document.presence.of(ctx.user)
@@ -1261,7 +1307,9 @@ def _unlock(ctx):
 
 
 # -- people
-@core_methods.method("add_user", 'name:str password:str role:str="editor"', hashes=(("name", "password"),))
+@core_methods.method(
+    "add_user", 'name:str password:str role:str="editor"', hashes=(("name", "password"),), effect=Effect.PEOPLE
+)
 def _add_user(ctx, name, password, role):
     """Owners only: let a person into this document with a name and a password you give them (they can keep using
     it; there is no way yet to change it). `role` is `editor` or `viewer`. Returns `{user, role}`; `command_error`
@@ -1276,7 +1324,7 @@ def _add_user(ctx, name, password, role):
     return {"user": account.user, "role": account.role}
 
 
-@core_methods.method("change_role", "name:str role:str", late=True)
+@core_methods.method("change_role", "name:str role:str", late=True, effect=Effect.PEOPLE)
 def _change_role(ctx, name, role):
     """Owners only: give `name` the role `editor` or `viewer` (D1263). Lowering an editor to viewer renews the history
     and chat keys of the document, which takes about as long as writing its file once; raising one renews nothing.
@@ -1295,7 +1343,7 @@ def _change_role(ctx, name, role):
     return _people_change(ctx, name, lambda: (ctx.directory.set_role(ctx.doc_id, name, role), None), "role_changed")
 
 
-@core_methods.method("remove_person", "name:str", late=True)
+@core_methods.method("remove_person", "name:str", late=True, effect=Effect.PEOPLE)
 def _remove_person(ctx, name):
     """Owners only: take `name` out of this document and renew the keys she held (D1263). She keeps what she has already
     seen and any copy of the file she holds; the new keys protect what is written from now on. Her private notes are
@@ -1341,7 +1389,7 @@ def _people_change(ctx, name, act, kind) -> Later:
     return Later(work())
 
 
-@core_methods.method("new_recovery_key")
+@core_methods.method("new_recovery_key", effect=Effect.PEOPLE)
 def _new_recovery_key(ctx):
     """Owners only: make a new recovery key for this document. It is the way back in for somebody who has lost their
     password (`hello` with `recovery_key`), and it is shown here, this once: the server keeps nothing of it. A key the
@@ -1354,7 +1402,7 @@ def _new_recovery_key(ctx):
     return {"recovery_key": ctx.directory.new_recovery_key(ctx.doc_id)}
 
 
-@core_methods.method("roster")
+@core_methods.method("roster", effect=Effect.READ)
 def _roster(ctx):
     """Everybody who may log in to this document, not just who is connected now, in the order they were added:
     `[{user, role}, ...]`. Needed to choose who to hand ownership to. `unavailable` on a server that does not list
@@ -1364,7 +1412,7 @@ def _roster(ctx):
     return [{"user": account.user, "role": account.role} for account in ctx.directory.list_people(ctx.doc_id)]
 
 
-@core_methods.method("leave", "password:str", hashes=(("@user", "password"),))
+@core_methods.method("leave", "password:str", hashes=(("@user", "password"),), effect=Effect.PEOPLE)
 def _leave(ctx, password):
     """Remove yourself from this document, confirming it is really you with your own current password. Refused if
     you are the document's only owner: make somebody else the owner first (`propose_owner`). Returns `{left:
@@ -1381,6 +1429,7 @@ def _leave(ctx, password):
     "change_password",
     "old_password:str new_password:str",
     hashes=(("@user", "old_password"), ("@user", "new_password")),
+    effect=Effect.PEOPLE,
 )
 def _change_password(ctx, old_password, new_password):
     """Choose a new password for this document, confirming it is really you with your current one (D448). Only your
@@ -1397,7 +1446,7 @@ def _change_password(ctx, old_password, new_password):
     return {"changed": True}
 
 
-@core_methods.method("propose_owner", "name:str password:str", hashes=(("@user", "password"),))
+@core_methods.method("propose_owner", "name:str password:str", hashes=(("@user", "password"),), effect=Effect.PEOPLE)
 def _propose_owner(ctx, name, password):
     """Owners only: ask `name` (who must already be an editor of this document) to become its owner instead of you,
     confirming it is really you with your own current password. They have a while to accept (`accept_owner`);
@@ -1412,7 +1461,7 @@ def _propose_owner(ctx, name, password):
     return {"proposed": name}
 
 
-@core_methods.method("accept_owner", "password:str", hashes=(("@user", "password"),))
+@core_methods.method("accept_owner", "password:str", hashes=(("@user", "password"),), effect=Effect.PEOPLE)
 def _accept_owner(ctx, password):
     """Accept an ownership transfer proposed to you (`propose_owner`), confirming it is really you with your own
     current password. You are the owner from now on; reconnect to be recognised as one by the server for the rest
@@ -1427,7 +1476,7 @@ def _accept_owner(ctx, password):
     return {"accepted": True}
 
 
-@core_methods.method("delete_document", "password:str", hashes=(("@user", "password"),))
+@core_methods.method("delete_document", "password:str", hashes=(("@user", "password"),), effect=Effect.PEOPLE)
 def _delete_document(ctx, password):
     """Owners only: remove this document from the server for good — its file, its history and its chat, everybody's
     access to it — confirming it is really you with your own current password. There is no way back from this: make
@@ -1443,7 +1492,9 @@ def _delete_document(ctx, password):
     return {"deleted": True}
 
 
-@core_methods.method("set_details", "password:str description:text tags:list", hashes=(("@user", "password"),))
+@core_methods.method(
+    "set_details", "password:str description:text tags:list", hashes=(("@user", "password"),), effect=Effect.PEOPLE
+)
 def _set_details(ctx, password, description, tags):
     """Owners and editors: say what this document is about. `description` is Markdown, `tags` a list of short words;
     both replace what was there, and both are kept in the plain part of the document file so that everybody who may
@@ -1486,7 +1537,7 @@ def audit_row(record: AuditRecord) -> dict:
     }
 
 
-@core_methods.method("export_content", leaves="export")
+@core_methods.method("export_content", leaves="export", effect=Effect.READ)
 def _export_content(ctx):
     """The document's current content, as Claudia's own format — not Word, Excel or PowerPoint; import and export
     for those is separate, planned work: `{format, app, exported_at, state_schema, state}`. Does not include the
@@ -1501,7 +1552,7 @@ def _export_content(ctx):
     }
 
 
-@core_methods.method("export_claudia", "include_history:bool=false", leaves="export")
+@core_methods.method("export_claudia", "include_history:bool=false", leaves="export", effect=Effect.READ)
 def _export_claudia(ctx, include_history):
     """File ▸ Export… ▸ Claudia, unencrypted (D1270): one zip anybody can read, with the document's content as
     `content.json` and, if an owner asks for it with `include_history`, the history (hidden side lines included) and
@@ -1554,7 +1605,7 @@ REPORTS_PER_MINUTE = 20
 MAX_REPORTED_PAGES = 100_000
 
 
-@core_methods.method("report_output", "kind:str format:str pages:int")
+@core_methods.method("report_output", "kind:str format:str pages:int", effect=Effect.READ)
 def _report_output(ctx, kind, format, pages):
     """A print or a PDF that this window has just made (D1271): `kind` is `print` or `pdf`, `format` what it was made
     as (`print`, `pdf`), `pages` how many pages the document has. The server records who did it: you, from your
@@ -1574,7 +1625,7 @@ def _report_output(ctx, kind, format, pages):
     return {"recorded": True}
 
 
-@core_methods.method("audit_log", reads="history")
+@core_methods.method("audit_log", reads="history", effect=Effect.READ)
 def _audit_log(ctx):
     """What has left the document in a form that can be read outside Claudia, oldest first, as `{kind, who, when,
     format, parts, pages}` (D1271): exports in any format, prints and PDFs. For owners and editors; a viewer does not
@@ -1584,7 +1635,7 @@ def _audit_log(ctx):
     return [audit_row(record) for record in ctx.directory.audit_rows(ctx.doc_id)]
 
 
-@core_methods.method("ai_consent")
+@core_methods.method("ai_consent", effect=Effect.READ)
 def _ai_consent(ctx):
     """Whether the owners allowed Claude to be sent this document's content when somebody asks `@ai` here (D264): off
     until an owner says so. Any role may read it, a viewer too. Returns `{provider, allowed, by, at, owners,
@@ -1596,7 +1647,7 @@ def _ai_consent(ctx):
     return _consent_answer(ctx, state)
 
 
-@core_methods.method("set_ai_consent", "allowed:bool", write=True)
+@core_methods.method("set_ai_consent", "allowed:bool", write=True, effect=Effect.SHARED)
 def _set_ai_consent(ctx, allowed):
     """Owners only: allow (`allowed` true) or withdraw Claude being sent this document's content when somebody asks
     `@ai` here. Recorded in the document file with who and when; it is not a change of the document and cannot be
@@ -1634,7 +1685,7 @@ def _owners(ctx) -> list[str]:
     return [account.user for account in ctx.directory.list_people(ctx.doc_id) if account.role == "owner"]
 
 
-@core_methods.method("download_claudia", "password:str", hashes=(("@user", "password"),), late=True)
+@core_methods.method("download_claudia", "password:str", hashes=(("@user", "password"),), late=True, effect=Effect.READ)
 def _download_claudia(ctx, password):
     """File ▸ Download (D110, D1270): the document as Claudia's own sealed file, to keep on your computer. An owner
     gets the whole file; an editor gets it with only her own key slot; a viewer gets only what the content key opens
@@ -1651,10 +1702,11 @@ def _download_claudia(ctx, password):
     if fonts is not None:  # an owner's or an editor's copy has the history, and so its checkpoints' fonts
         viewer = ctx.account.role == "viewer"
         carried = fonts.to_carry(ctx.document) if viewer else fonts.to_carry_with_history(ctx.document)
-    original = original_may_go(ctx)
+    may_go = original_may_go_later(ctx)
     later = getattr(ctx.directory, "sealed_copy_later", None)  # a sealed store packs in a thread first (D1969)
 
     async def work() -> dict:
+        original = await asyncio.to_thread(may_go)  # the original is read beside the loop (PERF-25)
         try:
             if later is not None:
                 data = await later(ctx.doc_id, ctx.user, password, fonts=carried, original=original)
@@ -1677,7 +1729,7 @@ def _download_claudia(ctx, password):
 
 
 # -- chat
-@core_methods.method("chat", "text:text ai_mode:str?", write=True)
+@core_methods.method("chat", "text:text ai_mode:str?", write=True, effect=Effect.SHARED)
 def _chat(ctx, text, ai_mode):
     """`@username message` for one person who is connected (names may contain spaces; case does not matter), a message
     without a leading @ (or `@all message`) for everybody. Chat is kept apart from the document's changes. Returns the

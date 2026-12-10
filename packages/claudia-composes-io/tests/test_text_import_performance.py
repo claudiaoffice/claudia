@@ -1,4 +1,5 @@
-"""Performance guards for importing a text (PERF-21): reading a docx or an odt grows with its length, no faster.
+"""Performance guards for importing a text (PERF-21, PERF-23): reading a docx or an odt grows with its length, no
+faster.
 
 Scaling tests, not stopwatches (see ``claudia-core/tests/test_performance.py``): the work of reading a file is counted
 (``work_of``) and compared with the work of reading one half as long, or one without unused styles.
@@ -8,8 +9,10 @@ from io import BytesIO
 
 import docx
 from claudia_composes_io import DOCX, ODT, docx_to_text, text_to_odt
+from claudia_composes_io._annotations import name_paragraphs
 from docx.enum.style import WD_STYLE_TYPE
 
+from claudia_composes import Paragraph, TextModel
 from claudia_core.testing import work_of
 
 SMALL, LARGE = 300, 600
@@ -45,3 +48,18 @@ def test_styles_nobody_uses_hardly_add_to_reading_a_docx():
     """Each paragraph's style is looked up once per style, not once per paragraph among all the file's styles."""
     plain, styled = docx_of(LARGE), docx_of(LARGE, unused_styles=100)
     assert work_of(lambda: DOCX.read(styled)) < work_of(lambda: DOCX.read(plain)) * 1.3
+
+
+def _bookmarked(paragraphs: int) -> tuple[TextModel, dict[str, list[str]]]:
+    """A text of ``paragraphs`` paragraphs, each inside a bookmark that names it."""
+    model = TextModel([Paragraph(f"p{n}", "body", f"Paragraph {n}") for n in range(paragraphs)])
+    return model, {f"p{n}": [f"Item_{n}"] for n in range(paragraphs)}
+
+
+def test_naming_twice_as_many_bookmarked_paragraphs_is_at_most_about_twice_the_work():
+    """PERF-23: each name is looked up among the names taken so far, not among a set made anew for every name."""
+    small, large = _bookmarked(SMALL), _bookmarked(LARGE)
+    assert (
+        work_of(lambda: name_paragraphs(*large, spaces=False))
+        < work_of(lambda: name_paragraphs(*small, spaces=False)) * 2.3
+    )

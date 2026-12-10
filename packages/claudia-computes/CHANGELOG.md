@@ -59,6 +59,8 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ### Fixed
 - An axis title that came from a header follows it (UX-118). Purposes of columns go with their columns when others are
   inserted or deleted. Removing a sheet that charts read names the charts (UX-120).
+- Removing a sheet takes the pivots on it along, and undo brings them back; their definitions stayed behind, shown nowhere,
+  and kept their names taken (CODE-178). New: `WorkbookModel.pivots_on()`.
 
 ### Security
 - `ApplyCalculated` is a change only the server makes (`sender = "server"`, SEC-25, D2007): a heavy formula's result

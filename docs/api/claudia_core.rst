@@ -675,6 +675,7 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. rubric:: ``claudia_core.names``
 
 .. autofunction:: claudia_core.distinct_name
+.. autoclass:: claudia_core.TakenNames
 .. autofunction:: claudia_core.free_names
 .. autodata:: claudia_core.MAX_THING_NAME
 

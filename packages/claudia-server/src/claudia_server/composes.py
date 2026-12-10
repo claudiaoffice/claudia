@@ -97,7 +97,7 @@ from .i18n import message_of, msg
 from .object_methods import Placement, add_object_methods
 from .office_export import export_later
 from .printing import add_language_methods, people_only
-from .protocol import Context, MethodTable, RequestError, core_methods
+from .protocol import Context, Effect, MethodTable, RequestError, core_methods
 from .replay import add_replay_methods
 from .scrapbook_methods import add_scrapbook_methods
 from .shape_methods import add_shape_methods
@@ -169,7 +169,7 @@ def _inside(model: TextModel, paragraph: str, offset: int, what: str = "offset")
 
 
 # ------------------------------------------------------------------------------ reading
-@composes_methods.method("paragraphs")
+@composes_methods.method("paragraphs", effect=Effect.VIEW)
 def _paragraphs(ctx):
     """The paragraphs in order, each as `{id, style, text, runs}` (`runs` are `[length, author, via]`: who wrote
     which stretch), the styles (see `styles`), the lists and the schemes they can have, and the revision they are
@@ -211,14 +211,14 @@ def _paragraph_view(model, paragraph, labels, entries, shown) -> dict:
     return view
 
 
-@composes_methods.method("proposals")
+@composes_methods.method("proposals", effect=Effect.VIEW)
 def _proposals(ctx):
     """The proposals that are still open, as `{id, author, paragraph, start, end, original, replacement, reason,
     state, outdated}`. `replacement` is null for a remark. An outdated one cannot be accepted any more."""
     return _text(ctx).visible_proposals()
 
 
-@composes_methods.method("export_choices")
+@composes_methods.method("export_choices", effect=Effect.READ)
 def _export_choices(ctx):
     """What the export dialog may offer besides the format: `{descriptions}`, how many paragraphs have a description
     that `export_office` could write as a review comment (`description_comments`). The tick is shown only when it is
@@ -231,6 +231,7 @@ def _export_choices(ctx):
     "format:str tracked_changes:bool=false description_comments:bool=false",
     leaves="export",
     late=True,
+    effect=Effect.READ,
 )
 def _export_office(ctx, *, format, tracked_changes, description_comments):
     """The document's current content as bytes of a Word file (`format` `"docx"`) or an OpenDocument text (`"odt"`),
@@ -361,7 +362,10 @@ def _named(text: str, lines: int) -> str:
 
 
 @composes_methods.method(
-    "replace_text", "paragraph:str start:int end_paragraph:str end:int text:text base:revision?", write=True
+    "replace_text",
+    "paragraph:str start:int end_paragraph:str end:int text:text base:revision?",
+    write=True,
+    effect=Effect.COMMAND,
 )
 def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, base):
     """Replace the text from `paragraph`:`start` up to `end_paragraph`:`end` by `text` (offsets count characters). A
@@ -379,7 +383,7 @@ def _replace_text(ctx, *, paragraph, start, end_paragraph, end, text, base):
     return {"revision": applied.revision.to_data(), **result}
 
 
-@composes_methods.method("add_paragraph_after", "paragraph:str base:revision?", write=True)
+@composes_methods.method("add_paragraph_after", "paragraph:str base:revision?", write=True, effect=Effect.COMMAND)
 def _add_paragraph_after(ctx, *, paragraph, base):
     """An empty paragraph right after the paragraph `paragraph`, in the style Enter at its end would give, and after
     what hangs from its end: a table there stays where it is, before the new paragraph (D1331). Returns the revision and
@@ -400,7 +404,7 @@ def _add_paragraph_after(ctx, *, paragraph, base):
     return {"revision": applied.revision.to_data(), "paragraph": new, "offset": 0}
 
 
-@composes_methods.method("set_style", "paragraph:str style:str base:revision?", write=True)
+@composes_methods.method("set_style", "paragraph:str style:str base:revision?", write=True, effect=Effect.COMMAND)
 def _set_style(ctx, *, paragraph, style, base):
     """Give the paragraph `paragraph` the style named `style` (one of the ids `paragraphs` lists)."""
     return done(ctx, SetStyle(paragraph, style), base)
@@ -414,7 +418,9 @@ def _language_or_refusal(language):
         raise RequestError("command_error", message_of(exc)) from None
 
 
-@composes_methods.method("set_paragraph_language", "paragraphs:list language:str? base:revision?", write=True)
+@composes_methods.method(
+    "set_paragraph_language", "paragraphs:list language:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _set_paragraph_language(ctx, *, paragraphs, language, base):
     """State the language of the paragraphs `paragraphs` (ids): a BCP 47 tag, `zxx` for no language (never checked),
     or `null` for the document's. One step for everybody, in the history. `command_error` for a value that is not a
@@ -425,7 +431,9 @@ def _set_paragraph_language(ctx, *, paragraphs, language, base):
     return done(ctx, SetParagraphLanguage(tuple(paragraphs), _language_or_refusal(language)), base)
 
 
-@composes_methods.method("set_words_language", "ranges:list language:str? base:revision?", write=True)
+@composes_methods.method(
+    "set_words_language", "ranges:list language:str? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _set_words_language(ctx, *, ranges, language, base):
     """State the language of words: `ranges` are `{paragraph, start, end}`, one per paragraph a selection touches
     (characters of the paragraph's text); `language` a BCP 47 tag, `zxx` for no language, or `null` for their
@@ -446,14 +454,14 @@ def _set_words_language(ctx, *, ranges, language, base):
 
 
 # ------------------------------------------------------------------------------ the page (D904)
-@composes_methods.method("page")
+@composes_methods.method("page", effect=Effect.VIEW)
 def _page(ctx):
     """The page the text is printed on: `{paper, width, height, orientation, margins, page_numbers}`, lengths in
     mpt (thousandths of a point), `width` the short side, `margins` top, right, bottom, left."""
     return _text(ctx).page.to_data()
 
 
-@composes_methods.method("set_page", "setup:dict base:revision?", write=True)
+@composes_methods.method("set_page", "setup:dict base:revision?", write=True, effect=Effect.PRINT)
 def _set_page(ctx, *, setup, base):
     """Lay the text out on another page (`setup` as `page` returns it). One step for everybody, in the history.
     `command_error` names what is wrong with a page that cannot be used."""
@@ -466,14 +474,14 @@ def _set_page(ctx, *, setup, base):
 
 
 # ------------------------------------------------------------------------------ the bibliography (E9.15, D2183)
-@composes_methods.method("bibliography")
+@composes_methods.method("bibliography", effect=Effect.VIEW)
 def _bibliography(ctx) -> BibliographyView:
     """The bibliography of the text: its entries in the order they were added, each with its citation key and type,
     the family names of its authors, its year and title as they read, and its BibTeX `text` as it was given."""
     return {"entries": _text(ctx).bibliography.to_summaries()}  # type: ignore[typeddict-item]  # BibEntry.to_summary
 
 
-@composes_methods.method("add_bibliography_entry", "bibtex:str base:revision?", write=True)
+@composes_methods.method("add_bibliography_entry", "bibtex:str base:revision?", write=True, effect=Effect.COMMAND)
 def _add_bibliography_entry(ctx, *, bibtex, base):
     """Add one BibTeX entry (`bibtex`, kept exactly as it is given) to the bibliography, as one step in the history;
     answers `{revision, entry}`, `entry` being the id it got. `command_error` says, in a sentence, what is wrong with
@@ -485,7 +493,9 @@ def _add_bibliography_entry(ctx, *, bibtex, base):
     return done(ctx, AddBibliographyEntry(entry_id, bibtex), base, entry=entry_id)
 
 
-@composes_methods.method("rename_bibliography_entry", "entry:str name:str base:revision?", write=True)
+@composes_methods.method(
+    "rename_bibliography_entry", "entry:str name:str base:revision?", write=True, effect=Effect.COMMAND
+)
 def _rename_bibliography_entry(ctx, *, entry, name, base):
     """Give the bibliography entry `entry` the name `name`, or back the name worked out from its authors, year and
     title for `""` (D2185). One step. `command_error` says which entry is called so already, or why `name` cannot be
@@ -496,7 +506,10 @@ def _rename_bibliography_entry(ctx, *, entry, name, base):
 
 
 @composes_methods.method(
-    "insert_citation", "paragraph:str offset:int entries:list mode:str? base:revision?", write=True
+    "insert_citation",
+    "paragraph:str offset:int entries:list mode:str? base:revision?",
+    write=True,
+    effect=Effect.COMMAND,
 )
 def _insert_citation(ctx, *, paragraph, offset, entries, mode, base):
     """Cite the bibliography entries `entries` (their ids, in order, each once) in `paragraph` at `offset`: one U+FFFC
@@ -521,7 +534,7 @@ add_language_methods(composes_methods)
 
 
 # ------------------------------------------------------------------------------ floating objects, for printing (D907)
-@composes_methods.method("objects")
+@composes_methods.method("objects", effect=Effect.VIEW)
 def _objects(ctx):
     """The floating objects of the text, back to front (the one in front last, whatever paragraph it hangs from:
     D1754), as `{revision, objects}`. An object is the shape all
@@ -538,7 +551,9 @@ def _objects(ctx):
 # ------------------------------------------------------------------------------ styles (E1.10, E9.7)
 # ``styles``, ``change_style``, ``rename_style``, ``check_css``, the palette and ``set_object_style`` are the
 # same in every app and come from ``.styles``. Only the one that names paragraphs stays here.
-@composes_methods.method("deviate_style", "parent:str paragraphs:list set:dict? text:text? base:revision?", write=True)
+@composes_methods.method(
+    "deviate_style", "parent:str paragraphs:list set:dict? text:text? base:revision?", write=True, effect=Effect.COMMAND
+)
 def _deviate_style(ctx, *, parent, paragraphs, set, text, base):
     """Make a new style from `parent` that differs in the CSS given (`set` properties, or `text`) and give it to the
     paragraphs `paragraphs`, in one step. It gets a provisional name such as “Heading 1 (changed)” and is marked
@@ -584,7 +599,7 @@ def _regions_at(ctx: Context, paragraph: str, offset: int, words: int) -> list[T
     return [zone, TextRange(paragraph, offset, offset)]
 
 
-@composes_methods.method("look", "paragraph:str offset:int words:int=3")
+@composes_methods.method("look", "paragraph:str offset:int words:int=3", effect=Effect.VIEW)
 def _look(ctx, *, paragraph, offset, words):
     """Show where my cursor is: the others see a caret and the ± `words` words around it. Locks nothing, so viewers
     may use it. The others receive an `ephemeral` event of kind `presence` with two text regions: the zone and the
@@ -593,7 +608,7 @@ def _look(ctx, *, paragraph, offset, words):
     return {}
 
 
-@composes_methods.method("hold", "paragraph:str offset:int words:int=3", write=True)
+@composes_methods.method("hold", "paragraph:str offset:int words:int=3", write=True, effect=Effect.SHARED)
 def _hold(ctx, *, paragraph, offset, words):
     """Show my cursor and lock the ± `words` words around it (D11): colleagues cannot change that text, nor undo into
     it, until I move on, call `unlock`, or have been quiet for a few seconds (renew by calling `hold` again).
@@ -604,7 +619,10 @@ def _hold(ctx, *, paragraph, offset, words):
 
 # ------------------------------------------------------------------------------ proposals (D262)
 @composes_methods.method(
-    "propose", "paragraph:str start:int end:int reason:text replacement:text? base:revision?", write=True
+    "propose",
+    "paragraph:str start:int end:int reason:text replacement:text? base:revision?",
+    write=True,
+    effect=Effect.COMMAND,
 )
 def _propose(ctx, *, paragraph, start, end, reason, replacement, base):
     """The ai only: propose that the text from `start` up to `end` of `paragraph` be replaced by `replacement`
@@ -618,7 +636,7 @@ def _propose(ctx, *, paragraph, start, end, reason, replacement, base):
     return {"proposal": command.id, "revision": applied.revision.to_data()}
 
 
-@composes_methods.method("accept_proposal", "id:str base:revision?", write=True)
+@composes_methods.method("accept_proposal", "id:str base:revision?", write=True, effect=Effect.COMMAND)
 def _accept(ctx, *, id, base):
     """Accept a proposal: I replace the text, and I am its author; the proposal's author is recorded as the one it
     came through. `command_error` if it is not open any more, is a remark, or the text under it has changed."""
@@ -630,7 +648,7 @@ def _accept(ctx, *, id, base):
     return done(ctx, command, base)
 
 
-@composes_methods.method("reject_proposal", "id:str base:revision?", write=True)
+@composes_methods.method("reject_proposal", "id:str base:revision?", write=True, effect=Effect.COMMAND)
 def _reject(ctx, *, id, base):
     """Reject a proposal, or dismiss a remark. Logged; undo reopens it."""
     proposal = _text(ctx).proposal(id)
@@ -712,7 +730,7 @@ add_shape_methods(
 )
 
 
-@composes_methods.method("set_wrap", "id:str wrap:str gap:int? base:revision?", write=True)
+@composes_methods.method("set_wrap", "id:str wrap:str gap:int? base:revision?", write=True, effect=Effect.COMMAND)
 def _set_wrap(ctx, *, id, wrap, gap, base):  # noqa: A002 - the wire name
     """How the text flows round an object (D1061, D1064): `over` (the words do not give way), `around` (they
     keep to the sides), `above-below` (they stop above it and go on below) or `behind` (the object is drawn
