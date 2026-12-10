@@ -840,6 +840,62 @@
           },
           {
             "accelerators": [
+              "<Primary><Alt><Shift>Left"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: the slide you are on is not the first",
+            "id": "edit.move-slide-left",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Slide Left",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>Right"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: the slide you are on is not the last",
+            "id": "edit.move-slide-right",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Slide Right",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>Home"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: the slide you are on is not the first",
+            "id": "edit.move-slide-to-start",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Slide to Start",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
+              "<Primary><Alt><Shift>End"
+            ],
+            "checkable": false,
+            "fits": "role: editor or owner \u00b7 document: the slide you are on is not the last",
+            "id": "edit.move-slide-to-end",
+            "key_macos": null,
+            "key_owner": "page",
+            "kind": "page",
+            "label": "Move Slide to End",
+            "role": null,
+            "start": false
+          },
+          {
+            "accelerators": [
               "<Primary>a"
             ],
             "checkable": false,

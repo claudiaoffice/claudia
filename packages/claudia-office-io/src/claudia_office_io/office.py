@@ -125,9 +125,9 @@ class FormatTemplate[M: DocumentModel](ABC):
 
     # -- the interface ----------------------------------------------------------------------------------------------
     def read(self, data: bytes) -> Reading:
-        """A model of the file ``data``, what of it the model does not show, and the fonts it carries."""
-        model, losses = self._read(data)
-        return Reading(model, losses, self.fonts_in(data))
+        """A model of the file ``data``, what of it the model does not show, and the fonts it carries, from one
+        unpacking of the file (PERF-18, PERF-24)."""
+        return self._read(data)
 
     def write(self, job: ExportJob) -> Exported:
         """The file of ``job``: the kept original changed in place when there is one that may be, else a new file
@@ -146,8 +146,9 @@ class FormatTemplate[M: DocumentModel](ABC):
 
     # -- what each format fills in -----------------------------------------------------------------------------------
     @abstractmethod
-    def _read(self, data: bytes) -> tuple[M, tuple[Loss, ...]]:
-        """The model of ``data`` and what of the file it does not show."""
+    def _read(self, data: bytes) -> Reading:
+        """The model of ``data``, what of the file it does not show and the fonts it carries (none, for a format whose
+        fonts are not read), all from one unpacking of the file."""
 
     @abstractmethod
     def _fresh(self, model: M, job: ExportJob) -> bytes:

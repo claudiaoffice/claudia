@@ -504,6 +504,9 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
 * **Deleting a slide.** `remove_slide` (`slide`) takes a slide away with everything on it, its notes and planned time,
   and the provisional layout nobody named that it was the last to follow (D1536), in one step; the only slide of a
   presentation stays (`command_error`).
+* **Moving a slide.** `move_slide` (`slide`, `at`) puts a slide at place `at` (from 0), the others keeping their order
+  (D2221), in one step that undo takes back; an unknown slide, a place the presentation does not have and the place
+  the slide has already are `command_error`. Undoing it is refused once a colleague moved or removed the same slide.
 * **The offer (E10.5, D1533).** `set_slide_layout` and `add_slide` give the slide an empty box in each placeholder it
   has nothing in; an empty box the new layout has no place for goes. `move_object`, `resize_object`, `rotate_object`,
   `set_object_style` and `remove_object` on a slide's box that takes a placeholder put that slide on a provisional

@@ -48,6 +48,7 @@ from claudia_core import (
     TableDef,
     TableLook,
     TableRegion,
+    TakenNames,
     TextStructure,
     ThingRenamed,
     VisualObject,
@@ -721,11 +722,9 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
                 titled.append((paragraph.id, title))
             elif stored := self.paragraph_names.get(paragraph.id):
                 names[paragraph.id] = stored
-        taken = [name for _kind, _id, name in super().named_things()]
-        taken.extend(names.values())
+        taken = TakenNames([*(name for _kind, _id, name in super().named_things()), *names.values()])
         for paragraph_id, title in titled:
-            names[paragraph_id] = distinct_name(title, taken)
-            taken.append(names[paragraph_id])
+            names[paragraph_id] = taken.take(title)
         return names
 
     def named_things(self):

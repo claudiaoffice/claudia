@@ -84,6 +84,7 @@ Commands
 
 .. autoclass:: claudia_creates.AddSlide
 .. autoclass:: claudia_creates.RemoveSlide
+.. autoclass:: claudia_creates.MoveSlide
 
 The plan of a talk
 ------------------

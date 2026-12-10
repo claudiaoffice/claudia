@@ -19,7 +19,7 @@ from claudia_server.apps import _METHODS
 from claudia_server.audience import EPHEMERAL_RULES, EVENT_RULES, shape_for
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
-from claudia_server.protocol import RequestError, core_methods
+from claudia_server.protocol import Effect, RequestError, core_methods
 
 INSERT = {"index": 0, "value": 5}
 PACKAGES = Path(__file__).resolve().parents[2]
@@ -328,7 +328,7 @@ def test_a_method_cannot_declare_a_part_there_is_not():
     from claudia_server.protocol import MethodTable
 
     with pytest.raises(ValueError, match="reads"):
-        MethodTable().method("x", reads="gossip")
+        MethodTable().method("x", reads="gossip", effect=Effect.READ)
 
 
 def test_the_protocol_description_says_what_each_method_reads():
@@ -343,7 +343,7 @@ def test_a_viewer_is_refused_before_the_method_runs():
 
     table = MethodTable()
 
-    @table.method("spy", reads="history")
+    @table.method("spy", reads="history", effect=Effect.READ)
     def spy(ctx):
         called.append(1)
 

@@ -34,7 +34,11 @@ def bookmark_name(paragraph_id: str) -> str:
 
 def mark_targets(paragraph: Any, name: str, ids: Iterator[int]) -> None:
     """Put a bookmark called ``name`` around the words of the python-docx ``paragraph``."""
-    element = paragraph._p  # python-docx's documented way to reach markup it does not model
+    mark_element(paragraph._p, name, ids)  # python-docx's documented way to reach markup it does not model
+
+
+def mark_element(element: Any, name: str, ids: Iterator[int]) -> None:  # noqa: ANN401 (lxml's element of python-docx)
+    """Put a bookmark called ``name`` around the words of the paragraph ``element`` (a ``w:p``)."""
     number = str(next(ids))
     start, end = OxmlElement("w:bookmarkStart"), OxmlElement("w:bookmarkEnd")
     start.set(qn("w:id"), number)

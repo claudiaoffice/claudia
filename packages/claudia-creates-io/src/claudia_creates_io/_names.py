@@ -3,14 +3,14 @@ everything in a document, so two things a file calls the same are told apart as 
 
 from __future__ import annotations
 
-from claudia_core import MAX_THING_NAME, clean_name, distinct_name, name_problem
+from claudia_core import MAX_THING_NAME, TakenNames, clean_name, name_problem
 
 
 class FileNames:
     """The names a file gives, taken one after the other as the import meets them."""
 
     def __init__(self) -> None:
-        self._taken: list[str] = []
+        self._taken = TakenNames()
 
     def take(self, said: str | None) -> str:
         """The name for what the file calls ``said``: ``""`` where it says nothing a name can be, else the name itself
@@ -18,6 +18,4 @@ class FileNames:
         name = clean_name((said or "")[:MAX_THING_NAME])
         if not name or name_problem(name) is not None:
             return ""
-        name = distinct_name(name, self._taken)
-        self._taken.append(name)
-        return name
+        return self._taken.take(name)

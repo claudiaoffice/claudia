@@ -119,12 +119,46 @@ def test_a_viewer_cannot_change_the_copy_either(paper):
     assert refused.value.code == "forbidden"
 
 
-@pytest.mark.parametrize("method", ["undo", "redo", "save_checkpoint", "chat", "redact", "lock"])
+@pytest.mark.parametrize(
+    "method",
+    [
+        "undo",  # history
+        "redo",
+        "redact",
+        "save_checkpoint",  # shared
+        "chat",
+        "lock",
+        "change_role",  # people
+        "scrapbook_jot",  # private
+        "what_if_commit",  # a command, but of the live document
+        "paragraphs",  # a view: asked with as_what_if
+        "ping",  # a read
+        "no_such_method",
+    ],
+)
 def test_what_is_not_an_edit_of_the_document_cannot_be_tried(paper, method):
     token = start(paper)
     with pytest.raises(RequestError) as refused:
         call(paper, "what_if_apply", {"token": token, "method": method, "params": {}})
     assert refused.value.code == "forbidden"
+
+
+def test_a_change_of_a_colour_role_is_an_edit_of_the_content_and_can_be_tried(paper):
+    """D2026: what may be tried is read from the method's effect. `set_role` gives a colour role another colour, a
+    command like any other edit; the hand-kept list it replaced refused it, taking it for a person's role."""
+
+    def accent(answer):
+        return next(role["colour"] for role in answer["roles"] if role["id"] == "accent")
+
+    token = start(paper)
+    call(
+        paper,
+        "what_if_apply",
+        {"token": token, "method": "set_role", "params": {"role": "accent", "colour": "#aa0000"}},
+    )
+    tried = call(paper, "as_what_if", {"token": token, "method": "palette"})
+    assert accent(tried).lower() == "#aa0000"
+    assert accent(call(paper, "palette", {})).lower() != "#aa0000", "the live document does not change"
 
 
 def test_a_person_has_so_many_and_a_document_has_so_many(paper):

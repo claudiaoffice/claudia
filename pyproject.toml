@@ -150,23 +150,25 @@ function"). Remove with the entry above, when a TypeDoc release accepts minimatc
 [tool.claudia.coverage-floors]
 # CODE-01: the least each package's tests must reach, statements and branches together, as a whole percentage. A floor
 # only goes up (`scripts/check_coverage.py --ratchet`, committed with the change that earned it); see that script.
+# Ratchet on CI's numbers, not a local run: CI's Python job has no LibreOffice, so the tests that run it skip there
+# and claudia-test-documents reaches 93.6% (a local run with LibreOffice reaches 94%).
 "claudia-ai" = 99
 "claudia-composes" = 97
 "claudia-composes-io" = 96
-"claudia-computes" = 93
+"claudia-computes" = 94
 "claudia-computes-io" = 95
-"claudia-document-file" = 95
 "claudia-core" = 94
 "claudia-creates" = 95
 "claudia-creates-io" = 94
+"claudia-document-file" = 95
 "claudia-file-writer" = 100
 "claudia-fonts" = 98
 "claudia-language" = 99
 "claudia-odf-io" = 97
 "claudia-office-io" = 100
 "claudia-opc-io" = 100
-"claudia-render" = 92
+"claudia-render" = 95
 "claudia-search" = 99
 "claudia-server" = 94
-"claudia-test-documents" = 89
+"claudia-test-documents" = 93
 "claudia-typeset" = 88

@@ -53,10 +53,10 @@
   "properties": []
  },
  "apply_edits_to_docx": {
-  "function": "(original_bytes: 'bytes', baseline: 'TextModel', current: 'TextModel', *, track_proposals: 'bool' = True, change_times: 'Mapping[str, str] | None' = None, losses: 'LossLog | None' = None, rasterise: 'Rasterise | None' = None) -> 'bytes'"
+  "function": "(original_bytes: 'bytes', baseline: 'TextModel', current: 'TextModel', *, track_proposals: 'bool' = True, change_times: 'Mapping[str, str] | None' = None, losses: 'LossLog | None' = None, rasterise: 'Rasterise | None' = None, annotations: 'Annotations | None' = None) -> 'bytes'"
  },
  "apply_edits_to_odt": {
-  "function": "(original_bytes: 'bytes', baseline: 'TextModel', current: 'TextModel', *, track_proposals: 'bool' = True, losses: 'LossLog | None' = None, info: 'DocumentInfo | None' = None, change_times: 'Mapping[str, str] | None' = None, rasterise: 'Rasterise | None' = None) -> 'bytes'"
+  "function": "(original_bytes: 'bytes', baseline: 'TextModel', current: 'TextModel', *, track_proposals: 'bool' = True, losses: 'LossLog | None' = None, info: 'DocumentInfo | None' = None, change_times: 'Mapping[str, str] | None' = None, rasterise: 'Rasterise | None' = None, annotations: 'Annotations | None' = None) -> 'bytes'"
  },
  "docx_export_losses": {
   "function": "(model: 'TextModel', *, track_proposals: 'bool' = True, rasterised: 'bool' = False) -> 'tuple[Loss, ...]'"

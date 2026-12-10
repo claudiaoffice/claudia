@@ -1,7 +1,7 @@
 // The design tokens of claudia as a Penpot token library (sets and themes), plus a resolver for the shapes.
 //
 // Colours are not retyped here: they come out of web/app/assets/tokens.css (src/css-tokens.mjs). The scale (spacing,
-// radii, type sizes, ...) is what the front page's components actually use (web/app/components/OpenDialog.vue and
+// radii, type sizes, ...) is what the front page's components actually use (web/app/components/start/OpenDialog.vue and
 // assets/app.css); every entry says where it comes from, so a change in the code is a change here.
 import { APPS, cascade, evalColor, parseTokensCss, toHex, toRgbaText } from './css-tokens.mjs'
 

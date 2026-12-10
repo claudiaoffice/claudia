@@ -264,6 +264,9 @@
  "check_files": {
   "function": "(files: 'Sequence[tuple[str, bytes]]', catalogue: 'Catalogue') -> 'tuple[FileCheck, ...]'"
  },
+ "clear_unfinished": {
+  "function": "(root: 'str | Path') -> 'list[Path]'"
+ },
  "collection_folders": {
   "function": "(path: 'str | Path') -> 'list[Path]'"
  },
