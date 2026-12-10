@@ -79,12 +79,12 @@ from claudia_odf_io import (
 )
 from claudia_opc_io import parse_xml, read_parts, write_parts
 
-from ._annotations import Annotations, name_paragraphs
+from ._annotations import Annotations, NameChange, name_change, name_paragraphs
 from ._boxes import box_losses, boxes_of
 from ._boxes import has_references as has_box_references
 from ._fonts import take_fonts
 from ._languages import ReadLanguages, languages_of, restated, stated
-from ._odt_annotations import annotate, bookmarks_around
+from ._odt_annotations import annotate, bookmarks_around, mark_name, rename_bookmark, touches_names
 from ._odt_boxes import BoxPlan, BoxStyles, BoxWriter, FileBox, file_boxes, graphic_style_names
 from ._odt_contents import TABLE_OF_CONTENT, contents_element, read_contents
 from ._odt_fonts import own_fonts, style_fonts
@@ -1093,8 +1093,10 @@ class _Patch:
         info: DocumentInfo | None,
         when: WhenMade,
         rasterise: Rasterise | None,
+        notes: Annotations,
     ) -> None:
         self.original = original
+        self.notes = notes
         self.info = info
         self.when = when
         self.parts = _read(original)
@@ -1315,6 +1317,7 @@ class _Patch:
             self._style_name(paragraph.style)
             self.regions += regions
             self._hang_pictures(found, paragraph, proposals)
+            self._name_new(found, paragraph.id)
         found.tail = None
         return found
 
@@ -1385,6 +1388,7 @@ class _Patch:
                 self._style_name(paragraph.style)
                 self.regions += found
                 self._hang_pictures(odt_paragraph, paragraph, proposals)
+                self._name_new(odt_paragraph, paragraph.id)
                 self._place([odt_paragraph], anchor)
             number = end
 
@@ -1410,15 +1414,38 @@ class _Patch:
         """A copy of the paragraph ``element`` with the words and the style the paragraph has now; ``None`` if it has
         what the paragraph has."""
         old = self.before[paragraph.id]
-        if (
+        renamed = self._renamed(paragraph.id, element)
+        same = (
             old.text == paragraph.text
             and old.style == paragraph.style
             and not proposals
             and paragraph.id not in self.pictures.touched
             and paragraph.id not in self.boxes.touched
-        ):
+        )
+        if same and renamed is None:
             return None
         edited = copy.deepcopy(element)
+        if not same:
+            self._rewrite(edited, element, paragraph, proposals)
+        if renamed is not None:
+            rename_bookmark(edited, renamed)
+        return edited
+
+    def _renamed(self, paragraph_id: str, element: etree._Element) -> NameChange | None:
+        """How the name bookmarks of the paragraph ``element`` change, ``None`` when nothing in it does (D1311)."""
+        change = name_change(self.baseline, self.current, self.notes, paragraph_id)
+        return change if change is not None and touches_names(element, change) else None
+
+    def _name_new(self, element: etree._Element, paragraph_id: str) -> None:
+        """A new paragraph ``element`` bookmarked with the name a person gave it, if she did (D1311)."""
+        if name := self.notes.names.get(paragraph_id):
+            mark_name(element, name)
+
+    def _rewrite(
+        self, edited: etree._Element, element: etree._Element, paragraph: Paragraph, proposals: list[Proposal]
+    ) -> None:
+        """``edited`` (a copy of ``element``) with the words and the style ``paragraph`` has now."""
+        old = self.before[paragraph.id]
         text, changes, _ = _plan(paragraph.text, proposals, self.when)
         framed = self.pictures.has_any(paragraph.id) or self.boxes.has_any(paragraph.id)
         if framed:  # (the frames of the pictures and boxes are put back at the end, where the text says they hang)
@@ -1431,7 +1458,6 @@ class _Patch:
         self.regions += _write_changes(edited, changes, self.ids, name)
         if framed:
             self._hang_pictures(edited, paragraph, proposals)
-        return edited
 
     def _hang_pictures(self, odt_paragraph: etree._Element, paragraph: Paragraph, proposals: list[Proposal]) -> None:
         """The frames of the pictures that hang from ``paragraph``, each at its character of ``paragraph``, as
@@ -1581,6 +1607,7 @@ def apply_edits_to_odt(
     info: DocumentInfo | None = None,
     change_times: Mapping[str, str] | None = None,
     rasterise: Rasterise | None = None,
+    annotations: Annotations | None = None,
 ) -> bytes:
     """Re-export ``current`` to odt by patching what changed since ``baseline`` (the model as :func:`odt_to_text` read
     it from ``original_bytes``) onto those same bytes -- so a table, a picture, a footnote, a style, anything the text
@@ -1590,8 +1617,10 @@ def apply_edits_to_odt(
 
     What it patches: the text of a paragraph (edited in place, so the spans, links, bookmarks and notes inside the
     paragraph stay where they were), its style (a paragraph and a heading change into each other, and a style the file
-    does not have yet is added to it), paragraphs that were added or removed (``losses`` gets a ``removed-...`` entry
-    for each note, frame or comment that went with a removed paragraph), and open proposals, as tracked changes.
+    does not have yet is added to it), the bookmark of a name a person gave since the import (``annotations``, D1311;
+    the bookmark that gave the old name goes), paragraphs that were added or removed (``losses`` gets a
+    ``removed-...`` entry for each note, frame or comment that went with a removed paragraph), and open proposals, as
+    tracked changes.
 
     ``info`` and ``change_times`` are as for :func:`text_to_odt`. With ``info``, a file that was changed also has its
     ``meta.xml`` brought up to date (:func:`claudia_odf_io.update_package_meta`: when and by whom it was saved, one more
@@ -1628,4 +1657,5 @@ def apply_edits_to_odt(
         info=info,
         when=when,
         rasterise=rasterise,
+        notes=annotations or Annotations(),
     ).run()

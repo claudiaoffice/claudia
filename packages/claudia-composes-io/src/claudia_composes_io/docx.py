@@ -66,6 +66,7 @@ from ._docx_fonts import own_fonts, style_fonts
 from ._docx_languages import LanguageReader, language_only, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
+from ._docx_names import patch_name_bookmarks
 from ._docx_package import PackageParts
 from ._docx_paragraphs import hidden_content, place, remove
 from ._docx_pictures import (
@@ -917,6 +918,7 @@ def apply_edits_to_docx(
     change_times: Mapping[str, str] | None = None,
     losses: LossLog | None = None,
     rasterise: Rasterise | None = None,
+    annotations: Annotations | None = None,
 ) -> bytes:
     """Re-export ``current`` to docx by patching only what changed since ``baseline`` (the model as it stood
     right after :func:`docx_to_text` imported ``original_bytes``) onto those same bytes, instead of rebuilding
@@ -944,7 +946,11 @@ def apply_edits_to_docx(
 
     Raises :class:`UnsupportedEdit` for what cannot be patched: a baseline that is not what the file holds, paragraphs
     moved relative to each other (a move would have to carry what is inside a paragraph, which it does not know), and
-    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31)."""
+    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31).
+
+    A paragraph whose name changed since ``baseline`` has its bookmarks brought in step with ``annotations``, the names
+    a person gave (D1311, see :func:`._docx_names.patch_name_bookmarks`); the bookmarks of every other paragraph stay.
+    Comments are not written into a kept file: an export that asks for them writes a new one."""
     _no_contents(baseline, current)
     held = baseline.paragraphs
     document = Document(BytesIO(original_bytes))
@@ -991,6 +997,8 @@ def apply_edits_to_docx(
             last = writer.edit(paragraph_of[after.id], before, after)
     elements = {paragraph_id: docx_paragraph._p for paragraph_id, docx_paragraph in paragraph_of.items()}
     _patch_tables(document, baseline, current, file_tables, {**elements, **added}, _style_ids(document, names))
+    in_text = {**{each: elements[each] for each in elements if each in current_ids}, **added}
+    patch_name_bookmarks(document.element.body, baseline, current, annotations or Annotations(), in_text)
     pictures.settle(elements)
     boxes.settle(elements)
     patched = BytesIO()
