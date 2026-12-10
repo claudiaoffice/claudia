@@ -32,9 +32,10 @@ that today keeps its own list of names asks the effect instead. A method that de
 document"; that is the effect's to say.
 
 **What goes.** In the web client `PRINT_CHANGES`, `HISTORY_MOVES` and the test `'base' in params`
-(`base-session.ts`); on the server the hand-kept `VIEW_READS` (`replay.py`), `NOT_TRIED` (`what_if.py`: a what-if tries a `command` or
-a `print` change and nothing else) and `MethodTable.writes()` as the test of the disk-busy check, which reads the
-effect in the one door, `Connection.run` (E11.11).
+(`base-session.ts`) and its own `VIEW_READS` (`replay.ts`), for the generated `EFFECTS`; on the server the hand-kept
+`VIEW_READS` (`replay.py`), `NOT_TRIED` (`what_if.py`: a what-if tries a `command` or a `print` change and nothing
+else) and `MethodTable.writes()` as the test of the disk-busy check, which reads the effect in the one door,
+`Connection.run` (E11.11).
 
 **Notes.** Found by the architecture review of 2026-12-02 (AR-22), a leftover of AR-04: four hand-kept lists stood for
 one missing fact, and they had already drifted (`redact` was missing from `HISTORY_MOVES` until it was added by hand;
@@ -51,5 +52,7 @@ The field is called `effect` and not `kind`, because a method table's `kind` alr
 Behaviour that changes: a `people` request is refused while the disk is busy, as a command is; renewing the keys is a
 turn of the journal queue (D1969) and waits behind the same records. A `private` request no longer waits: it
 writes nothing to the journal. A what-if may try `set_role` (a colour role's colour, a command), which `NOT_TRIED`
-refused as if it were a person's role. Which effect each of today's methods has is
+refused as if it were a person's role. In the window, the print preview now refuses `withdraw_restore`, a move through the
+history that `HISTORY_MOVES` had left out, and a replay asks `bibliography` and `tabs` for the past, views that the
+window's own copy of `VIEW_READS` had left out. Which effect each of today's methods has is
 listed by the test that holds every method to one, in E11.12.

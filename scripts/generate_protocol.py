@@ -15,7 +15,7 @@ for each app, every method with the types of its parameters, and the names of th
 declares them (D2161), what a method answers (``result``) and what an event carries (``event_data``).
 
 Only what the fake needs is kept (the names, the types, whether a parameter is required, whether a method changes the
-document); the long texts of the description stay on the server.
+document, what running it does); the long texts of the description stay on the server.
 """
 
 from __future__ import annotations
@@ -152,6 +152,7 @@ def render_types(descriptions: dict[str, dict]) -> str:
         "/** The version of the protocol these types describe. */",
         f"export const PROTOCOL = {versions.pop()}",
     ]
+    lines += _effects(descriptions)
     for app, description in descriptions.items():
         title = app.capitalize()
         methods = sorted(description["methods"].items())
@@ -167,6 +168,25 @@ def render_types(descriptions: dict[str, dict]) -> str:
     lines += [f"  {name}: {ts_of(schema)}" for name, schema in sorted(_event_data(descriptions).items())]
     lines += ["}"]
     return "\n".join(lines) + "\n"
+
+
+def _effects(descriptions: dict[str, dict]) -> list[str]:
+    """What running each method does to the document (D2026), one map for every app: a method of the same name does
+    the same in each, and the window decides from it what to refuse in the print preview and what a replay asks."""
+    from claudia_server.protocol import Effect
+
+    effects: dict[str, str] = {}
+    for app, description in descriptions.items():
+        for name, method in description["methods"].items():
+            if effects.setdefault(name, method["effect"]) != method["effect"]:
+                raise SystemExit(f"{name} has the effect {effects[name]} in one app and {method['effect']} in {app}")
+    union = " | ".join(json.dumps(effect.value) for effect in Effect)
+    lines = ["", "/** What running a method does to the document (D2026). */", f"export type Effect = {union}"]
+    lines += ["", "/** The effect of every method of every app (D2026). */"]
+    lines += ["export const EFFECTS: Readonly<Record<string, Effect>> = {"]
+    lines += [f"  {name}: {json.dumps(effect)}," for name, effect in sorted(effects.items())]
+    lines += ["}"]
+    return lines
 
 
 def _event_data(descriptions: dict[str, dict]) -> dict[str, dict]:
