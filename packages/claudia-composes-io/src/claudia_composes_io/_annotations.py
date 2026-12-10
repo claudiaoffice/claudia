@@ -9,6 +9,10 @@ to say: it knows the language of the generic names.
 **Reading.** A bookmark around the words of exactly one paragraph is the name of that paragraph. A bookmark a program
 makes for itself (starting with ``_``, claudia's ``ref-``), one around a part of a paragraph, one around several, and
 one that is no name are left alone. Comments are not read back as descriptions (A7).
+
+**Patching a kept file.** The bookmarks of a file an import kept follow the names a person gave since: a paragraph
+whose name changed loses the bookmark that gave it its old name and gets one for the name a person gave it now; every
+other paragraph keeps what it had (D1311).
 """
 
 from __future__ import annotations
@@ -36,11 +40,37 @@ class Annotations:
     when: str = ""
 
 
-def word_bookmark_names(names: Iterable[str]) -> list[str]:
-    """The names a docx can hold for ``names``, one each and all different: Word allows letters, digits and ``_``,
-    starting with a letter, up to 40 characters, so a space becomes ``_`` and a name that starts otherwise gets an
-    ``N``. Two names that come to the same are told apart by a number."""
-    used: set[str] = set()
+@dataclass(frozen=True)
+class NameChange:
+    """What a kept file's bookmarks are to say anew about one paragraph: ``old`` is the name it was read with (the
+    file's bookmark that gave it, if one did, goes), ``new`` the name a person gave it now (written as a bookmark), or
+    ``""`` when none is to be written."""
+
+    old: str
+    new: str
+
+
+def name_change(baseline, current, notes: Annotations, paragraph_id: str) -> NameChange | None:  # noqa: ANN001
+    """How the name of ``paragraph_id`` changed between ``baseline`` (the text as the kept file was read) and
+    ``current``, ``None`` when it did not: a paragraph whose name is what it was keeps its bookmarks as they are."""
+    old = baseline.paragraph_names.get(paragraph_id, "")
+    if current.paragraph_names.get(paragraph_id, "") == old:
+        return None
+    return NameChange(old, notes.names.get(paragraph_id, ""))
+
+
+def gives_name(bookmark: str, name: str, *, spaces: bool) -> bool:
+    """Does ``bookmark`` give the name ``name`` (compared as names are, cleaned and without capitals)?"""
+    found = name_of_bookmark(bookmark, spaces=spaces)
+    return bool(name) and found is not None and found.casefold() == clean_name(name).casefold()
+
+
+def word_bookmark_names(names: Iterable[str], taken: Iterable[str] = ()) -> list[str]:
+    """The names a docx can hold for ``names``, one each and all different, and none of the bookmarks ``taken`` that
+    the file has already: Word allows letters, digits and ``_``, starting with a letter, up to 40 characters, so a space
+    becomes ``_`` and a name that starts otherwise gets an ``N``. Two names that come to the same are told apart by a
+    number."""
+    used = {each.casefold() for each in taken}
     made = []
     for name in names:
         base = _NOT_WORD.sub("_", clean_name(name))

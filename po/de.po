@@ -9533,7 +9533,7 @@ msgstr "Hier gibt es keine Objekte."
 msgid "There are no random numbers here."
 msgstr "Hier gibt es keine Zufallszahlen."
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a chart called “{name}”"
 msgstr "Es gibt schon ein Diagramm namens „{name}“"
 
@@ -9541,43 +9541,43 @@ msgstr "Es gibt schon ein Diagramm namens „{name}“"
 msgid "There is already a colour role named “{name}”"
 msgstr "Es gibt schon eine Farbrolle namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a container called “{name}”"
 msgstr "Es gibt schon einen Container namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a group called “{name}”"
 msgstr "Es gibt schon eine Gruppe namens „{name}“"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a heading called “{name}”"
 msgstr "Es gibt schon eine Überschrift namens „{name}“"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a list item called “{name}”"
 msgstr "Es gibt schon einen Listenpunkt namens „{name}“"
 
-#: packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a named range called “{name}”"
 msgstr "Es gibt schon einen benannten Bereich namens „{name}“"
 
-#: packages/claudia-composes/src/claudia_composes/model.py
+#: packages/claudia-composes/src/claudia_composes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a paragraph called “{name}”"
 msgstr "Es gibt schon einen Absatz namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a picture called “{name}”"
 msgstr "Es gibt schon ein Bild namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a shape called “{name}”"
 msgstr "Es gibt schon eine Form namens „{name}“"
 
-#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py
+#: packages/claudia-computes/src/claudia_computes/commands.py packages/claudia-computes/src/claudia_computes/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a sheet called “{name}”"
 msgstr "Es gibt schon ein Tabellenblatt namens „{name}“"
 
-#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py
+#: packages/claudia-computes/src/claudia_computes/model.py packages/claudia-creates/src/claudia_creates/model.py web/app/lib/name-and-describe.ts
 msgid "There is already a slide called “{name}”"
 msgstr "Es gibt schon eine Folie namens „{name}“"
 
@@ -9585,11 +9585,11 @@ msgstr "Es gibt schon eine Folie namens „{name}“"
 msgid "There is already a style named “{name}”"
 msgstr "Es gibt schon ein Format namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a table called “{name}”"
 msgstr "Es gibt schon eine Tabelle namens „{name}“"
 
-#: packages/claudia-core/src/claudia_core/objects.py
+#: packages/claudia-core/src/claudia_core/objects.py web/app/lib/name-and-describe.ts
 msgid "There is already a text box called “{name}”"
 msgstr "Es gibt schon ein Textfeld namens „{name}“"
 
