@@ -125,9 +125,9 @@ changes (rotation), not for every step.
   files and registered as secure (openpgp.js needs WebCrypto), navigation refused except to the page, answers taken
   only from it. A request is JSON inside a JavaScript string literal, so nothing in a passphrase can end the call;
   requests and answers are never logged.
-- **Not run:** `signing_page.py` against real WebKit. This machine lacks `gir1.2-webkit-6.0`, so
-  `tests/test_signing_page.py` skips. Open with it: whether WebKitGTK runs a page in a view that is never mapped
-  (believed so, not seen).
+- **Run against real WebKit** (WebKitGTK 2.52, under Xvfb): the page loads in a view that is never shown, creates a
+  key, imports the GnuPG Ed25519 key with its passphrase through WebKit's own WebCrypto, and answers a refusal
+  (`tests/test_signing_page.py`; skipped where WebKit's GObject bindings, `gir1.2-webkit-6.0`, are missing).
 
 ## What #913 leaves to the next tasks
 

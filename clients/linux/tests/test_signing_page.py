@@ -3,6 +3,9 @@ own scheme, and a key made there comes back. Needs GTK, a display (xvfb-run), We
 (gir1.2-webkit-6.0) and a built page (``npm run build:signing-page`` in clients/neutralino); skipped where one is
 missing."""
 
+import base64
+from pathlib import Path
+
 import pytest
 from support import pump
 
@@ -34,6 +37,17 @@ def test_a_key_made_in_the_signing_page_comes_back_to_the_shell(signing_page):
     pump(lambda: replies, timeout=30, what="the signing page's answer")
     assert replies[0]["ok"] is True, replies[0]
     assert replies[0]["key"]["userIds"] == ["Tobi <tobi@example.org>"]
+
+
+def test_a_key_from_gnupg_is_imported_in_webkit_with_its_passphrase(signing_page):
+    # The GnuPG Ed25519 key pysequoia refused (D2206), unlocked by WebKit's own WebCrypto rather than Node's.
+    fixture = Path(__file__).parents[2] / "neutralino" / "tests" / "fixtures" / "signing" / "ed25519-gnupg.sec.asc"
+    replies: list[dict] = []
+    file = base64.b64encode(fixture.read_bytes()).decode("ascii")
+    signing_page.ask({"op": "import", "file": file, "passphrase": "test passphrase"}, replies.append)
+    pump(lambda: replies, timeout=30, what="the signing page's answer")
+    assert replies[0]["ok"] is True, replies[0]
+    assert replies[0]["key"]["userIds"][0].endswith("(Claudia test key) <tobi4@example.org>")
 
 
 def test_a_refusal_comes_back_as_an_answer(signing_page):

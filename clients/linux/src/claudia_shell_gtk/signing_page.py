@@ -8,8 +8,7 @@ The scheme is registered as secure, so the page has WebCrypto, which openpgp.js 
 The view is never shown. Requests sent before the page has loaded wait for it; if it cannot load, or its process ends,
 every waiting request is answered as unavailable.
 
-Not yet run on a machine with WebKit's GObject bindings (gir1.2-webkit-6.0); tests/test_signing_page.py runs it where
-they are.
+tests/test_signing_page.py runs it in real WebKit where WebKit's GObject bindings (gir1.2-webkit-6.0) are installed.
 """
 
 from __future__ import annotations
