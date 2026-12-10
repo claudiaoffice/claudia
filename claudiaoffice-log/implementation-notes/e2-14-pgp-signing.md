@@ -182,7 +182,14 @@ changes (rotation), not for every step.
   it at once.
 - **Linux desk**: only import and create, which open the shell's windows, are one at a time; a status asked while such
   a dialog is open is answered, where it had been refused as busy.
-- **Not run in the app yet:** the handover itself. The owner's run of the dialog (above) was before it.
+- **The shell may answer `welcome` after a session has loaded**, and a handover at the end of `reload()` then finds no
+  shell to ask. `DocumentFrame` therefore also hands the key over once the shell can sign and the session is open,
+  whichever comes last; at worst the document answers "had it" twice. `giveSigningKey()` uses the live link (not the
+  past or a preview, and no unhandled rejection without one).
+- **Run in the app by the owner, 2026-12-10** (Linux, computes): with signing on, opening two documents gave each the
+  key. Their sealed lists of people grew from 329 to 1068 bytes, the same in both; a document not opened stayed as it
+  was. A first try failed because the app served a web build made before the handover was written: rebuild
+  `web/.output` before a run (`start-linux-client.sh` does unless `CLAUDIA_SKIP_WEB_BUILD=1`).
 
 ## What #913 leaves to the next tasks
 
