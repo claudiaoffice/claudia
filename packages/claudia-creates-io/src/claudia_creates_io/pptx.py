@@ -34,7 +34,7 @@ from dataclasses import replace
 from io import BytesIO
 from itertools import count
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -328,11 +328,11 @@ def pptx_import_losses(pptx_bytes: bytes) -> tuple[Loss, ...]:
     return _losses_of(Presentation(BytesIO(pptx_bytes)))
 
 
-def read_pptx(pptx_bytes: bytes) -> tuple[SlideModel, tuple[Loss, ...]]:
+def read_pptx(pptx_bytes: bytes) -> Reading:
     """The model of ``pptx_bytes`` (:func:`pptx_to_slides`) and what it does not show (:func:`pptx_import_losses`),
-    from one reading of the file (PERF-18)."""
+    from one reading of the file (PERF-18); the fonts a pptx carries are not read (E3.13)."""
     prs = Presentation(BytesIO(pptx_bytes))
-    return _slides_of(prs), _losses_of(prs)
+    return Reading(_slides_of(prs), _losses_of(prs), ())
 
 
 def _losses_of(prs) -> tuple[Loss, ...]:  # noqa: ANN001 - python-pptx's Presentation

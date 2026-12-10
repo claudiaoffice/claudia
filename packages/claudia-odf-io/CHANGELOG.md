@@ -24,6 +24,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 - `held_frame`, `graphic_styles` (from composes' odt reader) and `pixels`: a picture frame as the model holds it, shared
   by texts and spreadsheets (D1478).
 
+## [0.11.0] - 2026-12-10
+
+### Added
+- `odf_fonts_in(parts)`: the fonts an OpenDocument package carries, from its parts, for a reader that has the package
+  unpacked already, so an import does not unpack the file again for its fonts (PERF-24).
+
 ## [0.10.1] - 2026-11-17
 
 ### Fixed

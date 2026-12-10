@@ -18,6 +18,12 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
   `DRAWINGML`, `ANGLE`, `EMU_PER_PIXEL`, `SVG_URI`, `DECORATIVE_URI`
   (D1478; composes' docx readers had them).
 
+## [0.6.0] - 2026-12-10
+
+### Added
+- `docx_fonts_in(parts)`: the fonts a Word package carries, from its parts, for a reader that has the package open
+  already, so an import does not unpack the file again for its fonts (PERF-24).
+
 ## [0.5.0] - 2026-11-17
 
 A package is judged before it is unpacked, and its XML is read without entities (SEC-15).
