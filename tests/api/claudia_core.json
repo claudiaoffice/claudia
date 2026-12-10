@@ -2054,6 +2054,7 @@
  },
  "Refusal": {
   "class": [
+   "Templated",
    "ValueError"
   ],
   "init": "(template: 'str', **params: 'object')",
@@ -3231,9 +3232,10 @@
  },
  "UndoConflict": {
   "class": [
+   "Templated",
    "KernelError"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
  },

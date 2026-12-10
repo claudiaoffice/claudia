@@ -7541,6 +7541,14 @@ msgstr ""
 msgid "Some programs cannot show them."
 msgstr ""
 
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "Somebody changed this after you ({change}). Undoing “{step}” would overwrite their work."
+msgstr ""
+
 #: web/app/lib/text-session.ts
 msgid "Somebody is writing right here. Drop elsewhere, or wait a moment."
 msgstr ""
@@ -14837,6 +14845,14 @@ msgstr ""
 msgid "{app}/{id} is not held closed"
 msgstr ""
 
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Redoing “{step}” would overwrite their work."
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "{author} changed this after you ({change}). Undoing “{step}” would overwrite their work."
+msgstr ""
+
 #: web/app/components/TextEditor.vue
 msgid "{author} is writing here"
 msgstr ""
@@ -16255,6 +16271,14 @@ msgstr ""
 
 #: web/app/lib/print/note-reasons.ts
 msgid "“{sheet}” would need less than 10 % to fit the page, so it is printed at 10 % and cut into pages"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be redone: {reason}"
+msgstr ""
+
+#: packages/claudia-core/src/claudia_core/document.py
+msgid "“{step}” can no longer be undone: {reason}"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/chart_kinds/binder.py

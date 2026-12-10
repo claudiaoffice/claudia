@@ -292,3 +292,25 @@ def test_a_part_asked_from_two_threads_at_once_is_read_once(tmp_path, monkeypatc
         thread.join(5)
     assert read == [1]
     assert answers[0] == answers[1] != []
+
+
+def test_a_file_that_could_not_be_read_for_a_passing_reason_is_read_again_on_the_next_question(tmp_path, monkeypatch):
+    """PERF-30: an OSError on the first read (a disk busy, a file locked for a moment) was kept and raised for every
+    later question, until the server was restarted. Only a damaged file is kept as an error; others are tried again."""
+    from claudia_language import _hunspell
+
+    real = _hunspell.HunspellDictionary.__init__
+    tries = []
+
+    def flaky(self, *args, **kwargs):
+        tries.append(args[0].name)
+        if len(tries) == 1:
+            raise OSError("the disk was busy")
+        real(self, *args, **kwargs)
+
+    monkeypatch.setattr(_hunspell.HunspellDictionary, "__init__", flaky)
+    package = read_package(write_package(tmp_path, "de"), on_first_use=True)
+    with pytest.raises(PackageError, match="dictionary/de-DE could not be read: the disk was busy"):
+        package.dictionary().is_right("Adresse")
+    assert package.dictionary().is_right("Adresse")
+    assert tries == ["de-DE", "de-DE"]

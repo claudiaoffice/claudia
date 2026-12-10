@@ -293,6 +293,23 @@ def test_undo_that_would_overwrite_a_colleague_is_a_conflict(doc, ann, ben):
     assert caught.value.detail == "undo_conflict"
 
 
+def test_a_refused_undo_or_redo_is_said_in_the_readers_language(doc, ann, ben):
+    """UX-121: the sentence around a refused undo was made in English by the kernel, so a German reader got it in
+    English. It now carries its template, as a model's refusal does, and is said in her language."""
+    from claudia_server.i18n import localized
+
+    call(doc, ann, "insert", INSERT)
+    doc.execute(Remove(0), author="ben")
+    with pytest.raises(RequestError) as undoing:
+        call(doc, ann, "undo")
+    assert localized(undoing.value.message, "de") == (
+        "ben hat das nach Ihnen geändert (Remove). „Insert 5“ rückgängig zu machen, würde diese Arbeit überschreiben."
+    )
+    assert localized(undoing.value.message, "en") == (
+        "ben changed this after you (Remove). Undoing “Insert 5” would overwrite their work."
+    )
+
+
 def test_undo_into_a_lock_is_refused(doc, ann, ben):
     call(doc, ann, "insert", INSERT)
     doc.lock("ben", [Interval(0, 1)], ttl=30)
