@@ -13,6 +13,9 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
   the person's Windows account can open (DPAPI). The key reaches those programs on standard input, never as an argument.
   Not yet used by the core or the page: the shell contract's messages and the dialog come next.
 - New dependency **openpgp** 6.3.3 (exact).
+- `src/signing/page.ts`: the signing requests every shell sends (`import`, `create`) as plain JSON, answered with the
+  key or a refusal; `tools/build-signing-page.mjs` (`npm run build:signing-page`) bundles it with openpgp.js into the
+  Linux shell's signing page, whose content security policy allows only its own script.
 
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document

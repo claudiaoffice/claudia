@@ -111,6 +111,24 @@ changes (rotation), not for every step.
 - **Not yet:** the Linux signing page (openpgp.js from keys.ts in a page of the shell's own), which imports and creates
   the key the store keeps.
 
+## #914, fourth layer: the Linux signing page
+
+- **Shared requests** (`clients/neutralino/src/signing/page.ts`): `handleSigningRequest` takes `{id, op: "import",
+  file (base64), passphrase}` or `{id, op: "create", name, email, passphrase}` as plain JSON and answers `{id, ok,
+  key: {fingerprint, short, created, userIds, locked, publicKey}}` or `{id, ok: false, problem, message}`. The
+  Neutralino core will call it directly; the Linux page wraps it.
+- **The page** (`tools/build-signing-page.mjs`): `signing-page.html` with `default-src 'none'; script-src 'self'` and
+  `signing-page.js` (341 KB with openpgp.js, its licence notice beside it). Built, never checked in: the Debian build
+  runs it after the web frontend. Its test runs the built bundle with a stand-in for WebKit's handler.
+- **The Linux host** (`signing_page.py`, WebKit; `signing_requests.py`, no GTK): a web view never shown, with a web
+  context of its own (its own web process), an ephemeral network session, the scheme `claudia-signing` served from two
+  files and registered as secure (openpgp.js needs WebCrypto), navigation refused except to the page, answers taken
+  only from it. A request is JSON inside a JavaScript string literal, so nothing in a passphrase can end the call;
+  requests and answers are never logged.
+- **Not run:** `signing_page.py` against real WebKit. This machine lacks `gir1.2-webkit-6.0`, so
+  `tests/test_signing_page.py` skips. Open with it: whether WebKitGTK runs a page in a view that is never mapped
+  (believed so, not seen).
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential

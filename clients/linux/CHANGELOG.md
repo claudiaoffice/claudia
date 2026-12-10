@@ -9,6 +9,12 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
   Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
   key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page
   and the shell contract's messages come next.
+- `signing_page.py` and `signing_requests.py`: the signing page, openpgp.js in a hidden web view of the shell's own
+  (its own web process, a network session that keeps nothing, a URI scheme `claudia-signing` only the shell serves,
+  registered as secure for WebCrypto). `SigningPage.ask(request, on_reply)` imports or creates a key there. The page is
+  built from the macOS and Windows client's sources (`npm run build:signing-page`); the Debian package puts it in
+  `data/signing-page`, a checkout finds it in `clients/neutralino/dist/signing-page`, `CLAUDIA_SIGNING_PAGE_DIR`
+  names another. Not yet used by the window.
 
 ### Changed (E3.15, D1965, #747)
 - The local server runs each open document in a process of its own, as every server with a folder does: a document

@@ -30,6 +30,8 @@ clients/
       connector.py     connect, ask about a certificate, switch        (no GTK)
       trust.py, x509.py  trusted certificates, reading a certificate   (no GTK)
       signing_store.py  the signing key in the desktop's secret storage (E2.14) (no GTK; libsecret)
+      signing_requests.py  the signing page's files and requests (E2.14)  (no GTK)
+      signing_page.py   the signing page in a hidden web view (E2.14)   (GTK + WebKit)
       settings.py      shell.json: language, servers, trusted certs    (no GTK)
       paths.py, urls.py, identity.py                                   (no GTK)
       window.py        the window: header bar, menus, pages            (GTK)
