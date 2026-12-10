@@ -28,7 +28,7 @@ from claudia_server.auth import Account, Credentials, ScryptDirectory
 from claudia_server.filestore import FileProvider
 from claudia_server.hub import Hub
 from claudia_server.journal_queue import BOUND_BYTES, BOUND_RECORDS, JournalQueue, NotSaved, journal_threads
-from claudia_server.protocol import NOT_SAVED_CLOSE
+from claudia_server.protocol import NOT_SAVED_CLOSE, RequestError
 from claudia_server.sealed import SealedDocuments, SealedStore
 from claudia_server.standin import ScriptedEngine
 from claudia_server.wire import done
@@ -375,6 +375,32 @@ def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_on
         assert (await busy.answer(asked))["ok"], "a request that writes nothing is not refused"
         assert (await calm.answer(elsewhere))["ok"], "another document is not held up"
         assert busy.send("insert", insert(100)) and (await busy.answer(busy._next))["ok"], "admitted again once written"
+        await hub.stop()
+
+    asyncio.run(scenario())
+
+
+def test_the_ais_write_over_the_bound_is_refused_before_it_is_handled_as_a_persons_is(tmp_path, latch):
+    """AR-28: the ai built its own request context and skipped the check of the bound (D2014), so its edits went on
+    piling up behind a journal that could not keep up."""
+
+    async def scenario():
+        hub = Hub(FileProvider(tmp_path, ListModel), methods=list_methods)
+        hosted = await hub.open("busy", create=True)
+        person = Client(hosted, ANN)
+        ai = Ai(ScriptedEngine(), pause=0, allowed_methods=("insert",))
+        ai.attach(hosted)
+        latch.arm()
+        person.send("insert", insert(0))
+        await latch.holding()
+        for value in range(1, BOUND_RECORDS + 1):
+            person.send("insert", insert(value))
+        with pytest.raises(RequestError) as refused:
+            ai._call("insert", insert(99))
+        assert refused.value.code == "busy"
+        assert 99 not in hosted.document.model.items, "refused before it was handled"
+        latch.go.set()
+        await person.answer(person._next)
         await hub.stop()
 
     asyncio.run(scenario())
