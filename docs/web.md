@@ -8,9 +8,19 @@ One server serves all three apps (D430), and the web app shows whatever the serv
 The header, menus, side panel, open dialog and colours are shared; each app has its own colour (`data-app` on the
 page, `tokens.css`).
 
+The components sit in folders by app and purpose (CODE-39): `sheet/`, `text/` and `slide/` for what one app alone
+uses, `start/` for the front page, `admin/` for the server's settings pages, `document/` for the frame, panels and
+objects every app shares, `dialogs/` for the dialogs they share, `styles/` for the style pickers and `ui/` for the
+small parts used everywhere (`Modal`, `Popover`, `AppIcon`). A component is named by its file alone, wherever it sits
+(`pathPrefix: false` in `nuxt.config.ts`), so moving one changes no template; a test reads its source with
+`componentSource` (`web/tests/support/components.ts`).
+
 ## The front page and File ▸ Open (D443)
 
-The page a server greets with (`OpenDialog.vue`) and File ▸ Open… (Ctrl+O, the same component in a dialog):
+The page a server greets with (`OpenDialog.vue`) and File ▸ Open… (Ctrl+O, the same component in a dialog). It
+arranges `ServerList.vue` (the places, `lib/server-list.ts`), `CollectionList.vue` and `DocumentList.vue` (Mine, the
+collections and the place's documents, `lib/collections.ts`) around the form that opens or creates a document, and
+takes a file from the computer with `lib/file-import.ts`:
 
 * **My places** on the left: the servers of this browser (or of the desktop shell), "This computer" for a local one,
   "+ Connect to a server…". **Collections** below: groups a person makes of documents from any place. A document
@@ -290,13 +300,13 @@ yet; the panel with history and chat is there).
 
 **File ▸ Print…** (Ctrl+P) shows the pages in place of the document, laid out in the browser by `@claudia/layout`
 (D901); Print… hands the very PDF the pages are drawn from to the browser's print dialog, Download PDF saves it, Esc
-goes back. It is one component in both apps (`components/PrintPreview.vue`, D918): what it prints comes from a print
-source (`lib/print/source.ts`, `textSource` and `slideSource`), and `lib/print/use-print.ts` gives each window its
-Ctrl+P, its printing mode and the language a new document starts in. The bar is the same in both — paper,
-orientation, margins, language, page numbers — and a presentation adds **Layout**: slides one to a page (on a
-slide-sized page by default) or handouts of 2, 3 (with lines for notes), 4, 6 or 9 to a page (D917). How a document
-prints is part of it, one step in its history for everybody; a viewer sees the pages but cannot change them.
-`e2e/print.cjs` and `e2e/print-creates.cjs` (`npm run e2e:print`, `npm run e2e:print-creates`) drive both.
+goes back. It is one component in both apps (`components/document/PrintPreview.vue`, D918): what it prints comes from a
+print source (`lib/print/source.ts`, `textSource` and `slideSource`), and `lib/print/use-print.ts` gives each window its
+Ctrl+P, its printing mode and the language a new document starts in. The bar is the same in both — paper, orientation,
+margins, language, page numbers — and a presentation adds **Layout**: slides one to a page (on a slide-sized page by
+default) or handouts of 2, 3 (with lines for notes), 4, 6 or 9 to a page (D917). How a document prints is part of it,
+one step in its history for everybody; a viewer sees the pages but cannot change them. `e2e/print.cjs` and
+`e2e/print-creates.cjs` (`npm run e2e:print`, `npm run e2e:print-creates`) drive both.
 
 A text's **table of contents** gets its page numbers from the same layout (E9.31): the server never paginates. The
 layout finds the page each heading starts on, prints it right-aligned after the entry with the leader before it (the
@@ -336,13 +346,13 @@ Home and End jump, a typed number and Enter go to that slide, **G** the overview
 between the audience view and the presenter view (current and next slide, the notes formatted, elapsed time against the
 planned total, the pace, this slide against its time, the clock), **F** toggles fullscreen, **Esc** steps back out one
 layer and then ends. The window announces each slide to a screen reader and respects reduced motion. The rules are in
-`lib/show.ts` (tested without a browser); `components/PresentShow.vue` draws them; `e2e/present.cjs`
+`lib/show.ts` (tested without a browser); `components/slide/PresentShow.vue` draws them; `e2e/present.cjs`
 (`npm run e2e:present`, `CLAUDIA_E2E_BROWSER=firefox` for Firefox) drives all of it. A second audience window on another screen is
 not built yet (D345).
 
 ## Search & replace panel, movable dialogs, help topics
 
-**Search & replace** (Edit ▸ Search & replace…, Ctrl+F; D282) is one component, `components/SearchPanel.vue`, for all three
+**Search & replace** (Edit ▸ Search & replace…, Ctrl+F; D282) is one component, `components/document/SearchPanel.vue`, for all three
 apps; each app gives it a `SearchHost` (`lib/sheet-search-host.ts`, `lib/text-search-host.ts`, `lib/slide-search-host.ts`)
 that says which kinds of text exist (`switches`), how far to look (`scopes`), how to name and go to a match, and which help
 topic explains it (`helpTopic`). Its quick path is a find field, a **Look in** button, the scope list, two checkboxes and
@@ -354,7 +364,7 @@ lookInSummary(kinds, t)               // "Everything (5)", "Text, Headings (2)",
 matchSummary(count, units, unit, t)   // "No matches", "One match", "12 matches", "12 matches in 5 cells"
 ```
 
-**Moving** (D520). `components/Modal.vue` (every dialog) and the search panel have a title bar that is the handle:
+**Moving** (D520). `components/ui/Modal.vue` (every dialog) and the search panel have a title bar that is the handle:
 
 * `lib/dragging.ts` is the pure part: `clampShift` keeps a box inside the window with a 48 px strip of its title bar
   reachable, `dragged` and `keyShift` say where a drag or Alt+arrows (20 px, Shift 100 px) take it, `startsDrag` says that a
@@ -370,7 +380,7 @@ A new dialog gets all of this by using `Modal.vue` with a `title`; nothing else 
 
 **Help topics** (D522). The Help tab shows a topic's Markdown, not its source: `lib/help-markdown.ts` joins the line breaks
 inside a paragraph (the files are written in lines of about 120 characters) and `lib/notes-markdown.ts`, the reader of the
-speaker notes (D347), turns the text into lines of spans, which `components/NotesText.vue` (with `flow`) draws. It is
+speaker notes (D347), turns the text into lines of spans, which `components/ui/NotesText.vue` (with `flow`) draws. It is
 never HTML. A host opens its own topic with `frame.openHelp('how-to', host.helpTopic)`; an unknown id shows the how-to
 list. A topic is a file of the app's package (`claudia_<app>/help/<name>.md` and `<name>.de.md`; the German one carries
 the `source-hash` of the English file, see `claudia_server/help.py`).
