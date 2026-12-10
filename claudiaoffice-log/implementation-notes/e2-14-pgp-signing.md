@@ -129,6 +129,26 @@ changes (rotation), not for every step.
   key, imports the GnuPG Ed25519 key with its passphrase through WebKit's own WebCrypto, and answers a refusal
   (`tests/test_signing_page.py`; skipped where WebKit's GObject bindings, `gir1.2-webkit-6.0`, are missing).
 
+## #914, sixth layer: the Linux shell offers signing
+
+- **The flows** (`signing_desk.py`, no GTK, every part injected): `signing_status` describes the kept key without its
+  passphrase (`describe`, new in the shared code: OpenPGP keeps a locked key's public parts readable);
+  `signing_import` is the shell's Open dialog, its passphrase window, the signing page, the secret storage, then on;
+  `signing_create` the passphrase window (twice) and the same; `signing_turn` on (needs a key) or off (keeps it). The
+  page is told only what the dialog shows and the public key (D2209); a reply never carries `locked`. One request at
+  a time; a second is refused as `busy`. A public key over the contract's 36 KiB is `refused` / `too_large`.
+- **The passphrase window** (`passphrase_dialog.py`): an `Adw.AlertDialog` with password entries; for a new key the
+  button is enabled only when the passphrase has 8 characters and is typed twice the same; the entries are emptied
+  when it closes.
+- **Put together** (`signing_window.py`): only where the signing page is built and the secret storage answers; the
+  signing page (a web process) starts at the first request and is shared by all windows; a key file over 1 MiB is not
+  read.
+- **Run:** the chain with the real signing page in WebKit and a GnuPG key (`test_signing_page.py`), the window in GTK
+  (`test_passphrase_dialog.py`). Not run: a person clicking through it in the app, because the web page has no
+  Signing… dialog yet.
+- **Found and fixed while building:** after the secret storage failed, the desk stayed busy and refused every later
+  request (a failure was answered like the busy refusal, which must not end the request under way).
+
 ## What #913 leaves to the next tasks
 
 - **#914**: where the shells keep the private key (the OS keychain: libsecret, the macOS keychain, Windows' credential

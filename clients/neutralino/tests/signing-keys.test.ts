@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as openpgp from 'openpgp'
 import { describe, expect, it } from 'vitest'
-import { KeyRefused, createKey, importKey, shortFingerprint } from '../src/signing/keys.js'
+import { KeyRefused, createKey, describeKey, importKey, shortFingerprint } from '../src/signing/keys.js'
 
 const PASSPHRASE = 'test passphrase'
 const fixture = (name: string) => readFileSync(join(import.meta.dirname, 'fixtures', 'signing', name), 'utf8')
@@ -81,6 +81,20 @@ describe('importing a key', () => {
 
   it('wants a passphrase', async () => {
     expect(await refusal(importKey(fixture('ed25519-gnupg.sec.asc'), ''))).toBe('no_passphrase')
+  })
+})
+
+describe('describing a kept key', () => {
+  it('reads what the dialog shows and the public key from the locked key, without its passphrase', async () => {
+    const held = await importKey(fixture('ed25519-gnupg.sec.asc'), PASSPHRASE)
+    const described = await describeKey(held.locked)
+    expect(described.info).toEqual(held.info)
+    expect(Buffer.from(described.publicKey)).toEqual(Buffer.from(held.publicKey))
+  })
+
+  it('refuses what is not a locked private key', async () => {
+    expect(await refusal(describeKey(fixture('ed25519-gnupg.pub.asc')))).toBe('no_private_key')
+    expect(await refusal(describeKey('nonsense'))).toBe('not_a_key')
   })
 })
 

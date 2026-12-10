@@ -45,6 +45,13 @@ describe('handleSigningRequest', () => {
     expect(reply).toEqual({ id: 'r3', ok: false, problem: 'wrong_passphrase', message: 'The passphrase does not open this key.' })
   })
 
+  it('describes a kept key without its passphrase', async () => {
+    const imported = await handleSigningRequest({ id: 'a', op: 'import', file: base64(fixture('ed25519-gnupg.sec.asc')), passphrase: PASSPHRASE })
+    if (!imported.ok) throw new Error(imported.message)
+    const described = await handleSigningRequest({ id: 'b', op: 'describe', locked: imported.key.locked })
+    expect(described).toEqual({ ...imported, id: 'b' })
+  })
+
   it('creates a key', async () => {
     const reply = await handleSigningRequest({ id: 'r4', op: 'create', name: 'Tobi Berger', email: 'tobi@example.org', passphrase: PASSPHRASE })
     if (!reply.ok) throw new Error(reply.message)

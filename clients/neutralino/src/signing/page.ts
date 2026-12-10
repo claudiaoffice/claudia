@@ -1,8 +1,9 @@
-// The requests of the signing page (E2.14 #914, D2206): one entry for every shell. The Linux shell sends them to a page
+// The requests of the signing page (E2.14 #914, D2206): `import`, `create` and `describe` (a kept key, without its
+// passphrase), one entry for every shell. The Linux shell sends them to a page
 // of its own, through WebKit (signing-page-entry.ts); the Neutralino core calls this directly. A request is plain JSON
 // that has crossed from another process, so it is checked here; a key file travels as base64 so that a binary key
 // survives. Like keys.ts, nothing of Node's is imported.
-import { KeyRefused, createKey, importKey, shortFingerprint, type HeldKey, type KeyProblem } from './keys.js'
+import { KeyRefused, createKey, describeKey, importKey, shortFingerprint, type HeldKey, type KeyProblem } from './keys.js'
 
 /** A key as a shell receives it: kept (`locked`), shown (`fingerprint`, `short`, `created`, `userIds`) and given to
  * documents (`publicKey`, base64 of the binary packets). */
@@ -38,6 +39,9 @@ async function perform(request: unknown): Promise<HeldKey> {
   if (!isRecord(request) || typeof request.id !== 'string') throw new BadRequest('a request is an object with an id')
   if (request.op === 'import') {
     return importKey(keyFile(text(request, 'file')), text(request, 'passphrase'))
+  }
+  if (request.op === 'describe') {
+    return describeKey(text(request, 'locked'))
   }
   if (request.op === 'create') {
     const person = { name: text(request, 'name'), email: text(request, 'email') }

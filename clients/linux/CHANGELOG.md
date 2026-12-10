@@ -8,7 +8,13 @@ Newest first. The shell contract has its own version (`clients/contract/`); this
 - **Shell contract** (v1, additive): the capability `signing` and the messages `signing_status`, `signing_import`,
   `signing_create`, `signing_turn` (page to shell) and `signing_state` (shell to page). The page sends no key file and
   no passphrase: the shell asks for both in its own windows (D2209). `contract.signing_state` builds the answer; the
-  Neutralino shell's `contract.ts` has the same (`signingState`). No shell offers `signing` yet.
+  Neutralino shell's `contract.ts` has the same (`signingState`).
+- **The Linux shell offers `signing`** where the signing page is built and the secret storage answers:
+  `signing_desk.py` (no GTK) runs the requests (status, import, create, on/off) with the shell's Open dialog, its
+  passphrase window (`passphrase_dialog.py`, `passphrases.py`: a new passphrase has at least 8 characters, typed
+  twice), the signing page and the secret storage, and tells the page only what the dialog shows and the public key
+  (D2209); one request at a time. `signing_window.py` puts it together for a window; the signing page starts at the
+  first request and is shared by the windows. `settings.py` keeps whether signing is on (`shell.json`, `signing`).
 - `signing_store.py`: `SecretServiceKeyStore` keeps the person's signing key, still locked by its passphrase, in the
   Secret Service through libsecret: the login keyring on GNOME ("Passwords and Keys" shows it as "Claudia signing
   key"), the wallet on KDE. Needs `gir1.2-secret-1` from the distribution. Not yet used by the window: the signing page

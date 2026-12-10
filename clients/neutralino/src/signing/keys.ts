@@ -68,6 +68,13 @@ export async function createKey(person: Person, passphrase: string, date: Date =
   return held(privateKey, unlocked)
 }
 
+/** What a kept key is, read from `locked` without its passphrase: OpenPGP keeps the public parts of a locked key
+ * readable, so the dialog shows the fingerprint and a document gets the public key without unlocking anything. */
+export async function describeKey(locked: string): Promise<HeldKey> {
+  const key = await readPrivate(locked)
+  return held(key, key)
+}
+
 /** The fingerprint as the mock-up draws it: the first and last eight digits, in groups of four. */
 export function shortFingerprint(fingerprint: string): string {
   const groups = (digits: string) => digits.match(/.{1,4}/g)!.join(' ')

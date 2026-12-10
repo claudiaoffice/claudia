@@ -15,6 +15,8 @@ two systems had a package each, `clients/macos` and `clients/windows`; their his
 - New dependency **openpgp** 6.3.3 (exact).
 - `contract.ts`: the signing messages of the shell contract (v1, additive; see `clients/contract/README.md`) and the
   builder `signingState`. Not offered yet.
+- `src/signing/keys.ts` `describeKey` and the page's `describe` request: a kept key's fingerprint, dates and public key
+  read without its passphrase.
 - `src/signing/page.ts`: the signing requests every shell sends (`import`, `create`) as plain JSON, answered with the
   key or a refusal; `tools/build-signing-page.mjs` (`npm run build:signing-page`) bundles it with openpgp.js into the
   Linux shell's signing page, whose content security policy allows only its own script.

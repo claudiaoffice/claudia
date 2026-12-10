@@ -577,6 +577,10 @@ msgstr "Eine Zahl hoch einer Potenz (dasselbe wie der Operator ^)."
 msgid "A palette holds at most {limit} colour roles"
 msgstr "Eine Palette hat höchstens {limit} Farbrollen"
 
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "A passphrase has at least {count} characters."
+msgstr "Eine Passphrase hat mindestens {count} Zeichen."
+
 #: web/app/components/PrintPreview.vue
 msgid "A picture is printed without some of it: {reason}."
 msgstr "Ein Bild wird ohne einen Teil davon gedruckt: {reason}."
@@ -1529,7 +1533,7 @@ msgstr "Berechnung"
 msgid "Calculation step"
 msgstr "Rechenschritt"
 
-#: web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py web/app/components/AcceptOwnershipDialog.vue web/app/components/AddBibliographyEntryDialog.vue web/app/components/AddFontDialog.vue web/app/components/AddFontsDialog.vue web/app/components/AdminAccessDocuments.vue web/app/components/AdminDocuments.vue web/app/components/AdminPageFooter.vue web/app/components/AdminTemplates.vue web/app/components/AiConsentDialog.vue web/app/components/BuiltInLayoutDialog.vue web/app/components/ChangePasswordDialog.vue web/app/components/ChangeTemplateDialog.vue web/app/components/ChartPanel.vue web/app/components/DeleteFromListDialog.vue web/app/components/DeleteStyleDialog.vue web/app/components/DetailsDialog.vue web/app/components/DownloadDialog.vue web/app/components/ExportFormatDialog.vue web/app/components/HandOverDialog.vue web/app/components/ImageImportDialog.vue web/app/components/ImportDialog.vue web/app/components/LeaveDocumentDialog.vue web/app/components/LineSizeDialog.vue web/app/components/MoveFontDialog.vue web/app/components/NameAndDescribeDialog.vue web/app/components/NameDefinePopover.vue web/app/components/NamesDialog.vue web/app/components/NewLayoutDialog.vue web/app/components/NewPresentationDialog.vue web/app/components/OpenDialog.vue web/app/components/PivotCreateDialog.vue web/app/components/PivotDeleteDialog.vue web/app/components/PivotMembersDialog.vue web/app/components/PivotValueDialog.vue web/app/components/PromptDialog.vue web/app/components/RedactionDialog.vue web/app/components/RemoveCollectionDialog.vue web/app/components/ReplaceFontDialog.vue web/app/components/RotatePopover.vue web/app/components/SaveTemplateDialog.vue web/app/components/ShareDialog.vue web/app/components/SidePanel.vue web/app/components/SqlEditor.vue web/app/components/TableDialog.vue web/app/components/UpdateLayoutDialog.vue
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1756,6 +1760,14 @@ msgstr "Datei wählen…"
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Choose a new password of your own for this document"
 msgstr "Ein neues eigenes Passwort für dieses Dokument wählen"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Choose a passphrase for your signing key"
+msgstr "Passphrase für Ihren Signaturschlüssel wählen"
+
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "Choose a passphrase."
+msgstr "Wählen Sie eine Passphrase."
 
 #: web/app/components/ChartPanel.vue
 msgid "Choose a source"
@@ -2172,6 +2184,10 @@ msgstr "Anzahl {value}"
 #: web/app/components/PivotCreateDialog.vue
 msgid "Create"
 msgstr "Erstellen"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Create Key"
+msgstr "Schlüssel erstellen"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Create administrator"
@@ -3665,6 +3681,10 @@ msgstr "Bildeigenschaften"
 msgid "Image…"
 msgstr "Bild…"
 
+#: clients/linux/src/claudia_shell_gtk/signing_window.py
+msgid "Import a Signing Key"
+msgstr "Signaturschlüssel importieren"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Import from Disk…"
 msgstr "Von der Festplatte importieren…"
@@ -3868,6 +3888,10 @@ msgstr "Es ist jetzt ein Platzhalter."
 #: web/app/lib/search.ts
 msgid "It is not run, so nothing is found or replaced."
 msgstr "Es wird nicht ausgeführt, daher wird nichts gefunden oder ersetzt."
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "It locks the key on this computer. Claudia never sends it anywhere."
+msgstr "Sie sperrt den Schlüssel auf diesem Computer. Claudia sendet sie nirgendwohin."
 
 #: web/app/lib/pivots.ts
 msgid "It shows {code}: {detail}"
@@ -5708,6 +5732,14 @@ msgstr "Ein Teil der Tabelle konnte nicht geladen werden. Scrollen Sie, um es er
 #: web/app/lib/export-losses.ts
 msgid "Parts of charts"
 msgstr "Teile von Diagrammen"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Passphrase"
+msgstr "Passphrase"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Passphrase of your signing key"
+msgstr "Passphrase Ihres Signaturschlüssels"
 
 #: web/app/components/AdminLogin.vue web/app/components/AdminSignIn.vue web/app/components/FirstAdminSetup.vue web/app/components/ImportDialog.vue web/app/components/OpenDialog.vue
 msgid "Password"
@@ -9057,6 +9089,10 @@ msgstr "Die rechte Seite"
 msgid "The rows of a range for which the condition range holds (a column of TRUE/FALSE or numbers; a row filters the columns). If nothing matches, the third argument, else #N/A."
 msgstr "Die Zeilen eines Bereichs, für die die Bedingung gilt (eine Spalte aus TRUE/FALSE oder Zahlen; eine Zeile filtert die Spalten). Wenn nichts passt, das dritte Argument, sonst #N/A."
 
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "The same again"
+msgstr "Noch einmal dieselbe"
+
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The same as CEILING.PRECISE: rounds up to a multiple of the significance; its sign is ignored."
 msgstr "Dasselbe wie CEILING.PRECISE: rundet auf ein Vielfaches der Schrittweite auf; ihr Vorzeichen wird ignoriert."
@@ -9388,6 +9424,10 @@ msgstr "Die Achsentitel in der Datei folgen den Überschriften nicht mehr."
 #: web/app/components/StyleSpec.vue
 msgid "The top side"
 msgstr "Die obere Seite"
+
+#: clients/linux/src/claudia_shell_gtk/passphrases.py
+msgid "The two passphrases are not the same."
+msgstr "Die beiden Passphrasen sind nicht gleich."
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "The value below which the share p of a normal distribution lies (the old name of NORM.INV)."
@@ -10253,6 +10293,10 @@ msgstr "Geben Sie eine beliebige Modell-ID ein: Die Liste der Modelle ändert si
 msgid "Type the address of a server, such as demo.example.org:8420."
 msgstr "Geben Sie die Adresse eines Servers ein, zum Beispiel demo.example.org:8420."
 
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Type the passphrase this key was saved with."
+msgstr "Geben Sie die Passphrase ein, mit der dieser Schlüssel gespeichert wurde."
+
 #: web/app/components/SheetWorkspace.vue
 msgid "Type, F2 or double click"
 msgstr "Tippen, F2 oder Doppelklick"
@@ -10348,6 +10392,10 @@ msgstr "Aufrecht"
 #: web/app/components/PrintPreview.vue
 msgid "Use"
 msgstr "Verwenden"
+
+#: clients/linux/src/claudia_shell_gtk/passphrase_dialog.py
+msgid "Use Key"
+msgstr "Schlüssel verwenden"
 
 #: web/app/components/FirstAdminSetup.vue
 msgid "Use another code"

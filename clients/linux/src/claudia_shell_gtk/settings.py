@@ -94,6 +94,20 @@ def save_shell_locale(locale: str, path: Path | None = None) -> None:
     _update(path, "the chosen app language", lambda data: data.update(locale=locale))
 
 
+# ------------------------------------------------------------------------------------------------------ signing
+
+
+def load_signing_on(path: Path | None = None) -> bool:
+    """Whether the person turned signing on on this device (E2.14); off until she does, and off for anything else."""
+    signing = _read(path).get("signing")
+    return isinstance(signing, dict) and signing.get("on") is True
+
+
+def save_signing_on(on: bool, path: Path | None = None) -> None:
+    """Remember whether signing is on. The key itself is not here: it is in the secret storage (signing_store)."""
+    _update(path, "whether signing is on", lambda data: data.update(signing={"on": on}))
+
+
 # ------------------------------------------------------------------------------------------------------ servers
 
 

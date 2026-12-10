@@ -170,3 +170,22 @@ def test_a_save_replaces_the_file_whole_or_not_at_all(tmp_path: Path) -> None:
     path = tmp_path / "shell.json"
     save_shell_locale("de", path)
     assert [p.name for p in tmp_path.iterdir()] == ["shell.json"]
+
+
+def test_signing_is_off_until_turned_on_and_remembered(tmp_path: Path) -> None:
+    from claudia_shell_gtk.settings import load_signing_on, save_signing_on
+
+    path = tmp_path / "shell.json"
+    assert load_signing_on(path) is False
+    save_signing_on(True, path)
+    assert load_signing_on(path) is True
+    save_signing_on(False, path)
+    assert load_signing_on(path) is False
+
+
+def test_signing_on_that_is_not_true_or_false_reads_as_off(tmp_path: Path) -> None:
+    from claudia_shell_gtk.settings import load_signing_on
+
+    path = tmp_path / "shell.json"
+    path.write_text(json.dumps({"signing": {"on": "yes"}}), encoding="utf-8")
+    assert load_signing_on(path) is False
