@@ -192,6 +192,9 @@ Protocol
 .. autodata:: claudia_server.PROTOCOL_VERSION
 .. autoclass:: claudia_server.MethodTable
 .. autoclass:: claudia_server.Method
+.. autoclass:: claudia_server.protocol.Effect
+   :members:
+   :undoc-members:
 .. autoclass:: claudia_server.Limits
 .. autoclass:: claudia_server.protocol.Context
 .. autoclass:: claudia_server.audience.Reader

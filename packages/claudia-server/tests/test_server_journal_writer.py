@@ -380,6 +380,7 @@ def test_a_writing_request_over_the_bound_is_refused_before_it_is_handled_and_on
     asyncio.run(scenario())
 
 
+@pytest.mark.must_not_break("E11.11")
 def test_the_ais_write_over_the_bound_is_refused_before_it_is_handled_as_a_persons_is(tmp_path, latch):
     """AR-28: the ai built its own request context and skipped the check of the bound (D2014), so its edits went on
     piling up behind a journal that could not keep up."""
