@@ -2469,6 +2469,14 @@ msgstr ""
 msgid "Dismiss here"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "Distribute horizontally"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Distribute vertically"
+msgstr ""
+
 #: web/app/components/RandomDialog.vue
 msgid "Distribution"
 msgstr ""
@@ -3195,6 +3203,10 @@ msgstr ""
 
 #: web/app/components/NumberingDialog.vue
 msgid "Gap between items"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "Gap in slide units"
 msgstr ""
 
 #: web/app/components/TextObjectMenu.vue
@@ -7605,6 +7617,10 @@ msgstr ""
 msgid "Source field"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "Spacing"
+msgstr ""
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Speaker Notes"
 msgstr ""
@@ -11113,6 +11129,10 @@ msgstr ""
 msgid "a digit"
 msgstr ""
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a distribution names a direction: {axes}"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "a document's worker must be kept for some time without work"
 msgstr ""
@@ -11135,6 +11155,10 @@ msgstr ""
 
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
+msgstr ""
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a gap is zero or more"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -12081,6 +12105,10 @@ msgstr ""
 msgid "error {value}: {why}"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue web/app/components/SlideCanvas.vue
+msgid "evenly"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "every role is an object with id, name, purpose and colour"
 msgstr ""
@@ -12163,6 +12191,10 @@ msgstr ""
 
 #: web/app/components/SqlEditor.vue
 msgid "first {length} shown"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue
+msgid "fixed gap"
 msgstr ""
 
 #: web/app/lib/style-deletion.ts
@@ -12283,6 +12315,10 @@ msgstr ""
 
 #: web/app/components/SidePanel.vue
 msgid "history and chat"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "horizontally"
 msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
@@ -14649,6 +14685,10 @@ msgstr ""
 msgid "version {version}"
 msgstr ""
 
+#: web/app/components/SlideCanvas.vue
+msgid "vertically"
+msgstr ""
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"
 msgstr ""
@@ -14857,6 +14897,10 @@ msgstr ""
 msgid "{action} {target}"
 msgstr ""
 
+#: web/app/components/ArrangeBar.vue
+msgid "{action} {target}, {spacing}"
+msgstr ""
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr ""
@@ -14995,6 +15039,14 @@ msgstr ""
 
 #: web/app/components/SlideCanvas.vue
 msgid "{count} objects are aligned at {edge} {at} already"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects are distributed {axis}, {spacing} already"
+msgstr ""
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects distributed {axis}, {spacing}"
 msgstr ""
 
 #: web/app/components/ObjectsList.vue
@@ -15191,6 +15243,10 @@ msgstr ""
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "{formula}  gives  {result}  (with {given})"
+msgstr ""
+
+#: web/app/components/ArrangeBar.vue web/app/components/SlideCanvas.vue
+msgid "{gap} apart"
 msgstr ""
 
 #: web/app/components/SlideCanvas.vue

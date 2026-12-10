@@ -62,6 +62,7 @@
  "deviate_style": "content",
  "charts": "content",
  "discard_side_history": "content",
+ "distribute_objects": "content",
  "download_claudia": "content",
  "export_choices": "content",
  "export_claudia": "content",

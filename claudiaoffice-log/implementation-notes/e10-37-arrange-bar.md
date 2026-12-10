@@ -1,7 +1,7 @@
 # E10.37 Arrange bar — implementation note
 
 Task 1 (Taiga #928): the bar with align, relative to the anchor, the selection or the slide. Task 2 (#929): the preview
-on hover and keyboard focus. Decisions D2501, D2502;
+on hover and keyboard focus. Task 3 (#930): distribute, evenly or with a fixed gap. Decisions D2501, D2502, D2503;
 spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed it).
 
 ## Where things are
@@ -13,19 +13,29 @@ spec `specs/creates/arrange-bar.feature` (a draft until the owner has reviewed i
   `moveSelectionBy` does. A centre line on an odd size is rounded down, as `outlineBox` rounds.
 * `alignPreview` in the same file — the ghosts and the line for the preview, built from `alignMoves`, so what is shown
   is exactly what a click does; an object that would not move has no ghost.
+* `distributeMoves` in the same file — distributing (D2503): the objects in the order they lie (left or top edge,
+  ties in the order picked), evenly between the outer ones (or the slide's edges), or with a fixed gap from the
+  anchor, the first object, or centred on the slide. Gaps are whole units, the first ones a unit wider when the room
+  does not divide. `movesPreview` turns any moves into ghosts; a distribution has no line.
 * `web/app/components/ArrangeBar.vue` — the toolbar: "relative to" (a native select) and the six edges, a roving
   tabindex with Left, Right, Home and End, a live region for what an alignment came to. It emits `preview` with the
-  button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV).
+  button pointed at, else the one focused, else none: the preview is the same on focus as on hover (BITV). After
+  the edges: distribute across and down, the spacing (evenly or a fixed gap) and, for a fixed gap, a number field in
+  slide units (0 to 1600). The arrow keys find the controls in the bar's DOM, since the field comes and goes; inside
+  the field they are the field's (caret, number up and down), and Tab leaves the bar from there.
 * `SlideCanvas.vue` — shows the bar over a selection of two or more (not to a viewer, not while words are edited), the
   pin on each selected object while aligning to the anchor (the anchor's says "Anchor" in words), the preview (dashed
   ghosts and a dashed line, `aria-hidden`: the button's name already says what it does, and dashes, not colour, mark
-  them), and sends the moves. The preview is dropped when the bar goes.
+  them), and sends the moves. The preview is dropped when the bar goes. The bar is measured again when the gap field
+  comes or goes, so it stays on the slide. The spacing and the gap stay while the window is open, like "relative to".
 * `key-owner.ts` — a key pressed in a toolbar on the slide is the toolbar's, so the arrows move between its buttons and
   do not nudge the selection.
 * Server: `align_objects` in `object_methods.py`, beside `move_objects`, sharing its body: the moves as one command,
   named for the edge in the history ("Aligned 2 objects at the top"), a single move wrapped in a batch so it is named
   the same way. D2501 needs nothing new: a command touching an object somebody else holds raises `RegionHeld` in the
-  kernel, which the server answers as `locked`, naming the holder, with nothing changed.
+  kernel, which the server answers as `locked`, naming the holder, with nothing changed. `distribute_objects` is its
+  twin: `axis` across or down and `gap` (none for evenly), named "Distributed 3 objects across, evenly" or "… 20
+  apart".
 
 ## Why the client works out the moves
 

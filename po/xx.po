@@ -2469,6 +2469,14 @@ msgstr "[Dîsmîss~~~]"
 msgid "Dismiss here"
 msgstr "[Dîsmîss héré~~~~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "Distribute horizontally"
+msgstr "[Dîstrîbûté hôrîzôntàlly~~~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Distribute vertically"
+msgstr "[Dîstrîbûté vértîcàlly~~~~~~~~]"
+
 #: web/app/components/RandomDialog.vue
 msgid "Distribution"
 msgstr "[Dîstrîbûtîôn~~~~~]"
@@ -3196,6 +3204,10 @@ msgstr "[Gàmmà~~]"
 #: web/app/components/NumberingDialog.vue
 msgid "Gap between items"
 msgstr "[Gàp bétwéén îtéms~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "Gap in slide units"
+msgstr "[Gàp în slîdé ûnîts~~~~~~~]"
 
 #: web/app/components/TextObjectMenu.vue
 msgid "Gap…"
@@ -7605,6 +7617,10 @@ msgstr "[Sôûrcé~~]"
 msgid "Source field"
 msgstr "[Sôûrcé fîéld~~~~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "Spacing"
+msgstr "[Spàcîng~~~]"
+
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Speaker Notes"
 msgstr "[Spéàkér Nôtés~~~~~]"
@@ -11113,6 +11129,10 @@ msgstr "[à côlûmn îs {lo} tô {hi} wîdé, nôt {size}~~~~~~~~~~~~~~~~]"
 msgid "a digit"
 msgstr "[à dîgît~~~]"
 
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a distribution names a direction: {axes}"
+msgstr "[à dîstrîbûtîôn nàmés à dîréctîôn: {axes}~~~~~~~~~~~~~~~~]"
+
 #: packages/claudia-server/src/claudia_server/server_settings.py
 msgid "a document's worker must be kept for some time without work"
 msgstr "[à dôcûmént's wôrkér mûst bé képt fôr sômé tîmé wîthôût wôrk~~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -11136,6 +11156,10 @@ msgstr "[à fôldér's nàmé hàs 1 tô {limit} chàràctérs~~~~~~~~~~~~~~~~~]
 #: packages/claudia-server/src/claudia_server/document_fonts/adding.py
 msgid "a font file is no longer held; choose it again"
 msgstr "[à fônt fîlé îs nô lôngér héld; chôôsé ît àgàîn~~~~~~~~~~~~~~~~~~]"
+
+#: packages/claudia-server/src/claudia_server/object_methods.py
+msgid "a gap is zero or more"
+msgstr "[à gàp îs zérô ôr môré~~~~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "a grid of random numbers (1 row, 1 column, from 0 to 1 and not whole numbers unless said otherwise). With whole TRUE the numbers are whole, from min to max."
@@ -12081,6 +12105,10 @@ msgstr "[érrôr {value}~~~~~]"
 msgid "error {value}: {why}"
 msgstr "[érrôr {value}: {why}~~~~~~~~]"
 
+#: web/app/components/ArrangeBar.vue web/app/components/SlideCanvas.vue
+msgid "evenly"
+msgstr "[événly~~]"
+
 #: packages/claudia-server/src/claudia_server/styles.py
 msgid "every role is an object with id, name, purpose and colour"
 msgstr "[évéry rôlé îs àn ôbjéct wîth îd, nàmé, pûrpôsé ànd côlôûr~~~~~~~~~~~~~~~~~~~~~~~]"
@@ -12164,6 +12192,10 @@ msgstr "[fîrst céll ôf thé pîvôt tàblé~~~~~~~~~~~~]"
 #: web/app/components/SqlEditor.vue
 msgid "first {length} shown"
 msgstr "[fîrst {length} shôwn~~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue
+msgid "fixed gap"
+msgstr "[fîxéd gàp~~~~]"
 
 #: web/app/lib/style-deletion.ts
 msgid "font"
@@ -12284,6 +12316,10 @@ msgstr "[hîgh~~]"
 #: web/app/components/SidePanel.vue
 msgid "history and chat"
 msgstr "[hîstôry ànd chàt~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "horizontally"
+msgstr "[hôrîzôntàlly~~~~~]"
 
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "how many areas the reference has. A reference is one area: claudia has no unions."
@@ -14649,6 +14685,10 @@ msgstr "[vàrîàblé · {n}~~~~~~]"
 msgid "version {version}"
 msgstr "[vérsîôn {version}~~~~~~~]"
 
+#: web/app/components/SlideCanvas.vue
+msgid "vertically"
+msgstr "[vértîcàlly~~~~]"
+
 #: packages/claudia-server/src/claudia_server/what_if.py
 msgid "via must be one of {allowed}"
 msgstr "[vîà mûst bé ôné ôf {allowed}~~~~~~~~~~~]"
@@ -14857,6 +14897,10 @@ msgstr "[yôûr édît wàs nôt sàvéd: thé sérvér côûld nôt wrîté ît
 msgid "{action} {target}"
 msgstr "[{action} {target}~~~~~~~]"
 
+#: web/app/components/ArrangeBar.vue
+msgid "{action} {target}, {spacing}"
+msgstr "[{action} {target}, {spacing}~~~~~~~~~~~]"
+
 #: web/app/lib/server-bookmarks.ts
 msgid "{administrator}'s server"
 msgstr "[{administrator}'s sérvér~~~~~~~~~~]"
@@ -14996,6 +15040,14 @@ msgstr "[{count} ôbjécts àlîgnéd àt {edge} {at}~~~~~~~~~~~~~~~]"
 #: web/app/components/SlideCanvas.vue
 msgid "{count} objects are aligned at {edge} {at} already"
 msgstr "[{count} ôbjécts àré àlîgnéd àt {edge} {at} àlréàdy~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects are distributed {axis}, {spacing} already"
+msgstr "[{count} ôbjécts àré dîstrîbûtéd {axis}, {spacing} àlréàdy~~~~~~~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/SlideCanvas.vue
+msgid "{count} objects distributed {axis}, {spacing}"
+msgstr "[{count} ôbjécts dîstrîbûtéd {axis}, {spacing}~~~~~~~~~~~~~~~~~~]"
 
 #: web/app/components/ObjectsList.vue
 msgid "{count} objects here"
@@ -15192,6 +15244,10 @@ msgstr "[{formula}  gîvés  {result}~~~~~~~~~~]"
 #: packages/claudia-computes/src/claudia_computes/functions
 msgid "{formula}  gives  {result}  (with {given})"
 msgstr "[{formula}  gîvés  {result}  (wîth {given})~~~~~~~~~~~~~~~~~]"
+
+#: web/app/components/ArrangeBar.vue web/app/components/SlideCanvas.vue
+msgid "{gap} apart"
+msgstr "[{gap} àpàrt~~~~]"
 
 #: web/app/components/SlideCanvas.vue
 msgid "{group} had one object left and is gone."

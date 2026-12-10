@@ -1,11 +1,11 @@
-# The arrange bar: aligning the objects of a selection on a slide (E10.37, tasks 1 and 2 · Taiga #928, #929; decisions D2501,
-# D2502; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
-# 2026-12-10 for the owner's review. Distribute, same size, stack and the rest, the content area and grid,
+# The arrange bar: aligning and distributing the objects of a selection on a slide (E10.37, tasks 1 to 3 · Taiga #928,
+# #929, #930; decisions D2501, D2502, D2503; mock-up notes/mockups/creates-arrange-on-a-slide on branch slide-alignment, panels A and B). Written
+# 2026-12-10 for the owner's review. Same size, stack and the rest, the content area and grid,
 # and the Format ▸ Arrange entries are the story's later tasks.
 @draft
-Feature: I line up the objects I have selected with one click
+Feature: I line up or space out the objects I have selected with one click
   With two or more objects selected, a bar floats above them. Its buttons align their left edges, centres, right edges,
-  tops, middles or bottoms. They line up with the anchor, the object I picked last, which carries a pin; or with the
+  tops, middles or bottoms, or space them out across or down, evenly or with a fixed gap. They line up with the anchor, the object I picked last, which carries a pin; or with the
   box around the whole selection; or with the slide. Pointing at a button or focusing it shows where the objects will
   go before anything moves. One click is one entry in the history and one undo.
 
@@ -57,6 +57,34 @@ Feature: I line up the objects I have selected with one click
     Given "Heat" and "Rail" are selected
     When I choose "relative to the slide" and then "Align centres"
     Then the centres of "Heat" and "Rail" both lie on the slide's centre line
+
+  @core @must-not-break:E10.37
+  Scenario: Distribute evenly: the outer objects stay and the gaps come out the same
+    Given "Rail" lies at 350, 260 instead
+    And I select "Heat", "Rail" and "Solar"
+    When I choose "Distribute horizontally" in the arrange bar
+    Then "Rail" lies at 400, 260, and "Heat" and "Solar" have not moved
+    And the history has one entry for it, "Distributed 1 object across, evenly"
+    And a screen reader hears "3 objects distributed horizontally, evenly"
+
+  @core
+  Scenario: Distribute with a fixed gap: the anchor stays and the others line up beside it
+    Given I select "Heat", then "Solar", then "Rail"
+    When I choose "fixed gap", type 20 as the gap and choose "Distribute horizontally"
+    Then "Rail" has not moved, "Heat" lies at 180 and "Solar" at 620, each 20 from "Rail"
+
+  @extended
+  Scenario: Distribute relative to the slide: the outer objects go to the slide's edges
+    Given "Heat", "Rail" and "Solar" are selected
+    When I choose "relative to the slide" and then "Distribute horizontally"
+    Then "Heat" lies at the slide's left edge, "Solar" at its right edge, and "Rail" midway between them
+
+  @extended
+  Scenario: Pointing at a distribute button previews it
+    Given "Rail" lies at 350, 260 instead
+    And I select "Heat", "Rail" and "Solar"
+    When I point at "Distribute horizontally"
+    Then a dashed ghost shows "Rail" at 400, 260, and nothing has moved
 
   @extended
   Scenario: One object alone shows no arrange bar

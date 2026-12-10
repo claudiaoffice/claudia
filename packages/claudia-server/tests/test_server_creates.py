@@ -912,6 +912,47 @@ def test_a_viewer_cannot_align(deck):
     assert caught.value.code == "forbidden"
 
 
+# -- distributing the objects of a selection (E10.37, D2503) ----------------------------------------------------------
+@pytest.mark.must_not_break("E10.37")
+def test_objects_distributed_are_one_step_named_for_the_distribution_and_undone_together(deck):
+    a, b, c = add_text(deck, x=100, y=200), add_text(deck, x=350, y=300), add_text(deck, x=700, y=100)
+    call(deck, "distribute_objects", {"moves": [{"id": b, "x": 400, "y": 300}], "axis": "across"})
+    assert [frame_of(deck, o)[0] for o in (a, b, c)] == [100, 400, 700]
+    assert deck.history_for("ann").undo_label == "Distributed 1 object across, evenly"
+    moves = [{"id": b, "x": 320, "y": 300}, {"id": c, "x": 540, "y": 100}]
+    call(deck, "distribute_objects", {"moves": moves, "axis": "across", "gap": 20})
+    assert deck.history_for("ann").undo_label == "Distributed 2 objects across, 20 apart"
+    deck.undo("ann")
+    assert [frame_of(deck, o)[0] for o in (a, b, c)] == [100, 400, 700]
+
+
+def test_a_distribution_touching_an_object_a_colleague_holds_moves_nothing(deck):
+    """D2501, as for aligning."""
+    b, c = add_text(deck, x=350, y=300), add_text(deck, x=700, y=100)
+    call(deck, "lock", {"regions": [{"kind": "objects", "holder": "s1", "ids": [c]}]}, account=BEN)
+    moves = [{"id": b, "x": 320, "y": 300}, {"id": c, "x": 540, "y": 100}]
+    with pytest.raises(RequestError) as caught:
+        call(deck, "distribute_objects", {"moves": moves, "axis": "down", "gap": 0})
+    assert caught.value.code == "locked"
+    assert "ben" in str(caught.value)
+    assert (frame_of(deck, b)[0], frame_of(deck, c)[0]) == (350, 700)
+
+
+@pytest.mark.parametrize(("axis", "gap"), [("", None), ("sideways", None), ("across", -1)])
+def test_a_distribution_names_across_or_down_and_a_gap_of_zero_or_more(deck, axis, gap):
+    b = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "distribute_objects", {"moves": [{"id": b, "x": 0, "y": 0}], "axis": axis, "gap": gap})
+    assert caught.value.code == "bad_request"
+
+
+def test_a_viewer_cannot_distribute(deck):
+    b = add_text(deck)
+    with pytest.raises(RequestError) as caught:
+        call(deck, "distribute_objects", {"moves": [{"id": b, "x": 0, "y": 0}], "axis": "down"}, account=VERA)
+    assert caught.value.code == "forbidden"
+
+
 # -- groups (E10.34, D1746, D1747) -------------------------------------------------------------------------------
 def test_objects_are_grouped_with_a_free_name_and_ungrouped_in_one_step_each(deck):
     back, front = add_text(deck, x=0, y=0), add_text(deck, x=500, y=0)

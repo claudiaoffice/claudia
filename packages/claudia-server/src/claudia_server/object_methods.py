@@ -303,6 +303,58 @@ def _unchanged(ctx: Context) -> dict:
     return {"revision": current_revision(ctx)}
 
 
+def _add_arrange_methods(
+    table: MethodTable, *, moved: Callable[[Context, object, str], Command], say: Callable[[str, str], str]
+) -> None:
+    """The arrange bar's steps (E10.37): ``align_objects`` and ``distribute_objects``, each the moves the bar worked out
+    as one command named for what was done, all or none (D2501)."""
+
+    def align_objects(ctx: Context, *, moves, edge, base) -> dict:
+        if edge not in ALIGNED_AT:
+            raise RequestError("bad_request", msg("an alignment names an edge: {edges}", edges=", ".join(ALIGNED_AT)))
+        command = moved(ctx, moves, f"Aligned {len(_several(moves))} objects {ALIGNED_AT[edge]}")
+        if not isinstance(command, Batch):  # one object moved: still named for the alignment in the history
+            command = Batch((command,), f"Aligned 1 object {ALIGNED_AT[edge]}")
+        return done(ctx, command, base)
+
+    table.method("align_objects", "moves:list edge:str base:revision?", write=True)(
+        _documented(
+            align_objects,
+            say(
+                "align_objects",
+                "Align several objects as one step named for the alignment (E10.37): `moves` as `move_objects` "
+                "takes them, worked out by the arrange bar, and `edge` the line they were aligned at (left, centre, "
+                "right, top, middle or bottom). All of them move, or none; if somebody else holds one, none (D2501).",
+            ),
+        )
+    )
+
+    def distribute_objects(ctx: Context, *, moves, axis, gap, base) -> dict:
+        if axis not in AXES:
+            raise RequestError("bad_request", msg("a distribution names a direction: {axes}", axes=", ".join(AXES)))
+        if gap is not None and gap < 0:
+            raise RequestError("bad_request", msg("a gap is zero or more"))
+        spacing = "evenly" if gap is None else f"{gap} apart"
+        count = len(_several(moves))
+        objects = "1 object" if count == 1 else f"{count} objects"
+        command = moved(ctx, moves, f"Distributed {objects} {axis}, {spacing}")
+        if not isinstance(command, Batch):  # one object moved: still named for the distribution in the history
+            command = Batch((command,), f"Distributed {objects} {axis}, {spacing}")
+        return done(ctx, command, base)
+
+    table.method("distribute_objects", "moves:list axis:str gap:int? base:revision?", write=True)(
+        _documented(
+            distribute_objects,
+            say(
+                "distribute_objects",
+                "Space several objects out as one step named for it (E10.37, D2503): `moves` as `move_objects` "
+                "takes them, worked out by the arrange bar, `axis` across or down, and `gap` the fixed gap in slide "
+                "units, or none for evenly. All of them move, or none; if somebody else holds one, none (D2501).",
+            ),
+        )
+    )
+
+
 def _add_several_methods(
     table: MethodTable, *, model_of: Callable[[Context], ObjectModel], placement: Placement
 ) -> None:
@@ -331,25 +383,7 @@ def _add_several_methods(
     def move_objects(ctx: Context, *, moves, base) -> dict:
         return done(ctx, moved(ctx, moves, f"Moved {len(_several(moves))} objects"), base)
 
-    def align_objects(ctx: Context, *, moves, edge, base) -> dict:
-        if edge not in ALIGNED_AT:
-            raise RequestError("bad_request", msg("an alignment names an edge: {edges}", edges=", ".join(ALIGNED_AT)))
-        command = moved(ctx, moves, f"Aligned {len(_several(moves))} objects {ALIGNED_AT[edge]}")
-        if not isinstance(command, Batch):  # one object moved: still named for the alignment in the history
-            command = Batch((command,), f"Aligned 1 object {ALIGNED_AT[edge]}")
-        return done(ctx, command, base)
-
-    table.method("align_objects", "moves:list edge:str base:revision?", write=True)(
-        _documented(
-            align_objects,
-            say(
-                "align_objects",
-                "Align several objects as one step named for the alignment (E10.37): `moves` as `move_objects` "
-                "takes them, worked out by the arrange bar, and `edge` the line they were aligned at (left, centre, "
-                "right, top, middle or bottom). All of them move, or none; if somebody else holds one, none (D2501).",
-            ),
-        )
-    )
+    _add_arrange_methods(table, moved=moved, say=say)
 
     table.method("move_objects", "moves:list base:revision?", write=True)(
         _documented(
@@ -585,6 +619,9 @@ ALIGNED_AT = {
     "bottom": "at the bottom",
 }
 """The edges ``align_objects`` takes (E10.37), each with the words its step is named with in the history."""
+
+AXES = ("across", "down")
+"""The directions ``distribute_objects`` takes (E10.37): left to right, top to bottom."""
 
 
 def _several(items: object) -> list:
