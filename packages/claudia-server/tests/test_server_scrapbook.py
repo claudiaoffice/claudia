@@ -275,7 +275,9 @@ def test_the_ai_never_reaches_a_persons_private_notes_even_when_she_asks(tmp_pat
         ann.request("scrapbook_jot", {"text": SECRET})
         assert ann.request("chat", {"text": "@ai what is in my scrapbook?", "ai_mode": "act"})["ok"]
         assert engine.done.wait(10)
-        assert set(engine.tried.values()) == {"unavailable"} and len(engine.tried) == 3
+        # refused because the ai has no scrapbook (AR-28: its requests see the document's store now, where a context
+        # of its own had none and said "this server keeps no scrapbooks")
+        assert set(engine.tried.values()) == {"forbidden"} and len(engine.tried) == 3
         assert texts(ann.request("scrapbook")) == [SECRET]
         chat = [frame for frame in ann.pushed if frame.get("event") == "chat"]
         assert chat[-1]["data"]["author"] == "ai"
