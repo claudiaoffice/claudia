@@ -5785,10 +5785,6 @@ msgstr ""
 msgid "Other version"
 msgstr ""
 
-#: packages/claudia-core/src/claudia_core/styles.py
-msgid "Other word styles are based on “{name}”: say which style takes its place"
-msgstr ""
-
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Outcomes of This Cell…"
 msgstr ""
@@ -15781,6 +15777,10 @@ msgstr ""
 msgid "{names}: I redacted some of your work in the history of this document."
 msgstr ""
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "{name} ({uses})"
+msgstr ""
+
 #: web/app/components/dialogs/PaletteDialog.vue
 msgid "{name} as hex"
 msgstr ""
@@ -15915,6 +15915,10 @@ msgstr ""
 
 #: web/app/lib/objects-list.ts
 msgid "{name}, {place} of {of} from the front"
+msgstr ""
+
+#: web/app/components/text/TextEditor.vue
+msgid "{name}: {purpose}"
 msgstr ""
 
 #: web/app/components/sheet/SheetWorkspace.vue

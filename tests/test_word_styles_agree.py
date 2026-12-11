@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 from claudia_composes import TextModel
+from claudia_core import WORD_KIND
+from claudia_core.facets import WORD_PROPERTIES
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "clients" / "contract" / "src"))
@@ -23,7 +25,7 @@ PREFIX = "format.word-style."
 
 
 def _built_ins() -> list[str]:
-    return [s.id for s in TextModel().styles if s.kind == "word" and s.origin == "builtin"]
+    return [s.id for s in TextModel().styles if s.kind == WORD_KIND and s.origin == "builtin"]
 
 
 def test_every_built_in_word_style_has_an_entry_and_every_entry_a_built_in():
@@ -32,8 +34,27 @@ def test_every_built_in_word_style_has_an_entry_and_every_entry_a_built_in():
     assert entries[1:] == _built_ins()
 
 
+def _web_constants(text: str) -> dict[str, str]:
+    return dict(re.findall(r"export const ([A-Z_]+) = '([a-z-]+)'", text))
+
+
 def test_the_web_draws_only_built_ins_as_elements_of_their_own():
-    tags = re.search(r"const TAGS[^{]*\{([^}]*)\}", WORD_STYLES_TS.read_text(encoding="utf-8"))
+    text = WORD_STYLES_TS.read_text(encoding="utf-8")
+    tags = re.search(r"const TAGS[^{]*\{([^}]*)\}", text)
     assert tags, "web/app/lib/word-styles.ts no longer has TAGS"
-    named = re.findall(r"'?([a-z-]+)'?\s*:", tags.group(1))
+    constants = _web_constants(text)
+    keys = re.findall(r"(\[[A-Z_]+\]|'?[a-z-]+'?)\s*:", tags.group(1))
+    named = [constants[k[1:-1]] if k.startswith("[") else k.strip("'") for k in keys]
     assert named and set(named) <= set(_built_ins())
+
+
+def test_the_web_names_only_built_ins():
+    constants = _web_constants(WORD_STYLES_TS.read_text(encoding="utf-8"))
+    for name in ("EMPHASIS", "STRONG", "FOREIGN_WORD", "LINK_WORD_STYLE"):
+        assert constants[name] in _built_ins(), name
+
+
+def test_the_web_compares_the_properties_a_word_style_may_set():
+    look = re.search(r"const LOOK = \[([^\]]*)\]", WORD_STYLES_TS.read_text(encoding="utf-8"))
+    assert look, "web/app/lib/word-styles.ts no longer has LOOK"
+    assert set(re.findall(r"'([a-z-]+)'", look.group(1))) == set(WORD_PROPERTIES)

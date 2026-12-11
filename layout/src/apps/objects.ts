@@ -26,6 +26,19 @@ import { paragraphStyle, type ParagraphStyle, type Rgba, type WordLook } from '.
 import type { NoteReason, NoteValues } from '../notes'
 
 /** A style as the server sends it: `resolved` is its CSS with parents taken in and palette roles replaced. */
+/** The kind of a word style (E9.35, D2241), as the server's `KINDS` names it: it goes on some words, never on a
+ *  paragraph. */
+export const WORD_KIND = 'word'
+
+/** The word style `id` of a document's styles; `null` for a style that is none, or is not there. */
+export function wordStyleIn(styles: ReadonlyMap<string, TextStyle>, id: string): TextStyle | null {
+  const found = styles.get(id)
+  return found?.kind === WORD_KIND ? found : null
+}
+
+/** One key for a word style inside a paragraph style: a word style looks different in each paragraph it is used in. */
+export const wordInParagraph = (word: string, paragraph: string): string => `${word}\u0000${paragraph}`
+
 export interface TextStyle {
   id: string
   based_on: string | null
@@ -328,9 +341,9 @@ export class Styles {
   /** How words in the word style `word` look in a paragraph in the style `paragraph` (D2241); `null` for a word
    *  style the document does not have, whose words are drawn as their paragraph's. */
   word(word: string, paragraph: string): WordLook | null {
-    const own = this.byId.get(word)
-    if (!own || own.kind !== 'word') return null
-    const key = `${word}\u0000${paragraph}`
+    const own = wordStyleIn(this.byId, word)
+    if (!own) return null
+    const key = wordInParagraph(word, paragraph)
     let look = this.looks.get(key)
     if (!look) {
       const got = wordLookFromCss(own.resolved, this.css(paragraph), this.paragraph(paragraph).style, this.resolver)

@@ -97,10 +97,6 @@ class TypedStyle(enum.Enum):
     AS_BEFORE = "as before"
 
 
-#: Typed words take the word style of the character before them: :attr:`InsertText.word_style`'s default.
-AS_BEFORE = TypedStyle.AS_BEFORE
-
-
 @core_commands.register
 @dataclass(frozen=True)
 class InsertText(TextCommand):
@@ -120,7 +116,7 @@ class InsertText(TextCommand):
     #: Not written when false, so older logs read the same.
     keep: bool = False
     #: The word style the typed words take, chosen with nothing selected (D2242; ``None``: none); by default
-    #: :data:`AS_BEFORE`, that of the character before them. Written only when chosen.
+    #: :attr:`TypedStyle.AS_BEFORE`, that of the character before them. Written only when chosen.
     word_style: str | None | Literal[TypedStyle.AS_BEFORE] = TypedStyle.AS_BEFORE
 
     @property

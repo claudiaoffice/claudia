@@ -51,7 +51,7 @@ import { loadLanguageData, type LanguageData } from '~/lib/language-data'
 import { NO_LANGUAGE, documentChoices, installedChoices, languageItems, type LanguageChoice, type LanguageTarget } from '~/lib/language-menu'
 import { printAssets } from '~/lib/print/assets'
 import GlossPopover from '~/components/text/GlossPopover.vue'
-import { BUILTIN_WORD_STYLES, isWordStyle } from '~/lib/word-styles'
+import { BUILTIN_WORD_STYLES, EMPHASIS, FOREIGN_WORD, STRONG, isWordStyle, wordStyleAction } from '~/lib/word-styles'
 import { usesCount } from '~/lib/noun-phrases'
 
 const props = defineProps<{ session: TextSession }>()
@@ -221,7 +221,7 @@ function openStyleMenu(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }, mod
  *  words only (D2242); elsewhere it is the paragraph's look. Format ▸ Style ▸ Edit… is always the paragraph's. */
 function openLook(at = editor.value?.caretPoint() ?? { x: 80, y: 120 }) {
   if (!state.box) editor.value?.syncCaret()
-  const word = state.box ? null : session.wordStyle()
+  const word = state.box ? null : session.wordsStyle() // the words' own, never what is chosen for typing
   if (word && isWordStyle(state.styles[word])) wordLookMenu.value = { ...at, style: word }
   else openStyleMenu(at)
 }
@@ -288,10 +288,10 @@ async function applyWordStyle(id: string | null) {
   editor.value?.syncCaret()
   // Foreign word asks for a language, so it goes on the word the caret is in, as These Words… does (E17.7); inside
   // no word it is switched on for what is typed next, like any word style (D2242)
-  if (id === 'foreign-word' && session.isCollapsed()) session.selectWordAtCaret()
+  if (id === FOREIGN_WORD && session.isCollapsed()) session.selectWordAtCaret()
   const words = !session.isCollapsed()
   const done = await session.applyWordStyle(id)
-  if (done && words && id === 'foreign-word' && session.wordStyle() === 'foreign-word') void openLanguageMenu('words')
+  if (done && words && id === FOREIGN_WORD && session.wordStyle() === FOREIGN_WORD) void openLanguageMenu('words')
   editor.value?.focus()
 }
 function noWordStyleHere(id: string | null): () => string | null {
@@ -303,8 +303,16 @@ function noWordStyleHere(id: string | null): () => string | null {
 }
 const wordStyleHandlers = (): Handlers =>
   Object.fromEntries(
-    [null, ...BUILTIN_WORD_STYLES].map((id) => [`format.word-style.${id ?? 'none'}`, { run: () => void applyWordStyle(id), notNow: noWordStyleHere(id) }]),
+    [null, ...BUILTIN_WORD_STYLES].map((id) => [wordStyleAction(id)!, { run: () => void applyWordStyle(id), notNow: noWordStyleHere(id) }]),
   )
+
+/** A word style asked for by the page's own B or I (a phone's keyboard, the browser's): only where the menu entry
+ *  would be offered, with the same checks. */
+function tryWordStyle(id: string) {
+  const why = noWordStyleHere(id)()
+  if (why) session.notice(why, 'warning')
+  else void applyWordStyle(id)
+}
 
 /** Ctrl+U puts on nothing: underline is kept for links. The first time it says so, and offers what does make words
  *  stand out (D2242); after that it does nothing at all. */
@@ -850,7 +858,7 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
       <StyleBar v-if="!printing" data-region="toolbar" :session="session" :view="view" :authors="authors" @view="view = $event" @authors="authors = $event" @styled="editor?.focus()" @look="openLook" @word-style="applyWordStyle" @new-word-style="openNewWordStyle" />
     </template>
     <PrintPreview v-if="printing" ref="preview" :source="printSource" @close="closePrint" />
-    <TextEditor v-else ref="editor" data-region="document" :session="session" :view="view" :authors="authors" :active="active" :marks="searchMarks" :glosses="glossViews" :pages="pageNumbers" @gloss="openGloss($event)" @proposal="pick" @style-menu="textMenu = $event" @contents="openContents" @reference-menu="refMenu = $event" @table-options="openTableOptions" @object-menu="objectMenu = $event" @underline="onUnderline" />
+    <TextEditor v-else ref="editor" data-region="document" :session="session" :view="view" :authors="authors" :active="active" :marks="searchMarks" :glosses="glossViews" :pages="pageNumbers" @gloss="openGloss($event)" @proposal="pick" @style-menu="textMenu = $event" @contents="openContents" @reference-menu="refMenu = $event" @table-options="openTableOptions" @object-menu="objectMenu = $event" @underline="onUnderline" @word-style="tryWordStyle" />
     <template #footer>
       <footer v-if="!printing" class="foot">
         <div class="stats mono" aria-live="polite">
@@ -888,10 +896,10 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
         <div class="underline-hint" data-testid="underline-hint">
           <h3>{{ t('Underline is kept for links') }}</h3>
           <p class="quiet">{{ t('Underlined words look like something to click.') }}</p>
-          <p>{{ t('To make words stand out, use Emphasis ({emphasis}) or Strong ({strong}).', { emphasis: hintOf('format.word-style.emphasis') ?? '', strong: hintOf('format.word-style.strong') ?? '' }) }}</p>
+          <p>{{ t('To make words stand out, use Emphasis ({emphasis}) or Strong ({strong}).', { emphasis: hintOf(wordStyleAction(EMPHASIS)) ?? '', strong: hintOf(wordStyleAction(STRONG)) ?? '' }) }}</p>
           <div class="hint-buttons">
-            <button type="button" class="btn primary" @click="closeUnderlineHint('emphasis')">{{ t('Emphasis') }}</button>
-            <button type="button" class="btn" @click="closeUnderlineHint('strong')">{{ t('Strong') }}</button>
+            <button type="button" class="btn primary" @click="closeUnderlineHint(EMPHASIS)">{{ t('Emphasis') }}</button>
+            <button type="button" class="btn" @click="closeUnderlineHint(STRONG)">{{ t('Strong') }}</button>
             <span class="grow" />
             <button type="button" class="btn" data-testid="underline-hint-close" @click="closeUnderlineHint()">{{ t('Got it') }}</button>
           </div>

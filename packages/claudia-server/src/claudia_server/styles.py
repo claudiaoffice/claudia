@@ -393,10 +393,10 @@ def _add_deletion_methods(table: MethodTable) -> None:
         protected style, or if the book has no such style). `targets` are the styles that could take its place, each
         `{id, name, changes_look, holds, reason}`: `changes_look` says whether assigning that style would change how
         something looks, `holds` is false, with the reason in a sentence, when the look of what has the style could
-        not be kept by re-basing on it. `none` is true for a word style nothing is based on: its words may take no
-        style at all (`delete_style` with `how` `none`, E9.35), which is then what the dialog preselects. Changes
-        nothing, so viewers may ask. `command_error` if there is no such
-        style."""
+        not be kept by re-basing on it. `none` is true for a word style: its words may take no style at all, and
+        the word styles based on it move up to its parent, keeping their look (`delete_style` with `how` `none`,
+        E9.35), which is then what the dialog preselects. Changes nothing, so viewers may ask. `command_error` if
+        there is no such style."""
         book = _book(ctx)
         model = ctx.document.model
         try:
@@ -407,7 +407,7 @@ def _add_deletion_methods(table: MethodTable) -> None:
         in_use = getattr(model, "style_in_use", None)
         uses = len(restyle(style, style)) if restyle is not None and in_use is not None and in_use(style) else 0
         protected = known.origin != "document"
-        unstyled = known.kind == WORD_KIND and not book.children(style)
+        unstyled = known.kind == WORD_KIND
         suggested = None if protected or unstyled else book.fallback(style)
         return {
             "style": style,
@@ -432,7 +432,8 @@ def _add_deletion_methods(table: MethodTable) -> None:
         - `rebase`: build it on `target` and keep how it looks. What is based on the style moves under `target` and
           says only what differs from it; what has the style itself goes to a new style named “<name> (kept)”, for
           its maker to name (`to_name` is then true).
-        - `none`: a word style only (E9.35): its words take no word style, and `target` is left out.
+        - `none`: a word style only (E9.35): its words take no word style, what is based on it moves up to its parent
+          and keeps its look, and `target` is left out.
 
         `target` may be left out only for a style that nothing has and nothing is based on. Returns
         `{stand_in, revision}`: `stand_in` is the style that was made for what had the style itself (`rebase` only), or

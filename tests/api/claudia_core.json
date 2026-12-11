@@ -12,9 +12,6 @@
  "ASSET_KINDS": {
   "value": "(AssetKind(name='table', object_kind='table', noun='table', read=<function <lambda>>, editable=True, check=<function <lambda>>, blank=None, event_key='definition', in_use='is shown by'), AssetKind(name='shape', object_kind='shape', noun='shape', read=<function <lambda>>, editable=False, check=None, blank=None, event_key='definition', in_use='is in use by'), AssetKind(name='image', object_kind='image', noun='image', read=<function <lambda>>, editable=False, check=None, blank=<function <lambda>>, event_key='asset', in_use='is in use by'), AssetKind(name='chart', object_kind='chart', noun='chart', read=<function <lambda>>, editable=True, check=None, blank=<function <lambda>>, event_key='definition', in_use='is in use by'), AssetKind(name='container', object_kind='container', noun='container', read=<function <lambda>>, editable=True, check=<function _check_container>, blank=<function <lambda>>, event_key='definition', in_use='is in use by'))"
  },
- "AS_BEFORE": {
-  "value": "<TypedStyle>"
- },
  "AddObject": {
   "class": [
    "Command"
@@ -3436,7 +3433,7 @@
   "function": "(manifest: 'Manifest', env: 'Environment') -> 'RequirementReport'"
  },
  "check_kind": {
-  "function": "(kind: 'str', properties: 'Mapping[str, str] | Iterable[str]') -> 'None'"
+  "function": "(kind: 'str', properties: 'Mapping[str, str]') -> 'None'"
  },
  "check_on_slide": {
   "function": "(anchor: 'SlideAnchor', body: 'ObjectBody') -> 'None'"

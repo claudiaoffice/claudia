@@ -1301,10 +1301,15 @@ class TextModel(DocumentModel, ObjectModel[ParagraphAnchor]):
         if not fits(found.kind, SLOTS.slot("paragraph", "styled words")):
             raise Refusal("“{name}” is not a word style and cannot be put on words", name=found.name)
 
+    def takes_word_styles(self, paragraph_id: str) -> bool:
+        """Whether words of ``paragraph_id`` can take a word style: a paragraph of the text, not an object's words nor
+        a table's box (D306, E9.35)."""
+        return paragraph_id not in self.objects and not self.is_entry(paragraph_id)
+
     def word_style_for_typing(self, paragraph_id: str, offset: int) -> str | None:
         """The word style of words a person types at ``offset`` of a paragraph of the text: that of the character
-        before them (D2242). Nothing for an object's words or a table's box, which take no word styles (D306)."""
-        if paragraph_id in self.objects or self.is_entry(paragraph_id):
+        before them (D2242). Nothing where words take no word styles (:meth:`takes_word_styles`)."""
+        if not self.takes_word_styles(paragraph_id):
             return None
         return self.paragraph(paragraph_id).word_style_at(offset)
 

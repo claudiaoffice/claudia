@@ -9,7 +9,7 @@ import { colorOf } from '~/lib/people'
 import { wordStyleOf, type Paragraph, type Pos } from '~/lib/paragraphs'
 import { headingNumberLayout, itemLayout } from '~/lib/list-layout'
 import { headingAttrs, paragraphCss, semanticTag } from '~/lib/style-css'
-import { isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
+import { EMPHASIS, STRONG, isWordStyle, wordDescription, wordStyleCss, wordTag } from '~/lib/word-styles'
 import type { TextSession } from '~/lib/text-session'
 import { FIELD_CHAR, fieldIndex, fieldTarget, partsOf, type Shown } from '~/lib/references'
 import type { TextMark } from '~/lib/text-search-host'
@@ -51,6 +51,8 @@ const emit = defineEmits<{
   gloss: [at: { id: string; x: number; y: number }]
   /** Ctrl+U: it underlines nothing (underline is kept for links, D2242); the workspace may say so. */
   underline: []
+  /** A phone's or the browser's own bold or italic: Strong or Emphasis, put on by the workspace (D2242). */
+  'word-style': [id: string]
 }>()
 
 const state = props.session.state
@@ -225,7 +227,7 @@ function title(seg: TextSeg): string | undefined {
   const words = whoWrote(seg)
   // styled words say which word style they are in, and what it is for (D2242)
   const style = seg.wordStyle ? state.styles[seg.wordStyle] : undefined
-  const styled = style ? (style.purpose ? `${style.name}: ${style.purpose}` : style.name) : undefined
+  const styled = style ? (style.purpose ? t('{name}: {purpose}', { name: style.name, purpose: style.purpose }) : style.name) : undefined
   return [styled, words].filter(Boolean).join('\n') || undefined
 }
 function whoWrote(seg: TextSeg): string | undefined {
@@ -639,10 +641,10 @@ function onBeforeInput(event: InputEvent) {
     // a phone's or the browser's own B, I and U mean a purpose here (D2242): bold is Strong, italic Emphasis, and
     // underline is kept for links
     case 'formatBold':
-      void session.applyWordStyle('strong')
+      emit('word-style', STRONG)
       break
     case 'formatItalic':
-      void session.applyWordStyle('emphasis')
+      emit('word-style', EMPHASIS)
       break
     case 'formatUnderline':
       emit('underline')

@@ -570,6 +570,8 @@ export class TextSession extends BaseSession<TextState> {
           return true
         }
         const event = eventInUnits(s.paragraphs, data as TextEvent)
+        // a word style chosen for typing is for a place in the words as they were: a change there ends it (D2242)
+        if (s.typingStyle && 'paragraph' in event && event.paragraph === s.typingStyle.at.paragraph) s.typingStyle = null
         if (!applyEvent(s.paragraphs, event)) this.track(this.reload())
         else this.follow(event)
         return true
@@ -644,6 +646,7 @@ export class TextSession extends BaseSession<TextState> {
     if (now && same(now.anchor, anchor) && same(now.focus, focus)) return
     this.flushNow()
     s.selection = { anchor: { ...anchor }, focus: { ...focus } }
+    if (s.typingStyle && !(same(s.typingStyle.at, anchor) && same(s.typingStyle.at, focus))) s.typingStyle = null // chosen for one place only
     this.moved++
     this.place()
   }
@@ -1298,18 +1301,33 @@ export class TextSession extends BaseSession<TextState> {
     const r = this.range()
     if (!r) return null
     const s = this.state
-    if (same(r[0], r[1])) {
-      if (s.typingStyle && same(s.typingStyle.at, r[0])) return s.typingStyle.style
-      // the words being typed, wherever the page has put the caret among them
-      const typing = s.pending
-      if (typing && typing.wordStyle !== undefined && typing.at.paragraph === r[0].paragraph && r[0].offset >= typing.at.offset && r[0].offset <= typing.at.offset + typing.text.length) return typing.wordStyle
-      const p = s.paragraphs.find((b) => b.id === r[0].paragraph)
-      if (!p) return null
-      const at = r[0].offset > 0 ? r[0].offset - 1 : 0
-      return this.wordStylesIn(p, at, at + 1)[0] ?? null
+    if (!same(r[0], r[1])) return this.wordsStyle()
+    if (s.typingStyle && same(s.typingStyle.at, r[0])) return s.typingStyle.style
+    // the words being typed, wherever the page has put the caret among them: the word style they will have
+    const typing = s.pending
+    if (typing && typing.at.paragraph === r[0].paragraph && r[0].offset >= typing.at.offset && r[0].offset <= typing.at.offset + typing.text.length) {
+      return typing.wordStyle !== undefined ? typing.wordStyle : this.typedInto(typing.at)
     }
-    const found = new Set(this.wordRanges(false).flatMap(({ paragraph, start, end }) => this.wordStylesIn(s.paragraphs.find((b) => b.id === paragraph)!, start, end)))
+    return this.typedInto(r[0])
+  }
+
+  /** The word style of the words selected, or of the words the caret is in, whatever is chosen for typing there:
+   *  what Look… changes (`null` for none, `undefined` for different ones). */
+  wordsStyle(): string | null | undefined {
+    const r = this.range()
+    if (!r) return null
+    if (same(r[0], r[1])) return this.typedInto(r[0])
+    const found = new Set(this.wordRanges(false).flatMap(({ paragraph, start, end }) => this.wordStylesIn(this.state.paragraphs.find((b) => b.id === paragraph)!, start, end)))
     return found.size === 1 ? [...found][0]! : found.size === 0 ? null : undefined
+  }
+
+  /** The word style words typed at `at` take: that of the character before it (at the start of a paragraph, the one
+   *  after it), as the server gives them (`Paragraph.word_style_at`). */
+  private typedInto(at: Pos): string | null {
+    const p = this.state.paragraphs.find((b) => b.id === at.paragraph)
+    if (!p) return null
+    const offset = at.offset > 0 ? at.offset - 1 : 0
+    return this.wordStylesIn(p, offset, offset + 1)[0] ?? null
   }
 
   private wordStylesIn(paragraph: Paragraph, start: number, end: number): (string | null)[] {

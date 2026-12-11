@@ -13,7 +13,7 @@ from claudia_composes import (
     SplitParagraph,
     TextModel,
 )
-from claudia_core import CreateStyle, DeleteText, Document, MemoryStore, StyleDef, plan_delete_style
+from claudia_core import WORD_KIND, CreateStyle, DeleteText, Document, MemoryStore, StyleDef, plan_delete_style
 from claudia_core.errors import Refusal
 from claudia_core.paragraphs import Paragraph
 
@@ -51,7 +51,7 @@ def styled(p: Paragraph) -> list[tuple[str, str | None]]:
 # ------------------------------------------------------------------------------------------------- the built-ins
 def test_a_new_text_has_the_built_in_word_styles():
     book = TextModel.empty().styles
-    words = [s for s in book if s.kind == "word"]
+    words = [s for s in book if s.kind == WORD_KIND]
     assert [s.name for s in words] == [
         "Emphasis",
         "Strong",
@@ -137,7 +137,7 @@ def test_a_word_style_in_use_is_in_use_and_its_deletion_moves_its_words_to_anoth
     doc = text("a term defined here")
     doc.execute(
         CreateStyle(
-            StyleDef("key-term", "Key term", "a term defined here", None, {"font-weight": "bolder"}, kind="word")
+            StyleDef("key-term", "Key term", "a term defined here", None, {"font-weight": "bolder"}, kind=WORD_KIND)
         ),
         author="ann",
     )
@@ -154,7 +154,7 @@ def test_a_word_style_in_use_is_in_use_and_its_deletion_moves_its_words_to_anoth
 def test_deleting_a_word_style_with_none_leaves_its_words_plain_and_is_one_step():
     doc = text("a term defined here")
     doc.execute(
-        CreateStyle(StyleDef("key-term", "Key term", "", None, {"font-weight": "bolder"}, kind="word")), author="ann"
+        CreateStyle(StyleDef("key-term", "Key term", "", None, {"font-weight": "bolder"}, kind=WORD_KIND)), author="ann"
     )
     doc.execute(SetWordStyle.of("b1", 2, 6, "key-term"), author="ann")
     doc.execute(plan_delete_style(doc.model, "key-term", how="none"), author="ann")
@@ -164,17 +164,24 @@ def test_deleting_a_word_style_with_none_leaves_its_words_plain_and_is_one_step(
     assert styled(paragraph(doc)) == [("a ", None), ("term", "key-term"), (" defined here", None)]
 
 
-def test_only_a_word_style_leaves_what_had_it_with_no_style():
+def test_only_a_word_style_leaves_what_had_it_with_no_style_and_what_is_based_on_it_moves_up():
     doc = text("words")
     doc.execute(CreateStyle(StyleDef("aside", "Aside", "", "body", {"font-style": "italic"})), author="ann")
     with pytest.raises(Refusal, match="Only a word style"):
         plan_delete_style(doc.model, "aside", how="none")
-    doc.execute(CreateStyle(StyleDef("term", "Term", "", None, {"font-weight": "bolder"}, kind="word")), author="ann")
     doc.execute(
-        CreateStyle(StyleDef("new-term", "New term", "", "term", {"font-style": "opposite"}, kind="word")), author="ann"
+        CreateStyle(StyleDef("term", "Term", "", None, {"font-weight": "bolder"}, kind=WORD_KIND)), author="ann"
     )
-    with pytest.raises(Refusal, match="based on"):
-        plan_delete_style(doc.model, "term", how="none")
+    doc.execute(
+        CreateStyle(StyleDef("new-term", "New term", "", "term", {"font-style": "opposite"}, kind=WORD_KIND)),
+        author="ann",
+    )
+    doc.execute(SetWordStyle.of("b1", 0, 5, "new-term"), author="ann")
+    doc.execute(plan_delete_style(doc.model, "term", how="none"), author="ann")
+    # the word style based on it moved up and kept its look: bolder and the opposite slant
+    moved = doc.model.styles.get("new-term")
+    assert (moved.based_on, moved.css) == (None, {"font-weight": "bolder", "font-style": "opposite"})
+    assert styled(paragraph(doc)) == [("words", "new-term")]
 
 
 # ------------------------------------------------------------------------------------------------- kept and sent

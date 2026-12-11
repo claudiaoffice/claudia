@@ -879,6 +879,7 @@
    "split": "(self, paragraph_id: 'str', offset: 'int', new_id: 'str', style: 'str', name: 'str' = '') -> 'None'",
    "style_in_use": "(self, style_id: 'str') -> 'bool'",
    "style_uses": "(self) -> 'dict[str, int]'",
+   "takes_word_styles": "(self, paragraph_id: 'str') -> 'bool'",
    "text_moved": "(self, command: 'TextCommand') -> 'tuple[object, ...]'",
    "text_regions": "(self, paragraph_id: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'",
    "thing_description": "(self, thing_id: 'str') -> 'str'",

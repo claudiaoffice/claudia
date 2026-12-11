@@ -22,21 +22,27 @@ const emit = defineEmits<{ close: [] }>()
 
 const onlyUnnamed = ref(false)
 const uses = computed(() => props.host.uses())
-const unnamed = computed(() => props.host.styles.filter((s) => s.to_name).length)
 const showHidden = ref(false)
-const hiddenCount = computed(() => props.host.styles.filter((s) => s.hidden).length)
 // -- one tab per kind of style (E9.35): word styles are made here and only here, and kept few (D2242)
 const KIND_ORDER = ['paragraph', WORD_KIND, 'box', 'outline']
 const kinds = computed(() => KIND_ORDER.filter((k) => props.host.styles.some((s) => s.kind === k)).concat([...new Set(props.host.styles.map((s) => s.kind))].filter((k) => !KIND_ORDER.includes(k))))
 const firstKind = props.host.styles.find((s) => s.id === props.editFirst)?.kind ?? (props.host.styles.some((s) => s.kind === 'paragraph') ? 'paragraph' : (props.host.styles[0]?.kind ?? 'paragraph'))
 const kind = ref(props.newWord ? WORD_KIND : firstKind)
 const kindLabel = (k: string) => ({ paragraph: t('Paragraph styles'), word: t('Word styles'), box: t('Box styles'), outline: t('Outline styles') })[k] ?? k
-const shown = computed(() => props.host.styles.filter((s) => (kinds.value.length < 2 || s.kind === kind.value) && (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
+// what the filters count is on the tab open, so that none is offered where it would filter nothing
+const ofTab = computed(() => props.host.styles.filter((s) => kinds.value.length < 2 || s.kind === kind.value))
+const unnamed = computed(() => ofTab.value.filter((s) => s.to_name).length)
+const hiddenCount = computed(() => ofTab.value.filter((s) => s.hidden).length)
+const shown = computed(() => ofTab.value.filter((s) => (!onlyUnnamed.value || s.to_name) && (showHidden.value || !s.hidden)))
 /** Past six word styles in use, the note and a merge of the least used one into another (D2242). */
 const ceiling = computed(() => (kind.value === WORD_KIND ? wordCeiling(Object.fromEntries(props.host.styles.map((s) => [s.id, s])), uses.value) : null))
+/** What the least used word style can be merged into: another word style that is offered (not hidden) and not
+ *  based on it, as the server's deletion takes (`style_deletion`'s targets). */
 const mergeTargets = computed(() => {
   const from = ceiling.value?.mergeable
-  return from ? props.host.styles.filter((s) => isWordStyle(s) && s.id !== from.id) : []
+  if (!from) return []
+  const basedOn = (s: StyleView): boolean => !!s.based_on && (s.based_on === from.id || basedOn(props.host.styles.find((x) => x.id === s.based_on) ?? { ...s, based_on: null }))
+  return props.host.styles.filter((s) => isWordStyle(s) && s.id !== from.id && !s.hidden && !basedOn(s))
 })
 async function mergeInto(event: Event) {
   const select = event.target as HTMLSelectElement
@@ -144,7 +150,7 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
         </div>
         <div v-if="ceiling" class="ceiling" role="note" data-testid="word-ceiling">
           <p class="head">{{ t('{count} word styles are in use. Documents read better with few word styles.', { count: ceiling.count }) }}</p>
-          <p>{{ t('Least used: {styles}.', { styles: ceiling.least.map((x) => `${x.name} (${usesCount('use', x.uses)})`).join(', ') }) }}</p>
+          <p>{{ t('Least used: {styles}.', { styles: ceiling.least.map((x) => t('{name} ({uses})', { name: x.name, uses: usesCount('use', x.uses) })).join(', ') }) }}</p>
           <p class="small">{{ t('Link and word styles not in use are not counted.') }}</p>
           <select v-if="host.deletion && !host.readOnly && ceiling.mergeable" :aria-label="t('Merge “{name}” into…', { name: ceiling.mergeable.name })" data-testid="merge-into" @change="mergeInto">
             <option value="">{{ t('Merge “{name}” into…', { name: ceiling.mergeable.name }) }}</option>

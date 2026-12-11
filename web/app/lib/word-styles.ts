@@ -2,14 +2,19 @@
 // their paragraph, and whether a word style would not stand out from a paragraph it sits in. What a word style may hold
 // is the server's (`facets.WORD_PROPERTIES`); the relative slant and weight are resolved as the layout library does,
 // so the editor and the printed page agree.
-import { scriptOf, wordCss } from '@claudia/layout'
+import { scriptOf, WORD_KIND, wordCss } from '@claudia/layout'
 import { stretchesOf, wordStyleOf, type Paragraph } from './paragraphs'
 import { KEYS } from './menus.generated'
 import { hintOf } from './shortcuts'
 import { type Css, type StyleView, withDisplayInk } from './style-css'
 
-/** The kind of a word style (`StyleView.kind`), as the server's `KINDS` names it (D2241). */
-export const WORD_KIND = 'word'
+export { WORD_KIND }
+
+/** The built-in word styles the page itself names: the two the familiar keys mean (D2242), and Foreign word, which
+ *  asks for a language. */
+export const EMPHASIS = 'emphasis'
+export const STRONG = 'strong'
+export const FOREIGN_WORD = 'foreign-word'
 
 /** Whether a style is a word style: it goes on some words, never on a paragraph. */
 export const isWordStyle = (style: Pick<StyleView, 'kind'> | undefined): boolean => style?.kind === WORD_KIND
@@ -19,7 +24,7 @@ export const isWordStyle = (style: Pick<StyleView, 'kind'> | undefined): boolean
 export const usesNounOf = (style: Pick<StyleView, 'kind'> | undefined, noun: string): string => (isWordStyle(style) ? 'use' : noun)
 
 /** The built-in word styles drawn as what they mean (D2242); any other word style is a `span`. */
-const TAGS: Readonly<Record<string, string>> = { emphasis: 'em', strong: 'strong', code: 'code', raised: 'sup', lowered: 'sub' }
+const TAGS: Readonly<Record<string, string>> = { [EMPHASIS]: 'em', [STRONG]: 'strong', code: 'code', raised: 'sup', lowered: 'sub' }
 
 /** The element the words in the word style `id` are. */
 export function wordTag(id: string): string {
@@ -93,9 +98,12 @@ export function wordStyleChoices(styles: Readonly<Record<string, StyleView>>, no
 const LOOK = ['font-family', 'font-weight', 'font-style', 'text-decoration', 'color', 'font-variant-caps', 'font-variant-position'] as const
 
 const normal: Readonly<Record<string, string>> = { 'font-weight': '400', 'font-style': 'normal', 'text-decoration': 'none', 'font-variant-caps': 'normal', 'font-variant-position': 'normal' }
+/** A weight as a number, as CSS reads `normal` and `bold`. */
+const numericWeight = (value: string): string => (value === 'normal' ? '400' : value === 'bold' ? '700' : value)
+
 const plain = (value: string | undefined, property: string): string => {
   let v = (value ?? normal[property] ?? '').trim().toLowerCase()
-  if (property === 'font-weight') v = v === 'normal' ? '400' : v === 'bold' ? '700' : v
+  if (property === 'font-weight') v = numericWeight(v)
   if (property === 'font-style' && v === 'oblique') v = 'italic'
   return v
 }
@@ -187,6 +195,6 @@ export function wordRows(t: (text: string) => string): WordRow[] {
 export function rowValue(css: Css, property: string): string | null {
   const v = css[property]
   if (v === undefined) return null
-  if (property === 'font-weight') return v === 'bold' ? '700' : v === 'normal' ? '400' : v
+  if (property === 'font-weight') return numericWeight(v)
   return v
 }

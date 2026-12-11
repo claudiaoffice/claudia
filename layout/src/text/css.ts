@@ -205,7 +205,7 @@ export function wordCss(word: Css, paragraph: Css): Record<string, string> {
 
 /**
  * How words in the word style `word` look in a paragraph in `paragraph` (both resolved CSS) whose words are
- * `around`: the font through `resolver`, which the caller has added to `fonts` (see {@link wordFont}). `null` if the
+ * `around`: the font through `resolver`, which the caller has added to its font set. `null` if the
  * catalogue has no usable font.
  */
 export function wordLookFromCss(word: Css, paragraph: Css, around: ParagraphStyle, resolver: FontResolver): { look: WordLook; font: Resolution } | null {

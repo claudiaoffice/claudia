@@ -7,6 +7,7 @@
 import type { FontSet } from '../fonts/fontset'
 import type { BoxDecoration } from '../text/css'
 import type { Line, ParagraphLayout } from '../text/paragraph'
+import { spans } from '../text/looks'
 import { mulDivRound } from '../units'
 import { type DisplayItem, type GlyphRun, type PathItem, type Rect, rectPath } from './list'
 
@@ -48,18 +49,14 @@ export function lineItems(fonts: FontSet, layout: ParagraphLayout, line: Line, l
   }
   // styled words underlined or struck through where their paragraph is not: one line under the words of one stretch,
   // the spaces between them included, in their colour and at their height
-  for (let i = 0; i < line.words.length; ) {
-    const styled = line.words[i]!.styled
-    let j = i + 1
-    while (j < line.words.length && line.words[j]!.styled === styled) j++
-    const look = styled?.look
+  for (const [i, j] of spans(line.words.length, (k) => line.words[k]!.styled)) {
+    const look = line.words[i]!.styled?.look
     if (look && ((look.underline && !style.underline) || (look.strike && !style.strike))) {
       const x0 = left + line.words[i]!.x
       const x1 = left + line.words[j - 1]!.x + line.words[j - 1]!.w
       if (look.underline && !style.underline) items.push(bar(x0, x1, y - look.rise + under, look.color))
       if (look.strike && !style.strike) items.push(bar(x0, x1, y - look.rise - through, look.color))
     }
-    i = j
   }
   return items
 }

@@ -5785,10 +5785,6 @@ msgstr "[Ôthér kéys~~~~]"
 msgid "Other version"
 msgstr "[Ôthér vérsîôn~~~~~]"
 
-#: packages/claudia-core/src/claudia_core/styles.py
-msgid "Other word styles are based on “{name}”: say which style takes its place"
-msgstr "[Ôthér wôrd stylés àré bàséd ôn “{name}”: sày whîch stylé tàkés îts plàcé~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
-
 #: clients/contract/src/claudia_menus/manifest.py
 msgid "Outcomes of This Cell…"
 msgstr "[Ôûtcômés ôf Thîs Céll…~~~~~~~~~]"
@@ -15781,6 +15777,10 @@ msgstr "[{names}, + {n}~~~~~~]"
 msgid "{names}: I redacted some of your work in the history of this document."
 msgstr "[{names}: Î rédàctéd sômé ôf yôûr wôrk în thé hîstôry ôf thîs dôcûmént.~~~~~~~~~~~~~~~~~~~~~~~~~~~~]"
 
+#: web/app/components/dialogs/StylesDialog.vue
+msgid "{name} ({uses})"
+msgstr "[{name} ({uses})~~~~~~]"
+
 #: web/app/components/dialogs/PaletteDialog.vue
 msgid "{name} as hex"
 msgstr "[{name} às héx~~~~~]"
@@ -15916,6 +15916,10 @@ msgstr "[{name}, {kind}, héld by {user}~~~~~~~~~~~~]"
 #: web/app/lib/objects-list.ts
 msgid "{name}, {place} of {of} from the front"
 msgstr "[{name}, {place} ôf {of} frôm thé frônt~~~~~~~~~~~~~~~]"
+
+#: web/app/components/text/TextEditor.vue
+msgid "{name}: {purpose}"
+msgstr "[{name}: {purpose}~~~~~~~]"
 
 #: web/app/components/sheet/SheetWorkspace.vue
 msgid "{name}: {role}"

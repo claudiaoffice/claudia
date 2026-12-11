@@ -8,7 +8,7 @@ import asyncio
 import json
 
 from claudia_composes import InsertText, SplitParagraph, TextModel
-from claudia_core import AS_BEFORE
+from claudia_core import TypedStyle
 from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, MemoryProvider
@@ -142,7 +142,7 @@ def test_a_typed_word_style_is_kept_in_the_log():
     assert off.to_data()["word_style"] is None
     assert InsertText.from_data(off.to_data(), None) == off
     before = InsertText("b1", 0, "x")
-    assert before.word_style is AS_BEFORE
+    assert before.word_style is TypedStyle.AS_BEFORE
     assert "word_style" not in before.to_data()
     assert InsertText.from_data(before.to_data(), None) == before
 

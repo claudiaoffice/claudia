@@ -157,3 +157,31 @@ describe('the word at the caret', () => {
     expect(session.selectWordAtCaret()).toBe(false)
   })
 })
+
+describe('a word style chosen for typing, later', () => {
+  it('lapses when the caret goes elsewhere, and does not come back with it', async () => {
+    const { session } = await opened([plain('b1', 'the heat')])
+    session.setSelection(at(8))
+    await session.applyWordStyle('strong')
+    expect(session.wordStyle()).toBe('strong')
+    session.setSelection(at(2))
+    session.setSelection(at(8))
+    expect(session.wordStyle()).toBeNull()
+  })
+
+  it('is not what the words have: Look… reads the words themselves', async () => {
+    const { session } = await opened([plain('b1', 'the heat')])
+    session.setSelection(at(8))
+    await session.applyWordStyle('strong')
+    expect(session.wordStyle()).toBe('strong')
+    expect(session.wordsStyle()).toBeNull()
+  })
+
+  it('reads, while words are typed with none chosen, the word style they will take', async () => {
+    const { session } = await opened([plain('b1', 'the heat', [[4, 'ann', null], [4, 'ann', null, null, 'strong']])])
+    session.setSelection(at(4))
+    session.type('ab') // into the start of "heat": they take the word style of the space before, none
+    session.setSelection(at(6))
+    expect(session.wordStyle()).toBeNull()
+  })
+})

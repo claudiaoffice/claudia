@@ -391,7 +391,7 @@ from .tables import (
 from .theme import Theme, theme_commands
 from .turning import SINE_MILLIONTHS, FrameChange, frame_changed, nudge_into, turned_extent
 from .what_if import WhatIf, WhatIfProposal
-from .writing import AS_BEFORE, DeleteText, InsertText, Span, TextCommand, TypedStyle, TypingHost, word_changes
+from .writing import DeleteText, InsertText, Span, TextCommand, TypedStyle, TypingHost, word_changes
 
 __all__ = [
     "MAX_KEPT_FONTS_BYTES",
@@ -470,7 +470,6 @@ __all__ = [
     "TextCommand",
     "Span",
     "InsertText",
-    "AS_BEFORE",
     "TypedStyle",
     "DeleteText",
     "word_changes",

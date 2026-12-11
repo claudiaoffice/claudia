@@ -30,6 +30,8 @@ import {
   assetsOf,
   type ContainerInfo,
   cssOf,
+  wordInParagraph,
+  wordStyleIn,
   drawObject,
   type ImageInfo,
   type Note,
@@ -345,11 +347,12 @@ export function fontsNeeded(doc: TextDocument, resolver: FontResolver): string[]
     if (face) out.add(face)
   }
   // the words in a word style, in the font the style asks for inside each paragraph style it is used in (D2241)
-  for (const key of new Set(doc.paragraphs.flatMap((b) => (b.wordStyles ?? []).map((w) => `${w.style}\u0000${b.style}`)))) {
-    const [word, paragraph] = key.split('\u0000') as [string, string]
-    const own = styles.get(word)
-    if (own?.kind !== 'word') continue
-    const face = styleFont({ ...cssOf(styles, paragraph, BODY), ...wordCss(own.resolved, cssOf(styles, paragraph, BODY)) }, resolver)
+  const pairs = new Map(doc.paragraphs.flatMap((b) => (b.wordStyles ?? []).map((w) => [wordInParagraph(w.style, b.style), [w.style, b.style]] as const)))
+  for (const [word, paragraph] of pairs.values()) {
+    const own = wordStyleIn(styles, word)
+    if (!own) continue
+    const around = cssOf(styles, paragraph, BODY)
+    const face = styleFont({ ...around, ...wordCss(own.resolved, around) }, resolver)
     if (face) out.add(face)
   }
   for (const id of new Set(doc.paragraphs.filter((b) => b.item && b.label?.marker).map((b) => b.style))) {

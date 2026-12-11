@@ -1032,7 +1032,7 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
       that did not say otherwise. A deletion is refused (``ValueError``, nothing planned) if a look cannot be held.
 
     - ``"none"``: **no style at all**, for a word style only (E9.35, D2242): its words take no word style and look
-      like their paragraph again. Refused while another word style is based on it (say which takes its place).
+      like their paragraph again; the word styles based on it move up to its own parent and keep their look.
 
     ``target`` may be left out only when nothing has the style and nothing is based on it: then the style just goes.
 
@@ -1057,7 +1057,7 @@ def plan_delete_style(model: object, style_id: str, *, how: str = "assign", targ
         raise Refusal("The app cannot move what has the style “{name}” to another style", name=style.name)
     children = book.children(style_id)
     if how == "none":
-        return _plan_unstyle(style, used, children, restyle)
+        return _plan_unstyle(book, style, used, children, restyle)
     if target is None:
         if used or children:
             raise Refusal("“{name}” is in use: say which style takes its place", name=style.name)
@@ -1106,17 +1106,21 @@ def _moved_under(book: StyleBook, children: Iterable[str], target: str) -> list[
     return moved
 
 
-def _plan_unstyle(style: StyleDef, used: bool, children: list[str], restyle: object) -> Batch:
-    """:func:`plan_delete_style` with ``how="none"``: the words of a word style take none (E9.35, D2242)."""
+def _plan_unstyle(book: StyleBook, style: StyleDef, used: bool, children: Iterable[str], restyle: object) -> Batch:
+    """:func:`plan_delete_style` with ``how="none"``: the words of a word style take none (E9.35, D2242). The word
+    styles based on it move up to its own parent and keep their look."""
     if style.kind != WORD_KIND:
         raise Refusal(
             "Only a word style can leave its words with no style; say which style takes the place of “{name}”",
             name=style.name,
         )
-    if children:
-        raise Refusal("Other word styles are based on “{name}”: say which style takes its place", name=style.name)
+    parent = _Look.of(book, style.based_on)
+    moved: list[Command] = []
+    for child_id in children:
+        css, number_format, heading, numbering = _own_settings(_Look.of(book, child_id), parent)
+        moved.append(RebaseStyle(child_id, style.based_on, css, number_format, heading, numbering))
     users = list(_restyler(restyle)(style.id, None)) if used else []
-    return Batch((*users, RemoveStyle(style.id)), f"Delete style “{style.name}”")
+    return Batch((*moved, *users, RemoveStyle(style.id)), f"Delete style “{style.name}”")
 
 
 def _checked_target(book: StyleBook, style: StyleDef, target: str, how: str) -> StyleDef:

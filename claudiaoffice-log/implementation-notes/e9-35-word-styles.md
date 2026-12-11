@@ -82,7 +82,7 @@ word style may set, after the relative ones are resolved.
 what was there; when the word style is already on every character of the ranges it comes off (`null`: none). The
 toggle is worked out on the server, from the runs it holds, so two people never disagree about what "again" means.
 Typing with a word style chosen at the caret goes with `replace_text`'s `word_style` (`false` none, left out the one
-before), which becomes `InsertText.word_style` (by default `AS_BEFORE`, then not written to the log); a table's box
+before), which becomes `InsertText.word_style` (by default `TypedStyle.AS_BEFORE`, then not written to the log); a table's box
 takes none.
 
 **The web session.** `TextSession.applyWordStyle(id)`: a selection goes to the server; with nothing selected it is a
@@ -138,7 +138,7 @@ a style's purpose). The "waiting for a name" filter shows the ceiling note only 
 ## After the code review
 
 - `InsertText` lost its `styled` flag: `word_style` is one value with three meanings, a word style, `None`, or
-  `AS_BEFORE` (CONTRIBUTING §2, no flag arguments). On the wire `replace_text`'s `word_style` is `false` for none (a parameter sent as `null` reads as left out).
+  `TypedStyle.AS_BEFORE` (CONTRIBUTING §2, no flag arguments). On the wire `replace_text`'s `word_style` is `false` for none (a parameter sent as `null` reads as left out).
 - Merge into… past the ceiling offers the least used of the document's own word styles: a built-in can only be hidden,
   so merging one was refused (`wordCeiling(…).mergeable`).
 - Foreign Word… at a caret in a word takes that word and asks its language (`selectWordAtCaret`, `wordAround`); between
@@ -171,3 +171,23 @@ a style's purpose). The "waiting for a name" filter shows the ceiling note only 
   translatable is a question for all commands, not this story.
 - For the owner: the six keys beyond the spec's (proposed), Foreign word drawn in the opposite slant (as foreign words
   are set), and a phone's or the browser's own bold and italic meaning Strong and Emphasis (D2242's keys by purpose).
+
+**Third round (a second review of the whole).**
+- Layout: shaping in a word look is a module of its own (`text/looks.ts`: `LookShaper`, made-up small caps) instead of
+  closures in `layoutParagraph`, and `spans` is the one "group while equal" walk (pieces by look, placed words, made-up
+  small caps, underlines). `WORD_KIND`, `wordStyleIn` and `wordInParagraph` are the layout's, which the web takes;
+  `fontsNeeded` and `Styles.word` find a word style the same way.
+- `check_kind` takes a style's CSS only (no mapping-or-names switch); `TypedStyle.AS_BEFORE` is the one name of the
+  sentinel; `TextModel.takes_word_styles` is where "an object's words and a table's box take none" lives.
+- The web names the built-ins it uses (`EMPHASIS`, `STRONG`, `FOREIGN_WORD`) and builds menu ids with
+  `wordStyleAction`; `tests/test_word_styles_agree.py` also holds those names and `LOOK` to the server's lists. The
+  tooltip and the least-used line are translatable sentences.
+- Fixes: a phone's or the browser's B and I go through the workspace's checks (no word style in a table's box, none
+  that is hidden); the word style chosen for typing lapses when the caret goes elsewhere or its paragraph changes;
+  while words are typed with none chosen, the button reads the word style they will take; Look… reads the words'
+  own word style, never the one chosen for typing; Merge into… offers only word styles that are shown and not based
+  on the one merged; the hidden and waiting-for-a-name filters count the tab that is open; deleting a word style with
+  None works when others are based on it too (they move up and keep their look).
+- Left as they are: Foreign word applied over words all in Foreign word takes it off and asks nothing (D2242's
+  "again removes it"); All styles has a tab for each kind the document has (box and outline styles were in the one
+  list before); the Ctrl+U hint's Emphasis and Strong buttons are those of ws-2.

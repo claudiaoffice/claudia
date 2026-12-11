@@ -129,14 +129,14 @@ def _facet_names(facets: Iterable[Facet]) -> str:
     return ", ".join(names[:-1]) + f" and {names[-1]}" if len(names) > 1 else names[0]
 
 
-def check_kind(kind: str, properties: Mapping[str, str] | Iterable[str]) -> None:
-    """``ValueError`` unless every one of ``properties`` belongs to a facet a style of ``kind`` may hold; the
-    sentence names every property that does not. Properties no style may set at all are ``claudia_core.css``'s
-    to refuse, and are let through here.
+def check_kind(kind: str, properties: Mapping[str, str]) -> None:
+    """``ValueError`` unless every one of ``properties`` (a style's CSS) belongs to a facet a style of ``kind`` may
+    hold; the sentence names every property that does not. Properties no style may set at all are
+    ``claudia_core.css``'s to refuse, and are let through here.
 
-    Given the values too (a mapping), it also holds a word style to what it may set (D2241): no size, no spacing and
-    no colour that is not the palette's; and it keeps ``font-style: opposite``, which means something only against
-    the paragraph around some words, to word styles."""
+    It also holds a word style to what it may set (D2241): no size, no spacing and no colour that is not the
+    palette's; and it keeps ``font-style: opposite``, which means something only against the paragraph around some
+    words, to word styles."""
     facets = KINDS.get(kind)
     if facets is None:
         raise ValueError(f"A style's kind is one of {', '.join(KINDS)}, got {kind!r}")
@@ -153,11 +153,10 @@ def check_kind(kind: str, properties: Mapping[str, str] | Iterable[str]) -> None
         )
         verb = "is" if len(wrong) == 1 else "are"
         raise ValueError(f"{named} {verb} not a property of a {kind} style (a {kind} style sets {sets})")
-    if isinstance(properties, Mapping):
-        if word:
-            _check_word_colour(properties)
-        else:
-            _check_no_relative_slant(properties)
+    if word:
+        _check_word_colour(properties)
+    else:
+        _check_no_relative_slant(properties)
 
 
 def _check_word_colour(css: Mapping[str, str]) -> None:
