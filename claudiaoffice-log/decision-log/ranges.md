@@ -103,6 +103,7 @@ Unused numbers in a closed block stay unused.
 | D2181–D2200 | E9.15 Bibliography model in BibTeX, slice 1: a composes document holds BibTeX entries of its own, Tools ▸ Bibliography… lists them and Add Entry… adds one pasted as BibTeX; the BibTeX reader is Claudia's own; a citation key is unique; entries have ids and names (D2185); E9.16 citations, slice 1 (D2186) (design note `notes/bibliography-design-2026-11-14.md`; branch `claude/dazzling-faraday-kjn3cx`) | 2026-12-07 | open |
 | D2201–D2220 | E2.14 Sign my changes with a PGP key: where the key lives, trust, export and redaction, what a signature covers, where it is kept, the OpenPGP library (Taiga #861, #913, #914; branch `e2-14-pgp-signing`; D2201–D2209 used) | 2026-12-10 | open |
 | D2221–D2240 | E10.1 Slide model: moving a slide (`creates.MoveSlide`, `move_slide`, Edit ▸ Move Slide …, dragging a slide tab) and the spec of removing one (`specs/creates/slide-order.feature`; branch `claude/e10-1-slide-move-remove-cc6fd6`; D2221–D2222 used) | 2026-12-10 | open |
+| D2241–D2260 | E9.35 Word styles: the fourth style kind, the Word style button and keys, paste, ODF and docx (grilling of 2026-12-11; branch `claude/inline-marks-concept-f334da`; D2241–D2243 used) | 2026-12-11 | open |
 
 ## Never to be used
 
