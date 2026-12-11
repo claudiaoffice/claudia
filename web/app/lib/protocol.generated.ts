@@ -5,6 +5,291 @@
 /** The version of the protocol these types describe. */
 export const PROTOCOL = 3
 
+/** What running a method does to the document (D2026). */
+export type Effect = "read" | "view" | "command" | "print" | "history" | "shared" | "people" | "private"
+
+/** The effect of every method of every app (D2026). */
+export const EFFECTS: Readonly<Record<string, Effect>> = {
+  accept_owner: "people",
+  accept_proposal: "command",
+  add_bibliography_entry: "command",
+  add_container: "command",
+  add_font: "command",
+  add_font_to_server: "command",
+  add_image: "command",
+  add_object: "command",
+  add_paragraph_after: "command",
+  add_paragraphs: "command",
+  add_placeholder: "command",
+  add_sheet: "command",
+  add_slide: "command",
+  add_table: "command",
+  add_user: "people",
+  ai_consent: "read",
+  answer_restore: "history",
+  apply_named_style: "command",
+  apply_style: "command",
+  as_of: "read",
+  as_planned: "read",
+  as_what_if: "read",
+  audit_log: "read",
+  bibliography: "view",
+  branches: "read",
+  cell_style_at: "view",
+  cell_styles: "view",
+  cells: "view",
+  change_password: "people",
+  change_role: "people",
+  change_scheme: "command",
+  change_style: "command",
+  change_template: "command",
+  change_theme: "command",
+  changes_since: "read",
+  chart_figure: "view",
+  chart_kinds: "read",
+  charts: "view",
+  chat: "shared",
+  chat_log: "read",
+  check_css: "read",
+  check_font_file: "read",
+  checkpoints: "view",
+  clear_cell_style: "command",
+  container_types: "view",
+  containers: "view",
+  contents: "read",
+  continue_list: "command",
+  define_chart: "command",
+  define_name: "command",
+  define_pivot: "command",
+  define_sql: "command",
+  delete_columns: "command",
+  delete_document: "people",
+  delete_pivot: "command",
+  delete_rows: "command",
+  delete_style: "command",
+  describe_layout: "command",
+  describe_object: "command",
+  deviate: "command",
+  deviate_object_style: "command",
+  deviate_style: "command",
+  discard_side_history: "history",
+  download_claudia: "read",
+  drop_object: "command",
+  export_choices: "read",
+  export_claudia: "read",
+  export_content: "read",
+  export_office: "read",
+  fields: "read",
+  font_file: "read",
+  fonts_in_document: "read",
+  forget_chart: "command",
+  free_name: "read",
+  function_help: "read",
+  functions: "read",
+  get_fonts: "command",
+  glasses: "read",
+  glasses_wear: "private",
+  gloss_alternatives: "read",
+  gloss_dismiss: "private",
+  group_objects: "command",
+  help_search: "read",
+  help_topic: "read",
+  hide_style: "command",
+  history: "read",
+  hold: "shared",
+  images: "view",
+  indent_item: "command",
+  insert_agenda: "command",
+  insert_chart: "command",
+  insert_citation: "command",
+  insert_columns: "command",
+  insert_contents: "command",
+  insert_reference: "command",
+  insert_rows: "command",
+  keep_server_fonts: "command",
+  language: "view",
+  layout: "read",
+  layouts: "read",
+  leave: "people",
+  list_start: "command",
+  lists: "read",
+  lock: "shared",
+  log: "view",
+  look: "view",
+  make_list: "command",
+  mark_placeholder: "command",
+  merge_cells: "command",
+  move_columns: "command",
+  move_object: "command",
+  move_objects: "command",
+  move_rows: "command",
+  move_section: "command",
+  move_slide: "command",
+  move_to_sheet: "command",
+  move_to_slide: "command",
+  name_and_describe: "command",
+  name_and_describe_range: "command",
+  name_layout: "command",
+  name_thing: "command",
+  name_unnamed: "command",
+  names: "view",
+  new_layout: "command",
+  new_recovery_key: "people",
+  new_scheme: "command",
+  number_formats: "view",
+  number_headings: "command",
+  objects: "view",
+  outcome_table: "view",
+  outline: "read",
+  page: "view",
+  palette: "view",
+  paragraphs: "view",
+  paste_objects: "command",
+  peek_branch: "read",
+  peek_revision: "read",
+  ping: "read",
+  pivot_sql: "read",
+  pivot_to_sql: "command",
+  pivots: "read",
+  presence: "read",
+  preview_figure: "read",
+  print_setup: "view",
+  proposals: "view",
+  propose: "command",
+  propose_owner: "people",
+  propose_restore: "history",
+  propose_restore_step: "history",
+  propose_switch: "history",
+  propose_words: "command",
+  put_picture: "command",
+  random_preview: "read",
+  random_state: "view",
+  read_paragraphs: "read",
+  redact: "history",
+  redaction_plan: "read",
+  redo: "history",
+  reference_targets: "read",
+  reject_proposal: "command",
+  remove_contents: "command",
+  remove_name: "command",
+  remove_object: "command",
+  remove_objects: "command",
+  remove_person: "people",
+  remove_scheme: "command",
+  remove_slide: "command",
+  remove_table: "command",
+  rename_bibliography_entry: "command",
+  rename_name: "command",
+  rename_style: "command",
+  rename_thing: "command",
+  reorder_objects: "command",
+  replace_font: "command",
+  replace_palette: "command",
+  replace_text: "command",
+  replace_words: "command",
+  report_output: "read",
+  resample: "command",
+  reset_scheme: "command",
+  resize_lines: "command",
+  resize_object: "command",
+  restack_object: "command",
+  restack_objects: "command",
+  restore_policy: "read",
+  roster: "read",
+  rotate_object: "command",
+  save_as_template: "read",
+  save_checkpoint: "shared",
+  scrapbook: "read",
+  scrapbook_add_image: "private",
+  scrapbook_edit: "private",
+  scrapbook_export: "read",
+  scrapbook_file: "read",
+  scrapbook_image: "read",
+  scrapbook_jot: "private",
+  scrapbook_make_folder: "private",
+  scrapbook_mark_shared: "private",
+  scrapbook_pin: "private",
+  scrapbook_remove: "private",
+  scrapbook_remove_folder: "private",
+  scrapbook_rename_folder: "private",
+  scrapbook_unpin: "private",
+  search_find: "read",
+  search_preview: "read",
+  search_replace: "command",
+  sections: "read",
+  set_ai_consent: "shared",
+  set_cells: "command",
+  set_column: "command",
+  set_container_source: "command",
+  set_contents: "command",
+  set_details: "people",
+  set_entries: "command",
+  set_field: "command",
+  set_heading_level: "command",
+  set_language: "print",
+  set_locale: "private",
+  set_object_style: "command",
+  set_page: "print",
+  set_paragraph_language: "command",
+  set_paragraph_style: "command",
+  set_print_page: "print",
+  set_print_setup: "print",
+  set_random_seed: "command",
+  set_restore_policy: "shared",
+  set_role: "command",
+  set_sheet_print: "print",
+  set_signing_key: "people",
+  set_slide_layout: "command",
+  set_slide_notes: "command",
+  set_slide_time: "command",
+  set_snap: "command",
+  set_style: "command",
+  set_style_numbering: "command",
+  set_table_options: "command",
+  set_text: "command",
+  set_words_language: "command",
+  set_wrap: "command",
+  shapes: "view",
+  sheets: "view",
+  sizes: "view",
+  slide: "view",
+  slides: "view",
+  snapshot: "view",
+  sort_rows: "command",
+  split_cell: "command",
+  sql_preview: "read",
+  structure: "command",
+  style_deletion: "read",
+  style_model: "view",
+  style_uses: "view",
+  styles: "view",
+  tables: "read",
+  tabs: "view",
+  take_out_object: "command",
+  template: "read",
+  template_change_preview: "read",
+  thing_details: "read",
+  thing_last_seen: "read",
+  trace: "read",
+  undo: "history",
+  ungroup_object: "command",
+  unlock: "shared",
+  unmark_placeholder: "command",
+  update_chart: "command",
+  update_layout_instead: "command",
+  update_layout_preview: "read",
+  update_pivot: "command",
+  use_this_version: "command",
+  users: "read",
+  what_if_apply: "private",
+  what_if_changes: "read",
+  what_if_commit: "command",
+  what_if_drop: "private",
+  what_if_start: "private",
+  withdraw_restore: "history",
+  write_words: "command",
+}
+
 /** The methods of computes, each with its parameters. */
 export interface ComputesMethods {
   accept_owner: { password: string }
@@ -161,6 +446,7 @@ export interface ComputesMethods {
   set_restore_policy: { policy: string }
   set_role: { role: string; colour: string; base?: string | null }
   set_sheet_print: { sheet: string; setup: object; base?: string | null }
+  set_signing_key: { key: string }
   set_style_numbering: { style: string; numbering?: string | null; base?: string | null }
   set_text: { id: string; text: string; base?: string | null }
   shapes: Record<string, never>
@@ -203,10 +489,12 @@ export interface ComputesResults {
   history: { can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }
   log: { revision: string; author: string | null; origin: "do" | "undo" | "redo"; time: string; label: string; summary: string; of: string | null; kind: string; redacted: boolean; original?: { when: string; who: string | null; what: string; said: boolean }[] }[]
   ping: { revision: string | null; branch: string }
+  set_signing_key: { kept: boolean }
 }
 
 /** The events computes sends. */
 export const COMPUTES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -228,6 +516,7 @@ export const COMPUTES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -271,6 +560,7 @@ export const COMPUTES_EVENTS = [
 export interface ComposesMethods {
   accept_owner: { password: string }
   accept_proposal: { id: string; base?: string | null }
+  add_bibliography_entry: { bibtex: string; base?: string | null }
   add_container: { paragraph: string; offset: number; wrap?: string | null; gap?: number | null; w: number; h: number; type: string; source: string; params?: object | null; alt?: string | null; fit?: boolean | null; base?: string | null }
   add_font: { family: string; files: readonly unknown[]; base?: string | null }
   add_font_to_server: { family: string; admin: string; licence: string; files?: readonly unknown[] | null; base?: string | null }
@@ -287,6 +577,7 @@ export interface ComposesMethods {
   as_planned: { plan: string; method: string; params?: object }
   as_what_if: { token: string; method: string; params?: object }
   audit_log: Record<string, never>
+  bibliography: Record<string, never>
   branches: Record<string, never>
   change_password: { old_password: string; new_password: string }
   change_role: { name: string; role: string }
@@ -334,6 +625,7 @@ export interface ComposesMethods {
   hold: { paragraph: string; offset: number; words?: number }
   images: Record<string, never>
   indent_item: { paragraphs: readonly unknown[]; by: number; base?: string | null }
+  insert_citation: { paragraph: string; offset: number; entries: readonly unknown[]; mode?: string | null; base?: string | null }
   insert_columns: { table: string; count?: number; after?: string | null; before?: string | null; base?: string | null }
   insert_contents: { paragraph: string; base?: string | null }
   insert_reference: { paragraph: string; offset: number; target: string; show?: string | null; base?: string | null }
@@ -388,6 +680,7 @@ export interface ComposesMethods {
   remove_person: { name: string }
   remove_scheme: { scheme: string; base?: string | null }
   remove_table: { id: string; base?: string | null }
+  rename_bibliography_entry: { entry: string; name: string; base?: string | null }
   rename_style: { style: string; name: string; base?: string | null }
   rename_thing: { id: string; name: string; base?: string | null }
   reorder_objects: { ids: readonly unknown[]; base?: string | null }
@@ -434,13 +727,16 @@ export interface ComposesMethods {
   set_locale: { locale: string }
   set_object_style: { id: string; style: string; base?: string | null; slide?: string | null }
   set_page: { setup: object; base?: string | null }
+  set_paragraph_language: { paragraphs: readonly unknown[]; language?: string | null; base?: string | null }
   set_paragraph_style: { id: string; style: string; base?: string | null }
   set_restore_policy: { policy: string }
   set_role: { role: string; colour: string; base?: string | null }
+  set_signing_key: { key: string }
   set_style: { paragraph: string; style: string; base?: string | null }
   set_style_numbering: { style: string; numbering?: string | null; base?: string | null }
   set_table_options: { table: string; options: object; base?: string | null }
   set_text: { id: string; text: string; base?: string | null }
+  set_words_language: { ranges: readonly unknown[]; language?: string | null; base?: string | null }
   set_wrap: { id: string; wrap: string; gap?: number | null; base?: string | null }
   shapes: Record<string, never>
   snapshot: Record<string, never>
@@ -470,16 +766,19 @@ export interface ComposesMethods {
 
 /** What the methods of composes answer, where the server declares it (D2161). */
 export interface ComposesResults {
+  bibliography: { entries: { id: string; name: string; named: boolean; key: string; type: string; authors: string[]; more_authors: boolean; year: string; title: string; text: string }[] }
   branches: { name: string; head: string | null; active: boolean; forked_from: string | null }[]
   chat_log: { number: number; author: string; to: string; text: string; time: string; at: string | null; redacted?: boolean; via?: { provider: string; label: string; remote: boolean; note: string } }[]
   checkpoints: { number: number; label: string; author: string | null; marks: string; entry: string; time: string }[]
   history: { can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }
   log: { revision: string; author: string | null; origin: "do" | "undo" | "redo"; time: string; label: string; summary: string; of: string | null; kind: string; redacted: boolean; original?: { when: string; who: string | null; what: string; said: boolean }[] }[]
   ping: { revision: string | null; branch: string }
+  set_signing_key: { kept: boolean }
 }
 
 /** The events composes sends. */
 export const COMPOSES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -501,6 +800,7 @@ export const COMPOSES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -614,6 +914,7 @@ export interface CreatesMethods {
   mark_placeholder: { id: string; purpose: string; base?: string | null }
   move_object: { id: string; x: number; y: number; base?: string | null; slide?: string | null }
   move_objects: { moves: readonly unknown[]; base?: string | null }
+  move_slide: { slide: string; at: number; base?: string | null }
   name_and_describe: { id: string; name: string; description: string; decorative?: boolean; base?: string | null }
   name_layout: { layout: string; name: string; purpose: string; base?: string | null }
   name_thing: { id: string; base?: string | null }
@@ -688,6 +989,7 @@ export interface CreatesMethods {
   set_print_setup: { setup: object; base?: string | null }
   set_restore_policy: { policy: string }
   set_role: { role: string; colour: string; base?: string | null }
+  set_signing_key: { key: string }
   set_slide_layout: { slide: string; layout: string; base?: string | null }
   set_slide_notes: { slide: string; notes: string; base?: string | null }
   set_slide_time: { slide: string; seconds?: number | null; base?: string | null }
@@ -732,10 +1034,12 @@ export interface CreatesResults {
   history: { can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }
   log: { revision: string; author: string | null; origin: "do" | "undo" | "redo"; time: string; label: string; summary: string; of: string | null; kind: string; redacted: boolean; original?: { when: string; who: string | null; what: string; said: boolean }[] }[]
   ping: { revision: string | null; branch: string }
+  set_signing_key: { kept: boolean }
 }
 
 /** The events creates sends. */
 export const CREATES_EVENTS = [
+  "bibliography",
   "branch",
   "cell_styles",
   "cells",
@@ -757,6 +1061,7 @@ export const CREATES_EVENTS = [
   "joined",
   "labels",
   "language",
+  "languages",
   "layouts",
   "left",
   "lists",
@@ -798,6 +1103,7 @@ export const CREATES_EVENTS = [
 
 /** What the events carry, where the server declares it (D2161). */
 export interface EventData {
+  bibliography: { type: "bibliography"; entries: { id: string; name: string; named: boolean; key: string; type: string; authors: string[]; more_authors: boolean; year: string; title: string; text: string }[] }
   chat: { number: number; author: string; to: string; text: string; time: string; at: string | null; redacted?: boolean; via?: { provider: string; label: string; remote: boolean; note: string }; type: "chat" }
   command: { type: "command"; revision: string; author?: string | null; origin?: "do" | "undo" | "redo"; time?: string; label?: string; summary?: string }
   history: { type: "history"; author: string | null; can_undo: boolean; can_redo: boolean; undo_label: string; redo_label: string }

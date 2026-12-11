@@ -24,11 +24,11 @@ from claudia_core import (
     new_registry,
 )
 from claudia_creates import SlideModel
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.computes.methods import computes_methods
+from claudia_server.apps.creates.methods import creates_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.computes import computes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError, core_methods
 from claudia_server.style_targets import add_target_methods
 from claudia_server.styles import own_css

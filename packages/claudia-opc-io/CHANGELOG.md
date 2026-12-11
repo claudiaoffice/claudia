@@ -5,7 +5,11 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10
+
 ### Added
+- `docx_fonts_in(parts)`: the fonts a Word package carries, from its parts, for a reader that has the package open
+  already, so an import does not unpack the file again for its fonts (PERF-24).
 - `claudia_opc_io.drawingml`: `flipped`, `turning_angle`, `transform_in`, `set_turn` and `unflip`: an `a:xfrm`'s turn
   and flip read apart, a missing transform made, a turn written and a flip taken off (D1720, D1722, D1725).
 - `add_svg`: an SVG beside a picture, as Office 2016 and later draw it (CODE-84, D1480).

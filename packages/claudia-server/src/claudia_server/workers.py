@@ -31,6 +31,7 @@ import logging
 import multiprocessing
 import multiprocessing.connection
 import os
+import pickle
 import threading
 from collections.abc import Callable
 from concurrent.futures import Executor, ProcessPoolExecutor
@@ -71,10 +72,41 @@ def _make_pool(workers: int) -> Executor:
     return ProcessPoolExecutor(max_workers=workers, initializer=end_with_parent)
 
 
-def _call(fn: Callable, args: tuple, kwargs: dict):
-    """Runs in the worker process: ``run_in_executor`` only passes positional arguments to the target, so keyword
-    arguments are carried through as a plain dict instead."""
-    return fn(*args, **kwargs)
+class JobFailed(Exception):
+    """A job failed in a worker with an error that cannot go back as itself because it cannot be pickled (lxml's
+    ``XMLSyntaxError`` holds an error log that cannot): the error's type, by its full name, and its message
+    (CODE-159)."""
+
+    def __init__(self, kind: str, message: str):
+        super().__init__(kind, message)
+        self.kind = kind
+        self.message = message
+
+    def __str__(self) -> str:
+        return f"{self.kind}: {self.message}"
+
+
+def travelling(error: BaseException) -> BaseException:
+    """``error`` as it can go back from a worker: itself if it survives pickling, else a :class:`JobFailed` that names
+    it. Both pools send a job's error back this way (``WorkerPool`` and ``document_worker.LinkedWorkerPool``)."""
+    try:
+        pickle.loads(pickle.dumps(error))
+    except Exception:  # noqa: BLE001 - whatever pickling raises, the error cannot go back as itself
+        kind = type(error)
+        return JobFailed(f"{kind.__module__}.{kind.__qualname__}", str(error))
+    return error
+
+
+def run_job(fn: Callable, args: tuple, kwargs: dict):  # noqa: ANN201 - what the job returns
+    """Runs in the worker process: ``fn``'s result, or its error as it can go back (:func:`travelling`). Keyword
+    arguments come as a plain dict, since ``ProcessPoolExecutor.submit`` pickles the call as it is."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception as error:
+        sent = travelling(error)
+        if sent is error:
+            raise
+        raise sent from None
 
 
 class WorkerPool:
@@ -115,7 +147,7 @@ class WorkerPool:
         try:
             # handed over in a thread: a pool starts its processes in ``submit``, which may take a while (E3.15 S5:
             # in a document process a worker's start would hold up its loop and every person in the document)
-            future = await asyncio.to_thread(executor.submit, _call, fn, args, kwargs)
+            future = await asyncio.to_thread(executor.submit, run_job, fn, args, kwargs)
             return await asyncio.wrap_future(future)
         except BrokenProcessPool:
             log.warning("a worker process died; the pool will be replaced on the next submission")

@@ -255,7 +255,7 @@ def test_the_most_open_documents_is_a_setting_of_its_own(tmp_path):
 def test_a_document_nobody_uses_is_unloaded_and_its_process_ends(tmp_path):
     from claudia_composes import TextModel
     from claudia_server import create_app
-    from claudia_server.apps import methods_for
+    from claudia_server.apps.registry import methods_for
     from claudia_server.document_host import DocumentProcesses
     from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
     from claudia_server.filestore import FileDirectory, FileProvider
@@ -278,7 +278,7 @@ def test_a_document_nobody_uses_is_unloaded_and_its_process_ends(tmp_path):
 def spawning_server(tmp_path, processes):
     from claudia_composes import TextModel
     from claudia_server import create_app
-    from claudia_server.apps import methods_for
+    from claudia_server.apps.registry import methods_for
     from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
     from claudia_server.filestore import FileDirectory, FileProvider
     from claudia_server.hub import Hub

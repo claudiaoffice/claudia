@@ -12,10 +12,10 @@ import pytest
 
 from claudia_composes import InsertText, SetLanguage, SplitParagraph, TextModel
 from claudia_core.testing import ListModel
-from claudia_language import read_languages
+from claudia_language import Stated, read_languages
 from claudia_language.testing import write_packages
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.glasses import GlassesDesk, Gloss, SpellingGlasses, dismissal_of
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.i18n import msg
@@ -87,6 +87,7 @@ def test_putting_spelling_glasses_on_answers_the_glosses_of_the_whole_text(langu
             "language": "de",
             "degree": None,
             "alternatives": True,
+            "action": None,
         }
         assert gloss["note"] == {
             "template": "“{word}” is not a {language} word",
@@ -344,14 +345,14 @@ def test_the_cache_reads_a_paragraph_s_text_once_whoever_wears_the_glasses(langu
 
 def test_spelling_checks_each_word_in_its_detected_language_with_the_stated_region(tmp_path):
     from claudia_core.paragraphs import Paragraph
-    from claudia_language import Stated, builtin_detectors, read_words
+    from claudia_language import builtin_detectors, read_words
 
     packages = read_languages(write_packages(tmp_path))
     glasses = SpellingGlasses()
     paragraph = Paragraph("b1", "body", "the colour is the color")
     words = read_words(paragraph.text, Stated("en-US"), packages, builtin_detectors()["stated"])
-    assert [g.words for g in glasses.read(paragraph, words, packages, "en-US")] == ["colour"]
-    assert [g.words for g in glasses.read(paragraph, words, packages, "en")] == ["color"]  # plain en is en-GB
+    assert [g.words for g in glasses.read(paragraph, words, packages, Stated("en-US"))] == ["colour"]
+    assert [g.words for g in glasses.read(paragraph, words, packages, Stated("en"))] == ["color"]  # plain en is en-GB
     assert glasses.alternatives("colr", "en", packages, "en-US")[:1] == ["color"]
 
 
@@ -475,8 +476,8 @@ def test_a_word_the_detector_was_unsure_of_that_another_language_has_is_not_glos
     paragraph = Paragraph("b1", "body", "Haus Adress")
     unsure = Detection((WordLanguage(0, 4, "en", 0.5), WordLanguage(5, 11, "en", 0.5)), "test 1")
     sure = Detection((WordLanguage(0, 4, "en", 0.95), WordLanguage(5, 11, "en", 0.95)), "test 1")
-    assert [g.words for g in SpellingGlasses().read(paragraph, unsure, packages, "en")] == ["Adress"]
-    assert [g.words for g in SpellingGlasses().read(paragraph, sure, packages, "en")] == ["Haus", "Adress"]
+    assert [g.words for g in SpellingGlasses().read(paragraph, unsure, packages, Stated("en"))] == ["Adress"]
+    assert [g.words for g in SpellingGlasses().read(paragraph, sure, packages, Stated("en"))] == ["Haus", "Adress"]
 
 
 def test_a_text_in_a_language_the_server_has_no_package_for_is_not_checked(tmp_path):

@@ -179,6 +179,7 @@ class RunningDocument:
             on_message=self._message,
             answer=self._answer,
             on_closed=self._gone,
+            cancellable=frozenset({"ai_answer"}),  # a question the document gave up stops the model (D1972)
         )
 
     def start(self, plan: DocumentPlan) -> None:
@@ -474,7 +475,7 @@ class DocumentProcesses:
         (``document_calls``), each as the host of its app has them."""
         host = self.hosts[running.app]
         if name == "ai_answer":
-            return await document_calls.answer_ai(host, args)
+            return await document_calls.answer_ai(host, args, document=f"{running.app}/{running.doc_id}")
         if name == "font_admin":
             return document_calls.answer_font_admin(host, args)
         if name == "font_add":
@@ -494,6 +495,10 @@ class DocumentProcesses:
     def of(self, app: str) -> list[RunningDocument]:
         """The processes of ``app``'s documents that run and are not ending."""
         return [r for (a, _), r in self._running.items() if a == app and not r.ending]
+
+    def all(self) -> list[RunningDocument]:
+        """The processes of every app's documents that run and are not ending."""
+        return [r for r in self._running.values() if not r.ending]
 
     @property
     def count(self) -> int:

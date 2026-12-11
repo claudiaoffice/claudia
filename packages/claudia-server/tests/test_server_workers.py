@@ -10,7 +10,7 @@ from concurrent.futures.process import BrokenProcessPool
 
 import pytest
 
-from claudia_server.workers import PoolBusy, WorkerPool
+from claudia_server.workers import JobFailed, PoolBusy, WorkerPool
 
 
 def _add(a, b):
@@ -23,6 +23,12 @@ def _pid():
 
 def _boom():
     raise ValueError("boom")
+
+
+def _broken_xml():
+    from lxml import etree
+
+    etree.fromstring(b"<sheetData>")  # XMLSyntaxError, whose error log cannot be pickled (CODE-159)
 
 
 def _die():
@@ -63,6 +69,25 @@ def test_an_exception_in_the_worker_surfaces_to_the_caller():
     async def scenario():
         pool = WorkerPool()
         try:
+            with pytest.raises(ValueError, match="boom"):
+                await pool.submit(_boom)
+        finally:
+            await pool.stop()
+
+    asyncio.run(scenario())
+
+
+def test_an_error_that_cannot_be_pickled_comes_back_by_its_type_and_message():
+    """CODE-159: lxml's ``XMLSyntaxError`` cannot be pickled; it came back as a ``TypeError`` about pickling, so the
+    log named the wrong error. An error that can be pickled still comes back as itself."""
+
+    async def scenario():
+        pool = WorkerPool()
+        try:
+            with pytest.raises(JobFailed) as failed:
+                await pool.submit(_broken_xml)
+            assert failed.value.kind == "lxml.etree.XMLSyntaxError"
+            assert "lxml.etree.XMLSyntaxError: Premature end of data" in str(failed.value)
             with pytest.raises(ValueError, match="boom"):
                 await pool.submit(_boom)
         finally:

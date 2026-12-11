@@ -21,8 +21,9 @@ SYNTAX = "#ERROR!"  # the text is not a formula at all
 CIRC = "#CIRC!"  # the formula depends on itself
 SPILL = "#SPILL!"  # a result that fills cells has something in its way
 SQL = "#SQL!"  # a query was refused or failed
+TIMEOUT = "#TIMEOUT!"  # a heavy formula ran past its time limit and was given up (PERF-26, E4.3)
 
-ERROR_CODES = frozenset({DIV0, VALUE, NAME, REF, NUM, NA, NULL, SYNTAX, CIRC, SPILL, SQL})
+ERROR_CODES = frozenset({DIV0, VALUE, NAME, REF, NUM, NA, NULL, SYNTAX, CIRC, SPILL, SQL, TIMEOUT})
 INT_LIMIT = 2**53  # beyond this a float holds the number as exactly as a person can use it
 
 

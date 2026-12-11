@@ -15,7 +15,7 @@ from claudia_fonts import COLLECTION_FILE
 from claudia_fonts.testing import make_font
 from claudia_server.admin_fonts import ServerFonts
 from claudia_server.admin_sessions import AdminSessions
-from claudia_server.composes import composes_methods
+from claudia_server.apps.composes.methods import composes_methods
 from claudia_server.document_fonts import DocumentFonts
 from claudia_server.fonts import FontService
 from claudia_server.protocol import Context, Limits, RequestError
@@ -442,3 +442,20 @@ def test_arial_as_windows_has_it_does_not_go_to_the_server_from_add_font(studio)
     assert (line["may_go_to"], line["server_problem"]) == (["document"], "comes-with-windows")
     assert refused_to_server(studio, doc, fonts, family="Arial", files=[line["sha256"]]) == "command_error"
     assert not studio.service.catalogue.fonts_of("Arial")
+
+
+def test_a_server_starting_deletes_what_an_add_stopped_halfway_left(tmp_path):
+    """CODE-154: an add or a Get writes into a hidden folder that becomes the collection in one move; a server stopped
+    in between left the folder behind for good. The server deletes such folders when it starts, and nothing else."""
+    added = tmp_path / "added"
+    left = added / ".Lato-k3j9x2"
+    left.mkdir(parents=True)
+    make_font(left / "Lato-Regular.ttf", "Lato")
+    kept = added / "Lora"
+    kept.mkdir()
+    (kept / COLLECTION_FILE).write_text(json.dumps({"format": 1, "name": "Lora", "licence": "OFL-1.1"}))
+    make_font(kept / "Lora-Regular.ttf", "Lora")
+    (added / ".keep").write_text("not a folder")
+    FontService.from_folders([], tmp_path / "webfonts", added_root=added)
+    assert sorted(p.name for p in added.iterdir()) == [".keep", "Lora"]
+    assert (kept / "Lora-Regular.ttf").is_file()

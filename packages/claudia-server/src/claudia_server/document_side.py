@@ -172,7 +172,7 @@ class DocumentSide:
             cap_process(plan.memory)  # before the document is opened (D1886); a worker of the server's sets its own
         provider, directory = plan.storage()
         model = load_model_spec(plan.model)
-        from .apps import methods_for  # noqa: PLC0415 - loaded by the forkserver already
+        from .apps.registry import methods_for  # noqa: PLC0415 - loaded by the forkserver already
 
         options: dict = {} if plan.import_memory is None else {"import_memory": plan.import_memory}
         templates = LinkedTemplates(self.link)
@@ -240,7 +240,7 @@ class DocumentSide:
         (``document_calls``)."""
         if self.shared.ai is None or self.hub is None:
             return
-        from .apps import routed_ai_for  # noqa: PLC0415 - loaded by the forkserver already
+        from .apps.registry import routed_ai_for  # noqa: PLC0415 - loaded by the forkserver already
 
         self._desk = LinkedDesk(self.link, self.shared.ai)
         self.hub.ai_factory = routed_ai_for(model, self._desk)

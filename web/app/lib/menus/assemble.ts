@@ -3,7 +3,7 @@
 // with nothing left collapse, and a menu with nothing left is one greyed line saying why (D1603). An entry is judged
 // again when it runs, so an open menu that went stale, a shell's action and a key all get the notice of D1604 instead.
 // Plain data and functions, no Vue: `use-menus.ts` gives it the live facts.
-import type { Menu, MenuItem } from '../../components/MenuBar.vue'
+import type { Menu, MenuItem } from '../../components/document/MenuBar.vue'
 import type { Translate } from '../fits/conditions'
 import { REASONS, type Facts, type Reason } from '../fits/facts'
 import { judge } from '../fits/judge'
@@ -179,10 +179,12 @@ export function assembleMenus(input: MenuInput): AssembledMenus {
   const bar = definition.menus.map((menu): Menu => {
     const made = items(menu)
     const why = made.why as Judged | null
-    if (made.items.length || !why || why.enabled) return { label: word(menu.label), items: made.items }
+    // entries left out because the person may only look: the menu says so when she opens it (UX-69)
+    const told = why && !why.enabled && why.reason === 'role' ? { told: () => input.notice(why.why) } : {}
+    if (made.items.length || !why || why.enabled) return { label: word(menu.label), items: made.items, ...told }
     const line = emptyLine(menu.label, why.why, t, input.locale)
     empty[menu.id] = line
-    return { label: word(menu.label), items: [{ label: line, disabled: true }] }
+    return { label: word(menu.label), items: [{ label: line, disabled: true }], ...told }
   })
 
   function context(id: string, own: Handlers = {}): MenuItem[] {

@@ -212,7 +212,7 @@ def test_exporting_the_document_never_takes_anybodys_private_notes_along(tmp_pat
     import zipfile
 
     from claudia_composes import TextModel
-    from claudia_server.composes import composes_methods
+    from claudia_server.apps.composes.methods import composes_methods
 
     store = SealedDocuments(tmp_path, TextModel, kdf=CHEAP)
     with TestClient(create_app(Hub(store, methods=composes_methods), store)) as client:
@@ -275,9 +275,21 @@ def test_the_ai_never_reaches_a_persons_private_notes_even_when_she_asks(tmp_pat
         ann.request("scrapbook_jot", {"text": SECRET})
         assert ann.request("chat", {"text": "@ai what is in my scrapbook?", "ai_mode": "act"})["ok"]
         assert engine.done.wait(10)
-        assert set(engine.tried.values()) == {"unavailable"} and len(engine.tried) == 3
+        # refused because the ai has no scrapbook (AR-28: its requests see the document's store now, where a context
+        # of its own had none and said "this server keeps no scrapbooks")
+        assert set(engine.tried.values()) == {"forbidden"} and len(engine.tried) == 3
         assert texts(ann.request("scrapbook")) == [SECRET]
         chat = [frame for frame in ann.pushed if frame.get("event") == "chat"]
         assert chat[-1]["data"]["author"] == "ai"
         assert all(SECRET not in str(frame) for frame in chat)
         ann.close()
+
+
+def test_the_store_lets_go_of_the_lock_of_a_scrapbook_nobody_is_changing(tmp_path):
+    """PERF-29: one lock per person's scrapbook was made on her first change and kept for as long as the server ran."""
+    store = SealedDocuments(tmp_path, ListModel, kdf=CHEAP)
+    store.add_user("plan", ANN, ANN_PW, "owner")
+    key = store.take_private("plan", ANN)
+    store.create("plan")
+    store.change_scrapbook("plan", key, lambda book: book.jot("n1", "a note", made="now"))
+    assert len(store._scrapbook_locks) == 0

@@ -24,7 +24,7 @@
     generated    Toc, ContentsEntry, SetGenerated: tables of contents and agendas, derived from the headings (E9.31)
     paragraphs   Paragraph and Run: styled text and who wrote which part, shared by all three apps (E10.17)
     writing      InsertText, DeleteText, TextCommand: typing into any paragraph, character by character (step G)
-    fields       RefField, SetField, FieldsChanged: references in the words, read from what they point at (step H)
+    fields       RefField, CiteField, SetField, FieldsChanged: references and citations in the words (step H, E9.16)
     object_texts the words and descriptions of objects as texts a search can look in and replace, for any app
     looks        colours and lengths of a resolved style as values a file format holds (D465)
     shapes       ShapeDefinition: one outline in a 100 by 100 box, the same format in all three apps (E10.7)
@@ -131,10 +131,14 @@ from .facets import (
     fits,
 )
 from .fields import (
+    CITE_MODES,
     FIELD_CHAR,
     SHOWS,
+    CiteField,
+    CiteMode,
     Field,
     FieldHost,
+    FieldResolver,
     FieldsChanged,
     RefField,
     SetField,
@@ -199,7 +203,16 @@ from .manifest import (
 )
 from .messages import ChatRecord, Ephemeral, Via, parse_chat
 from .model import DocumentModel, Snapshot
-from .names import MAX_THING_NAME, clean_name, distinct_name, free_name, free_names, name_key, name_problem
+from .names import (
+    MAX_THING_NAME,
+    TakenNames,
+    clean_name,
+    distinct_name,
+    free_name,
+    free_names,
+    name_key,
+    name_problem,
+)
 from .object_commands import (
     AddObject,
     ChangeGroup,
@@ -460,7 +473,11 @@ __all__ = [
     "word_changes",
     "FIELD_CHAR",
     "SHOWS",
+    "CITE_MODES",
+    "CiteField",
+    "CiteMode",
     "Field",
+    "FieldResolver",
     "FieldHost",
     "FieldsChanged",
     "RefField",
@@ -580,6 +597,7 @@ __all__ = [
     "MemberPlace",
     "Refit",
     "MAX_THING_NAME",
+    "TakenNames",
     "MemoryStore",
     "MIN_OBJECT_SIZE",
     "MissingUpcaster",

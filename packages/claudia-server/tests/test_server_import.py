@@ -2,6 +2,7 @@
 
 import base64
 import io
+import logging
 import re
 import sys
 import zipfile
@@ -579,6 +580,30 @@ def hungry_workbook() -> bytes:
     return buffer.getvalue()
 
 
+def with_broken_sheet(data: bytes) -> bytes:
+    """The workbook ``data`` with its first sheet's XML cut short: lxml cannot parse it."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(buffer, "w") as target:
+        for info in source.infolist():
+            broken = info.filename.startswith("xl/worksheets/sheet1")
+            target.writestr(info, b"<worksheet><sheetData>" if broken else source.read(info))
+    return buffer.getvalue()
+
+
+def test_a_file_with_broken_xml_cannot_be_read_and_the_log_names_the_readers_error(caplog):
+    """CODE-159: the person reads that the file cannot be read, and the log names the reader's error, which comes
+    back from the worker pool by its type and message although lxml's error cannot be pickled."""
+    caplog.set_level(logging.INFO, logger="claudia_server")
+    with workbook_server() as client:
+        token = upload(client, with_broken_sheet(made("xlsx")), "broken.xlsx").json()["upload"]
+        with client.websocket_connect("/api/computes/docs/broken/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            refused = ws.receive_json()["error"]
+    assert refused["code"] == "bad_request" and refused["message"] == "broken.xlsx cannot be read"
+    said = [r.getMessage() for r in caplog.records if r.getMessage().startswith("cannot import broken.xlsx")]
+    assert said and "XMLSyntaxError" in said[0] and "pickle" not in said[0]
+
+
 MEMORY = 40 * 2**20
 
 
@@ -598,3 +623,29 @@ def test_a_file_that_needs_too_much_memory_is_refused_and_the_server_goes_on():
         with client.websocket_connect("/api/computes/docs/budget/ws") as ws:
             ws.send_json(hello(create=True, upload=token))
             assert ws.receive_json()["ok"]
+
+
+@pytest.mark.parametrize("fmt", ["docx", "odt"])
+def test_a_name_a_person_gave_after_the_import_is_a_bookmark_in_the_patched_download(fmt):
+    """E1.13, D1311: the kept file is patched, and the paragraph she named is bookmarked; no generic name is."""
+    from claudia_composes_io import docx_to_text, odt_to_text, text_to_docx, text_to_odt
+
+    from claudia_composes import Paragraph, TextModel
+
+    words = TextModel([Paragraph("b1", "body", "These are the terms."), Paragraph("b2", "body", "After them.")])
+    original = (text_to_docx if fmt == "docx" else text_to_odt)(words)
+    suite = Suite([Module(app_hub(MemoryProvider(TextModel), TextModel), _directory())])
+    with TestClient(create_app(suite)) as client:
+        token = upload(client, original, name=f"file.{fmt}").json()["upload"]
+        with client.websocket_connect("/api/composes/docs/file/ws") as ws:
+            ws.send_json(hello(create=True, upload=token))
+            assert ws.receive_json()["ok"]
+            first = hosted(client, "composes", "file").document.model.paragraphs[0].id
+            assert request(ws, "name_and_describe", {"id": first, "name": "Terms", "description": ""})["result"]
+            answer = request(ws, "export_office", {"format": fmt}, request_id=3)["result"]
+    assert answer["patched"] is True
+    data = base64.b64decode(answer["data"])
+    back = (docx_to_text if fmt == "docx" else odt_to_text)(data)
+    assert back.thing_name(first) == "Terms"
+    body = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml" if fmt == "docx" else "content.xml").decode()
+    assert not re.search(r'name="Paragraph[ _]\d', body)

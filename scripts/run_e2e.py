@@ -10,6 +10,8 @@
     ./run-e2e.sh regression --only composes --only lists    # only these scripts
     ./run-e2e.sh regression --skip pytest                   # all but tests/e2e (CI's second part, PROC-83)
     ./run-e2e.sh regression --only pytest --shard 1/2       # the first half of tests/e2e, by whole files
+    ./run-e2e.sh regression --only pytest --block layouts    # one block of tests/e2e, as one CI job runs it
+    ./run-e2e.sh specs --browser firefox --block layouts    # the same block's specs in Firefox
     ./run-e2e.sh --list                 # what there is, and how long each part usually takes
     ./run-e2e.sh setup --dry-run        # say what setup would do, change nothing
 
@@ -38,9 +40,17 @@ What setup does (every run does it first, and skips what is already done; --no-s
        (needs the internet; without them the print tests are the only ones that suffer, and it says so).
 Nothing outside this checkout is touched, except Playwright's own browser cache in your home folder.
 
+Blocks (PROC-92)
+    CI runs tests/e2e in blocks of about ten minutes each, grouped by risk, one job per block and browser
+    (tests/e2e/blocks.py; `--list` shows them). A pytest run shows a line per test as it ends: the time of day, the
+    minutes since the start, the seconds it took and how it ended; then the time of every file and the slowest tests.
+    A test that has not ended after five minutes is stuck: the run prints where every thread is and ends as failed.
+
 Where things go
     .claudia/e2e/shots/     a screenshot per script or scenario (--shots DIR to change)
-    .claudia/e2e/logs/      the full output of every script; the last lines are shown when one fails
+    .claudia/e2e/logs/      the full output of every script; the last lines are shown when one fails;
+                            timings-*.jsonl: one line per test of a pytest run, written as each test ends;
+                            servers/<run>/: the output of every server a pytest run started, one file each
     .claudia/e2e/           fonts, hyphenation patterns, the servers' temporary folders
 It runs servers on ports 8765-8768, so stop a ./start.sh that is running first; the script checks and tells you.
 
@@ -84,6 +94,10 @@ def app_url(app: str) -> str:
 
 
 START_SECONDS = 90
+#: A test that has not ended after this long is stuck: pytest prints every thread's stack and the run ends as failed.
+#: Without it a local run that hangs waits for good and says nothing; CI only stops at its step's limit (PROC-93). The
+#: slowest test measured took 12 s in Chromium (2026-12-07), so this leaves Firefox and a busy computer room.
+HANG_SECONDS = 300
 
 # Where a script of web/e2e runs: against one app of the shared server of all three apps on 8765 (or "all" of them),
 # against a server it starts itself ("own"), against a server with house fonts on 8768 ("fonts"), or in the window of
@@ -124,6 +138,7 @@ class Script:
 SCRIPTS: list[Script] = [
     Script("demo", "computes"),
     Script("pointing", "computes"),
+    Script("resize", "computes"),
     Script("regions", "computes"),
     Script("grid-a11y", "computes"),
     Script("describe", "computes"),
@@ -185,8 +200,30 @@ def skip_reasons(lines: list[str]) -> list[tuple[int, str]]:
 
 
 def pytest_command(path: str) -> list[str]:
-    """pytest on ``path``, its summary naming what failed or broke and what it skipped and why (PROC-52)."""
-    return [sys.executable, "-m", "pytest", "-rfEs", path]
+    """pytest on ``path``, its summary naming what failed or broke and what it skipped and why (PROC-52); without the
+    percentages of its progress, which the clock of tests/e2e/conftest.py would only break up (PROC-92); and a test
+    stuck for ``HANG_SECONDS`` ends the run with the stacks of every thread (PROC-93)."""
+    return [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-rfEs",
+        "-o",
+        "console_output_style=classic",
+        "-o",
+        f"faulthandler_timeout={HANG_SECONDS}",
+        "-o",
+        "faulthandler_exit_on_timeout=true",
+        path,
+    ]
+
+
+def blocks():
+    """tests/e2e/blocks.py, which needs nothing but the standard library."""
+    sys.path.insert(0, str(ROOT / "tests" / "e2e"))
+    import blocks as module
+
+    return module
 
 
 class Runner:
@@ -208,9 +245,17 @@ class Runner:
         self.say(f"\n== {text}")
 
     def do(
-        self, command: list[str], *, cwd: Path = ROOT, env: dict[str, str] | None = None, log: Path | None = None
+        self,
+        command: list[str],
+        *,
+        cwd: Path = ROOT,
+        env: dict[str, str] | None = None,
+        log: Path | None = None,
+        live: bool = False,
     ) -> int:
-        """Run a command, showing it; in --dry-run only show it. With ``log`` the output goes there, not on screen."""
+        """Run a command, showing it; in --dry-run only show it. With ``log`` the output goes there, not on screen; with
+        ``live`` as well, line by line as it comes, so that a job cancelled at its time limit has shown how far it got
+        (PROC-92)."""
         self.say("$ " + " ".join(command) + (f"   (in {cwd.relative_to(ROOT)})" if cwd != ROOT else ""))
         if self.args.dry_run:
             return 0
@@ -219,7 +264,24 @@ class Runner:
         if log is None:
             return subprocess.call(command, cwd=cwd, env=merged)
         with log.open("w") as out:
-            return subprocess.call(command, cwd=cwd, env=merged, stdout=out, stderr=subprocess.STDOUT)
+            if not live:
+                return subprocess.call(command, cwd=cwd, env=merged, stdout=out, stderr=subprocess.STDOUT)
+            with subprocess.Popen(
+                command,
+                cwd=cwd,
+                env=merged,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                errors="replace",
+            ) as process:
+                assert process.stdout is not None
+                for line in process.stdout:
+                    out.write(line)
+                    out.flush()
+                    # (GitHub's ::group:: lines of the clock count only at the start of a line)
+                    print(line if line.startswith("::") else "   " + line, end="", flush=True)
+                return process.wait()
 
     def browsers(self) -> list[str]:
         return ["chromium", "firefox"] if self.args.browser == "both" else [self.args.browser]
@@ -417,7 +479,17 @@ class Runner:
         """Run one command as one result of the summary; whether it passed (a dry run passes)."""
         log = self.logs / f"{name}.log"
         started = time.monotonic()
-        code = self.do(command, cwd=cwd, env={"SHOTS": str(self.shots), **(env or {})}, log=log)
+        env = {"SHOTS": str(self.shots), **(env or {})}
+        pytest_run = "pytest" in command[:3]
+        if pytest_run:  # the clock of tests/e2e/conftest.py, and its timings kept beside the log (PROC-92)
+            env |= {"CLAUDIA_E2E_CLOCK": "1", "CLAUDIA_E2E_TIMINGS": str(self.logs / f"timings-{name}.jsonl")}
+            # the output of every server the tests start, kept after the run however it ended (tests/e2e/live.py)
+            servers = self.logs / "servers" / name
+            if not self.args.dry_run:
+                shutil.rmtree(servers, ignore_errors=True)
+            env["CLAUDIA_E2E_SERVER_LOGS"] = str(servers)
+        self.say(f"   started {time.strftime('%H:%M:%S')}")
+        code = self.do(command, cwd=cwd, env=env, log=log, live=pytest_run)
         seconds = time.monotonic() - started
         if self.args.dry_run:
             return True
@@ -433,7 +505,7 @@ class Runner:
                 self.say("   | " + line)
         else:
             lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
-            summary = lines[-1].strip(" =") if lines and "pytest" in command[-3:] + command[:3] else ""
+            summary = lines[-1].strip(" =") if lines and pytest_run else ""
             note = f": {summary}" if summary else ""
             if os.environ.get("CI") and "skipped" in summary and not re.search(r"\b\d+ passed\b", summary):
                 # a run that ran nothing is a broken setup on CI, not a green job (D1452, PROC-59)
@@ -465,7 +537,7 @@ class Runner:
 
         if (not only or "pytest" in only) and "pytest" not in skip:
             self.head("tests/e2e, with the specs (real servers, one Chromium)")
-            self._record("pytest-e2e", pytest_command("tests/e2e"))
+            self._record(f"pytest-e2e{self._part()}", pytest_command("tests/e2e"))
 
         shared = [script for script in chosen if script.runs in SHARED]
         if shared:
@@ -546,7 +618,6 @@ class Runner:
             shutil.rmtree(work, ignore_errors=True)
 
     def specs(self, level: str) -> None:
-        self.head(f"specs ({level})")
         marker = "core" if level == "core" else "core or extended"
         command = [*pytest_command("tests/e2e/specs"), "-m", marker]
         if self.args.feature:
@@ -558,7 +629,16 @@ class Runner:
         }
         if self.args.headed:
             env["CLAUDIA_E2E_HEADED"] = "1"
-        self._record(f"specs-{level}", command, env=env)
+        for browser in self.browsers():  # --browser both: once in each, each with its own log and result (PROC-93)
+            self.head(f"specs ({level}, {browser})")
+            self._record(f"specs-{level}-{browser}{self._part()}", command, env={**env, "CLAUDIA_E2E_BROWSER": browser})
+
+    def _part(self) -> str:
+        """The block and shard of the run in the name of its log, so the logs of CI's jobs do not overwrite each
+        other when they are put side by side."""
+        block = getattr(self.args, "block", None)
+        shard = getattr(self.args, "shard", None)
+        return (f"-{block}" if block else "") + (f"-{shard.replace('/', 'of')}" if shard else "")
 
     def summary(self) -> int:
         if not self.results:
@@ -596,6 +676,9 @@ def listing() -> None:
     print(f"  {'pytest tests/e2e':<18} {pytest_runs:<52} ~8 min")
     for script in SCRIPTS:
         print(f"  {script.name:<18} {WHERE[script.runs]:<52} ~{script.minutes} min")
+    print("\nblocks of tests/e2e, one CI job each and browser (tests/e2e/blocks.py; minutes in Chromium, roughly):")
+    for block in blocks().BLOCKS:
+        print(f"  {block.name:<26} {block.risk:<7} ~{block.minutes} min  {len(block.files)} files")
     print("\nspecs (claudiaoffice-log/specs, step code in tests/e2e/specs), counted from the files just now:")
     collected = subprocess.run(
         # -qq prints one "file: count" line per test file; addopts is emptied so that a -q there does not change it
@@ -665,6 +748,11 @@ def main() -> int:
         metavar="K/M",
         help="pytest and the specs: run the K-th of M shards of tests/e2e, by whole files (PROC-83, PROC-84)",
     )
+    parser.add_argument(
+        "--block",
+        metavar="NAME",
+        help="pytest and the specs: run one block of tests/e2e (tests/e2e/blocks.py, --list), as CI does (PROC-92)",
+    )
     parser.add_argument("--headed", action="store_true", help="specs only: show the browser window")
     parser.add_argument("--shots", metavar="DIR", help="where the screenshots go (default .claudia/e2e/shots)")
     parser.add_argument("--no-setup", action="store_true", help="do not set anything up first")
@@ -678,6 +766,10 @@ def main() -> int:
         number, _, of = args.shard.partition("/")
         if not (number.isdigit() and of.isdigit() and 1 <= int(number) <= int(of)):
             parser.error("--shard is K/M with 1 <= K <= M, for example 1/2")
+    if args.block:  # (tests/e2e/conftest.py keeps the block, and refuses a test file that is in none)
+        if args.block not in blocks().BY_NAME:
+            parser.error(f"--block is one of: {', '.join(blocks().BY_NAME)}")
+        os.environ["CLAUDIA_E2E_BLOCK"] = args.block
     if args.list:
         listing()
         return 0

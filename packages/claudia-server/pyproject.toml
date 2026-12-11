@@ -3,7 +3,7 @@ name = "claudia-server"
 dynamic = ["version"]
 description = "claudia-server: hosts documents, authenticates people and speaks the live protocol (E3.1)"
 requires-python = ">=3.14"
-dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-composes-io", "claudia-computes-io", "claudia-creates-io", "claudia-document-file", "claudia-opc-io", "claudia-odf-io", "claudia-ai", "claudia-typeset", "claudia-render", "claudia-fonts", "claudia-search", "claudia-file-writer", "claudia-language", "fastapi>=0.115", "uvicorn>=0.30", "websockets>=13", "cryptography>=44", "claudia-office-io"]
+dependencies = ["claudia-core", "claudia-computes", "claudia-composes", "claudia-creates", "claudia-composes-io", "claudia-computes-io", "claudia-creates-io", "claudia-document-file", "claudia-opc-io", "claudia-odf-io", "claudia-ai", "claudia-typeset", "claudia-render", "claudia-fonts", "claudia-search", "claudia-file-writer", "claudia-language", "fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27", "psutil>=7", "websockets>=13", "cryptography>=44", "claudia-office-io"]
 
 [project.optional-dependencies]
 openvino = ["claudia-ai[openvino]"]  # the language model of --ai-model-dir

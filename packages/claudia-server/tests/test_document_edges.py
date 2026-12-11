@@ -17,7 +17,7 @@ from claudia_composes import TextModel
 from claudia_fonts import AddRefused, GetRefused
 from claudia_server import create_app
 from claudia_server.ai_desk import Failure, ProviderDesk
-from claudia_server.apps import methods_for
+from claudia_server.apps.registry import methods_for
 from claudia_server.auth import AuthRefused
 from claudia_server.document_calls import (
     LinkedDesk,

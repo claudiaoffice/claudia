@@ -7,11 +7,11 @@ from itertools import chain, repeat
 import pytest
 
 from claudia_composes import TextModel
-from claudia_core import DefineAsset, Document, MemoryStore
+from claudia_core import CiteField, DefineAsset, Document, MemoryStore
 from claudia_opc_io import read_parts
-from claudia_server.apps import MODEL_METHODS
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.registry import MODEL_METHODS
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
 from claudia_server.protocol import Context, Limits, RequestError, answered, core_methods
 
 ANN = Account("ann", "owner")
@@ -203,6 +203,105 @@ def test_a_page_that_cannot_be_used_is_refused_and_so_is_the_ai(paper):
     with pytest.raises(RequestError) as caught:
         call(paper, "set_page", {"setup": a5}, AI)
     assert caught.value.code == "forbidden"
+
+
+# ----------------------------------------------------------------------------- the bibliography (E9.15, D2183)
+VICTOR = (
+    "@misc{victor2019accelerating, title = {Accelerating the Low Carbon Transition}, year = 2019,\n"
+    " author = {Victor, D. and Geels, F.}}"
+)
+
+
+def test_an_entry_is_added_to_the_bibliography_in_one_step_and_read_by_everybody(paper):
+    assert call(paper, "bibliography") == {"entries": []}
+    answer = call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, BEN)
+    assert "revision" in answer
+    assert answer["entry"].startswith("e")
+    [entry] = call(paper, "bibliography", account=VERA)["entries"]
+    assert entry == {
+        "id": answer["entry"],
+        "name": "Victor & Geels 2019",
+        "named": False,
+        "key": "victor2019accelerating",
+        "type": "misc",
+        "authors": ["Victor", "Geels"],
+        "more_authors": False,
+        "year": "2019",
+        "title": "Accelerating the Low Carbon Transition",
+        "text": VICTOR,
+    }
+    assert list(paper.log)[-1].command.summary == "added victor2019accelerating to the bibliography"
+    call(paper, "undo", account=BEN)
+    assert call(paper, "bibliography") == {"entries": []}
+
+
+def test_what_is_not_an_entry_and_a_key_taken_are_refused_with_a_sentence(paper):
+    with pytest.raises(RequestError) as caught:
+        call(paper, "add_bibliography_entry", {"bibtex": "@misc{k, title = {T}"})
+    assert caught.value.code == "command_error"
+    call(paper, "add_bibliography_entry", {"bibtex": VICTOR})
+    with pytest.raises(RequestError) as caught:
+        call(paper, "add_bibliography_entry", {"bibtex": "@book{Victor2019Accelerating}"})
+    assert caught.value.code == "command_error"
+    assert "victor2019accelerating" in str(caught.value)
+
+
+def test_an_entry_is_renamed_in_one_step_and_a_name_taken_is_refused(paper):
+    victor = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    meadows = call(paper, "add_bibliography_entry", {"bibtex": "@book{meadows, author = {Meadows, D.}, year = 1999}"})
+    call(paper, "rename_bibliography_entry", {"entry": victor, "name": "Low carbon"}, BEN)
+    assert [e["name"] for e in call(paper, "bibliography")["entries"]] == ["Low carbon", "Meadows 1999"]
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": meadows["entry"], "name": "low CARBON"})
+    assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": "e-none", "name": "x"})
+    assert caught.value.code == "command_error"
+    with pytest.raises(RequestError) as caught:
+        call(paper, "rename_bibliography_entry", {"entry": victor, "name": "x"}, VERA)
+    assert caught.value.code == "forbidden"
+    call(paper, "undo", account=BEN)
+    assert [e["name"] for e in call(paper, "bibliography")["entries"]] == ["Victor & Geels 2019", "Meadows 1999"]
+
+
+def test_viewers_and_the_ai_do_not_add_to_the_bibliography(paper):
+    for account in (VERA, AI):
+        with pytest.raises(RequestError) as caught:
+            call(paper, "add_bibliography_entry", {"bibtex": VICTOR}, account)
+        assert caught.value.code == "forbidden"
+    assert call(paper, "bibliography") == {"entries": []}
+
+
+# ----------------------------------------------------------------------------- citations (E9.16, D2186)
+def test_a_citation_is_inserted_in_one_step_and_reads_as_the_style_says(paper):
+    entry = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    first = paper.model.paragraphs[0].id
+    call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry]}, BEN)
+    assert paper.model.paragraphs[0].fields == (CiteField((entry,)),)
+    assert call(paper, "fields")["fields"] == {first: [{"text": "(Victor & Geels, 2019)", "state": "ok"}]}
+    assert list(paper.log)[-1].command.label == "Insert a citation"
+    call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry], "mode": "text"})
+    assert call(paper, "fields")["fields"][first][0]["text"] == "Victor and Geels (2019)"
+    call(paper, "undo", account=BEN)
+    assert paper.model.paragraphs[0].fields == (CiteField((entry,), "text"),)
+
+
+def test_a_citation_of_entries_the_bibliography_lacks_or_in_no_mode_is_refused(paper):
+    entry = call(paper, "add_bibliography_entry", {"bibtex": VICTOR})["entry"]
+    first = paper.model.paragraphs[0].id
+    for params in (
+        {"entries": ["e-none"]},
+        {"entries": []},
+        {"entries": [entry, entry]},
+        {"entries": [entry], "mode": "x"},
+    ):
+        with pytest.raises(RequestError) as caught:
+            call(paper, "insert_citation", {"paragraph": first, "offset": 0, **params})
+        assert caught.value.code in ("command_error", "bad_request")
+    with pytest.raises(RequestError) as caught:
+        call(paper, "insert_citation", {"paragraph": first, "offset": 0, "entries": [entry]}, VERA)
+    assert caught.value.code == "forbidden"
+    assert paper.model.paragraphs[0].fields == ()
 
 
 def test_the_language_is_read_and_set_in_one_step_for_everybody(paper):

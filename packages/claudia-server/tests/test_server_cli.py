@@ -157,7 +157,7 @@ def fake_model(monkeypatch):
         made.append((str(path), device))
         return model
 
-    monkeypatch.setattr("claudia_server.cli.OpenVinoModel", make)
+    monkeypatch.setattr("claudia_server.admin_api.OpenVinoModel", make)
     return made
 
 

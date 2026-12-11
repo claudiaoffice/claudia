@@ -3,9 +3,27 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
-## [Unreleased]
+## [0.20.0] - 2026-12-07
 
 ### Added
+- The bibliography of a text (E9.15 slice 1, D2182–D2185). `read_entry(text)` is Claudia's own reader of one BibTeX
+  entry: a `BibEntry` keeps the very text it was given and finds its type, citation key and fields in it; `field`
+  decodes a value for display (braces, LaTeX accents and escapes, dashes), `written` gives it as written, and
+  `family_names`, `more_authors`, `year` and `to_summary` say what a list of entries shows. What is not exactly one
+  entry, or is longer than `MAX_ENTRY_CHARS`, is refused with a sentence. `TextModel.bibliography` is a
+  `Bibliography` of `KeptEntry` (id, entry, chosen name), written into the state only when it has entries;
+  `AddBibliographyEntry(id, text, at=None, name="")` adds one, as a step of its own whose inverse is
+  `RemoveBibliographyEntry(id)`, and refuses a citation key the bibliography has in any case.
+  `RenameBibliographyEntry(id, name)` chooses a name, or gives back the worked-out one for `""` (D2185);
+  `worked_out_name` says what an entry is called until then, and `Bibliography.named()` gives every entry as a
+  `NamedEntry` with the name it has now, entries that would share one told apart by a
+  letter after the year, in the order the author-year style letters them.
+  The event `BibliographyChanged` (type `bibliography`) carries every entry with its id and name.
+- Citations (E9.16 slice 1, D2186). `TextModel.citation_style` (written only when it is not
+  `DEFAULT_CITATION_STYLE`) and `TextModel.field_resolver()`, which reads every `CiteField` of the text as its style
+  says. `CitationStyle` is what a style is; `AuthorYear` the first ("(Victor et al., 2019)", "Victor et al. (2019)",
+  letters after the year for works it cannot otherwise tell apart); `CITATION_STYLES` and `citation_style(id)` find
+  one, the default for an id this installation does not know.
 - `MoveParagraphs(first, last, before)` and its event `ParagraphsMoved` (type `move`; E9.12, D1980, D1981): a section
   moved in the outline, as one step whose inverse is a move back. The paragraphs keep their ids, so names, objects,
   proposals and colleagues' zones go along; only the drop point is claimed. `TextModel.move` does it. The undo

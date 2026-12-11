@@ -5,15 +5,37 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
-### Fixed
-- A question stopped while Anthropic is silent ends at once: the stop cuts the read, which waited for the read timeout
-  (30 s) before, so a server's shutdown or a switch of provider waited that long (PROC-67).
+### Added
+- The AI server's `GET /v1/health` also says how many questions it has (`questions`: the one it answers and
+  those that wait), for the AI page (E3.15 S8).
+
+## [0.6.0] - 2026-12-07
+
+The AI server: the local model in a program of its own, behind a REST API (E3.15 S7, D1970-D1972).
 
 ### Added
+- `claudia_ai.server`, the AI server (`python -m claudia_ai.server --model <folder>`, extra `claudia-ai[server]`):
+  version 1 of its API is `PUT` and `DELETE /v1/questions/{id}`, `GET /v1/health`, `GET /v1/model` and
+  `POST /v1/tokens`, every call with the key it read on its first line of input. It listens on 127.0.0.1, tells its
+  port on its first line of output, loads the model off its loop (questions wait meanwhile), refuses a question past
+  8 waiting (`--max-waiting`) and ends when its input ends. Not imported by `claudia_ai`.
+- `request_to_json`, `request_from_json`, `turn_to_json`, `turn_from_json`, `error_to_json`, `error_from_json`: a
+  request, a turn and a model's error as JSON, checked as they are read (they were `claudia_server`'s own).
+- `Counting`: a model that tells its `window` and counts a conversation (`count_tokens`). `OpenVinoModel` does, its
+  window from the model's `config.json`; so does `testing.FakeModel(window=)`, a word to a token.
+- `ModelRunner.answering_for()`: how long the model has worked on its present answer. The AI server's health tells
+  it (`answering`), and a watchdog kills an AI server whose model is far past its time limit (D1973).
+- An asker that goes away (closes its connection) stops its question in the AI server (D1972).
+- For tests: `testing.EchoModel` and `testing.echo_model`, a fake that answers with what it was last told; told
+  `wait` it works until stopped, told `hang` it never comes back.
 - `ModelRunner(clock=)`: the clock the time limit of an answer is read on (default `time.monotonic`), so a test needs
   no stopwatch (D1662, PROC-66).
 - For tests (`claudia_ai.testing`): `Hold` (work that waits until the test lets it go: `hold`, `begun`, `let_go`),
   `FakeModel` and `FakeAnthropic` can be held, `FakeModel(clock=FakeTime())` spends its `delay` on a fake clock (D1660).
+
+### Fixed
+- A question stopped while Anthropic is silent ends at once: the stop cuts the read, which waited for the read timeout
+  (30 s) before, so a server's shutdown or a switch of provider waited that long (PROC-67).
 
 ## [0.5.0] - 2026-11-24
 

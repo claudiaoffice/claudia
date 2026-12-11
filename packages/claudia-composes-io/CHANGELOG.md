@@ -5,6 +5,17 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+### Added
+- `apply_edits_to_docx` and `apply_edits_to_odt` take `annotations`: a kept file's name bookmarks follow the names a
+  person gave since the import. The paragraph whose name changed loses the bookmark that gave its old name and is
+  bookmarked with the new one; every other paragraph keeps its bookmarks (E1.13, D1311). Before, an export that patched
+  a kept file wrote no bookmark for a name given after the import.
+
+### Fixed
+- A paragraph's own look in a docx or an odt (centred, indented, spaced, right to left: a `w:pPr` property other than
+  its style, list, mark and section, or an automatic paragraph style with paragraph properties) is reported on import
+  as a `paragraph-formatting` loss, one per paragraph, instead of being dropped silently (CODE-175).
+
 ### Changed
 - The package loads each of its names when it is first used: `TextOptions`, `export_info` and `Annotations` load
   without python-docx and the OpenDocument writer, so a server describes a text's export without loading them (E3.15,

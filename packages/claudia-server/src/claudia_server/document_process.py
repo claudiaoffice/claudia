@@ -37,7 +37,7 @@ from multiprocessing.process import BaseProcess
 from pathlib import Path
 
 #: What every document process needs whatever its app: the hub with the protocol, and every app's method table.
-SERVER_MODULES = ("claudia_server.hub", "claudia_server.apps")
+SERVER_MODULES = ("claudia_server.hub", "claudia_server.apps.registry")
 
 #: The module the forkserver loads last, which freezes the garbage collector (see the module's docstring).
 FREEZE = "claudia_server._frozen_forkserver"

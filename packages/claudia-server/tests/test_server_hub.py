@@ -13,7 +13,7 @@ from claudia_core import Revision
 from claudia_core.testing import FakeClock, Insert, Interval, ListModel
 from claudia_server.auth import Account
 from claudia_server.hub import Hub, HubError, MemoryProvider
-from claudia_server.protocol import Limits, core_methods
+from claudia_server.protocol import Effect, Limits, core_methods
 
 INSERT = {"index": 0, "value": 5}
 
@@ -158,7 +158,7 @@ def test_welcome_carries_the_connections_own_locale_and_falls_back_on_a_malforme
 def test_internal_errors_do_not_leak_details(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("boom")
+    @table.method("boom", effect=Effect.READ)
     def _boom(ctx):
         """Fails."""
         raise RuntimeError("secret path /srv/keys")
@@ -173,7 +173,7 @@ def test_internal_errors_do_not_leak_details(hosted, ann):
 def test_a_result_that_cannot_be_sent_becomes_an_internal_error(hosted, ann):
     table = core_methods.extended()
 
-    @table.method("nan")
+    @table.method("nan", effect=Effect.READ)
     def _nan(ctx):
         """Returns a value JSON cannot carry."""
         return {"x": float("nan")}
@@ -392,6 +392,59 @@ def test_a_documents_worker_is_reachable_and_stopped_with_the_hub(make_hub):
     asyncio.run(scenario())
 
 
+def test_the_hub_ends_a_documents_worker_before_it_lets_the_document_go(make_hub, provider):
+    """CODE-141: a heavy result that came back while the documents were being let go was committed to a store
+    already closed, and lost. Stopping the workers first fails the jobs still running instead, before any store
+    closes; what they would have made is computed again after the restart."""
+    happened = []
+
+    async def scenario():
+        hub = make_hub()
+        await hub.open("plan", create=True)
+        jobs = hub.executor_for("plan")
+        stop = jobs.stop
+
+        async def stopped():
+            happened.append("worker stopped")
+            await stop()
+
+        jobs.stop = stopped
+        release = provider.release
+        provider.release = lambda doc_id: (happened.append(f"{doc_id} let go"), release(doc_id))[1]
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert happened == ["worker stopped", "plan let go"]
+
+
+def test_a_worker_made_while_the_hub_stops_is_stopped_too(make_hub, provider):
+    """CODE-141, from the review: a request that made a document's worker while the documents were being let go of
+    (an import) left a worker that nothing stopped."""
+    stopped = []
+
+    async def scenario():
+        hub = make_hub()
+        await hub.open("plan", create=True)
+        release = provider.release
+
+        def releasing(doc_id):
+            late = hub.executor_for("imported")
+            stop = late.stop
+
+            async def recorded():
+                stopped.append("imported")
+                await stop()
+
+            late.stop = recorded
+            release(doc_id)
+
+        provider.release = releasing
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert stopped == ["imported"]
+
+
 def test_the_hub_bounds_the_heavy_jobs_of_its_documents_by_its_tokens(make_hub):
     from claudia_server.document_executor import LocalTokens
 
@@ -428,7 +481,7 @@ def _picture_everyone_reads(source_path):
 
     from claudia_creates import SlideModel
     from claudia_document_file import read_export
-    from claudia_server.creates import creates_methods
+    from claudia_server.apps.creates.methods import creates_methods
 
     header = b"GIF89a" + struct.pack("<HHBBB", 20, 10, 0, 0, 0)
     frame = b"\x2c" + struct.pack("<HHHH", 0, 0, 20, 10) + b"\x00" + b"\x02\x01\x00\x00"
@@ -480,3 +533,48 @@ def test_a_picture_imported_without_its_path_has_no_path_anywhere():
             text = (part if isinstance(part, str) else json.dumps(part)).replace(" ", "")
             assert '"source_path":""' not in text, (name, where)
     assert "source_path" in seen["ann"]["history"], "the history does hold the picture's import record"
+
+
+def test_a_late_answer_is_written_as_json_once(make_hub, monkeypatch):
+    """PERF-31: a late answer was turned into JSON to check that it can be sent, and then again to send it; an
+    export's answer can be large. It is written once, and the text checked is the text sent."""
+    import claudia_server.hub as hub_module
+    from claudia_server.protocol import Later
+
+    written = []
+    as_text = hub_module._as_text
+    monkeypatch.setattr(hub_module, "_as_text", lambda frame: written.append(frame) or as_text(frame))
+
+    async def scenario():
+        hosted = await make_hub().open("plan", create=True)
+        frames = []
+        connection = hosted.connect(Account("ann", "owner"), lambda text: frames.append(json.loads(text)))
+        written.clear()
+
+        async def work():
+            return {"file": "x" * 1000}
+
+        connection._answer_later(7, Later(work()))
+        await asyncio.gather(*connection._late)
+        return frames
+
+    frames = asyncio.run(scenario())
+    assert frames[-1] == {"id": 7, "ok": True, "result": {"file": "x" * 1000}}
+    assert [frame.get("id") for frame in written] == [7]
+
+
+def test_the_hub_stops_noticing_heavy_formulas_before_it_ends_the_workers():
+    """CODE-141, "the hub stops taking heavy results": a workbook's dispatcher no longer watches for heavy work."""
+    from claudia_computes import WorkbookModel
+
+    closed = []
+
+    async def scenario():
+        hub = Hub(MemoryProvider(WorkbookModel))
+        hosted = await hub.open("book", create=True)
+        close = hosted.heavy_dispatch.close
+        hosted.heavy_dispatch.close = lambda: (closed.append("book"), close())[1]
+        await hub.stop()
+
+    asyncio.run(scenario())
+    assert closed == ["book"]

@@ -45,6 +45,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Insert | Container ▸ LaTeX | Ctrl+Shift+Alt+F |  |
 | Insert | Container ▸ Mermaid | Ctrl+Shift+Alt+G |  |
 | Insert | Container ▸ Typst | Ctrl+Shift+Alt+Y |  |
+| Insert | Citation… | Ctrl+Shift+Alt+K |  |
 | Format | Style ▸ Apply… | Ctrl+Alt+A |  |
 | Format | Style ▸ Edit… | Ctrl+Shift+Alt+H |  |
 | Format | Style ▸ All Styles… | Ctrl+Shift+Alt+A |  |
@@ -58,6 +59,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Format | List ▸ Number Headings | Ctrl+Shift+Alt+B |  |
 | Format | List ▸ All Numbering… | Alt+N |  |
 | Format | Palette… | Ctrl+Alt+K |  |
+| Format | Language ▸ Document… | Shift+Alt+D |  |
+| Format | Language ▸ This Paragraph… | Shift+Alt+L |  |
+| Format | Language ▸ These Words… | Alt+L |  |
+| Format | Language ▸ No Language | Ctrl+Alt+U |  |
 | View | Who Wrote What | Alt+W |  |
 | View | History & Chat | Ctrl+Alt+H |  |
 | View | Scrapbook | Alt+S |  |
@@ -71,8 +76,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | View | Writing ▸ Previous Gloss | Shift+Alt+F7 |  |
 | Tools | Ask ai… | Alt+A |  |
 | Tools | Search and Replace… | Ctrl+F |  |
+| Tools | Bibliography… | Ctrl+Shift+Alt+O |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |
@@ -156,6 +163,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Tools | SQL… | Ctrl+Alt+Y |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |
@@ -189,6 +197,10 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Edit | Name & Describe… | Ctrl+Alt+D |  |
 | Edit | Rename Slide… | Ctrl+Shift+F11 |  |
 | Edit | Delete Slide | Ctrl+Shift+Alt+8 |  |
+| Edit | Move Slide Left | Ctrl+Shift+Alt+← |  |
+| Edit | Move Slide Right | Ctrl+Shift+Alt+→ |  |
+| Edit | Move Slide to Start | Ctrl+Shift+Alt+Home |  |
+| Edit | Move Slide to End | Ctrl+Shift+Alt+End |  |
 | Edit | Select All Objects | Ctrl+A |  |
 | Edit | Jot to Scrapbook… | Ctrl+Alt+J |  |
 | Edit | Pin to Selection | Alt+P |  |
@@ -245,6 +257,7 @@ On a Mac, Ctrl is Cmd and Alt is Option.
 | Tools | Plan Time for Slide… | Ctrl+Shift+Alt+T |  |
 | Preferences | Shortcuts | Ctrl+? |  |
 | Preferences | AI… | Ctrl+Shift+Alt+E |  |
+| Preferences | Signing… | Ctrl+Shift+S |  |
 | Preferences | App Language ▸ English | — |  |
 | Preferences | App Language ▸ Deutsch | — |  |
 | Help | Ask ai… | Alt+A |  |

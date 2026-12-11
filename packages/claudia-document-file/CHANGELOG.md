@@ -5,7 +5,19 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+
+### Fixed
+- `read_private` unpacks only the entries of the private notes it opens, not the kept original, the fonts and other
+  people's notes, and `write_private` reads the file once instead of twice (PERF-29).
+
 ### Added
+- **Signing keys** (E2.14, D2207): `Person.signing_key`, the OpenPGP public key a person signs her steps with (empty if
+  none), kept in the sealed list of people. `set_signing_key(path, keys, name, key)` keeps the first key a document gets
+  for a person: `True` when written, `False` for the same key again, `SigningKeyTaken` for another one. Only binary
+  OpenPGP public keys are kept: a key holding a secret-key or secret-subkey packet is refused (D2201), as are armored
+  text, cut-off packets and keys over `signing_key.MAX_SIGNING_KEY_BYTES` (64 KiB). Files without signing keys read as
+  before; the format stays `claudia-document 3`.
 - **Unencrypted export version 3** (`claudia-export 3`, D1050): `write_export(..., fonts=...)` writes the font files a
   copy carries as `fonts/<sha256>` parts, listed in `export.json`; `ExportFile.fonts` gives them back by hash. Version 2
   files are still read; a font that is not the file its hash names, or more than `MAX_FONTS` (256), is refused.

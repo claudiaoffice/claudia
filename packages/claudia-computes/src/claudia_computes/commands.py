@@ -42,6 +42,7 @@ from .events import (
     CellStylesChanged,
     LinesResized,
     NamesChanged,
+    PivotsChanged,
     PrintSetupChanged,
     RandomChanged,
     StructureChanged,
@@ -240,6 +241,11 @@ class RemoveSheet(Command):
         for obj in objects:
             model.delete_object(obj.id)
         model.close_holder(str(self.id))
+        pivots = model.pivots_on(self.id)  # a removed sheet takes the pivots it shows along (CODE-178)
+        for entry in pivots:
+            model.put_pivot(entry.name, None)
+        if pivots:
+            ctx.emit(PivotsChanged())
         restores, name_restores = model.drop_sheet(
             self.id
         )  # formulas elsewhere that pointed here, and names, as they were
@@ -250,6 +256,10 @@ class RemoveSheet(Command):
         undo: list[Command] = [
             AddSheet(sheet.id, sheet.name, index, legacy_names=model.name_holder(sheet.id, sheet.name) is not None)
         ]
+        if pivots:  # (before the cells: a PIVOT() cell finds its pivot)
+            from .pivot_commands import SetPivot
+
+            undo.extend(SetPivot(entry.name, entry) for entry in pivots)
         if cells:
             undo.append(SetCells(sheet.id, cells))
         if row_heights:

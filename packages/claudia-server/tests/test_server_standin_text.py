@@ -7,7 +7,7 @@ from claudia_composes import InsertText, SetStyle, TextModel, TextRange
 from claudia_core import Document, MemoryStore
 from claudia_server.ai import Call, Say, Task
 from claudia_server.ai_mode import ACT
-from claudia_server.standin_text import LONG_SENTENCE_WORDS, MAX_PROPOSALS, TextEngine
+from claudia_server.apps.composes.standin import LONG_SENTENCE_WORDS, MAX_PROPOSALS, TextEngine
 
 
 @pytest.fixture
@@ -147,8 +147,8 @@ def test_a_review_in_the_chat_ends_in_proposals_people_can_accept():
     import json
 
     from claudia_server.ai import Ai
+    from claudia_server.apps.composes.methods import composes_methods
     from claudia_server.auth import Account
-    from claudia_server.composes import composes_methods
     from claudia_server.hub import Hub, MemoryProvider
 
     async def run():

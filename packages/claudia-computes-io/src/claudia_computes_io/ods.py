@@ -39,7 +39,7 @@ from dataclasses import dataclass, field, replace
 from functools import cache, partial
 from zipfile import BadZipFile
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 
 from claudia_computes import (
@@ -65,6 +65,7 @@ from claudia_odf_io import (
     local_name,
     new_meta,
     new_package,
+    odf_fonts_in,
     read_text,
     set_text,
     update_package_meta,
@@ -104,6 +105,7 @@ from .ods_names import NamesPatch, NamesRead, SheetPlace, global_elements, local
 from .ods_picture_patch import PicturePatch
 from .ods_pictures import decorative_count, held_picture, part_name, picture_frame
 from .ods_pivots import data_pilot_tables, read_pivots
+from .ods_print import PrintStyles, read_print
 from .ods_write_looks import OdsLookWriter, OdsRestyler
 from .openformula import Untranslatable, from_openformula, to_openformula
 from .pivot_exchange import adopt_pivots, outside_pivots, sheet_cells, written_pivots
@@ -637,17 +639,18 @@ def ods_to_workbook(ods_bytes: bytes) -> WorkbookModel:
     """``ods_bytes`` as a :class:`~claudia_computes.WorkbookModel`: a sheet per table, in order, called ``s1``,
     ``s2``..., and a constant or a formula in every cell that holds something -- in each place of a repeated run of
     them. The formulas are translated from OpenFormula; one that cannot be comes in as its last value. A pivot table
-    comes in as a live pivot when the engine makes the cells the file shows (D625). What the model does not hold is in
+    comes in as a live pivot when the engine makes the cells the file shows (D625), and each sheet is set up to print
+    as its page style and header lines say (``ods_print``, CODE-176). What the model does not hold is in
     :func:`ods_import_losses`. Raises :class:`~claudia_odf_io.OdfError` for a file that is not an ods."""
     return _reading(*_document(ods_bytes)).model
 
 
-def read_ods(ods_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
-    """The model of ``ods_bytes`` (:func:`ods_to_workbook`) and what it does not show (:func:`ods_import_losses`),
-    from one reading of the file (PERF-18)."""
+def read_ods(ods_bytes: bytes) -> Reading:
+    """The model of ``ods_bytes`` (:func:`ods_to_workbook`), what it does not show (:func:`ods_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     parts, content, tables, looks = _document(ods_bytes)
     reading = _reading(parts, content, tables, looks)
-    return reading.model, _losses_of(content, tables, reading)
+    return Reading(reading.model, _losses_of(content, tables, reading), odf_fonts_in(parts))
 
 
 @dataclass(frozen=True)
@@ -668,11 +671,14 @@ def _reading(parts: dict[str, bytes], content: etree._Element, tables: list[_Tab
     model = WorkbookModel()
     dressing = Dressing(model, looks.normal, looks.named.items(), looks.look)  # type: ignore[arg-type]
     sheets = []
+    styles = parse_xml(parts["styles.xml"]) if "styles.xml" in parts else None
     for table in tables:
         sheet = Sheet(SheetId(table.id), table.name)
         sheet.cells = dict(table.cells)
         _dress(dressing, sheet, table)
         sheets.append(sheet)
+        if (setup := read_print(table.element, content, styles)) is not None:
+            model.sheet_print[table.id] = setup
     _, tabs, held = _held_objects(parts, content, tables, sheets)
     hold(model, sheets, held, tabs)
     places = _places(_spreadsheet(content))
@@ -932,13 +938,17 @@ def _new_table(
     return table
 
 
-def _styles_part(writer: OdsLookWriter | None = None) -> bytes:
+def _styles_part(writer: OdsLookWriter, prints: PrintStyles) -> bytes:
+    """The ``styles.xml`` of a new file: the cell styles of ``writer``, and the page styles of the sheets that are set
+    up to print (``prints``, CODE-176)."""
     declared = " ".join(f'xmlns:{prefix}="{uri}"' for prefix, uri in _NS_DECLS.items())
     root = etree.fromstring(
         f'<office:document-styles {declared} office:version="1.3"><office:styles/></office:document-styles>'
     )
-    if writer is not None:
-        root[0].extend(writer.office_styles())
+    root[0].extend(writer.office_styles())
+    if prints.masters:
+        etree.SubElement(root, _q("office", "automatic-styles")).extend(prints.layouts)
+        etree.SubElement(root, _q("office", "master-styles")).extend(prints.masters)
     return (_DECLARATION + etree.tostring(root, encoding="unicode")).encode()
 
 
@@ -956,7 +966,8 @@ def workbook_to_ods(
     ``rasterise`` draws an SVG as a PNG). ``info`` is the metadata (D411). Anything the file cannot hold is in
     :func:`ods_export_losses`. A slide is a table of its own without cells, its objects where they are on it,
     ``slide_size`` pixels to one unit of the slide (``_placed``, D1477); the user-defined property "Claudia slides"
-    says which tables are slides (``slide_mark``, D1478)."""
+    says which tables are slides (``slide_mark``, D1478). Each sheet is set up to print as the model says, as far as
+    a file holds it (``ods_print``, CODE-176)."""
     root = _el("office", "document-content", {"office:version": "1.3"})
     for name in ("scripts", "font-face-decls", "automatic-styles"):
         etree.SubElement(root, _q("office", name))
@@ -965,28 +976,26 @@ def workbook_to_ods(
     placed = placed_objects(model, slide_size)
     shapes, parts = _drawings(model, placed, rasterise, writer, chart_pictures)
     tabs = file_tabs(model)
+    prints = PrintStyles(model.print_page)
     for tab in tabs:
         sheet = tab.sheet(model)
-        spreadsheet.append(
-            _new_table(
-                sheet,
-                None,
-                writer,
-                local_expressions(model, sheet.id),
-                shapes.get(tab.id),
-                sheet_cells(model, sheet),
-            )
+        table = _new_table(
+            sheet, None, writer, local_expressions(model, sheet.id), shapes.get(tab.id), sheet_cells(model, sheet)
         )
+        prints.table(table, model.sheet_print_of(str(sheet.id)))
+        spreadsheet.append(table)
     if not model.sheets:
         spreadsheet.append(_new_table(Sheet(SheetId("s1"), "Sheet1"), None))
     spreadsheet.extend(global_elements(model))
     pilots = data_pilot_tables(model, written_pivots(model).pivots, sheet_names(model))
     if pilots is not None:
         spreadsheet.append(pilots)
-    root.find("office:automatic-styles", NS).extend(writer.automatic_styles())  # type: ignore[union-attr]
+    automatic = root.find("office:automatic-styles", NS)
+    assert automatic is not None  # (made above)
+    automatic.extend([*writer.automatic_styles(), *prints.tables])
     etree.cleanup_namespaces(root, keep_ns_prefixes=list(_NS_DECLS))  # (formulas name "of:" in their text)
     content = _DECLARATION + etree.tostring(root, encoding="unicode")
-    styles = _styles_part(writer)
+    styles = _styles_part(writer, prints)
     return new_package(
         "spreadsheet",
         content.encode(),
@@ -1073,8 +1082,9 @@ def ods_unwritten_changes(model: WorkbookModel, baseline: WorkbookModel | None =
     """What changed in ``model`` that the ods converters do not write, each as a code with how many entries differ from
     ``baseline`` -- the model the original file was read as, for an edit-and-reexport -- or from an empty workbook, for
     a fresh file (``None``): ``"name"`` (what a file cannot hold of a named range or table: ``result``, ``purpose``,
-    ``table-scope``), ``"chart"`` and ``"object"``
-    (with the pictures and shapes they use)."""
+    ``table-scope``), ``"chart"`` and ``"object"`` (with the pictures and shapes they use), and ``"not-written"``
+    ``sheet_print`` (what a fresh file cannot give back of how a sheet is printed; any change to it in a kept file,
+    which keeps its own)."""
     return workbook_unwritten_changes(
         model, baseline, written=ODS_WRITTEN | (FRESH_ONLY if baseline is None else set())
     )

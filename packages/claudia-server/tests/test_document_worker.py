@@ -14,6 +14,7 @@ import pytest
 
 from claudia_server.document_process import start_worker
 from claudia_server.document_worker import LinkedWorkerPool
+from claudia_server.workers import JobFailed
 
 pytestmark = pytest.mark.skipif(not process_tools.FORKED, reason="only where Python offers a forkserver (D1966)")
 
@@ -51,6 +52,12 @@ def fails(text):
     raise ValueError(text)
 
 
+def broken_xml():
+    from lxml import etree
+
+    etree.fromstring(b"<sheetData>")  # XMLSyntaxError, whose error log cannot be pickled (CODE-159)
+
+
 def sleeps(seconds):
     time.sleep(seconds)  # work: a job that runs long
 
@@ -68,6 +75,21 @@ async def test_a_job_answers_what_it_returns_or_raises_and_the_worker_stays_for_
     finally:
         await pool.stop()
     assert main.ended == main.started  # let go of, and the main process told
+
+
+@run
+async def test_an_error_that_cannot_be_pickled_comes_back_by_its_type_and_message():
+    """CODE-159: the worker said "the worker's answer could not be sent" instead of the reader's error."""
+    main = MainSide()
+    pool = LinkedWorkerPool(main)
+    try:
+        with pytest.raises(JobFailed) as failed:
+            await pool.submit(broken_xml)
+        assert failed.value.kind == "lxml.etree.XMLSyntaxError"
+        assert "Premature end of data" in str(failed.value)
+        assert await pool.submit(divmod, 7, 2) == (3, 1)  # the same worker goes on
+    finally:
+        await pool.stop()
 
 
 @run

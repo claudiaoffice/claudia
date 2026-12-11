@@ -85,9 +85,11 @@ def page_signature(person: Person) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ the menu bar
-# A menu's lines: `(off)` after a greyed entry; separators are left out. A menu is closed by its title again.
+# A menu's lines: `(off)` after a greyed entry (aria-disabled, so that a click on it still says why, UX-69); separators
+# are left out. A menu is closed by its title again.
 LINES = """els => els.filter(li => !li.classList.contains('sep'))
-  .map(li => li.querySelector('.label').textContent.trim() + (li.querySelector('button').disabled ? ' (off)' : ''))"""
+  .map(li => li.querySelector('.label').textContent.trim()
+    + (li.querySelector('button').getAttribute('aria-disabled') === 'true' ? ' (off)' : ''))"""
 
 
 def lines(person: Person, title: str) -> list[str]:
@@ -135,7 +137,7 @@ def _view_only(world):
 
 @then("the Preferences menu and the Help menu show all their entries")
 def _preferences_and_help(world):
-    assert lines(world.ann, "Preferences") == ["Shortcuts", "AI…", "App Language"]
+    assert lines(world.ann, "Preferences") == ["Shortcuts", "AI…", "Signing…", "App Language"]
     # Ask ai… is not there on the servers of the tests: they answer with the stand-in (D1615), in the preview or not
     assert lines(world.ann, "Help") == ["How Do I…?", "Documentation", "About"]
 

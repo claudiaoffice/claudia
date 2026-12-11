@@ -31,14 +31,16 @@ from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_typeset.programs import EngineUnavailable, resolve_program
 
+from . import documents_view
 from .admin import AdminAccount, AdminDirectory, needs_administrator
 from .admin_fonts import FontsPageServer, font_admin_routes
 from .admin_sessions import AdminSessions
 from .admin_start import ResetNote, dismiss_reset_note
 from .admin_templates import template_admin_routes
 from .ai import Ai
-from .ai_desk import ProviderDesk
-from .apps import has_lens, routed_ai_for
+from .ai_desk import ProviderDesk, Runner
+from .ai_server_runner import AiServerRunner, AiServerStart
+from .apps.registry import has_lens, routed_ai_for
 from .fonts import FontService
 from .http_refusal import Refused
 from .i18n import message_of, msg
@@ -113,6 +115,8 @@ class AiRuntime:
     (D154), and the settings page cannot change or remove it."""
     anthropic_url: str | None = None
     """The address of Anthropic, for tests and a proxy. Never a field of a page, as it would send the key anywhere."""
+    ai_server: bool = False
+    """Does the local model run in an AI server of its own (D1970)? So it does whenever documents run in processes."""
 
     def key_in_use(self, settings: AiSettings) -> str | None:
         """The provider key that is used: the operator's, else the saved one."""
@@ -139,7 +143,7 @@ class AiRuntime:
             raise AiRefused(error.reason, sentence) from error
 
     @property
-    def runner(self) -> ModelRunner | None:
+    def runner(self) -> Runner | None:
         """The local model that is loaded, if any."""
         return self.desk.local
 
@@ -180,16 +184,27 @@ class AiRuntime:
         for runner in replaced:
             await asyncio.to_thread(runner.close)
 
-    async def _load(self, model_dir: str, settings: AiSettings, *, required: bool) -> ModelRunner | None:
+    def local_runner(self, model_dir: str, device: str, max_tokens: int, timeout: float) -> Runner:
+        """The local model of ``model_dir`` on ``device``: in an AI server of its own when documents run in processes
+        (D1970), else in this process. Blocks until it is loaded; ``ModelError`` if it cannot be."""
+        if not self.ai_server:
+            return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
+        runner = AiServerRunner(
+            AiServerStart.of_folder(model_dir, device, max_tokens, timeout), health=self.desk.health, now=self.desk.now
+        )
+        runner.start()
+        failure = runner.loaded()
+        if failure is not None:
+            runner.close()
+            raise ModelError(failure)
+        return runner
+
+    async def _load(self, model_dir: str, settings: AiSettings, *, required: bool) -> Runner | None:
         """The local model of ``model_dir``. With ``Claude`` as the provider a model that cannot be loaded is not a
         reason to refuse Claude: the stand-in answers where the model would have."""
         try:
             runner = await asyncio.to_thread(
-                lambda: ModelRunner(
-                    OpenVinoModel(model_dir, settings.device),
-                    max_new_tokens=settings.max_tokens,
-                    timeout=settings.timeout,
-                )
+                self.local_runner, model_dir, settings.device, settings.max_tokens, settings.timeout
             )
         except ModelError as exc:
             if not required:
@@ -197,7 +212,7 @@ class AiRuntime:
                 return None
             raise ValueError(str(exc)) from exc
         if required and not any_lens(self.models):
-            runner.close()
+            await asyncio.to_thread(runner.close)
             raise ValueError(msg("this server's document model has no ai yet"))
         return runner
 
@@ -462,8 +477,12 @@ def _ai_state(context: AdminContext) -> dict:
     failure = desk.health.last
     last_error = None
     if failure is not None:
-        sentence = failure.reason.admin_sentence(
-            model=settings.claude.model, seconds=settings.timeout, detail=failure.detail
+        sentence = (
+            failure.detail  # the local model's sentence is its own (D1973)
+            if failure.provider == LOCAL
+            else failure.reason.admin_sentence(
+                model=settings.claude.model, seconds=settings.timeout, detail=failure.detail
+            )
         )
         last_error = {
             "provider": failure.provider,
@@ -571,10 +590,49 @@ def _job_routes(router: APIRouter, suite: Suite, context: AdminContext, require_
         return settings_view(context)
 
 
+def _ai_server_routes(router: APIRouter, context: AdminContext, require_admin: Callable) -> None:
+    """The AI server of the local model on the AI page (E3.15 S8): how it is, and starting it again (D1973)."""
+    Signedin = Annotated[str, Depends(require_admin)]
+
+    def _ai_server() -> AiServerRunner | None:
+        """The AI server of the local model, while the local model answers and runs in one (D1970)."""
+        desk = context.ai_runtime.desk
+        return desk.local if desk.provider == LOCAL and isinstance(desk.local, AiServerRunner) else None
+
+    @router.get("/ai/server")
+    async def ai_server_state(admin: Signedin):
+        """How the AI server is, for the AI page (E3.15 S8): ``{"server": null}`` where there is none."""
+        runner = _ai_server()
+        return {"server": None if runner is None else await asyncio.to_thread(runner.status)}
+
+    @router.post("/ai/server/start-again")
+    async def start_ai_server_again(admin: Signedin):
+        """Start the AI server again after it was held down (D1973): its ends are forgotten."""
+        runner = _ai_server()
+        if runner is None:
+            raise HTTPException(404, msg("the local model does not run in an AI server here"))
+        try:
+            await asyncio.to_thread(runner.start_again)
+        except ModelError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        log.warning("%s started the AI server again", admin)
+        return {"server": await asyncio.to_thread(runner.status)}
+
+
 def _held_routes(router: APIRouter, suite: Suite, require_admin: Callable) -> None:
     """The documents the supervisor holds closed after their process died too often (D1886), and opening one again.
     A server whose documents run in its own process has no supervisor: it holds none."""
     Signedin = Annotated[str, Depends(require_admin)]
+
+    @router.get("/documents/kept")
+    async def kept_documents(admin: Signedin):
+        """What the server keeps: each app's documents with their size on disk, the largest, the free disk (S8)."""
+        return await asyncio.to_thread(documents_view.kept, suite)
+
+    @router.get("/documents/in-use")
+    async def documents_in_use(admin: Signedin):
+        """What runs now: each open document's process, its people, memory and deaths, and those held closed (S8)."""
+        return documents_view.in_use(suite)
 
     @router.get("/documents/held")
     async def held_documents(admin: Signedin):
@@ -795,6 +853,7 @@ def admin_router(
     _document_limit_routes(router, suite, context, require_admin)
     _job_routes(router, suite, context, require_admin)
     _held_routes(router, suite, require_admin)
+    _ai_server_routes(router, context, require_admin)
     _name_route(router, context, require_admin)
     _security_routes(router, context, require_admin)
     _writing_routes(router, suite, context, require_admin)

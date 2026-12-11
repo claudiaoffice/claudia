@@ -73,7 +73,7 @@ class FakeTime:
 
 class FakeModel(Hold):
     """Answers with ``answer(messages)`` (an ``Exception`` it returns is raised) after ``delay`` seconds, and after
-    being let go if it is held.
+    being let go if it is held. It counts a word as a token, and its ``window`` is what it is given.
 
     It gives up early when asked to stop, and records what it was asked. With a ``clock`` (a :class:`FakeTime`) the
     ``delay`` passes on that clock, in steps of a hundredth, and takes no real time."""
@@ -86,9 +86,11 @@ class FakeModel(Hold):
         answer: Callable[[list[Message]], str | Exception] | None = None,
         delay: float = 0.0,
         clock: FakeTime | None = None,
+        window: int | None = None,
     ):
         super().__init__()
         self.answer = answer or (lambda messages: "ok")
+        self.window = window
         self.delay = delay
         self.clock = clock
         self.calls: list[list[Message]] = []
@@ -119,6 +121,10 @@ class FakeModel(Hold):
             with self._lock:
                 self._running -= 1
 
+    def count_tokens(self, messages: list[Message]) -> int:
+        """A word is a token, and each message's role is one more (``Counting``)."""
+        return sum(1 + len(message["content"].split()) for message in messages)
+
     def _take(self, seconds: float, stop: Callable[[], bool]) -> bool:
         """Spend ``seconds`` working, a hundredth at a time; ``False`` if ``stop()`` said to give up first."""
         if self.clock is None:
@@ -133,6 +139,33 @@ class FakeModel(Hold):
                 return False
             self.clock.advance(0.01)
         return True
+
+
+class EchoModel(FakeModel):
+    """A fake that answers with what it was last told, for an AI server started as a program in a test
+    (``python -m claudia_ai.server --model-factory claudia_ai.testing:echo_model``).
+
+    Two words make it behave as a test across the process boundary needs: told ``wait``, it works until it is asked to
+    stop and then answers ``stopped``; told ``hang``, it never comes back, as a model stuck in its library would not."""
+
+    def __init__(self) -> None:
+        super().__init__(lambda messages: messages[-1]["content"])
+
+    def generate(self, messages: list[Message], *, max_new_tokens: int, stop: Callable[[], bool]) -> str:
+        """Like ``FakeModel.generate``, with the two words."""
+        match messages[-1]["content"]:
+            case "wait":
+                while not stop():
+                    time.sleep(0.01)
+                return "stopped"
+            case "hang":
+                threading.Event().wait()
+        return super().generate(messages, max_new_tokens=max_new_tokens, stop=stop)
+
+
+def echo_model() -> EchoModel:
+    """An :class:`EchoModel`: the factory an AI server started in a test names."""
+    return EchoModel()
 
 
 @dataclass(frozen=True)

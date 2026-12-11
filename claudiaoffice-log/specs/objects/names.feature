@@ -23,7 +23,7 @@ Feature: A person can point at anything by its name, change the name, describe i
     When I insert a paragraph between the first and the second
     Then it is called "Paragraph 4" and the others keep their names
 
-  @core @app:composes @app:creates @pending:e1.13
+  @core @app:composes @app:creates
   Scenario: Importing a file names everything that the file does not name
     Given a presentation or a text file whose slides, objects and paragraphs have no names
     When I import it
@@ -36,7 +36,7 @@ Feature: A person can point at anything by its name, change the name, describe i
     When I import it
     Then that paragraph is called "Terms"
 
-  @core @app:composes @pending:e1.13
+  @core @app:composes
   Scenario: Export writes a bookmark only for a name a person gave
     Given a text with 500 paragraphs of which one was renamed "Terms" by a person
     When I export it as a Word file
@@ -69,11 +69,11 @@ Feature: A person can point at anything by its name, change the name, describe i
     And the text box has not moved and has not been deleted
     And the dialog is still open, and saving a new name gives the text box that name
 
-  @core @app:composes @app:computes @app:creates @pending:e1.13
+  @core @app:composes @app:computes @app:creates
   Scenario: A name that is taken is refused in words
-    Given a text called "Intro" and a picture
+    Given a text box called "Intro" and a picture
     When I give the picture the name "intro" and save
-    Then the dialog stays open with my entry and says "There is already a text called “Intro”"
+    Then the dialog stays open with my entry and says "There is already a text box called “Intro”"
 
   @extended @app:composes @app:computes @app:creates
   Scenario: Undo gives the old name back
@@ -103,7 +103,7 @@ Feature: A person can point at anything by its name, change the name, describe i
     When I type a description and save
     Then the dialog shows it again the next time I open it
 
-  @core @app:composes @app:computes @pending:e1.13
+  @core @app:composes @app:computes
   Scenario: An unnamed range or table asks for a name when I describe it (D1318)
     Given a range of cells or a table that has no name yet
     When I choose Edit ▸ Name & describe…
@@ -159,7 +159,7 @@ Feature: A person can point at anything by its name, change the name, describe i
     Then the paragraph is "Paragraph 3", and Undo brings the second name back
 
   # -- pointing -------------------------------------------------------------------------------------------
-  @core @app:composes @pending:e1.13
+  @core @app:composes
   Scenario: The # list in a long text
     Given a text of 300 paragraphs of which one is renamed "Terms", and a heading "Introduction"
     When I type # in the chat
@@ -168,7 +168,7 @@ Feature: A person can point at anything by its name, change the name, describe i
     When I type "ter"
     Then the list is filtered across the whole document
 
-  @core @app:composes @pending:e1.13
+  @core @app:composes
   Scenario: A reference to a paragraph that has been deleted shows the document as it was
     Given a reference in the chat to a paragraph that a colleague has since deleted
     When I click the reference

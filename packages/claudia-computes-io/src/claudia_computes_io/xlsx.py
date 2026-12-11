@@ -29,7 +29,7 @@ from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
 
 import openpyxl
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from lxml import etree
 from openpyxl.comments import Comment
 
@@ -87,6 +87,7 @@ from .xlsx_patch import PackagePatch, SheetNotes, SheetPatch, UnsupportedEdit, w
 from .xlsx_picture_patch import PicturePatch
 from .xlsx_pictures import held_picture
 from .xlsx_pivots import add_pivots, ask_refresh, put_pivots, read_pivots, written_pivots_of
+from .xlsx_print import read_print, write_print
 from .xlsx_read import (
     Package,
     SheetRead,
@@ -202,7 +203,8 @@ def xlsx_unwritten_changes(model: WorkbookModel, baseline: WorkbookModel | None 
     a fresh file (``None``): ``"layout"`` (``beyond-excel-limits``: a width or height Excel cannot hold, written at its
     limit), ``"name"`` (what a file
     cannot hold of a named range or table: ``result``, ``purpose``, ``table-scope``, ``table-header``), ``"chart"``
-    and ``"object"`` (with the pictures and shapes they use)."""
+    and ``"object"`` (with the pictures and shapes they use), and ``"not-written"`` ``sheet_print`` (what a fresh file
+    cannot give back of how a sheet is printed; any change to it in a kept file, which keeps its own)."""
     found = workbook_unwritten_changes(
         model, baseline, written=XLSX_WRITTEN | (FRESH_ONLY if baseline is None else set())
     )
@@ -226,7 +228,8 @@ def workbook_to_xlsx(
     who made the workbook and when and who changed it last, from ``info``; what ``info`` does not know it leaves out
     (D466). A slide is a tab of its own without cells, its objects where they are on it, ``slide_size`` pixels to one
     unit of the slide (``_placed``, D1477); the custom property "Claudia slides" says which tabs are slides
-    (``slide_mark``, D1478)."""
+    (``slide_mark``, D1478). Each sheet is set up to print as the model says, as far as a file holds it
+    (``xlsx_print``, CODE-176)."""
     wb = openpyxl.Workbook()
     assert wb.active is not None  # a freshly constructed Workbook always starts with one
     wb.remove(wb.active)
@@ -238,6 +241,7 @@ def workbook_to_xlsx(
         for (row, col), (content, value) in sheet_cells(model, sheet).items():
             _put(ws.cell(row=row + 1, column=col + 1), content, value)
         looks.sheet(sheet, ws)
+        write_print(ws, model.sheet_print_of(str(sheet.id)))
     placed = placed_objects(model, slide_size)
     charts = written_charts(model, placed)
     pictures = written_pictures(model, placed, rasterise=rasterise, svg_beside_png=True)
@@ -309,18 +313,19 @@ def xlsx_to_workbook(xlsx_bytes: bytes) -> WorkbookModel:
     non-empty cell becoming a constant or formula content, and the workbook's ranges and tables as names (D370). A
     formula the model cannot calculate as Excel does comes in as the value Excel last showed for it. The look of the
     cells comes in as styles and named number formats -- the file's named styles as they are, its direct formats as
-    provisional styles that wait for a name (``cell_looks``, D379). What the model does not show at all (charts,
+    provisional styles that wait for a name (``cell_looks``, D379), and how each sheet is printed (``xlsx_print``,
+    CODE-176). What the model does not show at all (charts,
     pictures, a rotated text...) stays in the file for :func:`apply_edits_to_xlsx` and is listed by
     :func:`xlsx_import_losses`. Raises :class:`XlsxError` for bytes that are not an xlsx file."""
     return _reading(open_package(xlsx_bytes)).model
 
 
-def read_xlsx(xlsx_bytes: bytes) -> tuple[WorkbookModel, tuple[Loss, ...]]:
+def read_xlsx(xlsx_bytes: bytes) -> Reading:
     """The model of ``xlsx_bytes`` (:func:`xlsx_to_workbook`) and what it does not show (:func:`xlsx_import_losses`),
-    from one reading of the file (PERF-18)."""
+    from one reading of the file (PERF-18); the fonts an xlsx carries are not read (E3.13)."""
     package = open_package(xlsx_bytes)
     reading = _reading(package)
-    return reading.model, _losses_of(package, reading)
+    return Reading(reading.model, _losses_of(package, reading), ())
 
 
 @dataclass(frozen=True)
@@ -351,6 +356,8 @@ def _reading(package: Package) -> _Reading:
         _dress(dressing, sheet, read)
         sheets.append(sheet)
         reads.append((part, read))
+        if (setup := read_print(package, part)) is not None:
+            model.sheet_print[str(part.sheet_id)] = setup
     tabs, held = _held_in(package, sheets, file_charts(package))
     hold(model, sheets, held, tabs)
     for named in names:

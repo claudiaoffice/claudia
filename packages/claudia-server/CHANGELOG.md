@@ -3,6 +3,163 @@
 Newest first. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow the versioning
 policy (`docs/versioning.md`). While the major version is 0, a minor version may break the API.
 
+## [0.56.0] - 2026-12-10
+
+### Added
+- **`set_signing_key`** (E2.14 #914, D2207): a person gives the open document her OpenPGP public key, base64, and it
+  is kept with her in the document's list of people. Every role may, the ai may not. Answers `{kept: true}` when
+  written and `{kept: false}` for the same key again (`SigningKeyKept`); `signing_key_taken` for another key (the first
+  stays, D2202), `bad_request` for what is not a binary public key or holds a secret key (D2201), `unavailable` on a
+  server without document files. `SealedDocuments.set_signing_key` and the directory protocol `SigningKeyDirectory`.
+
+## [0.55.0] - 2026-12-10
+
+### Added
+- `Effect` and `MethodTable.effect_of` (E11.12, D2026): every method says what running it does to the document, one of
+  `read`, `view`, `command`, `print`, `history`, `shared`, `people` and `private`. The protocol's description
+  (`/api/<app>/protocol`) carries it next to `write`, which keeps one meaning: the method needs a role that may write.
+- `Effect.journaled` and `Effect.edits_content`, and `MethodTable.journaled(name)`: what the server checks is read from
+  the effect.
+
+### Changed
+- **Breaking:** `MethodTable.method` takes the keyword `effect`, which every method must give; a method without it
+  does not register.
+- The disk-busy check (D2014) refuses every request that writes the journal: a command, a print change, a step through
+  the history, a shared change and a change of people. A change of people (a role, the owner, a key, deleting the
+  document) used to go through while the disk was busy; a person's own things (her scrapbook, her glasses, her
+  what-ifs) used to wait and no longer do.
+- A replay (`as_of`, `as_planned`) and a what-if (`as_what_if`) ask the methods whose effect is `view`; a what-if tries
+  (`what_if_apply`) those that are a command or a print change. A change of a colour role (`set_role`) can now be
+  tried; any read that is not a view, and a person's own things, no longer can.
+
+### Removed
+- **Breaking:** `MethodTable.writes`, `replay.VIEW_READS` and `what_if.NOT_TRIED`: the effect says it.
+
+## [0.54.0] - 2026-12-09
+
+### Added
+- `Connection.run` and `Connection.context` (E11.11, AR-28): every request against a hosted document goes through
+  one door, a person's from her window (`handle`) and the AI's on behalf of whoever asked it. The request context is
+  built in one place, by name, where `handle` built it with 18 positional arguments.
+
+### Fixed
+- The AI's changes skipped the check of the journal's bound (D2014): it built a request context of its own. Its change
+  is now refused while its document's disk is busy, as a person's is. Its requests also get the whole context (the
+  directory, the document's id, its fonts, its executor) where they got a thin one.
+
+## [0.53.0] - 2026-12-09
+
+### Added
+- `JobFailed`: what `WorkerPool.submit` (and a document process's worker) raises for a job whose error cannot be
+  pickled; it names the error's type (`kind`) and message (CODE-159).
+
+### Fixed
+- CODE-159: an error that cannot be pickled, as lxml's `XMLSyntaxError` from a broken office file, came back from the
+  worker pool as a `TypeError` about pickling (or, from a document's worker, as "the worker's answer could not be
+  sent"), so the log named the wrong error. Both pools now send a job's error back as itself when it can be pickled,
+  and otherwise as a `JobFailed` that names it (`workers.travelling`).
+
+## [0.52.0] - 2026-12-09
+
+### Added
+- Server settings ▸ Documents (E3.15 S8, #711): `GET /api/admin/documents/kept` says what the server keeps (by app the
+  documents, their bytes on disk and the last change; the three largest; the free disk) and
+  `GET /api/admin/documents/in-use` what runs now (each open document's people, state, resident memory and deaths in
+  the last five minutes; the documents held closed). `documents_view`, `process_memory.resident_bytes`, `Hub.sizes`
+  and `Hub.disk`, `sizes()` of both stores, `Supervisor.deaths`, `DocumentProcesses.all`.
+- The AI page reads the AI server's state (`GET /api/admin/ai/server`: not started, starting, ready, failed, stopped,
+  held) and starts it again after it was held down (`POST /api/admin/ai/server/start-again`, D1973):
+  `AiServerRunner.status` and `start_again`.
+
+### Changed
+- The AI page's sentence for a local model held down names Start again besides saving the page.
+- New dependency: `psutil` (BSD-3-Clause, maintained since 2009, wheels for Linux, macOS and Windows), to read the
+  memory a document's processes hold on every system the server runs on. The alternative was calling each system
+  ourselves (`/proc` on Linux, `proc_pidinfo` on macOS, `GetProcessMemoryInfo` on Windows through `ctypes`): code of
+  our own on two systems CI does not run, failing quietly where a C layout is wrong (the owner's choice, 2026-12-09).
+
+## [0.51.0] - 2026-12-07
+
+### Added
+- The local model runs in the AI server, a process of its own, whenever documents run in processes (E3.15 S7,
+  D1970, D1973): `ai_server_runner.AiServerRunner` stands on the `ProviderDesk` where a `ModelRunner` stood. It starts
+  the AI server (`python -m claudia_ai.server`; `claudia-server.exe --ai-server` in the frozen build), asks it over
+  REST with a key, and watches it: a death fails the running question with "The model stopped; try again.", is shown
+  on the AI page and is followed by a new AI server at the next question; three deaths in five minutes hold it down
+  until the AI page is saved again; an answer 30 s past its time limit has it killed. A question given up here stops
+  the model there. `AiRuntime(ai_server=)` and `AiRuntime.local_runner`; `ai_desk.Runner`, what the desk holds.
+- The AI page shows the local model's own sentence for what went wrong with it (it showed Anthropic's words only).
+- A question to the model that a document process gives up (the person stops it, its time limit, the document
+  closing), or whose document process dies, stops the model (E3.15 S7.3, D1972): the main process cancelled nothing
+  before, and the model answered on for nobody while every other document waited. `document_link.Link(cancellable=)`
+  names the calls whose answering a `cancel` message or the end of the link stops; the main process names
+  `ai_answer`. The AI server is told which document asks (`app/doc`), for its log and, later, its fairness.
+
+### Changed
+- The JSON of a request to the model is `claudia_ai`'s (`request_to_json`, `request_from_json`);
+  `document_calls._request_data` and `request_of` are gone.
+- New dependency: `httpx` (BSD-3-Clause, maintained, already the workspace's test client), the main process's client
+  of the AI server's REST API; the standard library's `urllib` cannot be cancelled while it waits for an answer.
+
+## [0.50.0] - 2026-12-07
+
+### Added
+- A container's picture is made in the document's worker (E3.15 S6, #614, D1968): the tool, checking and measuring
+  the SVG and the render cache no longer run on the loop that answers the document's people. `RenderDesk` takes a
+  `recipe` (`RenderRecipe`: the state folder, the plugins folder, the tools and the font catalogue as they are now, and
+  whether pictures are kept on disk, which a server of sealed documents does not, SEC-42),
+  from which the worker builds the render service once and keeps it (`render_in_worker`). A render is a view of kind
+  `render` (time limit 120 s in `JobSettings.limits`): it lands only if the container's type, source and settings are
+  unchanged. It takes a token of `heavy_jobs`, so renders count toward the server's limit instead of two per
+  document; one that finds none free is tried again every second until one is, or until a newer change replaces it,
+  and is never dropped. A render past its limit says "the picture took too long to make".
+- Packing a sealed document runs in a thread of its process, behind the queue of its writes (E3.15 S6, #615, D1969,
+  PERF-06): the pack every 500 changes, the pack before a sealed copy and the renewal of the keys are a *turn* of the
+  document's journal queue (`JournalQueue.in_turn`), run on a thread of the journal pool after every change queued
+  before them. Changes that come meanwhile wait in the queue and are answered once they are on disk; the document
+  goes on answering reads, cursors and presence. A sealed store's records are sealed when they are written
+  (`SealedStore.write_synced`), so that they belong to the journal the turn left behind; a record over the journal's
+  limit is still refused with its change. `SealedDocuments.sealed_copy_later`, `set_role_in_turn` and
+  `remove_person_in_turn`; `download_claudia`, `change_role` and `remove_person` answer late (a person removed or
+  lowered is cut off at once, and the answer comes once the keys are renewed). Every write of the file by a turn
+  holds the store's lock.
+- composes: `insert_citation` (`paragraph`, `offset`, `entries`, `mode`, `base`; E9.16, D2186) cites bibliography
+  entries by their ids at a place in the text, one U+FFFC that `fields` reads as the text's citation style says, in
+  parentheses (`paren`, the default) or in the sentence (`text`). One step, "Insert a citation". An entry the
+  bibliography does not have is a `command_error`. Citations are written to `.odt` and `.docx` as their words.
+- composes: the bibliography of a text (E9.15 slice 1, D2181–D2185). `bibliography` answers its entries
+  (`BibliographyView`: id, name and whether a person chose it, key, type, family names, whether there are more
+  authors, year, title and the BibTeX text as it was given); `add_bibliography_entry` (`bibtex`, `base`) adds one as
+  a step in the history and answers its new `entry` id, for owners and editors, not for the ai, and `command_error`
+  says in a sentence what is not one entry or which citation key is taken. `rename_bibliography_entry` (`entry`,
+  `name`, `base`) gives an entry a name, or back its worked-out one for an empty name; a name another entry has is
+  refused. The
+  event `bibliography` (`BibliographyEvent`, declared in `EVENT_DATA`) carries every entry; it is content
+  (`EVENT_RULES`), and `bibliography` is answered for a past revision too (`replay`).
+
+## [0.49.0] - 2026-12-07
+
+### Added
+- `UploadDesk.probe()` (what a file is, slow, run beside the event loop) and `UploadDesk.hold()` (keep it under a
+  token); `put()` is the two in one. `Connection.gone()` closes a window of a deleted document; `HostedDocument` takes
+  `on_deleted`. `Hello.names_hidden` and `Gateway(list_documents=)`: whether the server keeps its names to itself.
+
+### Fixed
+- A server that does not list its documents no longer tells a stranger whether a name is taken (SEC-40): a hello
+  that brought a file for a name in use said "is here already" before any password was checked and counted no failed
+  login, so that even someone without the access secret could try names. There, only a person of that document is
+  told now; anyone else is refused as a wrong password is, and counted. A server that lists its documents answers as
+  before.
+- A server of sealed documents keeps no picture of a container on disk (SEC-42): a formula or a diagram lay as plain
+  SVG in `<state>/render/results`, beside the sealed file. The main process and every document process render with
+  `keep_results=False` there, and a sealed server removes the pictures an earlier version kept when it starts.
+- Deleting a document closes every window of it (CODE-177): a colleague's window stayed open and an edit sent after
+  the delete was taken. Every window now stops taking requests, is closed with 4404 once the owner's answer is out,
+  and the hub lets go of the document.
+- Uploads, a presentation made from a template, and the base64 of an export are no longer made on the event loop
+  (PERF-27), so other documents are answered meanwhile.
+- A scrapbook change no longer keeps a lock per person for as long as the server runs (PERF-29).
+
 ## [0.48.0] - 2026-12-06
 
 ### Fixed

@@ -6,6 +6,14 @@ policy (`docs/versioning.md`). While the major version is 0, a minor version may
 ## [Unreleased]
 
 ### Added
+- How each sheet is printed (D1004) in xlsx and ods (CODE-176): a new file says each sheet's orientation, scale
+  (a percentage, or fit to one page across and, for fit to page, one down), page order, repeated rows and columns, and
+  whether gridlines and headings are printed (xlsx: `pageSetup`, `fitToPage`, `printOptions`, `_xlnm.Print_Titles`;
+  ods: a page style per sheet and `table:table-header-rows` / `-columns`), and an import reads them back
+  (`xlsx_print`, `ods_print`). A file that says nothing beyond the format's defaults comes in as a sheet nobody set up.
+  What a file cannot give back (purpose tints, the sheet name in the footer, objects left out, empty pages kept, and
+  100 % with nothing else set) is reported as `not-written` `sheet_print`; so is any change to a sheet's setup in a
+  kept file, which keeps the setup it had.
 - Pie, histogram, box and heatmap charts in xlsx and ods (E6.33 #607, D1941, D1942): a pie or donut chart of its own in
   both; Excel's histogram and box and whisker chart (`xlsx_chartex`, a `chartEx` part held as alternate content with
   the window's picture as the fallback); a histogram in ods as a bar chart of its bins over a table of its own; a

@@ -70,6 +70,7 @@ from .crypto import (
 from .inbox import PUBLIC_KEY_SIZE, new_key_pair, open_inbox, seal_to
 from .journal import JournalWriter, journal_generation, read_journal
 from .passwords import require_strong_password
+from .signing_key import SigningKeyTaken, check_public_key
 from .slots import (
     ROLE_PARTS,
     KeySlot,
@@ -282,13 +283,15 @@ def clean_details(description: str, tags: Sequence[str]) -> tuple[str, tuple[str
 @dataclass(frozen=True)
 class Person:
     """A user as the list of people shows it: name, role, the locator of the person's key slot, her public key (the
-    inbox is sealed to it, D1274) and the id of her private notes (D1265), which only says that there are some."""
+    inbox is sealed to it, D1274), the id of her private notes (D1265), which only says that there are some, and the
+    OpenPGP public key she signs her steps with, empty if she has none (D2207)."""
 
     name: str
     role: Role
     locator: bytes
     public_key: bytes = b""
     private_id: str | None = None
+    signing_key: bytes = b""
 
 
 @dataclass(frozen=True)
@@ -322,10 +325,11 @@ def _check_name(name: str) -> str:
 # --- reading ------------------------------------------------------------------------------------------------------
 
 
-def _read_entries(path: Path, wanted: Collection[str] | None = None) -> dict[str, bytes]:
-    """Every entry of the zip, or only the ``wanted`` ones besides the format and the manifest, after all the checks
-    of a file that may come from outside. Reading one entry need not unpack the others: a kept original next to the
-    document's fonts, say (PERF-17)."""
+def _read_entries(path: Path, wanted: Collection[str] | Callable[[str], bool] | None = None) -> dict[str, bytes]:
+    """Every entry of the zip, or only the ``wanted`` ones (names, or a test of a name) besides the format and the
+    manifest, after all the checks of a file that may come from outside. Reading one entry need not unpack the others:
+    a kept original next to the document's fonts, say (PERF-17), or one person's private notes (PERF-29)."""
+    takes = wanted if callable(wanted) or wanted is None else wanted.__contains__
     try:
         archive = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError, ValueError) as error:
@@ -338,7 +342,7 @@ def _read_entries(path: Path, wanted: Collection[str] | None = None) -> dict[str
         try:
             entries = {}
             for info in infos:
-                if wanted is not None and info.filename not in wanted and info.filename not in _ALWAYS_READ:
+                if takes is not None and not takes(info.filename) and info.filename not in _ALWAYS_READ:
                     continue
                 with archive.open(info) as handle:
                     data = handle.read(info.file_size + 1)  # a lie about the size must not make us read on
@@ -659,6 +663,7 @@ def _open_people_data(
                 base64.b64decode(item["locator"], validate=True),
                 _public_key(item["public_key"]),
                 _optional_private_id(item["private"]),
+                _optional_signing_key(item.get("signing_key")),
             )
             for item in data["people"]
         ]
@@ -675,6 +680,16 @@ def _public_key(text: str) -> bytes:
     key = base64.b64decode(text, validate=True)
     if len(key) != PUBLIC_KEY_SIZE:
         raise ValueError("not a public key")
+    return key
+
+
+def _optional_signing_key(value: object) -> bytes:
+    if value is None:
+        return b""
+    if not isinstance(value, str):
+        raise ValueError("not a signing key")
+    key = base64.b64decode(value, validate=True)
+    check_public_key(key)
     return key
 
 
@@ -708,6 +723,7 @@ def _people_blob(manifest: Manifest, content_key: bytes, people: list[Person], r
                 "locator": base64.b64encode(p.locator).decode(),
                 "public_key": base64.b64encode(p.public_key).decode(),
                 "private": p.private_id,
+                **({"signing_key": base64.b64encode(p.signing_key).decode()} if p.signing_key else {}),
             }
             for p in people
         ],
@@ -879,7 +895,11 @@ def read_private(path: Path, private: PrivateNotesKey) -> list[bytes]:
     """What is in these private notes, in order. Whoever holds their key may read them, and nobody else: no role and no
     recovery key opens another person's private notes (D1265). :class:`TamperedDocument` if they are not in the file or
     a block or the head does not fit."""
-    entries = _read_entries(path)
+    folder = f"{blocks.PRIVATE}/{private.id}/"
+    return _private_payloads(path, private, _read_entries(path, lambda name: name.startswith(folder)))
+
+
+def _private_payloads(path: Path, private: PrivateNotesKey, entries: dict[str, bytes]) -> list[bytes]:
     binding = _manifest_of(entries, path).binding
     payloads = _open_folder_chain(private.key, binding, f"{blocks.PRIVATE}/{private.id}", entries)
     if payloads is None:
@@ -893,8 +913,8 @@ def write_private(path: Path, private: PrivateNotesKey, payloads: Sequence[bytes
     business of E16.8; this round has the mechanism. :class:`TamperedDocument` if they are not in the file (private
     notes that were deleted cannot be written to again)."""
     with _WRITE_LOCK:
-        read_private(path, private)  # it must be there, and must open
-        entries = _read_entries(path)
+        entries = _read_entries(path)  # once (PERF-29): the whole file is written again
+        _private_payloads(path, private, entries)  # they must be there, and must open
         manifest = _manifest_of(entries, path)
         others = {
             **_without_private(_carried(entries), private.id),
@@ -1109,6 +1129,38 @@ def set_details(path: Path, keys: Mapping[Part, bytes], description: str, tags: 
             _carried(entries),
             exclusive=False,
         )
+
+
+# --- the signing key (E2.14) ---------------------------------------------------------------------------------------
+
+
+def set_signing_key(path: Path, keys: Mapping[Part, bytes], name: str, signing_key: bytes) -> bool:
+    """Keep ``signing_key``, an OpenPGP public key, as the key ``name`` signs her steps with (D2207). The first key a
+    document gets for a person is the one it keeps (D2202): ``True`` if it was written, ``False`` if the document
+    already had exactly this key (nothing is written then), :class:`SigningKeyTaken` if it has another one.
+
+    ``ValueError`` if ``signing_key`` is not a binary OpenPGP public key, or holds a secret key (D2201); ``KeyError`` if
+    nobody is called ``name``. Needs the content key (``PermissionError``), which seals the list of people; a viewer
+    holds it too, and every person may give the document her own key."""
+    check_public_key(signing_key)
+    key = keys.get(Part.CONTENT)
+    if key is None:
+        raise PermissionError("the list of people is sealed with the content key")
+    with _WRITE_LOCK:
+        entries = _read_entries(path)
+        manifest = _manifest_of(entries, path)
+        people, recovery = _open_people_data(entries, manifest, keys)
+        target = next((p for p in people if _normalised(p.name) == _normalised(name)), None)
+        if target is None:
+            raise KeyError(name)
+        if target.signing_key == signing_key:
+            return False
+        if target.signing_key:
+            raise SigningKeyTaken(name)
+        changed = [replace(p, signing_key=signing_key) if p is target else p for p in people]
+        blob = _people_blob(manifest, key, changed, recovery)
+        _write_zip(path, manifest, _slots_of(entries, path), blob, _carried(entries), exclusive=False)
+    return True
 
 
 # --- the recovery key -----------------------------------------------------------------------------------------------

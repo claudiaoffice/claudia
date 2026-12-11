@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import type { MenuItem } from '~/components/MenuBar.vue'
+import type { MenuItem } from '~/components/document/MenuBar.vue'
 import type { Facts } from '~/lib/fits/facts'
 import { DEFAULT_POLICY, policyFromAddress, type FitPolicy } from '~/lib/fits/policy'
 import { assembleMenus, handlerGaps, joinedMenus, type Handlers } from '~/lib/menus/assemble'
@@ -221,7 +221,7 @@ describe('the print preview of the three apps (UX-103, D1760, agreed with the ow
         Format: [],
         View: ['view.dark'],
         Tools: [],
-        Preferences: ['config.shortcuts', 'config.ai', 'config.language.en', 'config.language.de'],
+        Preferences: ['config.shortcuts', 'config.ai', 'config.signing', 'config.language.en', 'config.language.de'],
         Help: ['tools.ask', 'help.how-to', 'help.docs', 'help.about'],
       })
     })

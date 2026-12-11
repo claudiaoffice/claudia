@@ -150,6 +150,9 @@
   },
   "properties": []
  },
+ "CITE_MODES": {
+  "value": "('paren', 'text')"
+ },
  "CONTENTS_STYLE": {
   "value": "'contents-{level}'"
  },
@@ -296,6 +299,21 @@
    "to_data": "(self) -> 'dict'"
   },
   "properties": []
+ },
+ "CiteField": {
+  "class": [
+   "object"
+  ],
+  "init": "(entries: 'tuple[str, ...]', mode: 'CiteMode' = 'paren') -> None",
+  "methods": {
+   "check": "(self) -> 'None'",
+   "from_data": "(data: 'dict') -> 'CiteField'",
+   "to_data": "(self) -> 'dict'"
+  },
+  "properties": []
+ },
+ "CiteMode": {
+  "value": "<TypeAliasType>"
  },
  "ColourRole": {
   "class": [
@@ -826,6 +844,9 @@
    "text_regions": "(self, paragraph: 'str', start: 'int', end: 'int') -> 'tuple[Region, ...]'"
   },
   "properties": []
+ },
+ "FieldResolver": {
+  "value": "<TypeAliasType>"
  },
  "FieldsChanged": {
   "class": [
@@ -1822,16 +1843,18 @@
   "class": [
    "object"
   ],
-  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = ()) -> None",
+  "init": "(id: 'str', style: 'str', text: 'str' = '', runs: 'tuple[Run, ...]' = <factory>, item: 'ListItem | None' = None, generated: 'Generated | None' = None, fields: 'tuple[Field, ...]' = (), language: 'str | None' = None) -> None",
   "methods": {
    "check": "(self) -> 'None'",
    "cut": "(self, start: 'int', end: 'int') -> 'tuple[Paragraph, str, list[Run], tuple[Field, ...]]'",
    "from_data": "(data: 'dict') -> 'Paragraph'",
+   "language_at": "(self, offset: 'int') -> 'str | None'",
    "to_data": "(self) -> 'dict'",
    "typed": "(self, offset: 'int', text: 'str', runs: 'Iterable[Run]', fields: 'tuple[Field, ...]' = ()) -> 'Paragraph'",
    "with_fields": "(self, fields: 'tuple[Field, ...]') -> 'Paragraph'",
    "with_generated": "(self, generated: 'Generated | None') -> 'Paragraph'",
    "with_item": "(self, item: 'ListItem | None') -> 'Paragraph'",
+   "with_language": "(self, language: 'str | None') -> 'Paragraph'",
    "with_style": "(self, style: 'str') -> 'Paragraph'",
    "with_text": "(self, text: 'str', runs: 'Iterable[Run]') -> 'Paragraph'",
    "written_by": "(self, author: 'str | None', via: 'str | None' = None) -> 'Paragraph'"
@@ -2032,6 +2055,7 @@
  },
  "Refusal": {
   "class": [
+   "Templated",
    "ValueError"
   ],
   "init": "(template: 'str', **params: 'object')",
@@ -2329,8 +2353,10 @@
   "class": [
    "object"
   ],
-  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None) -> None",
-  "methods": {},
+  "init": "(length: 'int', author: 'str | None', via: 'str | None' = None, language: 'str | None' = None) -> None",
+  "methods": {
+   "same_kind": "(self, other: 'Run') -> 'bool'"
+  },
   "properties": []
  },
  "SHAPE_LABEL_STYLE": {
@@ -3102,6 +3128,17 @@
   },
   "properties": []
  },
+ "TakenNames": {
+  "class": [
+   "object"
+  ],
+  "init": "(taken: 'Iterable[str]' = ()) -> 'None'",
+  "methods": {
+   "distinct": "(self, name: 'str') -> 'str'",
+   "take": "(self, name: 'str') -> 'str'"
+  },
+  "properties": []
+ },
  "TextCommand": {
   "class": [
    "Command",
@@ -3196,9 +3233,10 @@
  },
  "UndoConflict": {
   "class": [
+   "Templated",
    "KernelError"
   ],
-  "init": "(...)",
+  "init": "(template: 'str', **params: 'object')",
   "methods": {},
   "properties": []
  },

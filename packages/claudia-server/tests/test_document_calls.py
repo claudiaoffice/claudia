@@ -11,18 +11,29 @@ import time
 import pytest
 from starlette.testclient import TestClient
 
-from claudia_ai import FailureReason, ModelError, ModelRunner, ModelTimeout, ProviderError, Request, ToolSpec
+from claudia_ai import (
+    FailureReason,
+    ModelError,
+    ModelRunner,
+    ModelTimeout,
+    ProviderError,
+    Request,
+    ToolSpec,
+    request_from_json,
+    request_to_json,
+)
 from claudia_ai.testing import FakeModel
 from claudia_server.ai_consent import AiConsent
+from claudia_server.ai_desk import ProviderDesk
+from claudia_server.ai_server_runner import AiServerRunner, AiServerStart
 from claudia_server.cli import make_plan
 from claudia_server.document_calls import (
     LinkedDesk,
     LinkedFontGetter,
     LinkedRunner,
-    _request_data,
+    answer_ai,
     model_error,
     refuse_model_error,
-    request_of,
 )
 from claudia_server.document_host import desk_state
 from claudia_server.document_link import CallFailed, CallRefused, Link
@@ -63,8 +74,8 @@ def test_a_request_to_the_model_comes_back_as_it_went():
         persona="careful",
         skills="sums",
     )
-    sent = json.loads(json.dumps(_request_data(request)))  # it travels as JSON
-    assert request_of(sent) == request
+    sent = json.loads(json.dumps(request_to_json(request)))  # it travels as JSON
+    assert request_from_json(sent) == request
 
 
 @pytest.mark.parametrize(
@@ -251,3 +262,102 @@ def test_adding_a_documents_fonts_runs_off_the_main_loop():
     args = {"files": [], "family": "Sans", "licence": "OFL", "admin": "root"}
     assert asyncio.run(document_calls.answer_font_add(host, args)) == "catalogue"
     assert seen["thread"] != main_thread
+
+
+def test_the_ai_of_a_document_in_its_own_process_is_answered_by_the_ai_server(tmp_path):
+    """D1970: document process, main process, AI server, and back: three processes, one answer."""
+    with server(tmp_path) as client:
+        suite = client.app.state.suite
+        desk = suite.first.desk
+        start = AiServerStart("echo", ("--model-factory", "claudia_ai.testing:echo_model"), 50, 30.0)
+        runner = AiServerRunner(start, health=desk.health, now=desk.now)
+        runner.start()
+        desk.install(provider="local", local=runner)
+        for module in suite:
+            module.use_ai(lambda: None)
+        try:
+            with client.websocket_connect("/api/composes/docs/plan/ws") as ws:
+                ws.send_json(hello())
+                assert ws.receive_json()["ok"]
+                ws.send_json({"id": 2, "method": "chat", "params": {"text": "@ai through three processes"}})
+                said = until_frame(
+                    ws, lambda frame: frame.get("event") == "chat" and frame["data"].get("author") == "ai"
+                )
+                assert said["data"]["text"] == "through three processes"
+                assert said["data"]["via"] == {"provider": "local", "label": "echo", "remote": False, "note": ""}
+        finally:
+            runner.close()
+
+
+# ------------------------------------------------------------------------------------- a question given up (D1972)
+class _Host:
+    """What ``answer_ai`` needs of the host of an app: its desk."""
+
+    def __init__(self, desk):
+        self.desk = desk
+
+
+async def _ask_over_the_link(runner, scenario):
+    """A document's ``LinkedRunner`` asking ``runner`` in the main process over a real link, as ``scenario`` does."""
+    desk = ProviderDesk()
+    desk.install(provider="local", local=runner)
+    host = _Host(desk)
+    main_end, document_end = multiprocessing.Pipe()
+    main = Link(
+        main_end,
+        trusted_peer=False,
+        answer=lambda name, args: answer_ai(host, args, document="composes/d1"),
+        cancellable=frozenset({"ai_answer"}),
+    )
+    document = Link(document_end, trusted_peer=True)
+    main.start()
+    document.start()
+    linked = LinkedDesk(document, desk_state(desk)).local
+    try:
+        return await scenario(linked, document)
+    finally:
+        main.close()
+        document.close()
+
+
+async def _until_answering(runner):
+    while await runner.answering() is None:
+        pass
+
+
+@pytest.fixture
+def echo_server():
+    desk_health = ProviderDesk().health
+    start = AiServerStart("echo", ("--model-factory", "claudia_ai.testing:echo_model"), 50, 60.0)
+    runner = AiServerRunner(start, health=desk_health, now=lambda: "2026-12-07T12:00:00Z")
+    runner.start()
+    yield runner
+    runner.close()
+
+
+def test_a_question_the_document_gives_up_stops_the_model_in_the_ai_server(echo_server):
+    """The key risk of S7.3: one question nobody waits for holds up every document behind it."""
+
+    async def scenario(linked, _document):
+        waiting = asyncio.create_task(linked.answer(Request("ann", "wait")))
+        await _until_answering(echo_server)
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+        return await asyncio.wait_for(linked.answer(Request("ann", "next")), 30)
+
+    assert asyncio.run(_ask_over_the_link(echo_server, scenario)).say == "next"
+
+
+def test_a_document_process_that_dies_stops_its_question_in_the_ai_server(echo_server):
+    async def scenario(linked, document):
+        waiting = asyncio.create_task(linked.answer(Request("ann", "wait")))
+        await _until_answering(echo_server)
+        document.close()  # as its process ends
+        with pytest.raises(ModelError):
+            await waiting
+        while await echo_server.answering() is not None:
+            pass  # the AI server's model stops: it would work on for 60 s otherwise
+        return True
+
+    assert asyncio.run(asyncio.wait_for(_ask_over_the_link(echo_server, scenario), 30))

@@ -10,7 +10,7 @@ import gc
 import importlib
 from multiprocessing.connection import Connection
 
-from claudia_server.apps import methods_for
+from claudia_server.apps.registry import methods_for
 from claudia_server.hub import Hub, MemoryProvider
 from claudia_server.suite import APP_MODELS
 

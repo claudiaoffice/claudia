@@ -178,4 +178,4 @@ async def _made(executor, fmt: str, job: ExportJob, kept: KeptToRead | None) -> 
         raise RequestError("busy", POOL_BUSY) from exc
     except (BrokenProcessPool, TimeoutError) as exc:  # its worker died, or was stopped past its time limit
         raise RequestError("internal", NOT_MADE) from exc
-    return answer_of(fmt, exported)
+    return await asyncio.to_thread(answer_of, fmt, exported)  # the base64 of a large file, beside the loop (PERF-27)

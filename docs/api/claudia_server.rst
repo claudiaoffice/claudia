@@ -83,7 +83,7 @@ ended unasked comes back when its windows connect again; after three deaths in f
 across a restart of the server, until an administrator opens it again.
 
 .. autoclass:: claudia_server.supervisor.Supervisor
-   :members: died, is_held, held, reopen
+   :members: died, deaths, is_held, held, reopen
 .. autoclass:: claudia_server.supervisor.Held
    :no-members:
 .. autodata:: claudia_server.protocol.RESTARTED_CLOSE
@@ -91,6 +91,12 @@ across a restart of the server, until an administrator opens it again.
 .. autoclass:: claudia_server.server_settings.ProcessSettings
    :members: checked
 .. autofunction:: claudia_server.memory_cap.cap_process
+
+What the Documents page of the server settings shows (S8): what the server keeps, and what runs now.
+
+.. autofunction:: claudia_server.documents_view.kept
+.. autofunction:: claudia_server.documents_view.in_use
+.. autofunction:: claudia_server.process_memory.resident_bytes
 
 What a document process starts from, and the link:
 
@@ -155,6 +161,7 @@ The worker pool each executor runs its jobs in:
 .. autodata:: claudia_server.DEFAULT_WORKERS
 .. autodata:: claudia_server.DEFAULT_MAX_WAITING
 .. autoexception:: claudia_server.PoolBusy
+.. autoexception:: claudia_server.JobFailed
 
 Administrators
 --------------
@@ -185,6 +192,9 @@ Protocol
 .. autodata:: claudia_server.PROTOCOL_VERSION
 .. autoclass:: claudia_server.MethodTable
 .. autoclass:: claudia_server.Method
+.. autoclass:: claudia_server.protocol.Effect
+   :members:
+   :undoc-members:
 .. autoclass:: claudia_server.Limits
 .. autoclass:: claudia_server.protocol.Context
 .. autoclass:: claudia_server.audience.Reader
@@ -299,6 +309,8 @@ it resolve): the methods that put one in a document, and the job that renders it
 .. autoclass:: claudia_server.containers.RenderDesk
    :members:
 
+.. autoclass:: claudia_server.containers.RenderRecipe
+
 Users
 -----
 
@@ -324,6 +336,15 @@ configured it to do.
 .. autoclass:: claudia_server.AiRuntime
 .. autoclass:: claudia_server.ai_desk.ProviderDesk
 .. autoclass:: claudia_server.ai_desk.Decision
+.. autoclass:: claudia_server.ai_desk.Runner
+
+The local model in an AI server of its own (E3.15 S7, D1970, D1973):
+
+.. automodule:: claudia_server.ai_server_runner
+   :no-index:
+.. autoclass:: claudia_server.ai_server_runner.AiServerRunner
+   :members: start, loaded, status, start_again, answer, close
+.. autoclass:: claudia_server.ai_server_runner.AiServerStart
 .. autoclass:: claudia_server.ai_consent.AiConsent
 .. autoclass:: claudia_server.ai_consent.ConsentBook
 .. autofunction:: claudia_server.admin_router
@@ -385,11 +406,11 @@ The rest of what ``claudia_server.__all__`` lists, by the module that defines it
 
 .. autodata:: claudia_server.AI_USER
 
-.. rubric:: ``claudia_server.composes``
+.. rubric:: ``claudia_server.apps.composes.methods``
 
 .. autodata:: claudia_server.composes_methods
 
-.. rubric:: ``claudia_server.computes``
+.. rubric:: ``claudia_server.apps.computes.methods``
 
 .. autofunction:: claudia_server.computes_methods_with
 
@@ -406,7 +427,7 @@ The rest of what ``claudia_server.__all__`` lists, by the module that defines it
    The events the server sends that have a description of their own, each with what it carries; the state events of the apps are not in it. ``GET /api/protocol`` serves it, with them, as ``events``.
 .. autodata:: claudia_server.core_methods
 
-.. rubric:: ``claudia_server.standin_text``
+.. rubric:: ``claudia_server.apps.composes.standin``
 
 .. autoclass:: claudia_server.TextEngine
 

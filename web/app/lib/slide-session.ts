@@ -738,7 +738,7 @@ export class SlideSession extends BaseSession<SlideState> implements SlideHost {
   /** The first reference in the words of an object, as `{field, shown}`, or `null`. */
   referenceIn(id: string): { field: RefField; shown: Shown | undefined } | null {
     const field = this.state.objects[id]?.paragraph?.fields?.[0]
-    return field ? { field, shown: this.state.referenced[id]?.[0] } : null
+    return field?.kind === 'ref' ? { field, shown: this.state.referenced[id]?.[0] } : null
   }
 
   /** Write the notes of a slide (D342): one step in the history, for everybody. `""` clears them. */
@@ -788,6 +788,18 @@ export class SlideSession extends BaseSession<SlideState> implements SlideHost {
     if (!(await this.changed('remove_slide', { slide }))) return false
     if (shown && next) await this.showSlide(next)
     return true
+  }
+
+  /** Edit ▸ Move Slide Left, Right, to Start, to End, and dragging a slide tab (E10.1, D2222): put a slide at another
+   *  place, in one step that Undo takes back. `to` is a place (from 0) or a direction; a slide that is there already is
+   *  not asked for, nor an unknown one. The slide shown stays shown. */
+  async moveSlide(slide: string, to: number | 'left' | 'right' | 'start' | 'end'): Promise<boolean> {
+    const order = this.state.slides.map((s) => s.id)
+    const from = order.indexOf(slide)
+    if (from < 0) return false
+    const at = slidePlace(to, from, order.length)
+    if (at === from || at < 0 || at >= order.length) return false
+    return this.changed('move_slide', { slide, at })
   }
 
   move(id: string, x: number, y: number): Promise<boolean> {
@@ -886,4 +898,10 @@ export class SlideSession extends BaseSession<SlideState> implements SlideHost {
     if (mixed) return this.select(id)
     return this.slide.toggle(id)
   }
+}
+
+/** The place a slide at `from` among `count` goes to: a place as it is, a direction worked out. */
+function slidePlace(to: number | 'left' | 'right' | 'start' | 'end', from: number, count: number): number {
+  if (typeof to === 'number') return to
+  return { left: from - 1, right: from + 1, start: 0, end: count - 1 }[to]
 }

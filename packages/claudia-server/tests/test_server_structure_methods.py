@@ -8,9 +8,9 @@ import pytest
 from claudia_composes import TextModel
 from claudia_core import Document, MemoryStore
 from claudia_creates import SlideModel
+from claudia_server.apps.composes.methods import composes_methods
+from claudia_server.apps.creates.methods import creates_methods
 from claudia_server.auth import Account
-from claudia_server.composes import composes_methods
-from claudia_server.creates import creates_methods
 from claudia_server.protocol import Context, Limits, RequestError
 
 ANN = Account("ann", "owner")
@@ -223,6 +223,17 @@ def test_an_agenda_lists_the_slide_titles_with_their_slide_numbers(deck):
     assert [e[1] for e in entries_of(deck, agenda)] == ["1", "2"]
     with pytest.raises(RequestError):
         call(deck, "set_text", {"id": agenda, "text": "typed"})
+
+
+def test_numbered_titles_and_an_agenda_follow_a_moved_slide(deck):
+    """The slide-order scenario "Numbered slide titles and an agenda follow a move" (E10.1, D2221)."""
+    ids = deck.ids
+    agenda = call(deck, "insert_agenda", {"slide": deck.model.order[0]})["object"]
+    call(deck, "number_headings", {"on": True})
+    call(deck, "move_slide", {"slide": deck.model.order[1], "at": 0})
+    assert entries_of(deck, agenda) == [(ids["t2"], "1", "t2", "1"), (ids["t1"], "2", "t1", "2")]
+    call(deck, "undo")
+    assert entries_of(deck, agenda) == [(ids["t1"], "1", "t1", "1"), (ids["t2"], "2", "t2", "2")]
 
 
 # ----------------------------------------------------------------------------- references (step H)

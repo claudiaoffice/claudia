@@ -1,6 +1,7 @@
 // One person's view of one workbook: the replica the screen draws, kept up to date from the server's events.
 // The connection, history, chat and the rest that every app has live in BaseSession.
-import { BaseSession, type BaseState, type ExportedFile, type ExportOptions, type SessionOptions } from './base-session'
+import { BaseSession, refusedInWords, type BaseState, type ExportedFile, type ExportOptions, type SessionOptions } from './base-session'
+import type { Refused } from './name-and-describe'
 import { translate as t } from './i18n'
 import { ProtocolError, type EventName, type LinkLike, type Region, type WireData } from './protocol'
 import { holderOf, firstFocus } from './replay'
@@ -11,7 +12,7 @@ import type { NumberFormatDef } from './number-format'
 import type { ImageAsset } from './images'
 import type { ClippedTree } from './object-clipboard'
 import { othersOn, paintingOrder, pointer, type CellAnchor, type ObjectsEvent, type Other, type PaletteEvent, type StyleDef, type StyleModel, type StyleTarget, type VisualObject } from './objects'
-import type { Frame } from './geometry'
+import { insertFrame, type Frame } from './geometry'
 import type { Shown } from './references'
 import { isOnSlide, SlideActions, type PictureImport, type ShapeDef, type SlideHost, type SlideObject } from './slide-host'
 import type { CssEdit } from './style-css'
@@ -914,10 +915,16 @@ export class Session extends BaseSession<State> implements SlideHost {
     return id
   }
 
-  /** Put a container of `type` on the sheet that is shown, anchored to a cell (D560); its id, or `null` after
+  /** Put a container of `type` where the person works (D560): on the slide on show, placed as creates places a new
+   * object, and selected; else on the sheet that is shown, anchored to `anchor`'s cell. Its id, or `null` after
    * telling the person why not. */
-  addContainer(type: string, anchor: { row: number; col: number; w: number; h: number }): Promise<string | null> {
-    return this.addContainerAt(type, { sheet: this.state.activeSheet, row: anchor.row, col: anchor.col }, { w: anchor.w, h: anchor.h }, undefined, true)
+  async addContainer(type: string, anchor: { row: number; col: number; w: number; h: number }): Promise<string | null> {
+    const slide = this.state.activeSlide
+    if (!slide) return this.addContainerAt(type, { sheet: this.state.activeSheet, row: anchor.row, col: anchor.col }, { w: anchor.w, h: anchor.h }, undefined, true)
+    const { x, y, w, h } = insertFrame('container', null, this.slideObjects(slide).length)
+    const id = await this.addContainerAt(type, { slide, x, y }, { w, h }, undefined, true)
+    if (id) await this.select(id)
+    return id
   }
 
   /** Who wants to hear of inserted and deleted rows and columns at once: the chart panel, whose draft follows them. */
@@ -992,10 +999,11 @@ export class Session extends BaseSession<State> implements SlideHost {
   }
 
   /** Name cells that have no name and describe them, one step in the history (D1317): the id they have from then on, or
-   * `false` after telling the person why not. */
-  async nameAndDescribeRange(range: NameRegion, name: string, description: string): Promise<string | false> {
-    const done = await this.write('name_and_describe_range', { range, name, description })
-    return done === false ? false : (done.id as string)
+   * `false` after telling the person why not; a name the server refuses comes back as its sentence, for the dialog. */
+  async nameAndDescribeRange(range: NameRegion, name: string, description: string): Promise<string | false | Refused> {
+    const done = await this.write('name_and_describe_range', { range, name, description }, refusedInWords)
+    if (done === false) return false
+    return 'refused' in done ? { refused: String(done.refused) } : (done.id as string)
   }
 
   /** Call a name something else; the formulas that use it are rewritten. */

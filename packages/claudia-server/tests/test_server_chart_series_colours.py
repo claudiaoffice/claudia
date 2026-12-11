@@ -9,8 +9,8 @@ from claudia_computes import AddSheet, WorkbookModel
 from claudia_computes.chart_colours import SERIES_COLOURS
 from claudia_computes.testing import chart_definition
 from claudia_core import CreateStyle, Document, MemoryStore, StyleDef
+from claudia_server.apps.computes.methods import computes_methods
 from claudia_server.auth import Account
-from claudia_server.computes import computes_methods
 from claudia_server.protocol import Context, Limits, answered
 
 ANN = Account("ann", "owner")

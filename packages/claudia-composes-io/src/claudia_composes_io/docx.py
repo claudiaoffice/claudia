@@ -18,13 +18,14 @@ custom style. Paragraphs can be changed, added and removed; paragraphs cannot be
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from itertools import count
 from typing import Any, cast
 
-from claudia_office_io import DocumentInfo, Loss, LossLog
+from claudia_office_io import DocumentInfo, Loss, LossLog, Reading
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
@@ -38,13 +39,22 @@ from claudia_composes import (
     Paragraph,
     ParagraphAnchor,
     Proposal,
-    Run,
     TextModel,
     builtin_styles,
 )
-from claudia_core import MAX_LIST_LEVEL, ListItem, Rasterise, StyleBook, TableDef, VisualObject, plain, primitive
+from claudia_core import (
+    MAX_LIST_LEVEL,
+    ListItem,
+    Rasterise,
+    RefField,
+    StyleBook,
+    TableDef,
+    VisualObject,
+    plain,
+    primitive,
+)
 from claudia_odf_io import is_written, look_of, stamp_office_meta
-from claudia_opc_io import owns, reconcile
+from claudia_opc_io import docx_fonts_in, owns, reconcile
 
 from ._annotations import Annotations, name_paragraphs, word_bookmark_names
 from ._boxes import box_losses
@@ -53,8 +63,11 @@ from ._docx_boxes import BoxEdits, BoxWriter, FileBox, file_boxes, restyled_word
 from ._docx_comments import write_comment
 from ._docx_contents import body_order, write_contents
 from ._docx_fonts import own_fonts, style_fonts
+from ._docx_languages import LanguageReader, language_only, stated_looks
 from ._docx_links import Carried, carry_links
 from ._docx_lists import ListReading, ListWriter, numbering_in, read_lists
+from ._docx_names import patch_name_bookmarks
+from ._docx_package import PackageParts
 from ._docx_paragraphs import hidden_content, place, remove
 from ._docx_pictures import (
     FilePicture,
@@ -78,6 +91,7 @@ from ._docx_setup import Setup, forget_the_template, read_setup, write_language,
 from ._docx_styles import WORD_NAMES, ParagraphStyles, WordNames, unsaid_of, write_styles
 from ._docx_tables import read_tables, write_table
 from ._fonts import take_fonts
+from ._languages import ReadLanguages, languages_of, restated, stated
 from ._own_styles import OwnStyles
 from ._pictures import picture_losses, pictures_of
 from ._proposals import WhenMade, open_replacements, when_made
@@ -145,7 +159,15 @@ def text_to_docx(
         if paragraph.item is not None:
             lists.write(docx_paragraph, paragraph.item)
         marks = _floating_runs(model, paragraph.id, pictures, boxes)
-        _fill_paragraph(docx_paragraph, paragraph.text, by_paragraph.get(paragraph.id, []), change_ids, when, marks)
+        _fill_paragraph(
+            docx_paragraph,
+            paragraph.text,
+            by_paragraph.get(paragraph.id, []),
+            change_ids,
+            when,
+            marks,
+            looks=_stated(paragraph),
+        )
         if paragraph.fields:
             said = shown.get(paragraph.id, ())
             swap_fields(
@@ -213,7 +235,12 @@ def _patch_lists(
 def _targets(model: TextModel) -> set[str]:
     """The paragraphs of the text that a reference points at: they get a bookmark."""
     paragraphs = {paragraph.id for paragraph in model.paragraphs}
-    return {f.target for paragraph in model.paragraphs for f in paragraph.fields if f.target in paragraphs}
+    return {
+        f.target
+        for paragraph in model.paragraphs
+        for f in paragraph.fields
+        if isinstance(f, RefField) and f.target in paragraphs
+    }
 
 
 def _patch_setup(document: Any, baseline: TextModel, current: TextModel) -> tuple[WordNames, set[str]]:
@@ -314,6 +341,8 @@ class _ParagraphWriter:
         )
         if dropped and self.losses is not None:
             self.losses.add("removed-link", count=dropped)
+        if restated(before, after):
+            looks = stated_looks(after.text, languages_of(after), looks)  # the languages as the text states them now
         clear_runs(docx_paragraph)
         self._fill(docx_paragraph, after, carried, looks)
         return docx_paragraph._p
@@ -333,8 +362,15 @@ class _ParagraphWriter:
             self.when,
             self.marks.get(paragraph.id, []),
             carried,
-            looks,
+            looks if looks is not None else _stated(paragraph),
         )
+
+
+def _stated(paragraph: Paragraph) -> list[Any] | None:
+    """The run properties of each character of a paragraph written anew: the languages it states (E17.7, D1844);
+    ``None`` when it states none, so that its words are written plain."""
+    languages = languages_of(paragraph)
+    return stated_looks(paragraph.text, languages) if any(languages) else None
 
 
 def _remove_paragraph(element: Any, losses: LossLog | None) -> None:
@@ -461,11 +497,12 @@ def docx_to_text(docx_bytes: bytes) -> TextModel:
     return _text_of(_open(docx_bytes))
 
 
-def read_docx(docx_bytes: bytes) -> tuple[TextModel, tuple[Loss, ...]]:
-    """The model of ``docx_bytes`` (:func:`docx_to_text`) and what it does not show (:func:`docx_import_losses`),
-    from one reading of the file (PERF-18)."""
+def read_docx(docx_bytes: bytes) -> Reading:
+    """The model of ``docx_bytes`` (:func:`docx_to_text`), what it does not show (:func:`docx_import_losses`) and the
+    fonts it carries, from one reading of the file (PERF-18, PERF-24)."""
     opened = _open(docx_bytes)
-    return _text_of(opened), _losses_of(opened)
+    fonts = docx_fonts_in(PackageParts(opened.document.part.package))
+    return Reading(_text_of(opened), _losses_of(opened), fonts)
 
 
 @dataclass(frozen=True)
@@ -477,17 +514,34 @@ class _Opened:
     setup: Setup
     pictures: list[FilePicture]
     boxes: list[FileBox]
+    #: what the file says of the language of each character of each paragraph of the body, by its ``w:p`` (E17.7)
+    languages: dict[Any, ReadLanguages]
 
 
 def _open(docx_bytes: bytes) -> _Opened:
     document = Document(BytesIO(docx_bytes))
+    reader = LanguageReader(document)
     return _Opened(
         document,
         read_lists(document.paragraphs, numbering_in(document)),
         read_setup(document),
         file_pictures(document),
         file_boxes(document),
+        {each._p: reader.read(each) for each in document.paragraphs},
     )
+
+
+def _style_languages(opened: _Opened) -> Counter[str]:
+    """How many paragraphs state a language that came from each style of the file (D1844: the one loss)."""
+    found: Counter[str] = Counter()
+    for paragraph in opened.document.paragraphs:
+        read = opened.languages[paragraph._p]
+        if not read.styles:
+            continue
+        language, runs = stated(read, plain(paragraph.text), opened.setup.language)
+        if language is not None or any(run.language is not None for run in runs):
+            found.update(read.styles)
+    return found
 
 
 def _word_bases(document: Any) -> dict[str, str | None]:  # noqa: ANN401
@@ -528,11 +582,11 @@ def _text_of(opened: _Opened) -> TextModel:
             named[f"b{index}"] = around
         if found:
             referring.append((len(paragraphs), found))
-        runs = (Run(len(text), None),) if text else ()
+        language, runs = stated(opened.languages[docx_paragraph._p], text, setup.language)
         item = reading.items.get(docx_paragraph._p)
         if _style_numbers(docx_paragraph._p in reading.styled, styles, style_id, item, numbered):
             item = None  # the style numbers it: Word's numbered headings
-        paragraphs.append(Paragraph(f"b{index}", style_id, text, runs, item))
+        paragraphs.append(Paragraph(f"b{index}", style_id, text, runs, item, language=language))
     for at, found in referring:  # now that every bookmark is known
         paragraphs[at] = with_references(paragraphs[at], found, marked)
     model = TextModel(
@@ -628,9 +682,10 @@ def docx_import_losses(docx_bytes: bytes) -> tuple[Loss, ...]:
     """What :func:`docx_to_text` does not show of the file, each as a code (``"table"``, ``"list-look"`` (a list drawn
     otherwise than the model draws it), ``"list-depth"``, ``"page"`` (a page the model cannot hold), ``"frame"``,
     ``"picture"`` (a picture the model does not show as it is: cropped, flipped, stretched, in a table, an image the app
-    cannot decode), ``"footnote"``, ``"comment"``, ``"formatting"``, ``"link"``, ``"tracked-change"`` and a ``"style"``
-    named by what the file calls it) with how many there are, in the order they come. None of it is lost from the
-    *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
+    cannot decode), ``"footnote"``, ``"comment"``, ``"formatting"`` (runs with a look of their own),
+    ``"paragraph-formatting"`` (paragraphs with one: centred, indented, spaced), ``"link"``, ``"tracked-change"`` and a
+    ``"style"`` named by what the file calls it) with how many there are, in the order they come. None of it is lost
+    from the *file*: an edit that is exported with :func:`apply_edits_to_docx` keeps all of it."""
     return _losses_of(_open(docx_bytes))
 
 
@@ -648,11 +703,14 @@ def _losses_of(opened: _Opened) -> tuple[Loss, ...]:
         "look": sum(1 for box in boxes if not box.look.matches(look_of(plain, box.body))),
         "table": _left_tables(document, body),
         "formatting": _formatted_runs(body),
+        "paragraph-formatting": _formatted_paragraphs(body),
     }
     for code, tags in _IMPORT_LOSSES:
         number = counts[code] if code in counts else sum(1 for tag in tags for _ in body.iter(qn(tag)))
         if number:
             losses.add(code, count=number)
+    for style, paragraphs in _style_languages(opened).items():
+        losses.add("style-language", style, count=paragraphs)
     return losses.result()
 
 
@@ -680,12 +738,33 @@ def _frames(body: Any, held: list[FileBox]) -> int:  # noqa: ANN401
 
 def _formatted_runs(body: Any) -> int:  # noqa: ANN401
     """How many runs of ``body`` have a look of their own: a run's ``w:rPr``, not a paragraph mark's, which shows
-    nothing (CODE-105)."""
-    return sum(1 for properties in body.iter(qn("w:rPr")) if properties.getparent().tag == qn("w:r"))
+    nothing (CODE-105), nor one that says only the words' language, which the text holds (E17.7)."""
+    return sum(
+        1
+        for properties in body.iter(qn("w:rPr"))
+        if properties.getparent().tag == qn("w:r") and not language_only(properties)
+    )
+
+
+#: What of a paragraph's ``w:pPr`` is no look of its own: its style and list, which the model holds, its mark's look,
+#: which shows nothing (CODE-105), the section it ends, and the record of a look it had before.
+_NOT_ITS_OWN_LOOK = frozenset(qn(tag) for tag in ("w:pStyle", "w:numPr", "w:rPr", "w:sectPr", "w:pPrChange"))
+
+
+def _formatted_paragraphs(body: Any) -> int:  # noqa: ANN401
+    """How many paragraphs of ``body`` have a look of their own, which the model does not hold (CODE-175): centred,
+    indented, spaced, right to left. Those in a table go with what is said of the table."""
+    return sum(
+        1
+        for paragraph in body.iterchildren(qn("w:p"))
+        if (properties := paragraph.find(qn("w:pPr"))) is not None
+        and any(child.tag not in _NOT_ITS_OWN_LOOK for child in properties)
+    )
 
 
 #: What a docx has that the model does not show, by code in the order it is reported: the elements to count (the
-#: runs with a look of their own are counted by :func:`_formatted_runs`, the looks and depths of lists by
+#: runs and paragraphs with a look of their own are counted by :func:`_formatted_runs` and
+#: :func:`_formatted_paragraphs`, the looks and depths of lists by
 #: :func:`read_lists`).
 _IMPORT_LOSSES = (
     ("table", ("w:tbl",)),
@@ -698,6 +777,7 @@ _IMPORT_LOSSES = (
     ("footnote", ("w:footnoteReference", "w:endnoteReference")),
     ("comment", ("w:commentReference",)),
     ("formatting", ()),
+    ("paragraph-formatting", ()),
     ("link", ("w:hyperlink",)),
     ("tracked-change", ("w:ins", "w:del")),
 )
@@ -838,6 +918,7 @@ def apply_edits_to_docx(
     change_times: Mapping[str, str] | None = None,
     losses: LossLog | None = None,
     rasterise: Rasterise | None = None,
+    annotations: Annotations | None = None,
 ) -> bytes:
     """Re-export ``current`` to docx by patching only what changed since ``baseline`` (the model as it stood
     right after :func:`docx_to_text` imported ``original_bytes``) onto those same bytes, instead of rebuilding
@@ -865,7 +946,11 @@ def apply_edits_to_docx(
 
     Raises :class:`UnsupportedEdit` for what cannot be patched: a baseline that is not what the file holds, paragraphs
     moved relative to each other (a move would have to carry what is inside a paragraph, which it does not know), and
-    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31)."""
+    a table of contents in either model (it is not a paragraph of the file; the file is written anew, E9.31).
+
+    A paragraph whose name changed since ``baseline`` has its bookmarks brought in step with ``annotations``, the names
+    a person gave (D1311, see ``_docx_names.patch_name_bookmarks``); the bookmarks of every other paragraph stay.
+    Comments are not written into a kept file: an export that asks for them writes a new one."""
     _no_contents(baseline, current)
     held = baseline.paragraphs
     document = Document(BytesIO(original_bytes))
@@ -912,6 +997,8 @@ def apply_edits_to_docx(
             last = writer.edit(paragraph_of[after.id], before, after)
     elements = {paragraph_id: docx_paragraph._p for paragraph_id, docx_paragraph in paragraph_of.items()}
     _patch_tables(document, baseline, current, file_tables, {**elements, **added}, _style_ids(document, names))
+    in_text = {**{each: elements[each] for each in elements if each in current_ids}, **added}
+    patch_name_bookmarks(document.element.body, baseline, current, annotations or Annotations(), in_text)
     pictures.settle(elements)
     boxes.settle(elements)
     patched = BytesIO()

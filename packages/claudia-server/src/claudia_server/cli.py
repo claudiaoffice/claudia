@@ -54,13 +54,14 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import shutil
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from claudia_ai import DEFAULT_DEVICE, ModelError, ModelRunner, OpenVinoModel
+from claudia_ai import DEFAULT_DEVICE, ModelError
 from claudia_core import DocumentModel
 from claudia_core.clock import utc_now
 from claudia_creates import ShapeLibrary
@@ -74,12 +75,12 @@ from .admin_api import AdminContext, AiRuntime, ai_factories_for, any_lens
 from .admin_sessions import AdminSessions
 from .admin_start import AdminOptions, AdminStart, prepare_administrators
 from .ai import Ai
-from .ai_desk import ProviderDesk
+from .ai_desk import ProviderDesk, Runner
 from .app import DEFAULT_MAX_WAITING, DEFAULT_MAX_WAITING_PER_ADDRESS, MIN_ACCESS_SECRET, create_app
-from .apps import methods_for
+from .apps.registry import methods_for
 from .auth import ScryptDirectory, UserDirectory
 from .certs import Certificate, CertificateError, ensure_certificate
-from .containers import RenderDesk
+from .containers import RenderDesk, RenderRecipe
 from .document_host import DocumentProcesses, ProcessHost
 from .document_plan import PLAIN, SEALED, DocumentPlan, RenderPlan, model_spec
 from .document_process import describe as describe_start
@@ -546,6 +547,12 @@ def _program_of(entry: object) -> str | None:
     return entry.get("path") if isinstance(entry, dict) else entry  # type: ignore[return-value]
 
 
+def _forget_kept_pictures(work: Path) -> None:
+    """Remove the pictures of containers kept under ``work``: the service's and each plugin's ``results`` folder."""
+    for folder in [work / "results", *work.glob("plugins/*/results")]:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def _tool_table(settings: ServerSettings) -> dict[str, object]:
     """The tools of the settings *as they are now*: the LaTeX programs of ``typeset`` and the ``render`` tools. Asked
     for again on every use, so what an administrator changes in Server settings takes effect without a restart."""
@@ -554,16 +561,21 @@ def _tool_table(settings: ServerSettings) -> dict[str, object]:
     return {name: path for name, path in tools.items() if path is not None}
 
 
-def _renderings(settings: ServerSettings, state_dir: Path, fonts: FontService) -> tuple[RenderDesk, list[str]]:
+def _renderings(
+    settings: ServerSettings, state_dir: Path, fonts: FontService, *, sealed: bool = False
+) -> tuple[RenderDesk, list[str]]:
     """What makes containers (D395): the built-in types, the manifests of the plugins folder and the tools the
     administrator registered (the LaTeX programs are those of the typeset settings). The lines are for the start-up
-    report: what is offered, and each manifest that could not be taken, with the reason."""
+    report: what is offered, and each manifest that could not be taken, with the reason. A server whose documents are
+    ``sealed`` keeps none of their pictures on disk, and lets go of those an earlier version kept (SEC-42)."""
     work = state_dir / "render"
+    if sealed:
+        _forget_kept_pictures(work)
     registry = builtin_registry(lambda: fonts.catalogue, work / "plugins")
     folder = Path(settings.render.plugins_dir) if settings.render.plugins_dir else state_dir / "plugins"
     reports = registry.load_directory(folder, work / "plugins")
     tools = _tool_table(settings)
-    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work)
+    service = RenderService(registry, ToolRegistry(lambda: _tool_table(settings)), work, keep_results=not sealed)
     lines = ["containers: " + ", ".join(plugin.manifest.type for plugin in registry.plugins())]
     lines += [f"  not used, {folder.name}/{r.file}: {r.error}" for r in reports if r.error]
     draw = svg_rasteriser(_program_of(tools.get("rsvg_convert")))
@@ -572,7 +584,11 @@ def _renderings(settings: ServerSettings, state_dir: Path, fonts: FontService) -
         if draw
         else "office files get containers as SVG only (no rsvg-convert; help topic render.configure-tools)"
     )
-    return RenderDesk(service, draw), lines
+
+    def recipe() -> RenderRecipe:  # how the document's worker makes the pictures (D1968): the tools as they are now
+        return RenderRecipe(state_dir, folder, _tool_table(settings), fonts.catalogue, keep_results=not sealed)
+
+    return RenderDesk(service, draw, recipe=recipe), lines
 
 
 def _hyphenation(args: argparse.Namespace, state_dir: Path) -> HyphenationService:
@@ -620,11 +636,12 @@ def _what_is_loaded(library: ShapeLibrary | None, desk: ProviderDesk) -> list[st
     return lines
 
 
-def _load_runner(model_dir: str, device: str, max_tokens: int, timeout: float) -> ModelRunner:
-    """Load the model of ``model_dir`` onto ``device``. ``UsageError`` if it cannot be loaded."""
+def _load_runner(ai_runtime: AiRuntime, model_dir: str, device: str, max_tokens: int, timeout: float) -> Runner:
+    """Load the model of ``model_dir`` onto ``device``, in an AI server of its own when documents run in processes
+    (D1970). ``UsageError`` if it cannot be loaded."""
     print(f"loading the AI model from {model_dir} on {device} (this can take a while) ...", flush=True)
     try:
-        return ModelRunner(OpenVinoModel(model_dir, device), max_new_tokens=max_tokens, timeout=timeout)
+        return ai_runtime.local_runner(model_dir, device, max_tokens, timeout)
     except ModelError as exc:
         raise UsageError(f"--ai-model-dir: {exc}") from exc
 
@@ -665,13 +682,14 @@ def _build_ai(
         enabled=enabled,
         anthropic_key=_operator_anthropic_key(args),
         anthropic_url=args.anthropic_base_url,
+        ai_server=bool(getattr(args, "document_processes", False)),
     )
     if args.ai_model_dir:
         if args.no_ai:
             raise UsageError("--ai-model-dir and --no-ai contradict each other")
         if args.ai_max_tokens < 1 or args.ai_timeout <= 0:
             raise UsageError("--ai-max-tokens and --ai-timeout must be positive")
-        runner = _load_runner(args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
+        runner = _load_runner(ai_runtime, args.ai_model_dir, args.ai_device, args.ai_max_tokens, args.ai_timeout)
         if not any_lens(models):
             runner.close()
             raise UsageError("--ai-model-dir: the ai does not know documents of this kind yet")
@@ -690,7 +708,7 @@ def _start_saved_provider(ai_runtime: AiRuntime, saved: AiSettings) -> None:
     local = None
     if saved.model_dir:
         try:
-            local = _load_runner(saved.model_dir, saved.device, saved.max_tokens, saved.timeout)
+            local = _load_runner(ai_runtime, saved.model_dir, saved.device, saved.max_tokens, saved.timeout)
         except UsageError as exc:
             print(f"warning: the AI model saved in the server settings could not be loaded: {exc}", file=sys.stderr)
             print("starting without it; open the server settings to fix or change it", file=sys.stderr)
@@ -1052,7 +1070,7 @@ def make_plan(argv: list[str] | None = None) -> Plan:
     hyphenation = _hyphenation(args, state_dir)
     languages = _languages(args, state_dir, hyphenation, settings)
     ai_factory_by_app, ai_runtime = _build_ai(args, models, settings)
-    renderings, rendering_lines = _renderings(settings, state_dir, fonts)
+    renderings, rendering_lines = _renderings(settings, state_dir, fonts, sealed=bool(args.dir))
     lock = _lock_folder(args)  # before any store touches the folder
     administrators = _administrators(args, state_dir, admins, certificate)  # before anybody can reach the server
     hub_options = {

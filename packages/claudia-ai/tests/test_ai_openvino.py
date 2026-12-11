@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from claudia_ai import ModelError, OpenVinoModel
+from claudia_ai import Counting, ModelError, OpenVinoModel
 
 USER = [{"role": "user", "content": "u"}]
 
@@ -27,6 +27,10 @@ def fake_genai(text="the answer is four", fail_loading=None, record=None):
         def apply_chat_template(self, messages, add_generation_prompt):
             record["messages"], record["generation_prompt"] = messages, add_generation_prompt
             return "|".join(m["role"] + ":" + m["content"] for m in messages) + "|assistant:"
+
+        def encode(self, prompt):
+            ids = types.SimpleNamespace(shape=[1, len(prompt.split("|"))])
+            return types.SimpleNamespace(input_ids=ids)
 
     class Result:
         def __init__(self, texts):
@@ -142,3 +146,29 @@ def test_the_names_used_exist_in_the_real_library():
     assert {"RUNNING", "STOP"} <= set(genai.StreamingStatus.__members__)
     assert callable(genai.LLMPipeline.generate) and callable(genai.LLMPipeline.get_tokenizer)
     assert callable(genai.Tokenizer.apply_chat_template)
+
+
+def test_the_window_is_read_from_the_models_config(folder):
+    assert OpenVinoModel(folder, genai=fake_genai()).window is None, "a folder that does not say"
+    (folder / "config.json").write_text('{"max_position_embeddings": "long", "n_positions": 0}')
+    assert OpenVinoModel(folder, genai=fake_genai()).window is None, "a config that says nothing usable"
+    (folder / "config.json").write_text("[]")
+    assert OpenVinoModel(folder, genai=fake_genai()).window is None, "a config that is not an object"
+    (folder / "config.json").write_text('{"max_position_embeddings": 32768}')
+    model = OpenVinoModel(folder, genai=fake_genai())
+    assert model.window == 32768
+    assert isinstance(model, Counting)
+
+
+def test_a_conversation_is_counted_as_the_model_reads_it(folder):
+    model = OpenVinoModel(folder, genai=fake_genai())
+    messages = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]
+    assert model.count_tokens(messages) == 3, "the stand-in's tokens: the two messages and the answer's start"
+
+
+def test_a_tokenizer_that_fails_is_a_model_error(folder):
+    genai = fake_genai()
+    model = OpenVinoModel(folder, genai=genai)
+    model._tokenizer = types.SimpleNamespace(apply_chat_template=lambda *a, **k: 1 / 0)
+    with pytest.raises(ModelError, match="the model cannot count"):
+        model.count_tokens(USER)

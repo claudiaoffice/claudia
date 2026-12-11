@@ -38,6 +38,8 @@ from multiprocessing.connection import Client, Connection, answer_challenge, del
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .workers import travelling
+
 if TYPE_CHECKING:
     from .document_link import Link
 
@@ -74,12 +76,12 @@ def _work(connection: Connection, jobs: queue.SimpleQueue[tuple[Callable[..., An
         try:
             answer: tuple[bool, Any] = (True, fn(*args, **kwargs))
         except BaseException as error:  # noqa: BLE001 - every failure is the job's answer, as in a process pool
-            answer = (False, error)
+            answer = (False, travelling(error))  # one that cannot be pickled goes back by its name (CODE-159)
         try:
             connection.send(answer)
         except (EOFError, OSError):
             os._exit(0)
-        except Exception as error:  # the answer cannot be pickled: say so instead
+        except Exception as error:  # a result that cannot be pickled: say so instead
             connection.send((False, RuntimeError(f"the worker's answer could not be sent: {error!r}")))
 
 

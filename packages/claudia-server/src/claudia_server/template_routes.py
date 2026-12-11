@@ -12,6 +12,7 @@ Whoever may make documents may ask: with an access secret, only those who know i
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 
 from fastapi import APIRouter, HTTPException, Request
@@ -25,7 +26,7 @@ from .protocol import normalize_locale
 from .suite import Suite
 from .template_library import SUFFIX, TemplateLibrary, describe, slug
 from .thing_names import name_unnamed_things
-from .uploads import UploadDesk, UploadRefused
+from .uploads import Upload, UploadDesk, UploadRefused
 
 
 def template_router(
@@ -59,13 +60,17 @@ def template_router(
             uploads.room_for(address)  # before the deck is made: a full desk costs nothing
         except UploadRefused as exc:
             raise HTTPException(exc.status, exc.message) from exc
-        deck = start_from_template(template)
-        name_unnamed_things(deck, normalize_locale(locale))
-        data = write_export(
-            deck.app, deck.state_schema, deck.serialize(), exporter=template.info.name, exported_at=utc_now()
-        )
+
+        def made() -> Upload:
+            deck = start_from_template(template)
+            name_unnamed_things(deck, normalize_locale(locale))
+            data = write_export(
+                deck.app, deck.state_schema, deck.serialize(), exporter=template.info.name, exported_at=utc_now()
+            )
+            return uploads.probe(f"{slug(template.info.name)}{SUFFIX}", data)
+
         try:
-            held = uploads.put(address, f"{slug(template.info.name)}{SUFFIX}", data)
+            held = uploads.hold(address, await asyncio.to_thread(made))  # the deck is made beside the loop (PERF-27)
         except UploadRefused as exc:
             raise HTTPException(exc.status, exc.message) from exc
         return {**held.describe(), "hosted": True}

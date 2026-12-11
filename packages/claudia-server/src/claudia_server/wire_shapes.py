@@ -16,6 +16,9 @@ from typing import Any, Literal, NotRequired, TypedDict
 from pydantic import ConfigDict, TypeAdapter, ValidationError, with_config
 
 __all__ = [
+    "BibliographyEntry",
+    "BibliographyEvent",
+    "BibliographyView",
     "BranchView",
     "ChatEvent",
     "ChatMessage",
@@ -25,6 +28,7 @@ __all__ = [
     "LogEntry",
     "OriginalLineData",
     "Revisioned",
+    "SigningKeyKept",
     "UndoState",
     "ViaData",
     "closed",
@@ -79,11 +83,52 @@ Origin = Literal["do", "undo", "redo"]
 
 
 @closed
+class SigningKeyKept(TypedDict):
+    """What ``set_signing_key`` answers: whether the key was written now (``False``: the document had it already)."""
+
+    kept: bool
+
+
+@closed
 class Revisioned(TypedDict):
     """Where the document is: its revision (``None`` before the first change) and the line it is on."""
 
     revision: str | None
     branch: str
+
+
+@closed
+class BibliographyEntry(TypedDict):
+    """One entry of a text's bibliography (E9.15, D2183, D2185): its id, its name and whether a person chose it (else
+    it is worked out from the entry), its citation key and type, the family names of its authors (or editors) and
+    whether there are more than it names, its year and title decoded for display, and its BibTeX text exactly as it
+    was given."""
+
+    id: str
+    name: str
+    named: bool
+    key: str
+    type: str
+    authors: list[str]
+    more_authors: bool
+    year: str
+    title: str
+    text: str
+
+
+@closed
+class BibliographyView(TypedDict):
+    """The bibliography of a text: its entries in the order they were added."""
+
+    entries: list[BibliographyEntry]
+
+
+@closed
+class BibliographyEvent(TypedDict):
+    """The bibliography of the text changed: all its entries, as ``bibliography`` answers them."""
+
+    type: Literal["bibliography"]
+    entries: list[BibliographyEntry]
 
 
 @closed

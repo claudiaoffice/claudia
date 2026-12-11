@@ -19,6 +19,15 @@ python3 -m claudia_server --no-tls --host 0.0.0.0 --behind-proxy --allow-host cl
 Without `--dir` documents are kept in memory and are gone when the server stops. A server takes a lock on its `--dir`
 (D435): a second server on the same folder refuses to start.
 
+**Where the code is** (CODE-29). Each app's part of the server is a package of its own in `claudia_server/apps/`:
+`apps/computes/`, `apps/composes/` and `apps/creates/` each hold the app's method table (`methods`), its search, the
+ai's lens on its documents (`lens`) and, for computes and composes, the scripted stand-in (`standin`);
+`apps/registry.py` says which table and ai a document of each app gets. Importing one app loads neither of the others.
+Computes' methods are one module per feature (`cells`, `charts`, `names`, `pivots`, `objects`, `randomness`,
+`outcomes`, `print_setup`, `functions`, `export`), each registering its methods on the one table that `methods.py`
+assembles (CODE-21). What every app shares — the protocol, the wire, objects, styles, names, search — stays at the top
+of `claudia_server`.
+
 ## Addresses
 
 | Address | |
@@ -79,7 +88,8 @@ reload it. The welcome says the server's own version as `protocol`.
 When the handshake fails the server answers and closes the socket with a code: 4400 bad request, 4401 unauthorized,
 4403 foreign origin or host, 4404 no such document, 4408 no hello in time, 4426 a protocol version the server does not
 support, 4429 too many tries, 1013 too many connections,
-too many people waiting to be let in, a full server or a client that is too slow.
+too many people waiting to be let in, a full server or a client that is too slow. An open window is closed with 4404
+too when an owner deletes its document, after `document_deleted` reached it (CODE-177).
 
 **Wrong passwords make the next try wait** (D1266, `login_throttle.py`). Three tries are free; after that each wrong
 password makes the next try wait 1, 2, 4, 8 … seconds, at most 30 per address and 10 per document and name, and the wait is
@@ -238,15 +248,24 @@ answer `forbidden`. A person who was away gets the new keys at her next login, f
   `--ai-max-tokens` (512) limits an answer and `--ai-timeout` (180 s) the time it may take. The model is loaded before
   the server listens, so a wrong folder, a missing library or a device that is not there stops the server with a
   message that says what to do. Nothing leaves the machine. The questions of all documents wait in one queue and are
-  answered one at a time, in order (`ModelRunner`); a document refuses more than four waiting questions. While the model
+  answered one at a time, in order (`ModelRunner`); a document refuses more than four waiting questions.
+  When documents run in processes of their own, the model runs in the **AI server** (D1970-D1973), a process the
+  main process starts (`python -m claudia_ai.server`, or `claudia-server.exe --ai-server`) and asks over REST on
+  127.0.0.1 with a key (API v1: see `claudia_ai.server`). A crash or an out-of-memory kill of the model then takes
+  nothing else with it: the question that was running is answered "The model stopped; try again.", the AI page says
+  why, and the next question starts a new AI server. After three deaths in five minutes it stays down until the AI
+  page is saved again or an administrator presses Start again there. The AI page shows its state (starting, ready,
+  stopped, held down; `GET /api/admin/ai/server`, `POST /api/admin/ai/server/start-again`). An answer 30 s past its time limit has the AI server killed (the model no longer asks whether
+  to stop). A question given up in a document stops the model, and more than eight waiting questions are refused at
+  once. With `--in-process-documents` the model stays in the server's process. While the model
   works the event loop serves everybody else and the others see "ai is typing". A failure is answered in the chat
   ("I could not answer: ..."), never silently. In a workbook the model may ask for `set_cells`, `add_sheet`,
   `structure`, `resize_lines` and `search_replace`; in a presentation (E7.9, D265) for `add_slide`, `add_object` (text boxes and
   shapes), `set_text`, `set_paragraph_style`, `move_object`, `resize_object` and `remove_object`, and it reads
-  `slides`, `slide`, `shapes` and `styles` (`claudia_server.slide_lens`); in a text (E7.10, D680) for `replace_words`,
+  `slides`, `slide`, `shapes` and `styles` (`claudia_server.apps.creates.lens`); in a text (E7.10, D680) for `replace_words`,
   `add_paragraphs` and `set_style` when the asker chose *act* and `propose_words` when she chose *propose*, naming
   paragraphs by id and words by quoting them (D681), and it reads `read_paragraphs`, `outline`, `styles` and `proposals`
-  (`claudia_server.document_lens`); it is told how in its prompt, built from
+  (`claudia_server.apps.composes.lens`); it is told how in its prompt, built from
   the method table, and may ask for nothing else (`apps.MODEL_METHODS`). Each request that fails is reported to the
   asker with the reason. A presentation server without a model answers `@ai` that it has none. It remembers the last six exchanges with each person while the document is loaded.
   What is provisional: the prompt names the sheets but does not show cell contents yet (E7.5), and the answer is
@@ -269,7 +288,7 @@ python3 -m claudia_server --dir ~/claudia-docs --in-process-documents
 ```
 
 The main process keeps the sockets, the web app, the settings pages and the server's shared things (fonts,
-hyphenation, the AI's model). Each document's process keeps the document, its key (the password is checked there,
+hyphenation, the runner of the AI server). Each document's process keeps the document, its key (the password is checked there,
 D1881), its journal and its ai's engine (D1892). They talk over one socket pair, and the main process passes a window's
 frames through without reading them (D1887). The list of documents, a lookup by uid and a file placed as it is are
 answered from the folder, without opening anything (D1893).
@@ -286,6 +305,8 @@ administrator has been told" (4513, final), the log has an error line, and it st
 the server (`supervisor/held.json` in the state folder), until an administrator opens it again:
 
 ```text
+GET  /api/admin/documents/kept                         what is kept: by app the count, bytes on disk, last change; the largest; free disk
+GET  /api/admin/documents/in-use                       what runs: each open document's people, state, memory, deaths in 5 min; those held
 GET  /api/admin/documents/held                         the documents held closed, since when, how the last process ended
 POST /api/admin/documents/held/<app>/<id>/reopen       open one again (its deaths are forgotten)
 ```
@@ -299,7 +320,8 @@ one run); the page for them comes later.
 
 **Heavy jobs (E3.15 S5, D1882, D1960-D1962).** Every document, in a process of its own or not, runs its heavy jobs in a
 worker of its own, never on the loop that answers its people: an export to an office format, reading a file to import, a
-formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967). The worker
+formula that calls a heavy function (computed whole, D1884), the what-if outcomes of a large model (D1967), the picture
+of a container (D1968: one that finds no job free waits and is tried again every second, never dropped). The worker
 starts with the document's first heavy job and ends after a minute without one. At most `heavy_jobs` run at once on the
 whole server (one for each CPU, at least 2); a job that finds none free is refused at once ("The server is busy, try
 again in a moment."), and a heavy formula is tried again with the next change. A job runs at most its time limit (a
@@ -309,7 +331,7 @@ moment later (0.3 s, so that a burst of typing computes it once). A worker that 
 Linux and macOS the server forks a document's worker from the same forkserver as its document processes (D1966): it
 starts in about 10 ms, holds the document's memory cap, and ends with its document, even in the middle of a job. These
 are Server settings (`PUT /api/admin/settings/jobs` with `heavy_jobs`, `wait_seconds`, `idle_seconds`, `limits` by
-`formula`, `import`, `export`, `outcomes` (60 s); `--heavy-jobs N` for one run).
+`formula`, `import`, `export`, `outcomes` (60 s), `render` (120 s); `--heavy-jobs N` for one run).
 
 **For tests (D1965).** With `CLAUDIA_REQUIRE_DOCUMENT_PROCESSES=1` a server that would keep its documents in its own
 process (no `--dir` or `--plain-dir`, or `--in-process-documents`) does not start. `./run-e2e.sh` sets it, so that every
@@ -370,7 +392,9 @@ document processes: one per open document, each started from nothing (this syste
   blocks with a head record, and a snapshot is left, so that opening replays only what came after it. Somebody who
   holds the file but no key can still delete the newest blocks and the head together, or put back an older copy of the
   whole file; neither can be told from the file alone. Undo steps made before the snapshot are not restored when a
-  document is opened.
+  document is opened. Packing, the pack before a download of the Claudia file and the renewal of the keys when a
+  person is removed or lowered to viewer run in a thread of the document's process (D1969): the document goes on
+  answering reads, cursors and presence, and changes made meanwhile are saved, and answered, once it is done.
 * **Recovery key.** The owner of a new document is shown a recovery key (13 groups of 4 letters and digits) once, in the
   web app, before the document opens. It is the only way back in for somebody who forgot their password ("I forgot my
   password" on the start page: document, name, recovery key and a new password); that person keeps their role, and
@@ -489,6 +513,9 @@ region `{"kind": "objects", "slide": "s1", "ids": ["o1"]}` for `presence` and `l
 * **Deleting a slide.** `remove_slide` (`slide`) takes a slide away with everything on it, its notes and planned time,
   and the provisional layout nobody named that it was the last to follow (D1536), in one step; the only slide of a
   presentation stays (`command_error`).
+* **Moving a slide.** `move_slide` (`slide`, `at`) puts a slide at place `at` (from 0), the others keeping their order
+  (D2221), in one step that undo takes back; an unknown slide, a place the presentation does not have and the place
+  the slide has already are `command_error`. Undoing it is refused once a colleague moved or removed the same slide.
 * **The offer (E10.5, D1533).** `set_slide_layout` and `add_slide` give the slide an empty box in each placeholder it
   has nothing in; an empty box the new layout has no place for goes. `move_object`, `resize_object`, `rotate_object`,
   `set_object_style` and `remove_object` on a slide's box that takes a placeholder put that slide on a provisional

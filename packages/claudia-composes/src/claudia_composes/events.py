@@ -36,6 +36,25 @@ class TextChanged:
 
 
 @dataclass(frozen=True)
+class LanguagesChanged:
+    """The languages stated in a paragraph changed (E17.7, D1843): its own (``None``: the document's), or those of its
+    words, which ``runs`` carry as they now are."""
+
+    paragraph: str
+    language: str | None
+    runs: tuple[Run, ...] = ()
+
+    def to_data(self) -> dict:
+        """The plain-data form of the event, as sent to clients."""
+        return {
+            "type": "languages",
+            "paragraph": self.paragraph,
+            "language": self.language,
+            "runs": runs_to_data(list(self.runs)),
+        }
+
+
+@dataclass(frozen=True)
 class ParagraphSplit:
     """The paragraph ``paragraph`` was cut at ``offset``; the rest is the new paragraph ``new_id``, right after it."""
 

@@ -11,7 +11,7 @@ from claudia_core import Document, MemoryStore, SetRole
 from claudia_creates import DefineLayout, SlideModel
 from claudia_creates.template import TemplateInfo
 from claudia_server import create_app
-from claudia_server.apps import methods_for
+from claudia_server.apps.registry import methods_for
 from claudia_server.document_host import DocumentProcesses, ProcessHost
 from claudia_server.document_plan import PLAIN, DocumentPlan, model_spec
 from claudia_server.filestore import FileDirectory, FileProvider

@@ -3,8 +3,9 @@
 Feature: Objects, styles and the palette work the same in a text, a workbook and a presentation
 
   # -- a viewer --------------------------------------------------------------------------------------------
-  # UX-69: today a viewer's greyed entries and object gestures are silent; she is not told.
-  @core @app:composes @app:computes @app:creates @pending:UX-69
+  # UX-69: she is told when she opens a menu her editing entries were left out of, clicks a greyed entry, opens a
+  # dialog of styles or colours, or drags or deletes an object; a click that only selects an object stays quiet.
+  @core @app:composes @app:computes @app:creates
   Scenario Outline: A viewer who tries to change something is told she can only look, and nothing is sent
     Given a <document> that I may only view
     When I try to <change>

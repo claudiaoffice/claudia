@@ -15,6 +15,10 @@ its own, ``Hub.sweep``), the record is written and synced at once, as before, th
 
 **Barriers** (D2015): a step that reads, swaps or replaces the journal file first calls :meth:`JournalQueue.drain`.
 
+**Turns** (D1969): a step that rewrites the document's file and its journal (packing, the renewal of keys) runs as a
+*turn* of the queue, :meth:`JournalQueue.in_turn`: on the queue's writing thread, after every record queued before it,
+while the records queued after it wait. Inline (see above) it runs where it is asked for, as the queue's only writer.
+
 **A failed sync** (D2013) fails its batch and everything queued after it: the store cuts the journal back to what was
 durable, the queue refuses every later record (:class:`NotSaved`) and tells its listeners, and the hub evicts the
 document.
@@ -27,8 +31,8 @@ import contextlib
 import logging
 import threading
 from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
-from typing import Protocol
+from concurrent.futures import Future, ThreadPoolExecutor
+from typing import Any, Protocol
 
 log = logging.getLogger(__name__)
 
@@ -48,11 +52,31 @@ class NotSaved(OSError):
 class JournalSink(Protocol):
     """Where a queue writes: the store of one document."""
 
-    def write_synced(self, frames: Sequence[bytes]) -> None:
+    def write_synced(self, frames: Sequence[Any]) -> None:
         """Write the records and return when they are on disk (one ``fsync``)."""
 
     def drop_unsynced(self) -> None:
         """A write failed: cut the journal back to the end of the last batch that was synced."""
+
+
+class _Turn:
+    """A job run in its turn, and the future that has its answer."""
+
+    def __init__(self, job: Callable[[], Any]):
+        self.job = job
+        self.future: Future = Future()
+
+    def run(self) -> None:
+        if not self.future.set_running_or_notify_cancel():
+            return
+        try:
+            self.future.set_result(self.job())
+        except BaseException as error:  # the caller hears of it through the future
+            self.future.set_exception(error)
+
+    def refuse(self) -> None:
+        if self.future.set_running_or_notify_cancel():
+            self.future.set_exception(NotSaved("the journal of this document could not be written"))
 
 
 def journal_threads() -> ThreadPoolExecutor:
@@ -68,7 +92,7 @@ class JournalQueue:
         self._threads: ThreadPoolExecutor | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._state = threading.Condition()
-        self._waiting: list[tuple[int, bytes]] = []
+        self._waiting: list[tuple[int, Any, int] | _Turn] = []  # records (position, record, size), turns; in order
         self._writing = False
         self._failed = False
         self._pending_bytes = 0
@@ -92,9 +116,9 @@ class JournalQueue:
         self._on_failure.append(listener)
 
     # -- the store ---------------------------------------------------------------------------
-    def submit(self, frame: bytes) -> None:
-        """Queue one sealed record. Inline (see the module text) it is on disk when this returns, or this raises.
-        :class:`NotSaved` once a sync has failed."""
+    def submit(self, frame: Any, size: int | None = None) -> None:
+        """Queue one record for the sink, of ``size`` bytes (``len(frame)`` if not given). Inline (see the module text)
+        it is on disk when this returns, or this raises. :class:`NotSaved` once a sync has failed."""
         loop = self._running_loop()
         if loop is None:
             self._write_inline(frame)
@@ -102,13 +126,33 @@ class JournalQueue:
         with self._state:
             self._refuse_if_failed()
             self.position += 1
-            self._waiting.append((self.position, frame))
-            self._pending_bytes += len(frame)
+            size = len(frame) if size is None else size
+            self._waiting.append((self.position, frame, size))
+            self._pending_bytes += size
             if self._writing:
                 return
             self._writing = True
         self._loop = loop
         self._start_batches()
+
+    def in_turn(self, job: Callable[[], Any]) -> Future:
+        """Run ``job`` in its turn (see the module text) and return the future of its answer; what it raises is in the
+        future too. Inline the future is done when this returns. :class:`NotSaved` once a sync has failed, here or
+        (for a turn that waited behind the failed sync) in the future."""
+        turn = _Turn(job)
+        loop = self._running_loop()
+        if loop is None:
+            self._run_inline(turn)
+            return turn.future
+        with self._state:
+            self._refuse_if_failed()
+            self._waiting.append(turn)
+            if self._writing:
+                return turn.future
+            self._writing = True
+        self._loop = loop
+        self._start_batches()
+        return turn.future
 
     def drain(self) -> None:
         """Return when every record queued so far is on disk (a barrier, D2015). :class:`NotSaved` if a sync failed."""
@@ -135,7 +179,22 @@ class JournalQueue:
         if self._failed:
             raise NotSaved("the journal of this document could not be written")
 
-    def _write_inline(self, frame: bytes) -> None:
+    def _run_inline(self, turn: _Turn) -> None:
+        """Run a turn here and now, as the queue's only writer (as :meth:`_write_inline`)."""
+        with self._state:
+            self._state.wait_for(lambda: not self._writing)
+            self._refuse_if_failed()
+            self._writing = True
+        try:
+            turn.run()
+        finally:
+            with self._state:
+                self._writing = more = bool(self._waiting)
+                self._state.notify_all()
+            if more:
+                self._start_batches()
+
+    def _write_inline(self, frame: Any) -> None:
         """Write one record here and now, as the queue's only writer: after what a loop queued before it, and before
         what a loop queues while it is written (that waits, then goes to the pool)."""
         with self._state:
@@ -166,23 +225,33 @@ class JournalQueue:
             self._write_batches()
 
     def _write_batches(self) -> None:
-        """On a thread of the pool: write what is waiting, one sync per batch, until nothing is."""
+        """On a thread of the pool: write what is waiting, one sync per batch, until nothing is; a turn ends a batch
+        and runs before the records after it."""
         while True:
             with self._state:
-                batch, self._waiting = self._waiting, []
-                if not batch:
+                if not self._waiting:
                     self._writing = False
                     self._state.notify_all()
                     return
+                first = self._waiting[0]
+                if isinstance(first, _Turn):
+                    del self._waiting[0]
+                else:
+                    cut = next((i for i, w in enumerate(self._waiting) if isinstance(w, _Turn)), len(self._waiting))
+                    batch: list[tuple[int, Any, int]] = self._waiting[:cut]  # type: ignore[assignment]  # records only
+                    del self._waiting[:cut]
+            if isinstance(first, _Turn):
+                first.run()
+                continue
             try:
-                self._sink.write_synced([frame for _, frame in batch])
+                self._sink.write_synced([frame for _, frame, _ in batch])
             except BaseException:
                 self._fail()
                 return
             mark = batch[-1][0]
             with self._state:
                 self._durable = mark
-                self._pending_bytes -= sum(len(frame) for _, frame in batch)
+                self._pending_bytes -= sum(size for _, _, size in batch)
                 self._state.notify_all()
             self._post(self._tell_durable, mark)
 
@@ -191,9 +260,12 @@ class JournalQueue:
         self._cut_back()
         with self._state:
             self._failed = True
+            turns = [w for w in self._waiting if isinstance(w, _Turn)]
             self._waiting.clear()
             self._writing = False
             self._state.notify_all()
+        for turn in turns:  # a turn behind the failed sync would write after changes that never happened
+            turn.refuse()
         self._post(self._tell_failure)
 
     def _cut_back(self) -> None:

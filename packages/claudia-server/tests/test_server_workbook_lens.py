@@ -10,8 +10,8 @@ import pytest
 
 from claudia_computes import AddSheet, SetCells, WorkbookModel, parse_input
 from claudia_core import Document
+from claudia_server.apps.computes.lens import WorkbookLens
 from claudia_server.lens import fence
-from claudia_server.workbook_lens import WorkbookLens
 
 S1 = "s1"
 

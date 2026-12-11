@@ -25,6 +25,7 @@ import hashlib
 import json
 import logging
 import re
+import shutil
 import time
 from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -62,6 +63,7 @@ from .office_export import Exports
 from .private_notes import PrivateNotesStore
 from .protocol import (
     DEFAULT_LOCALE,
+    DELETED_CLOSE,
     NOT_SAVED_CLOSE,
     PROTOCOL_VERSION,
     Context,
@@ -335,6 +337,10 @@ class Connection:
         except Exception:
             self.broken = True
             return
+        self._deliver_text(message, text)
+
+    def _deliver_text(self, message: dict, text: str) -> None:
+        """Send ``message``, shaped and written as ``text``: at once if it is ephemeral, else through the gate."""
         if is_ephemeral(message):
             self._send_now(text)
             return
@@ -356,6 +362,16 @@ class Connection:
                 self._send_now(_as_text(self._refusal(held.answers, RequestError("not_saved", _NOT_SAVED))))
         self._held.clear()
         self._hang_up(NOT_SAVED_CLOSE)
+
+    def gone(self) -> None:
+        """The document was deleted (CODE-177): the window answers nothing more, takes no edit, and is closed with the
+        code the apps take as final."""
+        self.removed = True
+        for held in self._held:  # the answers still go out (the owner's delete is one); the events of a document that
+            if held.answers is not None:  # is no more do not
+                self._send_now(held.text)
+        self._held.clear()
+        self._hang_up(DELETED_CLOSE)
 
     def _refusal(self, request_id: int | str | None, error: RequestError) -> dict:
         """The answer that refuses a request, in this window's language."""
@@ -438,6 +454,58 @@ class Connection:
 
         return work
 
+    def context(self, account: Account | None = None) -> Context:
+        """What a method of this window's document works with, for ``account`` (this window's person by default; the
+        ai acts in its own window for the person who asked it)."""
+        hosted = self.hosted
+        return Context(
+            document=hosted.document,
+            account=account or self.account,
+            limits=hosted.limits,
+            users=hosted.users,
+            lock_seconds=hosted.edit_timeout,
+            directory=hosted.directory,
+            doc_id=hosted.id,
+            locale=self.locale,
+            editors=hosted.editors,
+            restore=hosted.restore,
+            broadcast=hosted.broadcast,
+            note_ai_mode=hosted.note_ai_mode,
+            set_locale=self.set_locale,
+            renderings=hosted.renderings,
+            original=hosted.original,
+            render_outcomes=hosted.render_outcomes,
+            font_catalogue=hosted.font_catalogue,
+            template_library=hosted.template_library,
+            consent=hosted.consent,
+            answering=hosted.answering,
+            offers_claude=hosted.offers_claude,
+            document_fonts=hosted.document_fonts,
+            server_fonts=hosted.server_fonts,
+            executor=hosted.executor,
+            exports=hosted.exports,
+            font_getter=hosted.font_getter,
+            private=self.private,
+            glasses=hosted.glasses,
+            window=self,
+        )
+
+    def run(self, name: Any, params: Any, *, account: Account | None = None) -> Any:  # noqa: ANN401 - a method's answer
+        """Run request ``name`` against this window's document, for ``account`` (this window's person by default): the
+        one way every request goes, a person's from her window and the ai's on behalf of whoever asked it (AR-28). A
+        request whose effect writes the journal (D2026) is refused while the document's journal is over its bound,
+        before anything is done (D2014). Returns the method's answer, a ``Later`` for a late one; raises
+        ``RequestError`` and ``NotSaved`` as the method does."""
+        hosted = self.hosted
+        asking = account or self.account
+        if hosted.methods.journaled(name) and hosted.journal_full():
+            raise RequestError("busy", msg("the disk is busy, try again in a moment"))  # before anything (D2014)
+        hosted.acting_user = asking.user
+        try:
+            return hosted.methods.dispatch(self.context(asking), name, params)
+        finally:
+            hosted.acting_user = None
+
     def handle(self, raw: str | bytes) -> None:
         """Process one request frame; exactly one response frame is sent for it."""
         hosted = self.hosted
@@ -446,43 +514,9 @@ class Connection:
             request_id, name, params = parse_request(raw, hosted.limits)
             if self.removed:
                 raise RequestError("forbidden", msg("you are no longer a person of this document"))
-            if hosted.methods.writes(name) and hosted.journal_full():
-                raise RequestError("busy", msg("the disk is busy, try again in a moment"))  # before anything (D2014)
-            context = Context(
-                hosted.document,
-                self.account,
-                hosted.limits,
-                hosted.users,
-                hosted.edit_timeout,
-                hosted.directory,
-                hosted.id,
-                self.locale,
-                hosted.editors,
-                hosted.restore,
-                hosted.broadcast,
-                hosted.note_ai_mode,
-                self.set_locale,
-                hosted.renderings,
-                hosted.original,
-                hosted.render_outcomes,
-                hosted.font_catalogue,
-                hosted.template_library,
-                hosted.consent,
-                hosted.answering,
-                hosted.offers_claude,
-                hosted.document_fonts,
-                hosted.server_fonts,
-                hosted.executor,
-                hosted.exports,
-                font_getter=hosted.font_getter,
-                private=self.private,
-                glasses=hosted.glasses,
-                window=self,
-            )
-            hosted.acting_user = self.account.user
-            result = hosted.methods.dispatch(context, name, params)
+            result = self.run(name, params)
             if isinstance(result, Later):
-                self._answer_later(request_id, result, context)
+                self._answer_later(request_id, result)
                 return
             frame = {"id": request_id, "ok": True, "result": result}
             _as_text(frame)  # make sure it can be sent before claiming success
@@ -493,29 +527,27 @@ class Connection:
         except Exception:
             log.exception("request failed in %s", hosted.id)
             frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
-        finally:
-            hosted.acting_user = None
         hosted.touch()
         self.deliver(frame)
 
-    def _answer_later(self, request_id: int | str | None, later: Later, context: Context) -> None:
+    def _answer_later(self, request_id: int | str | None, later: Later) -> None:
         """Answer ``later`` when its work is done (E3.17, D1823), meanwhile answering this window's other requests.
         Without a running event loop (a test that drives the hub by hand) the work is done here and now."""
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
-            asyncio.run(self._finish_late(request_id, later, context))
+            asyncio.run(self._finish_late(request_id, later))
             return
-        task = loop.create_task(self._finish_late(request_id, later, context))
+        task = loop.create_task(self._finish_late(request_id, later))
         self._late.add(task)
         task.add_done_callback(self._late.discard)
 
-    async def _finish_late(self, request_id: int | str | None, later: Later, context: Context) -> None:
+    async def _finish_late(self, request_id: int | str | None, later: Later) -> None:
         result: dict | None = None
         try:
             result = await later.work
             frame = {"id": request_id, "ok": True, "result": result}
-            _as_text(frame)  # make sure it can be sent before claiming success
+            text = _as_text(frame)  # it can be sent before success is claimed; the text is the one sent (PERF-31)
         except Exception as exc:  # noqa: BLE001 - refused as a request that raised it would be
             refused = refusal_of(exc)
             if isinstance(refused, RequestError):
@@ -524,13 +556,14 @@ class Connection:
                 log.error("late answer failed in %s", self.hosted.id, exc_info=exc)
                 frame = self._refusal(request_id, RequestError("internal", msg("internal server error")))
                 result = None
+            text = _as_text(frame)  # a refusal is words and codes: it can always be sent
         finally:
             later.settle()
         if self.closed or self.removed:
             return  # the window is gone: nothing reaches it, so nothing left the document
-        self.deliver(frame)
+        self._deliver_text(frame, text)
         if result is not None and frame["ok"] and later.leaves is not None:
-            context.record_leaving(later.leaves, *leaving_of(result, later.method))
+            self.context().record_leaving(later.leaves, *leaving_of(result, later.method))
         self.hosted.touch()
 
     def set_locale(self, locale: str) -> None:
@@ -594,8 +627,10 @@ class HostedDocument:
         server_fonts: Callable[[], ServerFonts | None] = lambda: None,
         font_getter: Callable[[], FontGetter | None] = lambda: None,
         languages: Callable[[], LanguageService | None] = lambda: None,
+        on_deleted: Callable[[], None] = lambda: None,
     ):
         self.id = doc_id
+        self._on_deleted = on_deleted  # the hub lets go of a document its owner deleted (CODE-177)
         self.server_fonts = server_fonts  # adding fonts to this server from the document (D1057)
         self.font_getter = font_getter  # getting open fonts from font sources (D1800)
         self.font_catalogue = font_catalogue  # the fonts this server has, for the font report (E1.9)
@@ -784,6 +819,25 @@ class HostedDocument:
             connection.deliver({"event": event_type, "data": data})
         if isinstance(event, EphemeralPublished) and event.message.kind == "person_removed":
             self._apply_people_change("person_removed", event.message.data)  # after: she is told, then cut off
+        if isinstance(event, EphemeralPublished) and event.message.kind == "document_deleted":
+            self._deleted()  # after: everybody is told, then every window is closed
+
+    def _deleted(self) -> None:
+        """Its owner deleted the document (CODE-177): no window takes another request, so that no edit sent after the
+        delete is written to disk again, and every window is closed once the owner's answer is out (the delete is
+        answered after this event); the hub lets go of the document."""
+        for connection in self.connections:
+            connection.removed = True
+        self.stop_rendering()
+        self._on_deleted()
+        try:
+            asyncio.get_running_loop().call_soon(self._close_windows)
+        except RuntimeError:  # not served by an event loop (a test of the model): nothing is waiting for an answer
+            self._close_windows()
+
+    def _close_windows(self) -> None:
+        for connection in list(self.connections):
+            connection.gone()
 
     def _apply_people_change(self, kind: str, data: dict) -> None:
         """A person's role was changed or she was removed (D1263): her open windows get the new role at once, before the
@@ -862,7 +916,7 @@ class HostedDocument:
             definition = model.containers[container_id]
             if self._made_from(container_id, definition):
                 return
-            made = await self.renderings.render_into(self.document, author, container_id)
+            made = await self.renderings.render_into(self.document, author, container_id, self.executor)
             if made is None:
                 return  # the text changed while the tool ran: the job of the newer text speaks for it
             self._rendered[container_id] = (definition.source, tuple(definition.params.items()))
@@ -873,6 +927,8 @@ class HostedDocument:
             result.update(message=str(error), diagnostics=[d.to_data() for d in error.diagnostics])
         except ToolUnavailable as error:
             result.update(message=str(error), unavailable=error.tool)
+        except TimeoutError:
+            result.update(message="the picture took too long to make")  # its worker was stopped (D1968)
         except Exception:
             log.exception("rendering %s failed in %s", container_id, self.id)
             result.update(message="the picture could not be made")
@@ -1068,6 +1124,19 @@ class Hub:
             )
         return found
 
+    def sizes(self) -> dict[str, int]:
+        """The bytes each stored document takes on disk, by id (E3.15 S8); none for a store in memory."""
+        sizes = getattr(self.provider, "sizes", None)
+        return sizes() if sizes is not None else {}
+
+    def disk(self) -> tuple[int, int] | None:
+        """The free and the total bytes of the disk the documents are kept on; ``None`` for a store in memory."""
+        root = getattr(self.provider, "root", None)
+        if root is None:
+            return None
+        usage = shutil.disk_usage(root)
+        return usage.free, usage.total
+
     def original(self, doc_id: str) -> bytes | None:
         """The file the document was imported from, if its store keeps one (D439)."""
         read = getattr(self.provider, "original", None)
@@ -1238,6 +1307,7 @@ class Hub:
                 server_fonts=lambda: self.server_fonts,
                 font_getter=lambda: self.font_getter,
                 languages=lambda: self.languages,
+                on_deleted=lambda: self._forget_deleted(doc_id),
             )
             journal = journal_of(document)
             if journal is not None:
@@ -1280,6 +1350,11 @@ class Hub:
             with contextlib.suppress(RuntimeError):  # no loop running: nothing was ever started on one
                 asyncio.get_running_loop().create_task(executor.stop())
 
+    async def _stop_executors(self) -> None:
+        executors, self._executors = list(self._executors.values()), {}
+        for executor in executors:
+            await executor.stop()
+
     def use_jobs(self, jobs: JobSettings) -> None:
         """New settings for heavy jobs (the settings pages): every executor runs its next job by them."""
         self.jobs = jobs
@@ -1287,6 +1362,11 @@ class Hub:
             executor.settings = jobs
         if isinstance(self.tokens, LocalTokens):
             self.tokens.count = jobs.heavy_jobs
+
+    def _forget_deleted(self, doc_id: str) -> None:
+        """Let go of a document its owner deleted: its name is free again at once, and its worker ends."""
+        self._documents.pop(doc_id, None)
+        self.forget_executor(doc_id)
 
     # -- housekeeping ------------------------------------------------------------------------
     def _unload_idle(self) -> list[str]:
@@ -1333,21 +1413,25 @@ class Hub:
             self._task = asyncio.create_task(self._sweep_loop())
 
     async def stop(self) -> None:
-        """Stop the housekeeping, let go of every open document (a sealed store packs them into their files), and
-        end every document's worker."""
+        """Stop the housekeeping, end every document's worker, then let go of every open document (a sealed store
+        packs them into their files). The workers end first (CODE-141): a heavy job still running fails, and is
+        computed again after the restart, instead of landing its result in a store that is already closed."""
         if self._task is not None:
             self._task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await self._task
             self._task = None
         async with self._open_lock:
+            for hosted in self._documents.values():  # no more heavy work is noticed, nor pictures made
+                hosted.stop_rendering()
+                if hosted.heavy_dispatch is not None:
+                    hosted.heavy_dispatch.close()
+            await self._stop_executors()
             for doc_id in list(self._documents):
                 del self._documents[doc_id]
                 try:
                     await asyncio.to_thread(self.provider.release, doc_id)
                 except Exception:
                     log.exception("cannot let go of %s", doc_id)
-        executors, self._executors = list(self._executors.values()), {}
-        for executor in executors:
-            await executor.stop()
+            await self._stop_executors()  # one a request made while the documents were let go of (an import)
         await asyncio.to_thread(self.journal_threads.shutdown)  # every queue was drained when its document went

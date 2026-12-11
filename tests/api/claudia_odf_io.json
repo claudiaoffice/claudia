@@ -1,5 +1,5 @@
 {
- "version": "0.10.1",
+ "version": "0.11.0",
  "BoxLook": {
   "class": [
    "object"
@@ -213,6 +213,9 @@
  "odf_fonts": {
   "function": "(data: 'bytes') -> 'tuple[EmbeddedFont, ...]'"
  },
+ "odf_fonts_in": {
+  "function": "(parts: 'Mapping[str, bytes]') -> 'tuple[EmbeddedFont, ...]'"
+ },
  "odf_properties": {
   "function": "(element: 'etree._Element', graphics: 'Mapping[str, etree._Element]') -> 'dict[str, str]'"
  },
@@ -272,6 +275,9 @@
  },
  "stamp_office_meta": {
   "function": "(data: 'bytes', info: 'DocumentInfo | None') -> 'bytes'"
+ },
+ "text_holders": {
+  "function": "(paragraph: 'etree._Element') -> 'list[etree._Element]'"
  },
  "transform_of": {
   "function": "(degrees: 'int', box: 'tuple[float, float, float, float]') -> 'str | None'"

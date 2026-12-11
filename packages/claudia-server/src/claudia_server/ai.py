@@ -6,8 +6,9 @@ the one who asked and changes the document through the same protocol methods (``
 locks apply to it like to anybody else, and its work is in the history under its name and can be undone as its own.
 
 The engine is a plug-in. It gets a ``Task`` (who asked, what, and the document to look at) and returns a list of
-steps: ``Say`` something, or ``Call`` a method. ``claudia_server.standin.ScriptedEngine`` is a stand-in that
-understands a few phrases; ``claudia_server.model_engine.ModelEngine`` asks a language model (OpenVINO, E7.1).
+steps: ``Say`` something, or ``Call`` a method. ``claudia_server.apps.computes.standin.ScriptedEngine`` is a
+stand-in that understands a few phrases; ``claudia_server.model_engine.ModelEngine`` asks a language model (OpenVINO,
+E7.1).
 An engine that has to wait for something slow (a model) is an ``AsyncEngine``: it is awaited, so the event loop keeps
 serving everybody else meanwhile. It must read the document before it first awaits and keep its own copy: other
 people go on editing while it waits.
@@ -33,7 +34,7 @@ from .ai_mode import ACT, DEFAULT_MODE, PROPOSE, AiMode, parse_mode
 from .auth import AI_USER, Account, is_reserved
 from .hub import HubError
 from .journal_queue import NotSaved
-from .protocol import Context, RequestError
+from .protocol import RequestError
 
 if TYPE_CHECKING:
     from .hub import Connection, HostedDocument
@@ -267,17 +268,9 @@ class Ai:
         return True
 
     def _call(self, method: str, params: dict, account: Account | None = None) -> Any:
-        assert self.hosted is not None and self.connection is not None
-        hosted = self.hosted
-        who = account or self.connection.account
-        context = Context(
-            hosted.document, who, hosted.limits, hosted.users, hosted.edit_timeout, renderings=hosted.renderings
-        )
-        hosted.acting_user = who.user
-        try:
-            return hosted.methods.dispatch(context, method, params)
-        finally:
-            hosted.acting_user = None
+        """One step, through the ai's window as a person's request goes (AR-28), for ``account``: who it acts for."""
+        assert self.connection is not None
+        return self.connection.run(method, params, account=account)
 
     def _say(self, asker: str, text: str, via: Via | None = None) -> None:
         assert self.hosted is not None

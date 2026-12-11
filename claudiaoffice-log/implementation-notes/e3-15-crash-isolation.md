@@ -1,8 +1,8 @@
 # E3.15 · Crash isolation: one process per open document
 
 Branch `e3-15-crash-isolation`. Taiga: story #563 (E3.15), umbrella task #617, the DocumentExecutor of #683.
-**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7–S8 to come.** Decisions
-D1880–D1898, D1960–D1969.
+**Status: S1–S5 built (#705, #706, #707, #708, #709); S6 under way (#744, #616 built); S7 built (#710); S8 built (#711).** Decisions
+D1880–D1898, D1960–D1973.
 
 **One architecture (D1965).** Every product runs each open document in a process of its own: a server with a folder
 on any system, the Windows service, and the desktop apps' own server (GTK, Neutralino) on Linux, macOS and Windows.
@@ -33,13 +33,13 @@ pool (`WorkerPool` replaces the broken executor, D134).
   | shared services (web app, admin, fonts, hyphenation)  room (cap)  |
   +----------+--------------------+--------------------+--------------+
              | socket pair        |                    |
-     document A (computes)  document B (computes)  document C (composes) ---> AI host (E7.1: its own server later)
+     document A (computes)  document B (computes)  document C (composes) ---> AI server (spawned; E7.1: serves several later)
      hub, journal, keys     hub, journal, keys     hub, journal, keys
              |                    |                    |
           helper A             helper B             helper C      (started on demand; tokens from the main process)
 ```
 
-## What was decided (D1880–D1898, D1960–D1965)
+## What was decided (D1880–D1898, D1960–D1973)
 
 | | Decision |
 |---|---|
@@ -71,6 +71,10 @@ pool (`WorkerPool` replaces the broken executor, D134).
 | D1967 | Large what-if outcomes are computed in the document's worker, from their component alone, and land as a view (#616, #857) |
 | D1968 | A container's render runs in the document's worker as a view, with a token, and is never dropped for want of one (#614, #857) |
 | D1969 | Packing a sealed document runs in a thread of its process, and its writes wait in a queue meanwhile (#615, #857) |
+| D1970 | The AI server: a program of its own with a REST API; a claudia server spawns its own (D1889 in part) |
+| D1971 | The AI server keeps no conversation; a small model's window is met in the document's engine (an E7 story) |
+| D1972 | A stopped question stops the model across both hops; the AI server refuses fast past 8 waiting |
+| D1973 | The main process watches the AI server: restart, held down after three deaths, a hang killed, no memory cap |
 | D1965 | One architecture for every server and desktop; fork or spawn is the only difference; one process only for tests (#746-#749) |
 
 ## Measured on 2026-12-04
@@ -487,6 +491,67 @@ The owner's answers are on #857.
   (the edit answered at once and the outcomes landing as a `cells` event without a step; PERF-10's model with the real
   worker, an edit under 200 ms); `test_server_computes.py` (the table from the worker, a refusal from there too).
 
+## S6 #614: a container's picture in the worker (2026-12-07, D1968)
+
+The owner's answers are on #857 (Q6, Q7).
+
+- **What moved.** `RenderDesk.render_into` asks the document's executor for the picture as a view of kind `render`
+  (time limit 120 s; each tool keeps its own 60 s cap from `RenderPolicy`). `render_in_worker` runs the whole render
+  in the worker: `RenderService.render` (the tool, the cache) and `decode_image` (checking and measuring the SVG). The
+  worker builds the service from a `RenderRecipe` once and keeps it with an event loop of its own, so a tool is looked
+  for and tried once; the tools and the font catalogue travel with every render, so a change on the settings pages
+  reaches the next one. On the loop stay the "Render" step and the description and size of the frame, as before.
+- **Tokens.** A render takes one of `heavy_jobs`; `RenderPolicy.concurrency` (two per document, no bound across the
+  server) no longer bounds anything in practice, since a document's worker runs one job at a time. With no token free
+  the render tries again every `RENDER_RETRY` (1 s) until one is free or a newer change of the container cancels it.
+- **Where.** `cli._renderings` gives the one-process server its recipe; `DocumentPlan.renderings` gives a document
+  process one from its `RenderPlan` and `Shared`. A desk without a recipe (a stand-in service in the tests) renders
+  on the loop.
+- **Pictures on disk (SEC-42, merged from main 2026-12-07).** A server of sealed documents keeps no picture on disk:
+  `RenderRecipe.keep_results` carries that to the worker's service (`cli._renderings`: not sealed;
+  `DocumentPlan.renderings`: as the process's own service). Without it the merge would have brought the pictures back.
+- **Rasterising and PDF.** Rasterising SVG to PNG runs inside an export, which already runs in the worker; the server
+  makes no PDF (D901). Nothing else of #614 was left on the loop.
+- **Seen, not changed.** A document process holds its memory cap as a hard limit (`cap_process`), and so does its
+  worker; a tool's own limit (`Limits.memory_mb`, 2 GiB for xelatex) above it could not be set and the tool would not
+  start. With the default cap (4 GiB) this does not happen; it did not change with this move.
+- **Tests.** `claudia-server/tests/test_server_render_off_loop.py` (the real service with a fake tool: the picture
+  made by the worker and landed, waiting for a token, a newer change replacing a waiting render, the time limit);
+  `test_document_heavy_jobs.py` (a presentation in its own process: the tool started by its worker);
+  `claudia-render/tests/test_render_service.py` (the two failures survive pickling).
+
+## S6 #615: packing in a thread behind the queue of the writes (2026-12-07, D1969)
+
+The owner's answers are on #857 (Q9 "Thread", Q10-Q12).
+
+- **Turns.** `JournalQueue.in_turn(job)` runs a job on the queue's writing thread (the journal pool), after every
+  record queued before it; records queued meanwhile wait and are written after it, in order. It answers with a
+  `concurrent.futures.Future`. Inline (no pool or no running loop) it runs where it is asked for, as the queue's only
+  writer, so `release` from `housekeeping`'s thread, a store used on its own and the tests behave as before. A failed
+  sync refuses the turns that wait behind it (`NotSaved`), as it refuses the records.
+- **Sealed when written.** A journal record is sealed with the journal's generation and number, and a pack starts a
+  journal of the next generation. So `SealedStore` queues `_Unsealed(part, payload)` and seals in `write_synced`, on
+  the journal thread, with the writer as it is then; the keys stay in the process (D2011's point). The size limit of a
+  record (`MAX_RECORD_BYTES`) is checked when the change is queued, so a record too large is refused with its change
+  and does not fail the queue.
+- **What runs in a turn.** The pack every `pack_every` changes (`_after_change` does not wait for it), the pack before
+  a sealed copy (`sealed_copy_later`, the copy itself in a thread of its own) and the renewal of the keys
+  (`set_role_in_turn`, `remove_person_in_turn`). The snapshot is taken on the loop, when the turn is asked for: the
+  document is not read from another thread. A turn's writes of the file hold `SealedDocuments._lock` ("the one lock
+  of that process"). The synchronous `_pack`, `sealed_copy`, `set_role` and `remove_person` wait for their turn.
+- **The protocol.** `download_claudia`, `change_role` and `remove_person` answer late (`Later`). A change of the people
+  is checked and published at once, so a person removed or lowered is cut off at once as before; the answer comes once
+  the renewal is done. If the renewal fails, the person was cut off but stays in the file, and the owner is refused
+  and can try again.
+- **What it costs.** A change that comes while a pack runs is answered when the pack is done, and so is a read by
+  anybody after that change (the gate, D2012). D1969's limit stands: should that wait reach about a second for
+  documents of a realistic size, changes going on into a journal of the next generation become a task of their own.
+  The snapshot is still serialised on the loop.
+- **Tests.** `claudia-server/tests/test_server_pack_in_thread.py` (a turn in order on a journal thread, inline, refused
+  after a failed sync; the pack every few changes, the pack of a sealed copy and a renewal in a journal thread while
+  another person's ping is answered, with what came meanwhile opening again from disk). The barriers of
+  `test_server_journal_writer.py` (pack, redaction, renewal) and its removed person, cut off at once, pass unchanged.
+
 ## Merging main: the glasses in document processes (2026-12-06, the owner's choice of option a)
 
 Main brought E17.6's glasses, built for one process: `create_app` gave each app's hub the language service
@@ -509,6 +574,88 @@ product runs document processes, so the glasses would have read nothing anywhere
 - **The import diet holds:** `glasses` and `languages` load `claudia_language` and FastAPI only when used.
 - **Option b,** a language process of the server's own for every system, is #868.
 
+## S7: the AI server (#710, 2026-12-07)
+
+The owner's answers are on #710 (D1970-D1973). What is built, in order:
+
+1. **The AI server** (`claudia_ai.server`, extra `claudia-ai[server]`): FastAPI around today's `ModelRunner` and
+   `OpenVinoModel`; `PUT /v1/questions/{id}`, `DELETE /v1/questions/{id}`, `GET /v1/health`, `GET /v1/model` (the window
+   in tokens), `POST /v1/tokens`; the key in a header; loopback only when spawned; at most 8 waiting, then `busy`.
+   JSON both ways: the request as `document_calls._request_data` writes it, the `Turn` and the error kinds of
+   `model_error`. The API goes into `docs/`.
+2. **The main process's runner of the AI server** (in `claudia-server`): spawns it on every system (the frozen
+   `claudia-server.exe` with a hidden entry), reads its port, asks it, cancels, watches health, kills a hang at the time
+   limit + 30 s, restarts after a death and holds it down after three in five minutes (as `Supervisor`). It stands where
+   `ProviderDesk.local` stands; `AiRuntime.apply` and `_start_saved_provider` make it instead of loading the model when
+   documents run in processes.
+3. **Cancelling across the link**: `ai_cancel` from the document process (a cancelled `LinkedRunner.answer`), the main
+   process cancelling its `_answer` task and the questions of a dead document process.
+4. **Tests**: the protocol against a real AI server with `FakeModel` (answer, error kinds, cancel, busy, health while
+   loading); the test that must not break (D1973); the one-process mode unchanged.
+
+**Built so far.**
+
+- **S7.1 (#886):** `claudia_ai.server` and `claudia_ai.wire`, `Counting` (claudia-ai 0.6.0). A question is `PUT`
+  under an id the asker chooses, so that it can be cancelled while it waits; an asker that closes its connection
+  cancels it too. The health tells how long the model has worked on its present answer (`answering`), which the
+  watchdog reads.
+- **S7.2 (#887):** `claudia_server.ai_server_runner.AiServerRunner` (claudia-server 0.51.0). `AiRuntime(ai_server=)`
+  is set from `--document-processes`; `AiRuntime.local_runner` makes either kind of runner and waits until the model
+  is loaded, so a wrong folder is still refused where the administrator saves the AI page, and still stops a server
+  started with `--ai-model-dir`. The desk holds an `ai_desk.Runner`. The frozen `claudia-server.exe` is an AI server
+  when its first argument is `--ai-server`. Deaths are found when a question fails to reach the AI server or when the
+  next question finds its process ended; each is told to the AI page in its own sentence (`_ai_state` shows a local
+  failure's detail, not Anthropic's words).
+- **S7.3 (#888):** a cancelled `Link.call` sends `cancel`; the answering end stops the calls it names `cancellable`
+  (the main process: `ai_answer`), on that message or when the link ends, so a dead document process stops its
+  questions too. Other calls (adding a font, a token) still run to their end and their answer is dropped: stopping
+  them half done would be worse than the wasted work. `answer_ai` tells the AI server's runner which document asks
+  (`app/doc`, a context variable read in `AiServerRunner.answer`).
+- **S7.4 (#889):** the test that must not break, `test_ai_server_crash.py` (D1973): over real sockets, with document
+  processes and a real AI server, the AI server is killed (SIGKILL) while it answers a text's question; a workbook
+  answers `ping` within 100 ms, the person reads "The model stopped; try again.", the AI page shows the failure, and
+  the next question is answered by a new AI server, which clears it. Beside it: the protocol tests of S7.1, the
+  runner's of S7.2, the link's of S7.3, and the one-process mode keeping the model in the server's process.
+
+**Verified** (Linux): every test file of `claudia-ai` and `claudia-server`, one by one with hang timeouts. **Not
+run:** a real OpenVINO model; Windows (spawning `claudia-server.exe --ai-server` and the pipe that ends it); the
+browser regression suite.
+
+**Not in S7:** fitting a request to the model's window in the engines (a new E7 story, D1971), fairness between
+documents and a queue position (E7.1), an AI server listening beyond this machine (E7.1).
+
+## S8: the Documents page (#711, 2026-12-09)
+
+Branch `e3-15-s8-document-processes`, from `e3-15-s7-ai-server`. Screens first: two mocks agreed with the owner
+(`notes/mockups/e3-15-s8-documents-1-page.svg`, `e3-15-s8-documents-2-ai-server-states.svg`), then the scenarios
+(`specs/server/documents-page.feature`, a draft for the owner's review), then four slices.
+
+**One page, two parts (the owner's Q1).** Server settings ▸ Documents says what the server keeps and what runs now.
+*Kept*: `documents_view.kept` counts each app's documents with the bytes they take on disk (`Hub.sizes`: a sealed
+document is its file and its journal, a plain one its folder) and the last change, names the three largest, and reads
+the free disk (`Hub.disk`); Maximum documents moved here from Access & documents, which is now *Access*. *In use*:
+`documents_view.in_use` lists each open document's process with its people, its state (running, starting, idle with
+seconds), its memory and its deaths in the last five minutes (`Supervisor.deaths`); the documents held closed come
+on top with Open again…; the limits (most open at once, memory per document, the two watchdog times) are saved with one
+button through the routes S3 and S4 already had. The page reads what runs every 5 s while it is shown, and the
+sidebar's Documents item counts the documents held closed.
+
+**Memory is what a process holds, not what it may take.** `process_memory.resident_bytes` reads the resident set
+with psutil (the working set on Windows), the document process and its workers together. The cap of S4 limits address
+space, which is far larger; a bar against the cap is a guide, not a promise. First built on `/proc` alone, so macOS
+and Windows read "not known"; the owner chose psutil over calling each system through `ctypes` (2026-12-09).
+
+**The AI server's states (Q7).** `AiServerRunner.status` says not started, starting (seconds so far), ready (questions
+and how long the present answer runs; the window), failed, stopped or held; the AI page shows it under "Answering
+now" and offers Start again when it is held down (`start_again`: its ends are forgotten, D1973). The AI server's
+health gained `questions` for "answering 1, 2 waiting".
+
+**Left open (Q4).** A Stop button for a stuck document is possible: everybody in it would lose the window and connect
+again. The watchdog stops a document that has not answered for 120 s anyway; the owner decides later.
+
+**Not done.** Names: a row shows the document's id, since the server keeps no title outside the sealed file. The
+scenarios are not bound yet (the file is a draft until the owner approves it). No browser run.
+
 ## Slices, in order
 
 | # | Slice | Taiga |
@@ -519,8 +666,8 @@ product runs document processes, so the glasses would have read nothing anywhere
 | S4 | Supervisor (D1886) and the test that must not break: kill a computes document with SIGSEGV during an edit; another document's `ping` answers within 100 ms, the window reconnects, every acknowledged edit is there | new task |
 | S5 | DocumentExecutor: the helper and its tokens (D1882), results (D1883); export and import move from the pool to it; whole formulas (D1884) | replaces #683; #613 moves onto it |
 | S6 | Jobs onto the helper: render and rasterise (#614), packing with D1881 (#615), outcomes (#616) | existing tasks |
-| S7 | The AI host (D1889) | new task |
-| S8 | The administrator's page for document processes, screens first | new task |
+| S7 | The AI server (D1889, D1970-D1973) | #710 |
+| S8 | The administrator's page for document processes, screens first | #711 (#892–#895) |
 
 S5 can start as soon as S2 is in `main`, beside S3 and S4: the helper works in one process too. #618 was closed by the
 owner on 2026-12-04: SEC-19 is fixed (D2017, `memory_cap.py`, 2 GiB for reading a file); CODE-19 is still open in the

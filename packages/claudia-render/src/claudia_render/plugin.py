@@ -41,6 +41,9 @@ class RenderFailed(Exception):
         super().__init__(message)
         self.diagnostics = diagnostics or (Diagnostic("error", message),)
 
+    def __reduce__(self) -> tuple:
+        return (type(self), (str(self), self.diagnostics))  # it comes back from a worker whole (D1968)
+
 
 class Plugin(ABC):
     """A container type. ``manifest`` says what it is and needs; :meth:`render` makes the picture."""

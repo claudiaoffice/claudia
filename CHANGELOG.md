@@ -7,6 +7,15 @@ While the major version is 0, a minor version may break the API; every break is 
 ## [Unreleased]
 
 ### Added
+- `errors.Templated` (UX-121): the base of `Refusal` and now of `UndoConflict`, an error that keeps its `template` and
+  `params` so that the server says it in the reader's language; a refused undo or redo is one now, and a redo says
+  "Redoing" and "can no longer be redone". `UndoConflict(template, **params)`; a plain text still works.
+- `TakenNames` (PERF-23): the names taken so far, to work out many names one after the other by `distinct_name`'s rule
+  without building the set of taken names again for each; `distinct_name` uses it.
+- `CiteField` (kind `cite`, E9.16, D2186): a citation in the words, the ids of the bibliography entries it cites and
+  its `mode` (`CITE_MODES`: `paren` or `text`). `TextStructure.shown()` reads a field of a kind other than a reference
+  with the model's `field_resolver()` (a `FieldResolver`, made once per reading so a style can look at the whole
+  document), or as `broken` in a model without one. `Field` is now `RefField | CiteField`.
 - `FollowUp` (UX-129): a `Batch` the server runs as a consequence of a person's step, for that step, with `of` the id of
   the thing it follows (a container's picture, drawn after its text was written). When that person's last undo step
   concerns the thing, the two are one undo step; else the follow-up is a step of its own, as a batch is.

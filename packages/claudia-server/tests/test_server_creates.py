@@ -8,8 +8,8 @@ import pytest
 
 from claudia_core import Document, MemoryStore
 from claudia_creates import ShapeLibrary, SlideModel
+from claudia_server.apps.creates.methods import creates_methods, creates_methods_with
 from claudia_server.auth import Account
-from claudia_server.creates import creates_methods, creates_methods_with
 from claudia_server.protocol import Context, Limits, RequestError, answered
 
 ANN = Account("ann", "owner")
@@ -276,6 +276,22 @@ def test_the_only_slide_and_an_unknown_one_are_not_removed(deck):
         call(deck, "remove_slide", {"slide": "nope"})
 
 
+def test_a_slide_is_moved_to_another_place_in_one_step(deck):
+    second, third = call(deck, "add_slide")["slide"], call(deck, "add_slide")["slide"]
+    call(deck, "move_slide", {"slide": third, "at": 0})
+    assert [s["id"] for s in call(deck, "slides")] == [third, "s1", second]
+    call(deck, "undo")
+    assert [s["id"] for s in call(deck, "slides")] == ["s1", second, third]
+
+
+@pytest.mark.parametrize(("slide", "at"), [("nope", 0), ("s1", 1), ("s1", -1), ("s1", 0)])
+def test_a_move_the_presentation_cannot_make_is_refused(deck, slide, at):
+    """An unknown slide, a place it does not have (it has one slide), and the place the slide has already."""
+    with pytest.raises(RequestError) as caught:
+        call(deck, "move_slide", {"slide": slide, "at": at})
+    assert caught.value.code == "command_error"
+
+
 def test_viewers_may_look_but_not_change(deck):
     box = add_text(deck)
     assert call(deck, "slides", account=VERA) and call(deck, "slide", {"slide": "s1"}, account=VERA)
@@ -288,6 +304,7 @@ def test_viewers_may_look_but_not_change(deck):
         ("describe_object", {"id": box, "description": "x"}),
         ("remove_object", {"id": box}),
         ("add_slide", {}),
+        ("move_slide", {"slide": "s1", "at": 0}),
         ("set_slide_notes", {"slide": "s1", "notes": "x"}),
         ("set_slide_time", {"slide": "s1", "seconds": 60}),
     ):
@@ -661,8 +678,8 @@ def test_the_words_of_an_object_are_restyled_through_the_shared_method(deck):
 
 
 def test_every_app_offers_the_same_object_style_methods():
-    from claudia_server.composes import composes_methods
-    from claudia_server.computes import computes_methods
+    from claudia_server.apps.composes.methods import composes_methods
+    from claudia_server.apps.computes.methods import computes_methods
 
     for methods in (creates_methods, computes_methods, composes_methods):
         assert {"set_object_style", "set_paragraph_style", "deviate_object_style"} <= set(methods.names())

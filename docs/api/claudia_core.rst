@@ -160,6 +160,7 @@ References
 .. currentmodule:: claudia_core
 
 .. autoclass:: claudia_core.RefField
+.. autoclass:: claudia_core.CiteField
 .. autoclass:: claudia_core.Shown
 .. autoclass:: claudia_core.FieldsChanged
 .. autoclass:: claudia_core.FieldHost
@@ -169,6 +170,7 @@ References
 .. autofunction:: claudia_core.plain
 .. autodata:: claudia_core.FIELD_CHAR
 .. autodata:: claudia_core.SHOWS
+.. autodata:: claudia_core.CITE_MODES
 
 Tables of contents
 ------------------
@@ -601,6 +603,7 @@ Errors
 
 A document's refusal of what a person asked, said in her language by whoever tells her (CODE-78, D1510):
 
+.. autoexception:: claudia_core.errors.Templated
 .. autoexception:: claudia_core.Refusal
 .. autofunction:: claudia_core.N_
 
@@ -641,6 +644,8 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 
 .. autodata:: claudia_core.Field
 .. autodata:: claudia_core.Show
+.. autodata:: claudia_core.CiteMode
+.. autodata:: claudia_core.FieldResolver
 
 .. rubric:: ``claudia_core.file_boxes``
 
@@ -671,6 +676,7 @@ The rest of what ``claudia_core.__all__`` lists, by the module that defines it.
 .. rubric:: ``claudia_core.names``
 
 .. autofunction:: claudia_core.distinct_name
+.. autoclass:: claudia_core.TakenNames
 .. autofunction:: claudia_core.free_names
 .. autodata:: claudia_core.MAX_THING_NAME
 
