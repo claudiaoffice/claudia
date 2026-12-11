@@ -404,13 +404,12 @@ def _left_selected(lab: Lab, name: str) -> None:
     select(lab.ann, lab.remembered["box"])
 
 
-@when("I type into it and make a word bold")
-def _type_and_bold(lab: Lab) -> None:
+@when("I type into it")
+def _type_into(lab: Lab) -> None:
+    # (a placeholder's words take no word style, D306/D2241: there is no bold to make in it, E9.35)
     page = lab.ann.page
     page.keyboard.press("Enter")  # write in it
     page.keyboard.type("Revenue up")
-    page.keyboard.press("Control+Shift+ArrowLeft")
-    page.keyboard.press("Control+b")
     page.keyboard.press("Enter")
     eventually(lambda: _same(words(lab.slide_objects(lab.slides()[0])[lab.remembered["box"]]), "Revenue up"))
 
