@@ -191,3 +191,12 @@ a style's purpose). The "waiting for a name" filter shows the ceiling note only 
 - Left as they are: Foreign word applied over words all in Foreign word takes it off and asks nothing (D2242's
   "again removes it"); All styles has a tab for each kind the document has (box and outline styles were in the one
   list before); the Ctrl+U hint's Emphasis and Strong buttons are those of ws-2.
+
+**Tried in a browser after the third round** (Chromium, the local server built from the branch): the word style chosen
+for typing lapses when the caret leaves and comes back; Strong switched on shows on the button while typing and after
+the words are sent; Look… on styled words offers the two choices; New Word Style… opens All styles on Word styles with
+the name field; Key term made, set to Bolder and Accent, put on a word (a `span` described "Key term", bold, in the
+accent colour), deleted with None (the word plain again) and the deletion undone. Found and fixed then: the tabs sat in
+the 240 px list column and pushed the list over the editor (they are above both panes now, on one line); word styles
+in the list were not drawn in their look (Emphasis upright: `opposite` reached the browser as it is); the Look… menu
+wrapped its entries (wider now).

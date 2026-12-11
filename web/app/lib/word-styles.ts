@@ -77,7 +77,7 @@ export interface WordStyleChoice {
 
 /** A word style's look in a list: its slant, weight, family, decoration, colour and small caps, never its size or how
  *  high it sits (a list entry is never drawn at a style's size, D300). */
-function listCss(resolved: Css): Css {
+export function wordListCss(resolved: Css): Css {
   const out = wordStyleCss(resolved, {})
   for (const p of ['font-size', 'vertical-align', 'line-height']) delete out[p]
   return out
@@ -90,7 +90,7 @@ export function wordStyleChoices(styles: Readonly<Record<string, StyleView>>, no
   const own = Object.values(styles).filter((s) => isWordStyle(s) && !s.hidden)
   return [
     { id: null, ...none, css: {}, ...(key(null) ? { key: key(null) } : {}) },
-    ...own.map((s) => ({ id: s.id, name: s.name, purpose: s.purpose, css: listCss(s.resolved), ...(key(s.id) ? { key: key(s.id)! } : {}) })),
+    ...own.map((s) => ({ id: s.id, name: s.name, purpose: s.purpose, css: wordListCss(s.resolved), ...(key(s.id) ? { key: key(s.id)! } : {}) })),
   ]
 }
 

@@ -11,7 +11,7 @@ import { StyleEditor, facetsOfKind, type StyleHost } from '~/lib/style-host'
 import { useI18n } from '~/lib/i18n'
 import { usesCount } from '~/lib/noun-phrases'
 import { actionForKey, deletedLine, mnemonic, type DeleteHow, type RowAction } from '~/lib/style-deletion'
-import { WORD_KIND, isWordStyle, usesNounOf, wordCeiling } from '~/lib/word-styles'
+import { WORD_KIND, isWordStyle, usesNounOf, wordCeiling, wordListCss } from '~/lib/word-styles'
 
 const { t } = useI18n()
 
@@ -21,6 +21,9 @@ const props = defineProps<{ host: StyleHost; editFirst?: string; newWord?: boole
 const emit = defineEmits<{ close: [] }>()
 
 const onlyUnnamed = ref(false)
+/** How a style's name is drawn in the list: in its look, a word style's relative slant and weight resolved against
+ *  plain words (a browser does not know `opposite`), never at its size. */
+const sampleCss = (s: StyleView, look: (css: StyleView['resolved']) => StyleView['resolved']) => (isWordStyle(s) ? wordListCss(s.resolved) : look(s.resolved))
 const uses = computed(() => props.host.uses())
 const showHidden = ref(false)
 // -- one tab per kind of style (E9.35): word styles are made here and only here, and kept few (D2242)
@@ -134,6 +137,9 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
 
 <template>
   <Modal :title="t('Styles')" :width="editing && !narrow ? 780 : 520" @close="emit('close')">
+    <div v-if="kinds.length > 1" class="tabs" role="tablist" :aria-label="t('Kinds of style')">
+      <button v-for="k in kinds" :key="k" type="button" role="tab" :aria-selected="k === kind" :data-kind="k" @click="(kind = k), (editing = null)">{{ kindLabel(k) }}</button>
+    </div>
     <div class="panes" :class="{ two: editing && !narrow }">
       <div v-if="!(editing && narrow)" class="list-pane">
         <div role="status">
@@ -144,9 +150,6 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
               <button type="button" class="link" data-testid="undo-delete" @click="undo">{{ t('Undo') }}</button>
             </span>
           </div>
-        </div>
-        <div v-if="kinds.length > 1" class="tabs" role="tablist" :aria-label="t('Kinds of style')">
-          <button v-for="k in kinds" :key="k" type="button" role="tab" :aria-selected="k === kind" :data-kind="k" @click="(kind = k), (editing = null)">{{ kindLabel(k) }}</button>
         </div>
         <div v-if="ceiling" class="ceiling" role="note" data-testid="word-ceiling">
           <p class="head">{{ t('{count} word styles are in use. Documents read better with few word styles.', { count: ceiling.count }) }}</p>
@@ -163,12 +166,12 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
           <li v-for="s in shown" :key="s.id" :data-style="s.id" :class="{ on: s.id === editing, hidden: s.hidden }">
             <template v-if="editing">
               <button type="button" class="pick" :data-edit="s.id" @click="edit(s.id)">
-                <span class="sample"><span :style="menuCss(s.resolved)">{{ s.name }}</span></span>
+                <span class="sample"><span :style="sampleCss(s, menuCss)">{{ s.name }}</span></span>
                 <span class="count mono">{{ uses[s.id] ?? 0 }}</span>
               </button>
             </template>
             <template v-else>
-              <div class="sample" :style="previewCss(s.resolved)">{{ s.name }}</div>
+              <div class="sample" :style="sampleCss(s, previewCss)">{{ s.name }}</div>
               <form v-if="renaming === s.id" class="rename" @submit.prevent="save(s.id)" @keydown.esc.stop="renaming = null">
                 <input v-model="typed" :aria-label="t('New name of {name}', { name: s.name })" autofocus autocomplete="off" >
                 <button class="btn primary" type="submit" :disabled="!typed.trim()">{{ t('Save') }}</button>
@@ -201,7 +204,7 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
         <button v-if="narrow" type="button" class="link back" @click="editing = null">{{ t('← Styles') }}</button>
         <header>
           <div>
-            <h3 :style="previewCss(edited.resolved)">{{ edited.name }}</h3>
+            <h3 :style="sampleCss(edited, previewCss)">{{ edited.name }}</h3>
             <p v-if="edited.purpose" class="purpose">{{ edited.purpose }}</p>
           </div>
           <button v-if="!host.readOnly" type="button" class="link" :data-rename="edited.id" @click="(editing = null), rename(edited.id, edited.to_name ? '' : edited.name)">{{ edited.to_name ? t('Name it') : t('Rename') }}</button>
@@ -219,9 +222,12 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
 <style scoped>
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  margin-bottom: 8px;
 }
 .tabs button {
+  white-space: nowrap;
   height: 28px;
   padding: 0 12px;
   border: 0;
@@ -261,6 +267,7 @@ const nounOf = (id: string) => usesNounOf(props.host.styles.find((s) => s.id ===
   gap: 16px;
 }
 .list-pane {
+  min-width: 0; /* the names give way, never the editor beside them */
   display: grid;
   gap: 8px;
   align-content: start;

@@ -887,7 +887,7 @@ const SHORTCUT_NOTES = computed<[string, string][]>(() => [
       <StyleMenu v-if="styleMenu" :host="styleHost" :x="styleMenu.x" :y="styleMenu.y" :mode="styleMenu.mode" @close="closeStyleMenu" @styles="(styleMenu = null), (dialog = 'styles')" />
       <ImageImportDialog v-if="dialog === 'image'" :add="addPicture" @close="dialog = null" @inserted="pictureInserted" />
       <StylesDialog v-if="dialog === 'styles'" :host="styleHost" :edit-first="styleToEdit" :new-word="newWordStyle" @close="(dialog = null), (styleToEdit = undefined), (newWordStyle = false)" />
-      <ContextMenu v-if="wordLookMenu" :x="wordLookMenu.x" :y="wordLookMenu.y" :items="wordLookItems" :width="280" :label="t('Look of these words')" @close="(wordLookMenu = null), editor?.focus()" />
+      <ContextMenu v-if="wordLookMenu" :x="wordLookMenu.x" :y="wordLookMenu.y" :items="wordLookItems" :width="340" :label="t('Look of these words')" @close="(wordLookMenu = null), editor?.focus()" />
       <ReferencePicker v-if="picker" :x="picker.x" :y="picker.y" :targets="(q) => session.referenceTargets(q)" @choose="putReference" @close="(picker = null), editor?.focus()" />
       <CitationPicker v-if="citePicker" :x="citePicker.x" :y="citePicker.y" :entries="state.bibliography" @choose="putCitation" @close="(citePicker = null), editor?.focus()" />
       <NameAndDescribeDialog v-if="nameDialog.details.value" :details="nameDialog.details.value" :taken="nameDialog.taken.value" :refused="nameDialog.refused.value" @save="nameDialog.save" @close="nameDialog.close" />
